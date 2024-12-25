@@ -20,7 +20,9 @@ def search_Cmd(query):
         if query == plname:
             return plugin
         for com in client.HELP[plugin]["Commands"]:
-            com = com.split(" ")[0].lower()
+            CMD = client.DB.get_key("CMD_SIMBEL") or "."
+            cname = com.replace("{CMD}", CMD)
+            cname = cname.split(" ")[0].lower()
             if query == com:
                 return plugin
     return None
