@@ -13,20 +13,6 @@ def check_Cmd(text):
             return True
     return False
 
-def search_Cmd(query):
-    query = query.split(" ")[0].lower()
-    for plugin in client.HELP:
-        plname = plugin.replace(" ", "").lower()
-        if query == plname:
-            return plugin
-        for com in client.HELP[plugin]["Commands"]:
-            CMD = client.DB.get_key("CMD_SIMBEL") or "."
-            cname = com.replace("{CMD}", CMD)
-            cname = cname.split(" ")[0].lower()
-            if query == cname:
-                return plugin
-    return None
-
 def create_font(newtime, timefont):
     newtime = str(newtime)
     if str(timefont) == "random2":
