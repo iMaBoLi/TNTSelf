@@ -36,7 +36,7 @@ ACTIONS = [
     "record-round",
 ]
 
-EDITS = []
+EDITS = [
     "Bold",
     "Mono",
     "Italic",
