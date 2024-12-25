@@ -1,4 +1,5 @@
 from TNTSelf import client
+from telethon import events
 
 __INFO__ = {
     "Category": "Setting",
@@ -27,7 +28,7 @@ async def similarmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
  
-@client.Command(allowedits=False)
+@client.on(events.NewMessage)
 async def sendsimilar(event):
     if not event.text: return
     simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
