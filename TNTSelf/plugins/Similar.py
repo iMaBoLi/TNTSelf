@@ -17,7 +17,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "change": "**{STR} The Send Similar Commands Has Been {}!**",
-    "similar": "**{STR} Similar Commands:**\n\n",
+    "similar": "**{STR} Similar Commands For:** ( `{}` )\n\n",
 }
 
 @client.Command(command="Similar (On|Off)")
@@ -39,17 +39,17 @@ def search_Cmd(query):
             search = re.search(query, cname)
             if search:
                 simCMDS.append(simcom)
-    return simCMDS
+    return query, simCMDS
 
 @client.Command(allowedits=False)
 async def sendsimilar(event):
     if event.chat_id != event.client.REALM: return
     if not event.text: return
-    simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
+    query, simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
     if simmode == "ON" and client.functions.check_Cmd(event.text):
         simCMDS = search_Cmd(event.raw_text)
         if simCMDS:
-            commands = client.getstrings(STRINGS)["similar"]
+            commands = client.getstrings(STRINGS)["similar"].format(query.title())
             for command in simCMDS:    
                 commands += f"%%`{command}`%%\n"
             await event.reply(commands)
