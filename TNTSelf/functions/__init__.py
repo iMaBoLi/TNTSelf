@@ -15,6 +15,7 @@ import os
 import time
 import jdatetime
 from telethon.extensions.markdown import DEFAULT_DELIMITERS
+from telethon.tl.types import MessageEntityUnderline
 from telethon.tl.types import MessageEntityBlockquote
 from telethon.tl.types import MessageEntitySpoiler
 
@@ -46,5 +47,6 @@ def add_vars():
     time.tzset()
     jdatetime.set_locale("fa_IR")
     
+    DEFAULT_DELIMITERS["//"] = MessageEntityUnderline
     DEFAULT_DELIMITERS["%%"] = MessageEntityBlockquote
     DEFAULT_DELIMITERS["||"] = MessageEntitySpoiler
