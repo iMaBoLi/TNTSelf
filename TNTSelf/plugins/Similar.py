@@ -22,7 +22,6 @@ STRINGS = {
 
 @client.Command(command="Similar (On|Off)")
 async def similarmode(event):
-    if event.chat_id != event.client.REALM: return
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
     event.client.DB.set_key("SIMILAR_MODE", change)
