@@ -14,6 +14,9 @@ from TNTSelf.functions.fasttelethon import fast_updown
 import os
 import time
 import jdatetime
+from telethon.extensions.markdown import DEFAULT_DELIMITERS
+from telethon.tl.types import MessageEntityBlockquote
+from telethon.tl.types import MessageEntitySpoiler
 
 def add_vars():
     setattr(client, "DB", DATABASE(0))
@@ -42,3 +45,6 @@ def add_vars():
     os.environ["TZ"] = "Asia/Tehran"
     time.tzset()
     jdatetime.set_locale("fa_IR")
+    
+    DEFAULT_DELIMITERS["%%"] = MessageEntityBlockquote
+    DEFAULT_DELIMITERS["||"] = MessageEntitySpoiler
