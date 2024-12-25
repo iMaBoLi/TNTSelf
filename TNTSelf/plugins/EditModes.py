@@ -31,19 +31,19 @@ async def editmodechanger(event):
     editmode = event.pattern_match.group(1).title()
     change = event.pattern_match.group(2).upper()
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
-    getMode = client.DB.get_key("EDIT_MODE")
+    getMode = event.client.DB.get_key("EDIT_MODE")
     if change == "ON":
-        client.DB.set_key("EDIT_MODE", editmode)
+        event.client.DB.set_key("EDIT_MODE", editmode)
     else:
         if getMode == editmode:
-            client.DB.set_key("EDIT_MODE", None)
+            event.client.DB.set_key("EDIT_MODE", None)
     text = client.getstrings(STRINGS)["editmode"].format(editmode, showchange)
     await event.edit(text)
 
 @client.Command(allowedits=False, checkCmd=True)
 async def editmodes(event):
     if not event.raw_text: return
-    editmode = client.DB.get_key("EDIT_MODE") or ""
+    editmode = event.client.DB.get_key("EDIT_MODE") or ""
     if editmode == "Bold":
         await event.edit("**" + event.raw_text + "**")
     elif editmode == "Mono":
