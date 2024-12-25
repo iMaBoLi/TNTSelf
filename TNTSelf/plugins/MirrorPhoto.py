@@ -26,7 +26,7 @@ async def mirrorphoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
+    photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + "MirrorPhoto.jpg"
     img = Image.open(photo)
     newimg = ImageOps.mirror(img)
