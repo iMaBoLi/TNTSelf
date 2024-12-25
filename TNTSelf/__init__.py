@@ -20,11 +20,10 @@ MAINCONFIG = "../tmp/config.txt"
 DATA = open(MAINCONFIG, "r").read()
 SESSIONS = eval(DATA)
 
-try:
-    client = MultiClients(sessions=SESSIONS, logger=LOGS)
-except Exception as error:
-    LOGS.error("• Error In Logins:")
-    LOGS.error(format_exc())
+client = MultiClients(sessions=SESSIONS, logger=LOGS)
+if not client.clients:
+    LOGS.error("• Sorry, Nothing Account For Setup!")
+    sys.exit()
 
 LOGS.info("• Logins To Account And Bots Was Completed!")
 
