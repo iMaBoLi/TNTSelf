@@ -46,19 +46,6 @@ def checkCmd(text):
             return True
     return False
 
-def searchCmd(query):
-    query = query.split(" ")[0].lower()
-    for plugin in client.HELP:
-        plname = plugin.replace(" ", "").lower()
-        if query == plname:
-            return plugin
-        for com in client.HELP[plugin]["Commands"]:
-            com = com.split(" ")[0].lower()
-            search = re.search(query, com)
-            if search:
-                return plugin
-    return None
-
 SPAMS = {}
 def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
     antimode = event.client.DB.get_key("ANTI_SPAM") or "ON"
