@@ -17,7 +17,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "change": "**{STR} The Send Similar Commands Has Been {}!**",
-    "similar": "**{STR} Similar Commands For:** ( `{}` )\n\n",
+    "similar": "**{STR} Similar Commands:**",
 }
 
 @client.Command(command="Similar (On|Off)")
@@ -30,15 +30,13 @@ async def similarmode(event):
 
 def search_Cmd(query):
     query = query.split(" ")[0].lower()
-    simCMDS = []
     for plugin in client.HELP:
         for command in client.HELP[plugin]["Commands"]:
             simcom = command.replace("{CMD}", client.CMD)
             cname = simcom.split(" ")[0].lower()
-            search = re.search(query, cname)
-            if search:
-                simCMDS.append(simcom)
-    return query, simCMDS
+            if cname == query:
+                return plugin, cname
+    return None, None
 
 @client.Command(allowedits=False)
 async def sendsimilar(event):
@@ -46,9 +44,14 @@ async def sendsimilar(event):
     if not event.text: return
     simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
     if simmode == "ON" and client.functions.check_Cmd(event.text):
-        query, simCMDS = search_Cmd(event.raw_text)
-        if simCMDS:
-            commands = client.getstrings(STRINGS)["similar"].format(query.title())
-            for command in simCMDS:    
-                commands += f"%%`{command}`%%\n"
-            await event.reply(commands)
+        plugin, mcom = search_Cmd(event.raw_text)
+        if plugin:
+            commands = ""
+            for command in client.HELP[plugin]["Commands"]:
+                simcom = command.replace("{CMD}", client.CMD)
+                cname = simcom.split(" ")[0].lower()
+                if cname != mcom:
+                    commands += f"%%`{simcom}`%%\n"
+            if commands:
+                commands = client.getstrings(STRINGS)["similar"] + commands
+                await event.reply(commands)
