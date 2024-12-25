@@ -32,7 +32,7 @@ STRINGS = {
 }
 
 CATEGORYS = {
-    "Setting": ["Help", "Panel", "Language", "Lists", "Manage", "Save", "Command", "Realm", "BackUp", "Simbel", "Ping", "Reload"],
+    "Setting": ["Help", "Panel", "Similar", "Lists", "Manage", "Save", "Command", "Realm", "BackUp", "Simbel", "Ping", "Reload"],
     "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Enemy", "Foshs", "Echo", "Timer", "Until"],
     "Tools": ["Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Open Ai", "Ai Image", "Country Info", "Najva"],
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Delete", "Auto Translate", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
