@@ -23,7 +23,7 @@ def search_Cmd(query):
             CMD = client.DB.get_key("CMD_SIMBEL") or "."
             cname = com.replace("{CMD}", CMD)
             cname = cname.split(" ")[0].lower()
-            if query == com:
+            if query == cname:
                 return plugin
     return None
 
