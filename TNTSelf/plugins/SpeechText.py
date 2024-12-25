@@ -27,7 +27,7 @@ STRINGS = {
     "converting": "**{STR} Converting Your Speech To Text With Language** ( `{}` ) **...**",
     "errortext": "**{STR} The Convert Is Not Completed!**\n\n**{STR} Error:** ( `{}` )",
     "errorlang": "**{STR} The Language** ( `{}` ) **Is Not Available!**",
-    "speechtext": "**{STR} The Speech Converted To Text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:** ( `{}` )",
+    "speechtext": "**{STR} The Speech Converted To Text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:**\n\n`{}`",
 }
 
 @client.Command(command="SetSpeechKey (.*)")
@@ -61,12 +61,12 @@ async def speechtotext(event):
             "language": lang.lower(),
         },
     }
-    with BatchClient(settings) as bclient:
-        try:
-            jobid = bclient.submit_job(audio=file, transcription_config=config)
-            transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
-        except Exception as error:
-            if "400 Bad Request" in error:
-                return await event.edit(client.getstrings(STRINGS)["errorlang"].format(lang))
-            return await event.edit(client.getstrings(STRINGS)["errortext"].format(error))
+    bclient = BatchClient(settings)
+    try:
+        jobid = bclient.submit_job(audio=file, transcription_config=config)
+        transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
+    except Exception as error:
+        if "400 Bad Request" in error:
+            return await event.edit(client.getstrings(STRINGS)["errorlang"].format(lang))
+        return await event.edit(client.getstrings(STRINGS)["errortext"].format(error))
     await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
