@@ -2,6 +2,7 @@ from TNTSelf import client
 from speechmatics.models import ConnectionSettings
 from speechmatics.batch_client import BatchClient
 from httpx import HTTPStatusError
+import os
 
 __INFO__ = {
     "Category": "Tools",
@@ -68,17 +69,18 @@ async def speechtotext(event):
             "language": lang.lower(),
         },
     }
-    bclient = BatchClient(settings)
-    try:
-        jobid = bclient.submit_job(audio=file, transcription_config=config)
-        transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
-    except HTTPStatusError as error:
-        if error.response.status_code == 401:
-            return await event.edit(client.getstrings(STRINGS)["invkey"])
-        elif error.response.status_code == 400:
-            return await event.edit(client.getstrings(STRINGS)["errortext"].format(error.response.json()['detail']))
-        else:
+    with BatchClient(settings) as bclient:
+        try:
+            jobid = bclient.submit_job(audio=file, transcription_config=config)
+            transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
+        except HTTPStatusError as error:
+            if error.response.status_code == 401:
+                return await event.edit(client.getstrings(STRINGS)["invkey"])
+            elif error.response.status_code == 400:
+                return await event.edit(client.getstrings(STRINGS)["errortext"].format(error.response.json()['detail']))
+            else:
+                return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
+        except Exception as error:
             return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
-    except Exception as error:
-        return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
-    await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
+        await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
+    os.remove(file)
