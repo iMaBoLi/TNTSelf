@@ -44,7 +44,7 @@ async def speechtext(event):
     
 async def speechtotext(event):
     lang = str(event.pattern_match.group(1))
-    if reply:= event.checkReply(["Music", "Voice"]):
+    if reply:= event.checkReply(["Music", "Voice", "Video"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
