@@ -38,10 +38,8 @@ def getstrings(STRINGS):
     for element in STRINGS:
         text = STRINGS[element]
         if type(text) == str:
-            STR = client.DB.get_key("EMOJI_SIMBEL") or "❃"
-            CMD = client.DB.get_key("CMD_SIMBEL") or "."
-            text = text.replace("{STR}", STR)
-            text = text.replace("{CMD}", CMD)
+            text = text.replace("{STR}", client.STR)
+            text = text.replace("{CMD}", client.CMD)
         NEWSTR.update({element: text})
     return NEWSTR
 
