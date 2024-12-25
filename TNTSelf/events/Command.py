@@ -32,7 +32,7 @@ def Command(
                 event.is_bot = event.sender.bot if isinstance(event.sender, types.User) else False
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
-                if checkCmd and event.text and client.functions.checkCmd(event.text): return
+                if checkCmd and event.text and client.functions.check_Cmd(event.text): return
                 blacks = event.client.DB.get_key("BLACK_LIST") or []
                 event.is_black = True if event.sender_id in blacks else False
                 whites = event.client.DB.get_key("WHITE_LIST") or []
@@ -40,8 +40,6 @@ def Command(
                 if not event.is_sudo and event.is_black: return
                 if event.via_bot_id: return
                 await func(event)
-                if event.is_sudo:
-                    await event.reply("Kos")
             except:
                 client.LOGS.error(format_exc())
                 errortext = f"**• Error :**\n\n`{format_exc()}`"
