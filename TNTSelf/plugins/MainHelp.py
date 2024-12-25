@@ -97,13 +97,26 @@ def gethelp(event, plugin):
         if len(info["Commands"]) != (i + 1):
             text += "\n┈━━═ ☆ ═━━┈\n"
     return text
+    
+def search_cmd(query):
+    query = query.split(" ")[0].lower()
+    for plugin in client.HELP:
+        plname = plugin.replace(" ", "").lower()
+        if query == plname:
+            return plugin
+        for com in client.HELP[plugin]["Commands"]:
+            com = com.split(" ")[0].lower()
+            search = re.search(query, com)
+            if search:
+                return plugin
+    return None
 
 @client.Command(command="Help ?(.*)?")
 async def help(event):
     await event.edit(client.STRINGS["wait"])
     pname = event.pattern_match.group(1)
     if pname:
-        plugin = client.functions.searchCmd(pname)
+        plugin = search_cmd(pname)
         if not plugin:
             return await event.edit(client.getstrings(STRINGS)["notfound"].format(pname))
         text = gethelp(event, plugin)
