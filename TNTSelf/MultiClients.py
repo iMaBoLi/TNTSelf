@@ -5,25 +5,32 @@ import asyncio
 import logging
 
 class MultiClients:
-    def __init__(self, sessions):
+    def __init__(self, sessions, logger):
         self.sessions = sessions
         self.clients = list()
+        self.logger = logger
         for session in self.sessions:
             api_id = self.sessions[session]["api_id"]
             api_hash = self.sessions[session]["api_hash"]
             sessionstring = self.sessions[session]["session"]
             botsession = self.sessions[session]["botsession"]
-            _cli = TelegramClient(
-                session=StringSession(sessionstring),
-                api_id=int(api_id),
-                api_hash=api_hash,
-            ).start()
-            _cli.bot = TelegramClient(
-                session=StringSession(botsession),
-                api_id=int(api_id),
-                api_hash=api_hash,
-            ).start()
-            self.clients.append(_cli)
+            self.logger.info(f"• Setup Self ( {session} ) ...")
+            try:
+                _cli = TelegramClient(
+                    session=StringSession(sessionstring),
+                    api_id=int(api_id),
+                    api_hash=api_hash,
+                ).start()
+                _cli.bot = TelegramClient(
+                    session=StringSession(botsession),
+                    api_id=int(api_id),
+                    api_hash=api_hash,
+                ).start()
+                self.clients.append(_cli)
+            except:
+                self.logger.error(f"• Error In Setup Self ( {session} ) :")
+                self.logger.error(format_exc())
+            self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
             
     def on(self, event):
         def decorator(func):
@@ -77,3 +84,4 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
         setattr(client.bot, "BACKUP", BACKUP)
+        self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
