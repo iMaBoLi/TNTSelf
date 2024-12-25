@@ -25,6 +25,7 @@ STRINGS = {
     "setapi": "**{STR} The Speech Text ApiKey** ( `{}` ) **Has Been Saved!**",
     "notapi": "**{STR} The Speech Text ApiKey Is Not Saved!**",
     "converting": "**{STR} Converting Your Speech To Text With Language** ( `{}` ) **...**",
+    "invkey": "**{STR} The Speech Text ApiKey Is Invalid!**",
     "errortext": "**{STR} The Convert Is Not Completed!**\n\n**{STR} Error:** ( `{}` )",
     "errorlang": "**{STR} The Language** ( `{}` ) **Is Not Available!**",
     "speechtext": "**{STR} The Speech Converted To Text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:**\n\n`{}`",
@@ -65,8 +66,13 @@ async def speechtotext(event):
     try:
         jobid = bclient.submit_job(audio=file, transcription_config=config)
         transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
+    except HTTPStatusError as error:
+        if error.response.status_code == 401:
+            return await event.edit(client.getstrings(STRINGS)["invkey"])
+        elif error.response.status_code == 400:
+            return await event.edit(client.getstrings(STRINGS)["errortext"].format(error.response.json()['detail']))
+        else:
+            return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
     except Exception as error:
-        if "400 Bad Request" in str(error):
-            return await event.edit(client.getstrings(STRINGS)["errorlang"].format(lang))
-        return await event.edit(client.getstrings(STRINGS)["errortext"].format(error))
+        return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
     await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
