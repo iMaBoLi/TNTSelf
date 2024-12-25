@@ -43,9 +43,9 @@ async def speechtext(event):
     apikey = event.client.DB.get_key("SPEECH_APIKEY") or ""
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["notapi"])
-    event.client.loop.create_task(convert(event))
+    event.client.loop.create_task(speechtotext(event, apikey))
     
-async def convert(event):
+async def speechtotext(event, apikey):
     lang = str(event.pattern_match.group(1))
     if reply:= event.checkReply(["Music", "Voice"]):
         return await event.edit(reply)
@@ -54,7 +54,7 @@ async def convert(event):
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["converting"].format(lang))
-    settings = ConnectionSettings(url="https://asr.api.speechmatics.com/v2", auth_token=API_KEY)
+    settings = ConnectionSettings(url="https://asr.api.speechmatics.com/v2", auth_token=apikey)
     config = {
         "type": "transcription",
         "transcription_config": {
