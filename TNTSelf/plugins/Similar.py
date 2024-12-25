@@ -45,9 +45,9 @@ def search_Cmd(query):
 async def sendsimilar(event):
     if event.chat_id != event.client.REALM: return
     if not event.text: return
-    query, simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
+    simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
     if simmode == "ON" and client.functions.check_Cmd(event.text):
-        simCMDS = search_Cmd(event.raw_text)
+        query, simCMDS = search_Cmd(event.raw_text)
         if simCMDS:
             commands = client.getstrings(STRINGS)["similar"].format(query.title())
             for command in simCMDS:    
