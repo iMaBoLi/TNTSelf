@@ -51,7 +51,7 @@ LISTS = {
 @client.Command(command="Lists")
 async def lists(event):
     await event.edit(client.STRINGS["wait"])
-    res = await client.inline_query(client.bot.me.username, "Lists")
+    res = await event.client.inline_query(event.client.bot.me.username, "Lists")
     await res[0].click(event.chat_id)
     await event.delete()
 
@@ -81,7 +81,7 @@ async def calllists(event):
 async def getlistitems(event):
     listname = str(event.data_match.group(1).decode('utf-8'))
     getdb = LISTS[listname]
-    lists = client.DB.get_key(getdb)
+    lists = event.client.DB.get_key(getdb)
     if not lists:
         return await event.answer(client.getstrings(STRINGS)["emptylist"].format(listname), alert=True)
     text = client.getstrings(STRINGS)["getlist"].format(listname)
@@ -94,7 +94,7 @@ async def getlistitems(event):
 async def cleanlist(event):
     listname = str(event.data_match.group(1).decode('utf-8'))
     getdb = LISTS[listname]
-    client.DB.del_key(getdb)
+    event.client.DB.del_key(getdb)
     text = client.getstrings(STRINGS)["cleanlist"].format(listname)
     await event.edit(text=text)
 
