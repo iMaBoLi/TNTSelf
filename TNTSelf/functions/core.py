@@ -38,14 +38,6 @@ def getstrings(STRINGS):
         NEWSTR.update({element: text})
     return NEWSTR
 
-def checkCmd(text):
-    if not text: return False
-    for command in client.COMMANDS:
-        search = re.search(command, text)
-        if search:
-            return True
-    return False
-
 SPAMS = {}
 def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
     antimode = event.client.DB.get_key("ANTI_SPAM") or "ON"
