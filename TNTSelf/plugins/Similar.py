@@ -31,10 +31,9 @@ async def similarmode(event):
 def search_Cmd(query):
     query = query.split(" ")[0].lower()
     simCMDS = []
-    CMD = client.DB.get_key("CMD_SIMBEL") or "."
     for plugin in client.HELP:
         for command in client.HELP[plugin]["Commands"]:
-            simcom = command.replace("{CMD}", CMD)
+            simcom = command.replace("{CMD}", client.CMD)
             cname = simcom.split(" ")[0].lower()
             search = re.search(query, cname)
             if search:
