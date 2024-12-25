@@ -1,7 +1,7 @@
 from TNTSelf import client
 
 __INFO__ = {
-    "Category": "Practical",
+    "Category": "Setting",
     "Name": "Similar",
     "Info": {
         "Help": "To Setting Send Similar Commands!",
