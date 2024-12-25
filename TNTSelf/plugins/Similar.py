@@ -17,7 +17,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "change": "**{STR} The Send Similar Commands Has Been {}!**",
-    "similar": "**{STR} Similar Commands:**",
+    "similar": "**{STR} Similar Commands:**\n\n",
 }
 
 @client.Command(command="Similar (On|Off)")
