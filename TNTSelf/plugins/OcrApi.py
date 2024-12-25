@@ -7,9 +7,21 @@ __INFO__ = {
     "Info": {
         "Help": "To Extract Text From Your Photos!",
         "Commands": {
-            "{CMD}SetOcrKey <Key>": "Set Ocr Api Key!",
-            "{CMD}Ocr <Lang>": "Get Ocr Result White Language!",
-            "{CMD}OcrLangs": "Get Ocr Languages!",
+            "{CMD}SetOcrKey <Key>": {
+                "Help": "To Setting OcrApi Key",
+                "Input": {
+                    "<Key>": "OcrApi Key",
+                },
+            },
+            "{CMD}Ocr <Lang>": {
+                "Help": "To Get Ocr Text",
+                "Input": {
+                    "<Lang>": "Ocr Language",
+                },
+            },
+            "{CMD}OcrLangs": {
+                "Help": "To Get Ocr Languages",
+            },
         },
     },
 }
