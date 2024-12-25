@@ -65,7 +65,7 @@ def gethelp(event, plugin):
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
         CMD = event.client.DB.get_key("CMD_SIMBEL") or "."
-        cname = command.replace("{CMD}", CMD)
+        cname = command.replace("{CMD}", client.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
