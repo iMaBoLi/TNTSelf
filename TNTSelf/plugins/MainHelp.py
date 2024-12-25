@@ -105,7 +105,8 @@ def search_plugin(query):
         if query == plname:
             return plugin
         for com in client.HELP[plugin]["Commands"]:
-            search = re.search(query, com.lower())
+            com = com.split(" ")[0].lower()
+            search = re.search(query, com)
             if search:
                 return plugin
     return None
