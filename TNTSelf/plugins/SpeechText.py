@@ -9,11 +9,7 @@ __INFO__ = {
     "Info": {
         "Help": "To Convert Your Voice And Speech To Text!",
         "Commands": {
-            "{CMD}SText": {
-                "Help": "To Convert To Text",
-                "Reply": ["Music", "Voice"],
-            },
-            "{CMD}SText <Lang>": {
+            "{CMD}SSpeech <Lang>": {
                 "Help": "To Convert To Text",
                 "Input": {
                     "<Lang>": "Text Language",
@@ -26,27 +22,37 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
+    "setapi": "**{STR} The Speech Text ApiKey** ( `{}` ) **Has Been Saved!**",
+    "notapi": "**{STR} The Speech Text ApiKey Is Not Saved!**",
     "converting": "**{STR} Converting Your Speech To Text With Language** ( `{}` ) **...**",
     "errortext": "**{STR} The Convert Is Not Completed!**\n\n**{STR} Error:** ( `{}` )",
     "errorlang": "**{STR} The Language** ( `{}` ) **Is Not Available!**",
     "speechtext": "**{STR} The Speech Converted To Text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:** ( `{}` )",
 }
 
-API_KEY = "MxnMTXmF9LfkF09by0OQEHD0OgqsjwDc"
+@client.Command(command="SetSpeechKey (.*)")
+async def setspeechkey(event):
+    await event.edit(client.STRINGS["wait"])
+    api = event.pattern_match.group(1)
+    event.client.DB.set_key("SPEECH_APIKEY", api)
+    await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="SText ?(.*)?")
+@client.Command(command="SSpeech (.*)")
 async def speechtext(event):
     await event.edit(client.STRINGS["wait"])
-    client.loop.create_task(convert(event))
+    apikey = event.client.DB.get_key("SPEECH_APIKEY") or ""
+    if not apikey:
+        return await event.edit(client.getstrings(STRINGS)["notapi"])
+    event.client.loop.create_task(convert(event))
     
 async def convert(event):
-    lang = str(event.pattern_match.group(1) or "en")
+    lang = str(event.pattern_match.group(1))
     if reply:= event.checkReply(["Music", "Voice"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    file = await client.fast_download(event.reply_message, progress_callback=callback)
+    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["converting"].format(lang))
     settings = ConnectionSettings(url="https://asr.api.speechmatics.com/v2", auth_token=API_KEY)
     config = {
