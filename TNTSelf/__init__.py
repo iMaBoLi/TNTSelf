@@ -21,7 +21,7 @@ DATA = open(MAINCONFIG, "r").read()
 SESSIONS = eval(DATA)
 
 try:
-    client = MultiClients(sessions=SESSIONS)
+    client = MultiClients(sessions=SESSIONS, logger=LOGS)
 except Exception as error:
     LOGS.error("• Error In Logins:")
     LOGS.error(format_exc())
