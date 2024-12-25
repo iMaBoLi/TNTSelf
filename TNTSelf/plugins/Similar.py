@@ -36,7 +36,7 @@ async def sendsimilar(event):
         if search:
             commands = client.getstrings(STRINGS)["similar"]
             for command in client.HELP[search]["Commands"]:    
-                CMD = event.client.DB.get_key("CMD_SIMBEL") or "."
+                CMD = client.DB.get_key("CMD_SIMBEL") or "."
                 cname = command.replace("{CMD}", CMD)
                 commands += f"%%`{cname}`%%\n"
             await event.reply(commands)
