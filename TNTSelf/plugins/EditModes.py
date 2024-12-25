@@ -51,11 +51,15 @@ async def editmodes(event):
     elif editmode == "Italic":
         await event.edit("__" + event.raw_text + "__")
     elif editmode == "Underline":
-        await event.edit("<u>" + event.raw_text + "</u>", parse_mode="HTML")
+        await event.edit("//" + event.raw_text + "//")
     elif editmode == "Strike":
         await event.edit("~~" + event.raw_text + "~~")
     elif editmode == "Spoiler":
         await event.edit("||" + event.raw_text + "||")
+    elif editmode == "Pre":
+        await event.edit("```" + event.raw_text + "```")
+    elif editmode == "Quote":
+        await event.edit("%%" + event.raw_text + "%%")
     elif editmode == "Hashtag":
         newtext = event.raw_text.replace(" ", "_")
         newtext = newtext.replace("\n", "_")
