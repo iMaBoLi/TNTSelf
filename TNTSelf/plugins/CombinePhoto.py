@@ -43,10 +43,10 @@ async def verticalcombine(event):
     count = count if count <= 100 else 100
     photos = []
     for i in range(count):
-        getmsg = await client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
         mtype = getmsg.mediatype()
         if getmsg and getmsg.media and "Photo" in mtype:
-            photo = await client.download_media(getmsg.media, client.PATH)
+            photo = await getmsg.download_media(event.client.PATH)
             photos.append(photo)
     await event.edit(client.getstrings(STRINGS)["vercoming"].format(len(photos)))
     widths = 0
@@ -65,11 +65,11 @@ async def verticalcombine(event):
         nphoto = nphoto.resize((rowidth, height))
         newimg.paste(nphoto, (5, cheight))
         cheight += height + 5
-    newphoto = client.PATH + "VerticalCombine.png"
+    newphoto = event.client.PATH + "VerticalCombine.png"
     newimg.save(newphoto)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["vercom"].format(len(photos))
-    await client.send_file(event.chat_id, newphoto, force_document=True, caption=caption, progress_callback=callback)
+    await event.client.send_file(event.chat_id, newphoto, force_document=True, caption=caption, progress_callback=callback)
     os.remove(newphoto)
     for photo in photos:
         os.remove(photo)
@@ -84,10 +84,10 @@ async def horizontalcombine(event):
     count = count if count <= 100 else 100
     photos = []
     for i in range(count):
-        getmsg = await client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
         mtype = getmsg.mediatype()
         if getmsg and getmsg.media and "Photo" in mtype:
-            photo = await client.download_media(getmsg.media, client.PATH)
+            photo = await getmsg.download_media(event.client.PATH)
             photos.append(photo)
     await event.edit(client.getstrings(STRINGS)["horcoming"].format(len(photos)))
     heights = 0
@@ -106,11 +106,11 @@ async def horizontalcombine(event):
         nphoto = nphoto.resize((width, roheight))
         newimg.paste(nphoto, (cwidth, 5))
         cwidth += width + 5
-    newphoto = client.PATH + "HorizontalCombine.png"
+    newphoto = event.client.PATH + "HorizontalCombine.png"
     newimg.save(newphoto)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["horcom"].format(len(photos))
-    await client.send_file(event.chat_id, newphoto, force_document=True, caption=caption, progress_callback=callback)
+    await event.client.send_file(event.chat_id, newphoto, force_document=True, caption=caption, progress_callback=callback)
     os.remove(newphoto)
     for photo in photos:
         os.remove(photo)
