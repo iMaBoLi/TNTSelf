@@ -84,7 +84,7 @@ STRINGS = {
 async def lovemode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
-    client.DB.set_key("LOVE_MODE", change)
+    event.client.DB.set_key("LOVE_MODE", change)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
@@ -93,13 +93,13 @@ async def addlove(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    loves = client.DB.get_key("LOVE_LIST") or []
-    info = await client.get_entity(event.userid)
+    loves = event.client.DB.get_key("LOVE_LIST") or []
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid in loves:
         return await event.edit(client.getstrings(STRINGS)["notall"].format(mention))
     loves.append(event.userid)
-    client.DB.set_key("LOVE_LIST", loves)
+    event.client.DB.set_key("LOVE_LIST", loves)
     await event.edit(client.getstrings(STRINGS)["add"].format(mention))
     
 @client.Command(command="DelLove", userid=True)
@@ -107,19 +107,19 @@ async def dellove(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    loves = client.DB.get_key("LOVE_LIST") or []
-    info = await client.get_entity(event.userid)
+    loves = event.client.DB.get_key("LOVE_LIST") or []
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid not in loves:
         return await event.edit(client.getstrings(STRINGS)["notin"].format(mention))  
     loves.remove(event.userid)
-    client.DB.set_key("LOVE_LIST", loves)
+    event.client.DB.set_key("LOVE_LIST", loves)
     await event.edit(client.getstrings(STRINGS)["del"].format(mention))
     
 @client.Command(command="LoveList")
 async def lovelist(event):
     await event.edit(client.STRINGS["wait"])
-    loves = client.DB.get_key("LOVE_LIST") or []
+    loves = event.client.DB.get_key("LOVE_LIST") or []
     if not loves:
         return await event.edit(client.getstrings(STRINGS)["empty"])
     text = client.getstrings(STRINGS)["list"]
@@ -132,10 +132,10 @@ async def lovelist(event):
 @client.Command(command="CleanLoveList")
 async def cleanlovelist(event):
     await event.edit(client.STRINGS["wait"])
-    loves = client.DB.get_key("LOVE_LIST") or []
+    loves = event.client.DB.get_key("LOVE_LIST") or []
     if not loves:
         return await event.edit(client.getstrings(STRINGS)["aempty"])
-    client.DB.del_key("LOVE_LIST")
+    event.client.DB.del_key("LOVE_LIST")
     await event.edit(client.getstrings(STRINGS)["clean"])
 
 @client.Command(command="SetLove")
@@ -144,54 +144,54 @@ async def savelove(event):
     if reply:= event.checkReply():
         return await event.edit(reply)
     info = await event.reply_message.save()
-    client.DB.set_key("LOVE_MESSAGE", info)
+    event.client.DB.set_key("LOVE_MESSAGE", info)
     await event.edit(client.getstrings(STRINGS)["setlove"])
 
 @client.Command(command="DeleteLove")
 async def deletelove(event):
     await event.edit(client.STRINGS["wait"])
-    mlove = client.DB.get_key("LOVE_MESSAGE") or {}
+    mlove = event.client.DB.get_key("LOVE_MESSAGE") or {}
     if not mlove:
         return await event.edit(client.getstrings(STRINGS)["notlove"])
-    client.DB.del_key("LOVE_MESSAGE")
+    event.client.DB.del_key("LOVE_MESSAGE")
     await event.edit(client.getstrings(STRINGS)["dellove"])
 
 @client.Command(command="GetLove")
 async def getlove(event):
     await event.edit(client.STRINGS["wait"])
-    mlove = client.DB.get_key("LOVE_MESSAGE") or {}
+    mlove = event.client.DB.get_key("LOVE_MESSAGE") or {}
     if not mlove:
         return await event.edit(client.getstrings(STRINGS)["notlove"])
-    getmsg = await client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
+    getmsg = await event.client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
     await event.respond(getmsg)
     await event.delete()
 
 @client.Command(command="AddLoveTime (.*)")
 async def addlovetime(event):
     await event.edit(client.STRINGS["wait"])
-    times = client.DB.get_key("LOVETIME_LIST") or []
+    times = event.client.DB.get_key("LOVETIME_LIST") or []
     newtime = str(event.pattern_match.group(1))
     if newtime in times:
         return await event.edit(client.getstrings(STRINGS)["newnot"].format(newtime))  
     times.append(newtime)
-    client.DB.set_key("LOVETIME_LIST", times)
+    event.client.DB.set_key("LOVETIME_LIST", times)
     await event.edit(client.getstrings(STRINGS)["newadd"].format(newtime))
     
 @client.Command(command="DelLoveTime (.*)")
 async def dellovetime(event):
     await event.edit(client.STRINGS["wait"])
-    times = client.DB.get_key("LOVETIME_LIST") or []
+    times = event.client.DB.get_key("LOVETIME_LIST") or []
     newtime = str(event.pattern_match.group(1))
     if newtime not in times:
         return await event.edit(client.getstrings(STRINGS)["delnot"].format(newtime))  
     times.remove(newtime)
-    client.DB.set_key("LOVETIME_LIST", times)
+    event.client.DB.set_key("LOVETIME_LIST", times)
     await event.edit(client.getstrings(STRINGS)["deltime"].format(newtime))
 
 @client.Command(command="LoveTimeList")
 async def lovetimelist(event):
     await event.edit(client.STRINGS["wait"])
-    times = client.DB.get_key("LOVETIME_LIST") or []
+    times = event.client.DB.get_key("LOVETIME_LIST") or []
     if not times:
         return await event.edit(client.getstrings(STRINGS)["emptytime"])
     text = client.getstrings(STRINGS)["listtime"]
@@ -204,25 +204,24 @@ async def lovetimelist(event):
 @client.Command(command="CleanLoveTimeList")
 async def cleanlovetimes(event):
     await event.edit(client.STRINGS["wait"])
-    times = client.DB.get_key("LOVETIME_LIST") or []
+    times = event.client.DB.get_key("LOVETIME_LIST") or []
     if not times:
         return await event.edit(client.getstrings(STRINGS)["aemptytime"])
-    client.DB.del_key("LOVETIME_LIST")
+    event.client.DB.del_key("LOVETIME_LIST")
     await event.edit(client.getstrings(STRINGS)["cleantime"])
 
-@aiocron.crontab("*/1 * * * *")
-async def autolove():
+async def autolove(sinclient):
     jtime = datetime.now()
-    times = client.DB.get_key("LOVETIME_LIST") or []
+    times = event.client.DB.get_key("LOVETIME_LIST") or []
     if jtime.strftime("%H:%M") not in times: return
-    lmode = client.DB.get_key("LOVE_MODE") or "OFF"
+    lmode = event.client.DB.get_key("LOVE_MODE") or "OFF"
     if lmode == "ON":
-        mlove = client.DB.get_key("LOVE_MESSAGE") or {}
-        loves = client.DB.get_key("LOVE_LIST") or []
+        mlove = event.client.DB.get_key("LOVE_MESSAGE") or {}
+        loves = event.client.DB.get_key("LOVE_LIST") or []
         if not mlove: return
         for love in loves:
-            info = await client.get_entity(int(love))
-            getmsg = await client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
+            info = await event.client.get_entity(int(love))
+            getmsg = await event.client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
             VARS = {
                 "TIME": jtime.strftime("%H:%M"),
                 "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
@@ -233,4 +232,7 @@ async def autolove():
             }
             for VAR in VARS:
                 getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
-            await client.send_message(int(love), getmsg)
+            await event.client.send_message(int(love), getmsg)
+ 
+for sinclient in client.clients:
+    aiocron.crontab("*/1 * * * *", autolove(sinclient))
