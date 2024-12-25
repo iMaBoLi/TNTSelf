@@ -1,22 +1,19 @@
 from TNTSelf import client
 
-Commands = {}
-PATTERN = ""
-for Mode in client.functions.EDITS:
-    PATTERN += Mode + "|"
-    Cmd = "{CMD}" + Mode + " <On-Off>"
-    infoCmd = {
-        "Help": f"To Turn On-Off {Mode} Edit Mode",
-    }
-    Commands.update({Cmd: infoCmd})
-PATTERN = PATTERN[:-1]
-
 __INFO__ = {
     "Category": "Practical",
     "Name": "Edit Modes",
     "Info": {
         "Help": "To Setting Edit Modes For Your Texts!",
-        "Commands": Commands,
+        "Commands": {
+            "{CMD}E<Mode> <On-Off>": {
+                "Help": f"To Turn On-Off Edit Modes",
+                "Input": {
+                    "<Mode>": "Edit Mode",
+                },
+                "Vars": client.functions.EDITS,
+            },
+        },
     },
 }
 client.functions.AddInfo(__INFO__)
@@ -25,7 +22,12 @@ STRINGS = {
     "editmode": "**{STR} The Edit Mode** ( `{}` ) **Has Been {}!**"
 }
 
-@client.Command(command=f"({PATTERN}) (On|Off)")
+PATTERN = ""
+for Mode in client.functions.EDITS:
+    PATTERN += Mode + "|"
+PATTERN = PATTERN[:-1]
+
+@client.Command(command=f"E({PATTERN}) (On|Off)")
 async def editmodechanger(event):
     await event.edit(client.STRINGS["wait"])
     editmode = event.pattern_match.group(1).title()
