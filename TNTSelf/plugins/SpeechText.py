@@ -9,6 +9,12 @@ __INFO__ = {
     "Info": {
         "Help": "To Convert Your Voice And Speech To Text!",
         "Commands": {
+            "{CMD}SetSpeechKey <Key>": {
+                "Help": "To Setting Speech Text Key",
+                "Input": {
+                    "<Key>": "Speec Text Key",
+                },
+            },
             "{CMD}SSpeech <Lang>": {
                 "Help": "To Convert To Text",
                 "Input": {
