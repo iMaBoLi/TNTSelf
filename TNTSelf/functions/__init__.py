@@ -38,6 +38,9 @@ def add_vars():
             os.mkdir(PATH)
         setattr(sinclient, "PATH", PATH)
         setattr(sinclient.bot, "PATH", PATH)
+        
+    setattr(client, "CMD", ".")
+    setattr(client, "STR", "✧˚")
     
     setattr(client, "Command", Command)
     setattr(client, "Callback", Callback)
