@@ -6,6 +6,25 @@ import time
 import os
 import shutil
 
+def check_Cmd(text):
+    for command in client.COMMANDS:
+        search = re.search(command, text)
+        if search:
+            return True
+    return False
+
+def search_Cmd(query):
+    query = query.split(" ")[0].lower()
+    for plugin in client.HELP:
+        plname = plugin.replace(" ", "").lower()
+        if query == plname:
+            return plugin
+        for com in client.HELP[plugin]["Commands"]:
+            com = com.split(" ")[0].lower()
+            if query == com:
+                return plugin
+    return None
+
 def create_font(newtime, timefont):
     newtime = str(newtime)
     if str(timefont) == "random2":
