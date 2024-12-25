@@ -7,8 +7,16 @@ __INFO__ = {
     "Info": {
         "Help": "To Remove Background From Your Photos!",
         "Commands": {
-            "{CMD}SetRmBgKey <Key>": None,
-            "{CMD}RmBg <Reply(Photo)>": None,
+            "{CMD}SetRmBgKey <Key>": {
+                "Help": "To Setting RemoveBg Key",
+                "Input": {
+                    "<Key>": "RemoveBg Key",
+                },
+            },
+            "{CMD}RmBg": {
+                "Help": "To Remove Background",
+                "Reply": ["Photo"],
+            },
         },
     },
 }
