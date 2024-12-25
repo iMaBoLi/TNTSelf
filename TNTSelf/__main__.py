@@ -27,7 +27,6 @@ installed = len(PLUGINS) - len(notplugs)
 client.LOGS.info(f"• Successfully Installed {installed} Plugin From Main Plugins!")
 client.LOGS.info(f"• Not Installed {len(notplugs)} Plugin From Main Plugins!")
 for plug in notplugs:
-    #client.LOGS.info(f"• {plug}")
     client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
 client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
@@ -36,7 +35,13 @@ client.LOGS.info("\n----------------------------------------\n  • Starting TNT
 
 async def send_setup(sinclient):
     message = f"**👋 TNT Self Has Been Start Now !**\n\n**🧒 User :** {client.functions.mention(sinclient.me)}\n**🤖 Manager :** {client.functions.mention(sinclient.bot.me)}"
-    await sinclient.bot.send_message(sinclient.REALM, message)
+    try:
+        await sinclient.bot.send_message(sinclient.REALM, message)
+    except:
+        try:
+            await sinclient.bot.send_message(sinclient.me.id, message)
+        except:
+            pass
 
 for sinclient in client.clients:
     sinclient.loop.run_until_complete(send_setup(sinclient))
