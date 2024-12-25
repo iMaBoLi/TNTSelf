@@ -40,17 +40,17 @@ async def setspeechkey(event):
 @client.Command(command="SSpeech (.*)")
 async def speechtext(event):
     await event.edit(client.STRINGS["wait"])
-    apikey = event.client.DB.get_key("SPEECH_APIKEY") or ""
-    if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["notapi"])
-    event.client.loop.create_task(speechtotext(event, apikey))
+    event.client.loop.create_task(speechtotext(event))
     
-async def speechtotext(event, apikey):
+async def speechtotext(event):
     lang = str(event.pattern_match.group(1))
     if reply:= event.checkReply(["Music", "Voice"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    apikey = event.client.DB.get_key("SPEECH_APIKEY") or ""
+    if not apikey:
+        return await event.edit(client.getstrings(STRINGS)["notapi"])
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["converting"].format(lang))
