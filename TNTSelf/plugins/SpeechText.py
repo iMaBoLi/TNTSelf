@@ -66,7 +66,7 @@ async def speechtotext(event):
         jobid = bclient.submit_job(audio=file, transcription_config=config)
         transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
     except Exception as error:
-        if "400 Bad Request" in error:
+        if "400 Bad Request" in str(error):
             return await event.edit(client.getstrings(STRINGS)["errorlang"].format(lang))
         return await event.edit(client.getstrings(STRINGS)["errortext"].format(error))
     await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
