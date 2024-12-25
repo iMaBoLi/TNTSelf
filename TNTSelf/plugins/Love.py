@@ -210,29 +210,29 @@ async def cleanlovetimes(event):
     event.client.DB.del_key("LOVETIME_LIST")
     await event.edit(client.getstrings(STRINGS)["cleantime"])
 
-async def autolove(sinclient):
-    jtime = datetime.now()
-    times = event.client.DB.get_key("LOVETIME_LIST") or []
-    if jtime.strftime("%H:%M") not in times: return
-    lmode = event.client.DB.get_key("LOVE_MODE") or "OFF"
-    if lmode == "ON":
-        mlove = event.client.DB.get_key("LOVE_MESSAGE") or {}
-        loves = event.client.DB.get_key("LOVE_LIST") or []
-        if not mlove: return
-        for love in loves:
-            info = await event.client.get_entity(int(love))
-            getmsg = await event.client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
-            VARS = {
-                "TIME": jtime.strftime("%H:%M"),
-                "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-                "HEART": random.choice(client.functions.HEARTS),
-                "NAME": info.first_name,
-                "MENTION": client.functions.mention(info),
-                "USERNAME": info.username,
-            }
-            for VAR in VARS:
-                getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
-            await event.client.send_message(int(love), getmsg)
- 
-for sinclient in client.clients:
-    aiocron.crontab("*/1 * * * *", autolove(sinclient))
+@aiocron.crontab("*/1 * * * *")
+async def autolove():
+    for sinclient in client.clients:
+        jtime = datetime.now()
+        times = sinclient.DB.get_key("LOVETIME_LIST") or []
+        if jtime.strftime("%H:%M") not in times: return
+        lmode = sinclient.DB.get_key("LOVE_MODE") or "OFF"
+        if lmode == "ON":
+            mlove = sinclient.DB.get_key("LOVE_MESSAGE") or {}
+            loves = sinclient.DB.get_key("LOVE_LIST") or []
+            if not mlove: return
+            for love in loves:
+                info = await sinclient.get_entity(int(love))
+                getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
+                VARS = {
+                    "TIME": jtime.strftime("%H:%M"),
+                    "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
+                    "HEART": random.choice(client.functions.HEARTS),
+                    "NAME": info.first_name,
+                    "MENTION": client.functions.mention(info),
+                    "USERNAME": info.username,
+                }
+                for VAR in VARS:
+                    getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+                await sinclient.send_message(int(love), getmsg)
+    
