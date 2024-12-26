@@ -8,10 +8,22 @@ __INFO__ = {
     "Info": {
         "Help": "To Convert Your Photo Formats!",
         "Commands": {
-            "{CMD}ToPhoto <Reply(Sticker)>": None,
-            "{CMD}ToSticker <Reply(Photo)>": None,
-            "{CMD}ToJPG <Reply(Photo-PNG)>": None,
-            "{CMD}ToPNG <Reply(Photo-JPG)>": None,
+            "{CMD}ToPhoto": {
+                "Help": "Sticker To Photo",
+                "Reply": ["Sticker"],
+            },
+            "{CMD}ToSticker": {
+                "Help": "Photo To Sticker",
+                "Reply": ["Photo"],
+            },
+            "{CMD}ToJPG": {
+                "Help": "PNG Photo To JPG",
+                "Reply": ["PNG Photo"],
+            },
+            "{CMD}ToPNG": {
+                "Help": "JPG Photo To PNG",
+                "Reply": ["JPG Photo"],
+            },
         },
     },
 }
@@ -28,11 +40,11 @@ async def tophoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Sticker"]):
         return await event.edit(reply)
-    sticker = await event.reply_message.download_media(client.PATH)
-    photo = client.PATH + "StickerToPhoto.jpg"
+    sticker = await event.reply_message.download_media(event.client.PATH)
+    photo = event.client.PATH + "StickerToPhoto.jpg"
     img = Image.open(sticker)
     img.save(photo, format="jpeg")  
-    await client.send_file(event.chat_id, photo, caption=client.getstrings(STRINGS)["tophoto"])
+    await event.client.send_file(event.chat_id, photo, caption=client.getstrings(STRINGS)["tophoto"])
     os.remove(sticker)
     os.remove(photo)
     await event.delete()
@@ -42,11 +54,11 @@ async def tosticker(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    sticker = client.PATH + "PhotoToSticker.webp"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    sticker = event.client.PATH + "PhotoToSticker.webp"
     img = Image.open(photo)
     img.save(sticker, format="webp")  
-    await client.send_file(event.chat_id, sticker)
+    await event.client.send_file(event.chat_id, sticker)
     os.remove(photo)
     os.remove(sticker)
     await event.delete()
@@ -56,11 +68,11 @@ async def tojpg(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["PNG Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + "PngToJpg.jpg"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + "PngToJpg.jpg"
     img = Image.open(photo)
     img.save(newphoto, format="jpeg")  
-    await client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"])
+    await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"])
     os.remove(photo)
     os.remove(newphoto)
     await event.delete()
@@ -70,11 +82,11 @@ async def topng(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["JPG Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + "JpgToPng.png"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + "JpgToPng.png"
     img = Image.open(photo)
     img.save(newphoto, format="png")  
-    await client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"], force_document=True)
+    await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"], force_document=True)
     os.remove(photo)
     os.remove(newphoto)
     await event.delete()
