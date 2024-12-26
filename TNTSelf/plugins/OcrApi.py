@@ -37,10 +37,10 @@ STRINGS = {
     "langs": "**{STR} The Available OcrApi Languages:**\n\n"
 }
 
-def ocr_file(file, language):
+def ocr_file(event, file, language):
     payload = {
         "isOverlayRequired": True,
-        "apikey": client.DB.get_key("OCR_APIKEY"),
+        "apikey": event.client.DB.get_key("OCR_APIKEY"),
         "language": language,
     }
     with open(file, "rb") as fget:
@@ -58,7 +58,7 @@ def ocr_file(file, language):
 async def saveocrapi(event):
     await event.edit(client.STRINGS["wait"])
     api = event.pattern_match.group(1)
-    client.DB.set_key("OCR_APIKEY", api)
+    event.client.DB.set_key("OCR_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
 @client.Command(command="Ocr ?(.*)?")
@@ -67,12 +67,12 @@ async def ocrapi(event):
     lang = event.pattern_match.group(1) or "eng"
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    if not client.DB.get_key("OCR_APIKEY"):
+    if not event.client.DB.get_key("OCR_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     if not lang in client.functions.OCRLANGS:
         return await event.edit(client.getstrings(STRINGS)["notlang"])
     photo = await event.reply_message.download_media(client.PATH)
-    stat, res = ocr_file(photo, lang)
+    stat, res = ocr_file(event, photo, lang)
     if not stat:
         return await event.edit(client.getstrings(STRINGS)["notcom"].format(res))
     elif stat and not res:
