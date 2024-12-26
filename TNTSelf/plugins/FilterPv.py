@@ -44,28 +44,28 @@ STRINGS = {
 async def addfilterpv(event):
     await event.edit(client.STRINGS["wait"])
     word = str(event.pattern_match.group(1))
-    filterpvs = client.DB.get_key("FILTERPV_WORDS") or []
+    filterpvs = event.client.DB.get_key("FILTERPV_WORDS") or []
     if word in filterpvs:
-        return await event.edit(client.getstrings(STRINGS)["notall"].format(word))
+        return await event.editclient.getstrings(STRINGS)["notall"].format(word))
     filterpvs.append(word)
-    client.DB.set_key("FILTERPV_WORDS", filterpvs)
+    event.client.DB.set_key("FILTERPV_WORDS", filterpvs)
     await event.edit(client.getstrings(STRINGS)["add"].format(word))
     
 @client.Command(command="DelFilterPv (.*)")
 async def delfilterpv(event):
     await event.edit(client.STRINGS["wait"])
     word = str(event.pattern_match.group(1))
-    filterpvs = client.DB.get_key("FILTERPV_WORDS") or []
+    filterpvs = event.client.DB.get_key("FILTERPV_WORDS") or []
     if word not in filterpvs:
         return await event.edit(client.getstrings(STRINGS)["notin"].format(word))
     filterpvs.remove(word)
-    client.DB.set_key("FILTERPV_WORDS", filterpvs)
+    event.client.DB.set_key("FILTERPV_WORDS", filterpvs)
     await event.edit(client.getstrings(STRINGS)["del"].format(word))
     
 @client.Command(command="FilterPvList")
 async def filterpvlist(event):
     await event.edit(client.STRINGS["wait"])
-    filterpvs = client.DB.get_key("FILTERPV_WORDS") or []
+    filterpvs = event.client.DB.get_key("FILTERPV_WORDS") or []
     if not filterpvs:
         return await event.edit(client.getstrings(STRINGS)["empty"])
     text = client.getstrings(STRINGS)["list"]
@@ -78,10 +78,10 @@ async def filterpvlist(event):
 @client.Command(command="CleanFilterPvList")
 async def cleanfilterpv(event):
     await event.edit(client.STRINGS["wait"])
-    filterpvs = client.DB.get_key("FILTERPV_WORDS") or []
+    filterpvs = event.client.DB.get_key("FILTERPV_WORDS") or []
     if not filterpvs:
         return await event.edit(client.getstrings(STRINGS)["aempty"])
-    client.DB.del_key("FILTERPV_WORDS")
+    event.client.DB.del_key("FILTERPV_WORDS")
     await event.edit(client.getstrings(STRINGS)["clean"])
     
 @client.Command(onlysudo=False, allowedits=False)
@@ -94,7 +94,7 @@ async def filterpv(event):
         or event.is_bot
     ):
         return
-    words = client.DB.get_key("FILTERPV_WORDS") or []
+    words = event.client.DB.get_key("FILTERPV_WORDS") or []
     if not words: return
     for word in words:
         if word in event.text:
