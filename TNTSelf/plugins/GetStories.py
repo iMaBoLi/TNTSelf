@@ -45,18 +45,19 @@ async def getStories(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
-    stories = await client(functions.stories.GetPeerStoriesRequest(peer=event.userid))
+    stories = await event.client(functions.stories.GetPeerStoriesRequest(peer=event.userid))
     stories = stories.stories.stories
     if not stories:
         return await event.edit(client.getstrings(STRINGS)["not"].format(mention))
     await event.edit(client.getstrings(STRINGS)["sending"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await client.download_media(story.media)
+        sfile = await event.client.fast.download(story.media)
         caption = client.getstrings(STRINGS)["caption"].format(str(numstory))
-        await client.send_file(event.chat_id, sfile, caption=caption)        
+        upfile = await event.client.fast.upload(sfile)
+        await event.client.send_file(event.chat_id, upfile, caption=caption)        
         os.remove(sfile)
         numstory += 1
     await event.edit(client.getstrings(STRINGS)["sended"].format(mention))
@@ -66,18 +67,19 @@ async def getallStories(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
-    stories = await client(functions.stories.GetStoriesArchiveRequest(peer=event.userid, offset_id=0, limit=100))
+    stories = await event.client(functions.stories.GetStoriesArchiveRequest(peer=event.userid, offset_id=0, limit=100))
     stories = stories.stories
     if not stories:
         return await event.edit(client.getstrings(STRINGS)["notall"].format(mention))
     await event.edit(client.getstrings(STRINGS)["sendingall"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await client.download_media(story.media)
+        sfile = await event.client.fast.download(story.media)
         caption = client.getstrings(STRINGS)["captionall"].format(str(numstory))
-        await client.send_file(event.chat_id, sfile, caption=caption)        
+        upfile = await event.client.fast.upload(sfile)
+        await event.client.send_file(event.chat_id, upfile, caption=caption)
         os.remove(sfile)
         numstory += 1
     await event.edit(client.getstrings(STRINGS)["sendedall"].format(mention))
@@ -87,19 +89,20 @@ async def getpinStories(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
-    pinstories = await client(functions.stories.GetPinnedStoriesRequest(peer=event.userid, offset_id=0, limit=100))
+    pinstories = await event.client(functions.stories.GetPinnedStoriesRequest(peer=event.userid, offset_id=0, limit=100))
     if not pinstories:
         return await event.edit(client.getstrings(STRINGS)["notpin"].format(mention))
-    stories = await client(functions.stories.GetStoriesByIDRequest(peer=event.userid, id=pinstories.pinned_to_top))
+    stories = await event.client(functions.stories.GetStoriesByIDRequest(peer=event.userid, id=pinstories.pinned_to_top))
     stories = stories.stories
     await event.edit(client.getstrings(STRINGS)["sendingpin"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await client.download_media(story.media)
+        sfile = await event.client.fast.download(story.media)
         caption = client.getstrings(STRINGS)["captionpin"].format(str(numstory))
-        await client.send_file(event.chat_id, sfile, caption=caption)        
+        upfile = await event.client.fast.upload(sfile)
+        await event.client.send_file(event.chat_id, upfile, caption=caption)
         os.remove(sfile)
         numstory += 1
     await event.edit(client.getstrings(STRINGS)["sendedpin"].format(mention))
