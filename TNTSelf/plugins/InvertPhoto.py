@@ -26,12 +26,13 @@ async def invertphoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + "InvertPhoto.jpg"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + "InvertPhoto.jpg"
     img = Image.open(photo)
     newimg = ImageOps.invert(img)
     newimg.save(newphoto)
-    await client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["invert"])        
+    caption = client.getstrings(STRINGS)["invert"]
+    await event.client.send_file(event.chat_id, newphoto, caption=caption)        
     os.remove(photo)
     os.remove(newphoto)
     await event.delete()
