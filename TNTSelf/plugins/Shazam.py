@@ -30,7 +30,7 @@ async def searchshazam(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    file = await event.reply_message.download_media(client.PATH, progress_callback=callback)
+    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     shazam = Shazam()
     track = await shazam.recognize_song(file)
     if not track["matches"]:
