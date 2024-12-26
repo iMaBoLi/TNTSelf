@@ -30,7 +30,7 @@ async def leftall(event):
     type = event.pattern_match.group(1).upper()
     chats = []
     names = {"CHS": "Channel", "GPS": "Group"}
-    async for dialog in client.iter_dialogs():
+    async for dialog in event.client.iter_dialogs():
         if dialog.entity.to_dict()["_"] == "Channel":
             if type == "CHS" and dialog.entity.broadcast:
                 chid = dialog.id
@@ -42,5 +42,5 @@ async def leftall(event):
         return await event.edit(client.getstrings(STRINGS)["not"].format(names[type]))
     await event.edit(client.getstrings(STRINGS)["lefting"].format(len(chats), names[type]))
     for chat in chats:
-        await client(functions.channels.LeaveChannelRequest(channel=chat))
+        await event.client(functions.channels.LeaveChannelRequest(channel=chat))
     await event.edit(client.getstrings(STRINGS)["left"].format(len(chats), names[type]))
