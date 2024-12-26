@@ -13,6 +13,7 @@ __INFO__ = {
                 "Input": {
                     "<Color>": "Color For Photo",
                 },
+                "Reply": ["Photo"],
                 "Vars": ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Gray", "Gold"],
             },
         },
