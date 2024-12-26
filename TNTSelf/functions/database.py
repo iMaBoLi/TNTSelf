@@ -12,6 +12,7 @@ class DATABASE:
         if os.path.isfile(self.dbname):
             with open(self.dbname, "r") as dbdata:
                 data = eval(dbdata.read())
+                data = json.dumps(data, indent=4)
         else:
             data = {}
             with open(self.dbname, "w") as dbfile:
@@ -41,6 +42,7 @@ class DATABASE:
             return self.cache[self.userid].get(key)
         
     def save(self, data):
+        data = json.dumps(data, indent=4)
         with open(self.dbname, "w") as dbfile:
             dbfile.write(str(data))
         self.re_data()
