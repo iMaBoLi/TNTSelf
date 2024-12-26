@@ -54,7 +54,7 @@ async def addcover(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     cover = event.client.PATH + "Cover.png"
     get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await get.download_media(cover))
+    await get.download_media(cover)
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["adding"])
