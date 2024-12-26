@@ -31,7 +31,7 @@ MANAGES = {
     "MUTEPV_USERS": "MutePv",
 }
 
-async def get_manage_buttons(userid, chatid):
+async def get_manage_buttons(event, userid, chatid):
     buttons = []
     buttons.append([Button.inline(f"• User Info •", data=f"GetUserInfo:{chatid}:{userid}")])
     buttons.append([Button.inline("• Spector •", data=f"Spector:{chatid}:{userid}")])
@@ -67,7 +67,7 @@ async def inlinemanage(event):
     info = await event.client.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["menu"].format(mention)
-    buttons = await get_manage_buttons(userid, chatid)
+    buttons = await get_manage_buttons(event, userid, chatid)
     await event.answer([event.builder.article("TNTSelf - Manage", text=text, buttons=buttons)])
 
 @client.Callback(data="SetUser\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
@@ -83,7 +83,7 @@ async def SetUsermanage(event):
     elif change == "del":
         lists.remove(userid)
         event.client.DB.set_key(mode, lists)
-    buttons = await get_manage_buttons(userid, chatid)
+    buttons = await get_manage_buttons(event, userid, chatid)
     await event.edit(buttons=buttons)
 
 @client.Callback(data="GetUserInfo\\:(.*)\\:(.*)")
@@ -102,7 +102,7 @@ async def getuserinfo(event):
         await event.client.user.send_file(chatid, info.profile_photo, caption=userinfo)
     else:
         await event.client.user.send_message(chatid, userinfo)
-    buttons = await get_manage_buttons(userid, chatid)    
+    buttons = await get_manage_buttons(event, userid, chatid)    
     await event.edit(buttons=buttons)
 
 @client.Callback(data="CloseManage")
