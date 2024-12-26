@@ -64,7 +64,7 @@ async def Manage(event):
 async def inlinemanage(event):
     chatid = int(event.pattern_match.group(1))
     userid = int(event.pattern_match.group(2))
-    info = await event.client.get_entity(userid)
+    info = await event.client.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["menu"].format(mention)
     buttons = await get_manage_buttons(userid, chatid)
@@ -76,7 +76,6 @@ async def SetUsermanage(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     mode = event.data_match.group(3).decode('utf-8')
     change = event.data_match.group(4).decode('utf-8')
-    info = await event.client.get_entity(userid)
     lists = event.client.DB.get_key(mode) or []
     if change == "add":
         lists.append(userid)
@@ -91,8 +90,8 @@ async def SetUsermanage(event):
 async def getuserinfo(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
-    uinfo = await event.client.get_entity(userid)
-    info = await event.client(functions.users.GetFullUserRequest(userid))
+    uinfo = await event.client.user.get_entity(userid)
+    info = await event.client.user(functions.users.GetFullUserRequest(userid))
     info = info.full_user
     contact = "✅" if uinfo.contact else "❌"
     mcontact = "✅" if uinfo.mutual_contact else "❌"
@@ -100,9 +99,9 @@ async def getuserinfo(event):
     username = f"@{uinfo.username}" if uinfo.username else "---"
     userinfo = client.getstrings(STRINGS)["infouser"].format(client.functions.mention(uinfo), uinfo.id, uinfo.first_name, (uinfo.last_name or "---"), username, contact, mcontact,status, info.common_chats_count, (info.about or "---"))
     if info.profile_photo:
-        await event.client.send_file(chatid, info.profile_photo, caption=userinfo)
+        await event.client.user.send_file(chatid, info.profile_photo, caption=userinfo)
     else:
-        await event.client.send_message(chatid, userinfo)
+        await event.client.user.send_message(chatid, userinfo)
     buttons = await get_manage_buttons(userid, chatid)    
     await event.edit(buttons=buttons)
 
