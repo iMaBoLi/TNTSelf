@@ -1,4 +1,5 @@
 import os
+import json
 
 class DATABASE:
     def __init__(self, userid):
@@ -46,4 +47,5 @@ class DATABASE:
         return True
 
     def all(self):
-        return self.cache[self.userid]
+        alldata = json.dumps(self.cache[self.userid], indent=4)
+        return alldata
