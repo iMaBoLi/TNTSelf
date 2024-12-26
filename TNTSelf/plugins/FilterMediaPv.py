@@ -6,7 +6,7 @@ async def mediafilterpv(event):
     mtype = event.mediatype()
     MODES = {}
     for Mode in client.functions.PVFILTERS:
-        getmode = client.DB.get_key(Mode) or "OFF" 
+        getmode = event.client.DB.get_key(Mode) or "OFF" 
         MODES.update({Mode: getmode})
     if event.text and MODES["FILTERPV_TEXT"] == "ON":
         event.checkSpam(bantime=0, block=True)
