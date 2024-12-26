@@ -35,7 +35,7 @@ async def copysticker(event):
     if reply:= event.checkReply(["Sticker", "ASticker", "VSticker"]):
         return await event.edit(reply)
     try:
-        await client(functions.stickers.CheckShortNameRequest(short_name=sname))
+        await event.client(functions.stickers.CheckShortNameRequest(short_name=sname))
     except errors.ShortNameInvalidError:
         return await event.edit(client.getstrings(STRINGS)["invshort"].format(sname))
     except errors.ShortNameOccupiedError:
@@ -43,12 +43,12 @@ async def copysticker(event):
     for atts in event.reply_message.media.document.attributes:
         if atts.to_dict()["_"] == "DocumentAttributeSticker":
             attributes = atts
-    getstickers = await client(functions.messages.GetStickerSetRequest(stickerset=types.InputStickerSetID(id=attributes.stickerset.id, access_hash=attributes.stickerset.access_hash), hash=0))
+    getstickers = await event.client(functions.messages.GetStickerSetRequest(stickerset=types.InputStickerSetID(id=attributes.stickerset.id, access_hash=attributes.stickerset.access_hash), hash=0))
     first = getstickers.documents[0]
     for atts in first.attributes:
         if atts.to_dict()["_"] == "DocumentAttributeSticker":
             attributes = atts
-    create = await client(functions.stickers.CreateStickerSetRequest(user_id=client.me.id, title=title, short_name=sname, stickers=[types.InputStickerSetItem(document=types.InputDocument(id=first.id, access_hash=first.access_hash, file_reference=first.file_reference), emoji=attributes.alt)]))
+    create = await event.client(functions.stickers.CreateStickerSetRequest(user_id=client.me.id, title=title, short_name=sname, stickers=[types.InputStickerSetItem(document=types.InputDocument(id=first.id, access_hash=first.access_hash, file_reference=first.file_reference), emoji=attributes.alt)]))
     setmen = f"[{create.set.title}](https://t.me/addstickers/{create.set.short_name})"
     await event.edit(client.getstrings(STRINGS)["creating"].format(setmen))
     for sticker in getstickers.documents:
@@ -57,7 +57,7 @@ async def copysticker(event):
             if atts.to_dict()["_"] == "DocumentAttributeSticker":
                 attributes = atts
         try:
-            await client(functions.stickers.AddStickerToSetRequest(stickerset=types.InputStickerSetID(id=create.set.id, access_hash=create.set.access_hash), sticker=types.InputStickerSetItem(document=types.InputDocument(id=sticker.id, access_hash=sticker.access_hash, file_reference=sticker.file_reference), emoji=attributes.alt)))
+            await event.client(functions.stickers.AddStickerToSetRequest(stickerset=types.InputStickerSetID(id=create.set.id, access_hash=create.set.access_hash), sticker=types.InputStickerSetItem(document=types.InputDocument(id=sticker.id, access_hash=sticker.access_hash, file_reference=sticker.file_reference), emoji=attributes.alt)))
         except:
             continue
     await event.edit(client.getstrings(STRINGS)["created"].format(setmen, sname))
