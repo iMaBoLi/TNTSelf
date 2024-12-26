@@ -23,7 +23,7 @@ STRINGS = {
 @client.Command(command="MyStickers")
 async def mystickers(event):
     await event.edit(client.STRINGS["wait"])
-    stickers = await client(functions.messages.GetMyStickersRequest(offset_id=0, limit=50))
+    stickers = await event.client(functions.messages.GetMyStickersRequest(offset_id=0, limit=50))
     if stickers.count == 0:
         return await event.edit(client.getstrings(STRINGS)["not"])
     text = client.getstrings(STRINGS)["stickers"]
