@@ -46,14 +46,15 @@ async def rotate(event):
         await event.client.send_file(event.chat_id, newfile, force_document=True, caption=caption)
     elif "Video" in mtype:
         callback = event.progress(download=True)
-        file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
+        file = await event.client.fast.download(event.reply_message, progress_callback=callback)
         await event.edit(client.getstrings(STRINGS)["vrot"].format(str(darge)))
         newfile = event.client.PATH + f"RotatedVideo-{str(darge)}.mp4"
         cmd = f'ffmpeg -i {file} -vf "rotate={darge}" {newfile}'
         await client.functions.runcmd(cmd)
         callback = event.progress(upload=True)
         caption = client.getstrings(STRINGS)["vroted"].format(str(darge))
-        await event.client.send_file(event.chat_id, newfile, caption=caption, progress_callback=callback)        
+        upfile = await event.client.fast.upload(newfile, progress_callback=callback)
+        await event.client.send_file(event.chat_id, upfile, caption=caption)        
     os.remove(file)
     os.remove(newfile)
     await event.delete()
