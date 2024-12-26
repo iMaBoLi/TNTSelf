@@ -68,24 +68,24 @@ async def setinfos(event):
     if type == "name":
         if len(data) > 50:
             return await event.edit(client.getstrings(STRINGS)["lenname"])
-        await client(functions.account.UpdateProfileRequest(first_name=str(data)))
+        await event.client(functions.account.UpdateProfileRequest(first_name=str(data)))
         await event.edit(client.getstrings(STRINGS)["setname"].format(data))
     elif type == "lname":
         if len(data) > 50:
             return await event.edit(client.getstrings(STRINGS)["lenlname"])
-        await client(functions.account.UpdateProfileRequest(last_name=str(data)))
+        await event.client(functions.account.UpdateProfileRequest(last_name=str(data)))
         await event.edit(client.getstrings(STRINGS)["setlname"].format(data))
     elif type == "bio":
         if len(data) > 70:
             return await event.edit(client.getstrings(STRINGS)["lenbio"])
-        await client(functions.account.UpdateProfileRequest(about=str(data)))
+        await event.client(functions.account.UpdateProfileRequest(about=str(data)))
         await event.edit(client.getstrings(STRINGS)["setbio"].format(data))
     elif type == "username":
         data = data.replace(" ", "")
         if 5 > len(data) > 32:
             return await event.edit(client.getstrings(STRINGS)["lenuname"])
         try:
-            await client(functions.account.UpdateUsernameRequest(username=data))
+            await event.client(functions.account.UpdateUsernameRequest(username=data))
         except UsernameInvalidError:
             return await event.edit(client.getstrings(STRINGS)["unameinvalid"])
         except UsernameOccupiedError:
@@ -98,14 +98,14 @@ async def setprofile(event):
     if reply:= event.checkReply(["Photo", "Video"]):
         return await event.edit(reply)
     callback = event.progress(download=True)
-    downfile = await client.fast_download(event.reply_message, progress_callback=callback)
-    profile = await client.upload_file(downfile)
+    downfile = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    profile = await event.client.upload_file(downfile)
     if client.functions.mediatype(event.reply_message) == "Video":
         try:
-            await client(functions.photos.UploadProfilePhotoRequest(video=profile))
+            await event.client(functions.photos.UploadProfilePhotoRequest(video=profile))
         except:
             return await event.edit(client.getstrings(STRINGS)["notprof"])
     else:
-        await client(functions.photos.UploadProfilePhotoRequest(file=profile))
+        await event.client(functions.photos.UploadProfilePhotoRequest(file=profile))
     await event.edit(client.getstrings(STRINGS)["setprof"])
     os.remove(downfile)
