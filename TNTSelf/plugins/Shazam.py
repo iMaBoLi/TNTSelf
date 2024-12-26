@@ -39,6 +39,6 @@ async def searchshazam(event):
     subtitle = track["track"]["subtitle"]
     thumb = track["track"]["images"]["background"]
     caption = client.getstrings(STRINGS)["caption"].format(title, subtitle)
-    send = await client.send_file(event.chat_id, thumb, caption=caption)
+    send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     os.remove(file)
     await event.delete()
