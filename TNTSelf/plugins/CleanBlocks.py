@@ -17,18 +17,18 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "cleaning": "**{STR} Cleanning** ( `{}` ) **User Of Blocked Users ...**",
-    "clean": "**{STR} The** ( `{}` ) **From** ( `{}` ) **Blocked Users Is Cleaned!**",
+    "clean": "**{STR} The Number Of** ( `{}` ) **From** ( `{}` ) **Blocked Users Is Cleaned!**",
 }
 
 @client.Command(command="CleanBlocks")
 async def cleanblocks(event):
     await event.edit(client.STRINGS["wait"])
-    blocks = await client(functions.contacts.GetBlockedRequest(offset=0, limit=100))
+    blocks = await event.client(functions.contacts.GetBlockedRequest(offset=0, limit=100))
     blocks = blocks.users
     await event.edit(client.getstrings(STRINGS)["cleaning"].format(len(blocks)))
     count = 0
     for user in blocks:
-        unblock = await client(functions.contacts.UnblockRequest(id=user.id))
+        unblock = await event.client(functions.contacts.UnblockRequest(id=user.id))
         if unblock:
             count += 1
     await event.edit(client.getstrings(STRINGS)["clean"].format(count, len(blocks)))
