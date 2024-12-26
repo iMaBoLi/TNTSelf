@@ -7,8 +7,14 @@ __INFO__ = {
     "Info": {
         "Help": "To Convert Video And Add Filters To Video!",
         "Commands": {
-            "{CMD}SVBw": None,
-            "{CMD}SVNegative": None,
+            "{CMD}SVBw": {
+                "Help": "To Get Black White Video",
+                "Reply": ["Video"],
+            },
+            "{CMD}SVNegative": {
+                "Help": "To Get Negative Video",
+                "Reply": ["Video"],
+            },
         },
     },
 }
