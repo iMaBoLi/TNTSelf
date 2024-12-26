@@ -69,7 +69,7 @@ async def Spector(event):
 async def inlinespector(event):
     chatid = int(event.pattern_match.group(1))
     userid = int(event.pattern_match.group(2))
-    info = await event.client.get_entity(userid)
+    info = await event.client.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["spector"].format(mention)
     buttons = await get_spector_buttons(event, userid, chatid)
@@ -79,7 +79,7 @@ async def inlinespector(event):
 async def callspector(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
-    info = await event.client.get_entity(userid)
+    info = await event.client.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["spector"].format(mention)
     buttons = await get_spector_buttons(event, userid, chatid)
@@ -91,7 +91,7 @@ async def setspector(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     mode = event.data_match.group(3).decode('utf-8')
     change = event.data_match.group(4).decode('utf-8')
-    info = await event.client.get_entity(userid)
+    info = await event.client.user.get_entity(userid)
     mode = "SPECTOR_" + mode
     lists = event.client.DB.get_key(mode) or []
     if change == "add":
