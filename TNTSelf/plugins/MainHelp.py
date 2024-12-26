@@ -32,15 +32,14 @@ STRINGS = {
 }
 
 CATEGORYS = {
-    "Setting": ["Help", "Panel", "Similar", "Lists", "Manage", "Save", "Command", "Realm", "BackUp", "Simbel", "Ping", "Reload"],
+    "Setting": ["Help", "Panel", "Similar", "Lists", "Manage", "Save", "Realm", "BackUp", "Ping"],
     "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Enemy", "Foshs", "Echo", "Timer", "Until"],
-    "Tools": ["Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Open Ai", "Ai Image", "Country Info", "Najva"],
+    "Tools": ["Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Country Info"],
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Delete", "Auto Translate", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
-    "Usage": ["Youtube", "Instagram", "Spotify", "Google Search", "Google Play", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Shazam", "Search Music", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
-    "Time": ["Name Time", "Bio Time", "Photo Time", "Font", "Text Time"],
+    "Usage": ["Youtube", "Instagram", "Google Search", "Google Play", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Shazam", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
     "Convert": ["Convert Video", "Convert Photo", "Color Photo", "Filter Video", "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", "Invert Photo", "Mirror Photo", "Round Photo"],
     "Funs": ["Bank Card", "Wikipedia", "FakeMail", "Flood", "Password", "Number To Word", "Say", "Sign", "Copy Sticker", "Len", "Contact", "Emojis"],
-    "Account": ["Edit Profile", "Set Profile", "My Info", "My Stickers", "Share Me", "Left", "Online", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Blocks", "Clean Gifs", "Clean Stickers"],
+    "Account": ["Edit Profile", "Set Profile", "My Info", "Name Time", "Bio Time", "My Stickers", "Share Me", "Left", "Online", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Blocks", "Clean Gifs", "Clean Stickers"],
     "Groups": ["Ban", "Kick", "Mute", "Chat Info", "Search", "Delete Msg", "Welcome", "GoodBy", "Comment", "Auto Join", "Auto Leave", "Invite VC", "Channel Sign", "Global Search"],
     "Pv": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Pv Mute", "Filter Pv"],
     "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile"],
