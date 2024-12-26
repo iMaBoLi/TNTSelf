@@ -50,7 +50,7 @@ async def addecho(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     chatid = event.chat_id
-    res = await client.inline_query(client.bot.me.username, f"addecho:{chatid}:{event.userid}")
+    res = await event.client.inline_query(client.bot.me.username, f"addecho:{chatid}:{event.userid}")
     if event.is_reply:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -62,12 +62,12 @@ async def delecho(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    Echos = client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
     if event.userid not in Echos:
-        uinfo = await client.get_entity(event.userid)
+        uinfo = await event.client.get_entity(event.userid)
         mention = client.functions.mention(uinfo)
         return await event.edit(client.getstrings(STRINGS)["notin"].format(mention))
-    res = await client.inline_query(client.bot.me.username, f"delecho:{event.userid}")
+    res = await event.client.inline_query(client.bot.me.username, f"delecho:{event.userid}")
     if event.is_reply:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -77,7 +77,7 @@ async def delecho(event):
 @client.Command(command="EchoList")
 async def echolist(event):
     await event.edit(client.STRINGS["wait"])
-    Echos = client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
     if not Echos:
         return await event.edit(client.getstrings(STRINGS)["empty"])
     text = client.getstrings(STRINGS)["list"]
@@ -88,29 +88,29 @@ async def echolist(event):
 @client.Command(command="CleanEchoList")
 async def cleanechos(event):
     await event.edit(client.STRINGS["wait"])
-    echos = client.DB.get_key("ECHO_USERS") or []
+    echos = event.client.DB.get_key("ECHO_USERS") or []
     if not echos:
         return await event.edit(client.getstrings(STRINGS)["aempty"])
-    client.DB.del_key("ECHO_USERS")
+    event.client.DB.del_key("ECHO_USERS")
     await event.edit(client.getstrings(STRINGS)["clean"])
 
 @client.Command(command="SetEchoSleep (\\d*)")
 async def setechosleep(event):
     await event.edit(client.STRINGS["wait"])
     sleep = event.pattern_match.group(1)
-    client.DB.set_key("ECHO_SLEEP", sleep)
+    event.client.DB.set_key("ECHO_SLEEP", sleep)
     await event.edit(client.getstrings(STRINGS)["esleep"].format(client.functions.convert_time(int(sleep))))
 
 @client.Command(onlysudo=False, allowedits=False)
 async def echofosh(event):
     if event.is_ch: return
     userid = event.sender_id
-    Echos = client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
     if userid not in Echos: return
-    sleep = client.DB.get_key("ECHO_SLEEP") or 0
+    sleep = event.client.DB.get_key("ECHO_SLEEP") or 0
     if ("All" in Echos[userid]) or ("Groups" in Echos[userid] and event.is_group) or ("Pvs" in Echos[userid] and event.is_private) or (str(event.chat_id) in Echos[userid]):
         await asyncio.sleep(int(sleep))
-        getmsg = await client.get_messages(event.chat_id, ids=event.id)
+        getmsg = await event.client.get_messages(event.chat_id, ids=event.id)
         await event.respond(getmsg)
 
 @client.Inline(pattern="addecho\\:(.*)\\:(.*)")
@@ -131,15 +131,15 @@ async def addechos(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
     where = event.data_match.group(3).decode('utf-8')
-    userinfo = await client.get_entity(userid)
-    Echos = client.DB.get_key("ECHO_USERS") or {}
+    userinfo = await event.client.get_entity(userid)
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
     if userid not in Echos:
         Echos.update({userid: []})
     if where in Echos[userid]:
         text = client.getstrings(STRINGS)["notall"].format(userinfo.first_name, where)
         return await event.answer(text, alert=True)
     Echos[userid].append(where)
-    client.DB.set_key("ECHO_USERS", Echos)
+    event.client.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["add"].format(client.functions.mention(userinfo), where)
     await event.edit(text=text)
 
@@ -147,7 +147,7 @@ async def addechos(event):
 async def delechoinline(event):
     userid = int(event.pattern_match.group(1))
     text = client.getstrings(STRINGS)["wheredel"]
-    Echos = client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
     buttons = []
     for where in Echos[userid]:
         buttons.append(Button.inline(f"• {where} •", data=f"delechodel:{userid}:{where}"))
@@ -157,13 +157,13 @@ async def delechoinline(event):
 async def delechos(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     where = str(event.data_match.group(2).decode('utf-8'))
-    Echos = client.DB.get_key("ECHO_USERS") or {}
-    uinfo = await client.get_entity(userid)
+    Echos = event.client.DB.get_key("ECHO_USERS") or {}
+    uinfo = await event.client.get_entity(userid)
     mention = client.functions.mention(uinfo)
     Echos[userid].remove(where)
     if not Echos[userid]:
         del Echos[userid]
-    client.DB.set_key("ECHO_USERS", Echos)
+    event.client.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["del"].format(mention, where)
     await event.edit(text=text)
 
