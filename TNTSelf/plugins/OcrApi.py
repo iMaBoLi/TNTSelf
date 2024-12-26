@@ -71,7 +71,7 @@ async def ocrapi(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     if not lang in client.functions.OCRLANGS:
         return await event.edit(client.getstrings(STRINGS)["notlang"])
-    photo = await event.reply_message.download_media(client.PATH)
+    photo = await event.reply_message.download_media(event.client.PATH)
     stat, res = ocr_file(event, photo, lang)
     if not stat:
         return await event.edit(client.getstrings(STRINGS)["notcom"].format(res))
