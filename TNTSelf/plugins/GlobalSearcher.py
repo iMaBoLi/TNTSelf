@@ -7,53 +7,13 @@ __INFO__ = {
     "Info": {
         "Help": "To Search On Messages In All Chats!",
         "Commands": {
-            "{CMD}SGAll <Text>": {
-                "Help": "Search On All Messages!",
+            "{CMD}SG<Type> <Text>": {
+                "Help": "Search On Messages",
                 "Input": {
-                    "<Text>": "Text For Search",
+                    "<Type>": "Message Type For Search",
+                    "<Text>": "Text For Search Or Empty",
                 },
-            },
-            "{CMD}SGPhoto <Text>": {
-                "Help": "Search On Photo Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGVideo <Text>": {
-                "Help": "Search On Video Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGGif <Text>": {
-                "Help": "Search On Gif Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGMusic <Text>": {
-                "Help": "Search On Music Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGVoice <Text>": {
-                "Help": "Search On Voice Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGFile <Text>": {
-                "Help": "Search On File Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-            "{CMD}SGUrl <Text>": {
-                "Help": "Search On Url Messages!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
+                "Vars": ["All", "Photo", "Video", "Gif", "Voice", "Music", "File", "Url"],
             },
         },
     },
@@ -84,7 +44,7 @@ async def globalsearcher(event):
     addfilter = filters[filter]
     text = client.getstrings(STRINGS)["result"].format((query or "---"), filter)
     count = 1
-    async for message in client.iter_messages(entity=None, search=query, filter=addfilter, limit=40):
+    async for message in event.client.iter_messages(entity=None, search=query, filter=addfilter, limit=40):
         link = "https://t.me/c/" + message.chat_id + "/" + message.id
         name = client.getstrings(STRINGS)["click"]
         text += f"**{count} -** [{name}]({link})\n"
