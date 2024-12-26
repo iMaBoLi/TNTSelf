@@ -38,10 +38,10 @@ async def createqrcode(event):
     code.add_data(text)
     code.make()
     qrimg = code.make_image().convert("RGBA")
-    qrname = client.PATH + "QrCode.png"
+    qrname = event.client.PATH + "QrCode.png"
     qrimg.save(qrname)
     caption = client.getstrings(STRINGS)["caption"]
-    await client.send_file(event.chat_id, qrname, caption=caption)
+    await event.client.send_file(event.chat_id, qrname, caption=caption)
     os.remove(qrname)
     await event.delete()
     
