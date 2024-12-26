@@ -33,5 +33,4 @@ async def autoonliner():
     for sinclient in client.clients:
         onmode = sinclient.DB.get_key("ONLINE_MODE") or "OFF"
         if onmode == "ON":
-            await sinclient.send_read_acknowledge(sinclient.REALM)
-            #await sinclient(functions.account.UpdateStatusRequest(offline=False))
+            await sinclient(functions.account.UpdateStatusRequest(offline=False))
