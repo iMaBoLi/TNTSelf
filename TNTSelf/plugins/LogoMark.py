@@ -113,21 +113,21 @@ async def faddlogo(event):
     get = await event.client.user.get_messages(int(logoinfo["chat_id"]), ids=int(logoinfo["msg_id"]))
     await get.download_media(logo)
     logimg = Image.open(logo).convert("RGBA")
-    SIZES = {"verysmall":8, "small":6, "medium":5, "big":4, "verybig":2}
+    SIZES = {"verysmall":6, "small":5, "medium":4, "big":3, "verybig":2}
     numsize = SIZES[size]
     minsize = min(width, height)
     lwidth, lheight = round(minsize / numsize), round(minsize / numsize)
     logimg = logimg.resize((lwidth, lheight))
     WHERES = {
-        "↖️": [5, 5],
-        "⬆️": [(width - lwidth) / 2, 5],
-        "↗️": [(width - lwidth) - 5, 5],
-        "⬅️": [5, (height - lheight) /2],
+        "↖️": [20, 20],
+        "⬆️": [(width - lwidth) / 2, 20],
+        "↗️": [(width - lwidth) - 20, 20],
+        "⬅️": [20, (height - lheight) /2],
         "⏺": [(width - lwidth) / 2, (height - lheight) / 2],
-        "➡️": [(width - lwidth) - 5, (height - lheight) / 2],
-        "↙️": [5, (height - lheight) - 5],
-        "⬇️": [(width - lwidth) / 2, (height - lheight) - 5],
-        "↘️": [(width - lwidth) - 5, (height - lheight) - 5],
+        "➡️": [(width - lwidth) - 20, (height - lheight) / 2],
+        "↙️": [20, (height - lheight) - 20],
+        "⬇️": [(width - lwidth) / 2, (height - lheight) - 20],
+        "↘️": [(width - lwidth) - 20, (height - lheight) - 20],
     }
     where = round(WHERES[where][0]), round(WHERES[where][1])
     image.paste(logimg, where, logimg)
