@@ -46,7 +46,7 @@ async def videoshot(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    file = await client.fast_download(event.reply_message, progress_callback=callback)
+    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     duration = event.reply_message.file.duration
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
@@ -56,7 +56,7 @@ async def videoshot(event):
         files = glob.glob("downloads/Shot*.jpg")
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
         for shots in list(client.functions.chunks(files, 9)):
-            await client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
+            await event.client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
         os.remove(file)
         for file in files:
             os.remove(file)
@@ -66,10 +66,10 @@ async def videoshot(event):
             data = duration - 1
         data = client.functions.convert_time(int(data), strings=False)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
-        outfile = client.PATH + f"Shot-{data}.jpg"
+        outfile = event.client.PATH + f"Shot-{data}.jpg"
         cmd = f'ffmpeg -i "{file}" -ss {int(data)} -vframes 1 "{outfile}"'
         await client.functions.runcmd(cmd)
-        await client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
+        await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         os.remove(file)
         os.remove(outfile)
         await event.delete()
