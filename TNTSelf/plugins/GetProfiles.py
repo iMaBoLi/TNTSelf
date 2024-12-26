@@ -26,9 +26,9 @@ async def getprofiles(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
-    photos = await client.get_profile_photos(event.userid)
+    photos = await event.client.get_profile_photos(event.userid)
     if not photos:
         return await event.edit(client.getstrings(STRINGS)["not"].format(mention))
     caption = client.getstrings(STRINGS)["caption"].format(mention)
