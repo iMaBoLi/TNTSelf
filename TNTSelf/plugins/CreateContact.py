@@ -32,4 +32,4 @@ async def createcontact(event):
     lastname = name.split(" ")[1] if len(name.split(" ")) > 1 else ""
     await event.edit(client.getstrings(STRINGS)["created"].format(name, phone))
     contact = types.InputMediaContact(phone_number=phone, first_name=firstname, last_name=lastname, vcard="0")
-    await client.send_file(event.chat_id, contact)
+    await event.client.send_file(event.chat_id, contact)
