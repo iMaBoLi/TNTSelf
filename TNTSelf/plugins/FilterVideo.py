@@ -28,10 +28,10 @@ async def editvideo(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    file = await event.reply_message.download_media(client.PATH, progress_callback=callback)
+    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     addfilter = "BlackWhite" if vfilter == "Bw" else "Negative"
     await event.edit(client.getstrings(STRINGS)["coning"].format(addfilter))
-    outfile = client.PATH + f"FilterVideo-{str(vfilter)}.mp4"
+    outfile = event.client.PATH + f"FilterVideo-{str(vfilter)}.mp4"
     if vfilter == "Bw":
         cmd = f'ffmpeg -i "{file}" -vf format=gray {outfile} -y'
     elif vfilter == "Negative":
@@ -39,7 +39,8 @@ async def editvideo(event):
     await client.functions.runcmd(cmd)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["caption"].format(addfilter)
-    await client.send_file(event.chat_id, outfile, caption=caption, supports_streaming=True, progress_callback=callback)
+    upfile = await event.client.fast.upload(outfile, progress_callback=callback)
+    await client.send_file(event.chat_id, upfile, caption=caption, supports_streaming=True)
     os.remove(file)
     os.remove(outfile)
     await event.delete()
