@@ -41,13 +41,13 @@ async def addmutepv(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    mutepvs = client.DB.get_key("MUTEPV_USERS") or []
-    info = await client.get_entity(event.userid)
+    mutepvs = event.client.DB.get_key("MUTEPV_USERS") or []
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid in mutepvs:
         return await event.edit(client.getstrings(STRINGS)["notall"].format(mention))
     mutepvs.append(event.userid)
-    client.DB.set_key("MUTEPV_USERS", mutepvs)
+    event.client.DB.set_key("MUTEPV_USERS", mutepvs)
     await event.edit(client.getstrings(STRINGS)["add"].format(mention))
     
 @client.Command(command="DelMutePv", userid=True)
@@ -55,19 +55,19 @@ async def delmutepv(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    mutepvs = client.DB.get_key("MUTEPV_USERS") or []
-    info = await client.get_entity(event.userid)
+    mutepvs = event.client.DB.get_key("MUTEPV_USERS") or []
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid not in mutepvs:
         return await event.edit(client.getstrings(STRINGS)["notin"].format(mention))  
     mutepvs.remove(event.userid)
-    client.DB.set_key("MUTEPV_USERS", mutepvs)
+    event.client.DB.set_key("MUTEPV_USERS", mutepvs)
     await event.edit(client.getstrings(STRINGS)["del"].format(mention))
     
 @client.Command(command="MutePvList")
 async def mutepvlist(event):
     await event.edit(client.STRINGS["wait"])
-    mutepvs = client.DB.get_key("MUTEPV_USERS") or []
+    mutepvs = event.client.DB.get_key("MUTEPV_USERS") or []
     if not mutepvs:
         return await event.edit(client.getstrings(STRINGS)["empty"])
     text = client.getstrings(STRINGS)["list"]
@@ -78,16 +78,16 @@ async def mutepvlist(event):
 @client.Command(command="CleanMutePvList")
 async def cleanmutepvlist(event):
     await event.edit(client.STRINGS["wait"])
-    mutepvs = client.DB.get_key("MUTEPV_USERS") or []
+    mutepvs = event.client.DB.get_key("MUTEPV_USERS") or []
     if not mutepvs:
         return await event.edit(client.getstrings(STRINGS)["aempty"])
-    client.DB.del_key("MUTEPV_USERS")
+    event.client.DB.del_key("MUTEPV_USERS")
     await event.edit(client.getstrings(STRINGS)["clean"])
     
 @client.Command(onlysudo=False, allowedits=False)
 async def pvmuter(event):
     if not event.is_private or event.is_white or event.is_sudo or event.is_bot: return
-    mutes = client.DB.get_key("MUTEPV_USERS") or []
+    mutes = event.client.DB.get_key("MUTEPV_USERS") or []
     if event.sender_id in mutes:
         event.checkSpam(bantime=0, block=True)
         await event.delete()
