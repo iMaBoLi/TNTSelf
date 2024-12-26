@@ -38,10 +38,10 @@ async def tovideo(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    videonote = await event.reply_message.download_media(client.PATH, progress_callback=callback)
+    videonote = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     attributes = [types.DocumentAttributeVideo(duration=event.reply_message.file.duration, w=event.reply_message.file.width, h=event.reply_message.file.height, round_message=False, supports_streaming=True)]
     callback = event.progress(upload=True)
-    await client.send_file(event.chat_id, videonote, caption=client.getstrings(STRINGS)["tovideo"], attributes=attributes, progress_callback=callback)
+    await event.client.send_file(event.chat_id, videonote, caption=client.getstrings(STRINGS)["tovideo"], attributes=attributes, progress_callback=callback)
     os.remove(videonote)
     await event.delete()
 
@@ -53,10 +53,10 @@ async def tovnote(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    video = await event.reply_message.download_media(client.PATH, progress_callback=callback)
+    video = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     attributes = [types.DocumentAttributeVideo(duration=event.reply_message.file.duration, w=event.reply_message.file.width, h=event.reply_message.file.height, round_message=True)]
     callback = event.progress(upload=True)
-    await client.send_file(event.chat_id, video, attributes=attributes, progress_callback=callback)
+    await event.client.send_file(event.chat_id, video, attributes=attributes, progress_callback=callback)
     os.remove(video)
     await event.delete()
     
@@ -68,10 +68,10 @@ async def togif(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    video = await event.reply_message.download_media(client.PATH, progress_callback=callback)
-    giffile = client.PATH + "VideoGif.gif"
+    video = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
+    giffile = event.client.PATH + "VideoGif.gif"
     os.rename(video, giffile)
     callback = event.progress(upload=True)
-    await client.send_file(event.chat_id, giffile, caption=client.getstrings(STRINGS)["togif"], progress_callback=callback)
+    await event.client.send_file(event.chat_id, giffile, caption=client.getstrings(STRINGS)["togif"], progress_callback=callback)
     os.remove(giffile)
     await event.delete()
