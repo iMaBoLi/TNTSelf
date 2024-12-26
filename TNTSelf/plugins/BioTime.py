@@ -1,7 +1,7 @@
 from TNTSelf import client
 
 __INFO__ = {
-    "Category": "Time",
+    "Category": "Account",
     "Name": "Bio Time",
     "Info": {
         "Help": "To Setting Your Bio Times",
