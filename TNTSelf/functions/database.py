@@ -41,12 +41,12 @@ class DATABASE:
             return self.cache[self.userid].get(key)
         
     def save(self, data):
-        data = json.dumps(data, indent=4)
+        data = json.dumps(data, indent=4, ensure_ascii=True)
         with open(self.dbname, "w") as dbfile:
             dbfile.write(str(data))
         self.re_data()
         return True
 
     def all(self):
-        alldata = json.dumps(self.cache[self.userid], indent=4)
+        alldata = json.dumps(self.cache[self.userid], indent=4, ensure_ascii=True)
         return alldata
