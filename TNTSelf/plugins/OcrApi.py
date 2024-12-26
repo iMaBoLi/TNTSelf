@@ -61,10 +61,13 @@ async def saveocrapi(event):
     event.client.DB.set_key("OCR_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="Ocr ?(.*)?")
+@client.Command(command="Ocr (.*)")
 async def ocrapi(event):
     await event.edit(client.STRINGS["wait"])
-    lang = event.pattern_match.group(1) or "eng"
+    event.client.loop.create_task(getocrtext(event))
+    
+async def getocrtext(event):
+    lang = event.pattern_match.group(1)
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     if not event.client.DB.get_key("OCR_APIKEY"):
