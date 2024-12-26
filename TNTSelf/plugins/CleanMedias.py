@@ -7,29 +7,12 @@ __INFO__ = {
     "Info": {
         "Help": "To Clean Medias In Pvs!",
         "Commands": {
-            "{CMD}CleanPhotos": {
-                "Help": "Clean Photo Messages!",
-            },
-            "{CMD}CleanVideos": {
-                "Help": "Clean Video Messages!",
-            },
-            "{CMD}CleanGifs": {
-                "Help": "Clean Gif Messages!",
-            },
-            "{CMD}CleanMusics": {
-                "Help": "Clean Music Messages!",
-            },
-            "{CMD}CleanVoices": {
-                "Help": "Clean Voice Messages!",
-            },
-            "{CMD}CleanFiles": {
-                "Help": "Clean File Messages!",
-            },
-            "{CMD}CleanContacts": {
-                "Help": "Clean Contact Messages!",
-            },
-            "{CMD}CleanUrls": {
-                "Help": "Clean Url Messages!",
+            "{CMD}Clean<Type>s": {
+                "Help": "Clean Medias",
+                "Input": {
+                    "<Type>": "Media Type",
+                },
+                "Vars": ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url"],
             },
         },
     },
@@ -60,7 +43,7 @@ async def cleanmedias(event):
     addfilter = filters[filter]
     await event.edit(client.getstrings(STRINGS)["deleting"].format(filter))
     count = 0
-    async for message in client.iter_messages(event.chat_id, filter=addfilter, limit=50):
+    async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=50):
         await message.delete()
         count += 1
     await event.edit(client.getstrings(STRINGS)["del"].format(count, filter))
