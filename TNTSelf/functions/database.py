@@ -12,7 +12,6 @@ class DATABASE:
         if os.path.isfile(self.dbname):
             with open(self.dbname, "r") as dbdata:
                 data = eval(dbdata.read())
-                data = json.dumps(data, indent=4)
         else:
             data = {}
             with open(self.dbname, "w") as dbfile:
