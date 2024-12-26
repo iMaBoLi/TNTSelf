@@ -44,3 +44,6 @@ class DATABASE:
             dbfile.write(str(data))
         self.re_data()
         return True
+
+    def all(self):
+        return self.cache[self.userid]
