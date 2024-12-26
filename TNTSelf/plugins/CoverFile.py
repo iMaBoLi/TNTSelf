@@ -39,9 +39,7 @@ async def setcover(event):
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     info = await event.reply_message.save()
-    get = await client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await get.download_media(client.PATH + "Cover.png")
-    client.DB.set_key("FILE_COVER", info)
+    event.client.DB.set_key("FILE_COVER", info)
     await event.edit(client.getstrings(STRINGS)["save"])  
 
 @client.Command(command="AddCover")
@@ -51,15 +49,19 @@ async def addcover(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
-    cover = client.PATH + "Cover.png"
-    if not os.path.exists(cover):
+    info = event.client.DB.get_key("FILE_COVER") or {}
+    if not info:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
+    cover = event.client.PATH + "Cover.png"
+    get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+    await get.download_media(cover))
     callback = event.progress(download=True)
-    file = await client.fast_download(event.reply_message, progress_callback=callback)
+    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["adding"])
+    caption = client.getstrings(STRINGS)["added"]
     callback = event.progress(upload=True)
-    uploadfile = await client.fast_upload(file, progress_callback=callback)
-    await client.send_file(event.chat_id, uploadfile, thumb=cover, caption=client.getstrings(STRINGS)["added"])
+    uploadfile = await event.client.fast.upload(file, progress_callback=callback)
+    await event.client.send_file(event.chat_id, uploadfile, thumb=cover, caption=caption)
     os.remove(file)
     await event.delete()
     
@@ -70,7 +72,7 @@ async def getcover(event):
         return await event.edit(reply)
     if not event.reply_message.document.thumbs:
         return await event.edit(client.getstrings(STRINGS)["notcover"])
-    cover = await event.reply_message.download_media(client.PATH, thumb=-1)
+    cover = await event.reply_message.download_media(event.client.PATH, thumb=-1)
     await event.respond(client.getstrings(STRINGS)["getcover"], file=cover)
     os.remove(cover)
     await event.delete()
