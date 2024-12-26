@@ -49,7 +49,7 @@ STRINGS = {
 async def antipvmode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
-    client.DB.set_key("ANTISPAMPV_MODE", change)
+    event.client.DB.set_key("ANTISPAMPV_MODE", change)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["antimode"].format(showchange))
 
@@ -57,7 +57,7 @@ async def antipvmode(event):
 async def antipvwarn(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
-    client.DB.set_key("ANTISPAMPVWARN_MODE", change)
+    event.client.DB.set_key("ANTISPAMPVWARN_MODE", change)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["warnmode"].format(showchange))
 
@@ -67,7 +67,7 @@ async def setspamlimit(event):
     limit = event.pattern_match.group(1)
     if 3 > limit > 20:
         return await event.edit(client.getstrings(STRINGS)["nolimit"].format(3, 20))
-    client.DB.set_key("ANTISPAM_LIMIT", limit)
+    event.client.DB.set_key("ANTISPAM_LIMIT", limit)
     await event.edit(client.getstrings(STRINGS)["limit"].format(limit))
 
 @client.Command(command="SetAntiSpam")
@@ -76,7 +76,7 @@ async def setanti(event):
     if reply:= event.checkReply():
         return await event.edit(reply)
     info = await event.reply_message.save()
-    client.DB.set_key("ANTISPAM_MEDIA", info)
+    event.client.DB.set_key("ANTISPAM_MEDIA", info)
     await event.edit(client.getstrings(STRINGS)["saveanti"])
     
 @client.Command(command="SetAntiSpamWarn")
@@ -85,7 +85,7 @@ async def setantiwarn(event):
     if reply:= event.checkReply():
         return await event.edit(reply)
     info = await event.reply_message.save()
-    client.DB.set_key("ANTISPAMWARN_MEDIA", info)
+    event.client.DB.set_key("ANTISPAMWARN_MEDIA", info)
     await event.edit(client.getstrings(STRINGS)["saveantiwarn"])
 
 WARNS = {}
@@ -93,38 +93,38 @@ WARNS = {}
 @client.Command(onlysudo=False, allowedits=False)
 async def antispam(event):
     if not event.is_private or event.is_white or event.is_sudo or event.is_bot: return
-    antimode = client.DB.get_key("ANTISPAMPV_MODE") or "OFF"
+    antimode = event.client.DB.get_key("ANTISPAMPV_MODE") or "OFF"
     if antimode == "OFF": return
-    mutes = client.DB.get_key("MUTEPV_USERS") or []
+    mutes = event.client.DB.get_key("MUTEPV_USERS") or []
     if event.sender_id in mutes: return
     if not event.sender_id in WARNS:
         WARNS.update({event.sender_id: 0})
     lwarns = WARNS[event.sender_id]
     nwarns = lwarns + 1
     WARNS.update({event.sender_id: nwarns})
-    limit = client.DB.get_key("ANTISPAM_LIMIT") or 5
+    limit = event.client.DB.get_key("ANTISPAM_LIMIT") or 5
     WARNSTEXT = f"{nwarns}/{limit}"
-    swarn = client.DB.get_key("ANTISPAMPVWARN_MODE") or "OFF"
+    swarn = event.client.DB.get_key("ANTISPAMPVWARN_MODE") or "OFF"
     if nwarns >= limit:
-        manti = client.DB.get_key("ANTISPAM_MEDIA")
+        manti = event.client.DB.get_key("ANTISPAM_MEDIA")
         if swarn == "ON" and manti:
-            getmsg = await client.get_messages(int(manti["chat_id"]), ids=int(manti["msg_id"]))
-            getmsg.text = await client.AddVars(getmsg.text, event)
+            getmsg = await event.client.get_messages(int(manti["chat_id"]), ids=int(manti["msg_id"]))
+            getmsg.text = await event.client.AddVars(getmsg.text, event)
             getmsg.text = getmsg.text.replace("{WARNS}", WARNSTEXT)
             await event.reply(getmsg)
         WARNS.update({event.sender_id: 0})
-        umode = client.DB.get_key("ANTISPAMPV_TYPE") or "Mute"
+        umode = event.client.DB.get_key("ANTISPAMPV_TYPE") or "Mute"
         if umode == "Mute":
-            mutes = client.DB.get_key("MUTEPV_USERS") or []
+            mutes = event.client.DB.get_key("MUTEPV_USERS") or []
             mutes.append(event.sender_id)
-            client.DB.set_key("MUTEPV_USERS", mutes)
+            event.client.DB.set_key("MUTEPV_USERS", mutes)
         else:
-            await client(functions.contacts.BlockRequest(event.sender_id))
+            await event.client(functions.contacts.BlockRequest(event.sender_id))
     else:
-        wanti = client.DB.get_key("ANTISPAMWARN_MEDIA")
+        wanti = event.client.DB.get_key("ANTISPAMWARN_MEDIA")
         if swarn == "ON" and wanti:
-            getmsg = await client.get_messages(int(wanti["chat_id"]), ids=int(wanti["msg_id"]))
-            info = await client.get_entity(event.chat_id)
+            getmsg = await event.client.get_messages(int(wanti["chat_id"]), ids=int(wanti["msg_id"]))
+            info = await event.client.get_entity(event.chat_id)
             jtime = datetime.now()
             VARS = {
                 "TIME": jtime.strftime("%H:%M"),
