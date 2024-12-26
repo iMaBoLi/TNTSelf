@@ -31,8 +31,8 @@ async def swirlphoto(event):
     darge = darge if darge < 9999 else 9999
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + f"SwirlImage-{str(darge)}.jpg"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + f"SwirlImage-{str(darge)}.jpg"
     simg = Image(filename=photo)
     simg.swirl(degree=darge) 
     simg.save(filename=newphoto)
