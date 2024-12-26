@@ -33,7 +33,7 @@ __INFO__ = {
     "Info": {
         "Help": "To Clean Your Profile Photos!",
         "Commands": {
-            "{CMD}CleanProfile": {
+            "{CMD}CleanProfiles": {
                 "Help": "Clean Profiles!",
             },
         },
@@ -53,13 +53,13 @@ STRINGS = {
 @client.Command(command="DelProfile ?((\\-)?\\d*)?")
 async def delprofiles(event):
     await event.edit(client.STRINGS["wait"])
-    pphoto = await client.get_profile_photos("me")
+    pphoto = await event.client.get_profile_photos("me")
     if not pphoto:
         return await event.edit(client.getstrings(STRINGS)["not"])
     prof = event.pattern_match.group(1)
     if not prof:
         pphoto = pphoto[0]
-        await client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
         await event.edit(client.getstrings(STRINGS)["last"])
     elif str(prof).startswith("-"):
         prof = prof.replace("-", "")
@@ -67,21 +67,21 @@ async def delprofiles(event):
             prof = len(pphoto)
         for con in range(0, int(prof)):
             profs = pphoto[con]
-            await client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=profs.id, access_hash=profs.access_hash, file_reference=profs.file_reference)]))
+            await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=profs.id, access_hash=profs.access_hash, file_reference=profs.file_reference)]))
         await event.edit(client.getstrings(STRINGS)["count"].format(prof))
     else:        
         if int(prof) > len(pphoto):
             return await event.edit(client.getstrings(STRINGS)["nota"])
         pphoto = pphoto[int(prof)-1]
-        await client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
         await event.edit(client.getstrings(STRINGS)["one"].format(prof))
 
-@client.Command(command="CleanProfile")
+@client.Command(command="CleanProfiles")
 async def cleanprofiles(event):
     await event.edit(client.STRINGS["wait"])
-    pphotos = await client.get_profile_photos("me")
+    pphotos = await event.client.get_profile_photos("me")
     if not pphotos:
         return await event.edit(client.getstrings(STRINGS)["not"])
     for pphoto in pphotos:
-        await client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
     await event.edit(client.getstrings(STRINGS)["clean"])
