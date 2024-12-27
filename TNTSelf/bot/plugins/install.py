@@ -92,7 +92,7 @@ async def createsessionbot(event):
         client = TelegramClient(
             session=StringSession(),
             api_id=22881256,
-            api_hash=11c05c7c8eec71bb2c940571dca3cc95,
+            api_hash="11c05c7c8eec71bb2c940571dca3cc95",
         ).start(bot_token=bottoken)
         await client.connect()
         botsession = client.session.save()
