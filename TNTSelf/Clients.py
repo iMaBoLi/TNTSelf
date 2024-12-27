@@ -25,12 +25,12 @@ class MultiClients:
                 session=StringSession(sessionstring),
                 api_id=int(api_id),
                 api_hash=api_hash,
-            ).start()
+            )
             _client.bot = TelegramClient(
                 session=StringSession(botsession),
                 api_id=int(api_id),
                 api_hash=api_hash,
-            ).start()
+            )
             self.clients.append(_client)
         except:
             self.logger.error(f"• Error In Setup Self ( {api_id} ) :")
