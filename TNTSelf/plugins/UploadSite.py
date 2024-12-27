@@ -29,10 +29,11 @@ STRINGS = {
 @client.Command(command="UP(Fileio|X0at)")
 async def uploadsites(event):
     await event.edit(client.STRINGS["wait"])
-    uploadsite = event.pattern_match.group(1)
+    uploadsite = event.pattern_match.group(1).lower()
     if not event.reply_message or not event.reply_message.file:
         return await event.edit(client.STRINGS["replymedia"])
-    if event.reply_message.file.size > client.MAX_SIZE:
+    upsize = client.MAX_SIZE if uploadsite == "fileio" else 220 * 1048576
+    if event.reply_message.file.size > upsize:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
@@ -41,11 +42,10 @@ async def uploadsites(event):
         "fileio": {"url": "https://file.io", "json": True},
         "x0at": {"url": "https://x0.at/", "json": False},
     }
-    upsite = uploadsite.lower()
-    url = SITES[upsite]["url"]
+    url = SITES[uploadsite]["url"]
     opfile = open(file, "rb").read()
-    result = await client.functions.request(url, data={"file": opfile}, post=True, re_json=SITES[upsite]["json"])
-    link = result[:-1] if upsite == "x0at" else result["link"]
+    result = await client.functions.request(url, data={"file": opfile}, post=True, re_json=SITES[uploadsite]["json"])
+    link = result[:-1] if uploadsite == "x0at" else result["link"]
     text = client.getstrings(STRINGS)["uploadlink"].format(uploadsite.title(), link)
     await event.edit(text)
     os.remove(file)
