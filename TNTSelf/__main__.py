@@ -10,7 +10,7 @@ client.functions = functions
 
 client.LOGS.info("• Installing Self Plugins ...")
 notplugs = client.functions.load_plugins(client.PLUGINS)
-installed = len(PLUGINS) - len(notplugs)
+installed = len(client.PLUGINS) - len(notplugs)
 client.LOGS.info(f"• Successfully Installed {installed} Plugin From Main Plugins!")
 for plug in notplugs:
     client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
