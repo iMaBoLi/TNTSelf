@@ -6,8 +6,10 @@ import secrets
 import re
 import os
 
-MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link}"
-THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link}"
+COOKIES = "../tmp/cookies-yt.txt"
+
+MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
+THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
 def yt_info(link):
     try:
@@ -21,7 +23,7 @@ async def yt_video(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
-    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link)
+    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link, cookies=COOKIES)
     await client.functions.runcmd(cmd)
     return outfile
 
@@ -29,7 +31,7 @@ async def yt_audio(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
-    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link)
+    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link, cookies=COOKIES)
     await client.functions.runcmd(cmd)
     return outfile
 
