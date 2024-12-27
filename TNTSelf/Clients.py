@@ -11,30 +11,31 @@ class MultiClients:
         self.logger = logger
         for session in self.sessions:
             create_client(self, self.sessions[session])
-            
+        self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
+
     def create_client(self, session):
-            api_id = session["api_id"]
-            api_hash = session["api_hash"]
-            sessionstring = session["session"]
-            botsession = session["botsession"]
-            self.logger.info(f"• Setup Self ( {session} ) ...")
-            try:
-                _cli = TelegramClient(
-                    session=StringSession(sessionstring),
-                    api_id=int(api_id),
-                    api_hash=api_hash,
-                ).start()
-                _cli.bot = TelegramClient(
-                    session=StringSession(botsession),
-                    api_id=int(api_id),
-                    api_hash=api_hash,
-                ).start()
-                self.clients.append(_cli)
-            except:
-                self.logger.error(f"• Error In Setup Self ( {session} ) :")
-                self.logger.error(format_exc())
-            self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
-            
+        api_id = session["api_id"]
+        api_hash = session["api_hash"]
+        sessionstring = session["session"]
+        botsession = session["botsession"]
+        self.logger.info(f"• Setup Self ( {session} ) ...")
+        try:
+            _client = TelegramClient(
+                session=StringSession(sessionstring),
+                api_id=int(api_id),
+                api_hash=api_hash,
+            ).start()
+            _client.bot = TelegramClient(
+                session=StringSession(botsession),
+                api_id=int(api_id),
+                api_hash=api_hash,
+            ).start()
+            self.clients.append(_client)
+        except:
+            self.logger.error(f"• Error In Setup Self ( {session} ) :")
+            self.logger.error(format_exc())
+        self.logger.info(f"• Setup Self ( {session} ) Completed!")
+
     def on(self, event):
         def decorator(func):
             async def wrapper(event):
