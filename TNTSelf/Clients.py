@@ -37,7 +37,7 @@ class MultiClients:
             self.logger.error(format_exc())
             return False
         self.logger.info(f"• Setup Self ( {api_id} ) Completed!")
-        return True
+        return _client
         
     def on(self, event):
         def decorator(func):
