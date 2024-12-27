@@ -88,13 +88,13 @@ async def createsessionbot(event):
         send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n")
         response = await conv.get_response(send.id)
         bottoken = response.text
+    sname = str(even.sender_id) + ".session"
     try:
         client = TelegramClient(
-            session=StringSession(),
+            session=sname,
             api_id=22881256,
             api_hash="11c05c7c8eec71bb2c940571dca3cc95",
-            bot_token=bottoken,
-        ).start()
+        ).start(bot_token=bottoken)
         await client.connect()
         botsession = client.session.save()
     except Exception as error:
@@ -104,3 +104,4 @@ async def createsessionbot(event):
     }
     info = json.dumps(info, indent=4)
     await event.reply(str(info))
+    os.remove(sname)
