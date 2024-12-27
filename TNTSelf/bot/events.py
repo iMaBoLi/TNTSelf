@@ -20,8 +20,7 @@ def Command(
                 vipusers = BOT.DB.get_key("VIP_USERS") or []
                 if event.sender_id not in vipusers:
                     INFO = await BOT.get_entity(BOT.ADMIN)
-                    mention = BOT.client.functions.mention(INFO)
-                    return await event.reply(f"**⛔️ This Bot Is Only For Vip Users!**\n\n**💠 Contact Creator For Vip Added!**\n\n**💡 Creator: {mention}**", buttons=None)
+                    return await event.reply(f"**⛔️ This Bot Is Only For Vip Users!**\n\n**💠 Contact Creator For Vip Added!**\n\n**💡 Creator: @{INFO.username}**", buttons=None)
             try:
                 await func(event)
             except asyncio.exceptions.TimeoutError:
