@@ -3,6 +3,7 @@ from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import time
 import sys
+import glob
 
 __version__ = "3.10.6"
 
@@ -28,5 +29,6 @@ if not client.clients:
 LOGS.info("• Logins To Account And Bots Was Completed!")
 
 client.LOGS = LOGS
+PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 client.__version__ = __version__
 client.START_TIME = time.time()
