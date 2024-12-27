@@ -90,9 +90,9 @@ async def SetUsermanage(event):
 async def getuserinfo(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
-    uinfo = await event.client.user.get_entity(userid)
     info = await event.client.user(functions.users.GetFullUserRequest(userid))
     info = info.full_user
+    uinfo = info.users[0]
     contact = "✅" if uinfo.contact else "❌"
     mcontact = "✅" if uinfo.mutual_contact else "❌"
     status = uinfo.status.to_dict()["_"].replace("UserStatus", "") if uinfo.status else "---"
