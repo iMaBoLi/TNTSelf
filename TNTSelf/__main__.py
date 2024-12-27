@@ -11,6 +11,12 @@ client.add_coustom_vars()
 client.functions = functions
 
 client.LOGS.info("• Installing Plugins ...")
+PLUGINS = sorted(glob.glob(f"TNTSelf/bot/plugins/*.py"))
+notplugs = client.functions.load_plugins(PLUGINS)
+for plug in notplugs:
+    client.LOGS.info(f"• BOT • {plug} --->  {notplugs[plug]}")
+
+client.LOGS.info("• Installing Self Plugins ...")
 PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 notplugs = client.functions.load_plugins(PLUGINS)
 installed = len(PLUGINS) - len(notplugs)
