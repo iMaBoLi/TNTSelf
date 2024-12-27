@@ -29,6 +29,6 @@ if not client.clients:
 LOGS.info("• Logins To Account And Bots Was Completed!")
 
 client.LOGS = LOGS
-PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
+client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 client.__version__ = __version__
 client.START_TIME = time.time()
