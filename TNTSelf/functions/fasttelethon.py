@@ -42,7 +42,7 @@ from telethon.tl.types import (
     TypeInputFile,
 )
 
-log: logging.Logger = logging.getLogger("_FastTelethon_")
+log: logging.Logger = logging.getLogger("_Fast-Telethon_")
 
 TypeLocation = Union[
     Document,
