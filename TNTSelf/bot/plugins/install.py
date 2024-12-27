@@ -14,8 +14,8 @@ from telethon.errors import (
 import os
 import json
 
-@Command(pattern="/install")
-async def newinstall(event):
+@Command(pattern="/create")
+async def createsession(event):
     async with BOT.conversation(event.chat_id) as conv:
         send = await event.respond("**📱 Ok, Send Your API ID:**")
         response = await conv.get_response(send.id)
