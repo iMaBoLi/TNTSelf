@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import functions, types
+from moviepy.editor import VideoFileClip
 import os
-import glob
 
 __INFO__ = {
     "Category": "Usage",
@@ -36,7 +36,7 @@ STRINGS = {
     "takingdur": "**{STR} Taking Screen Shot From Duration** ( `{}` ) **Of Your Video ...**",
     "takeddur": "**{STR} The Screen Shot From Your Video!**"
 }
-
+    
 @client.Command(command="VShot ((\\-)?\\d*)")
 async def videoshot(event):
     await event.edit(client.STRINGS["wait"])
@@ -48,12 +48,18 @@ async def videoshot(event):
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     duration = event.reply_message.file.duration
+    clip = VideoFileClip(file)
     if str(data).startswith("-"):
-        count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
-        cmd = f'ffmpeg -i "{file}" -vf fps=0.009 -vframes {count} "downloads/Shot-%01d.jpg"'
-        await client.functions.runcmd(cmd)
-        files = glob.glob("downloads/Shot*.jpg")
+        count = int(data.replace("-", ""))
+        count = count if count <= (duration - 1) else duration - 1
+        fframe = round(duration / count, 2)
+        files = []
+        for dur in range(count):
+            frame = fframe * dur
+            outfile = event.client.PATH + f"Shot-{str(frame)}.jpg"
+            clip.save_frame(outfile, int(data))
+            files.append(outfile)
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
         for shots in list(client.functions.chunks(files, 9)):
             await event.client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
@@ -67,8 +73,6 @@ async def videoshot(event):
         data = client.functions.convert_time(int(data), strings=False)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
         outfile = event.client.PATH + f"Shot-{data}.jpg"
-        cmd = f'ffmpeg -i "{file}" -ss {int(data)} -vframes 1 "{outfile}"'
-        await client.functions.runcmd(cmd)
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         os.remove(file)
         os.remove(outfile)
