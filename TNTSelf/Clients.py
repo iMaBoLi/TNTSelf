@@ -10,10 +10,13 @@ class MultiClients:
         self.clients = list()
         self.logger = logger
         for session in self.sessions:
-            api_id = self.sessions[session]["api_id"]
-            api_hash = self.sessions[session]["api_hash"]
-            sessionstring = self.sessions[session]["session"]
-            botsession = self.sessions[session]["botsession"]
+            create_client(self, self.sessions[session])
+            
+    def create_client(self, session):
+            api_id = session["api_id"]
+            api_hash = session["api_hash"]
+            sessionstring = session["session"]
+            botsession = session["botsession"]
             self.logger.info(f"• Setup Self ( {session} ) ...")
             try:
                 _cli = TelegramClient(
