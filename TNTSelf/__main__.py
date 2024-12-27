@@ -20,6 +20,7 @@ def load_plugins(files):
 client.LOGS.info("• Starting Setup Plugins ...")
 client.add_coustom_vars()
 client.functions = functions
+
 client.LOGS.info("• Installing Plugins ...")
 PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 notplugs = load_plugins(PLUGINS)
@@ -28,6 +29,7 @@ client.LOGS.info(f"• Successfully Installed {installed} Plugin From Main Plugi
 client.LOGS.info(f"• Not Installed {len(notplugs)} Plugin From Main Plugins!")
 for plug in notplugs:
     client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
+
 client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
