@@ -1,6 +1,7 @@
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from traceback import format_exc
+from TNTSelf.functions.fasttelethon import fast_updown
 import asyncio
 import logging
 
@@ -62,11 +63,15 @@ class MultiClients:
         done, tasks = await asyncio.gather(*tasks)
 
     def add_coustom_vars(self):
-        from TNTSelf.functions import add_vars
         for client in self.clients:
             loop = asyncio.get_event_loop()
             loop.run_until_complete(self._add_coustom_vars(client))
+        from TNTSelf.functions import add_vars
         add_vars()
+
+    def add_coustom_var(self, client):
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
         setattr(client.bot, "user", client)
@@ -87,4 +92,11 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
         setattr(client.bot, "BACKUP", BACKUP)
+        setattr(client, "fast", fast_updown(client))
+        MAINPATH = "downloads/"
+        PATH = MAINPATH + str(info.id) + "/"
+        if not os.path.exists(PATH):
+            os.mkdir(PATH)
+        setattr(client, "PATH", PATH)
+        setattr(client.bot, "PATH", PATH)
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
