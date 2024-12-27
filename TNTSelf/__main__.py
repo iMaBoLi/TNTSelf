@@ -20,18 +20,5 @@ client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
-
-async def send_setup(sinclient):
-    message = f"**👋 TNT Self Has Been Start Now !**\n\n**🧒 User :** {client.functions.mention(sinclient.me)}\n**🤖 Manager :** {client.functions.mention(sinclient.bot.me)}\n\n**♻️ Version:** `{client.__version__}`"
-    try:
-        await sinclient.bot.send_message(sinclient.REALM, message)
-    except:
-        try:
-            await sinclient.bot.send_message(sinclient.me.id, message)
-        except:
-            pass
-
-for sinclient in client.clients:
-    sinclient.loop.run_until_complete(send_setup(sinclient))
     
 client.run_all_clients()
