@@ -73,6 +73,17 @@ async def createsession(event):
             return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     except Exception as error:
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
+    info = {
+        "api_id": API_ID,
+        "api_hash": API_HASH,
+        "session": stringsession,
+        "botsession": "SESSION",
+    }
+    info = json.dumps(info, indent=4)
+    await event.reply(str(info))
+
+@Command(pattern="/createbot")
+async def createsessionbot(event):
     async with BOT.conversation(event.chat_id) as conv:
         send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n")
         response = await conv.get_response(send.id)
@@ -80,16 +91,14 @@ async def createsession(event):
     try:
         client = TelegramClient(
             session=StringSession(),
-            api_id=API_ID,
-            api_hash=API_HASH,
+            api_id=22881256,
+            api_hash=11c05c7c8eec71bb2c940571dca3cc95,
         ).start(bot_token=bottoken)
+        await client.connect()
         botsession = client.session.save()
     except Exception as error:
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     info = {
-        "api_id": API_ID,
-        "api_hash": API_HASH,
-        "session": stringsession,
         "botsession": botsession,
     }
     info = json.dumps(info, indent=4)
