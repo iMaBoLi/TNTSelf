@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import types
+from moviepy.editor import VideoFileClip
 import os
 
 __INFO__ = {
@@ -30,21 +31,26 @@ async def exaudio(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    event.client.loop.create_task(converttoaudio(event))
+
+async def converttoaudio(event):
     callback = event.progress(download=True)
     video = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["exing"])
     vduration = int(event.reply_message.file.duration)
-    audiofile = event.client.PATH + "ExtractAudio.acc"
-    cmd = f"ffmpeg -i {video} -vn -ar 44100 -ac 2 -ab 192k -f mp3 {audiofile}"
-    await client.functions.runcmd(cmd)
+    audiofile = event.client.PATH + "ExtractAudio.mp3"
+    clip = VideoFileClip(video)
+    clip.audio.write_audiofile(audiofile)
+    clip.close()
     if not os.path.exists(audiofile):
         return await event.edit(client.getstrings(STRINGS)["notaudio"])
     voicefile = event.client.PATH + "ExtractAudio.ogg"
     os.rename(audiofile, voicefile)
     attributes = [types.DocumentAttributeAudio(duration=vduration, voice=True)]
+    caption = client.getstrings(STRINGS)["exaudio"]
     callback = event.progress(upload=True)
-    uploadfile = await event.client.fast_upload(voicefile, progress_callback=callback)
-    await client.send_file(event.chat_id, uploadfile, caption=client.getstrings(STRINGS)["exaudio"], attributes=attributes)        
+    uploadfile = await event.client.fast.upload(voicefile, progress_callback=callback)
+    await event.client.send_file(event.chat_id, uploadfile, caption=caption, attributes=attributes)        
     os.remove(video)
     os.remove(voicefile)
     await event.delete()
