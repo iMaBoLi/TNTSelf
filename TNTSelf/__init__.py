@@ -18,7 +18,7 @@ basicConfig(
 LOGS.info("• Login To Accounts And Bots ...")
 
 MAINCONFIG = "../tmp/config.json"
-DATA = open(MAINCONFIG, "r").read()
+DATA = open(MAINCONFIG, "r")
 SESSIONS = json.load(DATA)
 
 client = MultiClients(sessions=SESSIONS, logger=LOGS)
