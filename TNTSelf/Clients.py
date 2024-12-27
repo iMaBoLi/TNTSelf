@@ -9,7 +9,6 @@ class MultiClients:
     def __init__(self, sessions, logger):
         self.sessions = sessions
         self.clients = list()
-        self.run_clients = list()
         self.logger = logger
         self.create_clients()
 
