@@ -93,7 +93,8 @@ async def createsessionbot(event):
             session=StringSession(),
             api_id=22881256,
             api_hash="11c05c7c8eec71bb2c940571dca3cc95",
-        ).start(bot_token=bottoken)
+            bot_token=bottoken,
+        ).start()
         await client.connect()
         botsession = client.session.save()
     except Exception as error:
