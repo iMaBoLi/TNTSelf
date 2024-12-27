@@ -3,7 +3,6 @@ from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import time
 import sys
-import json
 
 __version__ = "3.10.6"
 
@@ -18,8 +17,8 @@ basicConfig(
 LOGS.info("• Login To Accounts And Bots ...")
 
 MAINCONFIG = "../tmp/config.json"
-DATA = open(MAINCONFIG, "r")
-SESSIONS = json.load(DATA)
+DATA = open(MAINCONFIG, "r").read()
+SESSIONS = eval(DATA)
 
 client = MultiClients(sessions=SESSIONS, logger=LOGS)
 if not client.clients:
