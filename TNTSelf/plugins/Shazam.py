@@ -1,5 +1,5 @@
 from TNTSelf import client
-from shazamio import Shazam
+#from shazamio import Shazam
 import os
 
 __INFO__ = {
