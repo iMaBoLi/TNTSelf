@@ -49,13 +49,13 @@ class MultiClients:
             return wrapper
         return decorator
 
-    def run_all_clients(self):
+    def run_all_clients(self, clients=self.clients):
         loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._run_all_clients())
+        loop.run_until_complete(self._run_all_clients(clients))
 
-    async def _run_all_clients(self):
+    async def _run_all_clients(self, clients):
         tasks = list()
-        for cli in self.clients:
+        for cli in clients:
             await cli.start()
             tasks.append(cli.run_until_disconnected())
             await cli.bot.start()
