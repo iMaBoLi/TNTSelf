@@ -9,36 +9,35 @@ class MultiClients:
     def __init__(self, sessions, logger):
         self.sessions = sessions
         self.clients = list()
+        self.run_clients = list()
         self.logger = logger
+        self.create_clients()
+
+    def create_clients(self, addvars=False):
         for session in self.sessions:
-            self.create_client(self.sessions[session])
+            api_id = int(self.sessions[session]["api_id"])
+            api_hash = self.sessions[session]["api_hash"]
+            sessionstring = self.sessions[session]["session"]
+            botsession = self.sessions[session]["botsession"]
+            self.logger.info(f"• Setup Self ( {api_id} ) ...")
+            try:
+                _client = TelegramClient(
+                    session=StringSession(sessionstring),
+                    api_id=int(api_id),
+                    api_hash=api_hash,
+                ).start()
+                _client.bot = TelegramClient(
+                    session=StringSession(botsession),
+                    api_id=int(api_id),
+                    api_hash=api_hash,
+                ).start()
+                self.clients.append(_client)
+            except:
+                self.logger.error(f"• Error In Setup Self ( {session} ) :")
+                self.logger.error(format_exc())
+            self.logger.info(f"• Setup Self ( {session} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
-    def create_client(self, session):
-        api_id = int(session["api_id"])
-        api_hash = session["api_hash"]
-        sessionstring = session["session"]
-        botsession = session["botsession"]
-        self.logger.info(f"• Setup Self ( {api_id} ) ...")
-        try:
-            _client = TelegramClient(
-                session=StringSession(sessionstring),
-                api_id=int(api_id),
-                api_hash=api_hash,
-            ).start()
-            _client.bot = TelegramClient(
-                session=StringSession(botsession),
-                api_id=int(api_id),
-                api_hash=api_hash,
-            ).start()
-            self.clients.append(_client)
-        except:
-            self.logger.error(f"• Error In Setup Self ( {api_id} ) :")
-            self.logger.error(format_exc())
-            return False
-        self.logger.info(f"• Setup Self ( {api_id} ) Completed!")
-        return _client
-        
     def on(self, event):
         def decorator(func):
             async def wrapper(event):
@@ -52,26 +51,13 @@ class MultiClients:
             return wrapper
         return decorator
 
-    def run_all_clients(self,  clients=None):
-        clients = clients if clients else self.clients
+    def run_all_clients(self):
         loop = asyncio.get_event_loop()
-        for sinclient in self.clients:
-            sinclient.loop.run_until_complete(self.send_setup(sinclient))
-        loop.run_until_complete(self._run_all_clients(clients))
+        loop.run_until_complete(self._run_all_clients())
 
-    async def send_setup(self, sinclient):
-        message = self.STRINGS["setup"].format(self.functions.mention(sinclient.me), self.functions.mention(sinclient.bot.me), self.__version__)
-        try:
-            await sinclient.bot.send_message(sinclient.REALM, message)
-        except:
-            try:
-                await sinclient.bot.send_message(sinclient.me.id, message)
-            except:
-                pass
-
-    async def _run_all_clients(self, clients):
+    async def _run_all_clients(self):
         tasks = list()
-        for cli in clients:
+        for cli in self.clients:
             await cli.start()
             tasks.append(cli.run_until_disconnected())
             await cli.bot.start()
@@ -84,10 +70,6 @@ class MultiClients:
         for client in self.clients:
             loop = asyncio.get_event_loop()
             loop.run_until_complete(self._add_coustom_vars(client))
-
-    def add_coustom_var(self, client):
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
         setattr(client.bot, "user", client)
