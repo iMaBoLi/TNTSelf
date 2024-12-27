@@ -73,6 +73,7 @@ async def videoshot(event):
         data = client.functions.convert_time(int(data), strings=False)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
         outfile = event.client.PATH + f"Shot-{data}.jpg"
+        clip.save_frame(outfile, int(data))
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         os.remove(file)
         os.remove(outfile)
