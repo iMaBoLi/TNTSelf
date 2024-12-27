@@ -17,7 +17,7 @@ def Command(
             if admin_only and event.sender_id != BOT.ADMIN:
                 return
             if event.sender_id != BOT.ADMIN:
-                vipusers = DB.get_key("VIP_USERS") or []
+                vipusers = BOT.DB.get_key("VIP_USERS") or []
                 if event.sender_id not in vipusers:
                     INFO = await BOT.get_entity(BOT.ADMIN)
                     mention = BOT.client.functions.mention(INFO)
