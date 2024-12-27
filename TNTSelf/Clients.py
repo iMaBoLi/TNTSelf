@@ -34,8 +34,10 @@ class MultiClients:
         except:
             self.logger.error(f"• Error In Setup Self ( {session} ) :")
             self.logger.error(format_exc())
+            return False
         self.logger.info(f"• Setup Self ( {session} ) Completed!")
-
+        return True
+        
     def on(self, event):
         def decorator(func):
             async def wrapper(event):
