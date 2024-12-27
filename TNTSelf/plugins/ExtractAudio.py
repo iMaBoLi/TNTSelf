@@ -37,7 +37,7 @@ async def converttoaudio(event):
     callback = event.progress(download=True)
     video = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["exing"])
-    vduration = int(event.reply_message.file.duration)
+    vduration = int(event.reply_message.file.duration) if hasattr(event.reply_message.file, "duration") else 0
     audiofile = event.client.PATH + "ExtractAudio.mp3"
     clip = VideoFileClip(video)
     clip.audio.write_audiofile(audiofile)
