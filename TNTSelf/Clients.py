@@ -15,7 +15,7 @@ class MultiClients:
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
     def create_client(self, session):
-        api_id = session["api_id"]
+        api_id = int(session["api_id"])
         api_hash = session["api_hash"]
         sessionstring = session["session"]
         botsession = session["botsession"]
