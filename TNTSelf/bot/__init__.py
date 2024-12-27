@@ -17,3 +17,5 @@ BOT = TelegramClient(
     api_hash=api_hash,
 ).start()
 client.LOGS.info("• Setup Main Bot Completed!")
+
+BOT.DB = client.DB
