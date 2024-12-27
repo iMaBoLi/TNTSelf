@@ -95,7 +95,6 @@ async def createsessionbot(event):
             api_id=22881256,
             api_hash="11c05c7c8eec71bb2c940571dca3cc95",
         ).start(bot_token=bottoken)
-        await client.connect()
         botsession = client.session.save()
     except Exception as error:
         return await event.reply(f"**🚫 Error!**\n\n`{error}`")
