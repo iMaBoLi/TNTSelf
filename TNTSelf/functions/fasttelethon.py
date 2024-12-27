@@ -373,7 +373,7 @@ class fast_updown:
                 outfile = self.client.PATH + event.file.name
                 opfile = open(outfile, "wb")
             else:
-                outfile = self.client.PATH + str(event.file.size) + event.file.ext
+                outfile = self.client.PATH + str(event.file.id) + event.file.ext
                 opfile = open(outfile, "wb")
         size = event.file.size
         dc_id, location = utils.get_input_location(event)
