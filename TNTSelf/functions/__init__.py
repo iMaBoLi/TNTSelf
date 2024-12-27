@@ -10,7 +10,6 @@ from TNTSelf.functions.tools import *
 from TNTSelf.functions.youtube import *
 from TNTSelf.functions.strings import *
 from TNTSelf.functions.data import *
-from TNTSelf.functions.fasttelethon import fast_updown
 import os
 import time
 import jdatetime
@@ -27,18 +26,6 @@ def add_vars():
     setattr(client, "HELP", {})
     MAX_SIZE = 500 * 1048576
     setattr(client, "MAX_SIZE", MAX_SIZE)
-    for sinclient in client.clients:
-        setattr(sinclient, "fast", fast_updown(sinclient))
-    MAINPATH = "downloads/"
-    if not os.path.exists(MAINPATH):
-        os.mkdir(MAINPATH)
-    setattr(client, "MAINPATH", MAINPATH)
-    for sinclient in client.clients:
-        PATH = MAINPATH + str(sinclient.me.id) + "/"
-        if not os.path.exists(PATH):
-            os.mkdir(PATH)
-        setattr(sinclient, "PATH", PATH)
-        setattr(sinclient.bot, "PATH", PATH)
         
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
