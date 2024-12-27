@@ -6,7 +6,7 @@ async def addvip(event):
     async with BOT.conversation(event.chat_id) as conv:
         send = await event.respond("**• Ok, Send UserID To Add In Vip List:**")
         response = await conv.get_response(send.id)
-        userid = response.text
+        userid = int(response.text)
     vipusers = BOT.DB.get_key("VIP_USERS") or []
     vipusers.append(userid)
     BOT.DB.set_key("VIP_USERS", vipusers)
@@ -19,7 +19,7 @@ async def delvip(event):
     async with BOT.conversation(event.chat_id) as conv:
         send = await event.respond("**• Ok, Send UserID To Delete From Vip List:**")
         response = await conv.get_response(send.id)
-        userid = response.text
+        userid = int(response.text)
     vipusers = BOT.DB.get_key("VIP_USERS") or []
     if userid in vipusers:
         del vipusers[userid]
