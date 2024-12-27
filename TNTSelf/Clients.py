@@ -10,7 +10,7 @@ class MultiClients:
         self.clients = list()
         self.logger = logger
         for session in self.sessions:
-            self.create_client(self, self.sessions[session])
+            self.create_client(self.sessions[session])
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
     def create_client(self, session):
