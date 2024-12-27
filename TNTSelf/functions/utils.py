@@ -6,7 +6,7 @@ import math
 import random
 import os
 
-def load_plugins(files, reload=false):
+def load_plugins(files, reload=False):
     notplugs = {}
     for file in files:
         try:
