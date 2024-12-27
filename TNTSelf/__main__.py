@@ -1,21 +1,9 @@
 from . import client
 from TNTSelf import functions
 from telethon import __version__
-from traceback import format_exc
 import platform
-import importlib
 import glob
 import os
-
-def load_plugins(files):
-    notplugs = {}
-    for file in files:
-        try:
-            filename = file.replace("/", ".").replace(".py" , "")
-            importlib.import_module(filename)
-        except:
-            notplugs.update({os.path.basename(file): format_exc()})
-    return notplugs
 
 client.add_coustom_vars()
 client.functions = functions
