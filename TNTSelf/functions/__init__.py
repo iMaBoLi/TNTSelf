@@ -25,7 +25,8 @@ def add_vars():
     setattr(client, "getstrings", getstrings)
     setattr(client, "COMMANDS", [])
     setattr(client, "HELP", {})
-    setattr(client, "MAX_SIZE", 500000000)
+    MAX_SIZE = 500 * 1048576
+    setattr(client, "MAX_SIZE", MAX_SIZE)
     for sinclient in client.clients:
         setattr(sinclient, "fast", fast_updown(sinclient))
     MAINPATH = "downloads/"
