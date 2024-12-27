@@ -1,5 +1,6 @@
 STRINGS = {
     "wait": "**__❃ Please Wait ...**__",
+    "setup": "**❃ The NTN Self Has Been Start Now!**\n\n**❃ User :** {}\n**❃ Manager :** {}\n\n**❃ Version:** `{}`",
     "On": "Actived (✔️)",
     "Off": "DeActived (✖️)",
     "LargeSize": "**✘ The File Size Must Be Less Than From:** ( `{}` )",
