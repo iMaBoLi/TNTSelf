@@ -1,5 +1,4 @@
 from . import client
-from .bot import BOT
 from TNTSelf import functions
 from telethon import __version__
 import platform
@@ -31,4 +30,7 @@ client.LOGS.info("\n----------------------------------------\n  • Starting TNT
 
 loop = asyncio.get_event_loop()
 loop.run_until_complete(client.run_all_clients())
+
+from .bot import BOT
+loop = asyncio.get_event_loop()
 loop.run_until_complete(BOT.run_until_disconnected())
