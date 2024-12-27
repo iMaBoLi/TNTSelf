@@ -1,8 +1,23 @@
+from traceback import format_exc
+import importlib
 import asyncio
 import shlex
 import math
 import random
 import os
+
+def load_plugins(files, reload=false):
+    notplugs = {}
+    for file in files:
+        try:
+            filename = file.replace("/", ".").replace(".py" , "")
+            if reload:
+                importlib.reload(filename)
+            else:
+                importlib.import_module(filename)
+        except:
+            notplugs.update({os.path.basename(file): format_exc()})
+    return notplugs
 
 def shuffle(list, count=5):
     for i in range(count):
