@@ -60,7 +60,7 @@ class MultiClients:
         loop.run_until_complete(self._run_all_clients(clients))
 
     async def send_setup(self, sinclient):
-        message = client.STRINGS["setup"].format(self.functions.mention(sinclient.me), self.functions.mention(sinclient.bot.me), self.__version__)
+        message = self.STRINGS["setup"].format(self.functions.mention(sinclient.me), self.functions.mention(sinclient.bot.me), self.__version__)
         try:
             await sinclient.bot.send_message(sinclient.REALM, message)
         except:
