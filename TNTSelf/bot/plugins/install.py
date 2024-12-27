@@ -82,7 +82,7 @@ async def createsession(event):
     info = json.dumps(info, indent=4)
     await event.reply(str(info))
 
-@Command(pattern="/createbot")
+@Command(pattern="/botcreate")
 async def createsessionbot(event):
     async with BOT.conversation(event.chat_id) as conv:
         send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n")
@@ -97,7 +97,7 @@ async def createsessionbot(event):
         await client.connect()
         botsession = client.session.save()
     except Exception as error:
-        return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
+        return await event.reply(f"**🚫 Error!**\n\n`{error}`")
     info = {
         "botsession": botsession,
     }
