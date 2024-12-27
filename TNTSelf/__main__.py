@@ -2,8 +2,6 @@ from . import client
 from TNTSelf import functions
 from telethon import __version__
 import platform
-import glob
-import os
 
 client.add_coustom_vars()
 client.functions = functions
