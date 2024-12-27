@@ -2,18 +2,11 @@ from . import client
 from TNTSelf import functions
 from telethon import __version__
 import platform
-import asyncio
 import glob
 import os
 
 client.add_coustom_vars()
 client.functions = functions
-
-client.LOGS.info("• Installing Plugins ...")
-PLUGINS = sorted(glob.glob(f"TNTSelf/bot/plugins/*.py"))
-notplugs = client.functions.load_plugins(PLUGINS)
-for plug in notplugs:
-    client.LOGS.info(f"• BOT • {plug} --->  {notplugs[plug]}")
 
 client.LOGS.info("• Installing Self Plugins ...")
 notplugs = client.functions.load_plugins(client.PLUGINS)
@@ -27,9 +20,17 @@ client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
 
-loop = asyncio.get_event_loop()
-loop.run_until_complete(client.run_all_clients())
+async def send_setup(sinclient):
+    message = client.STRINGS["setup"].format(client.functions.mention(sinclient.me), client.functions.mention(sinclient.bot.me), client.__version__)
+    try:
+        await sinclient.bot.send_message(sinclient.REALM, message)
+    except:
+        try:
+            await sinclient.bot.send_message(sinclient.me.id, message)
+        except:
+            pass
 
-from .bot import BOT
-loop = asyncio.get_event_loop()
-loop.run_until_complete(BOT.run_until_disconnected())
+for sinclient in self.clients:
+    sinclient.loop.run_until_complete(send_setup(sinclient))
+
+client.run_all_clients()
