@@ -1,7 +1,6 @@
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from traceback import format_exc
-from TNTSelf.functions.fasttelethon import fast_updown
 import asyncio
 import logging
 
@@ -92,7 +91,10 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
         setattr(client.bot, "BACKUP", BACKUP)
+
+        from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
+
         MAINPATH = "downloads/"
         PATH = MAINPATH + str(info.id) + "/"
         if not os.path.exists(PATH):
