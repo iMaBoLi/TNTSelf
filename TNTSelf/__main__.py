@@ -1,4 +1,4 @@
-from TNTSelf import client
+from . import client
 from TNTSelf import functions
 from telethon import __version__
 from traceback import format_exc
