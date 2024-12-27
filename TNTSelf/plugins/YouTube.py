@@ -63,15 +63,15 @@ async def ytdownloader(event):
         return await event.edit(client.getstrings(STRINGS)["plistlink"].format(link))
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
-        file = await client.functions.yt_video(link)
+        file = await client.functions.yt_video(event, link)
         filename = ytinfo["title"] + ".mp4"
         attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=ytinfo["width"], h=ytinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "Audio":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(link))
-        file = await client.functions.yt_audio(link)
+        file = await client.functions.yt_audio(event, link)
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = await client.functions.yt_thumb(link)
+    thumb = await client.functions.yt_thumb(event, link)
     filesize = os.path.getsize(file)
     filesize = client.functions.convert_bytes(filesize)
     caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], filesize, ytinfo["duration_string"])
@@ -89,7 +89,7 @@ async def ytinfo(event):
     ytinfo, type = client.functions.yt_info(link)
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = await client.functions.yt_thumb(link)
+    thumb = await client.functions.yt_thumb(event, link)
     if type == "PlayList":
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
