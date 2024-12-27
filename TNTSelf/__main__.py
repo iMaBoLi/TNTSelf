@@ -16,8 +16,7 @@ for plug in notplugs:
     client.LOGS.info(f"• BOT • {plug} --->  {notplugs[plug]}")
 
 client.LOGS.info("• Installing Self Plugins ...")
-PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
-notplugs = client.functions.load_plugins(PLUGINS)
+notplugs = client.functions.load_plugins(client.PLUGINS)
 installed = len(PLUGINS) - len(notplugs)
 client.LOGS.info(f"• Successfully Installed {installed} Plugin From Main Plugins!")
 for plug in notplugs:
