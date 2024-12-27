@@ -102,6 +102,7 @@ def mediatype(event):
         TYPES = {
             "image/jpeg": "JPG Photo",
             "image/png": "PNG Photo",
+            "video/x-matroska": "MKV Video",
             "font/ttf": "TTF File",
             "text/plain": "TXT File",
             "application/zip": "ZIP File",
