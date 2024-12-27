@@ -19,3 +19,4 @@ BOT = TelegramClient(
 client.LOGS.info("• Setup Main Bot Completed!")
 
 BOT.DB = client.DB
+BOT.ADMIN = 7784093730
