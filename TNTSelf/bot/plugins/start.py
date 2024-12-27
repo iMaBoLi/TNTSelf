@@ -1,6 +1,5 @@
 from TNTSelf.bot import BOT
 from TNTSelf.bot.events import Command
-from telethon import events
 
 @Command(pattern="/start")
 async def startmes(event):
