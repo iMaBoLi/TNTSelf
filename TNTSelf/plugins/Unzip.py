@@ -36,7 +36,7 @@ async def unzip(event):
 
 async def unzipfile(event):
     callback = event.progress(download=True)
-    zfile = await event.reply_message.download_media(client.PATH, progress_callback=callback)
+    zfile = await event.client.fats.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["unziping"])
     zipObj = ZipFile(zfile)
     token = secrets.token_hex(nbytes=3)
@@ -49,8 +49,9 @@ async def unzipfile(event):
         callback = event.progress(upload=True)
         nfile = file.replace(zippath, "")
         caption = client.getstrings(STRINGS)["caption"].format(nfile)
-        await event.client.send_file(event.chat_id, file, caption=caption, force_document=True, allow_cache=True, progress_callback=callback)
-        await asyncio.sleep(1)
+        upfile = await event.client.fats.upload(file, progress_callback=callback)
+        await event.client.send_file(event.chat_id, upfile, caption=caption, force_document=True, allow_cache=True)
+        await asyncio.sleep(0.5)
     os.remove(zfile)
     await client.functions.runcmd(f"rm -rf {zippath}")
     await event.delete()
