@@ -27,6 +27,10 @@ def add_vars():
     MAX_SIZE = 500 * 1048576
     setattr(client, "MAX_SIZE", MAX_SIZE)
 
+    MAINPATH = "downloads/"
+    if not os.path.exists(MAINPATH):
+        os.mkdir(MAINPATH)
+
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
     
