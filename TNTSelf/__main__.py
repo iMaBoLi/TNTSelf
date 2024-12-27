@@ -2,6 +2,7 @@ from . import client
 from TNTSelf import functions
 from telethon import __version__
 import platform
+import asyncio
 import glob
 import os
 
@@ -20,5 +21,6 @@ client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
-    
-client.run_all_clients()
+
+loop = asyncio.get_event_loop()
+loop.run_until_complete(client.run_all_clients())
