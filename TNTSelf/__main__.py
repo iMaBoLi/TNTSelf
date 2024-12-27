@@ -10,7 +10,7 @@ client.functions = functions
 
 client.LOGS.info("• Installing Plugins ...")
 PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
-notplugs = load_plugins(PLUGINS)
+notplugs = client.functions.load_plugins(PLUGINS)
 installed = len(PLUGINS) - len(notplugs)
 client.LOGS.info(f"• Successfully Installed {installed} Plugin From Main Plugins!")
 for plug in notplugs:
