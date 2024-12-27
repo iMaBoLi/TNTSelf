@@ -1,4 +1,6 @@
 from TNTSelf import client
+from telethon import types
+from moviepy.editor import AudioFileClip
 import os
 import time
 
@@ -76,6 +78,9 @@ async def trimvideo(event):
 @client.Command(command="ATrim (\\d*)\\-(\\d*)")
 async def trimaudio(event):
     await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(atrim(event))
+
+async def atrim(event):
     start = int(event.pattern_match.group(1))
     end = int(event.pattern_match.group(2))
     if reply:= event.checkReply(["Music"]):
@@ -90,12 +95,15 @@ async def trimaudio(event):
         start = end - event.reply_message.file.duration 
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedAudio-{start}-{end}.mp3"
-    cmd = f'ffmpeg -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
-    await client.functions.runcmd(cmd)
+    clip = AudioFileClip(file).subclip(start, end)
+    clip.write_audiofile(newfile)
+    #cmd = f'ffmpeg -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
+    #await client.functions.runcmd(cmd)
+    attributes = [types.DocumentAttributeAudio(duration=(end - start), voice=True)]
     caption = client.getstrings(STRINGS)["trdvid"].format(start, end)
     callback = event.progress(upload=True)
     uploadfile = await event.client.fast.upload(newfile, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, caption=caption)        
+    await event.client.send_file(event.chat_id, uploadfile, caption=caption, attributes=attributes)        
     os.remove(newfile)
     os.remove(file)
     await event.delete()
