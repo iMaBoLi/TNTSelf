@@ -17,26 +17,26 @@ def yt_info(link):
         return None, None
     return info, type
 
-async def yt_video(link):
+async def yt_video(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
-    outfile = client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
     cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link)
     await client.functions.runcmd(cmd)
     return outfile
 
-async def yt_audio(link):
+async def yt_audio(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
-    outfile = client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
     cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link)
     await client.functions.runcmd(cmd)
     return outfile
 
-async def yt_thumb(link):
+async def yt_thumb(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
-    thumb = client.PATH + "youtube/" + f"{token} - {videoid}"
+    thumb = event.client.PATH + "youtube/" + f"{token} - {videoid}"
     cmd = THUMB.format(outfile=thumb, link=link)
     await client.functions.runcmd(cmd)
     thumb = convert_thumb(thumb)
