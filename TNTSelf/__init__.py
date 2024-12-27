@@ -16,7 +16,7 @@ basicConfig(
 
 LOGS.info("• Login To Accounts And Bots ...")
 
-MAINCONFIG = "../tmp/config.txt"
+MAINCONFIG = "../tmp/config.json"
 DATA = open(MAINCONFIG, "r").read()
 SESSIONS = eval(DATA)
 
