@@ -16,7 +16,7 @@ async def newinstall(event):
         send = await event.respond(f"**• Please Send Your Install Information:**\n\n**• Ex:**\n`{str(BASE)}`")
         response = await conv.get_response(send.id)
         info = str(response.text)
-    session = json.load(info)
+    session = eval(info)
     _client = client.create_client(session)
     if not _client:
         return await event.reply("**• Your Entered Install Information Is Invalid!**")
