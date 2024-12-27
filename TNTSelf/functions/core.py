@@ -84,7 +84,11 @@ def checkReply(event, medias=[]):
         if not medias:
             return message
         if mediatype not in medias:
-            if ("File" in medias and mediatype and mediatype.endswith("File")) or ("Photo" in medias and mediatype and mediatype.endswith("Photo")):
+            if "File" in medias and mediatype and mediatype.endswith("File"):
+                return message
+            elif "Photo" in medias and mediatype and mediatype.endswith("Photo"):
+                return message
+            elif "Video" in medias and mediatype and mediatype.endswith("Video"):
                 return message
             message = ""
             for media in medias:
