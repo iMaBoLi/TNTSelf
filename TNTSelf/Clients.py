@@ -13,7 +13,7 @@ class MultiClients:
         self.logger = logger
         self.create_clients()
 
-    def create_clients(self, addvars=False):
+    def create_clients(self):
         for session in self.sessions:
             api_id = int(self.sessions[session]["api_id"])
             api_hash = self.sessions[session]["api_hash"]
