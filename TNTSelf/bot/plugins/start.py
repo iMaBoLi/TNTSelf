@@ -5,4 +5,4 @@ from TNTSelf.bot.events import Command
 async def startmes(event):
     INFO = await BOT.get_entity(event.sender_id)
     mention = BOT.client.functions.mention(INFO)
-    await event.reply(f"Hi, {memtion}!")
+    await event.reply(f"Hi, {mention}!")
