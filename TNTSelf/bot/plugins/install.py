@@ -88,7 +88,7 @@ async def createsessionbot(event):
         send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n")
         response = await conv.get_response(send.id)
         bottoken = response.text
-    sname = str(even.sender_id) + ".session"
+    sname = str(event.sender_id) + ".session"
     try:
         client = TelegramClient(
             session=sname,
