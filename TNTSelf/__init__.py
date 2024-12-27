@@ -8,7 +8,7 @@ __version__ = "3.10.6"
 
 LOGS = getLogger("TNTSelf")
 basicConfig(
-    format="[%(levelname)s - %(asctime)s] -> %(name)s : %(message)s",
+    format="%(asctime)s | %(message)s",
     level=INFO,
     datefmt="%H:%M",
     handlers=[FileHandler("TNT.log"), StreamHandler()],
