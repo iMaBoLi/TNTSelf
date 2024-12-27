@@ -17,7 +17,6 @@ def load_plugins(files):
             notplugs.update({os.path.basename(file): format_exc()})
     return notplugs
 
-client.LOGS.info("• Starting Setup Plugins ...")
 client.add_coustom_vars()
 client.functions = functions
 
