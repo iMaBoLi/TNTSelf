@@ -9,7 +9,7 @@ api_id = SESSION["api_id"]
 api_hash = SESSION["api_hash"]
 botsession = SESSION["botsession"]
 
-bot = TelegramClient(
+BOT = TelegramClient(
     session=StringSession(botsession),
     api_id=int(api_id),
     api_hash=api_hash,
