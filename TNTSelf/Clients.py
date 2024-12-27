@@ -52,10 +52,22 @@ class MultiClients:
             return wrapper
         return decorator
 
-    def run_all_clients(self, clients=None):
+    def run_all_clients(self,  clients=None):
         clients = clients if clients else self.clients
         loop = asyncio.get_event_loop()
+        for sinclient in client.clients:
+            sinclient.loop.run_until_complete(self.send_setup(client, sinclient))
         loop.run_until_complete(self._run_all_clients(clients))
+
+    async def send_setup(self, client, sinclient):
+        message = client.STRINGS["setup"].format(client.functions.mention(sinclient.me), client.functions.mention(sinclient.bot.me), client.__version__)
+        try:
+            await sinclient.bot.send_message(sinclient.REALM, message)
+        except:
+            try:
+                await sinclient.bot.send_message(sinclient.me.id, message)
+            except:
+                pass
 
     async def _run_all_clients(self, clients):
         tasks = list()
