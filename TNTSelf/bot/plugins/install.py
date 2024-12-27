@@ -2,6 +2,7 @@ from TNTSelf.bot import BOT
 from TNTSelf import client, MAINCONFIG
 from TNTSelf.bot.events import Command
 import asyncio
+import json
 
 @Command(pattern="/install")
 async def newinstall(event):
