@@ -5,7 +5,7 @@ from traceback import format_exc
 import re
 import asyncio
 
-def Commamd(
+def Command(
     pattern=None,
     admin_only=False,
     **kwargs,
