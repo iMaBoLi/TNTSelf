@@ -3,6 +3,7 @@ from telethon.sessions import StringSession
 from traceback import format_exc
 import asyncio
 import logging
+import os
 
 class MultiClients:
     def __init__(self, sessions, logger):
@@ -18,7 +19,7 @@ class MultiClients:
         api_hash = session["api_hash"]
         sessionstring = session["session"]
         botsession = session["botsession"]
-        self.logger.info(f"• Setup Self ( {session} ) ...")
+        self.logger.info(f"• Setup Self ( {api_id} ) ...")
         try:
             _client = TelegramClient(
                 session=StringSession(sessionstring),
@@ -32,10 +33,10 @@ class MultiClients:
             ).start()
             self.clients.append(_client)
         except:
-            self.logger.error(f"• Error In Setup Self ( {session} ) :")
+            self.logger.error(f"• Error In Setup Self ( {api_id} ) :")
             self.logger.error(format_exc())
             return False
-        self.logger.info(f"• Setup Self ( {session} ) Completed!")
+        self.logger.info(f"• Setup Self ( {api_id} ) Completed!")
         return True
         
     def on(self, event):
