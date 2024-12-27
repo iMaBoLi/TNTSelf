@@ -76,8 +76,8 @@ async def ytdownloader(event):
     filesize = client.functions.convert_bytes(filesize)
     caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], filesize, ytinfo["duration_string"])
     callback = client.progress(event, upload=True, filename=filename)
-    uploadfile = await client.fast_upload(file, progress_callback=callback)
-    await client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+    uploadfile = await event.client.fast.upload(file, progress_callback=callback)
+    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(file)
     os.remove(thumb)
     await event.delete()
@@ -98,7 +98,7 @@ async def ytinfo(event):
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
         caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], ytinfo["duration_string"], uploader, (ytinfo["channel_follower_count"] or 0))
-    send = await client.send_file(event.chat_id, thumb, caption=caption)
+    send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = ytinfo["description"]
     description = client.getstrings(STRINGS)["description"].format(description)
     if len(description) < 4096:
@@ -116,8 +116,8 @@ async def ytinfo(event):
 async def ytsearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)[:20]
-    message = "@" + client.bot.me.username + " " + "YTSearch:" + query
-    await client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
+    message = "@" + event.client.bot.me.username + " " + "YTSearch:" + query
+    await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
     await event.delete()
 
 @client.Inline(pattern="YTSearch\\:(.*)")
