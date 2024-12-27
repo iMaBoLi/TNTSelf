@@ -102,8 +102,6 @@ async def getuserinfo(event):
         await event.client.user.send_file(chatid, info.profile_photo, caption=userinfo)
     else:
         await event.client.user.send_message(chatid, userinfo)
-    buttons = await get_manage_buttons(event, userid, chatid)    
-    await event.edit(buttons=buttons)
 
 @client.Callback(data="CloseManage")
 async def closemanage(event):
