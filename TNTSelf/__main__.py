@@ -30,7 +30,7 @@ async def send_setup(sinclient):
         except:
             pass
 
-for sinclient in self.clients:
+for sinclient in client.clients:
     sinclient.loop.run_until_complete(send_setup(sinclient))
 
 client.run_all_clients()
