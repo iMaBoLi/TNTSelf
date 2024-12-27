@@ -40,9 +40,9 @@ async def userinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    uinfo = await event.client.get_entity(event.userid)
     info = await event.client(functions.users.GetFullUserRequest(event.userid))
     info = info.full_user
+    uinfo = info.users[0]
     contact = "✅" if uinfo.contact else "❌"
     mcontact = "✅" if uinfo.mutual_contact else "❌"
     status = uinfo.status.to_dict()["_"].replace("UserStatus", "") if uinfo.status else "---"
