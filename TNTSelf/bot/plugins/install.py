@@ -25,7 +25,7 @@ async def createsession(event):
         response = await conv.get_response(send.id)
         API_HASH = str(response.text)
     async with BOT.conversation(event.chat_id) as conv:
-        send = await event.respond("**📱 Ok, Send Your Phone Number:**\n\n__• Ex: +19307777777 __", buttons=back_menu)
+        send = await event.respond("**📱 Ok, Send Your Phone Number:**\n\n__• Ex: +19307777777 __")
         response = await conv.get_response(send.id)
         phone = response.text
     edit = await event.respond("`♻️ Please Wait . . .`")
@@ -60,7 +60,7 @@ async def createsession(event):
         return await edit.edit("**🚫 Your Telegram Code Is Expired, Try Again!**")
     except SessionPasswordNeededError:
         async with BOT.conversation(event.chat_id) as conv:
-            send = await edit.edit(f"**🔐 Ok, Send Your Account 2Fa Password For Your Phone:** ( {flag} `{phone}` {flag} )")
+            send = await edit.edit(f"**🔐 Ok, Send Your Account 2Fa Password For Your Phone:** ( `{phone}` )")
             response = await conv.get_response(send.id)
             password = response.text
         edit = await event.respond("`♻️ Please Wait . . .`")
@@ -74,7 +74,7 @@ async def createsession(event):
     except Exception as error:
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     async with BOT.conversation(event.chat_id) as conv:
-        send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n", buttons=back_menu)
+        send = await event.respond("**📱 Ok, Send Your Bot Token:**\n\n")
         response = await conv.get_response(send.id)
         bottoken = response.text
     try:
