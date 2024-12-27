@@ -50,8 +50,8 @@ async def videoshot(event):
     duration = event.reply_message.file.duration
     clip = VideoFileClip(file)
     if str(data).startswith("-"):
-        await event.edit(client.getstrings(STRINGS)["taking"].format(count))
         count = int(data.replace("-", ""))
+        await event.edit(client.getstrings(STRINGS)["taking"].format(count))
         count = count if count <= (duration - 1) else duration - 1
         fframe = round(duration / count, 2)
         files = []
