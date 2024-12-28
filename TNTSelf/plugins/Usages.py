@@ -35,16 +35,16 @@ async def file(event):
     else:
         await event.edit(f"**The File {file} Is Not Available!**")
 
+
 async def runner(code , event):
     chat = await event.get_chat()
     reply = await event.get_reply_message()
     local = lambda out: print(_format.yaml_format(out))
-    CODE = None
     code = "".join(f"\n {line}" for line in code.split("\n"))
-    dcode = "async def coderunner(event , local, chat, reply, chat_id): " + code
-    fcode = dcode + "\n\n" + "global CODE" + "\n" + "CODE = coderunner"
+    fcode = "async def CODERUNNER(event , local, chat, reply, chat_id): " + code
     exec(fcode)
-    return await CODE(event , local, chat, reply, chat.id)
+    global CODERUNNER
+    return await CODERUNNER(event , local, chat, reply, chat.id)
 
 @client.Command(command="Run(?:\\s|$)([\\s\\S]*)")
 async def runcodes(event):
