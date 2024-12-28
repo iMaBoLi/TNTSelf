@@ -13,5 +13,6 @@ SESSIONS = {
     },
 }
 
-REDIS_URL = "redis-14735.c335.europe-west2-1.gce.redns.redis-cloud.com:14735"
+REDIS_URL = "redis-14735.c335.europe-west2-1.gce.redns.redis-cloud.com"
+REDIS_PORT = "14735"
 REDIS_PASS = "OAlLhWUCk2tGadMlzcZFl9jr8OBZ5Wd7"
