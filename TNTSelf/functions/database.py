@@ -45,6 +45,9 @@ class DATABASE:
         return self.set(str(self.userid), str(self.cache[self.userid]))
 
     def get_key(self, key):
+        if self.userid not in self.keys():
+            self.set(str(self.userid), str({}))
+            self.cache[self.userid] = {}
         if key in self.cache[self.userid]:
             return self.cache[self.userid][key]
 
@@ -54,9 +57,8 @@ class DATABASE:
             return self.set(str(self.userid), str(self.cache[self.userid]))
         
     def flushall(self):
-        for x in self.keys():
-            self.del_key(x)
-            self.delete(x)
+        self.db.flushall()
+        self.cache = {}
         return True
 
 class LOCALDB:
