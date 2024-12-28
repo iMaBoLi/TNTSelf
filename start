@@ -1,1 +1,4 @@
+#!/bin/bash
+echo "Self Is Running . . ."
 python3 -m TNTSelf
+exit 0
