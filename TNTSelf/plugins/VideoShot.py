@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
-from moviepy.editor import VideoFileClip
+from moviepy import VideoFileClip
 import os
 
 __INFO__ = {
