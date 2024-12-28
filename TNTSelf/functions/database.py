@@ -17,7 +17,6 @@ class DATABASE:
         self.keys = self.db.keys
         self.ping = self.db.ping
         self.delete = self.db.delete
-        self.cache.clear()
         self.recache()
 
     def recache(self):
