@@ -17,7 +17,7 @@ class REDISDB:
         self.keys = self.db.keys
         self.ping = self.db.ping
         self.delete = self.db.delete
-        print(self.recache())
+        self.recache()
 
     def recache(self):
         self.cache = {}
