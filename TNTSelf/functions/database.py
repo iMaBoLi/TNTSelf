@@ -4,16 +4,17 @@ import json
 import os
 
 def get_data(self, key):
-    data = self.get(str(key))
-    if data:
-        try:
-            data = eval(data)
-        except BaseException:
-            pass
-    return data
+    data = self.get(str(self.userid))
+    try:
+        data = eval(data)
+    except:
+        pass
+    if key in data
+        return data[key]
 
 class DATABASE:
     def __init__(self, userid):
+        self.userid = userid
         self.db = Redis(
                 host=config.REDIS_URL,
                 password=config.REDIS_PASS,
@@ -31,39 +32,31 @@ class DATABASE:
         self.cache = {}
         for keys in self.keys():
             self.cache.update({keys: self.get_key(keys)})
-
-    @property
-    def name(self):
-        return "Redis"
-
-    @property
-    def usage(self):
-        allusage = 0
-        for x in self.keys():
-            usage = self.db.memory_usage(x)
-            allusage += usage
-        return allusage
+        if self.userid not self.cache:
+            return self.set(str(self.userid), str({}))
 
     def set_key(self, key, value):
         value = str(value)
         try:
             value = eval(value)
-        except BaseException:
+        except:
             pass
-        self.cache.update({key: value})
-        return self.set(str(key), str(value))
+        cache = self.cache[self.userid]
+        cache.update({key: value})
+        return self.set(str(self.userid), str(cache))
 
     def get_key(self, key):
-        if key in self.cache:
-            return self.cache[key]
+        if key in self.cache[self.userid]:
+            return self.cache[self.userid][key]
         get = get_data(self, key)
-        self.cache.update({key: get})
+        self.cache[self.userid].update({key: get})
         return get
 
     def del_key(self, key):
-        if key in self.cache:
-            del self.cache[key]
-        return bool(self.delete(str(key)))
+        cache = self.cache[self.userid]
+        if key in cache:
+            del cache[key]
+            return self.set(str(self.userid), str(cache))
         
     def flushall(self):
         for x in self.keys():
