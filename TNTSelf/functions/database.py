@@ -9,7 +9,7 @@ def get_data(self, key):
         data = eval(data)
     except:
         pass
-    if key in data
+    if key in data:
         return data[key]
 
 class DATABASE:
@@ -30,9 +30,9 @@ class DATABASE:
 
     def recache(self):
         self.cache = {}
-        for keys in self.keys():
-            self.cache.update({keys: self.get_key(keys)})
-        if self.userid not self.cache:
+        for key in self.keys():
+            self.cache.update({key: self.get_key(key)})
+        if self.userid not in self.cache:
             return self.set(str(self.userid), str({}))
 
     def set_key(self, key, value):
