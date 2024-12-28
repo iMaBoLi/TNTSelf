@@ -1,4 +1,4 @@
-#!/bin/bash
-echo "Self Is Running . . ."
+while true; do
+[ -e stopme ] && break
 python3 -m TNTSelf
-exit 0
+done
