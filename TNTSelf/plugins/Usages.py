@@ -42,7 +42,7 @@ async def runner(code , event):
     exec("async def coderunner(event , local, chat, chat_id, reply): "+ "".join(f"\n {line}" for line in code.split("\n")))
     client.logger(str(locals()))
     for lo in locals():
-        client.logger(str(lo)
+        client.logger(str(lo))
     return await locals()["coderunner"](event , local, chat, chat.id, reply)
 
 @client.Command(command="Run(?:\\s|$)([\\s\\S]*)")
