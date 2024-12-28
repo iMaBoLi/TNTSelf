@@ -52,8 +52,7 @@ class MultiClients:
         return decorator
 
     def run_all_clients(self):
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._run_all_clients())
+        asyncio.run(self._run_all_clients())
         self.logger.info("• Run All Completed!")
         sys.exit()
         
