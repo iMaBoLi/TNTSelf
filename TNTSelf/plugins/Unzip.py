@@ -36,7 +36,7 @@ async def unzip(event):
 
 async def unzipfile(event):
     callback = event.progress(download=True)
-    zfile = await event.client.fats.download(event.reply_message, progress_callback=callback)
+    zfile = await event.client.fast.download(event.reply_message, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["unziping"])
     zipObj = ZipFile(zfile)
     token = secrets.token_hex(nbytes=3)
