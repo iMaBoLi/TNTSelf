@@ -1,4 +1,4 @@
-{
+SESSIONS = {
     1: {
         "api_id": 22317398,
         "api_hash": "f9bfaf9bad8b7787e0159f32ee9ef88f",
