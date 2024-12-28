@@ -3,6 +3,7 @@ from TNTSelf import functions
 from telethon import __version__
 import platform
 import asyncio
+import sys
 
 client.add_coustom_vars()
 client.functions = functions
@@ -34,3 +35,5 @@ for sinclient in client.clients:
 
 asyncio.run(client.run_all_clients())
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
+
+sys.exit()
