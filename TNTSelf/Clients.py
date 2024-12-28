@@ -4,6 +4,7 @@ from traceback import format_exc
 import asyncio
 import logging
 import os
+import sys
 
 class MultiClients:
     def __init__(self, sessions, logger):
@@ -53,7 +54,9 @@ class MultiClients:
     def run_all_clients(self):
         loop = asyncio.get_event_loop()
         loop.run_until_complete(self._run_all_clients())
-
+        self.logger.info("• Run All Completed!")
+        sys.exit()
+        
     async def _run_all_clients(self):
         tasks = list()
         for cli in self.clients:
