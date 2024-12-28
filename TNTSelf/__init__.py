@@ -1,4 +1,5 @@
 from TNTSelf.Clients import MultiClients
+from TNTSelf.config import SESSIONS
 from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import time
@@ -16,10 +17,6 @@ basicConfig(
 )
 
 LOGS.info("• Login To Accounts And Bots ...")
-
-MAINCONFIG = "../tmp/config.json"
-DATA = open(MAINCONFIG, "r").read()
-SESSIONS = eval(DATA)
 
 client = MultiClients(sessions=SESSIONS, logger=LOGS)
 if not client.clients:
