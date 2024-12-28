@@ -3,7 +3,7 @@ from TNTSelf import config
 import json
 import os
 
-class DATABASE:
+class REDISDB:
     def __init__(self, userid):
         self.userid = userid
         self.db = Redis(
@@ -105,3 +105,5 @@ class LOCALDB:
             dbfile.write(str(data))
         self.re_data()
         return True
+        
+DATABASE = REDISDB
