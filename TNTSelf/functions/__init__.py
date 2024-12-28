@@ -2,7 +2,6 @@ from TNTSelf import client
 from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
-from TNTSelf.functions.database import *
 from TNTSelf.functions.helper import *
 from TNTSelf.functions.utils import *
 from TNTSelf.functions.core import *
@@ -19,7 +18,6 @@ from telethon.tl.types import MessageEntityBlockquote
 from telethon.tl.types import MessageEntitySpoiler
 
 def add_vars():
-    setattr(client, "DB", DATABASE(0))
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
     setattr(client, "COMMANDS", [])
