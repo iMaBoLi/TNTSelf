@@ -17,14 +17,23 @@ class DATABASE:
         self.keys = self.db.keys
         self.ping = self.db.ping
         self.delete = self.db.delete
-        self.recache()
+        print(self.recache())
 
     def recache(self):
         self.cache = {}
         if self.userid not in self.keys():
             self.set(str(self.userid), str({}))
         for key in self.keys():
-            self.cache.update({key: self.get(str(key))})
+            value = self.get(str(key))
+            try:
+                key = eval(key)
+            except:
+                pass
+            try:
+                value = eval(value)
+            except:
+                pass
+            self.cache.update({key: value})
 
     def set_key(self, key, value):
         value = str(value)
