@@ -8,10 +8,7 @@ deep_translator
 music_tag
 instagrapi
 speechmatics-python
-gunicorn
-redis
 opencv-python
-spotipy
 moviepy
 aiofiles
 setuptools
