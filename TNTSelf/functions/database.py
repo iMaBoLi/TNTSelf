@@ -33,7 +33,7 @@ class REDISDB:
                 value = eval(value)
             except:
                 pass
-            self.cache.update({key: value})
+            self.cache[key] = value
 
     def set_key(self, key, value):
         value = str(value)
@@ -41,7 +41,7 @@ class REDISDB:
             value = eval(value)
         except:
             pass
-        self.cache[self.userid].update({key: value})
+        self.cache[self.userid][key] = value
         return self.set(str(self.userid), str(self.cache[self.userid]))
 
     def get_key(self, key):
