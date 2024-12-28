@@ -2,6 +2,7 @@ from . import client
 from TNTSelf import functions
 from telethon import __version__
 import platform
+import asyncio
 
 client.add_coustom_vars()
 client.functions = functions
@@ -28,7 +29,8 @@ async def send_setup(sinclient):
         except:
             pass
 
+loop = asyncio.get_event_loop()
 for sinclient in client.clients:
-    sinclient.loop.run_until_complete(send_setup(sinclient))
+    loop.run_until_complete(send_setup(sinclient))
 
-client.run_all_clients()
+loop.run_until_complete(client.run_all_clients())
