@@ -47,6 +47,9 @@ class DATABASE:
         return self.set(str(self.userid), str(cache))
 
     def get_key(self, key):
+        if self.userid not in self.cache:
+            self.cache.update({self.userid: {}})
+            self.set(str(self.userid), str({}))
         if key in self.cache[self.userid]:
             return self.cache[self.userid][key]
         get = get_data(self, key)
