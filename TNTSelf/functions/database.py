@@ -3,15 +3,6 @@ from TNTSelf import config
 import json
 import os
 
-def get_data(self, key):
-    data = self.get(str(self.userid))
-    try:
-        data = eval(data)
-    except:
-        pass
-    if key in data:
-        return data[key]
-
 class DATABASE:
     def __init__(self, userid):
         self.userid = userid
@@ -26,15 +17,15 @@ class DATABASE:
         self.keys = self.db.keys
         self.ping = self.db.ping
         self.delete = self.db.delete
+        self.cache.clear()
         self.recache()
 
     def recache(self):
         self.cache = {}
+        if self.userid not in self.keys():
+            self.set(str(self.userid), str({}))
         for key in self.keys():
-            self.cache.update({key: self.get_key(key)})
-        if self.userid not in self.cache:
-            self.cache.update({self.userid: {}})
-            return self.set(str(self.userid), str({}))
+            self.cache.update({key: self.get(str(key))})
 
     def set_key(self, key, value):
         value = str(value)
@@ -42,29 +33,22 @@ class DATABASE:
             value = eval(value)
         except:
             pass
-        cache = self.cache[self.userid]
-        cache.update({key: value})
-        return self.set(str(self.userid), str(cache))
+        self.cache[self.userid].update({key: value})
+        return self.set(str(self.userid), str(self.cache[self.userid]))
 
     def get_key(self, key):
-        if self.userid not in self.cache:
-            self.cache.update({self.userid: {}})
-            self.set(str(self.userid), str({}))
         if key in self.cache[self.userid]:
             return self.cache[self.userid][key]
-        get = get_data(self, key)
-        self.cache[self.userid].update({key: get})
-        return get
 
     def del_key(self, key):
-        cache = self.cache[self.userid]
-        if key in cache:
-            del cache[key]
-            return self.set(str(self.userid), str(cache))
+        if key in self.cache[self.userid]:
+            del self.cache[self.userid][key]
+            return self.set(str(self.userid), str(self.cache[self.userid]))
         
     def flushall(self):
         for x in self.keys():
             self.del_key(x)
+            self.delete(x)
         return True
 
 class LOCALDB:
