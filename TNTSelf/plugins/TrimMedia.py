@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import types
-from moviepy.editor import AudioFileClip
+from moviepy import AudioFileClip
 import os
 import time
 
