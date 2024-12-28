@@ -12,3 +12,6 @@ SESSIONS = {
         "botsession": "1ApWapzMBu2-gOMO_XqswIz1HXVpublQIew_aUtPkUcn-eTr1OX5drUi7k8KIxOHwwbXK_Ejik7tVMwwwNry9GM9aFHV3SxUeyzgBcUPhiU9-_wgXKNxRwlsDtvKgTYs4bGAfv07lf5zhiMnHeFPwpTrrr8qiUcXsX9xG2hHX7WIOGcWZymnXpNgTDhKd8GWMqIGBw2rY7j_WGcQ1ywEp8PCS-vGNSqnx0SnPOmU5L9FDx5aiHITZ4LZixlCVhkYdoSIAX-aRzMfRsdnz2kPvFp0AQRWQyaa7DREojnFW5SaXCS-XiVL1bftAGv0BTe_CJRQ43Jyn9OKE67qRC1XswzeuUFxw23I=",
     },
 }
+
+REDIS_URL = "redis-14735.c335.europe-west2-1.gce.redns.redis-cloud.com:14735"
+REDIS_PASS = "OAlLhWUCk2tGadMlzcZFl9jr8OBZ5Wd7"
