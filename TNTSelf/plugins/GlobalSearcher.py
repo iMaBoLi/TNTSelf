@@ -45,9 +45,13 @@ async def globalsearcher(event):
     text = client.getstrings(STRINGS)["result"].format((query or "---"), filter)
     count = 1
     async for message in event.client.iter_messages(entity=None, search=query, filter=addfilter, limit=40):
-        link = await event.client(functions.channels.ExportMessageLinkRequest(channel=message.chat_id, id=message.id, thread=True))
-        name = client.getstrings(STRINGS)["click"]
-        text += f"**{count} -** [{name}]({link})\n"
+        if message.is_private:
+            link = client.functions.mention(message.chat)
+        else:
+            link = await event.client(functions.channels.ExportMessageLinkRequest(channel=message.chat_id, id=message.id, thread=True))
+            click = client.getstrings(STRINGS)["click"]
+            link = f"[{click}]({link.link})"
+        text += f"**{count} -** {link}\n"
         count += 1
     if count < 2:
         text = client.getstrings(STRINGS)["notres"].format((query or "---"), filter)
