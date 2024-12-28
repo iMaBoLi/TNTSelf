@@ -33,6 +33,7 @@ class DATABASE:
         for key in self.keys():
             self.cache.update({key: self.get_key(key)})
         if self.userid not in self.cache:
+            self.cache.update({self.userid: {}})
             return self.set(str(self.userid), str({}))
 
     def set_key(self, key, value):
