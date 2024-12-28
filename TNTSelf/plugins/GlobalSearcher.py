@@ -45,7 +45,7 @@ async def globalsearcher(event):
     text = client.getstrings(STRINGS)["result"].format((query or "---"), filter)
     count = 1
     async for message in event.client.iter_messages(entity=None, search=query, filter=addfilter, limit=40):
-        link = "https://t.me/c/" + message.chat_id + "/" + message.id
+        link = "https://t.me/c/" + str(message.chat_id) + "/" + (message.id)
         name = client.getstrings(STRINGS)["click"]
         text += f"**{count} -** [{name}]({link})\n"
         count += 1
