@@ -47,7 +47,7 @@ async def runner(code, event):
         )
         + "".join(f"\n {l}" for l in code.split("\n"))
     )
-    return await locals()["__aexec"](event, event.client)
+    return await locals()["code"](event, event.client)
 
 @client.Command(command="Run(?:\\s|$)([\\s\\S]*)")
 async def runcodes(event):
