@@ -1,4 +1,1 @@
-while true; do
-[ -e stopme ] && break
 python3 -m TNTSelf
-done
