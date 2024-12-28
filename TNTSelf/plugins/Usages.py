@@ -40,6 +40,9 @@ async def runner(code , event):
     reply = await event.get_reply_message()
     local = lambda out: print(_format.yaml_format(out))
     exec("async def coderunner(event , local, chat, chat_id, reply): "+ "".join(f"\n {line}" for line in code.split("\n")))
+    client.logger(str(locals()))
+    for lo in locals():
+        client.logger(str(lo)
     return await locals()["coderunner"](event , local, chat, chat.id, reply)
 
 @client.Command(command="Run(?:\\s|$)([\\s\\S]*)")
@@ -53,19 +56,19 @@ async def runcodes(event):
     old_stdout = sys.stdout
     redirected_output = sys.stdout = io.StringIO()
     redirected_error = sys.stderr = io.StringIO()
-    stdout, stderr, exec = None, None, None
+    stdout, stderr, exerr = None, None, None
     try:
         await runner(cmd, event)
     except:
-        exec = traceback.format_exc()
+        exerr = traceback.format_exc()
     stdout = redirected_output.getvalue()
     stderr = redirected_error.getvalue()
     sys.stdout = old_stdout
     sys.stderr = old_stderr
     result = ""
     error = ""
-    if exec:
-        error = exec
+    if exerr:
+        error = exerr
     elif stderr:
         error = stderr
     elif stdout:
