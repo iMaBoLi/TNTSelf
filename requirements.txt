@@ -11,6 +11,7 @@ speechmatics-python
 opencv-python
 moviepy
 aiohttp
+gunicorn
 aiofiles
 setuptools
 psutil
