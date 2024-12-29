@@ -40,8 +40,8 @@ async def userinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client(functions.users.GetFullUserRequest(event.userid))
-    info = info.full_user
+    ginfo = await event.client(functions.users.GetFullUserRequest(event.userid))
+    info = ginfo.full_user
     uinfo = info.users[0]
     contact = "✅" if uinfo.contact else "❌"
     mcontact = "✅" if uinfo.mutual_contact else "❌"
@@ -57,12 +57,12 @@ async def userinfo(event):
 async def chatinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
-        return await event.edit(client.STRINGS["getchatID"])
+        return await event.edit(client.STRINGS["chat"]["all"])
     cinfo = await event.client.get_entity(event.chatid)
     if isinstance(cinfo, types.Channel):
-        info = (await event.client(functions.channels.GetFullChannelRequest(event.chatid))).full_chat
+        info = (await event.client(functions.channels.GetFullChannelRequest(cinfo.chat_id))).full_chat
     else:
-        info = (await event.client(functions.messages.GetFullChatRequest(event.chatid))).full_chat
+        info = (await event.client(functions.messages.GetFullChatRequest(cinfo.chat_id))).full_chat
     history = await event.client(functions.messages.GetHistoryRequest(peer=event.chatid, offset_id=0, offset_date=None, add_offset=-0, limit=0, max_id=0, min_id=0, hash=0))
     members = getattr(info, "participants_count", None) or "---"
     bans = getattr(info, "banned_count", None) or "---"
