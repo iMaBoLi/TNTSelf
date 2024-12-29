@@ -38,7 +38,7 @@ def Command(
                 await event.client.bot.send_message(event.client.REALM, errortext)
         for sinclient in client.clients:
             if command and not pattern:
-                CMD = sinclient.DB.get_key("CMD_SIMBEL") or "."
+                CMD = sinclient.CMD
                 pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
             if pattern and pattern not in sinclient.COMMANDS:
                 sinclient.COMMANDS.append(pattern)
