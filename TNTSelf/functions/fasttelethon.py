@@ -328,7 +328,6 @@ async def TransferTel(
 ) -> Tuple[TypeInputFile, int]:
     file_id = helpers.generate_random_long()
     file_size = os.path.getsize(response.name)
-
     hash_md5 = hashlib.md5()
     uploader = ParallelTransferrer(client)
     part_size, part_count, is_large = await uploader.init_upload(file_id, file_size)
@@ -336,8 +335,8 @@ async def TransferTel(
     for data in stream_file(response):
         if progress_callback:
             try:
-                await _maybe_await(progress_callback(response.tell(), file_size))
-            except BaseException:
+                await _maybe_await(progress_callback(response.tell(), file_size, filename=filename))
+            except:
                 pass
         if not is_large:
             hash_md5.update(data)
@@ -382,8 +381,8 @@ class fast_updown:
             opfile.write(x)
             if progress_callback:
                 try:
-                    await _maybe_await(progress_callback(opfile.tell(), size))
-                except BaseException:
+                    await _maybe_await(progress_callback(opfile.tell(), size, filename=outfile))
+                except:
                     pass
         return outfile
 
