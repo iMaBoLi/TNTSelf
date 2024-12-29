@@ -8,4 +8,4 @@ jobs:
     steps:
       - run:
           name: RUN TNT
-          command: echo ls
+          command: bash start
