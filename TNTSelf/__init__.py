@@ -5,8 +5,12 @@ from traceback import format_exc
 import time
 import sys
 import glob
+import os
 
 __version__ = "3.10.6"
+
+if os.path.exists("TNT.log"):
+    os.remove("TNT.log")
 
 LOGS = getLogger("TNTSelf")
 basicConfig(
