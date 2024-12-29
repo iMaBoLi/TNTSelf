@@ -5,7 +5,6 @@ import re
 import time
 
 def Command(
-    pattern=None,
     command=None,
     onlysudo=True,
     allowedits=True,
