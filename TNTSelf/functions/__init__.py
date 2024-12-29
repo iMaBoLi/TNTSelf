@@ -22,7 +22,6 @@ def add_vars():
     setattr(client, "DB", DATABASE(0))
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
-    setattr(client, "COMMANDS", [])
     setattr(client, "HELP", {})
     MAX_SIZE = 500 * 1048576
     setattr(client, "MAX_SIZE", MAX_SIZE)
