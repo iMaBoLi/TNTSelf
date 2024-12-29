@@ -8,11 +8,9 @@ __INFO__ = {
     "Info": {
         "Help": "To Get Today Chat Messages Stats!",
         "Commands": {
-            "{CMD}CStats <Limit>": {
+            "{CMD}CStats": {
                 "Help": "Get Chat Stats",
-                "Input": {
-                    "<Limit>": "Limit Of Messages",
-                },
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
         },
     },
