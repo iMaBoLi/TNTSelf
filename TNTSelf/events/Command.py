@@ -14,14 +14,6 @@ def Command(
     checkCmd=False,
     **kwargs,
 ):
-    if command and not pattern:
-        CMD = client.DB.get_key("CMD_SIMBEL") or "."
-        if userid or chatid:
-            pattern = f"(?i)^\\{CMD}{command}"
-        else:
-            pattern = f"(?i)^\\{CMD}{command}$"
-    if pattern and pattern not in client.COMMANDS:
-        client.COMMANDS.append(pattern)
     def decorator(func):
         async def wrapper(event):
             try:
@@ -32,7 +24,7 @@ def Command(
                 event.is_bot = event.sender.bot if isinstance(event.sender, types.User) else False
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
-                if checkCmd and event.text and client.functions.check_Cmd(event.text): return
+                if checkCmd and event.text and client.functions.check_Cmd(event, event.text): return
                 blacks = event.client.DB.get_key("BLACK_LIST") or []
                 event.is_black = True if event.sender_id in blacks else False
                 whites = event.client.DB.get_key("WHITE_LIST") or []
@@ -44,7 +36,12 @@ def Command(
                 client.LOGS.error(format_exc())
                 errortext = f"**• Error :**\n\n`{format_exc()}`"
                 await event.client.bot.send_message(event.client.REALM, errortext)
-        for sinclient in client.clients:  
+        for sinclient in client.clients:
+            if command and not pattern:
+                CMD = sinclient.DB.get_key("CMD_SIMBEL") or "."
+                pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
+            if pattern and pattern not in sinclient.COMMANDS:
+                sinclient.COMMANDS.append(pattern)
             sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
             if allowedits:
                 sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
