@@ -94,7 +94,7 @@ async def chatstats(event):
         musics,
         voices,
         gifs,
-        stickers
+        stickers,
         reactcount,
         recreacts,
     )
