@@ -69,7 +69,7 @@ async def chatinfo(event):
     admins = getattr(info, "admins_count", None) or "---"
     kicks = getattr(info, "kicked_count", None) or "---"
     onlines = getattr(info, "online_count", None) or "---"
-    username = f"@{cinfo.username}" if cinfo.username else "---"
+    username = f"@{cinfo.username}" if hasattr(cinfo, "username") else "---"
     chatinfo = client.getstrings(STRINGS)["chat"].format(cinfo.id, cinfo.title, username, history.count, members, admins, len(info.bot_info), onlines, bans, kicks, (info.about or "---"))
     if isinstance(cinfo.photo, types.ChatPhotoEmpty):
         await event.respond(chatinfo)
