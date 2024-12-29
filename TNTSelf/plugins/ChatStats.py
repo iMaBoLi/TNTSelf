@@ -52,19 +52,19 @@ async def chatstats(event):
         if message.media:
             medias += 1
             mtype = message.mediatype()
-            if "Photo" in mtype:
+            if mtype and "Photo" in mtype:
                 photos += 1
-            if "Video" in mtype:
+            if mtype and "Video" in mtype:
                 videos += 1
-            if "File" in mtype:
+            if mtype and "File" in mtype:
                 files += 1
-            if mtype == "Music":
+            if mtype and mtype == "Music":
                 musics += 1
-            if mtype == "Voice":
+            if mtype and mtype == "Voice":
                 voices += 1
-            if mtype == "Gif":
+            if mtype and mtype == "Gif":
                 gifs += 1
-            if "Sticker" in mtype:
+            if mtype and "Sticker" in mtype:
                 stickers += 1
         if message.reactions:
             reactions = {}
@@ -82,7 +82,7 @@ async def chatstats(event):
             recreacts = ""
             sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
             for rect in sortreacts:
-                recreacts += f"**      > `{rect}` - `{sortreacts[rect]}\n"
+                recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
         messages,
