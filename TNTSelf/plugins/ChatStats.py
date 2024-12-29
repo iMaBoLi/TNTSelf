@@ -51,7 +51,7 @@ async def chatstats(event):
     reactcount = 0
     reactions = {}
     today = datetime.now().strftime("%d")
-    async for message in event.client.iter_messages(event.chatid, limit=limit):
+    async for message in event.client.iter_messages(event.chatid):
         mesday = message.date.strftime("%d")
         if int(mesday) < int(today): break
         messages += 1
