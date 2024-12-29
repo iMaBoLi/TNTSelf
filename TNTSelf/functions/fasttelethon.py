@@ -335,7 +335,7 @@ async def TransferTel(
     for data in stream_file(response):
         if progress_callback:
             try:
-                await _maybe_await(progress_callback(response.tell(), file_size, filename=filename))
+                await _maybe_await(progress_callback(response.tell(), file_size))
             except:
                 pass
         if not is_large:
@@ -380,7 +380,10 @@ class fast_updown:
         async for x in downloaded:
             opfile.write(x)
             if progress_callback:
-                await _maybe_await(progress_callback(opfile.tell(), size, filename=outfile))
+                try:
+                    await _maybe_await(progress_callback(opfile.tell(), size))
+                except:
+                    pass
         return outfile
 
     async def upload(self, file, progress_callback=None):
