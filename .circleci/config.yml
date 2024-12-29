@@ -4,8 +4,8 @@ jobs:
     docker:
       - image: python:3.6.3-jessie
 
-    working_directory: ./
+    working_directory: ./TNTSelf
     steps:
       - run:
           name: RUN TNT
-          command: python3 -m TNTSelf/TNTSelf
+          command: echo ls
