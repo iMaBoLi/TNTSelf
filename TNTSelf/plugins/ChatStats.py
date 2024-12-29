@@ -21,8 +21,8 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "stats": """
 **{STR} Group Stats:** ( `{}` )\n
-**  • Messages:** ( `{}` )
-**  • Service:** ( `{}` )
+**  • Messages:** ( `{}` )\n
+**  • Service:** ( `{}` )\n
 **  • Medias:** ( `{}` )
 **      - Photo:** ( `{}` )
 **      - Video:** ( `{}` )
@@ -30,8 +30,10 @@ STRINGS = {
 **      - Music:** ( `{}` )
 **      - Voice:** ( `{}` )
 **      - Gif:** ( `{}` )
-**      - Sticker:** ( `{}` )
+**      - Sticker:** ( `{}` )\n
 **  • Reactions:** ( `{}` )
+{}\n
+**  • Users:**
 {}
     """,
 }
@@ -43,10 +45,18 @@ async def chatstats(event):
         return await event.edit(client.STRINGS["only"]["GrCh"])
     limit = int(event.pattern_match.group(1))
     messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    users = {}
     reactcount = 0
     reactions = {}
     async for message in event.client.iter_messages(event.chat_id, limit=limit):
         messages += 1
+        if message.sender_id not in users:
+            users[message.sender_id] = 0
+            mescount = 0
+        else:
+            mescount = users[message.sender_id]
+        mescount += 1
+        users[message.sender_id] = mescount
         if isinstance(message, types.MessageService):
             services += 1
             continue
@@ -79,11 +89,18 @@ async def chatstats(event):
                     cemoji = reactions[emoji]
                 nemoji = cemoji + count
                 reactions[emoji] = nemoji
-            recreacts = ""
-            sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
-            for i, rect in enumerate(sortreacts):
-                recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
-                if i >= 4: pass
+    sortusers = dict(sorted(users.items(), key=lambda item: item[1], reverse=True))
+    recusers = ""
+    for i, user in enumerate(sortusers):
+        info = await event.get_entity(user)
+        memtion = client.functions.mention(info)
+        recusers += f"**       >** {mention} - `{sortusers[user]}`\n"
+        if i >= 4: pass
+    sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
+    recreacts = ""
+    for i, rect in enumerate(sortreacts):
+        recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
+        if i >= 4: pass
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
         messages,
@@ -98,5 +115,6 @@ async def chatstats(event):
         stickers,
         reactcount,
         recreacts,
+        recusers,
     )
     await event.edit(text)
