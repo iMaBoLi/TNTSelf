@@ -1,6 +1,6 @@
 from TNTSelf import client
 from traceback import format_exc
-from telethon.types import Message, User
+from telethon import types
 import asyncio
 import time
 import math
@@ -12,12 +12,12 @@ def progress(event, download=False, upload=False, filename=None):
     if download and not filename:
         if event.file:
             filename = event.file.name
-        elif event.to_dict().get("reply_message", None) and event.reply_message and event.reply_message.file:
-            filename = event.reply_message.file.name
+        elif event.file:
+            filename = event.file.name
     callback = lambda current, total: event.client.loop.create_task(create_progress(event, current, total, newtime, download, upload, filename))
     return callback
 
-setattr(Message, "progress", progress)
+setattr(types.Message, "progress", progress)
 
 async def create_progress(event, current, total, start, download=False, upload=False, filename=None):
     filename = " " + filename if filename else ""
@@ -44,7 +44,7 @@ async def getuserid(event, number=1):
         inputid = int(match) if match.isdigit() else str(match)
         try:
             userinfo = await event.client.get_entity(inputid)
-            if userinfo.to_dict()["_"] == "User":
+            if isinstance(info, types.User):
                 userid = userinfo.id
         except:
             pass
@@ -62,7 +62,7 @@ async def getchatid(event, number=1):
         inputid = int(match) if match.isdigit() else str(match)
         try:
             chatinfo = await event.client.get_entity(inputid)
-            if chatinfo.to_dict()["_"] in ["Channel", "Group"]:
+            if isinstance(chatinfo, types.Channel) or isinstance(chatinfo, types.Chat):
                 chatid = chatinfo.id
         except:
             pass
@@ -72,11 +72,11 @@ async def getchatid(event, number=1):
 
 def mention(info, coustom=None):
     if not coustom:
-        if isinstance(info, User):
+        if isinstance(info, types.User):
            coustom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
         else:
            coustom = info.title
-    if isinstance(info, User):
+    if isinstance(info, types.User):
         return f"[{coustom}](tg://user?id={info.id})"
     else:
         return f"[{coustom}](https://t.me/c/{info.id}/-1)"
@@ -117,14 +117,14 @@ def mediatype(event):
         filetype = TYPES[mimetype] if mimetype in TYPES else "File"
     return filetype
 
-setattr(Message, "mediatype", mediatype)
+setattr(types.Message, "mediatype", mediatype)
 
 async def save(event):
     forward = await event.forward_to(event.client.BACKUP)
     info = {"chat_id": event.client.BACKUP, "msg_id": forward.id}
     return info
 
-setattr(Message, "save", save)
+setattr(types.Message, "save", save)
 
 def AddInfo(info):
     plugcat = info["Category"]
