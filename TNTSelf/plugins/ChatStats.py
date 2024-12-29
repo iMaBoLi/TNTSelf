@@ -99,12 +99,12 @@ async def chatstats(event):
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
         mention = client.functions.mention(info)
-        recusers += f"**       >** {mention} - `{sortusers[user]}`\n"
+        recusers += f"**       >** {mention} - ( `{sortusers[user]}` )\n"
         if i >= 4: break
     sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
     recreacts = ""
     for i, rect in enumerate(sortreacts):
-        recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
+        recreacts += f"**       >** `{rect}` - ( `{sortreacts[rect]}` )\n"
         if i >= 4: break
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
