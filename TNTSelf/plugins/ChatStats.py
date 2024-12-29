@@ -73,12 +73,12 @@ async def chatstats(event):
                 count = react.count
                 reactcount += count
                 if emoji not in reactions:
-                    reactions.update({emoji: 0})
+                    reactions[emoji] = 0
                     cemoji = 0
                 else:
                     cemoji = reactions[emoji]
                 nemoji = cemoji + count
-                reactions.update({emoji: nemoji})
+                reactions[emoji] = nemoji
             recreacts = ""
             sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
             for rect in sortreacts:
