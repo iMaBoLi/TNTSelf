@@ -18,7 +18,7 @@ class MultiClients:
             api_hash = self.sessions[session]["api_hash"]
             sessionstring = self.sessions[session]["session"]
             botsession = self.sessions[session]["botsession"]
-            self.logger.info(f"• Setup Self ( {api_id} ) ...")
+            self.logger.info(f"• Setup Self ( {session} ) ...")
             try:
                 _client = TelegramClient(
                     session=StringSession(sessionstring),
