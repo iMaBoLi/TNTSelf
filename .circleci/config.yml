@@ -2,11 +2,6 @@ version: 2.1
 
 jobs:
   buildtnt:
-    executor: python/default
-    steps:
-      - checkout
-      - python/install-packages:
-          pkg-manager: pip
       - run:
           name: Run TNT
           command: python -m TNTSelf
