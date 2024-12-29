@@ -8,9 +8,9 @@ SESSIONS = {
     2: {
         "api_id": 22468711,
         "api_hash": "05d48a8be9ab72db5746512f7e78719a",
-        "session": "1ApWapzMBu1z2tSLjnewJJZXT0y16EmYABLwK8RdyoFmsWjys9x5oATdES5xMg6DnPnrb2YOSrDWyLrqYAv_ElMd8tJCNfhkoB3vcvujEAnupjZFwKuZuEIIgmhlOcpvikDysHOud4eivz46vrvw4telPHxQN_jBy7FQIwEia5BtkPINlV-6wFA4cWDZboE97CbfFiFf4zhhw7VBduvcmY2FR77z5dYGhmKFHGHLk9qaZhXfczozcFo4_-hZ0A9twWKaY66xEs9Zh9cWRJ-Zn-iAXPZ10O74oeTXdUjxLIDDGGap2bbo1lIcG3sZPRUsx54MffneeQmFdaqM8kjJYzdLt4atqTkY=",
-        "botsession": "1ApWapzMBu2-gOMO_XqswIz1HXVpublQIew_aUtPkUcn-eTr1OX5drUi7k8KIxOHwwbXK_Ejik7tVMwwwNry9GM9aFHV3SxUeyzgBcUPhiU9-_wgXKNxRwlsDtvKgTYs4bGAfv07lf5zhiMnHeFPwpTrrr8qiUcXsX9xG2hHX7WIOGcWZymnXpNgTDhKd8GWMqIGBw2rY7j_WGcQ1ywEp8PCS-vGNSqnx0SnPOmU5L9FDx5aiHITZ4LZixlCVhkYdoSIAX-aRzMfRsdnz2kPvFp0AQRWQyaa7DREojnFW5SaXCS-XiVL1bftAGv0BTe_CJRQ43Jyn9OKE67qRC1XswzeuUFxw23I=",
-    },
+        "session": "1ApWapzMBu5uDQSrQv507CErIzpHxstqS9v6YkWKdZyTXUiE2_WalqkjUATXomYgM0CQZgHJmuKAIsm8W4oNqrfQQ8DbdcU184AZb12SSFN_nIu1Sc-9M9ySEOFI2-FFbqTVE4FkEDeij7lYTRV0IBEj6kMY0nmMq-At2UtHnfFPGqH6O4kVPSHI6vv-QuQgk2XjTzXBYt0AYYp0Zi11Wh16a3of9gQ16uBv2fQXTZ1qv_ni5-5J4JRT_qeSVIfJLVS2WXLaUWJvdqLu2w5NgX9NPzPn_l0LGXIgKJf8NySF6GHAG6cZz6Nx2jdx2wM2LWWx-brxWfolcRkaJmkDmyA6nh7tOaIg=",
+        "botsession": "1ApWapzMBu0sZCuBELBZYc8jCX9DQLDNytX9lxT-VYay6DqbYjzk1pIvXQP0qfeZfwLY45NuM14tLAhbWsBBC0JJR0cBmnE62KZsWB1ms3yfET6JNhcjt98GLXw8MV-EiSNmVJAUDdfLMCbrx9wFCQJKuWW1AnSNKX3v0LuHViiQQNvlEgdN7Iv_ZOd11r6mkTbFGI4-j6ZX6ztbxwY2MC9ufDjH6xTKOzCODoosMVggfDUgsp_gwaoIualMpzzkCkPmJhIeVPnECuGicg5gNAYNBR4x0ohUIybNqyobTu3w_8o4AE8468gfnv7IFOdTGP5Rp2gYmmBgY1k2JhqQoby6vwAxzuXg=",
+        },
 }
 
 REDIS_URL = "redis-14735.c335.europe-west2-1.gce.redns.redis-cloud.com"
