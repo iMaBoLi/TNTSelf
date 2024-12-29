@@ -21,7 +21,7 @@ __INFO__ = {
     "Info": {
         "Help": "To Get Information Of Chats!",
         "Commands": {
-            "{CMD}GInfo": {
+            "{CMD}CInfo": {
                 "Help": "To Get Chat Info",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
@@ -53,8 +53,8 @@ async def userinfo(event):
     await event.respond(userinfo, file=info.profile_photo)
     await event.delete()
 
-@client.Command(command="Ginfo", chatid=True)
-async def ginfo(event):
+@client.Command(command="CInfo", chatid=True)
+async def chatinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["getchatID"])
