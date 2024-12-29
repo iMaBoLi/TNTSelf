@@ -21,7 +21,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "stats": """
-**{STR} {} Stats:**\n
+**{STR} {} Stats:** ( {} )\n
 **  • All Messages:** ( `{}` )
 **  • My Messages:** ( `{}` )\n
 **  • Service:** ( `{}` )\n
@@ -40,20 +40,20 @@ STRINGS = {
     """,
 }
 
-@client.Command(command="CStats ?(\\d*)?")
-async def chatstats(event):
+@client.Command(command="Ginfo", chatid=True)
+async def ginfo(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.is_group and not event.is_ch:
-        return await event.edit(client.STRINGS["only"]["GrCh"])
-    limit = event.pattern_match.group(1)
-    limit = int(limit) if limit else None
-    ctype = "Group" if event.is_group else "Channel"
+    if not event.chatid:
+        return await event.edit(client.STRINGS["getchatID"])
+    cinfo = await event.client.get_entity(event.chatid)
+    ctype = "Channel" if cinfo.broadcast else "Group"
+    cmention = client.functions.mention(cinfo, coustom=cinfo.title)
     mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
     reactions = {}
     today = datetime.now().strftime("%d")
-    async for message in event.client.iter_messages(event.chat_id, limit=limit):
+    async for message in event.client.iter_messages(event.chatid, limit=limit):
         mesday = message.date.strftime("%d")
         if int(mesday) < int(today): break
         messages += 1
@@ -88,6 +88,7 @@ async def chatstats(event):
                 stickers += 1
         if message.reactions:
             for react in message.reactions.results:
+                if isinstance(react.reaction, types.ReactionCustomEmoji): break
                 emoji = react.reaction.emoticon
                 count = react.count
                 reactcount += count
@@ -115,6 +116,7 @@ async def chatstats(event):
         if i >= 4: break
     text = client.getstrings(STRINGS)["stats"].format(
         ctype,
+        cmention,
         messages,
         mymsgs,
         services,
