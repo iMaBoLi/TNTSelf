@@ -99,3 +99,4 @@ async def chatstats(event):
         recreacts,
     )
     await event.edit(text)
+    await event.reply(str(reactions))
