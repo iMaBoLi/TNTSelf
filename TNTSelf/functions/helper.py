@@ -44,7 +44,7 @@ async def getuserid(event, number=1):
         inputid = int(match) if match.isdigit() else str(match)
         try:
             userinfo = await event.client.get_entity(inputid)
-            if isinstance(info, types.User):
+            if isinstance(userinfo, types.User):
                 userid = userinfo.id
         except:
             pass
