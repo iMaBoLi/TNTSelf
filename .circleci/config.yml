@@ -8,4 +8,4 @@ jobs:
     steps:
       - run:
           name: RUN TNT
-          command: python3 -m TNTSelf
+          command: python3 -m TNTSelf/TNTSelf
