@@ -1,6 +1,6 @@
 from TNTSelf import client
 from traceback import format_exc
-from telethon.types import Message
+from telethon.types import Message, User
 import asyncio
 import time
 import math
@@ -72,8 +72,14 @@ async def getchatid(event, number=1):
 
 def mention(info, coustom=None):
     if not coustom:
-        coustom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
-    return f"[{coustom}](tg://user?id={info.id})"
+        if isinstance(info, User):
+           coustom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
+        else:
+           coustom = info.title
+    if isinstance(info, User):
+        return f"[{coustom}](tg://user?id={info.id})"
+    else:
+        return f"[{coustom}](https://t.me/c/{info.id}/-1)"
 
 def mediatype(event):
     if not event or not event.file: return None
