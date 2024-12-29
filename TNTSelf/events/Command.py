@@ -14,7 +14,6 @@ def Command(
     checkCmd=False,
     **kwargs,
 ):
-    client.LOGS.info(str(pattern))
     def decorator(func):
         async def wrapper(event):
             try:
@@ -39,7 +38,7 @@ def Command(
                 await event.client.bot.send_message(event.client.REALM, errortext)
         for sinclient in client.clients:
             client.LOGS.info("Kos" + str(command))
-            client.LOGS.info("Kos" + str(pattern))
+            client.LOGS.info("Kir" + str(pattern))
             if command and not pattern:
                 CMD = sinclient.CMD
                 pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
