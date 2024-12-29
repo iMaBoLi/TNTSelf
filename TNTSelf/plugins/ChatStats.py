@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
+from datetime import datetime, timedelta
 
 __INFO__ = {
     "Category": "Groups",
@@ -38,17 +39,19 @@ STRINGS = {
     """,
 }
 
-@client.Command(command="CStats (\\d*)")
+@client.Command(command="CStats ?(\\d*)?")
 async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.is_group and not event.is_ch:
         return await event.edit(client.STRINGS["only"]["GrCh"])
-    limit = int(event.pattern_match.group(1))
+    limit = event.pattern_match.group(1)
+    limit = int(limit) if limit else None
     messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
     reactions = {}
-    async for message in event.client.iter_messages(event.chat_id, limit=limit):
+    offdate = datetime.now() - timedelta(hours=24)
+    async for message in event.client.iter_messages(event.chat_id, limit=limit, offset_date=offdate):
         messages += 1
         if message.sender_id not in users:
             users[message.sender_id] = 0
