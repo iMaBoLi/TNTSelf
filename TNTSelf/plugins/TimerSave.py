@@ -38,9 +38,6 @@ async def timermedias(event):
         mention = client.functions.mention(sender)
         ttl = client.functions.convert_time(event.media.ttl_seconds)
         caption = client.getstrings(STRINGS)["caption"].format(mention, ttl)
-        try:
-            file = await event.download_media(client.PATH)
-            await event.client.send_file(event.client.REALM, file, caption=caption)
-            os.remove(file)
-        except:
-            pass
+        file = await event.download_media(client.PATH)
+        await event.client.send_file(event.client.REALM, file, caption=caption)
+        os.remove(file)
