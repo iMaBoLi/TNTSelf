@@ -3,8 +3,8 @@ version: 2.1
 jobs:
   buildtnt:
       - run:
-          name: Run TNT
-          command: python -m TNTSelf
+        name: Run TNT
+        command: python -m TNTSelf
 workflows:
   deploytnt:
     jobs:
