@@ -32,7 +32,7 @@ async def cmdstart(event):
     client.functions.load_plugins(client.PLUGINS, reload=True)
     
 @client.Command(command="DelCmd")
-async def delcmdstart(event):
+async def delcmd(event):
     await event.edit(client.STRINGS["wait"])
     event.client.DB.set_key("CMD", ".")
     event.client.CMD = "."
