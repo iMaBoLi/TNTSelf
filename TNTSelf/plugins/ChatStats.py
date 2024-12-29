@@ -101,7 +101,7 @@ async def chatstats(event):
     recusers = ""
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
-        if ctype == "Group":
+        if isinstance(info, types.User):
             mention = client.functions.mention(info)
         else:
             mention = client.functions.mention(info, coustom=info.title)
