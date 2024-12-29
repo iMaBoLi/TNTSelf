@@ -28,11 +28,12 @@ async def similarmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
-def search_Cmd(query):
+def search_Cmd(event):
+    query = event.raw_text
     query = query.split(" ")[0].lower()
     for plugin in client.HELP:
         for command in client.HELP[plugin]["Commands"]:
-            simcom = command.replace("{CMD}", client.CMD)
+            simcom = command.replace("{CMD}", event.client.CMD)
             cname = simcom.split(" ")[0].lower()
             if cname == query:
                 return plugin, cname
@@ -44,7 +45,7 @@ async def sendsimilar(event):
     if not event.text: return
     simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
     if simmode == "ON" and client.functions.check_Cmd(event, event.text):
-        plugin, mcom = search_Cmd(event.raw_text)
+        plugin, mcom = search_Cmd(event)
         if plugin:
             commands = ""
             for command in client.HELP[plugin]["Commands"]:
