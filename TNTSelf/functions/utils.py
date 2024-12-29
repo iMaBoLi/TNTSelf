@@ -5,16 +5,18 @@ import shlex
 import math
 import random
 import os
+import sys
 
 def load_plugins(files, reload=False):
     notplugs = {}
     for file in files:
         try:
-            filename = file.replace("/", ".").replace(".py" , "")
-            if reload:
-                importlib.reload(filename)
+            module = file.replace("/", ".").replace(".py" , "")
+            if reload and module in sys.modules:
+                module = sys.modules[module]
+                importlib.reload(module)
             else:
-                importlib.import_module(filename)
+                importlib.import_module(module)
         except:
             notplugs.update({os.path.basename(file): format_exc()})
     return notplugs
