@@ -45,7 +45,7 @@ async def chatstats(event):
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
     cinfo = await event.client.get_entity(event.chatid)
-    ctype = "Channel" if cinfo.broadcast else "Group"
+    ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, coustom=cinfo.title)
     mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
