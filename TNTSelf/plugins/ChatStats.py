@@ -38,7 +38,7 @@ STRINGS = {
     """,
 }
 
-@client.Command(command="CStatd", chatid=True)
+@client.Command(command="CStats", chatid=True)
 async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
