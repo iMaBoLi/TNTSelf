@@ -1,6 +1,11 @@
-version: "3.3"
-
+version: 2.1
 jobs:
   build:
-    command: python3 -m TNTSelf
-    restart: on-failure
+    docker:
+      - image: python:3.6.3-jessie
+
+    working_directory: ./
+    steps:
+      - run:
+          name: RUN TNT
+          command: python3 -m TNTSelf
