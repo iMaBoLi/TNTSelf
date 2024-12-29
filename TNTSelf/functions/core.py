@@ -39,7 +39,6 @@ def getstrings(STRINGS):
         text = STRINGS[element]
         if type(text) == str:
             text = text.replace("{STR}", client.STR)
-            text = text.replace("{CMD}", client.CMD)
         NEWSTR.update({element: text})
     return NEWSTR
 
