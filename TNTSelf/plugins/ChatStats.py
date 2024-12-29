@@ -21,8 +21,9 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "stats": """
-**{STR} Group Stats:** ( `{}` )\n
-**  • Messages:** ( `{}` )\n
+**{STR} {} Stats:**\n
+**  • All Messages:** ( `{}` )
+**  • My Messages:** ( `{}` )\n
 **  • Service:** ( `{}` )\n
 **  • Medias:** ( `{}` )
 **      - Photo:** ( `{}` )
@@ -46,7 +47,8 @@ async def chatstats(event):
         return await event.edit(client.STRINGS["only"]["GrCh"])
     limit = event.pattern_match.group(1)
     limit = int(limit) if limit else None
-    messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    ctype = "Group" if event.is_group else "Channel"
+    mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
     reactions = {}
@@ -55,6 +57,8 @@ async def chatstats(event):
         mesday = message.date.strftime("%d")
         if int(mesday) < int(today): break
         messages += 1
+        if message.out:
+            mymsgs += 1
         if message.sender_id not in users:
             users[message.sender_id] = 0
             mescount = 0
@@ -98,7 +102,10 @@ async def chatstats(event):
     recusers = ""
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
-        mention = client.functions.mention(info)
+        if ctype == "Group":
+            mention = client.functions.mention(info)
+        else:
+            mention = client.functions.mention(info, coustom=info.title)
         recusers += f"**       >** {mention} - ( `{sortusers[user]}` )\n"
         if i >= 4: break
     sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
@@ -107,8 +114,9 @@ async def chatstats(event):
         recreacts += f"**       >** `{rect}` - ( `{sortreacts[rect]}` )\n"
         if i >= 4: break
     text = client.getstrings(STRINGS)["stats"].format(
-        event.chat.title,
+        ctype,
         messages,
+        mymsgs,
         services,
         medias,
         photos,
