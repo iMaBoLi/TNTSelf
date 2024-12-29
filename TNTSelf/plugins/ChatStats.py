@@ -38,8 +38,8 @@ STRINGS = {
     """,
 }
 
-@client.Command(command="Ginfo", chatid=True)
-async def ginfo(event):
+@client.Command(command="CStatd", chatid=True)
+async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["getchatID"])
