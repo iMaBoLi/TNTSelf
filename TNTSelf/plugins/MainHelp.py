@@ -63,7 +63,7 @@ def gethelp(event, plugin):
     text += f'**࿇ Help:** ( `{info["Help"]}` )\n\n'
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
-        cname = command.replace("{CMD}", client.CMD)
+        cname = command.replace("{CMD}", event.client.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
