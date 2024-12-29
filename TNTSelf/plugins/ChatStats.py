@@ -96,7 +96,7 @@ async def chatstats(event):
     recusers = ""
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
-        memtion = client.functions.mention(info)
+        mention = client.functions.mention(info)
         recusers += f"**       >** {mention} - `{sortusers[user]}`\n"
         if i >= 4: pass
     sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
