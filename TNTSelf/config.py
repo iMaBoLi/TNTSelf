@@ -2,8 +2,8 @@ SESSIONS = {
     1: {
         "api_id": 22317398,
         "api_hash": "f9bfaf9bad8b7787e0159f32ee9ef88f",
-        "session": "1BJWap1sBu8W7KeAa2x3L_d-F5p511rgKczAy2q668gAf8EE7tTVNEYeaT9_hlz4WM3V3wR4QrEaRncqZIswZv7in7F4wca9-bnIHjEofvGH5CZLvztP2OQGvXx1p7qYX6_X8d7fFrhpIQ3lZSIhQPFVhiroxGviT7jB9Vx1Pxsb__ELEVj8bhPE7MJSPrb4K_ydJMjK94iGEWnm0soflu3_nlqd6qE-HnbjC_s4rdq32XcXxa0MtyHzQ7u6IC--gQrSeh3dk1WP4lITIozJfWGfKyB7KmJoEYjquRHSs7t-zEfCwsUWoPaZxYa-hEs2EvnWMWCHpShn-8mbhNqSgAZHdfFka2VQ=",
-        "botsession": "1BJWap1sBuyCO-P8-X9ejsMyf7ukard_RJNXXCGlP-_KiEmSU7jH_diwqrUMFiaKUJcujbwErb4VoyRwyoS9JA4Ti8EH80ZCvk6WacNJ0D0gG6RO0hD7XxsvPjy0EBgxFyspNQZA4fiKEMKRutSVL4yRnHsNK18nB9k3sL08XrImo7WZk2LNxBDyLDQkHKkA71TVh_cw7Lofv818KhTqL46jAix90Rndo3KCu20RABqCymbX7ZM_l3b6CbIdhbNtObVrXU4JltXvBmrTE3b_cFrjciZyoSS0DhDct68Z8VGcdsd_qMFX13teZG1_xwcS1H9wew5k8zRBf8svOMoaNGjTh7-YpGvE=",
+        "session": "1BJWap1sBu7B6tFHIX8ZWnUzMKPkNvkvkcbE_tayhAudgybemJRDVUqwCZ0fcyhNOkeeOqYRzmOnr3WSgRt3oPV_17eqxXEEh3SMxpbYPQ4FJyywN46xvXGcfyoKMD-SHeClnkXwgAx3fqxT3Eo2M-fdMx5BhNhJCPsNqXQFk70_X2rlYv_P4kagyYY-SvvQOOJi7ninXjMp9fuYcnE1LjVOxHUfNTCsNwt4NKhVPzi6QI3sjV-lTuZXbZLcdkUO-Q0Zach8y_qFXqhiTqz8TrfXMLB5cfhcrGgnzZywHhbi-ZK-TYM9dTgqHPequ94b_gdXeLogqv13gw_tiRjkaj0J-3PDYSTU=",
+        "botsession": "1BJWap1sBuxP2r0SM2jDNr8YPpRq9HseMFKYxNiSj3jH4wJvp31hvE8rAdDOqHqhll10aXDwW6DS1bb-HUpIpcygZ4F7oByMBp7-E_Mvr_7zxvIwCuThILiT_4UbMT7uigJ4tvNwRJHlV9P-bflH2ST93meIzuwx61dGB18Ls9tIUyo-coaKbN0KuXexJLUUHWqLcCSEeKry990kKVDsgrg65ic_wZnL53sjswlXVRXdsz5__8IUCytV0uotNCcqdPDVPFBDDkymjhCOiC5G1XDgD55Mu8OxqOkVWB9LAk_MlciRpjPQe-B2BEsskiFuDyspuGlzx68QG-9EK95NIyGMZRK1FEUQ=",
     },
     2: {
         "api_id": 22468711,
