@@ -33,7 +33,7 @@ STRINGS = {
 **      - Gif:** ( `{}` )
 **      - Sticker:** ( `{}` )\n
 **  • Reactions:** ( `{}` )
-{}\n
+{}
 **  • Users:**
 {}
     """,
@@ -50,8 +50,10 @@ async def chatstats(event):
     users = {}
     reactcount = 0
     reactions = {}
-    offdate = datetime.now() - timedelta(hours=24)
-    async for message in event.client.iter_messages(event.chat_id, limit=limit, offset_date=offdate):
+    today = datetime.now().strftime("%d")
+    async for message in event.client.iter_messages(event.chat_id, limit=limit):
+        mesday = message.date.strftime("%d")
+        if int(mesday) < int(today): break
         messages += 1
         if message.sender_id not in users:
             users[message.sender_id] = 0
@@ -93,18 +95,17 @@ async def chatstats(event):
                 nemoji = cemoji + count
                 reactions[emoji] = nemoji
     sortusers = dict(sorted(users.items(), key=lambda item: item[1], reverse=True))
-    await event.reply(str(sortusers))
     recusers = ""
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
         mention = client.functions.mention(info)
         recusers += f"**       >** {mention} - `{sortusers[user]}`\n"
-        if i >= 4: pass
+        if i >= 4: break
     sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
     recreacts = ""
     for i, rect in enumerate(sortreacts):
         recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
-        if i >= 4: pass
+        if i >= 4: break
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
         messages,
