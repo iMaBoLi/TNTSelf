@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions
+from telethon import functions, types
 
 __INFO__ = {
     "Category": "Users",
@@ -50,10 +50,7 @@ async def userinfo(event):
     birthday = f"{info.birthday.year or '0000'}/{info.birthday.month}/{info.birthday.day}" if info.birthday else "---"
     location = info.business_location.address if info.business_location else "---"
     userinfo = client.getstrings(STRINGS)["user"].format(client.functions.mention(uinfo), uinfo.id, uinfo.first_name, (uinfo.last_name or "---"), username, birthday, location, contact, mcontact,status, info.common_chats_count, (info.about or "---"))
-    if info.profile_photo:
-        await event.respond(userinfo, file=info.profile_photo)
-    else:
-        await event.respond(userinfo)
+    await event.respond(userinfo, file=info.profile_photo)
     await event.delete()
 
 @client.Command(command="Ginfo", chatid=True)
@@ -62,7 +59,7 @@ async def ginfo(event):
     if not event.chatid:
         return await event.edit(client.STRINGS["getchatID"])
     cinfo = await event.client.get_entity(event.chatid)
-    if cinfo.megagroup or cinfo.broadcast:
+    if isinstance(cinfo, types.Channel):
         info = (await event.client(functions.channels.GetFullChannelRequest(event.chatid))).full_chat
     else:
         info = (await event.client(functions.messages.GetFullChatRequest(event.chatid))).full_chat
@@ -74,7 +71,7 @@ async def ginfo(event):
     onlines = getattr(info, "online_count", None) or "---"
     username = f"@{cinfo.username}" if cinfo.username else "---"
     chatinfo = client.getstrings(STRINGS)["chat"].format(cinfo.id, cinfo.title, username, history.count, members, admins, len(info.bot_info), onlines, bans, kicks, (info.about or "---"))
-    if str(cinfo.photo) == "ChatPhotoEmpty()":
+    if isinstance(cinfo.photo, types.ChatPhotoEmpty):
         await event.respond(chatinfo)
     else:
         await event.respond(chatinfo, file=info.chat_photo)
