@@ -380,10 +380,7 @@ class fast_updown:
         async for x in downloaded:
             opfile.write(x)
             if progress_callback:
-                try:
-                    await _maybe_await(progress_callback(opfile.tell(), size, filename=outfile))
-                except:
-                    pass
+                await _maybe_await(progress_callback(opfile.tell(), size, filename=outfile))
         return outfile
 
     async def upload(self, file, progress_callback=None):
