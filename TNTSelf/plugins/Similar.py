@@ -48,7 +48,7 @@ async def sendsimilar(event):
         if plugin:
             commands = ""
             for command in client.HELP[plugin]["Commands"]:
-                simcom = command.replace("{CMD}", client.CMD)
+                simcom = command.replace("{CMD}", event.client.CMD)
                 cname = simcom.split(" ")[0].lower()
                 if cname != mcom:
                     commands += f"%%`{simcom}`%%\n"
