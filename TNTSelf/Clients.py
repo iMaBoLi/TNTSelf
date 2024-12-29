@@ -90,6 +90,11 @@ class MultiClients:
         setattr(client, "BACKUP", BACKUP)
         setattr(client.bot, "BACKUP", BACKUP)
 
+        CMD = DB.get_key("CMD") or "."
+        setattr(client, "CMD", CMD)
+        STR = DB.get_key("STR") or "."
+        setattr(client, "STR", STR)
+
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
 
