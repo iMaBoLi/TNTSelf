@@ -43,7 +43,7 @@ async def sendsimilar(event):
     if event.chat_id != event.client.REALM: return
     if not event.text: return
     simmode = event.client.DB.get_key("SIMILAR_MODE") or "OFF"
-    if simmode == "ON" and client.functions.check_Cmd(event.text):
+    if simmode == "ON" and client.functions.check_Cmd(event, event.text):
         plugin, mcom = search_Cmd(event.raw_text)
         if plugin:
             commands = ""
