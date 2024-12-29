@@ -81,7 +81,7 @@ async def chatstats(event):
                 reactions[emoji] = nemoji
             recreacts = ""
             sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
-            for rect in sortreacts:
+            for rect in sortreacts[:5]:
                 recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
@@ -99,4 +99,3 @@ async def chatstats(event):
         recreacts,
     )
     await event.edit(text)
-    await event.reply(str(reactions))
