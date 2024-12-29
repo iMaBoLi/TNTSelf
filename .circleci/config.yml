@@ -1,11 +1,16 @@
 version: 2.1
-jobs:
-  build:
-    docker:
-      - image: python:3.6.3-jessie
 
-    working_directory: ./TNTSelf
+jobs:
+  buildtnt:
+    executor: python/default
     steps:
+      - checkout
+      - python/install-packages:
+          pkg-manager: pip
       - run:
-          name: RUN TNT
-          command: bash start
+          name: Run TNT
+          command: python -m TNTSelf
+workflows:
+  deploytnt:
+    jobs:
+      - buildtnt
