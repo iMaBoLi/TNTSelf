@@ -93,6 +93,7 @@ async def chatstats(event):
                 nemoji = cemoji + count
                 reactions[emoji] = nemoji
     sortusers = dict(sorted(users.items(), key=lambda item: item[1], reverse=True))
+    await event.reply(str(sortusers))
     recusers = ""
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
