@@ -44,6 +44,7 @@ async def chatstats(event):
     limit = int(event.pattern_match.group(1))
     messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     reactcount = 0
+    reactions = {}
     async for message in event.client.iter_messages(event.chat_id, limit=limit):
         messages += 1
         if isinstance(message, types.MessageService):
@@ -67,7 +68,6 @@ async def chatstats(event):
             if mtype and "Sticker" in mtype:
                 stickers += 1
         if message.reactions:
-            reactions = {}
             for react in message.reactions.results:
                 emoji = react.reaction.emoticon
                 count = react.count
