@@ -25,10 +25,7 @@ async def send_setup(sinclient):
     try:
         await sinclient.bot.send_message(sinclient.REALM, message)
     except:
-        try:
-            await sinclient.bot.send_message(sinclient.me.id, message)
-        except:
-            pass
+        pass
 
 for sinclient in client.clients:
     sinclient.loop.run_until_complete(send_setup(sinclient))
