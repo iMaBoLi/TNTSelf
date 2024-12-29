@@ -51,7 +51,7 @@ async def chatstats(event):
     reactcount = 0
     reactions = {}
     today = datetime.now().strftime("%d")
-    history = await event.client(functions.messages.GetHistoryRequest(peer=event.chatid, offset_id=0, offset_date=datetime.today(), add_offset=-0, limit=0, max_id=0, min_id=0, hash=0))
+    history = await event.client(functions.messages.GetHistoryRequest(peer=event.chatid, offset_id=0, offset_date=None, add_offset=-0, limit=0, max_id=0, min_id=0, hash=0))
     for message in history.messages:
         mesday = message.date.strftime("%d")
         if int(mesday) < int(today): break
