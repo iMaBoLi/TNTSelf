@@ -106,4 +106,4 @@ class LOCALDB:
         self.re_data()
         return True
         
-DATABASE = LOCALDB
+DATABASE = REDISDB
