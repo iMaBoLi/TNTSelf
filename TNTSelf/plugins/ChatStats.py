@@ -42,7 +42,7 @@ STRINGS = {
 async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
-        return await event.edit(client.STRINGS["getchatID"])
+        return await event.edit(client.STRINGS["chat"]["all"])
     cinfo = await event.client.get_entity(event.chatid)
     ctype = "Channel" if cinfo.broadcast else "Group"
     cmention = client.functions.mention(cinfo, coustom=cinfo.title)
