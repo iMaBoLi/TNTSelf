@@ -30,9 +30,6 @@ def add_vars():
     MAINPATH = "downloads/"
     if not os.path.exists(MAINPATH):
         os.mkdir(MAINPATH)
-
-    setattr(client, "CMD", ".")
-    setattr(client, "STR", "֍")
     
     setattr(client, "Command", Command)
     setattr(client, "Callback", Callback)
