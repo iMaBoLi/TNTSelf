@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
-from datetime import datetime, timedelta
+from datetime import datetime
 
 __INFO__ = {
     "Category": "Groups",
@@ -51,7 +51,7 @@ async def chatstats(event):
     reactcount = 0
     reactions = {}
     today = datetime.now().strftime("%d")
-    async for message in event.client.iter_messages(event.chatid):
+    async for message in event.client.iter_messages(event.chatid, offset_date=datetime.today()):
         mesday = message.date.strftime("%d")
         if int(mesday) < int(today): break
         messages += 1
