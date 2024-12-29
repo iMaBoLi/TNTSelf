@@ -3,6 +3,20 @@ from datetime import datetime
 import time
 import sys
 
+__INFO__ = {
+    "Category": "Setting",
+    "Name": "Ping",
+    "Info": {
+        "Help": "To Check Ping And Uptime!",
+        "Commands": {
+            "{CMD}Ping": {
+                "Help": "To Get Ping And Uptime",
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
 STRINGS = {
     "ping": "**{STR} PonG !!** ( `{}` )\n**{STR} Uptime:** ( `{}` )",
 }
