@@ -1,0 +1,40 @@
+from TNTSelf import client
+
+__INFO__ = {
+    "Category": "Setting",
+    "Name": "Command",
+    "Info": {
+        "Help": "To Setting Your Command Starter!",
+        "Commands": {
+            "{CMD}SetCmd <Text>": {
+                "Help": "To Set Commamd Starter",
+                "Input": {
+                    "<Text>": "Command Starter",
+                },
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "setcmd": "**{STR} The Simbel** ( `{}` ) **Is Set For Commands Starter!**",
+    "delcmd": "**{STR} The Commands Starter Deleted And Set To ( `{}` ) **!**",
+}
+
+@client.Command(command="SetCmd (.*)")
+async def cmdstart(event):
+    await event.edit(client.STRINGS["wait"])
+    cmd = (event.pattern_match.group(1))[0]
+    event.client.DB.set_key("CMD", cmd)
+    event.client.CMD = cmd
+    await event.edit(client.getstrings(STRINGS)["setcmd"].format(cmd))
+    client.functions.load_plugins(client.PLUGINS, reload=True)
+    
+@client.Command(pattern="(?i)^\\.DelCmd$")
+async def delcmdstart(event):
+    await event.edit(client.STRINGS["wait"])
+    event.client.DB.set_key("CMD", ".")
+    event.client.CMD = "."
+    await event.edit(client.getstrings(STRINGS)["delcmd"].format("."))
+    client.functions.load_plugins(client.PLUGINS, reload=True)
