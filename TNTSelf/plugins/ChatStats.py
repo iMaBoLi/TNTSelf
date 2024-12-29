@@ -81,8 +81,9 @@ async def chatstats(event):
                 reactions[emoji] = nemoji
             recreacts = ""
             sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
-            for rect in sortreacts[:5]:
+            for i, rect in enumerate(sortreacts):
                 recreacts += f"**       >** `{rect}` - `{sortreacts[rect]}`\n"
+                if i >= 4: pass
     text = client.getstrings(STRINGS)["stats"].format(
         event.chat.title,
         messages,
