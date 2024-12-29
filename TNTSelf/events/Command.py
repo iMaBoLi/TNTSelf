@@ -37,8 +37,8 @@ def Command(
                 errortext = f"**• Error :**\n\n`{format_exc()}`"
                 await event.client.bot.send_message(event.client.REALM, errortext)
         for sinclient in client.clients:
-            global pattern
-            if command and not pattern:
+            pattern = None
+            if command:
                 CMD = sinclient.CMD
                 pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
             if pattern and pattern not in sinclient.COMMANDS:
