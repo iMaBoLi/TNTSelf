@@ -37,4 +37,4 @@ async def savemedias(event):
         sender = await event.get_sender()
         mention = client.functions.mention(sender)
         caption = client.getstrings(STRINGS)["caption"].format(mention)
-        await event.client.send_file(client.REALM, event.media, caption=caption)
+        await event.client.send_file(event.client.REALM, event.media, caption=caption)
