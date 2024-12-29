@@ -94,6 +94,7 @@ class MultiClients:
         setattr(client, "CMD", CMD)
         STR = DB.get_key("STR") or "."
         setattr(client, "STR", STR)
+        setattr(client, "COMMAMDS", [])
 
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
