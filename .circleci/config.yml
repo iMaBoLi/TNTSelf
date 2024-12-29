@@ -1,6 +1,6 @@
 version: "3.3"
 
-services:
+jobs:
   app:
     build: .
     command: python3 -m TNTSelf
