@@ -21,7 +21,8 @@ STRINGS = {
     "stats": """
 **{STR} {} Stats:** ( {} )\n
 **  • All Messages:** ( `{}` )
-**  • My Messages:** ( `{}` )\n
+**  • My Messages:** ( `{}` )
+**  • Deleted Messages:** ( `{}` )\n
 **  • Service:** ( `{}` )\n
 **  • Medias:** ( `{}` )
 **      - Photo:** ( `{}` )
@@ -46,6 +47,7 @@ async def chatstats(event):
     cinfo = await event.client.get_entity(event.chatid)
     ctype = "Channel" if cinfo.broadcast else "Group"
     cmention = client.functions.mention(cinfo, coustom=cinfo.title)
+    allmsgs = 0
     mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
@@ -53,7 +55,9 @@ async def chatstats(event):
     today = datetime.now().strftime("%d")
     async for message in event.client.iter_messages(event.chatid, offset_date=datetime.today()):
         mesday = message.date.strftime("%d")
-        if int(mesday) < int(today): break
+        if int(mesday) < int(today):
+            allmsgs = event.id - (message.id + 1)
+            break
         messages += 1
         if message.out:
             mymsgs += 1
@@ -114,6 +118,7 @@ async def chatstats(event):
         cmention,
         messages,
         mymsgs,
+        str(allmsgs - messages),
         services,
         medias,
         photos,
