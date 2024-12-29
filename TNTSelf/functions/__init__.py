@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf import config
 from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
@@ -23,8 +24,7 @@ def add_vars():
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
     setattr(client, "HELP", {})
-    MAX_SIZE = 500 * 1048576
-    setattr(client, "MAX_SIZE", MAX_SIZE)
+    setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
     MAINPATH = "downloads/"
     if not os.path.exists(MAINPATH):
