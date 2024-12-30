@@ -25,12 +25,16 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
-                await client.bot.send_message(client.REALM, str(event))
+                await client.bot.send_message(client.REALM, str(1))
                 if event.sender_id not in client.clients: return
+                await client.bot.send_message(client.REALM, str(2))
                 event.client.user = client.clients[event.sender_id]
+                await client.bot.send_message(client.REALM, str(3))
                 check = await checkSender(event)
+                await client.bot.send_message(client.REALM, str(4))
                 if not check:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                await client.bot.send_message(client.REALM, str(5))
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
