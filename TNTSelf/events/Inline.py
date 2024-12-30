@@ -13,6 +13,7 @@ def Inline(
                 if event.sender_id not in client.clients:
                     text = client.STRINGS["OtherInline"]
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
+                event.client.user = client.clients[event.sender_id]
                 await func(event)
             except:
                 client.LOGS.error(format_exc())
