@@ -12,6 +12,8 @@ async def checkSender(event):
         if ownerid.startswith("-"):
             chatid = "-100" + ownerid.replace("-", "")
             getmsg = await event.client.user.get_messages(int(chatid), ids=event.message_id)
+            client.LOGS.info(str(getmsg))
+            client.LOGS.info(str(getmsg.sender_id))
             if int(userid) == getmsg.sender_id:
                 return True
     return False
