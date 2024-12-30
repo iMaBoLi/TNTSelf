@@ -70,7 +70,7 @@ async def addlogo(event):
     phname = event.client.PATH + token + ".jpg"
     shname = token + ".jpg"
     await event.reply_message.download_media(phname)
-    res = await event.client.inline_query(event.client.bot.me.username, f"AddLogo:{event.chat_id}:{shname}")
+    res = await event.client.inline_query(client.bot.me.username, f"AddLogo:{event.chat_id}:{shname}")
     await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     await event.delete()
     
@@ -104,12 +104,12 @@ async def faddlogo(event):
     phname = event.data_match.group(2).decode('utf-8')
     size = event.data_match.group(3).decode('utf-8')
     where = event.data_match.group(4).decode('utf-8')
-    phname = event.client.PATH + phname
+    phname = event.client.user.PATH + phname
     await event.edit(client.getstrings(STRINGS)["adding"])
     image = Image.open(phname).convert("RGBA")
     width, height = image.size
-    logoinfo = event.client.DB.get_key("LOGO_FILE") or {}
-    logo = event.client.PATH + "Logo.png"
+    logoinfo = event.client.user.DB.get_key("LOGO_FILE") or {}
+    logo = event.client.user.PATH + "Logo.png"
     get = await event.client.user.get_messages(int(logoinfo["chat_id"]), ids=int(logoinfo["msg_id"]))
     await get.download_media(logo)
     logimg = Image.open(logo).convert("RGBA")
@@ -131,7 +131,7 @@ async def faddlogo(event):
     }
     where = round(WHERES[where][0]), round(WHERES[where][1])
     image.paste(logimg, where, logimg)
-    newphoto = event.client.PATH + "AddLogo.png"
+    newphoto = event.client.user.PATH + "AddLogo.png"
     image.save(newphoto)
     await event.client.user.send_file(chatid, newphoto)
     await event.client.user.send_file(chatid, newphoto, force_document=True, allow_cache=True)
