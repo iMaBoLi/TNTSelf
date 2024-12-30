@@ -26,6 +26,7 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
+                client.LOGS.info(str(event))
                 if event.sender_id not in client.clients:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 event.client.user = client.clients[event.sender_id]
