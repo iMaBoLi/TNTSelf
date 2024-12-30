@@ -58,6 +58,7 @@ async def autodelete(event):
 @aiocron.crontab("*/20 * * * * *")
 async def autodeleter():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         MSGS = sinclient.DB.get_key("AUTODELETE_MSGS") or {}
         if not MSGS: return
         for msg in MSGS:
