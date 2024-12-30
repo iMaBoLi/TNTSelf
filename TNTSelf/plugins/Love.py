@@ -213,6 +213,7 @@ async def cleanlovetimes(event):
 @aiocron.crontab("*/1 * * * *")
 async def autolove():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         jtime = datetime.now()
         times = sinclient.DB.get_key("LOVETIME_LIST") or []
         if jtime.strftime("%H:%M") not in times: return
