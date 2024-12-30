@@ -160,21 +160,21 @@ def get_pages_button(chatid, opage):
 def create_button(event, key, value, type, settype, chatid, page, default=None, show=None):
     showname = show if show else get_modename(key)
     if type == "Turn":
-        getMode = event.client.DB.get_key(key) or default
+        getMode = event.client.user.DB.get_key(key) or default
         value = "ON" if getMode == "OFF" else "OFF"
         svalue = client.STRINGS["inline"]["On"] if getMode == "ON" else client.STRINGS["inline"]["Off"]
         return Button.inline(f"{showname} {svalue}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "Mode":
-        getMode = event.client.DB.get_key(key) or default
+        getMode = event.client.user.DB.get_key(key) or default
         svalue = client.STRINGS["inline"]["On"] if str(getMode) == str(value) else client.STRINGS["inline"]["Off"]
         return Button.inline(f"{showname} {svalue}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "Chat":
-        chats = event.client.DB.get_key(key) or default
+        chats = event.client.user.DB.get_key(key) or default
         value = "del" if int(chatid) in chats else "add"
         smode = client.STRINGS["inline"]["On"] if value == "del" else client.STRINGS["inline"]["Off"]
         return Button.inline(f"{showname} {smode}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "ChatMode":
-        chats = event.client.DB.get_key(key) or default
+        chats = event.client.user.DB.get_key(key) or default
         smode = client.STRINGS["inline"]["On"] if (int(chatid) in chats and chats[int(chatid)] == value) else client.STRINGS["inline"]["Off"]
         return Button.inline(f"{showname} {smode}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
 
@@ -245,47 +245,47 @@ async def setpanel(event):
     skey = get_modename(key)
     pagetext = get_text(event, page)
     if type == "Turn":
-        event.client.DB.set_key(key, value)
+        event.client.user.DB.set_key(key, value)
         cshow = client.STRINGS["On"] if value == "ON" else client.STRINGS["Off"]
         settext = client.getstrings(STRINGS)["changeturn"].format(skey, cshow)
     elif type == "Mode":
-        event.client.DB.set_key(key, value)
+        event.client.user.DB.set_key(key, value)
         settext = client.getstrings(STRINGS)["changemode"].format(skey, value)
     elif type == "ModeDel":
-        gvalue = event.client.DB.get_key(key)
+        gvalue = event.client.user.DB.get_key(key)
         value = value if value != gvalue else None
-        event.client.DB.set_key(key, value)
+        event.client.user.DB.set_key(key, value)
         if not value:
             settext = client.getstrings(STRINGS)["disablemode"].format(skey)
         else:
             settext = client.getstrings(STRINGS)["changemode"].format(skey, value)
     elif type == "ModeAll":
-        event.client.DB.set_key(key, value)
+        event.client.user.DB.set_key(key, value)
         cshow = client.STRINGS["On"] if value == "ON" else client.STRINGS["Off"]
         settext = client.getstrings(STRINGS)["changeall"].format(skey, cshow)
     elif type == "Chat":
-        chats = event.client.DB.get_key(key) or []
+        chats = event.client.user.DB.get_key(key) or []
         if value == "add":
             chats.append(chatid)
         elif value == "del":
             chats.remove(chatid)
-        event.client.DB.set_key(key, chats)
+        event.client.user.DB.set_key(key, chats)
         cshow = client.STRINGS["On"] if value == "add" else client.STRINGS["Off"]
         settext = client.getstrings(STRINGS)["changechat"].format(skey, cshow)
     elif type == "ChatMode":
-        chats = event.client.DB.get_key(key) or {}
+        chats = event.client.user.DB.get_key(key) or {}
         if chatid not in chats:
             chats.update({chatid: None})
         chats[chatid] = value
-        event.client.DB.set_key(key, chats)
+        event.client.user.DB.set_key(key, chats)
         settext = client.getstrings(STRINGS)["changechatmode"].format(skey, value)
     elif type == "ChatModeDel":
-        chats = event.client.DB.get_key(key) or {}
+        chats = event.client.user.DB.get_key(key) or {}
         if chatid not in chats:
             chats.update({chatid: None})
         value = value if chats[chatid] != value else None
         chats[chatid] = value
-        event.client.DB.set_key(key, chats)
+        event.client.user.DB.set_key(key, chats)
         if not value:
             settext = client.getstrings(STRINGS)["disablechatmode"].format(skey)
         else:
