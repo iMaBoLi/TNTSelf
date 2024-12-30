@@ -2,6 +2,7 @@ from TNTSelf.Clients import MultiClients
 from TNTSelf.config import SESSIONS
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+from TNTSelf import config
 from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import time
@@ -33,13 +34,10 @@ LOGS.info("• Logins To Accounts Was Completed!")
 
 LOGS.info("• Login To Bot ...")
 
-BOT_APIID = 22881256
-BOT_APIHASH = "11c05c7c8eec71bb2c940571dca3cc95"
-BOT_SESSION = "1BJWap1sBuxP2r0SM2jDNr8YPpRq9HseMFKYxNiSj3jH4wJvp31hvE8rAdDOqHqhll10aXDwW6DS1bb-HUpIpcygZ4F7oByMBp7-E_Mvr_7zxvIwCuThILiT_4UbMT7uigJ4tvNwRJHlV9P-bflH2ST93meIzuwx61dGB18Ls9tIUyo-coaKbN0KuXexJLUUHWqLcCSEeKry990kKVDsgrg65ic_wZnL53sjswlXVRXdsz5__8IUCytV0uotNCcqdPDVPFBDDkymjhCOiC5G1XDgD55Mu8OxqOkVWB9LAk_MlciRpjPQe-B2BEsskiFuDyspuGlzx68QG-9EK95NIyGMZRK1FEUQ="
 client.bot = TelegramClient(
-    session=StringSession(BOT_SESSION),
-    api_id=BOT_APIID,
-    api_hash=BOT_APIHASH,
+    session=StringSession(config.BOT_SESSION),
+    api_id=config.BOT_APIID,
+    api_hash=config.BOT_APIHASH,
 ).start()
 
 LOGS.info("• Logins To Bot Was Completed!")
