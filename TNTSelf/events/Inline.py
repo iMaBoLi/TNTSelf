@@ -10,14 +10,12 @@ def Inline(
     def decorator(func):
         async def wrapper(event):
             try:
-                event.is_sudo = True if event.sender_id == event.client.user.id else False
-                if onlysudo and not event.is_sudo:
+                if event.sender_id not in client.clients:
                     text = client.STRINGS["OtherInline"]
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
                 await func(event)
             except:
                 client.LOGS.error(format_exc())
-        for sinclient in client.clients:
-            sinclient.bot.add_event_handler(wrapper, events.InlineQuery(pattern=pattern, **kwargs))
+        client.bot.add_event_handler(wrapper, events.InlineQuery(pattern=pattern, **kwargs))
         return wrapper
     return decorator
