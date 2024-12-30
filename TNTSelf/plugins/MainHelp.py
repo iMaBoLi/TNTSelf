@@ -156,6 +156,8 @@ async def getcategory(event):
     await event.client.send_message(event.client.REALM, str(event.chat_instance))
     mes = await event.get_message()
     await event.client.send_message(event.client.REALM, str(mes))
+    await event.client.send_message(event.client.REALM, str(event.message))
+    return
     category = str(event.data_match.group(1).decode('utf-8'))
     buttons = []
     if not CATEGORYS[category]:
