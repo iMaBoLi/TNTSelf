@@ -3,6 +3,18 @@ from telethon import events
 from traceback import format_exc
 import re
 
+async def checkSender(event):
+    userid = str(event.query.user_id)
+    ownerid = str(event.query.owner_id)
+    if userid == ownerid:
+        return True
+    else:
+        if ownerid.startswith("-"):
+            getmsg = await event.client.get_messages(int(ownerid), event.message_id)
+            if userid == getmsg.sender_id:
+                return True
+    return False
+
 def Callback(
     data=None,
     onlysudo=True,
@@ -13,9 +25,9 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
-                event.is_sudo = True if event.sender_id == event.client.user.id else False
-                #if onlysudo and not event.is_sudo:
-                    #return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                check = await checkSender(event)
+                if not check:
+                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
