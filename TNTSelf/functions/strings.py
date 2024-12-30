@@ -4,8 +4,10 @@ STRINGS = {
     "On": "Actived (✔️)",
     "Off": "DeActived (✖️)",
     "LargeSize": "**✘ The File Size Must Be Less Than From:** ( `{}` )",
-    "OtherCallback": "🚫 This Is Not Created For You!",
+    "NotAccessCallBack": "🚫 You Are Not Access To The Bot!",
+    "OtherCallback": "🚫 This Button Is Not Created For You!",
     "ErrorCallback": "🚫 This Is Not Working!",
+    "NotAccessCallBack": "**🚫 You Are Not Access To The Bot!**\n\n**• Don't Use From Bot!**",
     "OtherInline": "**🚫 This Is Not Created For You!**\n\n**• Don't Use From Bot!**",
     "only": {
         "Pv": "**❉ Please Use This Command Only In Private Chats!**",
