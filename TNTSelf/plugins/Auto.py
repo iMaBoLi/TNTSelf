@@ -149,6 +149,7 @@ async def setautosleep(event):
 @aiocron.crontab("*/1 * * * *")
 async def autosender():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         amode = sinclient.DB.get_key("AUTO_MODE") or "OFF"
         achats = sinclient.DB.get_key("AUTO_CHATS") or []
         amessage = sinclient.DB.get_key("AUTO_MESSAGE") or {}
