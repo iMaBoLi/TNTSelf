@@ -5,7 +5,7 @@ import re
 
 async def checkSender(event):
     userid = str(event.query.user_id)
-    ownerid = str(event.query.owner_id)
+    ownerid = str(event.query.msg_id.owner_id)
     if userid == ownerid:
         return True
     else:
