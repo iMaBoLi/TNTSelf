@@ -36,6 +36,7 @@ def Callback(
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
                 newerror = str(format_exc())
+                client.LOGS.error(newerror)
                 lasterror = event.client.user.DB.get_key("ERROR_CALLBACK") or ""
                 if newerror != lasterror:
                     errortext = f"**• Error In CallBack Buttons!**\n\n**• UserID: ( `{event.sender_id}` )\n\n`{newerror}`"
