@@ -10,7 +10,7 @@ async def checkSender(event):
         return True
     else:
         if ownerid.startswith("-"):
-            getmsg = await event.client.get_messages(int(ownerid), event.message_id)
+            getmsg = await event.client.user.get_messages(int(ownerid), event.message_id)
             if userid == getmsg.sender_id:
                 return True
     return False
@@ -25,10 +25,11 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
-                check = await checkSender(event)
-                if not check or event.sender_id not in client.clients:
-                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                if not event.sender_id not in client.clients: return
                 event.client.user = client.clients[event.sender_id]
+                check = await checkSender(event)
+                if not check:
+                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
