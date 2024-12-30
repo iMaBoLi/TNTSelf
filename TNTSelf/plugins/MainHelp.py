@@ -55,7 +55,7 @@ def search_category(plugin):
         return client.HELP[plugin]["Category"]
     return None
 
-def gethelp(client, plugin):
+def gethelp(cl, plugin):
     info = client.HELP[plugin]
     text = f"**࿇ Plugin:** ( `{plugin}` )\n"
     category = search_category(plugin)
@@ -63,7 +63,7 @@ def gethelp(client, plugin):
     text += f'**࿇ Help:** ( `{info["Help"]}` )\n\n'
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
-        cname = command.replace("{CMD}", client.CMD)
+        cname = command.replace("{CMD}", cl.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
