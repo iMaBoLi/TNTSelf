@@ -25,6 +25,7 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
+                await client.bot.send_message(client.REALM, str(event))
                 if event.sender_id not in client.clients: return
                 event.client.user = client.clients[event.sender_id]
                 check = await checkSender(event)
