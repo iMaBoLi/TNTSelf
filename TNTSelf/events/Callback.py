@@ -14,8 +14,8 @@ def Callback(
         async def wrapper(event):
             try:
                 event.is_sudo = True if event.sender_id == event.client.user.id else False
-                if onlysudo and not event.is_sudo:
-                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                #if onlysudo and not event.is_sudo:
+                    #return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
