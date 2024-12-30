@@ -26,13 +26,12 @@ def Callback(
         async def wrapper(event):
             try:
                 check = await checkSender(event)
-                if not check:
+                if not check or event.sender_id not in client.clients:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
                 client.LOGS.error(format_exc())
-        for sinclient in client.clients:
-            sinclient.bot.add_event_handler(wrapper, events.CallbackQuery(data=data, **kwargs))
+        client.bot.add_event_handler(wrapper, events.CallbackQuery(data=data, **kwargs))
         return wrapper
     return decorator
