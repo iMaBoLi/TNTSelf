@@ -28,6 +28,7 @@ def Callback(
                 check = await checkSender(event)
                 if not check or event.sender_id not in client.clients:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                event.client.user = client.clients[event.sender_id]
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
