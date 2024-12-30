@@ -20,6 +20,12 @@ client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
 
+async def addvars():
+    info = await client.bot.get_me()
+    setattr(client.bot, "me", info)
+
+client.bot.loop.run_until_complete(addvars())
+
 async def send_setup(sinclient):
     message = client.STRINGS["setup"].format(client.functions.mention(sinclient.me), client.functions.mention(sinclient.bot.me), client.__version__)
     try:
