@@ -11,7 +11,10 @@ async def checkSender(event):
     else:
         if ownerid.startswith("-"):
             chatid = "-100" + ownerid.replace("-", "")
+            client.LOGS.error(str(chatid))
             getmsg = await event.client.user.get_messages(int(chatid), event.message_id)
+            client.LOGS.error(str(getmsg))
+            client.LOGS.error(str(getmsg.sender_id))
             if userid == getmsg.sender_id:
                 return True
     return False
@@ -26,16 +29,12 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
-                await client.bot.send_message(client.REALM, str(1))
-                if event.sender_id not in client.clients: return
-                await client.bot.send_message(client.REALM, str(2))
+                if event.sender_id not in client.clients:
+                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 event.client.user = client.clients[event.sender_id]
-                await client.bot.send_message(client.REALM, str(3))
                 check = await checkSender(event)
-                await client.bot.send_message(client.REALM, str(check))
                 if not check:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
-                await client.bot.send_message(client.REALM, str(5))
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
