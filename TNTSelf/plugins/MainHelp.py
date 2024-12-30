@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import Button
+from telethon import Button, events
+import re
 from .Variebels import VARIEBELS
 import re
 
@@ -147,7 +148,7 @@ async def callhelp(event):
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data="GetCategory\\:(.*)")
+@client.on(events.CallbackQuery(data=re.compile("GetCategory\\:(.*)")))
 async def getcategory(event):
     await event.client.send_message(event.client.REALM, str(event))
     await event.client.send_message(event.client.REALM, str(event.sender))
