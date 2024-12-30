@@ -132,14 +132,14 @@ async def addechos(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     where = event.data_match.group(3).decode('utf-8')
     userinfo = await event.client.get_entity(userid)
-    Echos = event.client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
     if userid not in Echos:
         Echos.update({userid: []})
     if where in Echos[userid]:
         text = client.getstrings(STRINGS)["notall"].format(userinfo.first_name, where)
         return await event.answer(text, alert=True)
     Echos[userid].append(where)
-    event.client.DB.set_key("ECHO_USERS", Echos)
+    event.client.user.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["add"].format(client.functions.mention(userinfo), where)
     await event.edit(text=text)
 
@@ -147,7 +147,7 @@ async def addechos(event):
 async def delechoinline(event):
     userid = int(event.pattern_match.group(1))
     text = client.getstrings(STRINGS)["wheredel"]
-    Echos = event.client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
     buttons = []
     for where in Echos[userid]:
         buttons.append(Button.inline(f"• {where} •", data=f"delechodel:{userid}:{where}"))
@@ -157,13 +157,13 @@ async def delechoinline(event):
 async def delechos(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     where = str(event.data_match.group(2).decode('utf-8'))
-    Echos = event.client.DB.get_key("ECHO_USERS") or {}
+    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
     uinfo = await event.client.get_entity(userid)
     mention = client.functions.mention(uinfo)
     Echos[userid].remove(where)
     if not Echos[userid]:
         del Echos[userid]
-    event.client.DB.set_key("ECHO_USERS", Echos)
+    event.client.user.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["del"].format(mention, where)
     await event.edit(text=text)
 
