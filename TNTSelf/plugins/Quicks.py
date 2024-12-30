@@ -210,7 +210,7 @@ async def addquick(event):
     replyuser = event.reply_message.sender_id if event.is_reply else None
     quicks.update({QName: {"Command": cmd, "Answers": answers, "chatid": event.chat_id, "Reply": replyuser, "Person": "Sudo", "Where": "All", "Type": "Normal", "Finder": "Yes", "Sleep": 0, "DO": False}})
     event.client.DB.set_key("QUICK_LIST", quicks)
-    res = await event.client.inline_query(event.client.bot.me.username, f"QuickPage:{QName}")
+    res = await event.client.inline_query(client.bot.me.username, f"QuickPage:{QName}")
     if replyuser:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -230,7 +230,7 @@ async def addmediaquick(event):
     info = await event.reply_message.save()
     quicks.update({QName: {"Command": cmd, "Answers": info, "chatid": event.chat_id, "Reply": replyuser, "Person": "Sudo", "Where": "All", "Type": "Media", "Finder": "Yes", "Sleep": 0, "DO": False}})
     event.client.DB.set_key("QUICK_LIST", quicks)
-    res = await event.client.inline_query(event.client.bot.me.username, f"QuickPage:{QName}")
+    res = await event.client.inline_query(client.bot.me.username, f"QuickPage:{QName}")
     if replyuser:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -248,7 +248,7 @@ async def delquick(event):
             quicklist.append(quicks[quick])
     if not quicklist:
         return await event.edit(client.getstrings(STRINGS)["notin"].format(command))
-    res = await event.client.inline_query(event.client.bot.me.username, f"QuickDel:{command}")
+    res = await event.client.inline_query(client.bot.me.username, f"QuickDel:{command}")
     await res[0].click(event.chat_id)
     await event.delete()
 
@@ -279,7 +279,7 @@ async def quicklist(event):
     quicks = event.client.DB.get_key("QUICK_LIST") or {}
     if not quicks:
         return await event.edit(client.getstrings(STRINGS)["empty"])    
-    res = await event.client.inline_query(event.client.bot.me.username, "QuickList")
+    res = await event.client.inline_query(client.bot.me.username, "QuickList")
     await res[0].click(event.chat_id, reply_to=event.id)
     await event.delete()
     
