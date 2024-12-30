@@ -21,6 +21,7 @@ from telethon.tl.types import MessageEntitySpoiler
 
 def add_vars():
     setattr(client, "DB", DATABASE(0))
+    setattr(client, "REALM", config.REALM)
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
     setattr(client, "HELP", {})
