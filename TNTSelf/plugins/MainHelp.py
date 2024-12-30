@@ -137,6 +137,7 @@ async def inlinehelp(event):
 
 @client.Callback(data="Help")
 async def callhelp(event):
+    await event.client.send_message(event.client.REALM, str(event))
     text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
     buttons = []
     for category in CATEGORYS:
@@ -148,6 +149,9 @@ async def callhelp(event):
 
 @client.Callback(data="GetCategory\\:(.*)")
 async def getcategory(event):
+    await event.client.send_message(event.client.REALM, str(event))
+    await event.client.send_message(event.client.REALM, str(event.sender))
+    await event.client.send_message(event.client.REALM, str(event.sender_id))
     category = str(event.data_match.group(1).decode('utf-8'))
     buttons = []
     if not CATEGORYS[category]:
