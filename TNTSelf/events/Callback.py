@@ -10,7 +10,8 @@ async def checkSender(event):
         return True
     else:
         if ownerid.startswith("-"):
-            getmsg = await event.client.user.get_messages(int(ownerid), event.message_id)
+            chatid = "-100" + ownerid.replace("-", "")
+            getmsg = await event.client.user.get_messages(int(chatid), event.message_id)
             if userid == getmsg.sender_id:
                 return True
     return False
