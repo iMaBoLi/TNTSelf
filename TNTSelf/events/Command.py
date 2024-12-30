@@ -36,6 +36,7 @@ def Command(
                 errortext = f"**• Error :**\n\n`{format_exc()}`"
                 await event.client.bot.send_message(event.client.REALM, errortext)
         for sinclient in client.clients:
+            sinclient = client.clients[sinclient]
             pattern = None
             if command:
                 CMD = sinclient.CMD
