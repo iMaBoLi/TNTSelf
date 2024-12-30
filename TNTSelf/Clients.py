@@ -54,8 +54,6 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             tasks.append(cli.run_until_disconnected())
-            await cli.bot.start()
-            tasks.append(cli.bot.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
     def add_coustom_vars(self):
