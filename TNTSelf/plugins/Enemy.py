@@ -77,7 +77,7 @@ async def delenemy(event):
         uinfo = await event.client.get_entity(event.userid)
         mention = client.functions.mention(uinfo)
         return await event.edit(client.getstrings(STRINGS)["notin"].format(mention))
-    res = await event.client.inline_query(event.client.bot.me.username, f"delenemy:{event.userid}")
+    res = await event.client.inline_query(client.bot.me.username, f"delenemy:{event.userid}")
     if event.is_reply:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
