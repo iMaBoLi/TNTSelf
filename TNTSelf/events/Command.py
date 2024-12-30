@@ -32,9 +32,13 @@ def Command(
                 if event.via_bot_id: return
                 await func(event)
             except:
-                client.LOGS.error(format_exc())
-                errortext = f"**• Error :**\n\n`{format_exc()}`"
-                await client.bot.send_message(client.REALM, errortext)
+                newerror = str(format_exc())
+                client.LOGS.error(newerror)
+                lasterror = event.client.user.DB.get_key("ERROR_CMD") or ""
+                if newerror != lasterror:
+                    errortext = f"**• Error In Commands!**\n\n**• UserID: ( `{event.sender_id}` )\n\n`{newerror}`"
+                    await client.bot.send_message(client.REALM, errortext)
+                    event.client.user.DB.set_key("ERROR_CMD", newerror)
         for sinclient in client.clients:
             sinclient = client.clients[sinclient]
             pattern = None
