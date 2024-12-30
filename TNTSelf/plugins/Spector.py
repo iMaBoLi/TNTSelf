@@ -43,7 +43,7 @@ SPECS = [
 async def get_spector_buttons(event, userid, chatid):
     buttons = []
     for spec in SPECS:
-        lists = event.client.DB.get_key(f"SPECTOR_{spec}") or []
+        lists = event.client.user.DB.get_key(f"SPECTOR_{spec}") or []
         smode = client.STRINGS["inline"]["On"] if userid in lists else client.STRINGS["inline"]["Off"]
         cmode = "del" if userid in lists else "add"
         show = spec.replace("_", " ").title()
@@ -58,7 +58,7 @@ async def Spector(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     chatid = event.chat_id
-    res = await event.client.inline_query(event.client.bot.me.username, f"Spector:{chatid}:{event.userid}")
+    res = await event.client.inline_query(client.bot.me.username, f"Spector:{chatid}:{event.userid}")
     if event.is_reply:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -93,13 +93,13 @@ async def setspector(event):
     change = event.data_match.group(4).decode('utf-8')
     info = await event.client.user.get_entity(userid)
     mode = "SPECTOR_" + mode
-    lists = event.client.DB.get_key(mode) or []
+    lists = event.client.user.DB.get_key(mode) or []
     if change == "add":
         lists.append(userid)
-        event.client.DB.set_key(mode, lists)
+        event.client.user.DB.set_key(mode, lists)
     elif change == "del":
         lists.remove(userid)
-        event.client.DB.set_key(mode, lists)
+        event.client.user.DB.set_key(mode, lists)
     buttons = await get_spector_buttons(event, userid, chatid)
     await event.edit(buttons=buttons)
 
