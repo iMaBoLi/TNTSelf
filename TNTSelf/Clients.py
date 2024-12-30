@@ -8,7 +8,7 @@ import os
 class MultiClients:
     def __init__(self, sessions, logger):
         self.sessions = sessions
-        self.clients = list()
+        self.clients = {}
         self.logger = logger
         self.create_clients()
 
@@ -16,6 +16,7 @@ class MultiClients:
         for session in self.sessions:
             api_id = int(self.sessions[session]["api_id"])
             api_hash = self.sessions[session]["api_hash"]
+            user_id = self.sessions[session]["user_id"]
             sessionstring = self.sessions[session]["session"]
             botsession = self.sessions[session]["botsession"]
             self.logger.info(f"• Setup Self ( {session} ) ...")
@@ -30,7 +31,7 @@ class MultiClients:
                     api_id=int(api_id),
                     api_hash=api_hash,
                 ).start()
-                self.clients.append(_client)
+                self.clients.update({user_id: _client})
             except:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
@@ -46,7 +47,7 @@ class MultiClients:
                     errortext = f"**• Error :**\n\n`{format_exc()}`"
                     await event.client.bot.send_message(event.client.REALM, errortext)
             for cli in self.clients:
-                cli.add_event_handler(wrapper, event)
+                self.clients[cli].add_event_handler(wrapper, event)
             return wrapper
         return decorator
 
@@ -56,7 +57,8 @@ class MultiClients:
 
     async def _run_all_clients(self):
         tasks = list()
-        for cli in self.clients:
+        for client in self.clients:
+            cli = self.clients[client]
             await cli.start()
             tasks.append(cli.run_until_disconnected())
             await cli.bot.start()
@@ -67,6 +69,7 @@ class MultiClients:
         from TNTSelf.functions import add_vars
         add_vars()
         for client in self.clients:
+            client = self.clients[client]
             loop = asyncio.get_event_loop()
             loop.run_until_complete(self._add_coustom_vars(client))
 
