@@ -31,7 +31,7 @@ def Callback(
                 event.client.user = client.clients[event.sender_id]
                 await client.bot.send_message(client.REALM, str(3))
                 check = await checkSender(event)
-                await client.bot.send_message(client.REALM, str(4))
+                await client.bot.send_message(client.REALM, str(check))
                 if not check:
                     return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                 await client.bot.send_message(client.REALM, str(5))
