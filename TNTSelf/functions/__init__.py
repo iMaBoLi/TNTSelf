@@ -24,6 +24,7 @@ def add_vars():
     setattr(client, "REALM", config.REALM)
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
+    setattr(client, "delete_inline", config.MAX_SIZE)
     setattr(client, "HELP", {})
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
