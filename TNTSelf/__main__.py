@@ -23,11 +23,12 @@ client.LOGS.info("\n----------------------------------------\n  • Starting TNT
 async def send_setup(sinclient):
     message = client.STRINGS["setup"].format(client.functions.mention(sinclient.me), client.functions.mention(sinclient.bot.me), client.__version__)
     try:
-        await sinclient.bot.send_message(sinclient.REALM, message)
+        await client.bot.send_message(sinclient.REALM, message)
     except:
         pass
 
 for sinclient in client.clients:
+    sinclient = client.clients[sinclient]
     sinclient.loop.run_until_complete(send_setup(sinclient))
 
 client.run_all_clients()
