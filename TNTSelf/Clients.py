@@ -85,8 +85,7 @@ class MultiClients:
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
 
-        MAINPATH = "downloads/"
-        PATH = MAINPATH + str(info.id) + "/"
+        PATH = self.MAINPATH + str(info.id) + "/"
         if not os.path.exists(PATH):
             os.mkdir(PATH)
         setattr(client, "PATH", PATH)
