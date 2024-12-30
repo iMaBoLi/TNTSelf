@@ -60,7 +60,7 @@ async def addenemy(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     chatid = event.chat_id
-    res = await event.client.inline_query(event.client.bot.me.username, f"addenemy:{chatid}:{event.userid}")
+    res = await event.client.inline_query(client.bot.me.username, f"addenemy:{chatid}:{event.userid}")
     if event.is_reply:
         await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     else:
@@ -156,14 +156,14 @@ async def addenemies(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     where = event.data_match.group(3).decode('utf-8')
     userinfo = await event.client.get_entity(userid)
-    Enemies = event.client.DB.get_key("ENEMY_LIST") or {}
+    Enemies = event.client.user.DB.get_key("ENEMY_LIST") or {}
     if userid not in Enemies:
         Enemies.update({userid: []})
     if where in Enemies[userid]:
         text = client.getstrings(STRINGS)["notall"].format(userinfo.first_name, where)
         return await event.answer(text, alert=True)
     Enemies[userid].append(where)
-    event.client.DB.set_key("ENEMY_LIST", Enemies)
+    event.client.user.DB.set_key("ENEMY_LIST", Enemies)
     text = client.getstrings(STRINGS)["add"].format(client.functions.mention(userinfo), where)
     await event.edit(text=text)
 
@@ -173,7 +173,7 @@ async def delenemyinline(event):
     uinfo = await event.client.user.get_entity(userid)
     mention = client.functions.mention(uinfo)
     text = client.getstrings(STRINGS)["wheredel"].format(mention)
-    Enemies = event.client.DB.get_key("ENEMY_LIST") or {}
+    Enemies = event.client.user.DB.get_key("ENEMY_LIST") or {}
     buttons = []
     for where in Enemies[userid]:
         buttons.append(Button.inline(f"• {where} •", data=f"delenemydel:{userid}:{where}"))
@@ -183,13 +183,13 @@ async def delenemyinline(event):
 async def delenemies(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     where = str(event.data_match.group(2).decode('utf-8'))
-    Enemies = event.client.DB.get_key("ENEMY_LIST") or {}
+    Enemies = event.client.user.DB.get_key("ENEMY_LIST") or {}
     uinfo = await event.client.user.get_entity(userid)
     mention = client.functions.mention(uinfo)
     Enemies[userid].remove(where)
     if not Enemies[userid]:
         del Enemies[userid]
-    event.client.DB.set_key("ENEMY_LIST", Enemies)
+    event.client.user.DB.set_key("ENEMY_LIST", Enemies)
     text = client.getstrings(STRINGS)["del"].format(mention, where)
     await event.edit(text=text)
 
