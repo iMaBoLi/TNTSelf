@@ -31,6 +31,7 @@ async def onlinemode(event):
 @aiocron.crontab("*/5 * * * * *")
 async def autoonliner():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         onmode = sinclient.DB.get_key("ONLINE_MODE") or "OFF"
         if onmode == "ON":
             await sinclient(functions.account.UpdateStatusRequest(offline=False))
