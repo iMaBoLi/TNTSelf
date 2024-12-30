@@ -16,7 +16,6 @@ class MultiClients:
         for session in self.sessions:
             api_id = int(self.sessions[session]["api_id"])
             api_hash = self.sessions[session]["api_hash"]
-            user_id = self.sessions[session]["user_id"]
             sessionstring = self.sessions[session]["session"]
             botsession = self.sessions[session]["botsession"]
             self.logger.info(f"• Setup Self ( {session} ) ...")
@@ -31,7 +30,7 @@ class MultiClients:
                     api_id=int(api_id),
                     api_hash=api_hash,
                 ).start()
-                self.clients.update({user_id: _client})
+                self.clients.update({session: _client})
             except:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
