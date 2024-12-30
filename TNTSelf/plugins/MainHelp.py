@@ -157,7 +157,7 @@ async def getcategory(event):
     mes = await event.get_message()
     await event.client.send_message(event.client.REALM, str(mes))
     await event.client.send_message(event.client.REALM, str(event._message))
-    await event.client.send_message(event.client.REALM, str(event.msg_id))
+    #await event.client.send_message(event.client.REALM, str(event.msg_id))
     await event.client.send_message(event.client.REALM, str(event.chat_id))
     await event.client.send_message(event.client.REALM, str(event.chat))
     return
