@@ -7,7 +7,6 @@ STRINGS = {
     "NotAccessCallBack": "🚫 You Are Not Access To The Bot!",
     "OtherCallback": "🚫 This Button Is Not Created For You!",
     "ErrorCallback": "🚫 This Is Not Working!",
-    "NotAccessInline": "**🚫 You Are Not Access To The Bot!**\n\n**• Don't Use From Bot!**",
     "OtherInline": "**🚫 This Is Not Created For You!**\n\n**• Don't Use From Bot!**",
     "only": {
         "Pv": "**❉ Please Use This Command Only In Private Chats!**",
