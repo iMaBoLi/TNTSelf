@@ -26,6 +26,7 @@ def add_items(sinclient, text, font=True):
 
 async def namechanger():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         NAME_LIST = sinclient.DB.get_key("NAME_LIST")
         nmode = sinclient.DB.get_key("NAME_MODE") or "OFF"
         if nmode == "ON" and NAME_LIST:
@@ -40,6 +41,7 @@ async def namechanger():
 
 async def biochanger():
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         BIO_LIST = sinclient.DB.get_key("BIO_LIST")
         bmode = sinclient.DB.get_key("BIO_MODE") or "OFF"
         if bmode == "ON" and BIO_LIST:
