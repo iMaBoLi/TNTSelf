@@ -27,6 +27,7 @@ def add_vars():
     setattr(client, "HELP", {})
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
+    setattr(client, "MAINPATH", config.MAINPATH)
     if not os.path.exists(config.MAINPATH):
         os.mkdir(config.MAINPATH)
 
