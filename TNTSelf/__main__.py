@@ -26,7 +26,7 @@ async def addvars():
 
 client.bot.loop.run_until_complete(addvars())
 
-async def send_setup(sinclient):
+async def send_setup():
     users = ""
     for userid in client.clients:
         users += f"**•** `{userid}`\n"
