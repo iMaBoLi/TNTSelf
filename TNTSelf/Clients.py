@@ -37,8 +37,13 @@ class MultiClients:
                 try:
                     await func(event)
                 except:
-                    errortext = f"**• Error :**\n\n`{format_exc()}`"
-                    await self.bot.send_message(self.REALM, errortext)
+                    newerror = str(format_exc())
+                    self.logger.error(newerror)
+                    lasterror = self.DB.get_key("ERROR_CMD") or ""
+                    if newerror != lasterror:
+                        errortext = f"**• Error In Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
+                        await self.bot.send_message(self.REALM, errortext)
+                        self.DB.set_key("ERROR_CMD", newerror)
             for cli in self.clients:
                 self.clients[cli].add_event_handler(wrapper, event)
             return wrapper
