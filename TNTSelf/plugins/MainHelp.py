@@ -34,7 +34,7 @@ STRINGS = {
 CATEGORYS = {
     "Setting": ["Help", "Panel", "Similar", "Lists", "Manage", "Save", "Realm", "BackUp", "Command", "Ping"],
     "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Enemy", "Foshs", "Echo", "Timer", "Until"],
-    "Tools": ["Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Country Info"],
+    "Tools": ["Currency", "Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Country Info"],
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Delete", "Auto Translate", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
     "Usage": ["Youtube", "Instagram", "Google Search", "Google Play", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
     "Convert": ["Convert Video", "Convert Photo", "Color Photo", "Filter Video", "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", "Invert Photo", "Mirror Photo", "Round Photo"],
