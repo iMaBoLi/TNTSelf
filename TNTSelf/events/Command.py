@@ -6,6 +6,7 @@ import time
 
 def Command(
     command=None,
+    custom=False,
     onlysudo=True,
     allowedits=True,
     userid=False,
@@ -43,8 +44,11 @@ def Command(
             sinclient = client.clients[sinclient]
             pattern = None
             if command:
-                CMD = sinclient.CMD
-                pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
+                if not custom:
+                    CMD = sinclient.CMD
+                    pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
+                else:
+                    pattern = command
             if pattern and pattern not in sinclient.COMMANDS:
                 sinclient.COMMANDS.append(pattern)
             sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
