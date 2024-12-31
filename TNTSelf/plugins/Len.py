@@ -17,7 +17,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "count": "**{STR} All Characters:** ( `{}` )\n\n**{STR} Words:** ( `{}` )\n**{STR} Numbers:** ( `{}` )",
+    "count": "**{STR} All Characters:** ( `{}` )\n\n**{STR} Words:** ( `{}` )**{STR} Numbers:** ( `{}` )",
 }
 
 @client.Command(command="GetLen")
