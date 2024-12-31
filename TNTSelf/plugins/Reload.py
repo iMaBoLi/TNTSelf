@@ -22,7 +22,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "reload": "**{STR} The Reload Self In** ( `{}` ) **Completed!**",
-    "notloads": "**{STR} The Reload Self In** ( `{}` ) **Completed!**",
+    "notloads": "**{STR} Not Imported Files:**\n\n",
 }
 
 def reload_plugins():
