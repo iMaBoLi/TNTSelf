@@ -39,7 +39,7 @@ async def addfosh(event):
     await event.edit(client.STRINGS["wait"])
     foshs = event.client.DB.get_key("FOSH_LIST") or []
     newfosh = str(event.pattern_match.group(1))
-    newfoshs = newfoshs.split(",")[:50]
+    newfoshs = newfosh.split(",")[:50]
     if len(foshs) >= FOSH_LIMIT:
         return await event.edit(client.getstrings(STRINGS)["limadd"].format(FOSH_LIMIT))
     newfoshs = newfoshs if len(foshs) + len(newfoshs) <= FOSH_LIMIT else newfoshs[:FOSH_LIMIT - len(foshs)]
