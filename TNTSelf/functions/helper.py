@@ -76,6 +76,7 @@ def mention(info, coustom=None):
            coustom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
         else:
            coustom = info.title
+    coustom = coustom.replace("[", "")
     if isinstance(info, types.User):
         return f"[{coustom}](tg://user?id={info.id})"
     else:
