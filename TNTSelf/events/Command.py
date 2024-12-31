@@ -36,7 +36,7 @@ def Command(
                 client.LOGS.error(newerror)
                 lasterror = client.DB.get_key("ERROR_CMD") or ""
                 if newerror != lasterror:
-                    errortext = f"**• Error In Commands!**\n\n**• UserID: ( `{event.sender_id}` )\n\n`{newerror}`"
+                    errortext = f"**• Error In Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                     await client.bot.send_message(client.REALM, errortext)
                     client.DB.set_key("ERROR_CMD", newerror)
         for sinclient in client.clients:
