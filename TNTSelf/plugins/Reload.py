@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf import functions
 from datetime import datetime
 from traceback import format_exc
 import importlib
@@ -37,7 +38,6 @@ def reload_plugins():
     files += glob.glob("TNTSelf/functions/*.py")
     files += glob.glob("TNTSelf/events/*.py")
     files += glob.glob("TNTSelf/*.py")
-    notloads = []
     for file in files:
         try:
             module = file.replace("/", ".").replace(".py" , "")
@@ -50,16 +50,12 @@ def reload_plugins():
                 sys.modules[module] = immodule
         except:
             client.LOGS.error(format_exc())
-            notloads.append(file)
     return notloads
 
 @client.Command(command="Reload")
 async def reloadself(event):
     await event.edit(client.STRINGS["wait"])
-    notloads = reload_plugins()
+    reload_plugins()
+    client.add_coustom_vars()
+    client.functions = functions
     await event.edit(client.getstrings(STRINGS)["reload"])
-    if notloads:
-        notlist = ""
-        for nload in notloads:
-            notlist += f"**•** `{nload}`\n"
-        await event.reply(client.getstrings(STRINGS)["notloads"].format(notlist))
