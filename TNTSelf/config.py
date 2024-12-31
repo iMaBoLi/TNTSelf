@@ -1,9 +1,4 @@
 SESSIONS = {
-    7784093730: {
-        "api_id": 22317398,
-        "api_hash": "f9bfaf9bad8b7787e0159f32ee9ef88f",
-        "session": "1BJWap1sBu7B6tFHIX8ZWnUzMKPkNvkvkcbE_tayhAudgybemJRDVUqwCZ0fcyhNOkeeOqYRzmOnr3WSgRt3oPV_17eqxXEEh3SMxpbYPQ4FJyywN46xvXGcfyoKMD-SHeClnkXwgAx3fqxT3Eo2M-fdMx5BhNhJCPsNqXQFk70_X2rlYv_P4kagyYY-SvvQOOJi7ninXjMp9fuYcnE1LjVOxHUfNTCsNwt4NKhVPzi6QI3sjV-lTuZXbZLcdkUO-Q0Zach8y_qFXqhiTqz8TrfXMLB5cfhcrGgnzZywHhbi-ZK-TYM9dTgqHPequ94b_gdXeLogqv13gw_tiRjkaj0J-3PDYSTU=",
-    },
     6565468407: {
         "api_id": 22468711,
         "api_hash": "05d48a8be9ab72db5746512f7e78719a",
