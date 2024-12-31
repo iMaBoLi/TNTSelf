@@ -36,10 +36,10 @@ async def cmdstart(event):
     await event.edit(client.getstrings(STRINGS)["setcmd"].format(cmd))
     reload_plugins()
     
-@client.Command(command="(?i)^DelCmd$", custom=True)
+@client.Command(command="DelCmd")
 async def delcmd(event):
     await event.edit(client.STRINGS["wait"])
-    event.client.DB.set_key("CMD", "")
-    event.client.CMD = ""
+    event.client.DB.set_key("CMD", ".")
+    event.client.CMD = "."
     await event.edit(client.getstrings(STRINGS)["delcmd"])
     reload_plugins()
