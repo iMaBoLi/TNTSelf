@@ -1,4 +1,5 @@
 from TNTSelf import client
+from .Reload import reload_plugins
 
 __INFO__ = {
     "Category": "Setting",
@@ -29,7 +30,7 @@ async def cmdstart(event):
     event.client.DB.set_key("CMD", cmd)
     event.client.CMD = cmd
     await event.edit(client.getstrings(STRINGS)["setcmd"].format(cmd))
-    client.functions.load_plugins(client.PLUGINS, reload=True)
+    reload_plugins()
     
 @client.Command(command="DelCmd")
 async def delcmd(event):
@@ -37,4 +38,4 @@ async def delcmd(event):
     event.client.DB.set_key("CMD", ".")
     event.client.CMD = "."
     await event.edit(client.getstrings(STRINGS)["delcmd"].format("."))
-    client.functions.load_plugins(client.PLUGINS, reload=True)
+    reload_plugins()
