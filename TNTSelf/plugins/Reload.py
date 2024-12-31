@@ -50,7 +50,6 @@ def reload_plugins():
                 sys.modules[module] = immodule
         except:
             client.LOGS.error(format_exc())
-    return notloads
 
 @client.Command(command="Reload")
 async def reloadself(event):
