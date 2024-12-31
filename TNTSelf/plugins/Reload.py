@@ -25,6 +25,7 @@ STRINGS = {
 
 def reload_plugins(files):
     for sinclient in client.clients:
+        sinclient = client.clients[sinclient]
         for handler, _ in sinclient.list_event_handlers():
             sinclient.remove_event_handler(handler)
     for handler, _ in client.bot.list_event_handlers():
