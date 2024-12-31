@@ -62,7 +62,7 @@ def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
                 SPAMS[event.sender_id]["bancount"] += 1
                 if SPAMS[event.sender_id]["bancount"] >= maxbans:
                     if block:
-                        event.client.loop.create_task(client(functions.contacts.BlockRequest(event.sender_id)))
+                        event.client.loop.create_task(event.client(functions.contacts.BlockRequest(event.sender_id)))
                     else:
                         blacks = event.client.DB.get_key("BLACK_LIST") or []
                         blacks.append(event.sender_id)
