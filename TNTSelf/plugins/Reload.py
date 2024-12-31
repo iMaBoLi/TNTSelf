@@ -21,7 +21,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "reload": "**{STR} The Reload Self In** ( `{}` ) **Completed!**",
+    "reload": "**{STR} The Reload Self Was Completed!**",
     "notloads": "**{STR} Not Imported Files:**\n\n",
 }
 
@@ -32,7 +32,6 @@ def reload_plugins():
             sinclient.remove_event_handler(handler)
     for handler, _ in client.bot.list_event_handlers():
         client.bot.remove_event_handler(handler)
-
     client.PLUGINS = sorted(glob.glob("TNTSelf/plugins/*.py"))
     files = client.PLUGINS
     files += glob.glob("TNTSelf/functions/*.py")
@@ -56,13 +55,9 @@ def reload_plugins():
 
 @client.Command(command="Reload")
 async def reloadself(event):
-    start = datetime.now()
     await event.edit(client.STRINGS["wait"])
     notloads = reload_plugins()
-    end = datetime.now()
-    tms = (end - start).seconds
-    ttaken = client.functions.convert_time(tms)
-    await event.edit(client.getstrings(STRINGS)["reload"].format(ttaken))
+    await event.edit(client.getstrings(STRINGS)["reload"])
     if notloads:
         notlist = ""
         for nload in notloads:
