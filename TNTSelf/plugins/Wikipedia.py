@@ -27,7 +27,7 @@ STRINGS = {
 async def wikisearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
-    try:""""
+    try:
         search = wikipedia.search(query)[0]
     except:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
