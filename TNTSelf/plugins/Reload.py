@@ -52,13 +52,6 @@ def reload_plugins():
         except:
             client.LOGS.error(format_exc())
             notloads.append(file)
-    for module in sys.modules:
-        try:
-            smodule = sys.modules[module]
-            immodule = importlib.reload(smodule)
-            sys.modules[module] = immodule
-        except:
-            pass
     return notloads
 
 @client.Command(command="Reload")
