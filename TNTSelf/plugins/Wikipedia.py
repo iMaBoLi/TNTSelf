@@ -26,7 +26,7 @@ STRINGS = {
 @client.Command(command="SWiki (.*)")
 async def wikisearch(event):
     await event.edit(client.STRINGS["wait"])
-    query = event.pattern_match.group(1)
+    query = eventusisis3929.pattern_match.group(1)
     try:
         search = wikipedia.search(query)[0]
     except:
