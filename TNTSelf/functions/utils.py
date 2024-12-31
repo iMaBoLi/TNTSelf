@@ -7,16 +7,12 @@ import random
 import os
 import sys
 
-def load_plugins(files, reload=False):
+def load_plugins(files):
     notplugs = {}
     for file in files:
         try:
             module = file.replace("/", ".").replace(".py" , "")
-            if reload and module in sys.modules:
-                module = sys.modules[module]
-                importlib.reload(module)
-            else:
-                importlib.import_module(module)
+            importlib.import_module(module)
         except:
             notplugs.update({os.path.basename(file): format_exc()})
     return notplugs
