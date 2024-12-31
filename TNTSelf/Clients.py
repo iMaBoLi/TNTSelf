@@ -66,7 +66,8 @@ class MultiClients:
         add_vars()
         for client in self.clients:
             client = self.clients[client]
-            asyncio.run(self._add_coustom_vars(client))
+            loop = asyncio.get_event_loop()
+            loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
         from TNTSelf.functions import DATABASE
