@@ -31,6 +31,7 @@ STRINGS = {
     "styles": "**{STR} The Image Styles:**\n\n",
     "notsetid": "**{STR} The Image Style Is Not Saved!**",
     "generating": "**{STR} Generating Image For Prompt** ( `{}` ) **...**\n\n**{STR} Style:** ( `{}` )",
+    "notgen": "**{STR} The Generate Image For Prompt** ( `{}` ) **Is Not Completed!**",
     "caption": "**{STR} The Image For Prompt** ( `{}` ) **Was Generated!**\n\n**{STR} Style:** ( `{}` )",
 }
 
@@ -57,6 +58,8 @@ async def generate(event):
     styleid = STYLES[stylename]
     await event.edit(client.getstrings(STRINGS)["generating"].format(prompt, stylename))
     file = Somnium.Generate(prompt, int(styleid))
+    if not file:
+        return await event.edit(client.getstrings(STRINGS)["notgen"].format(prompt))
     caption = client.getstrings(STRINGS)["caption"].format(prompt, stylename)
     await event.client.send_file(event.chat_id, file, caption=caption)
     await event.delete()
