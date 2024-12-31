@@ -23,7 +23,7 @@ STRINGS = {
 @client.Command(command="GetLen")
 async def getlen(event):
     await event.edit(client.STRINGS["wait"])
-    if not event""".reply_message or not event.reply_message.text:
+    if not event.reply_message or not event.reply_message.text:
         return await event.edit(client.STRINGS["replytext"])
     text = str(event.reply_message.text)
     allch = 0
