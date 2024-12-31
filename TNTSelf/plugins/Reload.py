@@ -34,9 +34,12 @@ def reload_plugins(files):
         try:
             module = file.replace("/", ".").replace(".py" , "")
             if module in sys.modules:
-                del sys.modules[module]
-            immodule = importlib.import_module(module)
-            sys.modules[module] = immodule
+                smodule = sys.modules[module]
+                immodule = importlib.reload(smodule)
+                sys.modules[module] = immodule
+            else:
+                immodule = importlib.import_module(module)
+                sys.modules[module] = immodule
         except:
             notplugs.update({os.path.basename(file): format_exc()})
     return notplugs
