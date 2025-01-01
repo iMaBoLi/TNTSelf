@@ -20,13 +20,9 @@ client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
 client.LOGS.info("\n----------------------------------------\n  • Starting TNTSelf Was Successful!\n----------------------------------------")
 
-async def addvars():
+async def setup_selfs():
     info = await client.bot.get_me()
     setattr(client.bot, "me", info)
-
-client.bot.loop.run_until_complete(addvars())
-
-async def send_setup():
     users = ""
     for userid in client.clients:
         users += f"**•** `{userid}`\n"
@@ -36,5 +32,5 @@ async def send_setup():
     except:
         pass
 
-client.bot.loop.run_until_complete(send_setup())
+client.bot.loop.run_until_complete(setup_selfs())
 client.run_all_clients()
