@@ -64,7 +64,7 @@ class REDISDB:
 class LOCALDB:
     def __init__(self, userid):
         self.userid = userid
-        self.path = "../tmp/"
+        self.path = "../database/"
         self.dbname = self.path + "TNTDB.json"
         self.cache = {}
         self.re_data()
