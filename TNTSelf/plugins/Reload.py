@@ -37,6 +37,7 @@ def reload_plugins():
     files = client.PLUGINS
     files += glob.glob("TNTSelf/functions/*.py")
     files += glob.glob("TNTSelf/events/*.py")
+    files += glob.glob("TNTSelf/*.py")
     for file in files:
         try:
             module = file.replace("/", ".").replace(".py" , "")
