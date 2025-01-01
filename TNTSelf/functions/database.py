@@ -64,16 +64,18 @@ class REDISDB:
 class LOCALDB:
     def __init__(self, userid):
         self.userid = userid
-        self.dbname = "../tmp/TNTDB.json"
+        self.path = "../tmp/"
+        self.dbname = self.path + "TNTDB.json"
         self.cache = {}
         self.re_data()
-
     def get_data(self):
-        if os.path.isfile(self.dbname):
+        if os.path.exists(self.dbname):
             with open(self.dbname, "r") as dbdata:
                 data = eval(dbdata.read())
         else:
             data = {}
+            if not os.path.exists(self.path):
+                os.mkdir(self.path)
             with open(self.dbname, "w") as dbfile:
                 dbfile.write(str(data))
         return data
