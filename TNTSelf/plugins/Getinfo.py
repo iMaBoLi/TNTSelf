@@ -22,7 +22,7 @@ __INFO__ = {
         "Help": "To Get Information Of Chats!",
         "Commands": {
             "{CMD}CInfo": {
-                "He""""lp": "To Get Chat Info",
+                "Help": "To Get Chat Info",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
         },
