@@ -2,7 +2,7 @@ SESSIONS = {
     6565468407: {
         "api_id": 22468711,
         "api_hash": "05d48a8be9ab72db5746512f7e78719a",
-        "session": "1ApWapzMBuwef9J5bhdwaiD0K07Af2Sk8PH9VHBpKryAuJ9CN_1KJCLpWYT6x6G1IuvFxLMWdmJ4_GT8VyWkjdEbn77uMbrJBoXHiX-DvHJEUAtZDpsXbrXtZGcJiDbR2p7zeTwnpIrF6J1rQ46C8qh9Bo9ohTXkH9hEjvyRnMb3wCH8ArjPgB03nsHGU8LWL5Dd9eDQu-Wx7RA9TjCo36PsgnKSeanaQs4s7K5o5xiuoW9KufBJDpJVJmKf2kWrnHn2U103fq_hhTNj4jMMUDK4L5vu29MbQ0PLGoWxJMnKjAXUO1RRhqbetyKw2X1wcpWHM5tUWy3bUayWcIpsqrazKGL95e-4=",
+        "session": "1ApWapzMBuw4_YWDQkiRQuSvWMQymUq97tJa20MbdKF1IuxdQnZ5qo3jSaKKoHnFQ6Zwr_xwP0-_xXSjzDpR6eWDb1wVFv9ykmDJgyoJzWhf-4oxWan4IESzCxOseYc4puR2_BEsLOQh0KUbFqcMPWPxhrQ6p66KCsRdvpQFe0ieRJZ_JMdyCH6-fY-U3XZrfv4bYl8-goE5CyBX63fExl02Qfv57Ecc8EuEMagpxpnX56xmdt4WjbmoBeernPd2QmYcCxA12EpMYfPx0ytyUQPuklURad8NO89-IAT-8yXnsmUjQPww-iIIol2VPl28fGZzU6ziWWDNU63_6XEfpLRkiOdcNBbk=",
     },
 }
 
