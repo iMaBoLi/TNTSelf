@@ -57,7 +57,7 @@ async def lists(event):
 
 @client.Inline(pattern="Lists")
 async def inlinelists(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(client.me))
+    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
     buttons = []
     for slist in LISTS:
         sname = "• " + slist + " •"
@@ -68,7 +68,7 @@ async def inlinelists(event):
 
 @client.Callback(data="Lists")
 async def calllists(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(client.me))
+    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
     buttons = []
     for slist in LISTS:
         sname = "• " + slist + " •"
