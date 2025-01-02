@@ -8,10 +8,10 @@ __INFO__ = {
     "Info": {
         "Help": "To Get Digital Currency Prices!",
         "Commands": {
-            "{CMD}GPrices": {
+            "{CMD}CPrices": {
                 "Help": "To Get Trends Prices",
             },
-            "{CMD}GPrice <Arz>": {
+            "{CMD}CPrice <Arz>": {
                 "Help": "To Get Currency Price",
                 "Input": {
                     "<Arz>": "Currency ShortName",
@@ -33,7 +33,7 @@ STRINGS = {
 headers = requests.utils.default_headers()
 headers["User-Agent"] = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36"
 
-@client.Command(command="GPrice ?(.*)?")
+@client.Command(command="CPrice ?(.*)?")
 async def currencyprice(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
