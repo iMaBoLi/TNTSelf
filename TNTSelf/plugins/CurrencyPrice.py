@@ -27,7 +27,7 @@ STRINGS = {
     "notres": "**{STR} Error Get Digital Currency Price!**\n**{STR} Error:** ( `{}` )",
     "arzprice": "**{STR} Digital Currency:** ( `{}` )\n\n**• Price:** ( `{}` ﷼ )\n**• USDT Price:** ( `{}$` )\n**• High Price:** (  `{}` ﷼ )\n**• Low Price:** ( `{}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
     "bestprice": "**{STR} Best Currency Prices:**\n\n",
-    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{}` ﷼ )\n**     - USDT Price:** ( `{}$` )\n**     - High Price:** (  `{}` ﷼ )\n**     - Low Price:** ( `{}` ﷼ )\n**    - Change:** ( `{}%` `{}` \n\n",
+    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{}` ﷼ )\n**     - USDT Price:** ( `{}$` )\n**     - High Price:** (  `{}` ﷼ )\n**     - Low Price:** ( `{}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
 }
 
 headers = requests.utils.default_headers()
