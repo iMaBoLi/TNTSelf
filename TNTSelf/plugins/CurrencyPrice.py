@@ -25,9 +25,9 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "notarz": "**{STR} The Digital Currency** ( `{}` ) **Is Not Found!**",
     "notres": "**{STR} Error Get Digital Currency Price!**\n**{STR} Error:** ( `{}` )",
-    "arzprice": "**{STR} Digital Currency:** ( `{}` )\n\n**• Price:** ( `{}` ﷼ )\n**• USDT Price:** ( `{}$` )\n**• High Price:** (  `{}` ﷼ )\n**• Low Price:** ( `{}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
+    "arzprice": "**{STR} Digital Currency:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
     "bestprice": "**{STR} Best Currency Prices:**\n\n",
-    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{}` ﷼ )\n**     - USDT Price:** ( `{}$` )\n**     - High Price:** (  `{}` ﷼ )\n**     - Low Price:** ( `{}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
+    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - USDT Price:** ( `{:,}$` )\n**     - High Price:** (  `{:,}` ﷼ )\n**     - Low Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
 }
 
 headers = requests.utils.default_headers()
@@ -46,7 +46,7 @@ async def currencyprice(event):
             curinfo = result["stats"][f"{srccur}-rls"]
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            text = client.getstrings(STRINGS)["arzprice"].format(query, curinfo["latest"], result["global"]["binance"][srccur], curinfo["dayHigh"], curinfo["dayLow"], curinfo["dayChange"], changepos)
+            text = client.getstrings(STRINGS)["arzprice"].format(query, int(curinfo["latest"]), int(result["global"]["binance"][srccur]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
             await event.edit(text)
         elif result["status"] == "failed":
             if result["code"] == "InvalidCurrency":
@@ -66,5 +66,5 @@ async def currencyprice(event):
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestarz"]
-            text += single.format(curname, curinfo["latest"], result["global"]["binance"][curname], curinfo["dayHigh"], curinfo["dayLow"], curinfo["dayChange"], changepos)
+            text += single.format(curname, int(curinfo["latest"]), int(result["global"]["binance"][curname]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
         await event.edit(text)
