@@ -37,11 +37,8 @@ def Callback(
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
                 newerror = str(format_exc())
                 client.LOGS.error(newerror)
-                lasterror = client.DB.get_key("ERROR_CALLBACK") or ""
-                if newerror != lasterror:
-                    errortext = f"**• Error In CallBack Buttons!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
-                    await client.bot.send_message(client.REALM, errortext)
-                    client.DB.set_key("ERROR_CALLBACK", newerror)
+                errortext = f"**• Error In CallBack Buttons!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
+                await client.bot.send_message(client.REALM, errortext)
         client.bot.add_event_handler(wrapper, events.CallbackQuery(data=data, **kwargs))
         return wrapper
     return decorator
