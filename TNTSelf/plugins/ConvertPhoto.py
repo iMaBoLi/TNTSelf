@@ -42,7 +42,7 @@ async def tophoto(event):
         return await event.edit(reply)
     sticker = await event.reply_message.download_media(event.client.PATH)
     photo = event.client.PATH + "StickerToPhoto.jpg"
-    img = Image.open(sticker)
+    img = Image.open(sticker).convert("RGB")
     img.save(photo, format="jpeg")  
     await event.client.send_file(event.chat_id, photo, caption=client.getstrings(STRINGS)["tophoto"])
     os.remove(sticker)
@@ -56,7 +56,7 @@ async def tosticker(event):
         return await event.edit(reply)
     photo = await event.reply_message.download_media(event.client.PATH)
     sticker = event.client.PATH + "PhotoToSticker.webp"
-    img = Image.open(photo)
+    img = Image.open(photo).convert("RGB")
     img.save(sticker, format="webp")  
     await event.client.send_file(event.chat_id, sticker)
     os.remove(photo)
@@ -70,7 +70,7 @@ async def tojpg(event):
         return await event.edit(reply)
     photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + "PngToJpg.jpg"
-    img = Image.open(photo)
+    img = Image.open(photo).convert("RGB")
     img.save(newphoto, format="jpeg")  
     await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"])
     os.remove(photo)
@@ -84,7 +84,7 @@ async def topng(event):
         return await event.edit(reply)
     photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + "JpgToPng.png"
-    img = Image.open(photo)
+    img = Image.open(photo).convert("RGBA")
     img.save(newphoto, format="png")  
     await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["tophoto"], force_document=True)
     os.remove(photo)
