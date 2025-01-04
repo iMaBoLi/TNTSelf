@@ -11,6 +11,7 @@ speechmatics-python
 opencv-python
 moviepy
 redis
+pysondb
 aiohttp
 gunicorn
 aiofiles
