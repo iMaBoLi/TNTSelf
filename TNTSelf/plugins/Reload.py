@@ -52,13 +52,13 @@ def reload_plugins():
 async def reloadself(event):
     await event.edit(client.STRINGS["wait"])
     helpinfo = client.HELP
-    commands = client.COMMANDS
-    reload_plugins()
+    commands = event.client.COMMANDS
     for sinclient in client.clients:
         sinclient = client.clients[sinclient] 
         await client._add_coustom_vars(sinclient)
+    reload_plugins()
     client.functions = functions
     client.functions.add_vars()
     client.HELP = helpinfo
-    client.COMMANDS = commands
+    event.client.COMMANDS = commands
     await event.edit(client.getstrings(STRINGS)["reload"])
