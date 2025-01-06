@@ -17,20 +17,25 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "chat": "**{STR} Chat Info:**\n\n**{STR} ID:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Username :** ( `{}` )\n\n**{STR} Messages Count:** ( `{}` )\n\n**{STR} Members Count:** ( `{}` )\n**{STR} Administrators Count:** ( `{}` )\n**{STR} Bots Count:** ( `{}` )\n**{STR} Onlines Count:** ( `{}` )\n**{STR} Banned Count:** ( `{}` )\n**{STR} Kicked Count:** ( `{}` )\n**{STR} Description:** ( `{}` )",
+    "info": "**{STR} {} Info:**\n\n**{STR} ID:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Username :** ( `{}` )\n\n**{STR} Members Count:** ( `{}` )\n**{STR} Administrators Count:** ( `{}` )\n**{STR} Bots Count:** ( `{}` )\n**{STR} Onlines Count:** ( `{}` )\n**{STR} Banned Count:** ( `{}` )\n**{STR} Kicked Count:** ( `{}` )\n**{STR} Description:** ( `{}` )",
+    "id": "**{STR} {} ID:** ( `{}` )",
+    "notprof": "**{STR} {} Profile Photos iS Empty!**",
+    "profile": "**{STR} {} Profile Picture!**",
 }
 
-@client.Command(command="CInfo", chatid=True)
+@client.Command(command="C(iNfo|iD|Profile)", chatid=True)
 async def chatinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
-    cinfo = await event.client.get_entity(event.chatid)
+    type = event.pattern_match.group(1).lower()
     if isinstance(cinfo, types.Channel):
-        info = (await event.client(functions.channels.GetFullChannelRequest(cinfo.id))).full_chat
+        info = await event.client(functions.channels.GetFullChannelRequest(event.chatid))
     else:
-        info = (await event.client(functions.messages.GetFullChatRequest(cinfo.id))).full_chat
-    history = await event.client(functions.messages.GetHistoryRequest(peer=event.chatid, offset_id=0, offset_date=None, add_offset=-0, limit=0, max_id=0, min_id=0, hash=0))
+        info = await event.client(functions.messages.GetFullChatRequest(event.chatid))
+    cinfo = info.chats[0]
+    info = info.full_chat
+    ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     members = getattr(info, "participants_count", None) or "---"
     bans = getattr(info, "banned_count", None) or "---"
     admins = getattr(info, "admins_count", None) or "---"
@@ -38,9 +43,20 @@ async def chatinfo(event):
     onlines = getattr(info, "online_count", None) or "---"
     bots = len(info.bot_info) if info.bot_info else "---"
     username = f"@{cinfo.username}" if hasattr(cinfo, "username") else "---"
-    chatinfo = client.getstrings(STRINGS)["chat"].format(cinfo.id, cinfo.title, username, history.count, members, admins, bots, onlines, bans, kicks, (info.about or "---"))
-    if isinstance(cinfo.photo, types.ChatPhotoEmpty):
-        await event.respond(chatinfo)
-    else:
-        await event.respond(chatinfo, file=info.chat_photo)
-    await event.delete()
+    text = client.getstrings(STRINGS)[type]
+    if type == "info":
+        text = text.format(ctype, cinfo.id, cinfo.title, username, members, admins, bots, onlines, bans, kicks, (info.about or "---"))
+        if isinstance(cinfo.photo, types.ChatPhotoEmpty):
+            await event.respond(text)
+        else:
+            await event.respond(text, file=info.chat_photo)
+        await event.delete()
+    elif type == "profile":
+        if isinstance(cinfo.photo, types.ChatPhotoEmpty):
+            await event.edit(client.getstrings(STRINGS)["notprof"])
+        else:
+            await event.respond(text, file=info.chat_photo)
+            await event.delete()
+    elif type == "id":
+        text = text.format(cinfo.id)
+        await event.edit(text)
