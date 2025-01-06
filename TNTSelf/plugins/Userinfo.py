@@ -44,7 +44,7 @@ async def userinfo(event):
         await event.delete()
     elif type == "profile":
         if not info.profile_photo:
-            await event.edit(client.getstrings(STRINGS)["notprof"])
+            return await event.edit(client.getstrings(STRINGS)["notprof"])
         await event.respond(text, file=info.profile_photo)
         await event.delete()
     elif type == "id":
