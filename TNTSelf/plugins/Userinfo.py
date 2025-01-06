@@ -11,6 +11,14 @@ __INFO__ = {
                 "Help": "To Get User Info",
                 "Getid": "You Must Reply To User Or Input UserID/UserName",
             },
+            "{CMD}UID": {
+                "Help": "To Get User ID",
+                "Getid": "You Must Reply To User Or Input UserID/UserName",
+            },
+            "{CMD}UProfile": {
+                "Help": "To Get User Profile",
+                "Getid": "You Must Reply To User Or Input UserID/UserName",
+            },
         },
     },
 }
