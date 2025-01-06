@@ -58,8 +58,9 @@ async def getchatid(event, number=1):
     chatid = 0
     inputs = event.text.split(" ")
     if len(inputs) > number:
-        match = inputs[number]
-        inputid = int(match) if match.isdigit() else str(match)
+        match = str(inputs[number])
+        match = match.replace("-100", "")
+        inputid = int(match) if match.isdigit() else match
         try:
             chatinfo = await event.client.get_entity(inputid)
             if isinstance(chatinfo, types.Channel) or isinstance(chatinfo, types.Chat):
