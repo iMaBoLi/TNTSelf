@@ -29,11 +29,11 @@ async def chatinfo(event):
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
     type = event.pattern_match.group(1).lower()
+    cinfo = await event.client.get_entity(event.chatid)
     if isinstance(cinfo, types.Channel):
-        info = await event.client(functions.channels.GetFullChannelRequest(event.chatid))
+        info = await event.client(functions.channels.GetFullChannelRequest(cinfo.id))
     else:
-        info = await event.client(functions.messages.GetFullChatRequest(event.chatid))
-    cinfo = info.chats[0]
+        info = await event.client(functions.messages.GetFullChatRequest(cinfo.id))
     info = info.full_chat
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     members = getattr(info, "participants_count", None) or "---"
