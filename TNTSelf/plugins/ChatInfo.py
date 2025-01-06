@@ -11,6 +11,14 @@ __INFO__ = {
                 "Help": "To Get Chat Info",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
+            "{CMD}CID": {
+                "Help": "To Get Chat ID",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
+            "{CMD}CProfile": {
+                "Help": "To Get Chat Profile",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
         },
     },
 }
