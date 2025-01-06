@@ -53,10 +53,11 @@ async def chatinfo(event):
         await event.delete()
     elif type == "profile":
         if isinstance(cinfo.photo, types.ChatPhotoEmpty):
-            await event.edit(client.getstrings(STRINGS)["notprof"])
+            await event.edit(client.getstrings(STRINGS)["notprof"].format(ctype))
         else:
+            text = text.format(ctype)
             await event.respond(text, file=info.chat_photo)
             await event.delete()
     elif type == "id":
-        text = text.format(cinfo.id)
+        text = text.format(ctype, cinfo.id)
         await event.edit(text)
