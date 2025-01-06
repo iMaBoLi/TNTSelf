@@ -42,12 +42,9 @@ def reload_plugins():
         try:
             module = file.replace("/", ".").replace(".py" , "")
             if module in sys.modules:
-                smodule = sys.modules[module]
-                immodule = importlib.reload(smodule)
-                sys.modules[module] = immodule
-            else:
-                immodule = importlib.import_module(module)
-                sys.modules[module] = immodule
+                del sys.modules[module]
+            immodule = importlib.import_module(module)
+            sys.modules[module] = immodule
         except:
             client.LOGS.error(format_exc())
 
