@@ -27,12 +27,12 @@ STRINGS = {
 async def googlesearch(event):
     await event.edit(client.STRINGS["wait"])
     query = str(event.pattern_match.group(1))
-    Gsearch = GSearch(query, advanced=True, num_results=20)
+    Gsearch = GSearch(query, advanced=True, num_results=10)
     text = client.getstrings(STRINGS)["getsearch"].format(query)
     row = 1
     for result in Gsearch:
         title = f"[{result.title}]({result.url})"
-        description = result.description[:200]
+        description = result.description if len(result.description) <= 200 else result.description[:200] + " ..."
         text += f"**{row} -** {title}\n( `{description}` )\n\n"
         row += 1
     if row == 1:
