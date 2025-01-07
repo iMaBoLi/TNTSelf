@@ -57,10 +57,10 @@ def search_category(plugin):
 
 def gethelp(cl, plugin):
     info = client.HELP[plugin]
-    text = f"**࿇ Plugin:** ( `{plugin}` )\n"
+    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%"
     category = search_category(plugin)
-    text += f"**࿇ Category:** ( `{category}` )\n"
-    text += f'**࿇ Help:** ( `{info["Help"]}` )\n\n'
+    text += f"%%࿇ Category:** ( `{category}` )%%"
+    text += f'%%࿇ Help:** ( `{info["Help"]}` )%%\n"
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
         cname = command.replace("{CMD}", cl.CMD)
@@ -72,7 +72,7 @@ def gethelp(cl, plugin):
             text += "\n"
             hcom = info["Commands"][command]
             if "Help" in hcom:
-                text += "    **💡 Help:** __" + hcom["Help"] + "__\n"
+                text += "    **💡 Help:** `" + hcom["Help"] + "`\n"
             if "Input" in hcom:
                 for inp in hcom["Input"]:
                     inpinf = hcom["Input"][inp]
