@@ -38,6 +38,7 @@ async def password(event):
     easy = string.ascii_letters + string.digits
     medium = string.ascii_letters + string.digits + "@#$"
     hard = string.ascii_letters + string.digits + ".,*:;!?@#$_&-+()/~|÷×={}[]%"
+    veasypass = ""
     easypass = ""
     mediumpass = ""
     hardpass = ""
