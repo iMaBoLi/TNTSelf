@@ -65,7 +65,7 @@ async def filterinphoto(event):
     mode = str(event.pattern_match.group(1).lower())
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
+    photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + f"FilterPhoto-{str(mode)}.jpg"
     img = Image.open(photo)
     funct = FILTERS[mode]
