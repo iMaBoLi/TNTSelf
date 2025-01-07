@@ -18,7 +18,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "count": """
 **{STR} Account Chats:**\n
-**   • All:** ( `{}` )\n
+**   • All Chats:** ( `{}` )\n
 **   • Privates:** ( `{}` )
 **   • Bots:** ( `{}` )\n
 **   • SuperGroups:** ( `{}` )
