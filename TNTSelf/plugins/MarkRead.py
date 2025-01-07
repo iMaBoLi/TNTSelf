@@ -77,4 +77,4 @@ async def mark(event):
     gp = event.client.DB.get_key("READGP_MODE") or "OFF"
     ch = event.client.DB.get_key("READCH_MODE") or "OFF"
     if readall == "ON" or (event.chat_id in chats) or (mention == "ON" and event.mentioned) or (pv == "ON" and event.is_private) or (gp == "ON" and event.is_group) or (ch == "ON" and event.is_ch):
-        await event.client.send_read_acknowledge(event.chat_id, event.id)
+        await event.client.send_read_acknowledge(event.chat_id, event)
