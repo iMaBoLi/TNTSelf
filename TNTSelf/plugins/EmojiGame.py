@@ -17,7 +17,7 @@ __INFO__ = {
         "Help": "To Send Emoji Games In Chats!",
         "Commands": {
             "{CMD}SE<Emoji>": {
-                "Help": "",
+                "Help": "Send Emojis",
                 "Vars": list(EMOJIS.keys()),
             },
         },
