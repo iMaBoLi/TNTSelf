@@ -37,7 +37,7 @@ STRINGS = {
 async def chatcounts(event):
     await event.edit(client.STRINGS["wait"])
     allchats, users, groups, sgroups, channels, bots = 0,0,0,0,0,0
-    crchs, crgrp, adch, adgrp = 0,0,0,0
+    crch, crgrp, adch, adgrp = 0,0,0,0
     async for dialog in event.client.iter_dialogs():
         allchats += 1
         entity = dialog.entity
