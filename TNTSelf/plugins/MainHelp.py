@@ -57,7 +57,7 @@ def search_category(plugin):
 
 def gethelp(cl, plugin):
     info = client.HELP[plugin]
-    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n
+    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n"
     category = search_category(plugin)
     text += f"%%࿇ Category:** ( `{category}` )%%\n"
     text += f'%%࿇ Help:** ( `{info["Help"]}` )%%\n'
