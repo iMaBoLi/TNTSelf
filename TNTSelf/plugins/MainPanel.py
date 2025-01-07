@@ -63,6 +63,7 @@ def get_modename(mode):
         "AUTODELETE_MODE": "Auto Delete",
         "READ_CHATS": "MarkRead",
         "READALL_MODE": "MarkRead All",
+        "READMENTION_MODE": "MarkRead Mention",
         "READPV_MODE": "MarkRead Pv",
         "READGP_MODE": "MarkRead Group",
         "READCH_MODE": "MarkRead Channel",
@@ -192,7 +193,7 @@ def get_buttons(event, chatid, page):
             allbutton = create_button(event, Mode + "_ALL", None, "Turn", "Turn", chatid, page, "OFF", (Mode.title() + " All"))
             buttons.append([chbutton, allbutton])
         othbutton = []
-        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "AUTODELETE_MODE", "READALL_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
+        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "AUTODELETE_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
             othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
         othbutton.insert(4, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, [], "MarkRead"))
         buttons = buttons + list(client.functions.chunks(othbutton, 2))
