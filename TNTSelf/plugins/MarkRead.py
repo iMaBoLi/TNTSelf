@@ -9,6 +9,9 @@ __INFO__ = {
             "{CMD}Read <On-Off>": {
                 "Help": "To Turn On-Off Mark Read For This Chat",
             },
+            "{CMD}ReadMention <On-Off>": {
+                "Help": "To Turn On-Off Mark Read For Mentions",
+            },
             "{CMD}ReadAll <On-Off>": {
                 "Help": "To Turn On-Off Mark Read For All Chats",
             },
@@ -48,7 +51,7 @@ async def readchat(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["markchat"].format(showchange))
 
-@client.Command(command="Read(All|Pv|Gp|Ch) (On|Off)")
+@client.Command(command="Read(Mention|All|Pv|Gp|Ch) (On|Off)")
 async def readmode(event):
     await event.edit(client.STRINGS["wait"])
     type = event.pattern_match.group(1)
@@ -58,6 +61,7 @@ async def readmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     Types = {
         "All": "All",
+        "Mention": "Mentions",
         "Pv": "Pvs",
         "Gp": "Groups",
         "Ch": "Channels",
@@ -67,9 +71,10 @@ async def readmode(event):
 @client.Command(onlysudo=False)
 async def mark(event):
     chats = event.client.DB.get_key("READ_CHATS") or []
-    all = event.client.DB.get_key("READALL_MODE") or "OFF"
+    readall = event.client.DB.get_key("READALL_MODE") or "OFF"
+    mention = event.client.DB.get_key("READMENTION_MODE") or "OFF"
     pv = event.client.DB.get_key("READPV_MODE") or "OFF"
     gp = event.client.DB.get_key("READGP_MODE") or "OFF"
     ch = event.client.DB.get_key("READCH_MODE") or "OFF"
-    if all == "ON" or (event.chat_id in chats) or (pv == "ON" and event.is_private) or (gp == "ON" and event.is_group) or (ch == "ON" and event.is_ch):
-        await event.client.send_read_acknowledge(event.chat_id)
+    if readall == "ON" or (event.chat_id in chats) or (mention == "ON" and event.mentioned) or (pv == "ON" and event.is_private) or (gp == "ON" and event.is_group) or (ch == "ON" and event.is_ch):
+        await event.client.send_read_acknowledge(event.chat_id, event.id)
