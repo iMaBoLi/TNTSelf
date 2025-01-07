@@ -30,7 +30,7 @@ async def sliceimage(event):
     tile = event.pattern_match.group(1)
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(event.client.PATH + "PhotoTile.jpg")
+    photo = await event.reply_message.download_media(event.client.PATH)
     tiles = image_slicer.slice(photo, int(tile))
     photos = [event.client.PATH + str(tile).split(" - ")[1].replace(">", "") for tile in tiles]
     text = client.getstrings(STRINGS)["slice"].format(len(photos))
