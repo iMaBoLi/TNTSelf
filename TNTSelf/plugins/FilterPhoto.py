@@ -23,33 +23,13 @@ __INFO__ = {
     "Info": {
         "Help": "To Convert Photo Add Filters To Photo!",
         "Commands": {
-            "{CMD}SPBlur": {
-                "Help": "To Add Blur Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPContour": {
-                "Help": "To Add Contour Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPDetail": {
-                "Help": "To Add Detail Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPEmboss": {
-                "Help": "To Add Emboss Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPEdge": {
-                "Help": "To Add Edge Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPSmooth": {
-                "Help": "To Add Smooth Filter",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SPSharpen": {
-                "Help": "To Add Sharpen Filter",
-                "Reply": ["Photo"]
+            "{CMD}SP<Filter>": {
+                "Help": "To Add Filters",
+                "Input": {
+                    "<Filter>": "Filter Name",
+                },
+                "Reply": ["Photo"],
+                "Vars": ["Blur", "Contour", "Detail", "Emboss", "Edge", "Smooth", "Sharpen"]
             },
         },
     },
@@ -66,8 +46,8 @@ async def blackwhite(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + "BwPhoto.jpg"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + "BlackWhitePhoto.jpg"
     img = Image.open(photo)
     newimg = ImageOps.grayscale(img)
     newimg.save(newphoto)
