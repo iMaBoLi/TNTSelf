@@ -60,7 +60,7 @@ def gethelp(cl, plugin):
     text = f"%%**࿇ Plugin:** ( `{plugin}` )%%"
     category = search_category(plugin)
     text += f"%%࿇ Category:** ( `{category}` )%%"
-    text += f'%%࿇ Help:** ( `{info["Help"]}` )%%\n"
+    text += f'%%࿇ Help:** ( `{info["Help"]}` )%%\n'
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
         cname = command.replace("{CMD}", cl.CMD)
