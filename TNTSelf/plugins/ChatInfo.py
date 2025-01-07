@@ -7,15 +7,15 @@ __INFO__ = {
     "Info": {
         "Help": "To Get Information Of Chats!",
         "Commands": {
-            "{CMD}CInfo": {
+            "{CMD}CHInfo": {
                 "Help": "To Get Chat Info",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}CID": {
+            "{CMD}CHID": {
                 "Help": "To Get Chat ID",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}CProfile": {
+            "{CMD}CHProfile": {
                 "Help": "To Get Chat Profile",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
@@ -31,7 +31,7 @@ STRINGS = {
     "profile": "**{STR} {} Profile Picture!**",
 }
 
-@client.Command(command="C(iNfo|iD|Profile)", chatid=True)
+@client.Command(command="CH(iNfo|iD|Profile)", chatid=True)
 async def chatinfo(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
