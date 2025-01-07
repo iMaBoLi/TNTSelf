@@ -21,7 +21,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "pass": """
-**{STR} Passwords:**:\n
+**{STR} Passwords:**\n
 **    - Very Easy:** ( `{}` )
 **    - Easy:** ( `{}` )
 **    - Medium:** ( `{}` )
