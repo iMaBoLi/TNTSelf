@@ -62,8 +62,8 @@ async def filterphoto(event):
     mode = event.pattern_match.group(1).title()
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = client.PATH + f"FilterPhoto-{str(mode)}.jpg"
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + f"FilterPhoto-{str(mode)}.jpg"
     MODES = {
         "Blur": BLUR,
         "Contour": CONTOUR,
