@@ -7,8 +7,15 @@ __INFO__ = {
     "Info": {
         "Help": "To Translate Your Texts And Edit Messages!",
         "Commands": {
-            "{CMD}AutoTr <On-Off>": None,
-            "{CMD}SetTrLang <Lang>": None,
+            "{CMD}AutoTr <On-Off>": {
+                "Help": "To Turn On-Off Auto Translate"
+            },
+            "{CMD}SetTrLang <Lang>": {
+                "Help": "To Set Translate Language",
+                "Input": {
+                    "<Lang>": "Language For Set",
+                },
+            },
         },
     },
 }
