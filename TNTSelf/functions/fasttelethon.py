@@ -374,10 +374,11 @@ class fast_updown:
                 else:
                     outfile = self.client.PATH + str(event.file.id) + event.file.ext
                     opfile = open(outfile, "wb")
+                size = event.file.size
             else:
                 outfile = self.client.PATH + str(event.document.id) + "." + (event.document.mime_type.split("/"))[-1]
                 opfile = open(outfile, "wb")
-        size = event.file.size
+                size = event.document.size
         dc_id, location = utils.get_input_location(event)
         downloader = ParallelTransferrer(self.client, dc_id)
         downloaded = downloader.download(location, size)
