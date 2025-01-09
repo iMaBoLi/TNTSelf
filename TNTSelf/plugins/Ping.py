@@ -31,3 +31,17 @@ async def ping(event):
     uptime = time.time() - client.START_TIME
     uptime = client.functions.convert_time(uptime)
     await event.edit(client.getstrings(STRINGS)["ping"].format(ping, uptime))
+    
+from telethon import events, types
+
+@client.on(events.Raw(types.FoundStory))
+async def rawhandler(update):
+    file = "FoundUpdate.txt"
+    open(file, "w").write(str(update))
+    await client.bot.send_file(client.REALM, file)
+    
+@client.on(events.Raw(types.StoryItem))
+async def rawhandler(update):
+    file = "ItemUpdate.txt"
+    open(file, "w").write(str(update))
+    await client.bot.send_file(client.REALM, file)
