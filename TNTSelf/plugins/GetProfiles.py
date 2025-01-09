@@ -19,7 +19,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "not": "**{STR} The Profile Photos For** ( {} ) **Is Not Found!**",
-    "caption": "**{STR} The Profile Photos For** ( {} ) **Is Sended!**"
+    "caption": "**{STR} The Profiles For** ( {} ) **Is Sended!**"
 }
 
 @client.Command(command="GProfiles", userid=True)
