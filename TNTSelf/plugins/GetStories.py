@@ -54,7 +54,7 @@ async def getStories(event):
     await event.edit(client.getstrings(STRINGS)["sending"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.fast.download(story.media)
+        sfile = await event.client.fast.download(story)
         caption = client.getstrings(STRINGS)["caption"].format(str(numstory))
         upfile = await event.client.fast.upload(sfile)
         await event.client.send_file(event.chat_id, upfile, caption=caption)        
