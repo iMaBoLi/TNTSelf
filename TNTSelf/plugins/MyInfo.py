@@ -54,7 +54,7 @@ async def myinfo(event):
     username = f"@{info.username}" if info.username else "---"
     prof = uinfo.profile_photo
     if prof and prof.video_sizes:
-        vname = event.client.PATH + str(ph.id) + ".mp4"
+        vname = event.client.PATH + str(prof.id) + ".mp4"
         prof = await event.client.download_media(prof, vname)
     if type == "info":
         text = client.getstrings(STRINGS)[type]
