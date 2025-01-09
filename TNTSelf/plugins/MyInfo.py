@@ -42,11 +42,12 @@ STRINGS = {
     "bio": "**{STR} Your Biography:** ( `{}` )",
     "phone": "**{STR} Your Phone:** ( `{}` )",
     "notprof": "**{STR} You Profile Photos iS Empty!**",
-    "profile": "**{STR} Your Profile Picture!**",
+    "profile": "**{STR} Your First Profile!**",
 }
 
 @client.Command(command="My(iNfo|iD|Name|Bio|Username|Phone|Profile)")
 async def myinfo(event):
+    await event.edit(client.STRINGS["wait"])
     type = event.pattern_match.group(1).lower()
     info = await event.client.get_me()
     uinfo = (await event.client(functions.users.GetFullUserRequest("me"))).full_user
