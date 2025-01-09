@@ -79,7 +79,10 @@ def mention(info, custom=None):
            custom = info.title
     custom = custom.replace("[", "").replace("]", "")
     if isinstance(info, types.User):
-        return f"[{custom}](tg://user?id={info.id})"
+        if info.username:
+            return f"[{custom}](@{info.username})"
+        else:
+            return f"[{custom}](tg://user?id={info.id})"
     else:
         return f"[{custom}](https://t.me/c/{info.id}/-1)"
 
