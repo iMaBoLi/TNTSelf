@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
+import os
 
 __INFO__ = {
     "Category": "Users",
@@ -32,6 +33,18 @@ async def getprofiles(event):
     if not photos:
         return await event.edit(client.getstrings(STRINGS)["not"].format(mention))
     caption = client.getstrings(STRINGS)["caption"].format(mention)
-    for phs in client.functions.chunks(photos, 9):
+    pphs = []
+    videos = []
+    for ph in photos:
+        if ph.video_sizes:
+            vname = event.client.PATH + str(ph.id) + ".mp4"
+            await event.client.download_media(ph, vname)
+            pphs.append(vname)
+            videos.append(vname)
+        else:
+            pphs.append(ph)
+    for phs in client.functions.chunks(pphs, 9):
         await event.respond(caption, file=phs)
+    for vid in videos:
+        os.remove(vid)
     await event.delete()
