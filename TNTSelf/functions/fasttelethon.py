@@ -367,11 +367,15 @@ class fast_updown:
         if outfile:
             opfile = open(outfile, "wb")
         else:
-            if event.file.name:
-                outfile = self.client.PATH + event.file.name
-                opfile = open(outfile, "wb")
+            if hasattr(event, "file"):
+                if event.file.name:
+                    outfile = self.client.PATH + event.file.name
+                    opfile = open(outfile, "wb")
+                else:
+                    outfile = self.client.PATH + str(event.file.id) + event.file.ext
+                    opfile = open(outfile, "wb")
             else:
-                outfile = self.client.PATH + str(event.file.id) + event.file.ext
+                outfile = self.client.PATH + str(event.document.id) + "." + (event.document.mime_type.split("/"))[-1]
                 opfile = open(outfile, "wb")
         size = event.file.size
         dc_id, location = utils.get_input_location(event)
