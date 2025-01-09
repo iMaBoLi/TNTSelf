@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import functions
+from telethon import functions, types
+import os
 
 __INFO__ = {
     "Category": "Account",
@@ -49,14 +50,18 @@ async def myinfo(event):
     type = event.pattern_match.group(1).lower()
     info = await event.client.get_me()
     uinfo = (await event.client(functions.users.GetFullUserRequest("me"))).full_user
-    mypic = await event.client.get_profile_photos("me")
     name = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
     username = f"@{info.username}" if info.username else "---"
-    prof = mypic[0] if mypic else None
+    prof = uinfo.profile_photo
+    if prof and prof.video_sizes:
+        vname = event.client.PATH + str(ph.id) + ".mp4"
+        prof = await event.client.download_media(prof, vname)
     if type == "info":
         text = client.getstrings(STRINGS)[type]
         text = text.format(info.id, name, username, uinfo.about)
         await event.respond(text, file=prof)
+        if not isinstance(prof, types.Photo):
+            os.remove(prof)
         return await event.delete()
     infos = {
         "id": info.id,
@@ -69,10 +74,12 @@ async def myinfo(event):
     text = client.getstrings(STRINGS)[type]
     if type == "profile":
         if not prof:
-            await event.edit(client.getstrings(STRINGS)["notprof"])
+            return await event.edit(client.getstrings(STRINGS)["notprof"])
         await event.respond(text, file=prof)
         await event.delete()
     else:
         result = infos[type]
         text = text.format(result)
         await event.edit(text)
+    if not isinstance(prof, types.Photo):
+        os.remove(prof)
