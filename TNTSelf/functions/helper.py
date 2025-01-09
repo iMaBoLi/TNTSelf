@@ -71,18 +71,17 @@ async def getchatid(event, number=1):
         chatid = event.chat_id
     return int(chatid)
 
-def mention(info, coustom=None):
-    if not coustom:
+def mention(info, custom=None):
+    if not custom:
         if isinstance(info, types.User):
-           coustom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
+           custom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
         else:
-           coustom = info.title
-    if coustom:
-        coustom = coustom.replace("[", "")
+           custom = info.title
+    custom = custom.replace("[", "").replace("]", "")
     if isinstance(info, types.User):
-        return f"[{coustom}](tg://user?id={info.id})"
+        return f"[{custom}](tg://user?id={info.id})"
     else:
-        return f"[{coustom}](https://t.me/c/{info.id}/-1)"
+        return f"[{custom}](https://t.me/c/{info.id}/-1)"
 
 def mediatype(event):
     if not event or not event.file: return None
