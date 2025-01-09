@@ -54,7 +54,7 @@ async def getStories(event):
     await event.edit(client.getstrings(STRINGS)["sending"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.fast.download(story.media)
+        sfile = await event.client.download_media(story.media, event.client.PATH)
         caption = client.getstrings(STRINGS)["caption"].format(str(numstory))
         upfile = await event.client.fast.upload(sfile)
         await event.client.send_file(event.chat_id, upfile, caption=caption)        
@@ -76,7 +76,7 @@ async def getallStories(event):
     await event.edit(client.getstrings(STRINGS)["sendingall"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.fast.download(story.media)
+        sfile = await event.client.download_media(story.media, event.client.PATH)
         caption = client.getstrings(STRINGS)["captionall"].format(str(numstory))
         upfile = await event.client.fast.upload(sfile)
         await event.client.send_file(event.chat_id, upfile, caption=caption)
@@ -99,7 +99,7 @@ async def getpinStories(event):
     await event.edit(client.getstrings(STRINGS)["sendingpin"].format(mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.fast.download(story.media)
+        sfile = await event.client.download_media(story.media, event.client.PATH)
         caption = client.getstrings(STRINGS)["captionpin"].format(str(numstory))
         upfile = await event.client.fast.upload(sfile)
         await event.client.send_file(event.chat_id, upfile, caption=caption)
