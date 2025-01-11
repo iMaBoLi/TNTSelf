@@ -10,6 +10,7 @@ VARIEBELS = {
     "MONTH": "Use For Replace With Month Name",
     "HEART": "Use For Replace With Random Heart ( Ex: ❤️ )",
     "RANDOM{ITEMS}": "Use For Replace With Random Item From Items",
+    "RANDNUM100-200": "Use For Replace With Random Numbers From Ranges",
     "FULLNAME": "Use For Replace With First Name Of User",
     "MENTION": "Use For Replace With Mention Of User",
     "USERNAME": "Use For Replace With Username Of User",
@@ -49,8 +50,19 @@ def add_items(text, time=False, font=None, user=None, chat=None):
         }
         if "RANDOM" in text:
             search = re.search("RANDOM\\{(.*)\\}", text)
-            items = search.group(1).split(",")
-            TIMEVARS[search.group(0)] = random.choice(items)
+            try:
+                items = search.group(1).split(",")
+                TIMEVARS[search.group(0)] = random.choice(items)
+            except:
+                pass
+        if "RANDNUM" in text:
+            search = re.search("RANDNUM(\\d*)\\-(\\d*)", text)
+            try:
+                firstnum = int(search.group(1))
+                secondnum = int(search.group(2))
+                TIMEVARS[search.group(0)] = str(random.randint(firstnum, secondnum))
+            except:
+                pass
         if font:
             for tvar in TIMEVARS:
                 TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], font)
