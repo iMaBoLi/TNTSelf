@@ -1,6 +1,7 @@
 from TNTSelf import client
 from jdatetime import datetime
 import random
+import re
 
 VARIEBELS = {
     "TIME": "Use For Replace With Time String ( Ex: 23:59 )",
@@ -8,6 +9,7 @@ VARIEBELS = {
     "DAY": "Use For Replace With Day Name",
     "MONTH": "Use For Replace With Month Name",
     "HEART": "Use For Replace With Random Heart ( Ex: ❤️ )",
+    "RANDOM{ITEMS}": "Use For Replace With Random Item From Items",
     "FULLNAME": "Use For Replace With First Name Of User",
     "MENTION": "Use For Replace With Mention Of User",
     "USERNAME": "Use For Replace With Username Of User",
@@ -45,6 +47,10 @@ def add_items(text, time=False, font=None, user=None, chat=None):
             "MONTH": jtime.strftime("%B"),
             "HEART": random.choice(client.functions.HEARTS),
         }
+        if "RANDOM" in text:
+            search = re.search("RANDOM\\{(.*)\\}", text)
+            items = search.group(1).split(",")
+            TIMEVARS[search.group(0)] = random.choice(items)
         if font:
             for tvar in TIMEVARS:
                 TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], font)
