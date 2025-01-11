@@ -1,8 +1,6 @@
 from TNTSelf import client
 from telethon import events, types
 from traceback import format_exc
-import re
-import time
 
 def Command(
     command=None,
