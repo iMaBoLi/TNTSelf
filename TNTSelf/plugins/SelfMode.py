@@ -56,6 +56,6 @@ async def selfstatus(event):
     await event.edit(client.STRINGS["wait"])
     selfall = event.client.DB.get_key("SELFALL") or "ON"
     selfchats = event.client.DB.get_key("SELFCHATS") or []
-    allmode = client.STRINGS["On"] if selfall == "ON" else client.STRINGS["Off"]
-    chatmode = client.STRINGS["On"] if (event.chat_id not in selfchats and selfall == "ON") else client.STRINGS["Off"]
+    allmode = client.STRINGS["inline"]["On"] if selfall == "ON" else client.STRINGS["inline"]["Off"]
+    chatmode = client.STRINGS["inline"]["On"] if event.chat_id not in selfchats else client.STRINGS["inline"]["Off"]
     await event.edit(client.getstrings(STRINGS)["selfstatus"].format(allmode, chatmode))
