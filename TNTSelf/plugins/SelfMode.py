@@ -12,7 +12,7 @@ __INFO__ = {
             "{CMD}Self <On-Off>": {
                 "Help": "To Turn On-Off Self In This Chat"
             },
-            "{CMD}SelfStatus": {
+            "{CMD}Status": {
                 "Help": "To Get Self Status"
             },
         },
@@ -51,7 +51,7 @@ async def selfmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["chatchange"].format(showchange))
 
-@client.Command(command="SelfStatus", active=False)
+@client.Command(command="Status", active=False)
 async def selfstatus(event):
     await event.edit(client.STRINGS["wait"])
     selfall = event.client.DB.get_key("SELFALL") or "ON"
