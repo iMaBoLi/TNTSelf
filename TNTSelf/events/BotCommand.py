@@ -11,6 +11,7 @@ def BotCommand(
             try:
                 if not event.is_private or event.out:
                     return
+                event.reply_message = await event.get_reply_message()
                 await func(event)
             except:
                 newerror = str(format_exc())
