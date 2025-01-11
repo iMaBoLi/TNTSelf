@@ -34,7 +34,7 @@ async def chatstats(event):
     nowday = datetime.now().day
     async for message in event.client.iter_messages(event.chatid):
         mesday = message.date.day
-        if (mesday - 1) > nowday: break
+        if mesday != nowday: break
         if isinstance(message, types.MessageService):
             if isinstance(message.action, (types.MessageActionChatAddUser, types.MessageActionChatJoinedByLink)):
                 message.sender.jointime = client.functions.convert_time(datetime.now().timestamp() - message.date.timestamp())
@@ -46,6 +46,6 @@ async def chatstats(event):
     row = 1
     for juser in joinusers:
         mention = client.functions.mention(juser)
-        text += f"**{row}:** ( {mention} - `{juser.id}` ) [ `{juser.jointime}` ]\n"
+        text += f"**{row}:** ( {mention} - `{juser.id}` ) [ `{juser.jointime} Ago` ]\n"
         row += 1
     await event.edit(text)
