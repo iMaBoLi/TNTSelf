@@ -46,9 +46,8 @@ def add_variebels(event, text, time=False, font=True, user=None, chat=None):
             "HEART": random.choice(client.functions.HEARTS),
         }
         if font:
-            tfont = event.client.DB.get_key("TIME_FONT") or 1
             for tvar in TIMEVARS:
-                TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], tfont)
+                TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], font)
         VARS.update(TIMEVARS)
     if user:
         USERVARS = {
