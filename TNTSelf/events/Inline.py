@@ -14,7 +14,7 @@ def Inline(
                     text = client.STRINGS["OtherInline"]
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
                 event.client.user = client.clients[event.sender_id]
-                selfall = event.client.DB.get_key("SELFALL") or "ON"
+                selfall = event.client.user.DB.get_key("SELFALL") or "ON"
                 if selfall == "OFF": return
                 await func(event)
             except:
