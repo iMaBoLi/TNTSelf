@@ -9,7 +9,7 @@ def Command(
     custom=False,
     onlysudo=True,
     allowedits=True,
-    active=False,
+    active=True,
     userid=False,
     chatid=False,
     checkCmd=False,
