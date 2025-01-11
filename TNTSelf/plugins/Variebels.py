@@ -5,6 +5,8 @@ import random
 VARIEBELS = {
     "TIME": "Use For Replace With Time String ( Ex: 23:59 )",
     "DATE": "Use For Replace With Date String ( Ex: 2222/22/22 )",
+    "DAY": "Use For Replace With Day Name",
+    "MONTH": "Use For Replace With Month Name",
     "HEART": "Use For Replace With Random Heart ( Ex: ❤️ )",
     "FULLNAME": "Use For Replace With First Name Of User",
     "MENTION": "Use For Replace With Mention Of User",
@@ -31,7 +33,7 @@ for Var in VARIEBELS:
     }
     client.functions.AddInfo(__INFO__)
     
-def add_variebels(event, text, time=False, user=None, chat=None):
+def add_variebels(event, text, time=False, font=True, user=None, chat=None):
     VARS = {}
     NEWTEXT = text
     if time:
@@ -39,8 +41,14 @@ def add_variebels(event, text, time=False, user=None, chat=None):
         TIMEVARS = {
             "TIME": jtime.strftime("%H:%M"),
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
+            "DAY": jtime.strftime("%A"),
+            "MONTH": jtime.strftime("%B"),
             "HEART": random.choice(client.functions.HEARTS),
         }
+        if font:
+            tfont = event.client.DB.get_key("TIME_FONT") or 1
+            for tvar in TIMEVARS:
+                TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], tfont)
         VARS.update(TIMEVARS)
     if user:
         USERVARS = {
