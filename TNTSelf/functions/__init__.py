@@ -3,7 +3,7 @@ from TNTSelf import config
 from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
-from TNTSelf.events.BotCommands import BotCommand
+from TNTSelf.events.BotCommand import BotCommand
 from TNTSelf.functions.database import *
 from TNTSelf.functions.helper import *
 from TNTSelf.functions.utils import *
