@@ -9,8 +9,8 @@ def BotCommand(
     def decorator(func):
         async def wrapper(event):
             try:
-                await event.reply("Kos")
-                event.reply_message = await event.get_reply_message()
+                if not event.is_private or event.out:
+                    return
                 await func(event)
             except:
                 newerror = str(format_exc())
