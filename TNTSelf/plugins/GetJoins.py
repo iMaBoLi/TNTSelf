@@ -29,7 +29,7 @@ async def chatstats(event):
         return await event.edit(client.STRINGS["chat"]["all"])
     cinfo = await event.client.get_entity(event.chatid)
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
-    cmention = client.functions.mention(cinfo, coustom=cinfo.title)
+    cmention = client.functions.mention(cinfo, custom=cinfo.title)
     joinusers = []
     nowday = datetime.now().day
     async for message in event.client.iter_messages(event.chatid):
