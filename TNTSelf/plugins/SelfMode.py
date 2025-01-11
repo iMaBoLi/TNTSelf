@@ -23,7 +23,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "allchange": "**{STR} The Self Has Been {} In All Chats!**",
     "chatchange": "**{STR} The Self Has Been {} In This Chat!**",
-    "selfstatus", "**{STR} Self Status:**\n\n  **• Self All:** ( `{}` )\n  **• Self In Chat:** ( `{}` )",
+    "selfstatus": "**{STR} Self Status:**\n\n  **• Self All:** ( `{}` )\n  **• Self In Chat:** ( `{}` )",
 }
 
 @client.Command(command="SelfAll (On|Off)", active=False)
