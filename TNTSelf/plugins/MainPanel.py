@@ -38,6 +38,8 @@ STRINGS = {
 
 def get_modename(mode):
     MODES ={
+        "SELFCHATS": "Self",
+        "SELFALL": "Self All",
         "ONLINE_MODE": "Online",
         "QUICK_MODE": "Quicks",
         "NAME_MODE": "Name",
