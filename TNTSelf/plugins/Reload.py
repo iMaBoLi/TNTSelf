@@ -35,6 +35,8 @@ def reload_plugins():
         client.bot.remove_event_handler(handler)
     client.PLUGINS = sorted(glob.glob("TNTSelf/plugins/*.py"))
     files = client.PLUGINS
+    client.bot.PLUGINS = sorted(glob.glob("TNTSelf/bot/*.py"))
+    files += client.bot.PLUGINS
     files += glob.glob("TNTSelf/functions/*.py")
     files += glob.glob("TNTSelf/events/*.py")
     files += glob.glob("TNTSelf/*.py")
