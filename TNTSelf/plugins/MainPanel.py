@@ -173,7 +173,10 @@ def create_button(event, key, value, type, settype, chatid, page, default=None, 
     elif type == "Chat":
         chats = event.client.user.DB.get_key(key) or default
         value = "del" if int(chatid) in chats else "add"
-        smode = client.STRINGS["inline"]["On"] if value == "del" else client.STRINGS["inline"]["Off"]
+        if key in ["SELFCHATS"]:
+            smode = client.STRINGS["inline"]["On"] if value == "add" else client.STRINGS["inline"]["Off"]
+        else:
+            smode = client.STRINGS["inline"]["On"] if value == "del" else client.STRINGS["inline"]["Off"]
         return Button.inline(f"{showname} {smode}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "ChatMode":
         chats = event.client.user.DB.get_key(key) or default
