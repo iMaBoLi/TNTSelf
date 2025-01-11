@@ -13,7 +13,7 @@ VARIEBELS = {
     "CHATMENTION": "Use For Replace With Mention Of Chat",
     "CHATUSERNAME": "Use For Replace With Chat Username",
     "USERSCOUNT": "Use For Replace With Chat Members Count",
-    "WARNS": "Use For Replace With User Warns In Anti Spam Pv",
+    "WARNS": "Use For Replace With User Warns ( Only For : - AntiSpam Pv - )",
 }
 
 for Var in VARIEBELS:
