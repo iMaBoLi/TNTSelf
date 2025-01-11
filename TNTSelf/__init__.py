@@ -10,10 +10,7 @@ import sys
 import glob
 import os
 
-__version__ = "3.10.6"
-
-if os.path.exists("TNT.log"):
-    os.remove("TNT.log")
+__version__ = "3.8.6"
 
 LOGS = getLogger("TNTSelf")
 basicConfig(
