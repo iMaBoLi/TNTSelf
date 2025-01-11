@@ -12,6 +12,9 @@ __INFO__ = {
             "{CMD}Self <On-Off>": {
                 "Help": "To Turn On-Off Self In This Chat"
             },
+            "{CMD}SelfStatus": {
+                "Help": "To Get Self Status"
+            },
         },
     },
 }
@@ -20,6 +23,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "allchange": "**{STR} The Self Has Been {} In All Chats!**",
     "chatchange": "**{STR} The Self Has Been {} In This Chat!**",
+    "selfstatus", "**{STR} Self Status:**\n\n  **• Self All:** ( `{}` )\n  **• Self In Chat:** ( `{}` )",
 }
 
 @client.Command(command="SelfAll (On|Off)", active=False)
@@ -46,3 +50,12 @@ async def selfmode(event):
             event.client.DB.set_key("SELFCHATS", selfchats)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["chatchange"].format(showchange))
+
+@client.Command(command="SelfStatus", active=False)
+async def selfstatus(event):
+    await event.edit(client.STRINGS["wait"])
+    selfall = event.client.DB.get_key("SELFALL") or "ON"
+    selfchats = event.client.DB.get_key("SELFCHATS") or []
+    allmode = client.STRINGS["On"] if selfall == "ON" else client.STRINGS["Off"]
+    chatmode = client.STRINGS["On"] if event.chat_id in selfchats else client.STRINGS["Off"]
+    await event.edit(client.getstrings(STRINGS)["selfstatus"].format(allmode, chatmode))
