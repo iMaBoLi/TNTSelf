@@ -26,7 +26,7 @@ STRINGS = {
     "selfstatus", "**{STR} Self Status:**\n\n  **• Self All:** ( `{}` )\n  **• Self In Chat:** ( `{}` )",
 }
 
-@client.Command(command="SelfAll (On|Off)", active=False)
+@client.Command(command="SelfAll (On|Off)", active=True)
 async def selfallmode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
@@ -34,7 +34,7 @@ async def selfallmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["allchange"].format(showchange))
 
-@client.Command(command="Self (On|Off)", active=False)
+@client.Command(command="Self (On|Off)", active=True)
 async def selfmode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
@@ -51,7 +51,7 @@ async def selfmode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["chatchange"].format(showchange))
 
-@client.Command(command="SelfStatus", active=False)
+@client.Command(command="SelfStatus", active=True)
 async def selfstatus(event):
     await event.edit(client.STRINGS["wait"])
     selfall = event.client.DB.get_key("SELFALL") or "ON"
