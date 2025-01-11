@@ -9,6 +9,7 @@ def BotCommand(
     def decorator(func):
         async def wrapper(event):
             try:
+                await event.reply("Kos")
                 event.reply_message = await event.get_reply_message()
                 await func(event)
             except:
