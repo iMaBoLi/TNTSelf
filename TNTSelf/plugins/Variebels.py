@@ -56,7 +56,7 @@ def add_items(text, time=False, font=None, user=None, chat=None):
             except:
                 pass
         if "RANDNUM" in text:
-            search = re.search("RANDNUM(\\d*)\\-(\\d*)", text)
+            search = re.search("RANDNUM\\{(\\d*)\\-(\\d*)\\}", text)
             try:
                 firstnum = int(search.group(1))
                 secondnum = int(search.group(2))
