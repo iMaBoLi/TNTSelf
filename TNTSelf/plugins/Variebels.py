@@ -10,7 +10,7 @@ VARIEBELS = {
     "MONTH": "Use For Replace With Month Name",
     "HEART": "Use For Replace With Random Heart ( Ex: ❤️ )",
     "RANDOM{ITEMS}": "Use For Replace With Random Item From Items",
-    "RANDNUM100-200": "Use For Replace With Random Numbers From Ranges",
+    "RANDNUM{FNum-SNum}": "Use For Replace With Random Numbers From Ranges",
     "FULLNAME": "Use For Replace With First Name Of User",
     "MENTION": "Use For Replace With Mention Of User",
     "USERNAME": "Use For Replace With Username Of User",
@@ -56,7 +56,7 @@ def add_items(text, time=False, font=None, user=None, chat=None):
             except:
                 pass
         if "RANDNUM" in text:
-            search = re.search("RANDNUM(\\d*)\\-(\\d*)", text)
+            search = re.search("RANDNUM\\{(\\d*)\\-(\\d*)\\}", text)
             try:
                 firstnum = int(search.group(1))
                 secondnum = int(search.group(2))
