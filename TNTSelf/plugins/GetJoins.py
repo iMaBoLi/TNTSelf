@@ -34,7 +34,7 @@ async def chatstats(event):
     nowday = datetime.now().day
     async for message in event.client.iter_messages(event.chatid):
         mesday = message.date.day
-        if mesday != nowday: break
+        if mesday < (nowday - 1): break
         if isinstance(message, types.MessageService):
             if isinstance(message.action, (types.MessageActionChatAddUser, types.MessageActionChatJoinedByLink)):
                 message.sender.jointime = client.functions.convert_time(datetime.now().timestamp() - message.date.timestamp())
