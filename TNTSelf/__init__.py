@@ -44,5 +44,6 @@ LOGS.info("• Logins To Bot Was Completed!")
 
 client.LOGS = LOGS
 client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
+client.bot.PLUGINS = sorted(glob.glob(f"TNTSelf/bot/*.py"))
 client.__version__ = __version__
 client.START_TIME = time.time()
