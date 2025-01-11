@@ -1,4 +1,6 @@
 from TNTSelf import client
+from jdatetime import datetime
+import random
 
 VARIEBELS = {
     "TIME": "Use For Replace With Time String ( Ex: 23:59 )",
@@ -27,3 +29,31 @@ for Var in VARIEBELS:
         },
     }
     client.functions.AddInfo(__INFO__)
+    
+async def add_variebels(event, text, time=False, user=None, chat=None):
+    VARS = {}
+    NEWTEXT = text
+    if time:
+        jtime = datetime.now()
+        VARS += {
+            "TIME": jtime.strftime("%H:%M"),
+            "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
+            "HEART": random.choice(client.functions.HEARTS),
+        }
+    if user:
+        VARS += {
+            "FULLNAME": (f"{user.first_name} {user.last_name}" if user.last_name else user.first_name),
+            "MENTION": client.functions.mention(user),
+            "USERNAME": (f"@{user.username}" if user.username else "---"),
+        }
+    if chat:
+        VARS += {
+            "CHATTITLE": chat.title,
+            "CHATMENTION": client.functions.mention(chat),
+            "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
+            "USERSCOUNT": chat.participants_count or "---",
+        }
+    if VARS:
+        for var in VARS:
+            NEWTEXT = NEWTEXT.replace(var, VARS[var])
+    return NEWTEXT
