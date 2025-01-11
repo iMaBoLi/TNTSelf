@@ -17,6 +17,7 @@ def BotCommand(
                 client.LOGS.error(newerror)
                 errortext = f"**• Error In Bot Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                 await client.bot.send_message(client.REALM, errortext)
+            pattern = f"(?i)^\\/{command}$"
             client.bot.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
         return wrapper
     return decorator
