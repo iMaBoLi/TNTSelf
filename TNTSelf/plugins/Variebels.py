@@ -30,29 +30,32 @@ for Var in VARIEBELS:
     }
     client.functions.AddInfo(__INFO__)
     
-async def add_variebels(event, text, time=False, user=None, chat=None):
+def add_variebels(event, text, time=False, user=None, chat=None):
     VARS = {}
     NEWTEXT = text
     if time:
         jtime = datetime.now()
-        VARS += {
+        TIMEVARS = {
             "TIME": jtime.strftime("%H:%M"),
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
             "HEART": random.choice(client.functions.HEARTS),
         }
+        VARS.update(TIMEVARS)
     if user:
-        VARS += {
+        USERVARS = {
             "FULLNAME": (f"{user.first_name} {user.last_name}" if user.last_name else user.first_name),
             "MENTION": client.functions.mention(user),
             "USERNAME": (f"@{user.username}" if user.username else "---"),
         }
+        VARS.update(USERVARS)
     if chat:
-        VARS += {
+        CHATVARS = {
             "CHATTITLE": chat.title,
             "CHATMENTION": client.functions.mention(chat),
             "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
             "USERSCOUNT": chat.participants_count or "---",
         }
+        VARS.update(CHATVARS)
     if VARS:
         for var in VARS:
             NEWTEXT = NEWTEXT.replace(var, VARS[var])
