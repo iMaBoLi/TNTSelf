@@ -225,15 +225,6 @@ async def autolove():
             for love in loves:
                 info = await sinclient.get_entity(int(love))
                 getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
-                VARS = {
-                    "TIME": jtime.strftime("%H:%M"),
-                    "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-                    "HEART": random.choice(client.functions.HEARTS),
-                    "NAME": info.first_name,
-                    "MENTION": client.functions.mention(info),
-                    "USERNAME": info.username,
-                }
-                for VAR in VARS:
-                    getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+                getmsg.text = add_items(getmsg.text, time=True, user=info)
                 await sinclient.send_message(int(love), getmsg)
     
