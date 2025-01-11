@@ -57,10 +57,9 @@ def add_items(text, time=False, font=None, user=None, chat=None):
                 pass
         if "RANDNUM" in text:
             search = re.search("RANDNUM(\\d*)\\-(\\d*)", text)
-            if search or not search:
-                firstnum = int(search.group(1))
-                secondnum = int(search.group(2))
-                TIMEVARS[search.group(0)] = str(random.randint(firstnum, secondnum))
+            firstnum = int(search.group(1))
+            secondnum = int(search.group(2))
+            TIMEVARS[search.group(0)] = str(random.randint(firstnum, secondnum))
         if font:
             for tvar in TIMEVARS:
                 TIMEVARS[tvar] = client.functions.create_font(TIMEVARS[tvar], font)
