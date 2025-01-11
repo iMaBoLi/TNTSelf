@@ -44,7 +44,7 @@ async def copyprofile(event):
             upprof = await event.client.upload_file(video)
             await event.client(functions.photos.UploadProfilePhotoRequest(video=upprof))
             os.remove(vname)
-        else
+        else:
             photo = await event.client.download_media(profile)
             upprof = await event.client.upload_file(photo)
             await event.client(functions.photos.UploadProfilePhotoRequest(file=upprof))
