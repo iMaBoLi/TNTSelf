@@ -37,7 +37,7 @@ async def chatstats(event):
         if (mesday - 1) > nowday: break
         if isinstance(message, types.MessageService):
             if isinstance(message.action, (types.MessageActionChatAddUser, types.MessageActionChatJoinedByLink)):
-                message.jointime = client.functions.convert_time(datetime.now().timestamp() - reply.date.timestamp())
+                message.jointime = client.functions.convert_time(datetime.now().timestamp() - message.date.timestamp())
                 joinusers.append(message.sender)
         if len(joinusers) == 20: break
     if not joinusers:
