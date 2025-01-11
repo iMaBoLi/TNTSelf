@@ -8,5 +8,5 @@ STRINGS = {
 async def startcmd(event):
     info = await event.client.get_entity(event.sender_id)
     mention = client.functions.mention(info)
-    text = client.getstrings(STRINGS)["start"].format(memtion)
+    text = client.getstrings(STRINGS)["start"].format(mention)
     await event.reply(text)
