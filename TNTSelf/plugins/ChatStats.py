@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
-from datetime import datetime, timedelta
+from datetime import datetime
 
 __INFO__ = {
     "Category": "Groups",
