@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import events, functions
-from jdatetime import datetime
+from .Variebels import add_items
 import aiocron
 import random
 
@@ -123,18 +123,5 @@ async def autowelcome(event):
             getmsg =  await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
             chat = await event.get_chat()
             user = await event.get_user()
-            jtime = datetime.now()
-            VARS = {
-                "TIME": jtime.strftime("%H:%M"),
-                "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-                "HEART": random.choice(client.functions.HEARTS),
-                "FIRSTNAME": user.first_name,
-                "MENTION": client.functions.mention(user),
-                "USERNAME": user.username or "---",
-                "TITLE": chat.title,
-                "CHATUSERNAME": chat.username or "---",
-                "COUNT": chat.participants_count or "---",
-            }
-            for VAR in VARS:
-                getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+            getmsg.text = add_items(getmsg.text, time=True, user=user, chat=chat)
             await event.reply(getmsg)
