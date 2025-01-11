@@ -279,7 +279,10 @@ async def setpanel(event):
         elif value == "del":
             chats.remove(chatid)
         event.client.user.DB.set_key(key, chats)
-        cshow = client.STRINGS["On"] if value == "add" else client.STRINGS["Off"]
+        if key in ["SELFCHATS"]:
+            cshow = client.STRINGS["On"] if value == "del" else client.STRINGS["Off"]
+        else:
+            cshow = client.STRINGS["On"] if value == "add" else client.STRINGS["Off"]
         settext = client.getstrings(STRINGS)["changechat"].format(skey, cshow)
     elif type == "ChatMode":
         chats = event.client.user.DB.get_key(key) or {}
