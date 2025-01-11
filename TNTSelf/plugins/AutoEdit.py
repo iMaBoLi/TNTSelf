@@ -27,7 +27,7 @@ async def setautoedit(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
-@client.Command(allowedits=False, checkCmd=True)
+@client.Command(checkCmd=True)
 async def autoedit(event):
     if not event.text: return
     autoed = event.client.DB.get_key("AUTOEDIT_MODE") or "OFF"
