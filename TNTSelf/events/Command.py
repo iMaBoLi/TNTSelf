@@ -9,6 +9,7 @@ def Command(
     custom=False,
     onlysudo=True,
     allowedits=True,
+    active=False,
     userid=False,
     chatid=False,
     checkCmd=False,
@@ -17,6 +18,10 @@ def Command(
     def decorator(func):
         async def wrapper(event):
             try:
+                if active:
+                    selfall = event.client.DB.get_key("SELFALL") or "ON"
+                    selfchats = event.client.DB.get_key("SELFCHATS") or []
+                    if selfall == "OFF" or event.chat_id in selfchats: return
                 event.is_sudo = True if event.sender_id == event.client.me.id else False
                 event.is_ch = True if event.is_channel and not event.is_group else False
                 if onlysudo and not (event.is_sudo or event.out): return
