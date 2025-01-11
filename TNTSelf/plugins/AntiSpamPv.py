@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import functions
-from jdatetime import datetime
+from .Variebels import add_items
 import random
 
 __INFO__ = {
@@ -124,17 +124,6 @@ async def antispam(event):
         wanti = event.client.DB.get_key("ANTISPAMWARN_MEDIA")
         if swarn == "ON" and wanti:
             getmsg = await event.client.get_messages(int(wanti["chat_id"]), ids=int(wanti["msg_id"]))
-            info = await event.client.get_entity(event.chat_id)
-            jtime = datetime.now()
-            VARS = {
-                "TIME": jtime.strftime("%H:%M"),
-                "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-                "HEART": random.choice(client.functions.HEARTS),
-                "NAME": info.first_name,
-                "MENTION": client.functions.mention(info),
-                "USERNAME": info.username or "---",
-                "WARNS": WARNSTEXT,
-            }
-            for VAR in VARS:
-                getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+            getmsg.text = add_items(getmsg.text, time=True, user=event.sender, chat=event.chat)
+            getmsg.text = getmsg.text.replace("WARNS", WARNSTEXT)
             await event.reply(getmsg)
