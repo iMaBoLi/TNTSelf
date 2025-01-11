@@ -197,7 +197,7 @@ def get_buttons(event, chatid, page):
         for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
             othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
         othbutton.insert(4, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, [], "MarkRead"))
-        buttons = buttons + client.functions.chunker(othbutton, [2,2,2,1])
+        buttons = buttons + client.functions.chunker(othbutton, [2,2,1])
     elif page == 3:
         for Mode in ["AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]:
             button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF")
