@@ -59,6 +59,7 @@ def get_modename(mode):
         "POKER_CHATS": "Poker",
         "ANTIFORWARD_MODE": "Anti Forward",
         "ANTIEDIT_MODE": "Anti Edit",
+        "AUTOEDIT_MODE": "Auto Edit",
         "DELENEMY_MSGS": "Delete EnemyPm",
         "AUTODELETE_MODE": "Auto Delete",
         "READ_CHATS": "MarkRead",
@@ -193,10 +194,10 @@ def get_buttons(event, chatid, page):
             allbutton = create_button(event, Mode + "_ALL", None, "Turn", "Turn", chatid, page, "OFF", (Mode.title() + " All"))
             buttons.append([chbutton, allbutton])
         othbutton = []
-        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "AUTODELETE_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
+        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
             othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
         othbutton.insert(4, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, [], "MarkRead"))
-        buttons = buttons + list(client.functions.chunks(othbutton, 2))
+        buttons = buttons + client.functions.chunker(othbutton, [2,2,2,2,1])
     elif page == 3:
         for Mode in ["AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]:
             button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF")
