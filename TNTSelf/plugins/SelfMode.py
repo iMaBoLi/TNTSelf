@@ -40,7 +40,7 @@ async def selfmode(event):
     change = event.pattern_match.group(1).upper()
     selfchats = event.client.DB.get_key("SELFCHATS") or []
     chatid = event.chat_id
-    if change == "ON":
+    if change == "OFF":
         if chatid not in selfchats:
             selfchats.append(chatid)
             event.client.DB.set_key("SELFCHATS", selfchats)
