@@ -1,5 +1,5 @@
 from TNTSelf import client
-from jdatetime import datetime
+from .Variebels import add_items
 import random
 import aiocron
 import time
@@ -160,14 +160,7 @@ async def autosender():
                 sleep = sinclient.DB.get_key("AUTO_SLEEP") or 600
                 if time.time() >= (ltime + int(sleep)):
                     getmsg = await sinclient.get_messages(int(amessage["chat_id"]), ids=int(amessage["msg_id"]))
-                    jtime = datetime.now()
-                    VARS = {
-                        "TIME": jtime.strftime("%H:%M"),
-                        "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-                        "HEART": random.choice(client.functions.HEARTS),
-                    }
-                    for VAR in VARS:
-                        getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+                    getmsg.text = add_items(getmsg.text, time=True, chat=getmsg.chat)
                     await sinclient.send_message(chatid, getmsg)
                     achats[chatid] = time.time()
                     sinclient.DB.set_key("AUTO_CHATS", achats)
