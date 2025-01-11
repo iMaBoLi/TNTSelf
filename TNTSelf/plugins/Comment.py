@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import functions
-from jdatetime import datetime
+from .Variebels import add_items
 import aiocron
 import random
 
@@ -121,12 +121,5 @@ async def autocomment(event):
     if cmode == "ON":
         info = comments[event.chat_id]
         getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        jtime = datetime.now()
-        VARS = {
-            "TIME": jtime.strftime("%H:%M"),
-            "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
-            "HEART": random.choice(client.functions.HEARTS),
-        }
-        for VAR in VARS:
-            getmsg.text = getmsg.text.replace(VAR, VARS[VAR])
+        getmsg.text = add_items(getmsg.text, time=True, chat=event.chat)
         await event.reply(getmsg)
