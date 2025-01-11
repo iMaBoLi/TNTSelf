@@ -33,7 +33,7 @@ for Var in VARIEBELS:
     }
     client.functions.AddInfo(__INFO__)
     
-def add_variebels(event, text, time=False, font=True, user=None, chat=None):
+def add_items(text, time=False, font=None, user=None, chat=None):
     VARS = {}
     NEWTEXT = text
     if time:
