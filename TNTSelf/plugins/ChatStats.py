@@ -54,7 +54,7 @@ async def chatstats(event):
     nowday = datetime.now().day
     async for message in event.client.iter_messages(event.chatid):
         mesday = message.date.day
-        if mesday != nowday: break
+        if mesday < (nowday - 1): break
         messages += 1
         if message.out:
             mymsgs += 1
