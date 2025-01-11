@@ -182,7 +182,9 @@ def create_button(event, key, value, type, settype, chatid, page, default=None, 
 
 def get_buttons(event, chatid, page):
     buttons = []
-    if page == 1: 
+    if page == 1:
+        buttons.append(create_button(event, "SELFCHATS", None, "Chat", "Chat", chatid, page, [], "Self"))
+        buttons.append(create_button(event, "SELFALL", None, "Turn", "Turn", chatid, page, "ON"))
         for Mode in ["ONLINE_MODE", "QUICK_MODE", "NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "AUTO_MODE", "SIGN_MODE", "EMOJI_MODE", "MEDIAPV_MODE", "TIMER_MODE", "MUTEPV_MODE", "LOVKPV_MODE", "ANTI_SPAM"]:
             default = "OFF" if Mode not in ["QUICK_MODE", "ANTI_SPAM"] else "ON"
             button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, default)
