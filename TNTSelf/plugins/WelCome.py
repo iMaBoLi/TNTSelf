@@ -123,5 +123,5 @@ async def autowelcome(event):
             getmsg =  await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
             chat = await event.get_chat()
             user = await event.get_user()
-            getmsg.text = add_items(getmsg.text, time=True, user=user, chat=chat)
+            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=user, chat=chat)
             await event.reply(getmsg)
