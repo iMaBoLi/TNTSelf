@@ -19,8 +19,8 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Get Users In Chat!**",
-    "notusers": "**{STR} The Last Lefted Users In {}** ( {} ) **Is Not Founded!**",
-    "users": "**{STR} Last Lefted Users:**\n\n**{STR} {}:** ( {} )\n\n",
+    "notusers": "**{STR} The {} Users In {}** ( {} ) **Is Not Founded!**",
+    "users": "**{STR} {} Users:**\n\n**{STR} {}:** ( {} )\n\n",
 }
 
 @client.Command(command="Get(Admins|Recents|Bots|Bans|Kicks)", chatid=True)
@@ -46,8 +46,8 @@ async def getusers(event):
     async for user in event.client.iter_participants(event.chatid, filter=filter):
         users.append(user)
     if not users:
-        return await event.edit(client.getstrings(STRINGS)["notusers"].format(ctype, cmention))
-    text = client.getstrings(STRINGS)["users"].format(ctype, cmention)
+        return await event.edit(client.getstrings(STRINGS)["notusers"].format(ftype, ctype, cmention))
+    text = client.getstrings(STRINGS)["users"].format(ftype, ctype, cmention)
     row = 1
     for user in users:
         if not user: continue
