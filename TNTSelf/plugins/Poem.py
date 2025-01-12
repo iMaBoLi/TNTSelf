@@ -46,6 +46,7 @@ async def getpoem(event):
             rpoem += "     " + line + "\n\n"
         else:
             rpoem += line + "\n"
+        if round(row % 15.00) == 0: continue
         row += 1
     caption = client.getstrings(STRINGS)["poem"].format(ptype, poem["fullTitle"], rpoem)
     send = await event.respond(caption, file=imgname)
