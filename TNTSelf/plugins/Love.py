@@ -226,6 +226,6 @@ async def autolove():
             for love in loves:
                 info = await sinclient.get_entity(int(love))
                 getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
-                getmsg.text = add_items(getmsg.text, time=True, user=info)
+                getmsg.text = await add_items(getmsg.text, time=True, user=info)
                 await sinclient.send_message(int(love), getmsg)
     
