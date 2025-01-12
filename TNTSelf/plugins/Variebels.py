@@ -16,7 +16,7 @@ VARIEBELS = {
     "MENTION": "Use For Replace With Mention Of User",
     "USERNAME": "Use For Replace With Username Of User",
     "CHATTITLE": "Use For Replace With Chat Title",
-    "CHATMENTION": "Use For Replace With Mention Of Chat",
+    "CHATMEN": "Use For Replace With Mention Of Chat",
     "CHATUSERNAME": "Use For Replace With Chat Username",
     "USERSCOUNT": "Use For Replace With Chat Members Count",
     "WARNS": "Use For Replace With User Warns ( Only For : - AntiSpam Pv - )",
@@ -83,7 +83,7 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         fullinfo = info.full_chat
         CHATVARS = {
             "CHATTITLE": chat.title,
-            "CHATMENTION": client.functions.mention(chat),
+            "CHATMEN": client.functions.mention(chat),
             "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
             "USERSCOUNT": getattr(fullinfo, "participants_count", None) or "---",
         }
