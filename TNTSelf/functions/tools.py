@@ -8,6 +8,8 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
     async with ClientSession(headers=headers) as CSession:
         method = CSession.head if head else (CSession.post if post else CSession.get)
         data = await method(url, *args, **kwargs)
+        if evaluate:
+            return await evaluate(data)
         if re_json:
             return await data.json()
         if re_content:
@@ -15,6 +17,13 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
         if head or object:
             return data
         return await data.text()
+
+async def download_file(link, filename):
+    async def _download(content):
+        with open(filename, "wb") as file:
+            file.write(await content.read())
+        return filename
+    return await request(link, evaluate=_download)
 
 class FakeEmail:
 	def __init__(self, session=None):
