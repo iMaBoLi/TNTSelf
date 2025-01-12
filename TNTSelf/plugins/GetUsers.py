@@ -50,6 +50,7 @@ async def getusers(event):
     text = client.getstrings(STRINGS)["users"].format(ctype, cmention)
     row = 1
     for user in users:
+        if not user: continue
         mention = client.functions.mention(user)
         text += f"**{row}:** ( {mention} - `{user.id}` )\n"
         row += 1
