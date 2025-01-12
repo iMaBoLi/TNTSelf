@@ -16,7 +16,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "faal": "**{STR} Title:** ( `{}` )\n\n**{STR} Faal:**\n`{}`\n\n**{STR} Meaning:**\n`{}`",
+    "faal": "**{STR} Title:** ( `{}` )\n\n**{STR} Faal:**\n`{}`\n**{STR} Meaning:**\n`{}`",
 }
 
 TOKEN = "595772:678419731ec23"
