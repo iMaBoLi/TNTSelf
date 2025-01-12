@@ -18,6 +18,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
+    "notacs": "**{STR} You Do Not Have Access To Get Recent Actions!**",
     "notusers": "**{STR} The Last Lefted Users In {}** ( {} ) **Is Not Founded!**",
     "users": "**{STR} Last Lefted Users:**\n\n**{STR} {}:** ( {} )\n\n",
 }
@@ -28,17 +29,18 @@ async def chatstats(event):
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
     cinfo = await event.client.get_entity(event.chatid)
+    if not event.checkAdmin(chat=cinfo):
+        return await event.edit(client.getstrings(STRINGS)["notacs"])
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
     leftusers = []
     nowday = datetime.now().day
-    async for message in event.client.iter_messages(event.chatid):
-        mesday = message.date.day
-        if mesday < (nowday - 1): break
-        if isinstance(message, types.MessageService):
-            if isinstance(message.action, (types.MessageActionChatDeleteUser)):
-                message.sender.lefttime = client.functions.convert_time(datetime.now().timestamp() - message.date.timestamp())
-                leftusers.append(message.sender)
+    async for log in event.client.iter_admin_log(event.chatid, leave=True):
+        logday = log.date.day
+        if logday < (nowday - 2): break
+        sender = await event.client.get_entity(log.user_id)
+        sender.lefttime = client.functions.convert_time(datetime.now().timestamp() - log.date.timestamp())
+        leftusers.append(sender)
         if len(leftusers) == 20: break
     if not leftusers:
         return await event.edit(client.getstrings(STRINGS)["notusers"].format(ctype, cmention))
