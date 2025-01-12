@@ -12,6 +12,22 @@ __INFO__ = {
                 "Help": "Get Amdins List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
+            "{CMD}GetRecents": {
+                "Help": "Get Recent Users List",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
+            "{CMD}GetBots": {
+                "Help": "Get Bots List",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
+            "{CMD}GetBans": {
+                "Help": "Get Banned Users List",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
+            "{CMD}GetKicks": {
+                "Help": "Get Kicked Users List",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
         },
     },
 }
