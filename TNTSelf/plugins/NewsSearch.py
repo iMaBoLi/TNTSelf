@@ -1,5 +1,5 @@
 from TNTSelf import client
-from googlesearch import search as GSearch
+import requests
 
 __INFO__ = {
     "Category": "Usage",
@@ -25,8 +25,8 @@ STRINGS = {
 
 TOKEN = "595772:678419731ec23"
 
-@client.Command(command="SNews(IRINN|Rasnim|Varzesh3|Mehr|Irna|Mizan)")
-async def News(event):
+@client.Command(command="SNews (IRINN|Rasnim|Varzesh3|Mehr|Irna|Mizan)")
+async def getnews(event):
     await event.edit(client.STRINGS["wait"])
     site = event.pattern_match.group(1).lower()
     newslink = f"https://one-api.ir/rss/?token={TOKEN}&action={site}"
