@@ -7,7 +7,7 @@ __INFO__ = {
     "Category": "Funs",
     "Name": "Poem",
     "Info": {
-        "Help": "To Get Random Poem And Faal!",
+        "Help": "To Get Random Poem!",
         "Commands": {
             "{CMD}SPoem": {
                 "Help": "To Get Random Poem",
