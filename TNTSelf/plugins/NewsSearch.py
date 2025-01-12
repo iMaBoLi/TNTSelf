@@ -37,5 +37,6 @@ async def getnews(event):
         title = f'[{result["title"]}]({result["link"]})'
         description = result["description"] if len(result["description"]) <= 200 else result["description"][:200] + " ..."
         text += f"**{row} -** {title}\n( `{description}` )\n\n"
+        if row >= 5: break
         row += 1
     await event.edit(text)
