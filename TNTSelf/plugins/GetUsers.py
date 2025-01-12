@@ -67,6 +67,6 @@ async def getusers(event):
     for user in users:
         if not user: continue
         mention = client.functions.mention(user)
-        text += f"**{row}:** ( {mention} - `{user.id}` )\n"
+        text += f"**{row}:** {mention} - ( `{user.id}` )\n"
         row += 1
     await event.edit(text)
