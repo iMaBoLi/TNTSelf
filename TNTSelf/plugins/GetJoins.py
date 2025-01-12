@@ -37,7 +37,7 @@ async def chatstats(event):
     nowday = datetime.now().day
     async for log in event.client.iter_admin_log(event.chatid, join=True):
         mesday = log.date.day
-        if mesday < (nowday - 1): break
+        if mesday < (nowday - 2): break
         sender = await event.client.get_entity(log.user_id)
         sender.jointime = client.functions.convert_time(datetime.now().timestamp() - log.date.timestamp())
         joinusers.append(sender)
