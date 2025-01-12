@@ -77,7 +77,7 @@ def mention(info, custom=None):
            custom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
         else:
            custom = info.title
-    custom = custom.replace("[", "").replace("]", "")
+    custom = str(custom).replace("[", "").replace("]", "")
     if isinstance(info, types.User):
         if info.username:
             return f"[{custom}](@{info.username})"
