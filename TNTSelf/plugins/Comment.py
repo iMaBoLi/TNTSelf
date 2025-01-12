@@ -121,5 +121,5 @@ async def autocomment(event):
     if cmode == "ON":
         info = comments[event.chat_id]
         getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        getmsg.text = add_items(getmsg.text, time=True, chat=event.chat)
+        getmsg.text = await add_items(getmsg.text, time=True, event=event, chat=event.chat)
         await event.reply(getmsg)
