@@ -8,7 +8,7 @@ __INFO__ = {
     "Info": {
         "Help": "To Get Digital Currency Prices!",
         "Commands": {
-            "{CMD}CPrices": {
+            "{CMD}CPrice": {
                 "Help": "To Get Trends Prices",
             },
             "{CMD}CPrice <Arz>": {
