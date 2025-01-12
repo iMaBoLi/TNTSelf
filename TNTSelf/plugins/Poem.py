@@ -56,7 +56,7 @@ async def getpoem(event):
             rpoem += line + "\n"
         row += 1
     caption = client.getstrings(STRINGS)["poem"].format(ptype, poem["fullTitle"], rpoem)
-    send = await event.respond(caption=caption, file=imgname)
+    send = await event.respond(caption, file=imgname)
     if audio:
         attributes = [types.DocumentAttributeAudio(duration=0, voice=True)]
         audcaption = client.getstrings(STRINGS)["audpoem"].format(ptype, audio["audioTitle"], audio["audioArtist"])
