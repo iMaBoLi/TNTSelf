@@ -28,10 +28,7 @@ async def biochanger():
         if bmode == "ON" and BIO_LIST:
             tfont = sinclient.DB.get_key("TIME_FONT") or 1
             chbio = await add_items(text=random.choice(BIO_LIST), time=True, font=tfont)
-            try:
-                await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
-            except:
-                pass
+            await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
 
 aiocron.crontab("*/1 * * * *", func=namechanger)
 aiocron.crontab("*/5 * * * *", func=biochanger)
