@@ -101,8 +101,9 @@ def checkReply(event, medias=[]):
 
 setattr(Message, "checkReply", checkReply)
 
-def checkAdmin(event, change_info=False, ban_users=False, invite_users=False, add_admins=False):
-    chat = event.chat
+def checkAdmin(event, chat=None, change_info=False, ban_users=False, invite_users=False, add_admins=False):
+    if not chat:
+        chat = event.chat
     if chat.creator:
         return True
     if chat.left:
