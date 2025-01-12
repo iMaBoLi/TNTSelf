@@ -45,7 +45,7 @@ async def getpoem(event):
         else:
             rpoem += line + "\n"
         row += 1
-    attributes = [types.DocumentAttributeAudio(duration=7, voice=False, title=poem["title"], performer=audio["audioArtist"])]
+    attributes = [types.DocumentAttributeAudio(duration=0, voice=False, title=audio["audioTitle"], performer=audio["audioArtist"])]
     caption = client.getstrings(STRINGS)["poem"].format(ptype, poem["fullTitle"], rpoem)
     await event.client.send_file(event.chat_id, auname, caption=caption, attributes=attributes)
     await event.delete()
