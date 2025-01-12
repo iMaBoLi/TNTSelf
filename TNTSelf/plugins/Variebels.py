@@ -36,7 +36,7 @@ for Var in VARIEBELS:
     }
     client.functions.AddInfo(__INFO__)
     
-def add_items(text, time=False, font=None, user=None, chat=None):
+async def add_items(text, time=False, font=None, event=None, user=None, chat=None):
     VARS = {}
     NEWTEXT = text
     if time:
@@ -74,12 +74,17 @@ def add_items(text, time=False, font=None, user=None, chat=None):
             "USERNAME": (f"@{user.username}" if user.username else "---"),
         }
         VARS.update(USERVARS)
-    if chat:
+    if chat and event:
+        if isinstance(chat, types.Channel):
+            info = await event.client(functions.channels.GetFullChannelRequest(chat.id))
+        else:
+            info = await event.client(functions.messages.GetFullChatRequest(chat.id))
+        fullinfo = info.full_chat
         CHATVARS = {
             "CHATTITLE": chat.title,
             "CHATMENTION": client.functions.mention(chat),
             "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
-            "USERSCOUNT": chat.participants_count or "---",
+            "USERSCOUNT": getattr(fullinfo, "participants_count", None) or "---",
         }
         VARS.update(CHATVARS)
     if VARS:
