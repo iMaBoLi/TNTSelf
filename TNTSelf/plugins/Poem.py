@@ -21,7 +21,8 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "poem": "**{STR} {} Source:** ( `{}` )\n\n`{}`"
+    "poem": "**{STR} {} Source:** ( `{}` )\n\n`{}`",
+    "poem": "**{STR} The {} Audio!**\n\n**{STR} Title:** ( `{}` )\n**{STR} Artist:** ( `{}` )",
 }
 
 @client.Command(command="S(Poem|Faal)")
@@ -32,6 +33,11 @@ async def getpoem(event):
         poem = requests.get("https://ganjgah.ir/api/ganjoor/poem/random").json()
     else:
         poem = requests.get("https://ganjgah.ir/api/ganjoor/hafez/faal").json()
+    imageslink = f'https://ganjgah.ir/api/ganjoor/poem/{poem["id"]}/images'
+    images = requests.get(imageslink).json()
+    imgurl = images[0]["thumbnailImageUrl"]
+    imgname = event.client.PATH + poem["fullTitle"] + ".jpg"
+    await client.functions.download_file(imgurl, imgname)
     publink = f'https://ganjgah.ir/api/audio/published/{poem["id"]}'
     audio = requests.get(publink).json()
     audiourl = audio["mp3Url"]
@@ -45,8 +51,11 @@ async def getpoem(event):
         else:
             rpoem += line + "\n"
         row += 1
-    attributes = [types.DocumentAttributeAudio(duration=0, voice=False, title=audio["audioTitle"], performer=audio["audioArtist"])]
     caption = client.getstrings(STRINGS)["poem"].format(ptype, poem["fullTitle"], rpoem)
-    await event.client.send_file(event.chat_id, auname, caption=caption, attributes=attributes)
+    send = await event.client.send_file(event.chat_id, imgname, caption=caption)
+    attributes = [types.DocumentAttributeAudio(duration=0, voice=True)]
+    audcaption = client.getstrings(STRINGS)["audpoem"].format(ptype, audio["audioTitle"], audio["audioArtist"])
+    await event.client.send_file(event.chat_id, auname, caption=audcaption, attributes=attributes, reply_to=send.id)
     await event.delete()
+    os.remove(imgname)
     os.remove(auname)
