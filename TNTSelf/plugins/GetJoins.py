@@ -35,7 +35,7 @@ async def chatstats(event):
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
     joinusers = []
     nowday = datetime.now().day
-    async for log in event.client.iter_admin_log(event.chatid, join=True):
+    async for log in event.client.iter_admin_log(event.chatid, join=True, invite=True):
         logday = log.date.day
         if logday < (nowday - 2): break
         sender = await event.client.get_entity(log.user_id)
