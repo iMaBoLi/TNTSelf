@@ -44,7 +44,6 @@ async def getusers(event):
     }
     filter = FILTERS[ftype]
     async for user in event.client.iter_participants(event.chatid, filter=filter):
-        #user.lefttime = client.functions.convert_time(datetime.now().timestamp() - log.date.timestamp())
         users.append(user)
     if not users:
         return await event.edit(client.getstrings(STRINGS)["notusers"].format(ctype, cmention))
@@ -52,6 +51,6 @@ async def getusers(event):
     row = 1
     for user in users:
         mention = client.functions.mention(user)
-        text += f"**{row}:** ( {mention} - `{user.id}` ) [ `{user.id} Ago` ]\n"
+        text += f"**{row}:** ( {mention} - `{user.id}` )\n"
         row += 1
     await event.edit(text)
