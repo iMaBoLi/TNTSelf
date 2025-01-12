@@ -22,7 +22,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "poem": "**{STR} {} Source:** ( `{}` )\n\n`{}`",
-    "poem": "**{STR} The {} Audio!**\n\n**{STR} Title:** ( `{}` )\n**{STR} Artist:** ( `{}` )",
+    "audpoem": "**{STR} The {} Audio!**\n\n**{STR} Title:** ( `{}` )\n**{STR} Artist:** ( `{}` )",
 }
 
 @client.Command(command="S(Poem|Faal)")
