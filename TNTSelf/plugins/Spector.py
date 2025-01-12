@@ -124,7 +124,7 @@ async def sendmessagespec(event):
             meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
             where = f"[In A Chat]({meslink})"
             text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
 
 @client.on(events.MessageEdited)
 async def editmessagespec(event):
@@ -142,7 +142,7 @@ async def editmessagespec(event):
             meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
             where = f"[In A Chat]({meslink})"
             text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
  
 @client.on(events.UserUpdate)
 async def statusspec(event):
@@ -156,7 +156,7 @@ async def statusspec(event):
         localtime = datetime.datetime.now()
         time = localtime.strftime("%H:%M:%S")
         text = client.getstrings(STRINGS)["specstatus"].format(mention, event.user_id, status.replace("UserStatus", ""), time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
         
 @client.on(events.UserUpdate)
 async def actionspec(event):
@@ -180,9 +180,9 @@ async def actionspec(event):
         mention = client.functions.mention(info)
         localtime = datetime.datetime.now()
         time = localtime.strftime("%H:%M:%S")
-        where = "In Your Pv" if "UpdateUser" in event.original_update.to_dict()["_"] else "In A Chat"
+        where = "In Your Pv" if isinstance(event.original_update, types.UpdateUser) else "In A Chat"
         text = client.getstrings(STRINGS)["specaction"].format(mention, event.user_id, actions[action], where, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
         
 @client.on(events.MessageRead)
 async def readpvspec(event):
@@ -195,7 +195,7 @@ async def readpvspec(event):
         localtime = datetime.datetime.now()
         time = localtime.strftime("%H:%M:%S")
         text = client.getstrings(STRINGS)["specreadpv"].format(mention, userid, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
         
 @client.on(events.ChatAction)
 async def joingroupspec(event):
@@ -210,7 +210,7 @@ async def joingroupspec(event):
         localtime = datetime.datetime.now()
         time = localtime.strftime("%H:%M:%S")
         text = client.getstrings(STRINGS)["specjoingroup"].format(mention, userid, chat.title, chat.id, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
         
 @client.on(events.ChatAction)
 async def leavegroupspec(event):
@@ -225,4 +225,4 @@ async def leavegroupspec(event):
         localtime = datetime.datetime.now()
         time = localtime.strftime("%H:%M:%S")
         text = client.getstrings(STRINGS)["specleavegroup"].format(mention, userid, chat.title, chat.id, time)
-        await event.client.bot.send_message(event.client.REALM, text)
+        await client.bot.send_message(event.client.REALM, text)
