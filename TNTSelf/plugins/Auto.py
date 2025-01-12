@@ -160,7 +160,7 @@ async def autosender():
                 sleep = sinclient.DB.get_key("AUTO_SLEEP") or 600
                 if time.time() >= (ltime + int(sleep)):
                     getmsg = await sinclient.get_messages(int(amessage["chat_id"]), ids=int(amessage["msg_id"]))
-                    getmsg.text = add_items(getmsg.text, time=True, chat=getmsg.chat)
+                    getmsg.text = await add_items(getmsg.text, time=True, event=getmsg, chat=getmsg.chat)
                     await sinclient.send_message(chatid, getmsg)
                     achats[chatid] = time.time()
                     sinclient.DB.set_key("AUTO_CHATS", achats)
