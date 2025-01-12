@@ -1,4 +1,5 @@
 from TNTSelf import client
+from telethon import functions, types
 from jdatetime import datetime
 import random
 import re
