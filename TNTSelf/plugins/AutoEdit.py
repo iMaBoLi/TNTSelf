@@ -33,6 +33,6 @@ async def autoedit(event):
     autoed = event.client.DB.get_key("AUTOEDIT_MODE") or "OFF"
     if autoed == "ON":
         tfont = event.client.DB.get_key("TIME_FONT") or 1
-        newtext = add_items(event.text, time=True, font=tfont, user=event.sender, chat=event.chat)
+        newtext = await add_items(event.text, time=True, font=tfont, event=event, user=event.sender, chat=event.chat)
         if newtext != event.text:
             await event.edit(newtext)
