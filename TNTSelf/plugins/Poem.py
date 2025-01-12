@@ -31,7 +31,8 @@ async def getpoem(event):
         poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/poem/random")
     else:
         poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/hafez/faal")
-    audio = await client.functions.request(f'https://ganjgah.ir/api/audio/published/{poem["id"]}')
+    publink = f'https://ganjgah.ir/api/audio/published/{poem["id"]}'
+    audio = await client.functions.request(str(publink))
     audiourl = audio["mp3Url"]
     auname = event.client.PATH + poem["fullTitle"] + ".mp3"
     await client.functions.download_file(audiourl, auname)
