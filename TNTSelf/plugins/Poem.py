@@ -28,10 +28,10 @@ async def getpoem(event):
     await event.edit(client.STRINGS["wait"])
     ptype = event.pattern_match.group(1).title()
     if ptype == "Poem":
-        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/poem/random", re_json=True)
+        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/poem/random")
     else:
-        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/hafez/faal", re_json=True)
-    audio = await client.functions.request(f'https://ganjgah.ir/api/audio/published/{poem["id"]}', re_json=True)
+        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/hafez/faal")
+    audio = await client.functions.request(f'https://ganjgah.ir/api/audio/published/{poem["id"]}')
     audiourl = audio["mp3Url"]
     auname = event.client.PATH + poem["fullTitle"] + ".mp3"
     await client.functions.download_file(audiourl, auname)
