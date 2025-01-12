@@ -22,6 +22,7 @@ STRINGS = {
     "spector": "**❊ Welcome To Spector Menu:**\n\n    **{STR} Select Options Below To Manage Spector Modes:**\n    **{STR} User:** ( {} )",
     "specsendmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Sended Message** ( {} ) **Now!**\n    ( `{}` )",
     "speceditmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Edited Message** ( {} ) **Now!**\n    ( `{}` )", 
+    "specdelmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Deleted Message** ( {} ) **Now!**\n    ( `{}` )", 
     "specstatus": "**{STR} User** ( {} - `{}` )\n    **➛ Is {} Now!**\n    ( `{}` )",
     "specaction": "**{STR} User** ( {} - `{}` )\n    **➛ Is {} {} Now!**\n    ( `{}` )",
     "specreadpv": "**{STR} User** ( {} - `{}` )\n    **➛ Is Read Your Pv Now!**\n    ( `{}` )",
@@ -33,6 +34,7 @@ STRINGS = {
 SPECS = [
     "SEND_MESSAGE",
     "EDIT_MESSAGE",
+    "DELETE_MESSAGE"
     "STATUS",
     "ACTION",
     "READ_PV",
@@ -48,7 +50,7 @@ async def get_spector_buttons(event, userid, chatid):
         cmode = "del" if userid in lists else "add"
         show = spec.replace("_", " ").title()
         buttons.append(Button.inline(f"• {show} {smode}", data=f"SetSpector:{chatid}:{userid}:{spec}:{cmode}"))
-    buttons = client.functions.chunker(buttons, [2,1])
+    buttons = client.functions.chunker(buttons, [1,2,1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseSpector")])
     return buttons
 
@@ -137,11 +139,29 @@ async def editmessagespec(event):
         time = localtime.strftime("%H:%M:%S")
         if event.is_private:
             where = "In Your Pv"
-            text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, time)
+            text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, time)
         else:
             meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
             where = f"[In A Chat]({meslink})"
-            text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, time)
+            text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, time)
+        await event.client.bot.send_message(event.client.REALM, text)
+
+@client.on(events.MessageDeleted)
+async def deletemessagespec(event):
+    if event.sender_id == event.client.me.id: return
+    lists = event.client.DB.get_key("SPECTOR_DELETE_MESSAGE") or []
+    if event.sender_id in lists:
+        info = await event.client.get_entity(event.sender_id)
+        mention = client.functions.mention(info)
+        localtime = datetime.datetime.now()
+        time = localtime.strftime("%H:%M:%S")
+        if event.is_private:
+            where = "In Your Pv"
+            text = client.getstrings(STRINGS)["specdelmessage"].format(mention, event.sender_id, where, time)
+        else:
+            meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
+            where = f"[In A Chat]({meslink})"
+            text = client.getstrings(STRINGS)["specdelmessage"].format(mention, event.sender_id, where, time)
         await event.client.bot.send_message(event.client.REALM, text)
  
 @client.on(events.UserUpdate)
