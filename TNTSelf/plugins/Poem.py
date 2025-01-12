@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import types
+import requests
 import os
 
 __INFO__ = {
@@ -28,11 +29,11 @@ async def getpoem(event):
     await event.edit(client.STRINGS["wait"])
     ptype = event.pattern_match.group(1).title()
     if ptype == "Poem":
-        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/poem/random")
+        poem = requests.get("https://ganjgah.ir/api/ganjoor/poem/random").json()
     else:
-        poem = await client.functions.request("https://ganjgah.ir/api/ganjoor/hafez/faal")
+        poem = requests.get("https://ganjgah.ir/api/ganjoor/hafez/faal").json()
     publink = f'https://ganjgah.ir/api/audio/published/{poem["id"]}'
-    audio = await client.functions.request(str(publink))
+    audio = requests.get(publink).json()
     audiourl = audio["mp3Url"]
     auname = event.client.PATH + poem["fullTitle"] + ".mp3"
     await client.functions.download_file(audiourl, auname)
