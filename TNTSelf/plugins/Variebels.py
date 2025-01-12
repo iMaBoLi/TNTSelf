@@ -90,5 +90,5 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         VARS.update(CHATVARS)
     if VARS:
         for var in VARS:
-            NEWTEXT = NEWTEXT.replace(var, VARS[var])
+            NEWTEXT = NEWTEXT.replace(str(var), str(VARS[var]))
     return NEWTEXT
