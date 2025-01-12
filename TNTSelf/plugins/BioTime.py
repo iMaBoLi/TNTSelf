@@ -49,7 +49,7 @@ STRINGS = {
 async def biomode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
-    event.client.set_key("BIO_MODE", change)
+    event.client.DB.set_key("BIO_MODE", change)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
     await biochanger()
@@ -57,31 +57,31 @@ async def biomode(event):
 @client.Command(command="NewBio (.*)")
 async def addbio(event):
     await event.edit(client.STRINGS["wait"])
-    bios = event.client.get_key("BIO_LIST") or []
+    bios = event.client.DB.get_key("BIO_LIST") or []
     newbio = str(event.pattern_match.group(1))
     if newbio in bios:
         return await event.edit(client.getstrings(STRINGS)["newnot"].format(newbio))  
     bios.append(newbio)
-    event.client.set_key("BIO_LIST", bios)
+    event.client.DB.set_key("BIO_LIST", bios)
     await event.edit(client.getstrings(STRINGS)["newadd"].format(newbio))
     await biochanger()
     
 @client.Command(command="DelBio (.*)")
 async def delbio(event):
     await event.edit(client.STRINGS["wait"])
-    bios = event.client.get_key("BIO_LIST") or []
+    bios = event.client.DB.get_key("BIO_LIST") or []
     newbio = str(event.pattern_match.group(1))
     if newbio not in bios:
         return await event.edit(client.getstrings(STRINGS)["delnot"].format(newbio))  
     bios.remove(newbio)
-    event.client.set_key("BIO_LIST", bios)
+    event.client.DB.set_key("BIO_LIST", bios)
     await event.edit(client.getstrings(STRINGS)["del"].format(newbio))
     await biochanger()
 
 @client.Command(command="BioList")
 async def biolist(event):
     await event.edit(client.STRINGS["wait"])
-    bios = event.client.get_key("BIO_LIST") or []
+    bios = event.client.DB.get_key("BIO_LIST") or []
     if not bios:
         return await event.edit(client.getstrings(STRINGS)["empty"])
     text = client.getstrings(STRINGS)["list"]
@@ -92,8 +92,8 @@ async def biolist(event):
 @client.Command(command="CleanBioList")
 async def cleanbios(event):
     await event.edit(client.STRINGS["wait"])
-    bios = event.client.get_key("BIO_LIST") or []
+    bios = event.client.DB.get_key("BIO_LIST") or []
     if not bios:
         return await event.edit(client.getstrings(STRINGS)["aempty"])
-    event.client.del_key("BIO_LIST")
+    event.client.DB.del_key("BIO_LIST")
     await event.edit(client.getstrings(STRINGS)["clean"])
