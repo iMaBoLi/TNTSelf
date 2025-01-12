@@ -18,7 +18,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "notacs": "**{STR} You Do Not Have Access To Get !**",
+    "notacs": "**{STR} You Do Not Have Access To Get Users In Chat!**",
     "notusers": "**{STR} The Last Lefted Users In {}** ( {} ) **Is Not Founded!**",
     "users": "**{STR} Last Lefted Users:**\n\n**{STR} {}:** ( {} )\n\n",
 }
@@ -30,8 +30,8 @@ async def getusers(event):
         return await event.edit(client.STRINGS["chat"]["all"])
     ftype = event.pattern_match.group(1).title()
     cinfo = await event.client.get_entity(event.chatid)
-    #if not event.checkAdmin(chat=cinfo):
-        #return await event.edit(client.getstrings(STRINGS)["notacs"])
+    if ftype in ["Bans", "Kicks"] and not event.checkAdmin(chat=cinfo):
+        return await event.edit(client.getstrings(STRINGS)["notacs"])
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
     users = []
