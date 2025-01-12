@@ -11,7 +11,7 @@ async def namechanger():
         nmode = sinclient.DB.get_key("NAME_MODE") or "OFF"
         if nmode == "ON" and NAME_LIST:
             tfont = sinclient.DB.get_key("TIME_FONT") or 1
-            chname = add_items(text=random.choice(NAME_LIST), time=True, font=tfont)
+            chname = await add_items(text=random.choice(NAME_LIST), time=True, font=tfont)
             sname = chname.split("/")
             fname = sname[0]
             lname = sname[1] if len(sname) > 1 else ""
@@ -27,7 +27,7 @@ async def biochanger():
         bmode = sinclient.DB.get_key("BIO_MODE") or "OFF"
         if bmode == "ON" and BIO_LIST:
             tfont = sinclient.DB.get_key("TIME_FONT") or 1
-            chbio = add_items(text=random.choice(BIO_LIST), time=True, font=tfont)
+            chbio = await add_items(text=random.choice(BIO_LIST), time=True, font=tfont)
             try:
                 await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
             except:
