@@ -124,6 +124,6 @@ async def antispam(event):
         wanti = event.client.DB.get_key("ANTISPAMWARN_MEDIA")
         if swarn == "ON" and wanti:
             getmsg = await event.client.get_messages(int(wanti["chat_id"]), ids=int(wanti["msg_id"]))
-            getmsg.text = add_items(getmsg.text, time=True, user=event.sender, chat=event.chat)
+            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
             getmsg.text = getmsg.text.replace("WARNS", WARNSTEXT)
             await event.reply(getmsg)
