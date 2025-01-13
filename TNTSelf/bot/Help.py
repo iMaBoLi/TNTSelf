@@ -53,7 +53,6 @@ async def usershelp(event):
         sname = "• " + category + " •"
         buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.reply(text, buttons=buttons)
     await reply.delete()
 
