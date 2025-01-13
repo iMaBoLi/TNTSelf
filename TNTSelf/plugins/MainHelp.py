@@ -38,7 +38,7 @@ CATEGORYS = {
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Auto Delete", "Auto Translate", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
     "Usage": ["Youtube", "Instagram", "Google Search", "Google Play", "News", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
     "Convert": ["Convert Video", "Convert Photo", "Color Photo", "Filter Video", "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", "Invert Photo", "Mirror Photo", "Round Photo"],
-    "Funs": ["Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", "FakeMail", "Password", "Number To Word", "Sign", "Copy Sticker", "Len", "Contact", "Emojis"],
+    "Funs": ["Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", "Danestani", "FakeMail", "Password", "Number To Word", "Sign", "Copy Sticker", "Len", "Contact", "Emojis"],
     "Account": ["Edit Profile", "Set Profile", "My Info", "Name Time", "Bio Time", "My Stickers", "Share Me", "Left", "Online", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Blocks", "Clean Gifs", "Clean Stickers"],
     "Groups": ["Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", "Stats", "Chat Info", "Search", "Delete Msg", "Welcome", "GoodBy", "Comment", "Auto Join", "Auto Leave", "Invite VC", "Channel Sign", "Global Search"],
     "Pv": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Pv Mute", "Filter Pv"],
