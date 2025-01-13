@@ -19,6 +19,7 @@ async def checkSender(event):
 def Callback(
     data=None,
     onlysudo=True,
+    onlysubs=True,
     **kwargs,
 ):
     if data:
@@ -26,14 +27,15 @@ def Callback(
     def decorator(func):
         async def wrapper(event):
             try:
-                if event.sender_id not in client.clients:
-                    return await event.answer(client.STRINGS["NotAccessCallBack"], alert=True)
-                event.client.user = client.clients[event.sender_id]
-                check = await checkSender(event)
-                if not check:
-                    return await event.answer(client.STRINGS["OtherCallback"], alert=True)
-                selfall = event.client.user.DB.get_key("SELFALL") or "ON"
-                if selfall == "OFF": return
+                if onlysubs:
+                    if event.sender_id not in client.clients:
+                        return await event.answer(client.STRINGS["NotAccessCallBack"], alert=True)
+                    event.client.user = client.clients[event.sender_id]
+                    check = await checkSender(event)
+                    if not check:
+                        return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                    selfall = event.client.user.DB.get_key("SELFALL") or "ON"
+                    if selfall == "OFF": return
                 await func(event)
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
