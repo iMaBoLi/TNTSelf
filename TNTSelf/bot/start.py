@@ -5,7 +5,7 @@ STRINGS = {
 }
 
 @client.BotCommand(pattern="/start")
-async def startcmd(event):
+async def startbot(event):
     info = await event.client.get_entity(event.sender_id)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
