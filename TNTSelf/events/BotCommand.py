@@ -4,6 +4,7 @@ from traceback import format_exc
 
 def BotCommand(
     pattern=None,
+    onlyadmins=False,
     **kwargs,
 ):
     if pattern:
@@ -11,6 +12,7 @@ def BotCommand(
     def decorator(func):
         async def wrapper(event):
             try:
+                if onlyadmins and event.sender_id not in client.ADMINS: return
                 if not event.is_private or event.out:
                     return
                 event.reply_message = await event.get_reply_message()
