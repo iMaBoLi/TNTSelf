@@ -44,7 +44,6 @@ CATEGORYS = {
     "Pv": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Pv Mute", "Filter Pv"],
     "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile"],
     "Variebels": list(VARIEBELS.keys()),
-    "Other": [],
 }
 
 def search_category(plugin):
