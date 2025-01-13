@@ -25,6 +25,6 @@ TOKEN = "595772:678419731ec23"
 async def getdan(event):
     await event.edit(client.STRINGS["wait"])
     danestanilink = f"https://one-api.ir/danestani/?token={TOKEN}"
-    danestani = requests.get(danestanilink).json()["result"]
+    danestani = requests.get(danestanilink).json()["result"]["Content"]
     text = client.getstrings(STRINGS)["danestani"].format(danestani)
     await event.edit(text=text)
