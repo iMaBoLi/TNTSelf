@@ -6,6 +6,7 @@ def Command(
     command=None,
     custom=False,
     onlysudo=True,
+    onlyadmins=False,
     allowedits=True,
     active=True,
     userid=False,
@@ -16,6 +17,7 @@ def Command(
     def decorator(func):
         async def wrapper(event):
             try:
+                if onlyadmins and event.sender_id not in client.ADMINS: return
                 if active:
                     selfall = event.client.DB.get_key("SELFALL") or "ON"
                     selfchats = event.client.DB.get_key("SELFCHATS") or []
