@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import Button
-from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, VARIEBELS
+from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, VARIEBELS, search_category
 
 def usersgethelp(plugin):
     info = client.HELP[plugin]
