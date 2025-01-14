@@ -1,5 +1,6 @@
 from TNTSelf import client
 from TNTSelf import config
+from .Reload import reload_plugins
 from telethon.sync import TelegramClient
 from telethon.sessions import StringSession
 from telethon.errors import (
@@ -84,6 +85,8 @@ async def backmenubot(event):
     SESSIONS.update({SESNAME: SESINFO})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
-    await client.run_client(SESNAME, SESINFO)
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
-    await event.respond(str(NEWSESSIONS))
+    await client.create_client(SESNAME, SESINFO)
+    reload_plugins()
+    await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
+    await edit.delete()
