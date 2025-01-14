@@ -40,6 +40,6 @@ back_menu = [
     [Button.inline("( 🔙 )", data="BackBotMenu")],
 ]
 
-@client.Callback(data="Empty")
+@client.Callback(data="Empty", onlysubs=False)
 async def empty(event):
     await event.answer(client.STRINGS["inline"]["Show"], alert=True)
