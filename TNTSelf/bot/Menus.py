@@ -9,7 +9,7 @@ def main_menu(userid):
     coins = data["Coins"]
     menu = [
         [Button.inline("WTF? 🤔", data="WTF")],
-        [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Self Price 💎", data="SelfPrice")],
+        [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Coin Price 💎", data="SelfPrice")],
         [Button.inline("Auth Self 💡", data="AuthSelf"), Button.inline("Buy Self 💶", data="BuySelf")],
         [Button.inline(ESPACE, data="Empty")],
         [Button.inline(f"🪙 [ {coins} ] 🪙", data="Empty")],
