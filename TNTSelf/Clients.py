@@ -29,7 +29,7 @@ class MultiClients:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
             self.logger.info(f"• Setup Self ( {session} ) Completed!")
-        self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
+        self.logger.info(f"• Setup ( {len(self.clients)} ) Self Ended!")
 
     def create_client(self, name, ssession):
         self.logger.info(f"• Setup Self ( {name} ) ...")
@@ -44,7 +44,7 @@ class MultiClients:
         except:
             self.logger.error(f"• Error In Setup Self ( {name} ) :")
             self.logger.error(format_exc())
-        self.logger.info(f"• Setup Self ( {name} ) Completed!")
+        self.logger.info(f"• Setup Self ( {name} ) Ended!")
 
     def on(self, event):
         def decorator(func):
