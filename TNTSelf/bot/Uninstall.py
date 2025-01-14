@@ -9,11 +9,8 @@ STRINGS = {
 @client.Callback(data="UninstallSelf", onlysubs=False)
 async def uninstallself(event):
     send = await event.reply(client.STRINGS["wait"])
-    try:
-        sinclient = client.clients[event.sender_id]
-        await sinclient.log_out()
-    except:
-        pass
+    sinclient = client.clients[event.sender_id]
+    await sinclient.log_out()
     del client.clients[event.sender_id]
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
