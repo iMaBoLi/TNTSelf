@@ -81,7 +81,7 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
         
-        SELFINFO = self.client.DB.get_key(info.id)
+        SELFINFO = self.DB.get_key(info.id)
         self.client.SELF = SELFINFO
 
         setattr(client, "CMD", ".")
