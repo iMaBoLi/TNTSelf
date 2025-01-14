@@ -101,7 +101,7 @@ def checkReply(event, medias=[]):
 
 setattr(Message, "checkReply", checkReply)
 
-def checkAdmin(event, chat_id=None, change_info=False, ban_users=False, invite_users=False, add_admins=False, pin_messages=False, delete_messages=False, edit_messages=False):
+async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False, invite_users=False, add_admins=False, pin_messages=False, delete_messages=False, edit_messages=False):
     if not chat_id:
         chat_id = event.chat_id
     try:
