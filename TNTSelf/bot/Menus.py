@@ -27,7 +27,7 @@ def main_menu(userid):
         ]
         for rnbts in runnedbts:
             menu.append(rnbts)
-    elif expire:
+    if client:
         expbts = [
             [Button.inline(ESPACE2, data="Empty")],
             [Button.inline("• Install Self ✅", data="InstallSelf")],
