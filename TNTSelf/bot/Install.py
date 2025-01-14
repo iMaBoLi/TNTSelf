@@ -79,7 +79,7 @@ async def installself(event):
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     await edit.delete()
     SESFILE = open(config.SESDIR, "r").read()
-    SESSIONS = json.loads(SESFILE)
+    SESSIONS = eval(SESFILE)
     SESNAME = f"User-{event.sender_id}"
     SESSIONS.update({SESNAME: stringsession})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
