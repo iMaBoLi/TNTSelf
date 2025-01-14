@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import Button
 from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, VARIEBELS, search_category
+from .Menus import back_menu
 
 def usersgethelp(plugin):
     info = client.HELP[plugin]
@@ -65,7 +66,7 @@ async def userscallhelp(event):
         sname = "• " + category + " •"
         buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
+    buttons.append(back_menu)
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
