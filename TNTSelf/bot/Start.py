@@ -18,7 +18,7 @@ async def startbot(event):
             "Runned": False,
             "Phone": 0,
         }
-        self.DB.set_key(info.id, SELFINFO)
+        client.DB.set_key(info.id, SELFINFO)
     if not SELFINFO["Phone"]:
         async with client.bot.conversation(event.chat_id) as conv:
             buttons = [[Button.request_phone(text="Share Phone 📱")]]
@@ -27,7 +27,7 @@ async def startbot(event):
             if not response.media or not isinstance(response.media, MessageMediaContact):
                 return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
             SELFINFO["Phone"] = response.media.phone_number
-            self.DB.set_key(info.id, SELFINFO)
+            client.DB.set_key(info.id, SELFINFO)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
