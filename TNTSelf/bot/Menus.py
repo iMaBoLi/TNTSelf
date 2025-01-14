@@ -7,15 +7,15 @@ def main_menu(userid):
     if data:
         expire = data["Expire"]
     menu = [
-        [Button.Inline("WTF? 🤔", data="WTF")],
-        [Button.Inline("Self Help 🗒", data="UsersHelp"), Button.Inline("️Self Price 💎", data="SelfPrice")],
-        [Button.Inline("Auth Self ✔️", data="AuthSelf"), Button.Inline("Buy Slef 💶", data="BuySelf")],
-        [Button.Inline("• Expire :", data="Empty"), Button.Inline(f"( {expire} Days )", data="Empty")],
+        [Button.inline("WTF? 🤔", data="WTF")],
+        [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Self Price 💎", data="SelfPrice")],
+        [Button.inline("Auth Self ✔️", data="AuthSelf"), Button.inline("Buy Slef 💶", data="BuySelf")],
+        [Button.inline("• Expire :", data="Empty"), Button.inline(f"( {expire} Days )", data="Empty")],
     ]
     return menu
 
 back_menu = [
-    [Button.Inline("( 🔙 )", data="BackBotMenu")],
+    [Button.inline("( 🔙 )", data="BackBotMenu")],
 ]
 
 @client.Callback(data="Empty")
