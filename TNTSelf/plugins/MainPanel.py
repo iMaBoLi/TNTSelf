@@ -309,7 +309,3 @@ async def setpanel(event):
 @client.Callback(data="ClosePanel")
 async def closepanel(event):
     await event.edit(text=client.getstrings(STRINGS)["closepanel"])
-    
-@client.Callback(data="Empty")
-async def empty(event):
-    await event.answer(client.STRINGS["inline"]["Show"], alert=True)
