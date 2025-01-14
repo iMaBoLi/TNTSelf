@@ -88,7 +88,7 @@ class MultiClients:
                 "Invites": 0,
             }
             self.DB.set_key(info.id, SELFINFO)
-        self.client.SELF = SELFINFO
+        client.SELF = SELFINFO
 
         setattr(client, "CMD", ".")
 
