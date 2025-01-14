@@ -89,6 +89,7 @@ async def installself(event):
     SESSIONS.update({SESNAME: SESINFO})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
+    config.SESSIONS = NEWSESSIONS
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     client.create_client(SESNAME, SESINFO)
     if selfid not in client.clients:
