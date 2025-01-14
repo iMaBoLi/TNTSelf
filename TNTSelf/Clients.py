@@ -85,6 +85,7 @@ class MultiClients:
         if not SELFINFO:
             SELFINFO = {
                 "Expire": 0,
+                "Coins": 0,
                 "Invites": 0,
             }
             self.DB.set_key(info.id, SELFINFO)
