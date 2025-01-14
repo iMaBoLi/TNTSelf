@@ -110,20 +110,22 @@ async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False, in
         return False
     if permissions.is_creator:
         return True
-    if change_info:
-        return permissions.change_info
-    if ban_users:
-        return permissions.ban_users
-    if invite_users:
-        return permissions.invite_users
-    if add_admins:
-        return permissions.add_admins
-    if pin_messages:
-        return permissions.pin_messages
-    if delete_messages:
-        return permissions.delete_messages
-    if edit_messages:
-        return permissions.edit_messages
+    if permissions.is_admin:
+        if change_info:
+            return permissions.change_info
+        if ban_users:
+            return permissions.ban_users
+        if invite_users:
+            return permissions.invite_users
+        if add_admins:
+            return permissions.add_admins
+        if pin_messages:
+            return permissions.pin_messages
+        if delete_messages:
+            return permissions.delete_messages
+        if edit_messages:
+            return permissions.edit_messages
+        return True
     return False
 
 setattr(Message, "checkAdmin", checkAdmin)
