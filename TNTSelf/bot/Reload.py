@@ -11,7 +11,7 @@ STRINGS = {
     "reload": "**{STR} The Reload Self Was Completed!**",
 }
 
-def reload_plugins():
+async def reload_plugins():
     helpinfo = client.HELP
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -45,5 +45,5 @@ def reload_plugins():
 @client.BotCommand(pattern="/reload", onlyadmins=True)
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
-    reload_plugins()
+    await reload_plugins()
     await send.edit(client.getstrings(STRINGS)["reload"])
