@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import events
+from telethon import events, errors
 from traceback import format_exc
 import asyncio
 
@@ -20,7 +20,7 @@ def BotCommand(
                 await func(event)
             except asyncio.exceptions.TimeoutError:
                 await event.reply("**❌ Your Last Request Has Been Canceled, Try Again!**")
-            except AlreadyInConversationError:
+            except errors.AlreadyInConversationError:
                 return
             except:
                 newerror = str(format_exc())
