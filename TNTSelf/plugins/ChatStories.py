@@ -12,6 +12,10 @@ __INFO__ = {
                 "Help": "To Get Stories",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
+            "{CMD}ChPinStories": {
+                "Help": "To Get Pinned Stories",
+                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
+            },
         },
     },
 }
