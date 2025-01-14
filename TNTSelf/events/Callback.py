@@ -5,6 +5,7 @@ import re
 
 async def checkSender(event):
     userid = str(event.query.user_id)
+    if type(event.query.msg_id) == int: return
     ownerid = str(event.query.msg_id.owner_id)
     if userid == ownerid:
         return True
