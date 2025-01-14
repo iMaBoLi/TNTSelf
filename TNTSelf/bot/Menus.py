@@ -23,7 +23,7 @@ def main_menu(userid):
     if runned or userid in client.clients:
         runnedbts = [
             [Button.inline(ESPACE2, data="Empty")],
-            [Button.inline("• Self Is Installed ✅", data="Empty"), Button.inline("🚫 Uninstall 🚫", data="UninstallSelf")],
+            [Button.inline("• Self Is Installed ✅", data="Empty"), Button.inline("🚫 Uninstall 🚫", data="UnInstallSelf")],
         ]
         for rnbts in runnedbts:
             menu.append(rnbts)
