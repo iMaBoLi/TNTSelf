@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import events, types
 from traceback import format_exc
-from datetime import datetime
+import time
 import re
 
 def getCommand(event, text):
@@ -44,12 +44,12 @@ def Command(
                     event.client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd:
                     last = event.client.COMMANDS[getCmd]["last"]
-                    nowtime = datetime.now()
+                    nowtime = time.time()
                     if last and last + limitCmd <= nowtime:
                         waittime = nowtime - (last + limitCmd)
                         return await event.edit(client.STRINGS["limitcommand"].format(waittime))
                     else:
-                        event.client.COMMANDS[getCmd]["last"] = datetime.now()
+                        event.client.COMMANDS[getCmd]["last"] = time.time()
                 if checkCmd and event.text and getCmd: return
                 blacks = event.client.DB.get_key("BLACK_LIST") or []
                 event.is_black = True if event.sender_id in blacks else False
