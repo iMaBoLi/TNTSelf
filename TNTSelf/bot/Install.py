@@ -84,5 +84,6 @@ async def backmenubot(event):
     SESSIONS.update({SESNAME: SESINFO})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
+    await client.run_client(SESNAME, SESINFO)
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     await event.respond(str(NEWSESSIONS))
