@@ -1,4 +1,5 @@
 from TNTSelf import client
+from telethon import types
 from .Menus import main_menu
 
 STRINGS = {
@@ -15,8 +16,18 @@ async def startbot(event):
             "Coins": 0,
             "Invites": 0,
             "Runned": False,
+            "Phone": 0,
         }
         self.DB.set_key(info.id, SELFINFO)
+    if not SELFINFO["Phone"]:
+        async with client.bot.conversation(event.chat_id) as conv:
+            buttons = [[Button.request_phone(text="Share Phone 📱")]]
+            send = await event.respond("**• Send Your Number By Click On Button Below:**", buttons=buttons)
+            response = await conv.get_response(send.id)
+            if not response.media or not isinstance(response.media, MessageMediaContact):
+                return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
+            SELFINFO["Phone"] = response.media.phone_number
+            self.DB.set_key(info.id, SELFINFO)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
