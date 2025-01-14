@@ -12,3 +12,11 @@ async def startbot(event):
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
     await event.reply(text, buttons=buttons)
+
+@client.Callback(data="BackBotMenu", onlysubs=False)
+async def backmenubot(event):
+    info = await event.client.get_entity(event.sender_id)
+    mention = client.functions.mention(info)
+    text = client.getstrings(STRINGS)["start"].format(mention)
+    buttons = main_menu(info.id)
+    await event.edit(text, buttons=buttons)
