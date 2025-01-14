@@ -13,12 +13,6 @@ import os
 __version__ = "3.8.6"
 
 LOGS = getLogger("TNTSelf")
-basicConfig(
-    format="%(asctime)s | %(message)s",
-    level=INFO,
-    datefmt="%H:%M",
-    handlers=[FileHandler("TNT.log"), StreamHandler()],
-)
 
 LOGS.info("• Login To Accounts ...")
 
