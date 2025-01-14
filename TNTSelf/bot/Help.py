@@ -44,20 +44,6 @@ def usersgethelp(plugin):
             text += "\n┈━━═ ☆ ═━━┈\n"
     return text
 
-@client.BotCommand(pattern="/help")
-async def usershelp(event):
-    reply = await event.reply(client.STRINGS["wait"])
-    menuser = client.functions.mention(event.sender)
-    text = client.getstrings(STRINGS)["main"].format(menuser)
-    buttons = []
-    for category in CATEGORYS:
-        sname = "• " + category + " •"
-        buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append(back_menu)
-    await event.reply(text, buttons=buttons)
-    await reply.delete()
-
 @client.Callback(data="UsersHelp", onlysubs=False)
 async def userscallhelp(event):
     menuser = client.functions.mention(event.sender)
