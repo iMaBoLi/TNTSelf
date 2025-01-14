@@ -21,7 +21,7 @@ STRINGS = {
     "ping": "**{STR} PonG!!** ( `{}` )\n**{STR} UpTime:** ( `{}` )",
 }
 
-@client.Command(command="Ping")
+@client.Command(command="Ping", limitCmd=5)
 async def ping(event):
     start = datetime.now()
     await event.edit(client.STRINGS["wait"])
