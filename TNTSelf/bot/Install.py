@@ -86,13 +86,13 @@ async def installself(event):
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
     config.SESSIONS = NEWSESSIONS
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
-    client.create_client(SESNAME, SESINFO)
+    client.create_client(SESNAME, stringsession)
     if event.sender_id not in client.clients:
-        client.create_client(SESNAME, SESINFO)
+        client.create_client(SESNAME, stringsession)
     await reload_plugins()
     if event.sender_id in client.clients:
         data = client.DB.get_key(event.sender_id)
-        data["Runned"] = False
+        data["Runned"] = True
         client.DB.set_key(event.sender_id, data)
         await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
     else:
