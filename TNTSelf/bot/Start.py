@@ -30,7 +30,7 @@ async def startbot(event):
             client.DB.set_key(info.id, SELFINFO)
             await response.delete()
             await send.delete()
-            await event.reply("**• Your Phone Number Was Saved!**", buttons=None)
+            await event.respond("**• Your Phone Number Was Saved!**", buttons=None)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
