@@ -28,7 +28,7 @@ async def startbot(event):
                 return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
             SELFINFO["Phone"] = response.media.phone_number
             client.DB.set_key(info.id, SELFINFO)
-            await event.reply("**• Your Phone Number Was Saved!**", buttons=[])
+            await event.reply("**• Your Phone Number Was Saved!**", buttons=[[]])
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
