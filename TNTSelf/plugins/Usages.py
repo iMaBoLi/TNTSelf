@@ -14,7 +14,7 @@ import re
 import json
 import time
 
-@client.Command(command="Logs")
+@client.Command(command="Logs", onlyadmins=True)
 async def logs(event):
     await event.edit(client.STRINGS["wait"])
     if os.path.exists("TNT.log"):
@@ -25,7 +25,7 @@ async def logs(event):
     else:
         await event.edit("**The Log File Is Not Available!**")
         
-@client.Command(command="File (.*)")
+@client.Command(command="File (.*)", onlyadmins=True)
 async def file(event):
     await event.edit(client.STRINGS["wait"])
     file = event.pattern_match.group(1)
@@ -48,7 +48,7 @@ async def runner(code , event):
     global CODERUNNER
     return await CODERUNNER(event , local, chat, reply, chat.id)
 
-@client.Command(command="Run(?:\\s|$)([\\s\\S]*)")
+@client.Command(command="Run(?:\\s|$)([\\s\\S]*)", onlyadmins=True)
 async def runcodes(event):
     reply = await event.reply(f"**Running ...**")
     if event.text[4:]:
@@ -98,7 +98,7 @@ async def runcodes(event):
             os.remove(file)
             await reply.delete()
 
-@client.Command(command="Ls ?(.*)?")
+@client.Command(command="Ls ?(.*)?", onlyadmins=True)
 async def ls(event):
     await event.edit(client.STRINGS["wait"])
     input = "".join(event.text.split(maxsplit=1)[1:])
