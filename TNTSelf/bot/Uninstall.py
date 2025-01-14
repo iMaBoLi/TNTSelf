@@ -21,4 +21,7 @@ async def uninstallself(event):
     NEWSESSION = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(SESSIONS))
     config.SESSIONS = SESSIONS
+    data = client.DB.get_key(event.sender_id)
+    data["Runned"] = False
+    client.DB.set_key(event.sender_id, data)
     await send.edit(client.getstrings(STRINGS)["uninstall"])
