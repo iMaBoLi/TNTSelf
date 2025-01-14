@@ -3,6 +3,7 @@ from telethon import TelegramClient
 from telethon.sessions import StringSession
 from traceback import format_exc
 import asyncio
+import nest_asyncio
 import logging
 import os
 
@@ -70,22 +71,23 @@ class MultiClients:
     def run_all_clients(self):
         loop = asyncio.get_event_loop()
         loop.run_until_complete(self._run_all_clients())
-
-    def run_client(self, client):
-        loop = asyncio.new_event_loop()
-        loop.run_until_complete(self._run_client(client))
-
-    async def _run_client(self, client):
-        await client.start()
-        tasks.append(client.run_until_disconnected())
-        done, tasks = await asyncio.gather(*tasks)
-
+        
     async def _run_all_clients(self):
         tasks = list()
         for client in self.clients:
             cli = self.clients[client]
             await cli.start()
             tasks.append(cli.run_until_disconnected())
+        done, tasks = await asyncio.gather(*tasks)
+
+    def run_client(self, client):
+        nest_asyncio.apply()
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self._run_client(client))
+
+    async def _run_client(self, client):
+        await client.start()
+        tasks.append(client.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
     def add_coustom_vars(self):
