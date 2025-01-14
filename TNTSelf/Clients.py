@@ -43,7 +43,6 @@ class MultiClients:
                 api_id=int(api_id),
                 api_hash=api_hash,
             ).start()
-            clname = int(session.split("-")[-1])
             self.clients.update({name: _client})
         except:
             self.logger.error(f"• Error In Setup Self ( {name} ) :")
