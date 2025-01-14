@@ -18,23 +18,25 @@ import json
 @client.Callback(data="InstallSelf", onlysubs=False)
 async def installself(event):
     global client
-    async with client.bot.conversation(event.chat_id) as conv:
-        send = await event.respond("**• Send Your API ID:**\n\n**Get From: ( my.telegram.org )**")
-        response = await conv.get_response(send.id)
-        API_ID = int(response.text)
-    async with client.bot.conversation(event.chat_id) as conv:
-        send = await event.respond("**• Send Your API HASH:**\n\n**Get From: ( my.telegram.org )**")
-        response = await conv.get_response(send.id)
-        API_HASH = str(response.text)
-    async with client.bot.conversation(event.chat_id) as conv:
-        send = await event.respond("**📱 Send Your Phone Number:**\n\n__• Ex: +989120000000 __")
-        response = await conv.get_response(send.id)
-        phone = response.text
     edit = await event.respond("`♻️ Please Wait . . .`")
+    SELFINFO = client.DB.get_key(info.id)
+    if not SELFINFO["Phone"]:
+        async with client.bot.conversation(event.chat_id) as conv:
+            buttons = [[Button.request_phone(text="Share Phone 📱", resize=True)]]
+            send = await event.respond("**• Send Your Number By Click On Button Below:**", buttons=buttons)
+            response = await conv.get_response(send.id)
+            if not response.media or not isinstance(response.media, types.MessageMediaContact):
+                return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
+            SELFINFO["Phone"] = response.media.phone_number
+            client.DB.set_key(info.id, SELFINFO)
+            await response.delete()
+            await send.delete()
+            await event.respond("**• Your Phone Number Was Saved!**", buttons=None)
+    phone = SELFINFO["Phone"]
     TLClient = TelegramClient(
         session=StringSession(),
-        api_id=API_ID,
-        api_hash=API_HASH,
+        api_id=config.APIID,
+        api_hash=config.APIHASH,
     )
     await TLClient.connect()
     try:
@@ -76,15 +78,10 @@ async def installself(event):
     except Exception as error:
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     await edit.delete()
-    SESINFO = {
-        "api_id": API_ID,
-        "api_hash": API_HASH,
-        "session": stringsession,
-    }
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
     SESNAME = f"User-{event.sender_id}"
-    SESSIONS.update({SESNAME: SESINFO})
+    SESSIONS.update({SESNAME: stringsession})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
     config.SESSIONS = NEWSESSIONS
