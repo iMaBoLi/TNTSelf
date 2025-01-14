@@ -23,8 +23,7 @@ class MultiClients:
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
                 ).start()
-                clname = int(session.split("-")[-1])
-                self.clients.update({clname: _client})
+                self.clients.update({session: _client})
             except:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
@@ -39,8 +38,7 @@ class MultiClients:
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
             ).start()
-            clname = int(name.split("-")[-1])
-            self.clients.update({clname: _client})
+            self.clients.update({name: _client})
         except:
             self.logger.error(f"• Error In Setup Self ( {name} ) :")
             self.logger.error(format_exc())
