@@ -20,7 +20,7 @@ def main_menu(userid):
         [Button.inline("• Expire :", data="Empty"), Button.inline(f"( {expire} Days )", data="Empty")],
         [Button.inline("• Invites :", data="Empty"), Button.inline(f"( {invites} )", data="Empty")],
     ]
-    if runned:
+    if runned or userid in client.clients:
         runnedbts = [
             [Button.inline(ESPACE2, data="Empty")],
             [Button.inline("• Self Is Installed ✅", data="Empty"), Button.inline("🚫 Uninstall 🚫", data="UninstallSelf")],
