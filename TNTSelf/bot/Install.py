@@ -16,7 +16,7 @@ import os
 import json
 
 @client.Callback(data="InstallSelf", onlysubs=False)
-async def backmenubot(event):
+async def installself(event):
     global client
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**• Send Your API ID:**\n\n**Get From: ( my.telegram.org )**")
