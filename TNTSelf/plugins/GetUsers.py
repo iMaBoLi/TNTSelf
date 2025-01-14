@@ -19,12 +19,12 @@ __INFO__ = {
                 "Help": "Get Bots List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}GetBanned": {
-                "Help": "Get Banned Users List",
+            "{CMD}GetBans": {
+                "Help": "Get Bans Users List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}GetKicked": {
-                "Help": "Get Kicked Users List",
+            "{CMD}GetKicks": {
+                "Help": "Get Kicks Users List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
         },
@@ -38,7 +38,7 @@ STRINGS = {
     "users": "**{STR} {} Users:**\n\n**{STR} {}:** ( {} )\n\n",
 }
 
-@client.Command(command="Get(Admins|Recents|Bots|Banned|Kicked)", chatid=True)
+@client.Command(command="Get(Admins|Recents|Bots|Bans|Kicks)", chatid=True)
 async def getusers(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
@@ -46,7 +46,7 @@ async def getusers(event):
     ftype = event.pattern_match.group(1).title()
     cinfo = await event.client.get_entity(event.chatid)
     checkadmin = await event.checkAdmin(chat_id=cinfo.id)
-    if ftype in ["Banned", "Kicked"] and not checkadmin:
+    if ftype in ["Bans", "Kicks"] and not checkadmin:
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
