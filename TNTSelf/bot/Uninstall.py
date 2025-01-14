@@ -12,7 +12,7 @@ async def uninstallself(event):
     sinclient = client.clients[event.sender_id]
     try:
         #await sinclient.log_out()
-        
+        client
     except:
         pass
     del client.clients[event.sender_id]
