@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from telethon import types, Button
 from .Menus import main_menu
 
 STRINGS = {
