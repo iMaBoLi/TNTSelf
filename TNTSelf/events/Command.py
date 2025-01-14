@@ -46,7 +46,7 @@ def Command(
                     last = event.client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
                     if last and (last + limitCmd >= nowtime):
-                        waittime = (last + limitCmd) - nowtime
+                        waittime = round((last + limitCmd) - nowtime)
                         return await event.edit(client.STRINGS["limitcommand"].format(waittime))
                     else:
                         event.client.COMMANDS[getCmd]["last"] = time.time()
