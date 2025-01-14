@@ -82,6 +82,12 @@ class MultiClients:
         setattr(client, "BACKUP", BACKUP)
         
         SELFINFO = self.DB.get_key(info.id)
+        if not SELFINFO:
+            SELFINFO = {
+                "Expire": 0,
+                "Invites" 0,
+            }
+            self.DB.set_key(info.id, SELFINFO)
         self.client.SELF = SELFINFO
 
         setattr(client, "CMD", ".")
