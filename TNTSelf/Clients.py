@@ -1,3 +1,4 @@
+from TNTSelf import config
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from traceback import format_exc
@@ -14,15 +15,13 @@ class MultiClients:
 
     def create_clients(self):
         for session in self.sessions:
-            api_id = int(self.sessions[session]["api_id"])
-            api_hash = self.sessions[session]["api_hash"]
-            sessionstring = self.sessions[session]["session"]
+            sessionstring = self.sessions[session]
             self.logger.info(f"• Setup Self ( {session} ) ...")
             try:
                 _client = TelegramClient(
                     session=StringSession(sessionstring),
-                    api_id=int(api_id),
-                    api_hash=api_hash,
+                    api_id=int(config.APIID),
+                    api_hash=config.APIHASH,
                 ).start()
                 clname = int(session.split("-")[-1])
                 self.clients.update({clname: _client})
@@ -32,16 +31,13 @@ class MultiClients:
             self.logger.info(f"• Setup Self ( {session} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
-    def create_client(self, name, session):
-        api_id = int(session["api_id"])
-        api_hash = session["api_hash"]
-        sessionstring = session["session"]
+    def create_client(self, name, stringsession):
         self.logger.info(f"• Setup Self ( {name} ) ...")
         try:
             _client = TelegramClient(
                 session=StringSession(sessionstring),
-                api_id=int(api_id),
-                api_hash=api_hash,
+                api_id=int(config.APIID),
+                api_hash=config.APIHASH,
             ).start()
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
