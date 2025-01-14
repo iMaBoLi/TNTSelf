@@ -19,11 +19,11 @@ __INFO__ = {
                 "Help": "Get Bots List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}GetBans": {
+            "{CMD}GetBanned": {
                 "Help": "Get Banned Users List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
-            "{CMD}GetKicks": {
+            "{CMD}GetKicked": {
                 "Help": "Get Kicked Users List",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
@@ -38,14 +38,15 @@ STRINGS = {
     "users": "**{STR} {} Users:**\n\n**{STR} {}:** ( {} )\n\n",
 }
 
-@client.Command(command="Get(Admins|Recents|Bots|Bans|Kicks)", chatid=True)
+@client.Command(command="Get(Admins|Recents|Bots|Banned|Kicked)", chatid=True)
 async def getusers(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
     ftype = event.pattern_match.group(1).title()
     cinfo = await event.client.get_entity(event.chatid)
-    if ftype in ["Bans", "Kicks"] and not event.checkAdmin(chat=cinfo):
+    checkadmin = event.checkAdmin(chat=cinfo)
+    if ftype in ["Banned", "Kicked"] and not checkadmin:
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
@@ -59,6 +60,10 @@ async def getusers(event):
     }
     filter = FILTERS[ftype]
     async for user in event.client.iter_participants(event.chatid, filter=filter):
+        if ftype == "Admins" and checkadmin:
+            permissions = await event.client.get_permissions(event.chatid, user.id)
+            rank = permissions.participant.rank or "Admin"
+            user.rank = rank
         users.append(user)
     if not users:
         return await event.edit(client.getstrings(STRINGS)["notusers"].format(ftype, ctype, cmention))
@@ -67,6 +72,9 @@ async def getusers(event):
     for user in users:
         if not user: continue
         mention = client.functions.mention(user)
-        text += f"**{row}:** {mention} - ( `{user.id}` )\n"
+        if ftype == "Admins" and checkadmin:
+            text += f"**{row}:** ( {mention} - `{user.id}` ) [ `{user.rank}` ]\n"
+        else:
+            text += f"**{row}:** {mention} - ( `{user.id}` )\n"
         row += 1
     await event.edit(text)
