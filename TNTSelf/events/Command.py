@@ -4,13 +4,6 @@ from traceback import format_exc
 import time
 import re
 
-def getCommand(event, text):
-    for command in event.client.COMMANDS:
-        search = re.search(command, text)
-        if search:
-            return command
-    return None
-
 def Command(
     command=None,
     custom=False,
@@ -39,7 +32,7 @@ def Command(
                 event.is_bot = event.sender.bot if isinstance(event.sender, types.User) else False
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
-                getCmd = getCommand(event, event.text)
+                getCmd = client.functions.checkCmd(event, event.text)
                 if getCmd:
                     event.client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd:
