@@ -31,14 +31,14 @@ async def backmenubot(event):
         response = await conv.get_response(send.id)
         phone = response.text
     edit = await event.respond("`♻️ Please Wait . . .`")
-    client = TelegramClient(
+    TLClient = TelegramClient(
         session=StringSession(),
         api_id=API_ID,
         api_hash=API_HASH,
     )
-    await client.connect()
+    await TLClient.connect()
     try:
-        scode = await client.send_code_request(phone, force_sms=False)
+        scode = await TLClient.send_code_request(phone, force_sms=False)
         async with client.bot.conversation(event.chat_id) as conv:
             send = await edit.edit(f"**💎 Ok, Send Your Telegram Code For Your Phone:** ( `{phone}` )\n\n**⚠️ Send Code With Space:** ( __Ex:__ `1 2 3 4 5` )")
             response = await conv.get_response(send.id)
@@ -54,8 +54,8 @@ async def backmenubot(event):
     edit = await event.respond("`♻️ Please Wait . . .`")
     phone_code = phone_code.replace(" ", "")
     try:
-        await client.sign_in(phone=phone, code=phone_code, password=None)
-        stringsession = client.session.save()
+        await TLClient.sign_in(phone=phone, code=phone_code, password=None)
+        stringsession = TLClient.session.save()
     except (PhoneCodeInvalidError, TypeError):
         return await edit.edit("**❌ Your Telegram Code Is Invalid, Try Again!**")
     except PhoneCodeExpiredError:
@@ -67,8 +67,8 @@ async def backmenubot(event):
             password = response.text
         edit = await event.respond("`♻️ Please Wait . . .`")
         try:
-            await client.sign_in(password=password)
-            stringsession = client.session.save()
+            await TLClient.sign_in(password=password)
+            stringsession = TLClient.session.save()
         except PasswordHashInvalidError:
             return await edit.edit("**❌ Your Account Password Is Invalid, Try Again!**")
         except Exception as error:
