@@ -3,13 +3,15 @@ from .Menus import back_menu
 
 STRINGS = {
     "cprice": """
-**{STR} Coins Prices:**\n\n
-**🪙  5 :** ( `10,000T` )
-**🪙 10 :** ( `15,000T` )
-**🪙 20 :** ( `28,000T` )
-**🪙 30 :** ( `40,000T` )
-**🪙 60 :** ( `72,000T` )
-**🪙 90 :** ( `100,000T` )
+**{STR} Coins Prices:**\n
+**🪙  5 Coin :** ( `10,000T` )
+**🪙 10 Coin :** ( `15,000T` )
+**🪙 20 Coin :** ( `28,000T` )
+**🪙 30 Coin :** ( `40,000T` )
+**🪙 60 Coin :** ( `72,000T` )
+**🪙 90 Coin :** ( `100,000T` )\n
+**⚠️ Each Coin Equals One Day! ⚠️**\n
+**{STR} Buy Coins: @TNTSELFMAIN**
 """,
 }
 
