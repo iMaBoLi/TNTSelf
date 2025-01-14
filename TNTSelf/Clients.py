@@ -84,7 +84,7 @@ class MultiClients:
         CMD = DB.get_key("CMD") or "."
         setattr(client, "CMD", CMD)
 
-        setattr(client, "COMMANDS", [])
+        setattr(client, "COMMANDS", {})
 
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
