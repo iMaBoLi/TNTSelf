@@ -2,7 +2,7 @@ import json
 
 SESDIR = "../config.json"
 SESFILE = open(SESDIR, "r").read()
-SESSIONS = json.loads(SESFILE)
+SESSIONS = eval(SESFILE)
 
 APIID = 22881256
 APIHASH = "11c05c7c8eec71bb2c940571dca3cc95"
