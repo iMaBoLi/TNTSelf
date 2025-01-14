@@ -101,24 +101,29 @@ def checkReply(event, medias=[]):
 
 setattr(Message, "checkReply", checkReply)
 
-def checkAdmin(event, chat=None, change_info=False, ban_users=False, invite_users=False, add_admins=False):
-    if not chat:
-        chat = event.chat
-    if chat.creator:
-        return True
-    if chat.left:
+def checkAdmin(event, chat_id=None, change_info=False, ban_users=False, invite_users=False, add_admins=False, pin_messages=False, delete_messages=False, edit_messages=False):
+    if not chat_id:
+        chat_id = event.chat_id
+    try:
+        permissions = await event.client.get_permissions(chat_id, "me")
+    except:
         return False
-    if chat.admin_rights:
-        rights = chat.admin_rights
-        if change_info and not rights.change_info:
-            return False
-        if ban_users and not rights.ban_users:
-            return False
-        if invite_users and not rights.invite_users:
-            return False
-        if add_admins and not rights.add_admins:
-            return False
+    if permissions.is_creator:
         return True
+    if change_info:
+        return permissions.change_info
+    if ban_users:
+        return permissions.ban_users
+    if invite_users:
+        return permissions.invite_users
+    if add_admins:
+        return permissions.add_admins
+    if pin_messages:
+        return permissions.pin_messages
+    if delete_messages:
+        return permissions.delete_messages
+    if edit_messages:
+        return permissions.edit_messages
     return False
 
 setattr(Message, "checkAdmin", checkAdmin)
