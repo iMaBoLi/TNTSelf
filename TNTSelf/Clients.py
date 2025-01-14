@@ -40,6 +40,7 @@ class MultiClients:
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
             )
+            _client.start()
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
