@@ -6,6 +6,13 @@ import time
 import os
 import shutil
 
+def checkCmd(event, text):
+    for command in event.client.COMMANDS:
+        search = re.search(command, text)
+        if search:
+            return command
+    return None
+
 def create_font(newtime, timefont):
     newtime = str(newtime)
     if str(timefont) == "random2":
