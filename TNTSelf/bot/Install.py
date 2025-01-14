@@ -56,6 +56,7 @@ async def backmenubot(event):
     try:
         await TLClient.sign_in(phone=phone, code=phone_code, password=None)
         stringsession = TLClient.session.save()
+        selfid = (await TLClient.get_me()).id
     except (PhoneCodeInvalidError, TypeError):
         return await edit.edit("**❌ Your Telegram Code Is Invalid, Try Again!**")
     except PhoneCodeExpiredError:
@@ -69,12 +70,14 @@ async def backmenubot(event):
         try:
             await TLClient.sign_in(password=password)
             stringsession = TLClient.session.save()
+            selfid = (await TLClient.get_me()).id
         except PasswordHashInvalidError:
             return await edit.edit("**❌ Your Account Password Is Invalid, Try Again!**")
         except Exception as error:
             return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
     except Exception as error:
         return await edit.edit(f"**🚫 Error!**\n\n`{error}`")
+    await edit.delete()
     SESINFO = {
         "api_id": API_ID,
         "api_hash": API_HASH,
@@ -82,12 +85,12 @@ async def backmenubot(event):
     }
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
-    SESNAME = f"User-{event.sender_id}"
+    SESNAME = f"User-{selfid}"
     SESSIONS.update({SESNAME: SESINFO})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
-    await client.create_client(SESNAME, SESINFO)
+    client.create_client(SESNAME, SESINFO)
     await reload_plugins()
     await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
     await edit.delete()
