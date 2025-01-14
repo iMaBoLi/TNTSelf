@@ -35,7 +35,7 @@ def reload_plugins():
         except:
             client.LOGS.error(format_exc())
 
-@client.BotCommand(command="/reload", onlyadmins=True)
+@client.BotCommand(pattern="/reload", onlyadmins=True)
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
     helpinfo = client.HELP
