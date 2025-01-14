@@ -81,8 +81,7 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
 
-        CMD = DB.get_key("CMD") or "."
-        setattr(client, "CMD", CMD)
+        setattr(client, "CMD", ".")
 
         setattr(client, "COMMANDS", {})
 
