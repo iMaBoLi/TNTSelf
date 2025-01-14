@@ -72,11 +72,7 @@ class MultiClients:
         loop.run_until_complete(self._run_all_clients())
 
     def run_client(self, client):
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._run_all_clients())
-
-    def run_client(self, client):
-        loop = asyncio.get_event_loop()
+        loop = asyncio.new_event_loop()
         loop.run_until_complete(self._run_client(client))
 
     async def _run_client(self, client):
