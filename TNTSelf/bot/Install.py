@@ -56,7 +56,6 @@ async def installself(event):
     try:
         await TLClient.sign_in(phone=phone, code=phone_code, password=None)
         stringsession = TLClient.session.save()
-        selfid = (await TLClient.get_me()).id
     except (PhoneCodeInvalidError, TypeError):
         return await edit.edit("**❌ Your Telegram Code Is Invalid, Try Again!**")
     except PhoneCodeExpiredError:
@@ -70,7 +69,6 @@ async def installself(event):
         try:
             await TLClient.sign_in(password=password)
             stringsession = TLClient.session.save()
-            selfid = (await TLClient.get_me()).id
         except PasswordHashInvalidError:
             return await edit.edit("**❌ Your Account Password Is Invalid, Try Again!**")
         except Exception as error:
@@ -85,17 +83,20 @@ async def installself(event):
     }
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
-    SESNAME = f"User-{selfid}"
+    SESNAME = f"User-{event.sender_id}"
     SESSIONS.update({SESNAME: SESINFO})
     NEWSESSIONS = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
     config.SESSIONS = NEWSESSIONS
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     client.create_client(SESNAME, SESINFO)
-    if selfid not in client.clients:
+    if event.sender_id not in client.clients:
         client.create_client(SESNAME, SESINFO)
     await reload_plugins()
-    if selfid in client.clients:
+    if event.sender_id in client.clients:
+        data = client.DB.get_key(event.sender_id)
+        data["Runned"] = False
+        client.DB.set_key(event.sender_id, data)
         await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
     else:
         await event.respond("**• Setup Self Is Not Completed!**")
