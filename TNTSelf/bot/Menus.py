@@ -5,15 +5,17 @@ ESPACE = "⊱┈───╌ ❈ ╌───┈⊰"
 
 def main_menu(userid):
     data = client.DB.get_key(userid)
-    expire = 0
-    if data:
-        expire = data["Expire"]
+    expire = data["Expire"]
+    coins = data["Coins"]
     menu = [
         [Button.inline("WTF? 🤔", data="WTF")],
         [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Self Price 💎", data="SelfPrice")],
         [Button.inline("Auth Self 💡", data="AuthSelf"), Button.inline("Buy Self 💶", data="BuySelf")],
         [Button.inline(ESPACE, data="Empty")],
+        [Button.inline(f"🪙 [ {coins} ] 🪙", data="Empty")],
+        [Button.inline(ESPACE, data="Empty")],
         [Button.inline("• Expire :", data="Empty"), Button.inline(f"( {expire} Days )", data="Empty")],
+        [Button.inline("• Invites :", data="Empty"), Button.inline(f"( {expire} )", data="Empty")],
     ]
     return menu
 
