@@ -40,12 +40,13 @@ def Command(
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
                 getCmd = getCommand(event, event.text)
+                lastcount = event.client.COMMANDS[getCmd]["count"]
                 if getCmd:
-                    event.client.COMMANDS[getCmd]["count"] += 1
+                    event.client.COMMANDS[getCmd]["count"] = lastcount + 1
                 if getCmd and limitCmd:
                     last = event.client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
-                    if last and last + limitCmd <= nowtime:
+                    if last and (last + limitCmd <= nowtime):
                         waittime = nowtime - (last + limitCmd)
                         return await event.edit(client.STRINGS["limitcommand"].format(waittime))
                     else:
