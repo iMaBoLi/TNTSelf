@@ -5,7 +5,7 @@ STRINGS = {
     "reload": "**{STR} The Reload Self Was Completed!**",
 }
 
-@client.Callback(data="InstallSelf", onlysubs=False)
+@client.Callback(data="UnInstallSelf", onlysubs=False)
 async def uninstallself(event):
     send = await event.reply(client.STRINGS["wait"])
     sinclient = client.clients[event.sender_id]
