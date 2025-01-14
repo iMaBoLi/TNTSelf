@@ -34,8 +34,8 @@ LOGS.info("• Login To Bot ...")
 
 client.bot = TelegramClient(
     session=StringSession(config.BOT_SESSION),
-    api_id=config.BOT_APIID,
-    api_hash=config.BOT_APIHASH,
+    api_id=config.APIID,
+    api_hash=config.APIHASH,
 ).start()
 
 LOGS.info("• Logins To Bot Was Completed!")
