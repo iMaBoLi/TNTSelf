@@ -8,6 +8,15 @@ STRINGS = {
 @client.BotCommand(pattern="/start")
 async def startbot(event):
     info = await event.client.get_entity(event.sender_id)
+    SELFINFO = client.DB.get_key(info.id)
+    if not SELFINFO:
+        SELFINFO = {
+            "Expire": 0,
+            "Coins": 0,
+            "Invites": 0,
+            "Runned": False,
+        }
+        self.DB.set_key(info.id, SELFINFO)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
