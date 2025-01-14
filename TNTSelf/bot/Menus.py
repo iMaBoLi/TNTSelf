@@ -17,9 +17,7 @@ def main_menu(userid):
     ]
     return menu
 
-back_menu = [
-    [Button.inline("( 🔙 )", data="BackBotMenu")],
-]
+back_menu = [Button.inline("( 🔙 )", data="BackBotMenu")]
 
 @client.Callback(data="Empty")
 async def empty(event):
