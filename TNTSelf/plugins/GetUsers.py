@@ -45,7 +45,7 @@ async def getusers(event):
         return await event.edit(client.STRINGS["chat"]["all"])
     ftype = event.pattern_match.group(1).title()
     cinfo = await event.client.get_entity(event.chatid)
-    checkadmin = event.checkAdmin(chat=cinfo)
+    checkadmin = await event.checkAdmin(chat_id=cinfo.id)
     if ftype in ["Banned", "Kicked"] and not checkadmin:
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
