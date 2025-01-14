@@ -71,6 +71,19 @@ class MultiClients:
         loop = asyncio.get_event_loop()
         loop.run_until_complete(self._run_all_clients())
 
+    def run_client(self, client):
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self._run_all_clients())
+
+    def run_client(self, client):
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self._run_client(client))
+
+    async def _run_client(self, client):
+        await client.start()
+        tasks.append(client.run_until_disconnected())
+        done, tasks = await asyncio.gather(*tasks)
+
     async def _run_all_clients(self):
         tasks = list()
         for client in self.clients:
