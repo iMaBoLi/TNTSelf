@@ -2,7 +2,7 @@ from TNTSelf import client
 from .Menus import main_menu
 
 STRINGS = {
-    "start": "**{STR} Hello {}**\n\n**{STR} Welcome To TNT Self Manager Bot!**",
+    "start": "**{STR} Hello {}**\n\n**{STR} Welcome To TNT Self Manager Bot!**\n\n**{STR} This Robot Was Created For Convenient Buying And Managing Your TNT-Self!**",
 }
 
 @client.BotCommand(pattern="/start")
