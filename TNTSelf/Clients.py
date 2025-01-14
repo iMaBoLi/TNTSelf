@@ -33,18 +33,20 @@ class MultiClients:
 
     def create_client(self, name, ssession):
         self.logger.info(f"• Setup Self ( {name} ) ...")
+        _client = None
         try:
             _client = TelegramClient(
                 session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
-            ).start()
+            )
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
             self.logger.error(f"• Error In Setup Self ( {name} ) :")
             self.logger.error(format_exc())
         self.logger.info(f"• Setup Self ( {name} ) Ended!")
+        return _client
 
     def on(self, event):
         def decorator(func):
