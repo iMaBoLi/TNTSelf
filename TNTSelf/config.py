@@ -1,5 +1,3 @@
-import json
-
 SESDIR = "../config.json"
 SESFILE = open(SESDIR, "r").read()
 SESSIONS = eval(SESFILE)
