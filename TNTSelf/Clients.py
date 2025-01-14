@@ -31,11 +31,11 @@ class MultiClients:
             self.logger.info(f"• Setup Self ( {session} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
-    def create_client(self, name, sessionstring):
+    def create_client(self, name, ssession):
         self.logger.info(f"• Setup Self ( {name} ) ...")
         try:
             _client = TelegramClient(
-                session=StringSession(sessionstring),
+                session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
             ).start()
