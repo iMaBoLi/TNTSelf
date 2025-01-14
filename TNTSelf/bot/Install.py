@@ -19,7 +19,7 @@ import json
 async def installself(event):
     global client
     edit = await event.respond("`♻️ Please Wait . . .`")
-    SELFINFO = client.DB.get_key(info.id)
+    SELFINFO = client.DB.get_key(event.sender_id)
     if not SELFINFO["Phone"]:
         async with client.bot.conversation(event.chat_id) as conv:
             buttons = [[Button.request_phone(text="Share Phone 📱", resize=True)]]
@@ -28,7 +28,7 @@ async def installself(event):
             if not response.media or not isinstance(response.media, types.MessageMediaContact):
                 return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
             SELFINFO["Phone"] = response.media.phone_number
-            client.DB.set_key(info.id, SELFINFO)
+            client.DB.set_key(event.sender_id, SELFINFO)
             await response.delete()
             await send.delete()
             await event.respond("**• Your Phone Number Was Saved!**", buttons=None)
