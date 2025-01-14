@@ -29,6 +29,7 @@ async def startbot(event):
             SELFINFO["Phone"] = response.media.phone_number
             client.DB.set_key(info.id, SELFINFO)
             await response.delete()
+            await send.delete()
             await event.reply("**• Your Phone Number Was Saved!**", buttons=None)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
