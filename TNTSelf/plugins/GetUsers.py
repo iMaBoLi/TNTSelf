@@ -62,7 +62,9 @@ async def getusers(event):
     async for user in event.client.iter_participants(event.chatid, filter=filter):
         if ftype == "Admins" and checkadmin:
             permissions = await event.client.get_permissions(event.chatid, user.id)
-            rank = permissions.participant.rank or "Admin"
+            rank = permissions.participant.rank
+            if not rank:
+                rank = "Owner" if permissions.is_creator else "Admin"
             user.rank = rank
         users.append(user)
     if not users:
