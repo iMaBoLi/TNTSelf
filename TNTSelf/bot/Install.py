@@ -91,6 +91,11 @@ async def backmenubot(event):
     open(config.SESDIR, "w").write(str(NEWSESSIONS))
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     client.create_client(SESNAME, SESINFO)
+    if selfid not in client.clients:
+        client.create_client(SESNAME, SESINFO)
     await reload_plugins()
-    await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
+    if selfid in client.clients:
+        await event.respond("**• Setup Self Completed!**\n\n**• Use From Your Self Now!**")
+    else:
+        await event.respond("**• Setup Self Is Not Completed!**")
     await edit.delete()
