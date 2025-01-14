@@ -83,7 +83,7 @@ async def usersgetcategory(event):
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetHelp\\:(.*)\\:(.*)", onlysubs=False)
-async def usersgetplugin(event):
+async def usersplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
     text = usersgethelp(plugin)
