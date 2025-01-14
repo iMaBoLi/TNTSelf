@@ -9,7 +9,7 @@ def getCommand(event, text):
         search = re.search(command, text)
         if search:
             return command
-    return False
+    return None
 
 def Command(
     command=None,
@@ -40,9 +40,8 @@ def Command(
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
                 getCmd = getCommand(event, event.text)
-                lastcount = event.client.COMMANDS[getCmd]["count"]
                 if getCmd:
-                    event.client.COMMANDS[getCmd]["count"] = lastcount + 1
+                    event.client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd:
                     last = event.client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
