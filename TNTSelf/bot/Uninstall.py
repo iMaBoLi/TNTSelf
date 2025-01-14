@@ -12,13 +12,14 @@ async def uninstallself(event):
     sinclient = client.clients[event.sender_id]
     try:
         #await sinclient.log_out()
-        client
+        
     except:
         pass
     del client.clients[event.sender_id]
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
-    del SESSIONS[event.sender_id]
+    SESNAME = f"User-{event.sender_id}"
+    del SESSIONS[SESNAME]
     NEWSESSION = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(SESSIONS))
     config.SESSIONS = SESSIONS
