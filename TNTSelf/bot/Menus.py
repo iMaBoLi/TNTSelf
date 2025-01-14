@@ -2,12 +2,14 @@ from TNTSelf import client
 from telethon import Button
 
 ESPACE = "⊱┈───╌╌───┈⊰"
+ESPACE2 = "┈━━══━━┈"
 
 def main_menu(userid):
     data = client.DB.get_key(userid)
     expire = data["Expire"]
     coins = data["Coins"]
     invites = data["Invites"]
+    runned = data["Runned"]
     menu = [
         [Button.inline("WTF? 🤔", data="WTF")],
         [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Coin Price 💎", data=f"CoinPrice")],
@@ -18,6 +20,20 @@ def main_menu(userid):
         [Button.inline("• Expire :", data="Empty"), Button.inline(f"( {expire} Days )", data="Empty")],
         [Button.inline("• Invites :", data="Empty"), Button.inline(f"( {invites} )", data="Empty")],
     ]
+    if runned:
+        runnedbts = [
+            [Button.inline(ESPACE2, data="Empty")],
+            [Button.inline("• Self Is Installed ✅", data="Empty"), Button.inline("🚫 Uninstall 🚫", data="UninstallSelf")],
+        ]
+        for rnbts in runnedbts:
+            menu.append(rnbts)
+    elif expire:
+        expbts = [
+            [Button.inline(ESPACE2, data="Empty")],
+            [Button.inline("• Install Self ✅", data="InstallSelf")],
+        ]
+        for exbt in expbts:
+            menu.append(exbt)
     return menu
 
 back_menu = [
