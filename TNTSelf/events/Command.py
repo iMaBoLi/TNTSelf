@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import events, types
 from traceback import format_exc
 import time
+import asyncio
 import re
 
 def Command(
@@ -51,6 +52,8 @@ def Command(
                 if not event.is_sudo and event.is_black: return
                 if event.via_bot_id: return
                 await func(event)
+            except asyncio.exceptions.CancelledError:
+                return
             except:
                 newerror = str(format_exc())
                 client.LOGS.error(newerror)
