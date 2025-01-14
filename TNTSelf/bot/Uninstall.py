@@ -6,7 +6,7 @@ STRINGS = {
     "uninstall": "**{STR} The UnInstall Self Was Completed!**",
 }
 
-@client.Callback(data="UnInstallSelf", onlysubs=False)
+@client.Callback(data="UninstallSelf", onlysubs=False)
 async def uninstallself(event):
     send = await event.reply(client.STRINGS["wait"])
     sinclient = client.clients[event.sender_id]
