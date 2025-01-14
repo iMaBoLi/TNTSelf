@@ -32,6 +32,24 @@ class MultiClients:
             self.logger.info(f"• Setup Self ( {session} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Completed!")
 
+   def create_client(name, session):
+        api_id = int(session["api_id"])
+        api_hash = session["api_hash"]
+        sessionstring = session["session"]
+        self.logger.info(f"• Setup Self ( {name} ) ...")
+        try:
+            _client = TelegramClient(
+                session=StringSession(sessionstring),
+                api_id=int(api_id),
+                api_hash=api_hash,
+            ).start()
+            clname = int(session.split("-")[-1])
+            self.clients.update({name: _client})
+        except:
+            self.logger.error(f"• Error In Setup Self ( {name} ) :")
+            self.logger.error(format_exc())
+        self.logger.info(f"• Setup Self ( {name} ) Completed!")
+
     def on(self, event):
         def decorator(func):
             async def wrapper(event):
