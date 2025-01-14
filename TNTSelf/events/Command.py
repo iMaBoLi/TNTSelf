@@ -1,6 +1,15 @@
 from TNTSelf import client
 from telethon import events, types
 from traceback import format_exc
+from datetime import datetime
+import re
+
+def getCommand(event, text):
+    for command in event.client.COMMANDS:
+        search = re.search(command, text)
+        if search:
+            return command
+    return False
 
 def Command(
     command=None,
@@ -12,6 +21,7 @@ def Command(
     userid=False,
     chatid=False,
     checkCmd=False,
+    limitCmd=0,
     **kwargs,
 ):
     def decorator(func):
@@ -29,7 +39,25 @@ def Command(
                 event.is_bot = event.sender.bot if isinstance(event.sender, types.User) else False
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
-                if checkCmd and event.text and client.functions.check_Cmd(event, event.text): return
+                getCmd = getCommand(event, event.text)
+                if limitCmd:
+                    last = event.client.COMMANDS[getCmd]["last"]
+                    nowtime = datetime.now()
+                    if last and last + limitCmd <= nowtime:
+                        waittime = nowtime - (last + limitCmd)
+                        waittime = client.functions.convert_time(waittime)
+                        return await event.edit(client.STRINGS["limitcommand"].format(waittime))
+                    else:
+                        event.client.COMMANDS[getCmd]["last"] = datetime.now()
+                newcmd = {
+                    getCmd: {
+                        "command": event.client.COMMANDS[getCmd]["command"],
+                        "count": event.client.COMMANDS[getCmd]["command"] + 1,
+                        "last": datetime.now(),
+                    }
+                }
+                event.client.COMMANDS.update(newcmd)
+                if checkCmd and event.text and getCmd: return
                 blacks = event.client.DB.get_key("BLACK_LIST") or []
                 event.is_black = True if event.sender_id in blacks else False
                 whites = event.client.DB.get_key("WHITE_LIST") or []
