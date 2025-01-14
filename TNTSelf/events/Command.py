@@ -52,7 +52,14 @@ def Command(
                 else:
                     pattern = command
             if pattern and pattern not in sinclient.COMMANDS:
-                sinclient.COMMANDS.append(pattern)
+                newcmd = {
+                    pattern: {
+                        "command": command,
+                        "count": 0,
+                        "last": 0,
+                    }
+                }
+                sinclient.COMMANDS.update(newcmd)
             sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
             if allowedits:
                 sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
