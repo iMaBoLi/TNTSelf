@@ -1,10 +1,8 @@
-SESSIONS = {
-    6565468407: {
-        "api_id": 22468711,
-        "api_hash": "05d48a8be9ab72db5746512f7e78719a",
-        "session": "1ApWapzMBuw4_YWDQkiRQuSvWMQymUq97tJa20MbdKF1IuxdQnZ5qo3jSaKKoHnFQ6Zwr_xwP0-_xXSjzDpR6eWDb1wVFv9ykmDJgyoJzWhf-4oxWan4IESzCxOseYc4puR2_BEsLOQh0KUbFqcMPWPxhrQ6p66KCsRdvpQFe0ieRJZ_JMdyCH6-fY-U3XZrfv4bYl8-goE5CyBX63fExl02Qfv57Ecc8EuEMagpxpnX56xmdt4WjbmoBeernPd2QmYcCxA12EpMYfPx0ytyUQPuklURad8NO89-IAT-8yXnsmUjQPww-iIIol2VPl28fGZzU6ziWWDNU63_6XEfpLRkiOdcNBbk=",
-    },
-}
+import json
+
+SESDIR = "../config.json"
+SESFILE = open(SESDIR, "r").read()
+SESSIONS = json.loads(SESFILE)
 
 BOT_APIID = 22881256
 BOT_APIHASH = "11c05c7c8eec71bb2c940571dca3cc95"
