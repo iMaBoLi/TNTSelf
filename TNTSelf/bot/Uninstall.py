@@ -1,8 +1,9 @@
 from TNTSelf import client
 from TNTSelf import config
+import json
 
 STRINGS = {
-    "reload": "**{STR} The Reload Self Was Completed!**",
+    "uninstall": "**{STR} The UnInstall Self Was Completed!**",
 }
 
 @client.Callback(data="UnInstallSelf", onlysubs=False)
@@ -17,6 +18,7 @@ async def uninstallself(event):
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = json.loads(SESFILE)
     del SESSIONS[event.sender_id]
+    NEWSESSION = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(SESSIONS))
     config.SESSIONS = SESSIONS
-    await send.edit(client.getstrings(STRINGS)["reload"])
+    await send.edit(client.getstrings(STRINGS)["uninstall"])
