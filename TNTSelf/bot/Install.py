@@ -1,4 +1,4 @@
-from TNTSelf import client as BOT
+from TNTSelf import client
 from TNTSelf import config
 from .Reload import reload_plugins
 from telethon.sync import TelegramClient
@@ -17,15 +17,15 @@ import json
 
 @client.Callback(data="InstallSelf", onlysubs=False)
 async def backmenubot(event):
-    async with BOT.conversation(event.chat_id) as conv:
+    async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**• Send Your API ID:**\n\n**Get From: ( my.telegram.org )**")
         response = await conv.get_response(send.id)
         API_ID = int(response.text)
-    async with BOT.conversation(event.chat_id) as conv:
+    async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**• Send Your API HASH:**\n\n**Get From: ( my.telegram.org )**")
         response = await conv.get_response(send.id)
         API_HASH = str(response.text)
-    async with BOT.conversation(event.chat_id) as conv:
+    async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**📱 Send Your Phone Number:**\n\n__• Ex: +989120000000 __")
         response = await conv.get_response(send.id)
         phone = response.text
@@ -38,7 +38,7 @@ async def backmenubot(event):
     await client.connect()
     try:
         scode = await client.send_code_request(phone, force_sms=False)
-        async with BOT.conversation(event.chat_id) as conv:
+        async with client.bot.conversation(event.chat_id) as conv:
             send = await edit.edit(f"**💎 Ok, Send Your Telegram Code For Your Phone:** ( `{phone}` )\n\n**⚠️ Send Code With Space:** ( __Ex:__ `1 2 3 4 5` )")
             response = await conv.get_response(send.id)
             phone_code = response.text
@@ -60,7 +60,7 @@ async def backmenubot(event):
     except PhoneCodeExpiredError:
         return await edit.edit("**🚫 Your Telegram Code Is Expired, Try Again!**")
     except SessionPasswordNeededError:
-        async with BOT.conversation(event.chat_id) as conv:
+        async with client.bot.conversation(event.chat_id) as conv:
             send = await edit.edit(f"**🔐 Ok, Send Your Account 2Fa Password For Your Phone:** ( `{phone}` )")
             response = await conv.get_response(send.id)
             password = response.text
