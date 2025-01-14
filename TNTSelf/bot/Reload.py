@@ -7,23 +7,8 @@ import sys
 import os
 import glob
 
-__INFO__ = {
-    "Category": "Setting",
-    "Name": "Reload",
-    "Info": {
-        "Help": "To Reload Self And Update To Last Version!",
-        "Commands": {
-            "{CMD}Reload": {
-                "Help": "To Reload Self",
-            },
-        },
-    },
-}
-client.functions.AddInfo(__INFO__)
-
 STRINGS = {
     "reload": "**{STR} The Reload Self Was Completed!**",
-    "notloads": "**{STR} Not Imported Files:**\n\n",
 }
 
 def reload_plugins():
@@ -50,9 +35,9 @@ def reload_plugins():
         except:
             client.LOGS.error(format_exc())
 
-@client.Command(command="Reload")
+@client.BotCommand(command="/reload", onlyadmins=True)
 async def reloadself(event):
-    await event.edit(client.STRINGS["wait"])
+    send = await event.reply(client.STRINGS["wait"])
     helpinfo = client.HELP
     for sinclient in client.clients:
         sinclient = client.clients[sinclient] 
@@ -61,4 +46,4 @@ async def reloadself(event):
     client.functions = functions
     client.functions.add_vars()
     client.HELP = helpinfo
-    await event.edit(client.getstrings(STRINGS)["reload"])
+    await send.edit(client.getstrings(STRINGS)["reload"])
