@@ -104,7 +104,8 @@ class MultiClients:
     def add_coustom_vars(self):
         from TNTSelf.functions import add_vars
         add_vars()
-        for userid in self.clients:
+        allclients = self.clients
+        for userid in allclients:
             client = self.clients[userid]
             if client.is_connected():
                 loop = asyncio.get_event_loop()
