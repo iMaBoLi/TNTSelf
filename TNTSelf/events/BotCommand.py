@@ -17,6 +17,14 @@ def BotCommand(
                 if not event.is_private or event.out:
                     return
                 event.reply_message = await event.get_reply_message()
+                SELFINFO = client.DB.get_key(event.sender_id)
+                if not SELFINFO:
+                    SELFINFO = {
+                        "Coins": 1,
+                        "Runned": False,
+                        "Phone": 0,
+                    }
+                    client.DB.set_key(event.sender_id, SELFINFO)
                 await func(event)
             except asyncio.exceptions.TimeoutError:
                 await event.reply("**❌ Your Last Request Has Been Canceled, Try Again!**")
