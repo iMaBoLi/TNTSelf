@@ -81,7 +81,9 @@ class MultiClients:
             try:
                 done, tasks = await asyncio.gather(*tasks)
             except:
-                pass
+                tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
+                for task in tasks:
+                    task.cancel()
 
     async def run_client(self, client):
         tasks = list()
