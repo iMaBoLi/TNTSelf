@@ -27,8 +27,7 @@ class MultiClients:
                     api_hash=config.APIHASH,
                 )
                 try:
-                    strartr = _client.start(phone="+98912000000")
-                    self.logger.error(f"• Error ( {str(strartr)} )")
+                    _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
                 except:
                     SESFILE = open(config.SESDIR, "r").read()
