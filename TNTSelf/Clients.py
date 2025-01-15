@@ -91,6 +91,11 @@ class MultiClients:
         tasks.append(client.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
+    def add_client_vars(self, client):
+        nest_asyncio.apply()
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(self._add_coustom_vars(client))
+
     def add_coustom_vars(self):
         from TNTSelf.functions import add_vars
         add_vars()
