@@ -4,10 +4,11 @@ from .Menus import user_menu
 
 STRINGS = {
     "user": "**{STR} User Panel:** ( `{}` )",
+    "user": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
-async def startbot(event):
+async def userpanel(event):
     info = await event.client.get_entity(event.sender_id)
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**• Send UserID To Get Panel:**")
@@ -16,3 +17,16 @@ async def startbot(event):
     text = client.getstrings(STRINGS)["user"].format(userid)
     buttons = user_menu(userid)
     await event.reply(text, buttons=buttons)
+    
+@client.Callback(data="AddCoin\\:(.*)")
+async def paneluser(event):
+    userid = int(event.data_match.group(1).decode('utf-8'))
+    async with client.bot.conversation(event.chat_id) as conv:
+        send = await event.respond("**• Send Coins Count To Add:**")
+        response = await conv.get_response(send.id)
+        count = int(response.text)
+    data = client.DB.get_key(userid)
+    data["Coins"] += count
+    client.DB.set_key(userid, data)
+    text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
+    await event.reply(text)
