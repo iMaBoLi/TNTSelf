@@ -4,6 +4,9 @@ from .Menus import main_menu
 
 STRINGS = {
     "start": "**{STR} Hello {}**\n\n**{STR} Welcome To TNT Self Manager Bot!**\n\n**{STR} This Robot Was Created For Convenient Buying And Managing Your TNT-Self!**",
+    "shareph": "**⚠️ You Must Save Your Phone Number In The Bot!**\n\n**{STR} Please Share Your Phone Number Using The Option Below!**",
+    "notshare": "**⚠️ Please Share Your Phone Number Using The Option Below!**\n\n**{STR} Start Again Bot: /start**",
+    "savenum": "**✅ Your Phone Number Was Saved!**\n\n**{STR} Phone Number:** ( `{}` )"
 }
 
 @client.BotCommand(pattern="/start")
@@ -13,7 +16,6 @@ async def startbot(event):
     if not SELFINFO:
         SELFINFO = {
             "Coins": 0,
-            "Invites": 0,
             "Runned": False,
             "Phone": 0,
         }
@@ -21,15 +23,19 @@ async def startbot(event):
     if not SELFINFO["Phone"]:
         async with client.bot.conversation(event.chat_id) as conv:
             buttons = [[Button.request_phone(text="Share Phone 📱", resize=True)]]
-            send = await event.respond("**• Send Your Number By Click On Button Below:**", buttons=buttons)
+            text = client.getstrings(STRINGS)["shareph"]
+            send = await event.respond(text, buttons=buttons)
             response = await conv.get_response(send.id)
             if not response.media or not isinstance(response.media, types.MessageMediaContact):
-                return await send.edit("**• Please Share Your Number With Button Below!**", buttons=None)
-            SELFINFO["Phone"] = response.media.phone_number
+                text = client.getstrings(STRINGS)["notshare"]
+                return await send.edit(text, buttons=None)
+            phnumber = "+" + str(response.media.phone_number)
+            SELFINFO["Phone"] = phnumber
             client.DB.set_key(info.id, SELFINFO)
             await response.delete()
             await send.delete()
-            await event.respond("**• Your Phone Number Was Saved!**", buttons=None)
+            text = client.getstrings(STRINGS)["savenum"].format(phnumber)
+            await event.respond(text, buttons=None)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["start"].format(mention)
     buttons = main_menu(info.id)
