@@ -5,10 +5,11 @@ import aiocron
 STRINGS = {
     "ended": "**{STR} Your Coins🪙 Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
     "ending": "**{STR} Your Coins Is Ending! ♻️**\n\n**🪙 Coins:** ( `{}` )",
+    "dedcoin": "**{STR} Oww, One Coin Was Deducted From Your Coins! ♻️**\n\n**🪙 Coins:** ( `{}` )",
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
-@aiocron.crontab("*/1 * * * *")
+@aiocron.crontab("0 0 * * *")
 async def checkcoins():
     allclients = client.clients
     for userid in allclients:
@@ -26,6 +27,9 @@ async def checkcoins():
                 await client.bot.send_message(userid, text)
             elif coins <= 10 and round(coins % 2) == 0:
                 text = client.getstrings(STRINGS)["ending"].format(coins)
+                await client.bot.send_message(userid, text)
+            else:
+                text = client.getstrings(STRINGS)["dedcoin"].format(coins)
                 await client.bot.send_message(userid, text)
         if data["Coins"] == 0:
             await uninstall_self(userid)
