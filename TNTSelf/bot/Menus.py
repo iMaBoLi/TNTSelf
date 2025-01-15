@@ -37,14 +37,13 @@ def user_menu(userid):
     runned = "✔" if data["Runned"] else "✖"
     menu = [
         [Button.inline(f"🪙 Coins: ( {coins} )", data="Empty:6")],
-        [Button.inline(f"• Invites: ( {invites} )", data="Empty:7")],
-        [Button.inline(f"• Runned: ( {runned} )", data="Empty:8")],
-        [Button.inline(ESPACE, data="Empty:9")],
+        [Button.inline(f"• Runned: ( {runned} )", data="Empty:7")],
+        [Button.inline(ESPACE, data="Empty:8")],
         [Button.inline("• Add Coin •", data=f"AddCoin:{userid}"), Button.inline("• Del Coin •", data=f"DelCoin:{userid}")],
     ]
     if data["Runned"]:
         runnedbts = [
-            [Button.inline(ESPACE, data="Empty:10")],
+            [Button.inline(ESPACE, data="Empty:9")],
             [Button.inline("🚫 Uninstall Self 🚫", data=f"UninstallUserSelf:{userid}")],
         ]
         for rnbts in runnedbts:
