@@ -19,7 +19,10 @@ async def uninsself(event):
     await send.edit(client.getstrings(STRINGS)["uninstalluser"].format(userid))
 
 async def uninstall_self(userid):
-    send = await client.bot.send_message(userid, client.STRINGS["wait"])
+    try:
+        send = await client.bot.send_message(userid, client.STRINGS["wait"])
+    except:
+        pass
     if userid in client.clients:
         sinclient = client.clients[userid]
         await sinclient.log_out()
@@ -35,4 +38,7 @@ async def uninstall_self(userid):
     data = client.DB.get_key(userid)
     data["Runned"] = False
     client.DB.set_key(userid, data)
-    await send.edit(client.getstrings(STRINGS)["uninstall"])
+    try:
+        await send.edit(client.getstrings(STRINGS)["uninstall"])
+    except:
+        pass
