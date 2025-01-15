@@ -10,19 +10,19 @@ async def checkcoins():
         if data["Coins"] < 0:
             data["Coins"] = 0
             client.DB.set_key(userid, data)
-        if data["Coins"] > 0:
+        if data["Coins"] > 0 and data["Runned"]:
             data["Coins"] -= 1
             client.DB.set_key(userid, data)
             coins = data["Coins"]
             if coins == 0:
                 await uninstall_self(userid)
                 await client.bot.send_message(userid, f"**• Your Coins Is Ended!**\n\n** Your Self Has Been Removed!**")
-            elif coins < 10 and round(coins % 3) == 0:
+            elif coins <= 10 and round(coins % 2) == 0:
                 await client.bot.send_message(userid, f"**• Your Coins Is Ending!**\n\n**🪙 Coins:** ( `{coins}` )")
         if data["Coins"] == 0:
             await uninstall_self(userid)
 
-@aiocron.crontab("*/1 * * * *")
+@aiocron.crontab("*/5 * * * *")
 async def checkself():
     allclients = client.clients
     for userid in allclients:
