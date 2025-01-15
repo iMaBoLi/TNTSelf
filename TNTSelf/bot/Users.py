@@ -18,8 +18,8 @@ async def userpanel(event):
     buttons = user_menu(userid)
     await event.reply(text, buttons=buttons)
     
-@client.Callback(data="AddCoin\\:(.*)")
-async def paneluser(event):
+@client.Callback(data="AddCoin\\:(.*)", onlysubs=False)
+async def adducoin(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond("**• Send Coins Count To Add:**")
@@ -27,6 +27,21 @@ async def paneluser(event):
         count = int(response.text)
     data = client.DB.get_key(userid)
     data["Coins"] += count
+    client.DB.set_key(userid, data)
+    text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
+    await event.reply(text)
+    
+@client.Callback(data="DelCoin\\:(.*)", onlysubs=False)
+async def delucoin(event):
+    userid = int(event.data_match.group(1).decode('utf-8'))
+    async with client.bot.conversation(event.chat_id) as conv:
+        send = await event.respond("**• Send Coins Count To Delete:**")
+        response = await conv.get_response(send.id)
+        count = int(response.text)
+    data = client.DB.get_key(userid)
+    data["Coins"] -= count
+    if data["Coins"] < 0:
+        data["Coins"] = 0
     client.DB.set_key(userid, data)
     text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
     await event.reply(text)
