@@ -89,7 +89,6 @@ async def installself(event):
     _client = await client.create_client(SESNAME, stringsession)
     await _client.connect()
     client.add_client_vars(_client)
-    client.run_client(_client)
     await client.setup_selfs()
     if event.sender_id in client.clients:
         data = client.DB.get_key(event.sender_id)
@@ -99,3 +98,4 @@ async def installself(event):
     else:
         await event.respond("**• Setup Self Is Not Completed!**")
     await edit.delete()
+    await client.run_client(_client)
