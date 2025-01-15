@@ -43,3 +43,8 @@ async def checkself():
             client.DB.set_key(userid, data)
             text = client.getstrings(STRINGS)["revoke"]
             await client.bot.send_message(userid, text)
+        else:
+            data = client.DB.get_key(userid)
+            if not data["Runned"]:
+                data["Runned"] = True
+                client.DB.set_key(userid, data)
