@@ -12,16 +12,18 @@ async def uninsself(event):
 
 async def uninstall_self(userid):
     send = await client.bot.send_message(userid, client.STRINGS["wait"])
-    sinclient = client.clients[userid]
-    await sinclient.log_out()
-    del client.clients[userid]
+    if userid in client.clients:
+        sinclient = client.clients[userid]
+        await sinclient.log_out()
+        del client.clients[userid]
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
     SESNAME = f"User-{userid}"
-    del SESSIONS[SESNAME]
-    NEWSESSION = json.dumps(SESSIONS, indent=4)
-    open(config.SESDIR, "w").write(str(SESSIONS))
-    config.SESSIONS = SESSIONS
+    if SESNAME in SESSIONS:
+        del SESSIONS[SESNAME]
+        NEWSESSION = json.dumps(SESSIONS, indent=4)
+        open(config.SESDIR, "w").write(str(SESSIONS))
+        config.SESSIONS = SESSIONS
     data = client.DB.get_key(userid)
     data["Runned"] = False
     client.DB.set_key(userid, data)
