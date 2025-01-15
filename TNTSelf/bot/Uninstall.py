@@ -7,19 +7,22 @@ STRINGS = {
 }
 
 @client.Callback(data="UninstallSelf", onlysubs=False)
-async def uninstallself(event):
-    send = await event.reply(client.STRINGS["wait"])
-    sinclient = client.clients[event.sender_id]
+async def uninsself(event):
+    await uninstall_self(event.sender_id)
+
+async def uninstall_self(userid):
+    send = await client.bot.send_message(userid, client.STRINGS["wait"])
+    sinclient = client.clients[userid]
     await sinclient.log_out()
-    del client.clients[event.sender_id]
+    del client.clients[userid]
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
-    SESNAME = f"User-{event.sender_id}"
+    SESNAME = f"User-{userid}"
     del SESSIONS[SESNAME]
     NEWSESSION = json.dumps(SESSIONS, indent=4)
     open(config.SESDIR, "w").write(str(SESSIONS))
     config.SESSIONS = SESSIONS
-    data = client.DB.get_key(event.sender_id)
+    data = client.DB.get_key(userid)
     data["Runned"] = False
-    client.DB.set_key(event.sender_id, data)
+    client.DB.set_key(userid, data)
     await send.edit(client.getstrings(STRINGS)["uninstall"])
