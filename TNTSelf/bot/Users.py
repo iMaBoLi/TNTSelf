@@ -4,7 +4,7 @@ from .Menus import user_menu
 
 STRINGS = {
     "user": "**{STR} User Panel:** ( `{}` )",
-    "user": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
+    "addcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
