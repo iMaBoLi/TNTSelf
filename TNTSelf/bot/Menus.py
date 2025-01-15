@@ -33,6 +33,20 @@ def main_menu(userid):
         for exbt in expbts:
             menu.append(exbt)
     return menu
+    
+def user_menu(userid):
+    data = client.DB.get_key(userid)
+    coins = data["Coins"]
+    invites = data["Invites"]
+    runned = data["Runned"] 
+    menu = [
+        [Button.inline(f"🪙 Coins: ( {coins} )", data="Empty")],
+        [Button.inline(f"• Invites: ( {invites} )", data="Empty")],
+        [Button.inline(f"• Runned: ( {runned} )", data="Empty")],
+        [Button.inline(ESPACE, data="Empty")],
+        [Button.inline("• Add Coin •", data=f"AddCoin:{userid}"), Button.inline("• Del Coin •", data=f"DelCoin:{userid}")],
+    ]
+    return menu
 
 back_menu = [
     [Button.inline("( 🔙 )", data="BackBotMenu")],
