@@ -5,6 +5,9 @@ from .Menus import user_menu
 STRINGS = {
     "user": "**{STR} User Panel:** ( `{}` )",
     "addcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
+    "delcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
+    "useraddcoin": "**{STR} The** ( `{}` ) **Coin Is Added To Your Coins!**\n**{STR} All Coins:** ( `{}` )",
+    "userdelcoin": "**{STR} The** ( `{}` ) **Coin From Your Coins Deleted!**\n**{STR} All Coins:** ( `{}` )",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
@@ -30,6 +33,8 @@ async def adducoin(event):
     client.DB.set_key(userid, data)
     text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
     await event.reply(text)
+    text = client.getstrings(STRINGS)["useraddcoin"].format(count, data["Coins"])
+    await client.bot.send_message(userid, text)
     
 @client.Callback(data="DelCoin\\:(.*)", onlysubs=False)
 async def delucoin(event):
@@ -43,5 +48,7 @@ async def delucoin(event):
     if data["Coins"] < 0:
         data["Coins"] = 0
     client.DB.set_key(userid, data)
-    text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
+    text = client.getstrings(STRINGS)["delcoin"].format(userid, count, data["Coins"])
     await event.reply(text)
+    text = client.getstrings(STRINGS)["userdelcoin"].format(count, data["Coins"])
+    await client.bot.send_message(userid, text)
