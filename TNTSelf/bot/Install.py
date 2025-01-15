@@ -87,6 +87,7 @@ async def installself(event):
     config.SESSIONS = NEWSESSIONS
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     _client = client.create_client(SESNAME, stringsession)
+    await _client.connect()
     client.add_client_vars(_client)
     client.run_client(_client)
     await client.setup_selfs()
