@@ -22,7 +22,7 @@ async def checkcoins():
         if data["Coins"] == 0:
             await uninstall_self(userid)
 
-@aiocron.crontab("*/5 * * * *")
+@aiocron.crontab("*/1 * * * *")
 async def checkself():
     allclients = client.clients
     for userid in allclients:
@@ -30,4 +30,7 @@ async def checkself():
         connect = sinclient.is_connected()
         if not connect:
             await uninstall_self(userid)
+            data = client.DB.get_key(userid)
+            data["Runned"] = False
+            client.DB.set_key(userid, data)
             await client.bot.send_message(userid, f"**• Your Session Has Been Revoked!**\n\n** Self Has Been Removed!**")
