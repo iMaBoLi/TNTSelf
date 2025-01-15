@@ -32,7 +32,7 @@ class MultiClients:
             self.logger.info(f"• Setup Self ( {session} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Ended!")
 
-    def create_client(self, name, ssession):
+    async def create_client(self, name, ssession):
         self.logger.info(f"• Setup Self ( {name} ) ...")
         _client = None
         try:
@@ -41,7 +41,7 @@ class MultiClients:
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
             )
-            _client.start()
+            await _client.start()
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
