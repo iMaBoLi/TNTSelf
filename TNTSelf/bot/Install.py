@@ -52,6 +52,7 @@ async def installself(event):
             await send.delete()
             text = client.getstrings(STRINGS)["savenum"].format(phnumber)
             await event.respond(text, buttons=None)
+    phnumber = SELFINFO["Phone"]
     TLClient = TelegramClient(
         session=StringSession(),
         api_id=config.APIID,
