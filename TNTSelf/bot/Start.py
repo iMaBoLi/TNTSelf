@@ -13,13 +13,6 @@ STRINGS = {
 async def startbot(event):
     info = await event.client.get_entity(event.sender_id)
     SELFINFO = client.DB.get_key(info.id)
-    if not SELFINFO:
-        SELFINFO = {
-            "Coins": 0,
-            "Runned": False,
-            "Phone": 0,
-        }
-        client.DB.set_key(info.id, SELFINFO)
     if not SELFINFO["Phone"]:
         async with client.bot.conversation(event.chat_id) as conv:
             buttons = [[Button.request_phone(text="Share Phone 📱", resize=True)]]
