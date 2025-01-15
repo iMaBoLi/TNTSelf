@@ -29,7 +29,7 @@ class MultiClients:
                 try:
                     _client.start()
                     self.clients.update({clname: _client})
-                else:
+                except:
                     SESFILE = open(config.SESDIR, "r").read()
                     SESSIONS = eval(SESFILE)
                     SESNAME = f"User-{clname}"
