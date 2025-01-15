@@ -78,7 +78,10 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             tasks.append(cli.run_until_disconnected())
-            done, tasks = await asyncio.gather(*tasks)
+            try:
+                done, tasks = await asyncio.gather(*tasks)
+            except:
+                pass
 
     async def run_client(self, client):
         tasks = list()
