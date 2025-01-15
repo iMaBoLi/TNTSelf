@@ -116,12 +116,13 @@ async def installself(event):
     except:
         pass
     await client.setup_selfs()
-    buttons = main_menu(event.sender_id)
     if event.sender_id in client.clients:
         data = client.DB.get_key(event.sender_id)
         data["Runned"] = True
         client.DB.set_key(event.sender_id, data)
+        buttons = main_menu(event.sender_id)
         await event.respond(client.getstrings(STRINGS)["setuped"], buttons=buttons)
     else:
+        buttons = main_menu(event.sender_id)
         await event.respond(client.getstrings(STRINGS)["notsetup"], buttons=buttons)
     await edit.delete()
