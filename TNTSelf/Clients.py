@@ -30,6 +30,8 @@ class MultiClients:
                     _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
                 except:
+                    self.logger.error(f"• Error In Setup Self ( {clname} ) :")
+                    self.logger.error(format_exc())
                     SESFILE = open(config.SESDIR, "r").read()
                     SESSIONS = eval(SESFILE)
                     SESNAME = f"User-{clname}"
