@@ -80,12 +80,7 @@ class MultiClients:
             tasks.append(cli.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
-    def run_client(self, client):
-        nest_asyncio.apply()
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._run_client(client))
-
-    async def _run_client(self, client):
+    async def run_client(self, client):
         tasks = list()
         await client.start()
         tasks.append(client.run_until_disconnected())
