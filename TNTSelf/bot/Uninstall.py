@@ -3,8 +3,8 @@ from TNTSelf import config
 import json
 
 STRINGS = {
-    "uninstall": "**{STR} The UnInstall Self Was Completed!**",
-    "uninstalluser": "**{STR} The UnInstall Self Of User** ( `{}` ) **Was Completed!**",
+    "uninstall": "**{STR} The UnInstall Self Was Completed ✔️!**",
+    "uninstalluser": "**{STR} The UnInstall Self Of User** ( `{}` ) **Was Completed ✔️!**",
 }
 
 @client.Callback(data="UninstallSelf", onlysubs=False)
