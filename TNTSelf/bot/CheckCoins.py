@@ -2,6 +2,12 @@ from TNTSelf import client
 from .Uninstall import uninstall_self
 import aiocron
 
+STRINGS = {
+    "ended": "**{STR} Your Coins🪙 Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
+    "ending": "**{STR} Your Coins Is Ending! ♻️**\n\n**🪙 Coins:** ( `{}` )",
+    "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
+}
+
 @aiocron.crontab("*/1 * * * *")
 async def checkcoins():
     allclients = client.clients
@@ -16,9 +22,11 @@ async def checkcoins():
             coins = data["Coins"]
             if coins == 0:
                 await uninstall_self(userid)
-                await client.bot.send_message(userid, f"**• Your Coins Is Ended!**\n\n** Your Self Has Been Removed!**")
+                text = client.getstrings(STRINGS)["ended"]
+                await client.bot.send_message(userid, text)
             elif coins <= 10 and round(coins % 2) == 0:
-                await client.bot.send_message(userid, f"**• Your Coins Is Ending!**\n\n**🪙 Coins:** ( `{coins}` )")
+                text = client.getstrings(STRINGS)["ending"].format(coins)
+                await client.bot.send_message(userid, text)
         if data["Coins"] == 0:
             await uninstall_self(userid)
 
@@ -33,4 +41,5 @@ async def checkself():
             data = client.DB.get_key(userid)
             data["Runned"] = False
             client.DB.set_key(userid, data)
-            await client.bot.send_message(userid, f"**• Your Session Has Been Revoked!**\n\n** Self Has Been Removed!**")
+            text = client.getstrings(STRINGS)["revoke"]
+            await client.bot.send_message(userid, text)
