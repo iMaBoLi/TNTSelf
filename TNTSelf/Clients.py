@@ -106,12 +106,12 @@ class MultiClients:
         add_vars()
         allclients = self.clients
         for userid in allclients:
-            client = self.clients[userid]
+            client = allclients[userid]
             if client.is_connected():
                 loop = asyncio.get_event_loop()
                 loop.run_until_complete(self._add_coustom_vars(client))
             else:
-                del self.clients[userid]
+                del allclients[userid]
                 SESFILE = open(config.SESDIR, "r").read()
                 SESSIONS = eval(SESFILE)
                 SESNAME = f"User-{userid}"
@@ -120,6 +120,7 @@ class MultiClients:
                     NEWSESSION = json.dumps(SESSIONS, indent=4)
                     open(config.SESDIR, "w").write(str(SESSIONS))
                     config.SESSIONS = SESSIONS
+        self.clients = allclients
 
     async def _add_coustom_vars(self, client):
         from TNTSelf.functions import DATABASE
