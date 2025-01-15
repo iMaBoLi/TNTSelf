@@ -24,8 +24,9 @@ class MultiClients:
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
                 )
-                clname = int(session.split("-")[-1])
-                self.clients.update({clname: _client})
+                if client.is_connected():
+                    clname = int(session.split("-")[-1])
+                    self.clients.update({clname: _client})
             except:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
