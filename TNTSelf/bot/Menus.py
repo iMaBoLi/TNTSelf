@@ -38,7 +38,7 @@ def user_menu(userid):
     data = client.DB.get_key(userid)
     coins = data["Coins"]
     invites = data["Invites"]
-    runned = "m" if data["Runned"] else "m"
+    runned = "✔" if data["Runned"] else "✖"
     menu = [
         [Button.inline(f"🪙 Coins: ( {coins} )", data="Empty")],
         [Button.inline(f"• Invites: ( {invites} )", data="Empty")],
@@ -46,6 +46,13 @@ def user_menu(userid):
         [Button.inline(ESPACE, data="Empty")],
         [Button.inline("• Add Coin •", data=f"AddCoin:{userid}"), Button.inline("• Del Coin •", data=f"DelCoin:{userid}")],
     ]
+    if data["Runned"]:
+        runnedbts = [
+            [Button.inline(ESPACE2, data="Empty")],
+            [Button.inline("🚫 Uninstall 🚫", data=f"UninstallUserSelf:{userid}")],
+        ]
+        for rnbts in runnedbts:
+            menu.append(rnbts)
     return menu
 
 back_menu = [
