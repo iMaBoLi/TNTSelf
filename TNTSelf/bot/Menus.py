@@ -38,7 +38,7 @@ def user_menu(userid):
     data = client.DB.get_key(userid)
     coins = data["Coins"]
     invites = data["Invites"]
-    runned = data["Runned"] 
+    runned = "m" if data["Runned"] else "m"
     menu = [
         [Button.inline(f"🪙 Coins: ( {coins} )", data="Empty")],
         [Button.inline(f"• Invites: ( {invites} )", data="Empty")],
