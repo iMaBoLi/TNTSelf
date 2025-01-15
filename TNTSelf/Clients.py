@@ -73,6 +73,10 @@ class MultiClients:
         loop.run_until_complete(self._run_all_clients())
         
     async def _run_all_clients(self):
+        tasks = list()
+        await self.bot.start()
+        tasks.append(self.bot.run_until_disconnected())
+        done, tasks = await asyncio.gather(*tasks)
         for client in self.clients:
             tasks = list()
             cli = self.clients[client]
