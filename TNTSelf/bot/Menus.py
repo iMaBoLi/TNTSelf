@@ -11,7 +11,6 @@ def main_menu(userid):
         [Button.inline("WTF? 🤔", data="WTF")],
         [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Coin Price 💎", data=f"CoinPrice")],
         [Button.inline("Buy Coin 💶", data="BuyCoin")],
-        [Button.inline(ESPACE, data="Empty:1")],
         [Button.inline(f"🪙 Coins: ( {coins} )", data="Empty:2")],
     ]
     if runned and userid in client.clients:
