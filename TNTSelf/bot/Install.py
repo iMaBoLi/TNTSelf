@@ -87,8 +87,9 @@ async def installself(event):
     config.SESSIONS = NEWSESSIONS
     edit = await event.respond("**• Setup Self Started!**\n\n`♻️ Please Wait . . .`")
     _client = client.create_client(SESNAME, stringsession)
+    client.add_client_vars(_client)
     client.run_client(_client)
-    await reload_plugins()
+    await client.setup_selfs()
     if event.sender_id in client.clients:
         data = client.DB.get_key(event.sender_id)
         data["Runned"] = True
@@ -97,4 +98,3 @@ async def installself(event):
     else:
         await event.respond("**• Setup Self Is Not Completed!**")
     await edit.delete()
-    await _client.start()
