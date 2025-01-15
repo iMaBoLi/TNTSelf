@@ -13,6 +13,7 @@ from telethon.errors import (
     SessionPasswordNeededError,
     PasswordHashInvalidError,
 )
+from traceback import format_exc
 import os
 import json
 
@@ -52,7 +53,7 @@ async def installself(event):
             await send.delete()
             text = client.getstrings(STRINGS)["savenum"].format(phnumber)
             await event.respond(text, buttons=None)
-    phnumber = SELFINFO["Phone"]
+    phone = SELFINFO["Phone"]
     TLClient = TelegramClient(
         session=StringSession(),
         api_id=config.APIID,
@@ -60,24 +61,24 @@ async def installself(event):
     )
     await TLClient.connect()
     try:
-        scode = await TLClient.send_code_request(phnumber, force_sms=False)
+        scode = await TLClient.send_code_request(phone, force_sms=False)
         async with client.bot.conversation(event.chat_id) as conv:
-            text = client.getstrings(STRINGS)["sendcode"].format(phnumber)
+            text = client.getstrings(STRINGS)["sendcode"].format(phone)
             send = await edit.edit(text)
             response = await conv.get_response(send.id)
             phone_code = response.text
     except (PhoneNumberInvalidError, TypeError):
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phnumber, "Invalid"))
+        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Invalid"))
     except PhoneNumberFloodError:
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phnumber, "Flooded"))
+        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Flooded"))
     except PhoneNumberBannedError:
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phnumber, "Banned"))
-    except Exception as error:
-        return await edit.edit(client.getstrings(STRINGS)["error"].format(error))
+        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Banned"))
+    except:
+        return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
     edit = await event.respond(client.STRINGS["wait"])
     phone_code = phone_code.replace(" ", "")
     try:
-        await TLClient.sign_in(phone=phnumber, code=phone_code, password=None)
+        await TLClient.sign_in(phone=phone, code=phone_code, password=None)
         stringsession = TLClient.session.save()
     except (PhoneCodeInvalidError, TypeError):
         return await edit.edit(client.getstrings(STRINGS)["codeerror"].format(phone_code, "Invalid"))
@@ -85,7 +86,7 @@ async def installself(event):
         return await edit.edit(client.getstrings(STRINGS)["codeerror"].format(phone_code, "Expired"))
     except SessionPasswordNeededError:
         async with client.bot.conversation(event.chat_id) as conv:
-            send = await edit.edit(client.getstrings(STRINGS)["sendpass"].format(phnumber))
+            send = await edit.edit(client.getstrings(STRINGS)["sendpass"].format(phone))
             response = await conv.get_response(send.id)
             password = response.text
         edit = await event.respond(client.STRINGS["wait"])
@@ -94,10 +95,10 @@ async def installself(event):
             stringsession = TLClient.session.save()
         except PasswordHashInvalidError:
             return await edit.edit(client.getstrings(STRINGS)["paserror"].format(password))
-        except Exception as error:
-            return await edit.edit(client.getstrings(STRINGS)["error"].format(error))
-    except Exception as error:
-        return await edit.edit(client.getstrings(STRINGS)["error"].format(error))
+        except:
+            return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
+    except:
+        return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
     await edit.delete()
     SESFILE = open(config.SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
