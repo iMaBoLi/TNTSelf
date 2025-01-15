@@ -102,4 +102,3 @@ async def installself(event):
     else:
         await event.respond("**• Setup Self Is Not Completed!**")
     await edit.delete()
-    await client.run_client(_client)
