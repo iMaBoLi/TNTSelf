@@ -12,7 +12,6 @@ async def startbot(event):
     SELFINFO = client.DB.get_key(info.id)
     if not SELFINFO:
         SELFINFO = {
-            "Expire": 0,
             "Coins": 0,
             "Invites": 0,
             "Runned": False,
