@@ -18,19 +18,30 @@ class MultiClients:
     def create_clients(self):
         for session in self.sessions:
             sessionstring = self.sessions[session]
-            self.logger.info(f"• Setup Self ( {session} ) ...")
+            clname = int(session.split("-")[-1])
+            self.logger.info(f"• Setup Self ( {clname} ) ...")
             try:
                 _client = TelegramClient(
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
                 )
-                clname = int(session.split("-")[-1])
-                self.clients.update({clname: _client})
+                try:
+                    _client.start()
+                    self.clients.update({clname: _client})
+                else:
+                    SESFILE = open(config.SESDIR, "r").read()
+                    SESSIONS = eval(SESFILE)
+                    SESNAME = f"User-{clname}"
+                    if SESNAME in SESSIONS:
+                        del SESSIONS[SESNAME]
+                        NEWSESSION = json.dumps(SESSIONS, indent=4)
+                        open(config.SESDIR, "w").write(str(SESSIONS))
+                        config.SESSIONS = SESSIONS
             except:
-                self.logger.error(f"• Error In Setup Self ( {session} ) :")
+                self.logger.error(f"• Error In Setup Self ( {clname} ) :")
                 self.logger.error(format_exc())
-            self.logger.info(f"• Setup Self ( {session} ) Completed!")
+            self.logger.info(f"• Setup Self ( {clname} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Ended!")
 
     async def create_client(self, name, ssession):
@@ -110,17 +121,6 @@ class MultiClients:
             if client.is_connected():
                 loop = asyncio.get_event_loop()
                 loop.run_until_complete(self._add_coustom_vars(client))
-            else:
-                del allclients[userid]
-                SESFILE = open(config.SESDIR, "r").read()
-                SESSIONS = eval(SESFILE)
-                SESNAME = f"User-{userid}"
-                if SESNAME in SESSIONS:
-                    del SESSIONS[SESNAME]
-                    NEWSESSION = json.dumps(SESSIONS, indent=4)
-                    open(config.SESDIR, "w").write(str(SESSIONS))
-                    config.SESSIONS = SESSIONS
-        self.clients = allclients
 
     async def _add_coustom_vars(self, client):
         from TNTSelf.functions import DATABASE
