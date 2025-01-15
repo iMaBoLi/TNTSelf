@@ -7,7 +7,10 @@ async def checkcoins():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         data = client.DB.get_key(sinclient)
-        if data["Coins"] and int(data["Coins"]) > 0:
+        if coins < 0:
+            data["Coins"] = 0
+            client.DB.set_key(sinclient, data)
+        if data["Coins"] > 0:
             data["Coins"] -= 1
             client.DB.set_key(sinclient, data)
             coins = data["Coins"]
