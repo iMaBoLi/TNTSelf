@@ -27,7 +27,7 @@ class MultiClients:
                     api_hash=config.APIHASH,
                 )
                 try:
-                    strartr = _client.start()
+                    strartr = _client.start(phone="+98912000000")
                     self.logger.error(f"• Error ( {str(strartr)} )")
                     self.clients.update({clname: _client})
                 except:
