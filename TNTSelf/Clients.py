@@ -24,7 +24,7 @@ class MultiClients:
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
                 )
-                if client.is_connected():
+                if _client.is_connected():
                     clname = int(session.split("-")[-1])
                     self.clients.update({clname: _client})
             except:
