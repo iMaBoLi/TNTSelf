@@ -8,7 +8,7 @@ import os
 import glob
 
 STRINGS = {
-    "reload": "**{STR} The Reload Self Was Completed!**",
+    "reload": "**{STR} The Reload Selfs Was Completed!**",
 }
 
 async def reload_plugins():
@@ -46,3 +46,4 @@ async def reloadself(event):
     client.functions.add_vars()
     client.HELP = helpinfo
     await send.edit(client.getstrings(STRINGS)["reload"])
+    await client.setup_selfs()
