@@ -3,7 +3,7 @@ from telethon import types, Button
 from .Menus import user_menu
 
 STRINGS = {
-    "user": "**{STR} User Panel:** ( `{}` )",
+    "user": "**{STR} Welcome To Users Panel:**\n\n**{STR} UserID:** ( `{}` )",
     "addcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
     "delcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
     "useraddcoin": "**{STR} The** ( `{}` ) **Coin Is Added To Your Coins!**\n**{STR} All Coins:** ( `{}` )",
