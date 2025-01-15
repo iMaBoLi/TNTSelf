@@ -12,7 +12,6 @@ STRINGS = {
 }
 
 async def reload_plugins():
-    helpinfo = client.HELP
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         for handler, _ in sinclient.list_event_handlers():
@@ -37,12 +36,13 @@ async def reload_plugins():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient] 
         await client._add_coustom_vars(sinclient)
-    client.functions = functions
-    client.functions.add_vars()
-    client.HELP = helpinfo
 
 @client.BotCommand(pattern="/reload", onlyadmins=True)
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
+    helpinfo = client.HELP
     await reload_plugins()
+    client.functions = functions
+    client.functions.add_vars()
+    client.HELP = helpinfo
     await send.edit(client.getstrings(STRINGS)["reload"])
