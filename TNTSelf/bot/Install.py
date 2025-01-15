@@ -21,7 +21,7 @@ STRINGS = {
     "shareph": "**⚠️ You Must Save Your Phone Number In The Bot!**\n\n**{STR} Please Share Your Phone Number Using The Option Below!**",
     "notshare": "**⚠️ Please Share Your Phone Number Using The Option Below!**\n\n**{STR} Start Again Bot: /start**",
     "savenum": "**✅ Your Phone Number Was Saved!**\n\n**{STR} Phone Number:** ( `{}` )",
-    "sendcode": "**{STR} Please Enter The 5-digit Code Received From Telegram:** ( `{phnumber}` )\n\n**⚠️ Send Code With Space:**\n__Ex:__ ( `1 2 3 4 5` )",
+    "sendcode": "**{STR} Please Enter The 5-digit Code Received From Telegram:** ( `{}` )\n\n**⚠️ Send Code With Space:**\n__Ex:__ ( `1 2 3 4 5` )",
     "sendpass": "**⚠️ Your Account 2-Fa Password Is Enabel!**\n\n**{STR} Please Enter The 2-Fa Password For Your Account:** ( `{}` )",
     "error": "**🚫 Error 🚫**\n\n**{STR}** `{}`",
     "pherror": "**🚫 Error 🚫**\n\n**{STR} Sorry, Your Phone Number** ( `{}` ) **Is {}!**",
