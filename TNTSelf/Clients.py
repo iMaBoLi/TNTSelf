@@ -24,9 +24,8 @@ class MultiClients:
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
                 )
-                if _client.is_connected():
-                    clname = int(session.split("-")[-1])
-                    self.clients.update({clname: _client})
+                clname = int(session.split("-")[-1])
+                self.clients.update({clname: _client})
             except:
                 self.logger.error(f"• Error In Setup Self ( {session} ) :")
                 self.logger.error(format_exc())
@@ -104,11 +103,21 @@ class MultiClients:
     def add_coustom_vars(self):
         from TNTSelf.functions import add_vars
         add_vars()
-        for client in self.clients:
-            client = self.clients[client]
+        for userid in self.clients:
+            client = self.clients[userid]
             if client.is_connected():
                 loop = asyncio.get_event_loop()
                 loop.run_until_complete(self._add_coustom_vars(client))
+            else:
+                del self.clients[userid]
+                SESFILE = open(config.SESDIR, "r").read()
+                SESSIONS = eval(SESFILE)
+                SESNAME = f"User-{userid}"
+                if SESNAME in SESSIONS:
+                    del SESSIONS[SESNAME]
+                    NEWSESSION = json.dumps(SESSIONS, indent=4)
+                    open(config.SESDIR, "w").write(str(SESSIONS))
+                    config.SESSIONS = SESSIONS
 
     async def _add_coustom_vars(self, client):
         from TNTSelf.functions import DATABASE
