@@ -23,7 +23,8 @@ class MultiClients:
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
-                ).start()
+                )
+                _client.start()
                 clname = int(session.split("-")[-1])
                 self.clients.update({clname: _client})
             except:
