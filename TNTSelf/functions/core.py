@@ -6,8 +6,8 @@ import time
 import os
 import shutil
 
-def checkCmd(event, text):
-    for command in event.client.COMMANDS:
+def checkCmd(text):
+    for command in client.COMMANDS:
         search = re.search(command, text)
         if search:
             return command
