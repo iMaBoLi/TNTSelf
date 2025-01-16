@@ -7,6 +7,7 @@ import nest_asyncio
 import logging
 import os
 import json
+import time
 
 class MultiClients:
     def __init__(self, sessions, logger):
@@ -138,6 +139,8 @@ class MultiClients:
         
         SELFINFO = self.DB.get_key(info.id)
         client.SELF = SELFINFO
+        
+        setattr(client, "START_TIME", time.time())
 
         setattr(client, "CMD", ".")
 
