@@ -50,15 +50,15 @@ def Command(
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
                 getCmd = client.functions.checkCmd(event.text)
                 if getCmd:
-                    event.client.COMMANDS[getCmd]["count"] += 1
+                    client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd:
-                    last = event.client.COMMANDS[getCmd]["last"]
+                    last = client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
                     if last and (last + limitCmd >= nowtime):
                         waittime = round((last + limitCmd) - nowtime)
                         return await event.edit(client.STRINGS["limitcommand"].format(waittime))
                     else:
-                        event.client.COMMANDS[getCmd]["last"] = time.time()
+                        client.COMMANDS[getCmd]["last"] = time.time()
                 if checkCmd and event.text and getCmd: return
                 blacks = event.client.DB.get_key("BLACK_LIST") or []
                 event.is_black = True if event.sender_id in blacks else False
