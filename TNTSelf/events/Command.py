@@ -26,12 +26,12 @@ def Command(
             pattern = command
     if pattern and pattern not in client.COMMANDS:
         newcmd = {
-        pattern: {
-            "command": command,
-            "count": 0,
-            "last": 0,
+            pattern: {
+                "command": command,
+                "count": 0,
+                "last": 0,
+                }
             }
-        }
         client.COMMANDS.update(newcmd)
     def decorator(func):
         async def wrapper(event):
