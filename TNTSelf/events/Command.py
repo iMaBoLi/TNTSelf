@@ -17,6 +17,22 @@ def Command(
     limitCmd=0,
     **kwargs,
 ):
+    pattern = None
+    if command:
+        if not custom:
+            CMD = client.CMD
+            pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
+        else:
+            pattern = command
+    if pattern and pattern not in client.COMMANDS:
+        newcmd = {
+        pattern: {
+            "command": command,
+            "count": 0,
+            "last": 0,
+            }
+        }
+        client.COMMANDS.update(newcmd)
     def decorator(func):
         async def wrapper(event):
             try:
@@ -32,7 +48,7 @@ def Command(
                 event.is_bot = event.sender.bot if isinstance(event.sender, types.User) else False
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
-                getCmd = client.functions.checkCmd(event, event.text)
+                getCmd = client.functions.checkCmd(event.text)
                 if getCmd:
                     event.client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd:
@@ -58,22 +74,6 @@ def Command(
                 await client.bot.send_message(client.REALM, errortext)
         for sinclient in client.clients:
             sinclient = client.clients[sinclient]
-            pattern = None
-            if command:
-                if not custom:
-                    CMD = sinclient.CMD
-                    pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
-                else:
-                    pattern = command
-            if pattern and pattern not in sinclient.COMMANDS:
-                newcmd = {
-                    pattern: {
-                        "command": command,
-                        "count": 0,
-                        "last": 0,
-                    }
-                }
-                sinclient.COMMANDS.update(newcmd)
             sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
             if allowedits:
                 sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
