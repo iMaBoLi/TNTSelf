@@ -26,12 +26,14 @@ def add_vars():
     setattr(client, "STRINGS", STRINGS)
     setattr(client, "getstrings", getstrings)
     setattr(client, "HELP", {})
+    setattr(client, "COMMANDS", {})
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
     setattr(client, "MAINPATH", config.MAINPATH)
     if not os.path.exists(config.MAINPATH):
         os.mkdir(config.MAINPATH)
 
+    setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
     
     setattr(client, "Command", Command)
