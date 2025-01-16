@@ -5,7 +5,6 @@ from telethon.sessions import StringSession
 from TNTSelf import config
 from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
-import time
 import sys
 import glob
 import os
@@ -47,4 +46,3 @@ client.LOGS = LOGS
 client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 client.bot.PLUGINS = sorted(glob.glob(f"TNTSelf/bot/*.py"))
 client.__version__ = __version__
-client.START_TIME = time.time()
