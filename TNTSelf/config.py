@@ -1,6 +1,12 @@
+import os
+
 SESDIR = "../config.json"
-SESFILE = open(SESDIR, "r").read()
-SESSIONS = eval(SESFILE)
+if os.path.exists(SESDIR):
+    SESFILE = open(SESDIR, "r").read()
+    SESSIONS = eval(SESFILE)
+else:
+    SESFILE = open(SESDIR, "w").write(str({}))
+    SESSIONS = {}
 
 APIID = 22881256
 APIHASH = "11c05c7c8eec71bb2c940571dca3cc95"
