@@ -7,7 +7,7 @@ countryinfo
 deep_translator
 music_tag
 instagrapi
-nast-asyncio
+nest-asyncio
 speechmatics-python
 opencv-python
 moviepy
