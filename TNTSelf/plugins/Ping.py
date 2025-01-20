@@ -35,4 +35,4 @@ async def pingandup(event):
     ping = round(tms / 3, 2)
     uptime = time.time() - event.client.START_TIME
     uptime = client.functions.convert_time(uptime)
-    await event.edit(client.GET_STRINGS(STRINGS)["ping"].format(ping, uptime))
+    await event.edit(event.client.GET_STRINGS(STRINGS)["ping"].format(ping, uptime))
