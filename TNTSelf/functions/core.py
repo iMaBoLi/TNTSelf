@@ -14,8 +14,8 @@ def getstrings(STRINGS):
         NEWSTR.update({element: text})
     return NEWSTR
     
-def GET_STRINGS(client, STRINGS):
-    STRINGS = STRINGS[client.LANG]
+def GET_STRINGS(langcl, STRINGS):
+    STRINGS = STRINGS[langcl.LANG]
     NEWSTR = {}
     for element in STRINGS:
         text = STRINGS[element]
