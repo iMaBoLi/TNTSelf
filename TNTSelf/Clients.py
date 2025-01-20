@@ -140,8 +140,6 @@ class MultiClients:
         LANG = DB.get_key("LANGUAGE") or "EN"
         setattr(client, "LANG", LANG)
         
-        setattr(client, "GET_STRINGS", GET_STRINGS)
-        
         SELFINFO = self.DB.get_key(info.id)
         client.SELF = SELFINFO
         
