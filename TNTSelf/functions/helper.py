@@ -25,7 +25,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
         strmode = client.STRINGS["progress"]["Down"] + filename + " ..."
     elif upload:
         strmode = client.STRINGS["progress"]["Up"] + filename + " ..."
-    if total <= 5120:
+    if total < 5120:
         if event.text != strmode:
             await event.edit(strmode)
         return
