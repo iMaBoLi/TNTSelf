@@ -29,8 +29,8 @@ async def getcontent(event):
     msgid = link.split("/")[-1]
     try:
         getmsg = await event.client.get_messages(chatid, ids=int(msgid))
-    except Exception as e:
-        return await event.edit(client.getstrings(STRINGS)["notcon"].format(e))
+    except:
+        return await event.edit(client.getstrings(STRINGS)["notcon"].format(link))
     if not getmsg:
         return await event.edit(client.getstrings(STRINGS)["notcon"].format(link))
     try:
