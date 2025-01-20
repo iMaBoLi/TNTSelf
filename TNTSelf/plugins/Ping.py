@@ -18,11 +18,16 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "ping": "**{STR} PonG!!** ( `{}` )\n**{STR} UpTime:** ( `{}` )",
+    "EN": {
+        "ping": "**{STR} PonG!!** ( `{}` )\n**{STR} UpTime:** ( `{}` )",
+    },
+    "FA": {
+        "ping": "**{STR} پونگ!!** ( `{}` )\n**{STR} آپ تایم:** ( `{}` )",
+    },
 }
 
 @client.Command(command="Ping")
-async def ping(event):
+async def pingandup(event):
     start = datetime.now()
     await event.edit(client.STRINGS["wait"])
     end = datetime.now()
@@ -30,4 +35,4 @@ async def ping(event):
     ping = round(tms / 3, 2)
     uptime = time.time() - event.client.START_TIME
     uptime = client.functions.convert_time(uptime)
-    await event.edit(client.getstrings(STRINGS)["ping"].format(ping, uptime))
+    await event.edit(client.GET_STRINGS(STRINGS)["ping"].format(ping, uptime))
