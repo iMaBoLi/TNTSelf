@@ -25,6 +25,10 @@ async def create_progress(event, current, total, start, download=False, upload=F
         strmode = client.STRINGS["progress"]["Down"] + filename + " ..."
     elif upload:
         strmode = client.STRINGS["progress"]["Up"] + filename + " ..."
+    if total <= 5120:
+        if event.text != strmode:
+            await event.edit(strmode)
+        return
     duration = time.time() - start
     if duration != 0 and round(duration % 7.00) == 0 or current == total:
         perc = current * 100 / total
