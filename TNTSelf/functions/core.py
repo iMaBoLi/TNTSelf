@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions
+from telethon import TelegramClient, functions
 from telethon.types import Message
 import re
 import time
@@ -22,6 +22,8 @@ def GET_STRINGS(client, STRINGS):
         text = text.replace("{STR}", client.STR)
         NEWSTR[element] = text
     return NEWSTR
+
+setattr(TelegramClient, "GET_STRINGS", GET_STRINGS)
 
 def checkCmd(text):
     for command in client.COMMANDS:
