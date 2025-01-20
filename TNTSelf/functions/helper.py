@@ -71,7 +71,7 @@ async def getchatid(event, number=1):
         chatid = event.chat_id
     return int(chatid)
 
-def mention(info, custom=None):
+def mention(info, custom=None, userid=True):
     if not custom:
         if isinstance(info, types.User):
            custom = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
@@ -80,9 +80,13 @@ def mention(info, custom=None):
     custom = str(custom).replace("[", "").replace("]", "")
     if isinstance(info, types.User):
         if info.username:
-            return f"[{custom}](@{info.username})"
+            men = f"[{custom}](@{info.username})"
         else:
-            return f"[{custom}](tg://user?id={info.id})"
+            men = f"[{custom}](tg://user?id={info.id})"
+        if userid:
+            return f"{men} `-` `{info.id}`"
+        else:
+            return men
     else:
         return f"[{custom}](https://t.me/c/{info.id}/-1)"
 
