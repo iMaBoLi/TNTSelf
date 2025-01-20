@@ -126,7 +126,7 @@ class MultiClients:
                 loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
-        from TNTSelf.functions import DATABASE
+        from TNTSelf.functions import DATABASE, GET_STRINGS
         info = await client.get_me()
         setattr(client, "me", info)
         setattr(client, "id", info.id)
@@ -136,6 +136,11 @@ class MultiClients:
         setattr(client, "REALM", REALM)
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
+        
+        LANG = DB.get_key("LANGUAGE") or "EN"
+        setattr(client, "LANG", LANG)
+        
+        setattr(client, "GET_STRINGS", GET_STRINGS)
         
         SELFINFO = self.DB.get_key(info.id)
         client.SELF = SELFINFO
