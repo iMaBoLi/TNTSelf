@@ -6,6 +6,23 @@ import time
 import os
 import shutil
 
+def getstrings(STRINGS):
+    NEWSTR = {}
+    for element in STRINGS:
+        text = STRINGS[element]
+        text = text.replace("{STR}", client.STR)
+        NEWSTR.update({element: text})
+    return NEWSTR
+    
+def getstrings(client, STRINGS):
+    STRINGS = STRINGS[client.LANG]
+    NEWSTR = {}
+    for element in STRINGS:
+        text = STRINGS[element]
+        text = text.replace("{STR}", client.STR)
+        NEWSTR[element] = text
+    return NEWSTR
+
 def checkCmd(text):
     for command in client.COMMANDS:
         search = re.search(command, text)
@@ -32,15 +49,6 @@ def create_font(newtime, timefont):
                 nfont = client.functions.FONTS[int(timefont)].split(",")[int(par)]
                 newtime = newtime.replace(par, nfont)
     return newtime
-
-def getstrings(STRINGS):
-    NEWSTR = {}
-    for element in STRINGS:
-        text = STRINGS[element]
-        if type(text) == str:
-            text = text.replace("{STR}", client.STR)
-        NEWSTR.update({element: text})
-    return NEWSTR
 
 SPAMS = {}
 def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
