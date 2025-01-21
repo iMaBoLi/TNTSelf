@@ -126,7 +126,7 @@ class MultiClients:
                 loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
-        from TNTSelf.functions import DATABASE, GET_STRINGS
+        from TNTSelf.functions import DATABASE
         info = await client.get_me()
         setattr(client, "me", info)
         setattr(client, "id", info.id)
