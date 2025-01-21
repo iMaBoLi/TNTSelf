@@ -137,9 +137,6 @@ class MultiClients:
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
         
-        LANG = DB.get_key("LANGUAGE") or "EN"
-        setattr(client, "LANG", LANG)
-        
         SELFINFO = self.DB.get_key(info.id)
         client.SELF = SELFINFO
         
