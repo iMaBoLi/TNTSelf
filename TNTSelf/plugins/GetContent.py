@@ -25,8 +25,12 @@ STRINGS = {
 async def getcontent(event):
     await event.edit(client.STRINGS["wait"])
     link = event.pattern_match.group(1)
-    chatid = link.split("/")[-2]
+    chatid = str(link.split("/")[-2])
     msgid = link.split("/")[-1]
+    if chatid.isdigit():
+        if "-100" not in chatid:
+            chatid = f"-100{chatid}"
+        chatid = int(chatid)
     try:
         getmsg = await event.client.get_messages(chatid, ids=int(msgid))
     except:
