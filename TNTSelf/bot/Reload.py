@@ -41,9 +41,11 @@ async def reload_plugins():
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
     helpinfo = client.HELP
+    selfcmds = client.COMMANDS
     await reload_plugins()
     client.functions = functions
     client.functions.add_vars()
     client.HELP = helpinfo
+    client.COMMANDS = selfcmds
     await send.edit(client.getstrings(STRINGS)["reload"])
     await client.setup_selfs()
