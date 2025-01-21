@@ -142,10 +142,6 @@ class MultiClients:
         
         setattr(client, "START_TIME", time.time())
 
-        setattr(client, "CMD", ".")
-
-        setattr(client, "COMMANDS", {})
-
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
 
