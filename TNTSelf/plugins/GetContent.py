@@ -46,9 +46,12 @@ async def getcontent(event):
                 return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
             callback = event.progress(download=True)
             file = await getmsg.download_media(event.client.PATH, progress_callback=callback)
+            attributes = None
+            if hasattr(getmsg.media, "document") and hasattr(getmsg.media.document, "attributes"):
+                attributes = attributes
             callback = event.progress(upload=True)
             upfile = await event.client.fast.upload(file, progress_callback=callback)
-            await event.client.send_file(event.chat_id, upfile, caption=getmsg.text)
+            await event.client.send_file(event.chat_id, upfile, caption=getmsg.text, attributes=attributes)
         else:
             await event.respond(getmsg.text)
         await event.delete()
