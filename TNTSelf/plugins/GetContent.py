@@ -1,4 +1,5 @@
 from TNTSelf import client
+import os
 
 __INFO__ = {
     "Category": "Practical",
@@ -52,6 +53,7 @@ async def getcontent(event):
             callback = event.progress(upload=True)
             upfile = await event.client.fast.upload(file, progress_callback=callback)
             await event.client.send_file(event.chat_id, upfile, caption=getmsg.text, attributes=attributes)
+            os.remove(file)
         else:
             await event.respond(getmsg.text)
         await event.delete()
