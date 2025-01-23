@@ -54,7 +54,7 @@ def search_category(plugin):
         return client.HELP[plugin]["Category"]
     return None
 
-def gethelp(cl, plugin):
+def gethelp(plugin):
     info = client.HELP[plugin]
     text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n"
     category = search_category(plugin)
@@ -62,7 +62,7 @@ def gethelp(cl, plugin):
     text += f'%%**࿇ Help:** ( `{info["Help"]}` )%%\n'
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
-        cname = command.replace("{CMD}", cl.CMD)
+        cname = command.replace("{CMD}", client.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
@@ -116,7 +116,7 @@ async def help(event):
         plugin = search_cmd(pname)
         if not plugin:
             return await event.edit(client.getstrings(STRINGS)["notfound"].format(pname))
-        text = gethelp(event.client, plugin)
+        text = gethelp(plugin)
         return await event.edit(text)
     else:
         res = await event.client.inline_query(client.bot.me.username, "Help")
@@ -162,7 +162,7 @@ async def getcategory(event):
 async def getplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
-    text = gethelp(event.client.user, plugin)
+    text = gethelp(plugin)
     buttons = [[Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
     
