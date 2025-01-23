@@ -3,7 +3,7 @@ from .Variebels import add_items
 
 __INFO__ = {
     "Category": "Manage",
-    "Name": "Pv Monshi",
+    "Name": "Monshi Pv",
     "Info": {
         "Help": "To Setting Monshi Pv Messages!",
         "Commands": {
