@@ -16,8 +16,7 @@ __INFO__ = {
             },
             "{CMD}SetMonshiPv": {
                 "Help": "To Set Monshi Pv Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART"],
+                "Reply": ["Message"],
             },
             "{CMD}GetMonshiPv": {
                 "Help": "To Getting Saved Monshi Pv Message",
