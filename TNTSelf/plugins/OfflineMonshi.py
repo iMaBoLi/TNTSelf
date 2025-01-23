@@ -1,4 +1,5 @@
 from TNTSelf import client
+from telethon import types
 from .Variebels import add_items
 
 __INFO__ = {
@@ -62,6 +63,8 @@ async def offmonshisender(event):
         offmode = event.client.DB.get_key("OFFLINEMONSHI_MODE") or "OFF"
         offmonshi = event.client.DB.get_key("OFFLINEMONSHI_MESSAGE") or {}
         if offmode == "ON" and offmonshi:
-            getmsg = await event.client.get_messages(int(offmonshi["chat_id"]), ids=int(offmonshi["msg_id"]))
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-            await event.respond(getmsg)
+            getme = await event.client.get_me()
+            if not isinstance(getme.status, types.UserStatusOnline):
+                getmsg = await event.client.get_messages(int(offmonshi["chat_id"]), ids=int(offmonshi["msg_id"]))
+                getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
+                await event.reply(getmsg)
