@@ -31,7 +31,6 @@ STRINGS = {
     "change": "**{STR} The Monshi Pv Has Been {}!**",
     "savemonshipv": "**{STR} The MonshiPv Message Was Saved!**",
     "notsave": "**{STR} The Monshi Pv Message Is Not Saved!**",
-    "setsleep": "**{STR} The Monshi Pv Sleep Was Set To** ( `{}` ) **Seconds!**",
 }
 
 @client.Command(command="MonshiPv (On|Off)")
