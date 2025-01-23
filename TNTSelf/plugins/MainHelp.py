@@ -33,7 +33,7 @@ STRINGS = {
 
 CATEGORYS = {
     "Setting": ["Help", "Panel", "Self", "Lists", "Manage", "Save", "Realm", "BackUp", "Similar", "Ping"],
-    "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Enemy", "Foshs", "Echo", "Timer", "Until"],
+    "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Monshi", "Monshi Pv", "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"],
     "Tools": ["Arz", "Currency", "Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Country Info"],
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
     "Usage": ["Youtube", "Instagram", "Google Search", "Google Play", "News", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
