@@ -11,15 +11,15 @@ __INFO__ = {
     "Info": {
         "Help": "To Setting Monshi Pv Messages!",
         "Commands": {
-            "{CMD}PvMonshi <On-Off>": {
+            "{CMD}MonshiPv <On-Off>": {
                 "Help": "To Turn On-Off Monshi Pv",
             },
-            "{CMD}SetPvMonshi": {
+            "{CMD}SetMonshiPv": {
                 "Help": "To Set Monshi Pv Message",
                 "Reply": ["Message", "Media"],
                 "Vars": ["TIME", "DATE", "HEART"],
             },
-            "{CMD}GetPvMonshi": {
+            "{CMD}GetMonshiPv": {
                 "Help": "To Getting Saved Monshi Pv Message",
             },
         },
@@ -29,12 +29,12 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "change": "**{STR} The Monshi Pv Has Been {}!**",
-    "savepvmonshi": "**{STR} The PvMonshi Message Was Saved!**",
+    "savepvmonshi": "**{STR} The MonshiPv Message Was Saved!**",
     "notsave": "**{STR} The Monshi Pv Message Is Not Saved!**",
     "setsleep": "**{STR} The Monshi Pv Sleep Was Set To** ( `{}` ) **Seconds!**",
 }
 
-@client.Command(command="PvMonshi (On|Off)")
+@client.Command(command="MonshiPv (On|Off)")
 async def pvmonshimode(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
@@ -42,7 +42,7 @@ async def pvmonshimode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
-@client.Command(command="SetPvMonshi")
+@client.Command(command="SetMonshiPv")
 async def setpvmonshi(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply():
@@ -51,7 +51,7 @@ async def setpvmonshi(event):
     event.client.DB.set_key("PVMONSHI_MESSAGE", info)
     await event.edit(client.getstrings(STRINGS)["savepvmonshi"])
  
-@client.Command(command="GetPvMonshi")
+@client.Command(command="GetMonshiPv")
 async def getpvmonshi(event):
     await event.edit(client.STRINGS["wait"])
     info = event.client.DB.get_key("PVMONSHI_MESSAGE")
