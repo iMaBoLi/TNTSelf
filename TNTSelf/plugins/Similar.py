@@ -33,7 +33,7 @@ def search_Cmd(event):
     query = query.split(" ")[0].lower()
     for plugin in client.HELP:
         for command in client.HELP[plugin]["Commands"]:
-            simcom = command.replace("{CMD}", event.client.CMD)
+            simcom = command.replace("{CMD}", client.CMD)
             cname = simcom.split(" ")[0].lower()
             if cname == query:
                 return plugin, cname
@@ -49,7 +49,7 @@ async def sendsimilar(event):
         if plugin:
             commands = ""
             for command in client.HELP[plugin]["Commands"]:
-                simcom = command.replace("{CMD}", event.client.CMD)
+                simcom = command.replace("{CMD}", client.CMD)
                 cname = simcom.split(" ")[0].lower()
                 if cname != mcom:
                     commands += f"%%`{simcom}`%%\n"
