@@ -67,8 +67,8 @@ async def pvmonshisender(event):
     pmode = event.client.DB.get_key("PVMONSHI_MODE") or "OFF"
     pmonshi = event.client.DB.get_key("PVMONSHI_MESSAGE") or {}
     if pmode == "ON" and pmonshi:
-        messages = await event.client.get_messages(event.sender_id, limit=3)
+        messages = await event.client.get_messages(event.sender_id, limit=1)
         if len(messages) == 1 and messages[0].id == event.id:
-            getmsg = await event.client.get_messages(int(amessage["chat_id"]), ids=int(amessage["msg_id"]))
+            getmsg = await event.client.get_messages(int(pmonshi["chat_id"]), ids=int(pmonshi["msg_id"]))
             getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-            await event.client.send_message(chatid, getmsg)
+            await event.respond(getmsg)
