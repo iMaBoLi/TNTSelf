@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import functions
 from telethon.types import Message
 import re
+import random
 import time
 import os
 import shutil
