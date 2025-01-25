@@ -45,7 +45,7 @@ async def setspeechkey(event):
     event.client.DB.set_key("SPEECH_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="SSpeech (.*)")
+@client.Command(command="SSpeech (.*)", limitCmd=120)
 async def speechtext(event):
     await event.edit(client.STRINGS["wait"])
     event.client.loop.create_task(speechtotext(event))
