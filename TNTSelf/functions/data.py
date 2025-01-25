@@ -38,6 +38,7 @@ ACTIONS = [
 
 EDITS = {
     "Mix": "Mix",
+    "Random": "Random",
     "Bold": "**",
     "Mono": "`",
     "Italic": "__",
