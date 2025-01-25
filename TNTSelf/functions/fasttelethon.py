@@ -370,6 +370,9 @@ class fast_updown:
             if event.file.name:
                 outfile = self.client.PATH + event.file.name
                 opfile = open(outfile, "wb")
+            elif event.file.media:
+                outfile = self.client.PATH + str(event.file.media.id) + event.file.ext
+                opfile = open(outfile, "wb")
             else:
                 outfile = self.client.PATH + str(event.file.id) + event.file.ext
                 opfile = open(outfile, "wb")
