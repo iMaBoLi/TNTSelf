@@ -37,6 +37,7 @@ ACTIONS = [
 ]
 
 EDITS = [
+    "Mix",
     "Bold",
     "Mono",
     "Italic",
