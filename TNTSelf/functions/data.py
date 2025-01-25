@@ -36,19 +36,19 @@ ACTIONS = [
     "record-round",
 ]
 
-EDITS = [
-    "Mix",
-    "Bold",
-    "Mono",
-    "Italic",
-    "Underline",
-    "Strike",
-    "Spoiler",
-    "Hashtag",
-    "Mention",
-    "Pre",
-    "Quote",
-]
+EDITS = {
+    "Mix": "Mix",
+    "Bold": "**",
+    "Mono": "`",
+    "Italic": "__",
+    "Underline": "//",
+    "Strike": "~~",
+    "Spoiler": "||",
+    "Hashtag": "Hashtag",
+    "Mention": "Mention",
+    "Pre": "```",
+    "Quote": "%%",
+}
 
 FOSHS = ["احمق"]
 
