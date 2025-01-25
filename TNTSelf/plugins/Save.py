@@ -36,10 +36,10 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "notall": "**{STR} The Name** ( `{}` ) **Already In Saves List!**",
-    "save": "**{STR} The Message White Name** ( `{}` ) **Is Saves List!**",
-    "notin": "**{STR} The Name** ( `{}` ) **Is Not In Saves List!**",
-    "del": "**{STR} The Name And Message** ( `{}` ) **Deleted From Saves List!**",
+    "notall": "**{STR} The Message White Name** ( `{}` ) **Already In Saves List!**",
+    "save": "**{STR} The Message White Name** ( `{}` ) **Is Saved!**",
+    "notin": "**{STR} The Message White Name** ( `{}` ) **Is Not In Saves List!**",
+    "del": "**{STR} The Message White Name** ( `{}` ) **Deleted From Saves List!**",
     "notav": "**{STR} The Message White Name** ( `{}` ) **Is Not Available!**",
     "empty": "**{STR} The Saves List Is Empty!**",
     "list": "**{STR} The List Of Your Saves:**\n\n",
