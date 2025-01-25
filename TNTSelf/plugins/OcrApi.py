@@ -61,7 +61,7 @@ async def saveocrapi(event):
     event.client.DB.set_key("OCR_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="Ocr (.*)")
+@client.Command(command="Ocr (.*)", limitCmd=60)
 async def ocrapi(event):
     await event.edit(client.STRINGS["wait"])
     event.client.loop.create_task(getocrtext(event))
