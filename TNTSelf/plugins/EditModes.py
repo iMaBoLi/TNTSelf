@@ -70,5 +70,5 @@ async def editmodes(event):
         for word in event.raw_text.split(" "):
             emode = random.choice(EDITS)
             emode = client.functions.EDITS[emode]
-            newtext = f"{emode}{word}{emode} "
+            newtext += f"{emode}{word}{emode} "
         await event.edit(newtext)
