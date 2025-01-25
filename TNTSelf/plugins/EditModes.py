@@ -43,13 +43,11 @@ async def editmodechanger(event):
     text = client.getstrings(STRINGS)["editmode"].format(editmode, showchange)
     await event.edit(text)
 
-EDITS = ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]
-
 @client.Command(allowedits=False, checkCmd=True)
 async def editmodes(event):
     if not event.raw_text: return
     editmode = event.client.DB.get_key("EDIT_MODE") or ""
-    if editmode in EDITS:
+    if editmode in ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]:
         emode = client.functions.EDITS[editmode]
         await event.edit(emode + event.raw_text + emode)
     elif editmode == "Hashtag":
@@ -68,7 +66,7 @@ async def editmodes(event):
     elif editmode == "Mix":
         newtext = ""
         for word in event.raw_text.split(" "):
-            emode = random.choice(EDITS)
+            emode = random.choice(["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler"])
             emode = client.functions.EDITS[emode]
             newtext += f"{emode}{word}{emode} "
         await event.edit(newtext)
