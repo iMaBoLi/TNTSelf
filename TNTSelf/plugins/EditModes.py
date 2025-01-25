@@ -42,26 +42,15 @@ async def editmodechanger(event):
     text = client.getstrings(STRINGS)["editmode"].format(editmode, showchange)
     await event.edit(text)
 
+EDITS = ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]
+
 @client.Command(allowedits=False, checkCmd=True)
 async def editmodes(event):
     if not event.raw_text: return
     editmode = event.client.DB.get_key("EDIT_MODE") or ""
-    if editmode == "Bold":
-        await event.edit("**" + event.raw_text + "**")
-    elif editmode == "Mono":
-        await event.edit("`" + event.raw_text + "`")
-    elif editmode == "Italic":
-        await event.edit("__" + event.raw_text + "__")
-    elif editmode == "Underline":
-        await event.edit("//" + event.raw_text + "//")
-    elif editmode == "Strike":
-        await event.edit("~~" + event.raw_text + "~~")
-    elif editmode == "Spoiler":
-        await event.edit("||" + event.raw_text + "||")
-    elif editmode == "Pre":
-        await event.edit("```" + event.raw_text + "```")
-    elif editmode == "Quote":
-        await event.edit("%%" + event.raw_text + "%%")
+    if editmode in EDITS:
+        emode = client.functions.EDITS[editmode]
+        await event.edit(emode + event.raw_text + emode)
     elif editmode == "Hashtag":
         newtext = event.raw_text.replace(" ", "_")
         newtext = newtext.replace("\n", "_")
@@ -75,3 +64,10 @@ async def editmodes(event):
             userid = event.sender_id
         text = f"[{event.raw_text}](tg://user?id={userid})"
         await event.edit(text)
+    elif editmode == "Mix":
+        newtext = ""
+        for word in event.raw_text.split(" "):
+            emode = random.choice(EDITS)
+            emode = client.functions.EDITS[emode]
+            newtext = f"{emode}{word}{emode} "
+        await event.edit(newtext)
