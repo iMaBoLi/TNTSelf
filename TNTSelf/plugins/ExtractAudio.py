@@ -38,7 +38,7 @@ async def converttoaudio(event):
     vduration = 0
     if hasattr(event.reply_message.file, "duration"):
         vduration = int(event.reply_message.file.duration)
-    video = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    video = await event.reply_message.download_media(progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["exing"])
     audiofile = event.client.PATH + "ExtractAudio.mp3"
     clip = VideoFileClip(video)
@@ -51,7 +51,7 @@ async def converttoaudio(event):
     attributes = [types.DocumentAttributeAudio(duration=vduration, voice=True)]
     caption = client.getstrings(STRINGS)["exaudio"]
     callback = event.progress(upload=True)
-    uploadfile = await event.client.fast.upload(voicefile, progress_callback=callback)
+    uploadfile = await event.client.upload_file(voicefile, progress_callback=callback)
     await event.client.send_file(event.chat_id, uploadfile, caption=caption, attributes=attributes)        
     os.remove(video)
     os.remove(voicefile)
