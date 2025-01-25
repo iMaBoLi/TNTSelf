@@ -52,7 +52,7 @@ async def savebgapi(event):
     event.client.DB.set_key("RMBG_API_KEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="RmBg")
+@client.Command(command="RmBg", limitCmd=30)
 async def rmbg(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
