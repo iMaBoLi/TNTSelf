@@ -51,7 +51,7 @@ async def getcontent(event):
             if hasattr(getmsg.media, "document") and hasattr(getmsg.media.document, "attributes"):
                 attributes = attributes
             callback = event.progress(upload=True)
-            upfile = await event.client.fast.upload(file, progress_callback=callback)
+            upfile = await event.client.upload_file(file, progress_callback=callback)
             await event.client.send_file(event.chat_id, upfile, caption=getmsg.text, attributes=attributes)
             os.remove(file)
         else:
