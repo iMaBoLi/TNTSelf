@@ -47,6 +47,8 @@ async def editmodechanger(event):
 async def editmodes(event):
     if not event.raw_text: return
     editmode = event.client.DB.get_key("EDIT_MODE") or ""
+    if editmode == "Random":
+        editmode = random.choice(list(client.functions.EDITS.keys()))
     if editmode in ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]:
         emode = client.functions.EDITS[editmode]
         await event.edit(emode + event.raw_text + emode)
@@ -70,3 +72,4 @@ async def editmodes(event):
             emode = client.functions.EDITS[emode]
             newtext += f"{emode}{word}{emode} "
         await event.edit(newtext)
+    
