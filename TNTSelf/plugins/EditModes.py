@@ -1,4 +1,5 @@
 from TNTSelf import client
+import random
 
 __INFO__ = {
     "Category": "Practical",
