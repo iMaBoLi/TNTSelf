@@ -24,7 +24,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "not": "**{STR} The Stories For {}** ( {} ) **Is Not Found!**",
     "sending": "**{STR} The Stories For {}** ( {} ) **Is Sending ...**",
-    "caption": "**{STR} Story:** ( `{}` )\n**{STR} {}:** ( `{}` )",
+    "caption": "**{STR} Story:** ( `{}` )\n**{STR} {}:** ( {} )",
     "sended": "**{STR} The Stories For {}** ( {} ) **Is Sended!**",
     "notpin": "**{STR} The Pinned Stories For {}** ( {} ) **Is Not Found!**",
     "sendingpin": "**{STR} The Pinned Stories For {}** ( {} ) **Is Sending ...**",
