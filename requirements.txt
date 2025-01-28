@@ -34,6 +34,5 @@ Wand
 google-play-scraper
 googlesearch-python
 
-https://github.com/devgaganin/devgagantools
 git+https://github.com/yt-dlp/yt-dlp
 git+https://github.com/alexmercerind/youtube-search-python
