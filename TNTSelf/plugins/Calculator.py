@@ -72,7 +72,7 @@ async def calculator(event):
 
 @client.Inline(pattern="Calc")
 async def inlinecalculator(event):
-    data = event.client.DB.get_key("CALCULATOR") or "Empty"
+    data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
     text = client.getstrings(STRINGS)["calc"].format(data)
     buttons = get_calc_buttons()
     await event.answer([event.builder.article("TNTSelf - Calculator", text=text, buttons=buttons)])
