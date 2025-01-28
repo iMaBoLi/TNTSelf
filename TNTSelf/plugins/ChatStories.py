@@ -28,7 +28,7 @@ STRINGS = {
     "sended": "**{STR} The Stories For {}** ( {} ) **Is Sended!**",
     "notpin": "**{STR} The Pinned Stories For {}** ( {} ) **Is Not Found!**",
     "sendingpin": "**{STR} The Pinned Stories For {}** ( {} ) **Is Sending ...**",
-    "captionpin": "**{STR} Pinned Story:** ( `{}` )\n**{STR} {}:** ( `{}` )",
+    "captionpin": "**{STR} Pinned Story:** ( `{}` )\n**{STR} {}:** ( {} )",
     "sendedpin": "**{STR} The Pinned Stories For {}** ( {} ) **Is Sended!**",
 }
 
