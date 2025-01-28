@@ -92,7 +92,10 @@ def mention(info, custom=None, userid=True):
         else:
             return men
     else:
-        return f"[{custom}](https://t.me/c/{info.id}/-1)"
+        if info.username:
+            men = f"[{custom}](https://t.me/{info.username})"
+        else:
+            return f"[{custom}](https://t.me/c/{info.id}/-1)"
 
 def mediatype(event):
     if not event or not event.file: return None
