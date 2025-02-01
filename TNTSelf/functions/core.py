@@ -17,9 +17,10 @@ def getstrings(STRINGS):
 
 def checkCmd(text):
     for command in client.COMMANDS:
-        search = re.search(command, text)
-        if search:
-            return command
+        if text:
+            search = re.search(command, text)
+            if search:
+                return command
     return None
 
 def create_font(newtime, timefont):
