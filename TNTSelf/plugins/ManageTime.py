@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import functions
 from .Variebels import add_items
 import aiocron
+import asyncio
 import random
 
 async def namechanger():
@@ -33,5 +34,9 @@ async def biochanger():
             except:
                 pass
 
-aiocron.crontab("*/1 * * * *", func=namechanger)
-aiocron.crontab("*/5 * * * *", func=biochanger)
+@aiocron.crontab("*/1 * * * *")
+async def biochanger():
+    await asyncio.sleep(0.8)
+    await namechanger()
+    await biochanger()
+    
