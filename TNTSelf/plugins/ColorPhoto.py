@@ -41,3 +41,20 @@ async def colorphoto(event):
     os.remove(photo)
     os.remove(newphoto)
     await event.delete()
+    
+@client.Command(command="SColor2 (Red|Blue|Green|Yellow|Purple|Orange|Pink|Gray|Gold)")
+async def colorphoto2(event):
+    await event.edit(client.STRINGS["wait"])
+    color = event.pattern_match.group(1).title()
+    if reply:= event.checkReply(["Photo"]):
+        return await event.edit(reply)
+    photo = await event.reply_message.download_media(event.client.PATH)
+    newphoto = event.client.PATH + f"ColorPhoto-{str(color)}.jpg"
+    img = Image.open(photo).convert("L")
+    newimg = ImageOps.colorize(img, black=color.lower(), white=color.lower())
+    newimg.save(newphoto)
+    caption = client.getstrings(STRINGS)["color"].format(color)
+    await event.client.send_file(event.chat_id, newphoto, caption=caption)        
+    os.remove(photo)
+    os.remove(newphoto)
+    await event.delete()
