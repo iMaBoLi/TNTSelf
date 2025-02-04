@@ -31,7 +31,7 @@ async def colorphoto(event):
     color = event.pattern_match.group(1).title()
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    photo = await event.reply_message.download_media(client.PATH)
+    photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + f"ColorPhoto-{str(color)}.jpg"
     img = Image.open(photo).convert("L")
     newimg = ImageOps.colorize(img, black=color.lower(), white="white")
