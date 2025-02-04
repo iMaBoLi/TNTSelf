@@ -51,7 +51,7 @@ async def colorphoto2(event):
     photo = await event.reply_message.download_media(event.client.PATH)
     newphoto = event.client.PATH + f"ColorPhoto-{str(color)}.jpg"
     img = Image.open(photo).convert("L")
-    newimg = ImageOps.colorize(img, black=color.lower(), white=color.lower())
+    newimg = ImageOps.colorize(img, black="black", white=color.lower())
     newimg.save(newphoto)
     caption = client.getstrings(STRINGS)["color"].format(color)
     await event.client.send_file(event.chat_id, newphoto, caption=caption)        
