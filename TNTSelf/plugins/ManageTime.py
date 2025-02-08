@@ -22,7 +22,7 @@ async def namechanger():
             except:
                 pass
 
-@aiocron.crontab("*/1 * * * *")
+@aiocron.crontab("*/5 * * * *")
 async def biochanger():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
