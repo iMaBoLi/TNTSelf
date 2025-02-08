@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import functions, types
-from jdatetime import datetime
+from datetime import datetime
+from jdatetime import datetime as jdatetime
 import random
 import re
 
@@ -41,9 +42,10 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
     VARS = {}
     NEWTEXT = text
     if time:
-        jtime = datetime.now()
+        dtime = datetime.now()
+        jtime = jdatetime.now()
         TIMEVARS = {
-            "TIME": jtime.strftime("%H:%M"),
+            "TIME": dtime.strftime("%H:%M"),
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
             "DAY": jtime.strftime("%A"),
             "MONTH": jtime.strftime("%B"),
