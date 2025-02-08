@@ -5,6 +5,7 @@ import aiocron
 import asyncio
 import random
 
+@aiocron.crontab("*/1 * * * *")
 async def namechanger():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -21,6 +22,7 @@ async def namechanger():
             except:
                 pass
 
+@aiocron.crontab("*/1 * * * *")
 async def biochanger():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -33,10 +35,3 @@ async def biochanger():
                 await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
             except:
                 pass
-
-@aiocron.crontab("*/1 * * * *")
-async def biochanger():
-    await asyncio.sleep(0.8)
-    await namechanger()
-    await biochanger()
-    
