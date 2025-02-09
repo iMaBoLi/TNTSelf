@@ -19,9 +19,10 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "setapi": "**{STR} The Gemini ApiKey** ( `{}` ) **Has Been Saved!**",
     "noapi": "**{STR} The Gemini ApiKey Is Not Saved!**",
-    "getch": "**{STR} Geeting Gemini Result For Question** ( `{}` ) **...**",
-    "erch": "**{STR} The Gemini Result Not Received!**\n\n`{}`",
-    "result": "**{STR} Question** ( `{}` ):\n\n**Gemini:** ( `{}` )",
+    "getgem": "**{STR} Geeting Gemini Result For Question** ( `{}` ) **...**",
+    "invkeygem": "**{STR} The Gemini ApiKey Is Invalid!**",
+    "ergem": "**{STR} The Gemini Result Not Received!**\n\n`{}`",
+    "resgem": "**{STR} Question** ( `{}` ):\n\n**Gemini:**",
     "getim": "**{STR} Geeting Gemini Photo For Query** ( `{}` ) **...**",
     "erim": "**{STR} The Gemini Photo Not Created!**\n\n`{}`",
     "caption": "**{STR} The Gemini Photo For Query** ( `{}` ) **Created!**"
@@ -33,23 +34,6 @@ async def savegeminiapi(event):
     api = event.pattern_match.group(1)
     client.DB.set_key("GEMINI_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
-
-CONVERSATIONS = {}
-
-async def gpt_response(query, chat_id):
-    apikey = client.DB.get_key("GEMINI_APIKEY")
-    geminiclient = genai.Client(api_key=apikey)
-    global CONVERSATIONS
-    messages = CONVERSATIONS.get(chat_id, [])
-    messages.append({"role": "User", "content": query})
-    response = await geminiclient.aio.models.generate_content(
-        model="gemini-2.0-flash", 
-        contents=query,
-    )
-    result = response.text
-    messages.append({"role": "Gemini", "content": result})
-    CONVERSATIONS[chat_id] = messages
-    return result
     
 @client.Command(command="GemText (.*)")
 async def geminichat(event):
@@ -58,33 +42,58 @@ async def geminichat(event):
     apikey = client.DB.get_key("GEMINI_APIKEY")
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["noapi"])
-    await event.edit(client.getstrings(STRINGS)["getch"].format(query))
+    await event.edit(client.getstrings(STRINGS)["getgem"].format(query))
     try:
-        result = await gpt_response(query, event.chat_id)
+        geminiclient = genai.Client(api_key=apikey)
+        response = await geminiclient.aio.models.generate_content(
+            model="gemini-2.0-flash", 
+            contents=query,
+        )
+        result = response.text
     except Exception as error:
-        return await event.edit(client.getstrings(STRINGS)["erch"].format(error))
-    text = client.getstrings(STRINGS)["result"].format(query, result)
-    await event.respond(text)
-    await event.delete()
+        if "API key not valid. Please pass a valid API key." in error:
+            return await event.edit(client.getstrings(STRINGS)["invkeygem"])
+        else:
+            return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
+    text = client.getstrings(STRINGS)["resgem"].format(query)
+    await event.edit(text)
+    result = result if len(result) <= 4000 else result[:4000] + "  ...."
+    await event.reply(result)
     
-@client.Command(command="geminiPhoto (.*)")
+@client.Command(command="GemPhoto (.*)")
 async def geminiphoto(event):
     await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(genimgaes(event))
+    
+async def genimgaes(event):
     query = event.pattern_match.group(1)
-    if not client.DB.get_key("GEMINI_APIKEY"):
+    apikey = client.DB.get_key("GEMINI_APIKEY")
+    if not apikey:
         return await event.edit(client.getstrings(STRINGS)["noapi"])
-    if not opengemini.api_key:
-        opengemini.api_key = client.DB.get_key("GEMINI_APIKEY")
     await event.edit(client.getstrings(STRINGS)["getim"].format(query))
     try:
-        result = await opengemini.Image.acreate(prompt=query, n=3, size="1024x1024")
+        geminiclient = genai.Client(api_key=apikey)
+        gen_images = await geminiclient.aio.models.generate_image(
+            model="imagen-3.0-generate-001",
+            prompt=query,
+            config=genai.types.GenerateImageConfig(
+                number_of_images=3,
+                safety_filter_level="BLOCK_ONLY_HIGH",
+                person_generation="ALLOW_ADULT",
+                aspect_ratio="3:4",
+                negative_prompt="Outside",
+            ) 
+        )
     except Exception as error:
-        return await event.edit(client.getstrings(STRINGS)["erim"].format(error))
+        if "API key not valid. Please pass a valid API key." in error:
+            return await event.edit(client.getstrings(STRINGS)["invkeygem"])
+        else:
+            return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
     files = []
-    for i, media in enumerate(result["data"], 1):
-        filename = query + "-" + str(i) + ".jpg"
+    for i, image in enumerate(gen_images.generated_images):
+        filename = query[:10] + "-" + str(i) + ".jpg"
         with open(filename, "wb") as f:
-            f.write(requests.get(media["url"]).content)
+            f.write(image.image.image_bytes)
         files.append(filename)
     caption = client.getstrings(STRINGS)["caption"].format(query)
     await client.send_file(event.chat_id, files, caption=caption)
