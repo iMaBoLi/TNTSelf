@@ -73,7 +73,7 @@ async def genimgaes(event):
     try:
         geminiclient = genai.Client(api_key=apikey)
         gen_images = await geminiclient.aio.models.generate_images(
-            model="imagen-3.0-generate-001",
+            model="gemini-1.0-pro-vision-latest",
             prompt=query,
             config=genai.types.GenerateImagesConfig(
                 number_of_images=3,
