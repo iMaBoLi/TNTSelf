@@ -50,7 +50,7 @@ async def geminichat(event):
         )
         result = response.text
     except Exception as error:
-        if "API key not valid. Please pass a valid API key." in error:
+        if "API key not valid. Please pass a valid API key." in str(error):
             return await event.edit(client.getstrings(STRINGS)["invkeygem"])
         else:
             return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
@@ -84,7 +84,7 @@ async def genimgaes(event):
             ) 
         )
     except Exception as error:
-        if "API key not valid. Please pass a valid API key." in error:
+        if "API key not valid. Please pass a valid API key." in str(error):
             return await event.edit(client.getstrings(STRINGS)["invkeygem"])
         else:
             return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
