@@ -38,11 +38,11 @@ CONVERSATIONS = {}
 
 async def gpt_response(query, chat_id):
     apikey = client.DB.get_key("GEMINI_APIKEY")
-    client = genai.Client(api_key=apikey)
+    geminiclient = genai.Client(api_key=apikey)
     global CONVERSATIONS
     messages = CONVERSATIONS.get(chat_id, [])
     messages.append({"role": "User", "content": query})
-    response = await client.aio.models.generate_content(
+    response = await geminiclient.aio.models.generate_content(
         model="gemini-2.0-flash", 
         contents=query,
     )
