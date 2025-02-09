@@ -75,7 +75,7 @@ async def genimgaes(event):
         gen_images = await geminiclient.aio.models.generate_images(
             model="imagen-3.0-generate-001",
             prompt=query,
-            config=genai.types.GenerateImageConfig(
+            config=genai.types.GenerateImagesConfig(
                 number_of_images=3,
                 safety_filter_level="BLOCK_ONLY_HIGH",
                 person_generation="ALLOW_ADULT",
