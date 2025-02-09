@@ -1,5 +1,5 @@
 from TNTSelf import client
-from google import gengemini
+from google import genai
 import requests
 
 __INFO__ = {
