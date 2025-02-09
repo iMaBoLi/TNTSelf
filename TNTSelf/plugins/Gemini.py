@@ -29,7 +29,7 @@ STRINGS = {
 
 @client.Command(command="SetGeminiKey (.*)")
 async def savegeminiapi(event):
-    await event.edit(client.STRINGS["wgeminit"])
+    await event.edit(client.STRINGS["wait"])
     api = event.pattern_match.group(1)
     client.DB.set_key("GEMINI_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
@@ -53,7 +53,7 @@ async def gpt_response(query, chat_id):
     
 @client.Command(command="GemText (.*)")
 async def geminichat(event):
-    await event.edit(client.STRINGS["wgeminit"])
+    await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
     apikey = client.DB.get_key("GEMINI_APIKEY")
     if not apikey:
@@ -69,7 +69,7 @@ async def geminichat(event):
     
 @client.Command(command="geminiPhoto (.*)")
 async def geminiphoto(event):
-    await event.edit(client.STRINGS["wgeminit"])
+    await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
     if not client.DB.get_key("GEMINI_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["noapi"])
