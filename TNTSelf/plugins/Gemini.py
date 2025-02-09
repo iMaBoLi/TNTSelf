@@ -23,9 +23,8 @@ STRINGS = {
     "invkeygem": "**{STR} The Gemini ApiKey Is Invalid!**",
     "ergem": "**{STR} The Gemini Result Not Received!**\n\n`{}`",
     "resgem": "**{STR} Question** ( `{}` ):\n\n**Gemini:**",
-    "getim": "**{STR} Geeting Gemini Photo For Query** ( `{}` ) **...**",
-    "erim": "**{STR} The Gemini Photo Not Created!**\n\n`{}`",
-    "caption": "**{STR} The Gemini Photo For Query** ( `{}` ) **Created!**"
+    "getimg": "**{STR} Geeting Gemini Photo For Prompt** ( `{}` ) **...**",
+    "caption": "**{STR} The Gemini Photo For Prompt** ( `{}` ) **Created!**"
 }
 
 @client.Command(command="SetGeminiKey (.*)")
@@ -70,7 +69,7 @@ async def genimgaes(event):
     apikey = client.DB.get_key("GEMINI_APIKEY")
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["noapi"])
-    await event.edit(client.getstrings(STRINGS)["getim"].format(query))
+    await event.edit(client.getstrings(STRINGS)["getimg"].format(query))
     try:
         geminiclient = genai.Client(api_key=apikey)
         gen_images = await geminiclient.aio.models.generate_images(
