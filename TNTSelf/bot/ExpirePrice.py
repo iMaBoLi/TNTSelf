@@ -2,20 +2,20 @@ from TNTSelf import client
 from .Menus import back_menu
 
 STRINGS = {
-    "cprice": """
-**{STR} Coins Prices:**\n
-**🪙  5 Coin :** ( `7,000T` )
-**🪙 10 Coin :** ( `11,000T` )
-**🪙 20 Coin :** ( `23,000T` )
-**🪙 30 Coin :** ( `30,000T` )
-**🪙 60 Coin :** ( `57,000T` )
-**🪙 90 Coin :** ( `75,000T` )\n
-**⚠️ Each Coin Equals One Day! ⚠️**\n
-**{STR} Buy Coins: @iTsAboliF**
+    "expireprice": """
+**{STR} Expire Prices:**\n
+┄┄┄•✾•┄┄┄\n
+**> [ 1 ] Month :** ( `30,000 T` )\n
+**> [ 2 ] Month :** ( `55,000 T` )\n
+**> [ 3 ] Month :** ( `80,000 T` )\n
+**> [ 4 ] Month :** ( `100,000 T` )\n
+**> [ 6 ] Month :** ( `120,000 T` )\n
+┄┄┄•✾•┄┄┄\n
+**⚠️ Please Visit The Expire Purchase Section For Buy Expires!**
 """,
 }
 
-@client.Callback(data="CoinPrice", onlysubs=False)
-async def coinprice(event):
-    text = client.getstrings(STRINGS)["cprice"]
+@client.Callback(data="ExpirePrice", onlysubs=False)
+async def expireprices(event):
+    text = client.getstrings(STRINGS)["expireprice"]
     await event.edit(text, buttons=back_menu)
