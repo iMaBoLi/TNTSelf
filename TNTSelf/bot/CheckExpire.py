@@ -24,7 +24,7 @@ async def checkexpires():
                 await uninstall_self(userid)
                 text = client.getstrings(STRINGS)["ended"]
                 await client.bot.send_message(userid, text)
-            elif expires in [2, 5, 60, 1440, 2880, 4320, 7200]:
+            elif expires in [5, 60, 1440, 2880, 4320, 7200]:
                 text = client.getstrings(STRINGS)["ending"].format(client.functions.convert_time(expires))
                 await client.bot.send_message(userid, text)
         if data["Expires"] == 0:
