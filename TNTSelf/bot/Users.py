@@ -4,13 +4,13 @@ from .Menus import user_menu
 
 STRINGS = {
     "user": "**{STR} Welcome To Users Panel:**\n\n**{STR} UserID:** ( `{}` )",
-    "addcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
-    "delcoin": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Coins:** ( `{}` )\n**{STR} All Coins:** ( `{}` )",
-    "useraddcoin": "**{STR} The** ( `{}` ) **Coin Is Added To Your Coins!**\n**{STR} All Coins:** ( `{}` )",
-    "userdelcoin": "**{STR} The** ( `{}` ) **Coin From Your Coins Deleted!**\n**{STR} All Coins:** ( `{}` )",
+    "addexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Expire:** ( `{}` )\n**{STR} Expire:** ( `{}` )",
+    "delexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Expire:** ( `{}` )\n**{STR} Expire:** ( `{}` )",
+    "useraddexpire": "**{STR} The** ( `{}` ) **Is Added To Your Expires!**\n**{STR} Expire:** ( `{}` )",
+    "userdelexpire": "**{STR} The** ( `{}` ) **From Your Expires Deleted!**\n**{STR} Expire:** ( `{}` )",
     "getid": "**{STR} Send UserId To Get Panel For This User:**",
-    "getadd": "**{STR} Send Coins Count To Add For User:** ( `{}` )",
-    "getdel": "**{STR} Send Coins Count To Delete Of User:** ( `{}` )",
+    "getadd": "**{STR} Send Expires Count To Add For User:** ( `{}` )",
+    "getdel": "**{STR} Send Expires Count To Delete Of User:** ( `{}` )",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
@@ -25,33 +25,33 @@ async def userpanel(event):
     await event.reply(text, buttons=buttons)
     
 @client.Callback(data="AddCoin\\:(.*)", onlysubs=False)
-async def adducoin(event):
+async def adduexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getadd"].format(userid))
         response = await conv.get_response(send.id)
         count = int(response.text)
     data = client.DB.get_key(userid)
-    data["Coins"] += count
+    data["Expires"] += count
     client.DB.set_key(userid, data)
-    text = client.getstrings(STRINGS)["addcoin"].format(userid, count, data["Coins"])
+    text = client.getstrings(STRINGS)["addexpire"].format(userid, client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
     await event.reply(text)
-    text = client.getstrings(STRINGS)["useraddcoin"].format(count, data["Coins"])
+    text = client.getstrings(STRINGS)["useraddexpire"].format(client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
     await client.bot.send_message(userid, text)
     
 @client.Callback(data="DelCoin\\:(.*)", onlysubs=False)
-async def delucoin(event):
+async def deluexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getdel"].format(userid))
         response = await conv.get_response(send.id)
         count = int(response.text)
     data = client.DB.get_key(userid)
-    data["Coins"] -= count
-    if data["Coins"] < 0:
-        data["Coins"] = 0
+    data["Expires"] -= count
+    if data["Expires"] < 0:
+        data["Expires"] = 0
     client.DB.set_key(userid, data)
-    text = client.getstrings(STRINGS)["delcoin"].format(userid, count, data["Coins"])
+    text = client.getstrings(STRINGS)["delexpire"].format(userid, client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
     await event.reply(text)
-    text = client.getstrings(STRINGS)["userdelcoin"].format(count, data["Coins"])
+    text = client.getstrings(STRINGS)["userdelexpire"].format(client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
     await client.bot.send_message(userid, text)
