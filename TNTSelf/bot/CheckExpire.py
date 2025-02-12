@@ -1,5 +1,6 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
+from .Menus import convert_expire
 import aiocron
 
 STRINGS = {
@@ -25,7 +26,7 @@ async def checkexpires():
                 text = client.getstrings(STRINGS)["ended"]
                 await client.bot.send_message(userid, text)
             elif expires in [5, 60, 1440, 2880, 4320, 7200]:
-                text = client.getstrings(STRINGS)["ending"].format(client.functions.convert_time(expires))
+                text = client.getstrings(STRINGS)["ending"].format(convert_expire(expires))
                 await client.bot.send_message(userid, text)
         if data["Expires"] == 0:
             await uninstall_self(userid)
