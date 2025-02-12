@@ -24,7 +24,7 @@ async def userpanel(event):
     buttons = user_menu(userid)
     await event.reply(text, buttons=buttons)
     
-@client.Callback(data="AddCoin\\:(.*)", onlysubs=False)
+@client.Callback(data="AddExpire\\:(.*)", onlysubs=False)
 async def adduexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
@@ -39,7 +39,7 @@ async def adduexpire(event):
     text = client.getstrings(STRINGS)["useraddexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
     
-@client.Callback(data="DelCoin\\:(.*)", onlysubs=False)
+@client.Callback(data="DelExpire\\:(.*)", onlysubs=False)
 async def deluexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
