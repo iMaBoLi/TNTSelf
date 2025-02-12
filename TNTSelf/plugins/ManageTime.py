@@ -34,6 +34,6 @@ async def biochanger():
                 pass
             
 namechange = CronJob(name="NameChanger").every(1).minute.go(namechanger)
-biochange = CronJob(name="BioChanger").every(1).minute.go(biochanger)
+biochange = CronJob(name="BioChanger").every(5).minute.go(biochanger)
 client.CronJob.add_job(namechange)
 client.CronJob.add_job(biochange)
