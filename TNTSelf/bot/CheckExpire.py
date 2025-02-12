@@ -1,5 +1,6 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
+from async_cron.job import CronJob
 import aiocron
 
 STRINGS = {
@@ -8,6 +9,12 @@ STRINGS = {
     "dedcoin": "**{STR} Oww, One Coin Was Deducted From Your Coins! ♻️**\n\n**🪙 Coins:** ( `{}` )",
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
+
+async def myjob():
+    await client.bot.send_message(client.REALM, "TEST")
+
+myjob = CronJob(name="Test").every(50).second.go(myjob)
+client.CronJob.add_job(myjob)
 
 @aiocron.crontab("0 0 * * *")
 async def checkcoins():
