@@ -20,7 +20,7 @@ def BotCommand(
                 SELFINFO = client.DB.get_key(event.sender_id)
                 if not SELFINFO:
                     SELFINFO = {
-                        "Coins": 1,
+                        "Expires": 1440,
                         "Runned": False,
                         "Phone": 0,
                     }
