@@ -33,7 +33,7 @@ async def checkcoins():
         if data["Coins"] == 0:
             await uninstall_self(userid)
             
-chcoins = CronJob(name="CheckCoins").every(1).hour.go(checkcoins)
+chcoins = CronJob(name="CheckCoins").every(1).minute.go(checkcoins)
 client.CronJob.add_job(chcoins)
 
 async def checkself():
