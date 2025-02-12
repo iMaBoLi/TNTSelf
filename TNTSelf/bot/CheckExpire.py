@@ -1,7 +1,6 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
 from async_cron.job import CronJob
-import aiocron
 
 STRINGS = {
     "ended": "**{STR} Your Coins🪙 Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
@@ -10,13 +9,6 @@ STRINGS = {
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
-async def myjob():
-    await client.bot.send_message(client.REALM, "TEST")
-
-myjob = CronJob(name="Test").every(50).second.go(myjob)
-client.CronJob.add_job(myjob)
-
-@aiocron.crontab("0 0 * * *")
 async def checkcoins():
     allclients = client.clients
     for userid in allclients:
@@ -40,8 +32,10 @@ async def checkcoins():
                 await client.bot.send_message(userid, text)
         if data["Coins"] == 0:
             await uninstall_self(userid)
+            
+chcoins = CronJob(name="CheckCoins").every(1).hour.go(checkcoins)
+client.CronJob.add_job(chcoins)
 
-@aiocron.crontab("*/1 * * * *")
 async def checkself():
     allclients = client.clients
     for userid in allclients:
@@ -59,3 +53,6 @@ async def checkself():
             if not data["Runned"]:
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
+
+chself = CronJob(name="CheckSelf").every(30).second.go(checkself)
+client.CronJob.add_job(chself)
