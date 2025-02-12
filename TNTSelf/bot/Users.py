@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import types, Button
-from .Menus import user_menu
+from .Menus import user_menu, convert_expire
 
 STRINGS = {
     "user": "**{STR} Welcome To Users Panel:**\n\n**{STR} UserID:** ( `{}` )",
@@ -34,9 +34,9 @@ async def adduexpire(event):
     data = client.DB.get_key(userid)
     data["Expires"] += count
     client.DB.set_key(userid, data)
-    text = client.getstrings(STRINGS)["addexpire"].format(userid, client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
+    text = client.getstrings(STRINGS)["addexpire"].format(userid, convert_expire(count), convert_expire(data["Expires"]))
     await event.reply(text)
-    text = client.getstrings(STRINGS)["useraddexpire"].format(client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
+    text = client.getstrings(STRINGS)["useraddexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
     
 @client.Callback(data="DelCoin\\:(.*)", onlysubs=False)
@@ -51,7 +51,7 @@ async def deluexpire(event):
     if data["Expires"] < 0:
         data["Expires"] = 0
     client.DB.set_key(userid, data)
-    text = client.getstrings(STRINGS)["delexpire"].format(userid, client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
+    text = client.getstrings(STRINGS)["delexpire"].format(userid, convert_expire(count), convert_expire(data["Expires"]))
     await event.reply(text)
-    text = client.getstrings(STRINGS)["userdelexpire"].format(client.functions.convert_time(count), client.functions.convert_time(data["Expires"]))
+    text = client.getstrings(STRINGS)["userdelexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
