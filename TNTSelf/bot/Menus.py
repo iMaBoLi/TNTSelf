@@ -3,10 +3,22 @@ from telethon import Button
 
 ESPACE = "┈━━══━━┈"
 
+def convert_expire(minutes):
+    hours, minutes = divmod(minutes, 60)
+    days, hours = divmod(hours, 24)
+    result = (
+        ((f" [{days}] Day |") if days else "")
+        + ((f" [{hours}] Hour |") if hours else "")
+        + ((f" [{minutes}] Minute") if minutes else "")
+    )
+    if result.endswith(":"):
+        return result[:-1]
+    return result
+
 def main_menu(userid):
     data = client.DB.get_key(userid)
     expire = data["Expires"]
-    strexpire = client.functions.convert_time(expire)
+    strexpire = convert_expire(expire)
     runned = data["Runned"]
     menu = [
         [Button.inline("WTF? 🤔", data="WTF")],
