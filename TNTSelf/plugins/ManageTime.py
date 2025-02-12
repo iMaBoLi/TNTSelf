@@ -34,4 +34,4 @@ async def biochanger():
                 pass
             
 aiocron.crontab("*/1 * * * *", namechanger)
-aiocron.crontab("*/1 * * * *", biochanger)
+aiocron.crontab("*/5 * * * *", biochanger)
