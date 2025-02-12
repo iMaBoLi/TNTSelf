@@ -7,9 +7,9 @@ def convert_expire(minutes):
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
     result = (
-        ((f"[{days}] Day |") if days else "")
-        + ((f" [{hours}] Hour |") if hours else "")
-        + ((f" [{minutes}] Minute") if minutes else "")
+        ((f"{days} Day |") if days else "")
+        + ((f" {hours} Hour |") if hours else "")
+        + ((f" {minutes} Minute") if minutes else "")
     )
     if result.startswith(" "):
         result = result[1:]
