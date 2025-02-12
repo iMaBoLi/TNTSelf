@@ -15,6 +15,8 @@ def convert_expire(minutes):
         result = result[1:]
     if result.endswith("|"):
         result = result[:-2]
+    if not result:
+        result = "0 Days"
     return result
 
 def main_menu(userid):
