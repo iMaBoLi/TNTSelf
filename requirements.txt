@@ -22,7 +22,6 @@ PyGithub
 shazamio
 wikipedia
 aiocron
-async-cron
 bs4
 image_slicer
 jdatetime
