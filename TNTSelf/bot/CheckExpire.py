@@ -3,35 +3,31 @@ from .Uninstall import uninstall_self
 import aiocron
 
 STRINGS = {
-    "ended": "**{STR} Your Coins🪙 Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
-    "ending": "**{STR} Your Coins Is Ending! ♻️**\n\n**🪙 Coins:** ( `{}` )",
-    "dedcoin": "**{STR} Oww, One Coin Was Deducted From Your Coins! ♻️**\n\n**🪙 Coins:** ( `{}` )",
+    "ended": "**{STR} Your Expire Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
+    "ending": "**{STR} Your Expire Is Ending! ♻️**\n\n**• Expire:** ( `{}` )",
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
 @aiocron.crontab("*/1 * * * *")
-async def checkcoins():
+async def checkexpires():
     allclients = client.clients
     for userid in allclients:
         data = client.DB.get_key(userid)
-        if data["Coins"] < 0:
-            data["Coins"] = 0
+        if data["Expires"] < 0:
+            data["Expires"] = 0
             client.DB.set_key(userid, data)
-        if data["Coins"] > 0 and data["Runned"]:
-            data["Coins"] -= 1
+        if data["Expires"] > 0 and data["Runned"]:
+            data["Expires"] -= 1
             client.DB.set_key(userid, data)
-            coins = data["Coins"]
-            if coins == 0:
+            expires = data["Expires"]
+            if expires == 0:
                 await uninstall_self(userid)
                 text = client.getstrings(STRINGS)["ended"]
                 await client.bot.send_message(userid, text)
-            elif coins <= 10 and round(coins % 2) == 0:
-                text = client.getstrings(STRINGS)["ending"].format(coins)
+            elif expires in [2, 5, 60, 1440, 2880, 4320, 7200]:
+                text = client.getstrings(STRINGS)["ending"].format(client.functions.convert_time(expires))
                 await client.bot.send_message(userid, text)
-            else:
-                text = client.getstrings(STRINGS)["dedcoin"].format(coins)
-                await client.bot.send_message(userid, text)
-        if data["Coins"] == 0:
+        if data["Expires"] == 0:
             await uninstall_self(userid)
 
 @aiocron.crontab("*/1 * * * *")
