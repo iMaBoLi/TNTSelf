@@ -3,8 +3,8 @@ from .Menus import back_menu
 
 STRINGS = {
     "buy": """
-  **{STR} Buy Coin:**\n
-     **@iTsAboliF**
+  **{STR} Coming Soon ...**\n\n
+       **@iTsAboliF**
 """,
 }
 
