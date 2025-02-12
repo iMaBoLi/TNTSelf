@@ -1,11 +1,9 @@
 from TNTSelf import client
 from telethon import functions
 from .Variebels import add_items
-import aiocron
-import asyncio
+from async_cron.job import CronJob
 import random
 
-@aiocron.crontab("*/1 * * * *")
 async def namechanger():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -22,7 +20,6 @@ async def namechanger():
             except:
                 pass
 
-@aiocron.crontab("*/5 * * * *")
 async def biochanger():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -35,3 +32,8 @@ async def biochanger():
                 await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
             except:
                 pass
+            
+namechange = CronJob(name="NameChanger").every(1).minute.go(namechanger)
+biochange = CronJob(name="BioChanger").every(1).minute.go(biochanger)
+client.CronJob.add_job(namechange)
+client.CronJob.add_job(biochange)
