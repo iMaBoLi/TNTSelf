@@ -5,13 +5,14 @@ ESPACE = "┈━━══━━┈"
 
 def main_menu(userid):
     data = client.DB.get_key(userid)
-    coins = data["Expires"]
+    expire = data["Expires"]
+    strexpire = client.functions.convert_time(expire)
     runned = data["Runned"]
     menu = [
         [Button.inline("WTF? 🤔", data="WTF")],
         [Button.inline("Self Help 🗒", data="UsersHelp"), Button.inline("️Expire Price 💎", data=f"ExpirePrice")],
         [Button.inline("Buy Expire 💶", data="BuyExpire")],
-        [Button.inline(f": ( {coins} )", data="Empty:2")],
+        [Button.inline(f"• Expire : ( {strexpire} )", data="Empty:2")],
     ]
     if runned and userid in client.clients:
         runnedbts = [
@@ -20,7 +21,7 @@ def main_menu(userid):
         ]
         for rnbts in runnedbts:
             menu.append(rnbts)
-    elif coins:
+    elif expire:
         expbts = [
             [Button.inline(ESPACE, data="Empty:5")],
             [Button.inline("• Install Self ✅", data="InstallSelf")],
@@ -31,10 +32,10 @@ def main_menu(userid):
     
 def user_menu(userid):
     data = client.DB.get_key(userid)
-    coins = data["Expires"]
+    expire = data["Expires"]
     runned = "✔" if data["Runned"] else "✖"
     menu = [
-        [Button.inline(f"🪙 Expires: ( {coins} )", data="Empty:6")],
+        [Button.inline(f"• Expire : ( {expire} )", data="Empty:6")],
         [Button.inline(f"• Runned: ( {runned} )", data="Empty:7")],
         [Button.inline(ESPACE, data="Empty:8")],
         [Button.inline("• Add Expire •", data=f"AddExpire:{userid}"), Button.inline("• Del Expire •", data=f"DelExpire:{userid}")],
