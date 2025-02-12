@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import functions
 from .Variebels import add_items
-from async_cron.job import CronJob
+import aiocron
 import random
 
 async def namechanger():
@@ -33,7 +33,5 @@ async def biochanger():
             except:
                 pass
             
-namechange = CronJob(name="NameChanger").every(1).minute.go(namechanger)
-biochange = CronJob(name="BioChanger").every(5).minute.go(biochanger)
-client.CronJob.add_job(namechange)
-client.CronJob.add_job(biochange)
+aiocron.crontab("*/1 * * * *", namechanger)
+aiocron.crontab("*/1 * * * *", biochanger)
