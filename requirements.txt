@@ -22,6 +22,7 @@ PyGithub
 shazamio
 wikipedia
 aiocron
+async-cron
 bs4
 image_slicer
 jdatetime
@@ -33,6 +34,7 @@ qrcode
 Wand
 google-play-scraper
 googlesearch-python
+google-genai
 
 git+https://github.com/yt-dlp/yt-dlp
 git+https://github.com/alexmercerind/youtube-search-python
