@@ -5,6 +5,8 @@ STRINGS = {
     "expireprice": """
 **{STR} Expire Prices:**\n
 ┄┄┄•✾•┄┄┄\n
+**> [ 7 ] Day :** ( `10,000 T` )\n
+**> [ 15 ] Day :** ( `15,000 T` )\n
 **> [ 1 ] Month :** ( `30,000 T` )\n
 **> [ 2 ] Month :** ( `55,000 T` )\n
 **> [ 3 ] Month :** ( `80,000 T` )\n
