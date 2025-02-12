@@ -7,12 +7,14 @@ def convert_expire(minutes):
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
     result = (
-        ((f" [{days}] Day |") if days else "")
+        ((f"[{days}] Day |") if days else "")
         + ((f" [{hours}] Hour |") if hours else "")
         + ((f" [{minutes}] Minute") if minutes else "")
     )
-    if result.endswith(":"):
-        return result[:-1]
+    if result.startswith(" "):
+        result = result[1:]
+    if result.endswith("|"):
+        result = result[:-2]
     return result
 
 def main_menu(userid):
