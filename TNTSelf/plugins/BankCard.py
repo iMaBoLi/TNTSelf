@@ -31,7 +31,7 @@ STRINGS = {
     "card": "**{STR} Card Number:** ( `{}` )\n\n**{STR} Card Name:** ( `{}` )",
 }
 
-@client.Command(command="SetCard \\'(.*)\\' (.*)")
+@client.Command(command=r"SetCard\s+'(\d{16})'\s+(.+)")
 async def setcard(event):
     await event.edit(client.STRINGS["wait"])
     cnumber = str(event.pattern_match.group(1))
