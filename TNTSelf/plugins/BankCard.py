@@ -7,17 +7,17 @@ __INFO__ = {
         "Help": "To Save Your Bank Card In Self And Get Information!",
         "Commands": {
             "{CMD}SetCard '<Number>' <Name>": {
-               "Help": "To Set Card Info",
+                "Help": "To Set Card Info",
                 "Input": {
-                    "<Number>" : "Your Card Number",
-                    "<Name>" : "Your Name In Card",
+                    "<Number>": "Your Card Number",
+                    "<Name>": "Your Name In Card",
                 },
             },
             "{CMD}DelCard": {
-               "Help": "To Delete Card Info",
+                "Help": "To Delete Card Info",
             },
             "{CMD}Card": {
-               "Help": "To Get Saved Card Info",
+                "Help": "To Get Saved Card Info",
             },
         },
     },
@@ -39,7 +39,7 @@ async def setcard(event):
     newcard = {"NUMBER": cnumber, "NAME": cname}
     event.client.DB.set_key("BANK_CARD", newcard)
     await event.edit(client.getstrings(STRINGS)["setcard"].format(cnumber, cname))
-    
+
 @client.Command(command="DelCard")
 async def delcard(event):
     await event.edit(client.STRINGS["wait"])
