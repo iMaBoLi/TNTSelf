@@ -48,7 +48,7 @@ async def upload_file(client: TelegramClient, file: BinaryIO, progress_callback:
     hash_md5, uploader = hashlib.md5(), FastTransferrer(client)
     part_size, part_count, is_large = utils.get_appropriated_part_size(file_size) * 1024, (file_size + 1023) // 1024, file_size > 10 * 1024 * 1024
 
-    for data in stream_file(file):
+    async for data in stream_file(file):
         if progress_callback:
             await progress_callback(file.tell(), file_size)
         hash_md5.update(data)
