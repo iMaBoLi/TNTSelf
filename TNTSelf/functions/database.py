@@ -1,5 +1,6 @@
 from redis import Redis
 from TNTSelf import config
+import sqlite3
 import json
 import os
 
@@ -107,5 +108,68 @@ class LOCALDB:
             dbfile.write(str(data))
         self.re_data()
         return True
-        
-DATABASE = LOCALDB
+
+class SQLITEDB:
+    def __init__(self, userid):
+        self.userid = userid
+        self.path = "../tmp/"
+        self.dbname = self.path + "TNTDB.sqlite"
+        self.conn = sqlite3.connect(self.dbname)
+        self.cursor = self.conn.cursor()
+        self.cache = {}
+        self.create_table()
+        self.load_cache()
+
+    def create_table(self):
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS TNTDB (
+                userid TEXT NOT NULL,
+                key TEXT NOT NULL,
+                value TEXT NOT NULL,
+                PRIMARY KEY (userid, key)
+            )
+        """)
+        self.conn.commit()
+
+    def load_cache(self):
+        self.cursor.execute("""
+            SELECT key, value FROM TNTDB WHERE userid = ?
+        """, (self.userid,))
+        rows = self.cursor.fetchall()
+        self.cache = {key: value for key, value in rows}
+
+    def set_key(self, key, value):
+        self.cache[key] = value
+        self.cursor.execute("""
+            INSERT OR REPLACE INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
+        """, (self.userid, key, value))
+        self.conn.commit()
+
+    def get_key(self, key):
+        if key in self.cache:
+            return self.cache[key]
+        self.cursor.execute("""
+            SELECT value FROM TNTDB WHERE userid = ? AND key = ?
+        """, (self.userid, key))
+        result = self.cursor.fetchone()
+        if result:
+            self.cache[key] = result[0]
+            return result[0]
+        return None
+
+    def del_key(self, key):
+        if key in self.cache:
+            del self.cache[key]
+        self.cursor.execute("""
+            DELETE FROM TNTDB WHERE userid = ? AND key = ?
+        """, (self.userid, key))
+        self.conn.commit()
+
+    def flushall(self):
+        self.cache = {}
+        self.cursor.execute("""
+            DELETE FROM TNTDB WHERE userid = ?
+        """, (self.userid,))
+        self.conn.commit()
+
+DATABASE = SQLITEDB
