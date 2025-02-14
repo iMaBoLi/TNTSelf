@@ -18,6 +18,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "menu": "**{STR} Welcome To Privacy Settings Menu:**\n\n**{STR} Choose An Options To Change Privacy Settings:**",
     "setprivacy": "**{STR} The Privacy Setting** ( `{}` ) **Was Set To:** ( `{}` )\n\n**{STR} Choose An Options To Change Privacy Settings:**",
+    "closeprivacy":  "**{STR} The Privacy Panel Successfuly Closed!**",
 }
 
 PRIVACYS = {
@@ -71,7 +72,7 @@ async def get_privacy_buttons(event):
     settings = await get_privacy_settings(event.client.user)
     buttons = []
     for privacy in PRIVACYS:
-        sname = "• " + PRIVACYS[privacy] + " •"
+        sname = "• " + PRIVACYS[privacy] + ": ⤵️"
         buttons.append([Button.inline(sname, data=f"Empty:{privacy}")])
         sbuttons = []
         for mode in PRMODS:
@@ -79,6 +80,7 @@ async def get_privacy_buttons(event):
             mname = mode + " " + prmode
             sbuttons.append(Button.inline(mname, data=f"SetPrivacy:{privacy}:{mode}"))
         buttons.append(sbuttons)
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="ClosePrivacy")])
     return buttons
 
 @client.Inline(pattern="Privacy")
@@ -95,3 +97,7 @@ async def setprivacy(event):
     text = client.getstrings(STRINGS)["setprivacy"].format(PRIVACYS[privacy], mode)
     buttons = await get_privacy_buttons(event)
     await event.edit(text=text, buttons=buttons)
+
+@client.Callback(data="ClosePrivacy")
+async def closeprivacy(event):
+    await event.edit(text=client.getstrings(STRINGS)["closeprivacy"])
