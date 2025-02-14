@@ -6,6 +6,7 @@ from typing import AsyncGenerator, BinaryIO, Optional, Tuple, Union
 from telethon import TelegramClient, utils
 from telethon.tl.functions.upload import GetFileRequest, SaveBigFilePartRequest, SaveFilePartRequest
 from telethon.tl.types import InputFile, InputFileBig, TypeInputFile, Document, InputDocumentFileLocation, InputPeerPhotoFileLocation, InputFileLocation, InputPhotoFileLocation
+from telethon.network import MTProtoSender
 
 TypeLocation = Union[Document, InputDocumentFileLocation, InputPeerPhotoFileLocation, InputFileLocation, InputPhotoFileLocation]
 
@@ -18,7 +19,16 @@ class FastTransferrer:
 
     async def _create_sender(self):
         dc = await self.client._get_dc(self.dc_id)
-        sender = self.client._create_sender(dc, self.auth_key)
+        sender = MTProtoSender(self.auth_key, loggers=self.client._log)
+        await sender.connect(
+            self.client._connection(
+                dc.ip_address,
+                dc.port,
+                dc.id,
+                loggers=self.client._log,
+                proxy=self.client._proxy,
+            )
+        )
         if not self.auth_key:
             auth = await self.client(ExportAuthorizationRequest(self.dc_id))
             await sender.send(ImportAuthorizationRequest(id=auth.id, bytes=auth.bytes))
@@ -39,7 +49,7 @@ class FastTransferrer:
                 yield result.bytes
             request.offset += part_size
 
-async def stream_file(file: BinaryIO, chunk_size: int = 1024):
+async def stream_file(file: BinaryIO, chunk_size: int = 1024) -> AsyncGenerator[bytes, None]:
     while chunk := file.read(chunk_size):
         yield chunk
 
@@ -50,11 +60,7 @@ async def upload_file(client: TelegramClient, file: BinaryIO, progress_callback:
 
     async for data in stream_file(file):
         if progress_callback:
-            await progress_callback(file.tell(), file_size)
-        hash_md5.update(data)
-        await uploader.upload(file_id, file_size, data, is_large, part_size, part_count)
-
-    input_file = InputFileBig(file_id, part_count, file.name) if is_large else InputFile(file_id, part_count, file.name, hash_md5.hexdigest())
+            await progress_callback(file.tell.name) if is_large else InputFile(file_id, part_count, file.name, hash_md5.hexdigest())
     return input_file, file_size
 
 class fast_updown:
