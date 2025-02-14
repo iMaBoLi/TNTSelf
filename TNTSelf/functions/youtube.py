@@ -6,14 +6,14 @@ import secrets
 import re
 import os
 
-COOKIES = "../tmp/cookies-yt.txt"
+COOKIES = "TNTSelf/functions/youtube-cookies.txt"
 
 MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
 def yt_info(link):
     try:
-        info = YoutubeDL({"cookiefile": COOKIES, "cookiesfrombrowser": ('firefox', 'default', None, 'Meta')}).extract_info(link, download=False)
+        info = YoutubeDL({"cookiefile": COOKIES}).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
     except:
         return None, None
