@@ -116,7 +116,7 @@ async def ytinfo(event):
 async def ytsearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)[:20]
-    message = "@" + event.client.bot.me.username + " " + "YTSearch:" + query
+    message = "@" + client.bot.me.username + " " + "YTSearch:" + query
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
     await event.delete()
 
