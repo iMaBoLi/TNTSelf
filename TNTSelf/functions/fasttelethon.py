@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import os
+import random
 from typing import AsyncGenerator, BinaryIO, Optional, Tuple, Union
 from telethon import TelegramClient, utils
 from telethon.tl.functions.upload import GetFileRequest, SaveBigFilePartRequest, SaveFilePartRequest
@@ -43,7 +44,7 @@ async def stream_file(file: BinaryIO, chunk_size: int = 1024):
         yield chunk
 
 async def upload_file(client: TelegramClient, file: BinaryIO, progress_callback: Optional[callable] = None) -> Tuple[TypeInputFile, int]:
-    file_id, file_size = utils.generate_random_long(), os.path.getsize(file.name)
+    file_id, file_size = random.getrandbits(64), os.path.getsize(file.name)
     hash_md5, uploader = hashlib.md5(), FastTransferrer(client)
     part_size, part_count, is_large = utils.get_appropriated_part_size(file_size) * 1024, (file_size + 1023) // 1024, file_size > 10 * 1024 * 1024
 
