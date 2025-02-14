@@ -2,14 +2,13 @@ from TNTSelf import client
 from telethon import functions, types, Button
 
 __INFO__ = {
-    "Category": "Settings",
-    "Name": "PrivacySettings",
+    "Category": "Setting",
+    "Name": "Privacy",
     "Info": {
-        "Help": "Manage Privacy Settings for Telegram Account",
+        "Help": "To Manage Privacy Settings for Telegram Account",
         "Commands": {
-            "{CMD}privacy": {
-                "Help": "Show Privacy Settings",
-                "Input": {},
+            "{CMD}Privacy": {
+                "Help": "Change Privacy Settings",
             },
         },
     },
@@ -17,83 +16,82 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "privacy_menu": "**Privacy Settings Menu**\n\nChoose an option to change:",
-    "setting_updated": "**Privacy setting updated successfully!**",
-    "error": "**An error occurred while updating the setting.**",
+    "menu": "**{STR} Welcome To Privacy Settings Menu:**\n\n**{STR} Choose An Options To Change Privacy Settings:**",
+    "setprivacy": "**{STR} The Privacy Setting** ( `{}` ) **Was Set To:** ( `{}` )\n\n**{STR} Choose An Options To Change Privacy Settings:**",
 }
 
-@client.Command(command="privacy")
+PRIVACYS = {
+    "Phone": "Phone Number",
+    "LastSeen": "Last Seen & Online",
+    "Profile": "Profile Photos",
+    "Forward": "Forwarded Messages",
+    "Calls": "Calls",
+    "Invites": "Invites",
+    "Bio": "Bio",
+    "DFB": "Date Of Birth",
+}
+
+PRKEYS = {
+    "Phone": types.InputPrivacyKeyPhoneNumber(),
+    "LastSeen": types.InputPrivacyKeyStatusTimestamp(),
+    "Profile": types.InputPrivacyKeyProfilePhoto(),
+    "Forward": types.InputPrivacyKeyForwards(),
+    "Calls": types.InputPrivacyKeyPhoneCall(),
+    "Invites": types.InputPrivacyKeyChatInvite(),
+    "Bio": types.InputPrivacyKeyAbout(),
+    "DFB": types.InputPrivacyKeyBirthday(),
+}
+
+PRMODS = {
+    "Everybody": types.InputPrivacyValueAllowAll(),
+    "My Contacts": types.InputPrivacyValueAllowContacts(),
+    "Nobody": types.InputPrivacyValueDisallowAll(),
+}
+
+async def get_privacy_settings(sinclient):
+    settings = {}
+    for key, key_type in PRKEYS.items():
+        result = await sinclient(functions.account.GetPrivacyRequest(key=key_type))
+        if isinstance(result.rules[0], types.PrivacyValueAllowAll):
+            settings[key] = "Everybody"
+        elif isinstance(result.rules[0], types.PrivacyValueAllowContacts):
+            settings[key] = "My Contacts"
+        elif isinstance(result.rules[0], types.PrivacyValueDisallowAll):
+            settings[key] = "Nobody"
+    return settings
+
+@client.Command(command="Privacy")
 async def privacy_menu(event):
     await event.edit(client.STRINGS["wait"])
     res = await event.client.inline_query(client.bot.me.username, "Privacy")
     await res[0].click(event.chat_id)
     await event.delete()
-    
+
+async def get_privacy_buttons(event):
+    settings = await get_privacy_settings(event.client.user)
+    buttons = []
+    for privacy in PRIVACYS:
+        sname = "• " + PRIVACYS[privacy] + " •"
+        buttons.append([Button.inline(sname, data=f"Empty:{privacy}")])
+        sbuttons = []
+        for mode in PRMODS:
+            prmode = client.STRINGS["inline"]["On"] if settings[privacy] == mode else client.STRINGS["inline"]["Off"]
+            mname = mode + " " + prmode
+            sbuttons.append(Button.inline(mname, data=f"SetPrivacy:{privacy}:{mode}"))
+        buttons.append(sbuttons)
+    return buttons
+
 @client.Inline(pattern="Privacy")
-async def inlinepriv(event):
-    buttons = [
-        [Button.inline("Last Seen & Online", b"last_seen")],
-        [Button.inline("Profile Photo", b"profile_photo")],
-        [Button.inline("Forwarded Messages", b"forwarded_msgs")],
-        [Button.inline("Calls", b"calls")],
-        [Button.inline("Groups & Channels", b"groups_channels")],
-    ]
-    await event.answer([event.builder.article("TNTSelf - Privacy", text=STRINGS["privacy_menu"], buttons=buttons)])
+async def inlineprivacy(event):
+    text = client.getstrings(STRINGS)["menu"]
+    buttons = await get_privacy_buttons(event)
+    await event.answer([event.builder.article("TNTSelf - Privacy", text=text, buttons=buttons)])
 
-async def update_privacy(event, key):
-    buttons = [
-        [Button.inline("Everybody", f"{key}:all".encode())],
-        [Button.inline("My Contacts", f"{key}:contacts".encode())],
-        [Button.inline("Nobody", f"{key}:nobody".encode())],
-    ]
-    await event.edit(f"**Set {key.replace('_', ' ').title()}**", buttons=buttons)
-
-@client.Callback(data=b"last_seen")
-async def change_last_seen(event):
-    await update_privacy(event, "last_seen")
-
-@client.Callback(data=b"profile_photo")
-async def change_profile_photo(event):
-    await update_privacy(event, "profile_photo")
-
-@client.Callback(data=b"forwarded_msgs")
-async def change_forwarded_msgs(event):
-    await update_privacy(event, "forwarded_msgs")
-
-@client.Callback(data=b"calls")
-async def change_calls(event):
-    await update_privacy(event, "calls")
-
-@client.Callback(data=b"groups_channels")
-async def change_groups_channels(event):
-    await update_privacy(event, "groups_channels")
-
-@client.Callback(data=b"last_seen:.*")
-@client.Callback(data=b"profile_photo:.*")
-@client.Callback(data=b"forwarded_msgs:.*")
-@client.Callback(data=b"calls:.*")
-@client.Callback(data=b"groups_channels:.*")
-async def set_privacy(event):
-    data = event.data.decode().split(":")
-    key, value = data[0], data[1]
-    values = {
-        "all": types.InputPrivacyValueAllowAll(),
-        "contacts": types.InputPrivacyValueAllowContacts(),
-        "nobody": types.InputPrivacyValueDisallowAll(),
-    }
-    keys = {
-        "last_seen": types.InputPrivacyKeyStatusTimestamp(),
-        "profile_photo": types.InputPrivacyKeyProfilePhoto(),
-        "forwarded_msgs": types.InputPrivacyKeyForwards(),
-        "calls": types.InputPrivacyKeyPhoneCall(),
-        "groups_channels": types.InputPrivacyKeyChatInvite(),
-    }
-    try:
-        await event.client.user(functions.account.SetPrivacyRequest(
-            key=keys[key],
-            rules=[values[value]]
-        ))
-        await event.edit(STRINGS["setting_updated"])
-    except Exception as e:
-        await event.edit(STRINGS["error"])
-        print(e)
+@client.Callback(data=b"SetPrivacy:(.*):(.*)")
+async def setprivacy(event):
+    privacy = event.data_match.group(1).decode('utf-8')
+    mode = event.data_match.group(2).decode('utf-8')
+    await event.client.user(functions.account.SetPrivacyRequest(key=PRKEYS[privacy], rules=[PRMODS[mode]]))
+    text = client.getstrings(STRINGS)["setprivacy"].format(PRIVACYS[privacy], mode)
+    buttons = await get_privacy_buttons(event)
+    await event.edit(text=text, buttons=buttons)
