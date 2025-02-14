@@ -139,6 +139,8 @@ class SQLITEDB:
         self.cache = {key: value for key, value in rows}
 
     def set_key(self, key, value):
+        if isinstance(value, (dict, list)):
+            value = json.dumps(value)
         self.cache[key] = value
         self.cursor.execute("""
             INSERT OR REPLACE INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
@@ -147,14 +149,24 @@ class SQLITEDB:
 
     def get_key(self, key):
         if key in self.cache:
-            return self.cache[key]
+            value = self.cache[key]
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                pass
+            return value
         self.cursor.execute("""
             SELECT value FROM TNTDB WHERE userid = ? AND key = ?
         """, (self.userid, key))
         result = self.cursor.fetchone()
         if result:
-            self.cache[key] = result[0]
-            return result[0]
+            value = result[0]
+            try:
+                value = json.loads(value)
+            except json.JSONDecodeError:
+                pass
+            self.cache[key] = value
+            return value
         return None
 
     def del_key(self, key):
