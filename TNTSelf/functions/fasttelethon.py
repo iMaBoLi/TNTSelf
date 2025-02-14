@@ -35,7 +35,6 @@ class FastTransferrer:
                 auth = await self.client(ExportAuthorizationRequest(self.dc_id))
                 await sender.send(ImportAuthorizationRequest(id=auth.id, bytes=auth.bytes))
                 self.auth_key = sender.auth_key
-        await sender._init_session()
         return sender
 
     async def upload(self, file_id: int, file_size: int, data: bytes, is_large: bool, part_size: int, part_count: int):
