@@ -60,7 +60,11 @@ async def upload_file(client: TelegramClient, file: BinaryIO, progress_callback:
 
     async for data in stream_file(file):
         if progress_callback:
-            await progress_callback(file.tell.name) if is_large else InputFile(file_id, part_count, file.name, hash_md5.hexdigest())
+            await progress_callback(file.tell(), file_size)
+        hash_md5.update(data)
+        await uploader.upload(file_id, file_size, data, is_large, part_size, part_count)
+
+    input_file = InputFileBig(file_id, part_count, file.name) if is_large else InputFile(file_id, part_count, file.name, hash_md5.hexdigest())
     return input_file, file_size
 
 class fast_updown:
