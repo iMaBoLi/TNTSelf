@@ -105,7 +105,7 @@ class SQLITEDB:
             value = self.cache[key]
             try:
                 value = json.loads(value)
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, TypeError):
                 pass
             return value
         self.cursor.execute("""
@@ -116,7 +116,7 @@ class SQLITEDB:
             value = result[0]
             try:
                 value = json.loads(value)
-            except json.JSONDecodeError:
+            except (json.JSONDecodeError, TypeError):
                 pass
             self.cache[key] = value
             return value
