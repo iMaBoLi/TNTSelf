@@ -39,7 +39,7 @@ async def yt_thumb(event, link):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     thumb = event.client.PATH + "youtube/" + f"{token} - {videoid}"
-    cmd = THUMB.format(outfile=thumb, link=link)
+    cmd = THUMB.format(outfile=thumb, link=link, cookies=COOKIES)
     await client.functions.runcmd(cmd)
     thumb = convert_thumb(thumb)
     return thumb
