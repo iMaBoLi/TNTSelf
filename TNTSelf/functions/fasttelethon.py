@@ -30,11 +30,13 @@ class FastTransferrer:
                 proxy=self.client._proxy,
             )
         )
+        await sender._send_pings()
         if not self.auth_key:
             if self.client.session.dc_id != self.dc_id:
                 auth = await self.client(ExportAuthorizationRequest(self.dc_id))
                 await sender.send(ImportAuthorizationRequest(id=auth.id, bytes=auth.bytes))
                 self.auth_key = sender.auth_key
+        await sender.wait_connected()
         return sender
 
     async def upload(self, file_id: int, file_size: int, data: bytes, is_large: bool, part_size: int, part_count: int):
