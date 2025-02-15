@@ -1,14 +1,16 @@
 from TNTSelf import client
+from telethon import Button
 from .Menus import back_menu
 
 STRINGS = {
-    "buy": """
-  **{STR} Coming Soon ...**\n\n
-       **@iTsAboliF**
-""",
+    "buy": "**{STR} Please Contact The Admin For Purchases:**",
 }
 
-@client.Callback(data="BuyCoin", onlysubs=False)
-async def buycoin(event):
+@client.Callback(data="BuyExpire", onlysubs=False)
+async def buyexpire(event):
     text = client.getstrings(STRINGS)["buy"]
-    await event.edit(text, buttons=back_menu)
+    buttons = [
+        [Button.url("• Admin 👤", "https://t.me/iTsAboliF")],
+        back_menu[0]
+    ]
+    await event.edit(text, buttons=buttons)
