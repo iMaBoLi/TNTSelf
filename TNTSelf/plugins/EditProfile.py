@@ -34,11 +34,11 @@ __INFO__ = {
     "Category": "Account",
     "Name": "Set Profile",
     "Info": {
-        "Help": "To Set Your Profile Photo!",
+        "Help": "To Set Your Profile Photo or Video!",
         "Commands": {
             "{CMD}SetProfile": {
-                "Help": "To Set Profile Photo",
-                "Reply": ["Photo"],
+                "Help": "To Set Profile Photo or Video",
+                "Reply": ["Photo", "Video"],
             },
         },
     },
@@ -60,11 +60,11 @@ STRINGS = {
     "setprof": "**{STR} The Media Is Added To Profile Medias!**", 
 }
 
-@client.Command(command="Set(Name|LName|Bio) (.*)")
+@client.Command(command="Set(Name|LName|Bio) ?(.*)?")
 async def setinfos(event):
     await event.edit(client.STRINGS["wait"])
     type = event.pattern_match.group(1).lower()
-    data = str(event.pattern_match.group(2))
+    data = str(event.pattern_match.group(2)) or ""
     if type == "name":
         if len(data) > 50:
             return await event.edit(client.getstrings(STRINGS)["lenname"])
@@ -95,7 +95,7 @@ async def setinfos(event):
 @client.Command(command="SetProfile")
 async def setprofile(event):
     await event.edit(client.STRINGS["wait"])
-    if reply:= event.checkReply(["Photo", "Video"]):
+    if reply := event.checkReply(["Photo", "Video"]):
         return await event.edit(reply)
     callback = event.progress(download=True)
     downfile = await event.client.fast.download(event.reply_message, progress_callback=callback)
