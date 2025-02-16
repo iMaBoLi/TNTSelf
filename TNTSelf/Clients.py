@@ -132,7 +132,7 @@ class MultiClients:
             info = asyncio.run(client.get_me())
             return info
         info = myinfo()
-        setattr(client, "me", myinfo())
+        setattr(client, "me", myinfo)
         setattr(client, "id", info.id)
         DB = DATABASE(info.id)
         setattr(client, "DB", DB)
