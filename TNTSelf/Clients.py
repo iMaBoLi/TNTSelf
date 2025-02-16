@@ -127,12 +127,8 @@ class MultiClients:
 
     async def _add_coustom_vars(self, client):
         from TNTSelf.functions import DATABASE
-        nest_asyncio.apply()
-        def myinfo():
-            info = asyncio.run(client.get_me())
-            return info
-        info = myinfo()
-        setattr(client, "me", myinfo)
+        info = await client.get_me()
+        setattr(client, "me", info)
         setattr(client, "id", info.id)
         DB = DATABASE(info.id)
         setattr(client, "DB", DB)
