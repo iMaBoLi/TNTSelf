@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import types
 from datetime import datetime
+from traceback import format_exc
 import matplotlib.pyplot as plt
 import os
 
@@ -147,3 +148,4 @@ async def chatstats(event):
         os.remove(sfile)
     except:
         await event.edit(text)
+        await event.reply(str(format_exc()))
