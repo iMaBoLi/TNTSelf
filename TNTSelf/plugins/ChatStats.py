@@ -130,22 +130,19 @@ async def chatstats(event):
         recreacts,
         recusers,
     )
-    try:
-        top_users = list(sortusers.items())[:5]
-        user_names = [(user.username if user.username else (user.first_name + " - " + user.id)) for user in top_users]
-        user_message_counts = [user.count for user in top_users]
-        plt.figure(figsize=(10, 5))
-        plt.bar(user_names, user_message_counts, color="blue")
-        plt.xlabel("Users")
-        plt.ylabel("Message Count")
-        plt.title("- Top 5 Users by Message Count -")
-        plt.grid(True)
-        sfile = event.client.PATH + str(event.chat_id) + "TOPUSERS.png"
-        plt.savefig(sfile)
-        plt.close()
-        await event.client.send_file(event.chatid, sfile, caption=text)
-        await event.delete()
-        os.remove(sfile)
-    except:
-        await event.edit(text)
-        await event.reply(str(format_exc()))
+
+    top_users = list(sortusers.items())[:5]
+    user_names = [(user.username if user.username else (user.first_name + " - " + user.id)) for user in top_users]
+    user_message_counts = [user.count for user in top_users]
+    plt.figure(figsize=(10, 5))
+    plt.bar(user_names, user_message_counts, color="blue")
+    plt.xlabel("Users")
+    plt.ylabel("Message Count")
+    plt.title("- Top 5 Users by Message Count -")
+    plt.grid(True)
+    sfile = event.client.PATH + str(event.chat_id) + "TOPUSERS.png"
+    plt.savefig(sfile)
+    plt.close()
+    await event.client.send_file(event.chat_id, sfile, caption=text)
+    await event.delete()
+    os.remove(sfile)
