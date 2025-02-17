@@ -40,8 +40,8 @@ STRINGS = {
 """,
 }
 
-@client.Command(command="EnhancedStats", chatid=True)
-async def enhanced_chatstats(event):
+@client.Command(command="ChStats", chatid=True)
+async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
