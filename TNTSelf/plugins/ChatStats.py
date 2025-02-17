@@ -1,17 +1,14 @@
 from TNTSelf import client
-from telethon import types
+from telethon import functions, types
 from datetime import datetime
-from traceback import format_exc
-import matplotlib.pyplot as plt
-import os
 
 __INFO__ = {
     "Category": "Groups",
-    "Name": "Chat Stats",
+    "Name": "Stats",
     "Info": {
-        "Help": "Get Group Chat Statistics With User Message Count Visualization!",
+        "Help": "To Get Today Chat Messages Stats!",
         "Commands": {
-            "{CMD}ChStats": {
+            "{CMD}CStats": {
                 "Help": "Get Chat Stats",
                 "Getid": "You Must Send In Chat Or Input ChatID/UserName",
             },
@@ -23,7 +20,8 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "stats": """
 **{STR} {} Stats:** ( {} )\n
-**  • Today Messages:** ( `{}` )\n
+**  • All Messages:** ( `{}` )
+**  • Today Messages:** ( `{}` )
 **  • My Messages:** ( `{}` )\n
 **  • Service Messages:** ( `{}` )\n
 **  • Medias:** ( `{}` )
@@ -35,12 +33,13 @@ STRINGS = {
 **      - Gif:** ( `{}` )
 **      - Sticker:** ( `{}` )\n
 **  • Reactions:** ( `{}` )
-{}\n
-**  • Users:** {}
-""",
+{}
+**  • Users:**
+{}
+    """,
 }
 
-@client.Command(command="ChStats", chatid=True)
+@client.Command(command="CStats", chatid=True)
 async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
@@ -48,21 +47,24 @@ async def chatstats(event):
     cinfo = await event.client.get_entity(event.chatid)
     ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
-    messages, mymsgs, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
     reactions = {}
     nowday = datetime.now().day
-    async for message in event.client.iter_messages(cinfo.id):
+    async for message in event.client.iter_messages(event.chatid):
         mesday = message.date.day
-        if mesday < nowday:
-            break
+        if mesday < nowday: break
         messages += 1
         if message.out:
             mymsgs += 1
         if message.sender_id not in users:
             users[message.sender_id] = 0
-        users[message.sender_id] += 1
+            mescount = 0
+        else:
+            mescount = users[message.sender_id]
+        mescount += 1
+        users[message.sender_id] = mescount
         if isinstance(message, types.MessageService):
             services += 1
             continue
@@ -85,31 +87,32 @@ async def chatstats(event):
                 stickers += 1
         if message.reactions:
             for react in message.reactions.results:
-                if not isinstance(react.reaction, types.ReactionEmoji):
-                    break
+                if not isinstance(react.reaction, types.ReactionEmoji): break
                 emoji = react.reaction.emoticon
                 count = react.count
                 reactcount += count
                 if emoji not in reactions:
                     reactions[emoji] = 0
-                reactions[emoji] += count
+                    cemoji = 0
+                else:
+                    cemoji = reactions[emoji]
+                nemoji = cemoji + count
+                reactions[emoji] = nemoji
     sortusers = dict(sorted(users.items(), key=lambda item: item[1], reverse=True))
     recusers = ""
-    topusers = []
+    top_users = []
     for i, user in enumerate(sortusers):
         info = await event.client.get_entity(user)
         info.count = sortusers[user]
         top_users.append(info)
         mention = client.functions.mention(info)
         recusers += f"**       >** {mention} - ( `{sortusers[user]}` )\n"
-        if i >= 4:
-            break
+        if i >= 4: break
     sortreacts = dict(sorted(reactions.items(), key=lambda item: item[1], reverse=True))
     recreacts = ""
     for i, rect in enumerate(sortreacts):
         recreacts += f"**       >** `{rect}` - ( `{sortreacts[rect]}` )\n"
-        if i >= 4:
-            break
+        if i >= 4: break
     caption = client.getstrings(STRINGS)["stats"].format(
         ctype,
         cmention,
