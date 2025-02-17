@@ -22,7 +22,6 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "stats": """
 **{STR} {} Stats:** ( {} )\n
-**  • All Messages:** ( `{}` )
 **  • Today Messages:** ( `{}` )
 **  • My Messages:** ( `{}` )\n
 **  • Service Messages:** ( `{}` )\n
