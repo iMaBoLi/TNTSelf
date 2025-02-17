@@ -2,6 +2,7 @@ Telethon
 requests
 pillow
 selenium
+matplotlib
 somnium
 countryinfo
 deep_translator
