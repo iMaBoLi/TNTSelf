@@ -1,6 +1,8 @@
 from TNTSelf import client
 from telethon import functions, types
 from datetime import datetime
+import matplotlib.pyplot as plt
+import os
 
 __INFO__ = {
     "Category": "Groups",
