@@ -22,11 +22,10 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "stats": """
-**{STR} {} Stats:** ( {} )
-**  • All Messages:** ( `{}` )
-**  • Today Messages:** ( `{}` )
-**  • My Messages:** ( `{}` )
-**  • Service Messages:** ( `{}` )
+**{STR} {} Stats:** ( {} )\n
+**  • Today Messages:** ( `{}` )\n
+**  • My Messages:** ( `{}` )\n
+**  • Service Messages:** ( `{}` )\n
 **  • Medias:** ( `{}` )
 **      - Photo:** ( `{}` )
 **      - Video:** ( `{}` )
@@ -34,9 +33,9 @@ STRINGS = {
 **      - Music:** ( `{}` )
 **      - Voice:** ( `{}` )
 **      - Gif:** ( `{}` )
-**      - Sticker:** ( `{}` )
+**      - Sticker:** ( `{}` )\n
 **  • Reactions:** ( `{}` )
-{}
+{}\n
 **  • Users:** {}
 """,
 }
@@ -54,7 +53,7 @@ async def chatstats(event):
     reactcount = 0
     reactions = {}
     nowday = datetime.now().day
-    async for message in event.client.iter_messages(event.chatid):
+    async for message in event.client.iter_messages(cinfo.id):
         mesday = message.date.day
         if mesday < nowday:
             break
@@ -111,10 +110,9 @@ async def chatstats(event):
         recreacts += f"**       >** `{rect}` - ( `{sortreacts[rect]}` )\n"
         if i >= 4:
             break
-    text = client.getstrings(STRINGS)["stats"].format(
+    caption = client.getstrings(STRINGS)["stats"].format(
         ctype,
         cmention,
-        event.id,
         messages,
         mymsgs,
         services,
@@ -130,7 +128,6 @@ async def chatstats(event):
         recreacts,
         recusers,
     )
-
     top_users = list(sortusers.items())[:5]
     user_names = [(user.username if user.username else (user.first_name + " - " + user.id)) for user in top_users]
     user_message_counts = [user.count for user in top_users]
@@ -143,6 +140,6 @@ async def chatstats(event):
     sfile = event.client.PATH + str(event.chat_id) + "TOPUSERS.png"
     plt.savefig(sfile)
     plt.close()
-    await event.client.send_file(event.chat_id, sfile, caption=text)
+    await event.client.send_file(event.chat_id, sfile, caption=caption)
     await event.delete()
     os.remove(sfile)
