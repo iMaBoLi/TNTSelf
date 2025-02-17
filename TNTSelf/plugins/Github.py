@@ -4,9 +4,9 @@ import os
 
 __INFO__ = {
     "Category": "Practical",
-    "Name": "GitHub Repo Info",
+    "Name": "GitHub",
     "Info": {
-        "Help": "Fetch information about GitHub repositories and download them as ZIP files!",
+        "Help": "Fetch Information About GitHub Repositories And Download Them!",
         "Commands": {
             "{CMD}RepoInfo <username/repo>": {
                 "Help": "Fetch repository information"
