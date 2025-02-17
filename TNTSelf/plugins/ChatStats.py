@@ -140,7 +140,7 @@ async def chatstats(event):
         plt.ylabel("Message Count")
         plt.title("- Top 5 Users by Message Count -")
         plt.grid(True)
-        sfile = event.client.PATH + event.chat_id + "TOPUSERS.png"
+        sfile = event.client.PATH + str(event.chat_id) + "TOPUSERS.png"
         plt.savefig(sfile)
         plt.close()
         await event.client.send_file(event.chatid, sfile, caption=text)
