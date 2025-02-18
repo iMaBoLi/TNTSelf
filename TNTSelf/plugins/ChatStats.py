@@ -132,7 +132,6 @@ async def chatstats(event):
         recreacts,
         recusers,
     )
-    top_users = list(sortusers.items())[:5]
     user_names = [(user.username if user.username else (user.first_name + " - " + user.id)) for user in top_users]
     user_message_counts = [user.count for user in top_users]
     plt.figure(figsize=(10, 5))
