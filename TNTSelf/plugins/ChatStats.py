@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import functions, types
 from datetime import datetime
 import matplotlib.pyplot as plt
+import math
 import os
 
 __INFO__ = {
@@ -134,7 +135,10 @@ async def chatstats(event):
     )
     user_names = [(user.username if user.username else (user.first_name + " - " + str(user.id))) for user in top_users]
     user_message_counts = [user.count for user in top_users]
-    plt.figure(figsize=(10, len(top_users)), facecolor="black")
+    maxmsgs = max(user_message_counts)
+    magnitude = 10 ** (len(str(maxmsgs)) - 1)
+    topmsgs = math.ceil(maxmsgs / magnitude) * magnitude
+    plt.figure(figsize=(topmsgs, len(top_users)), facecolor="black")
     ax = plt.gca()
     ax.set_facecolor("black")
     plt.bar(user_names, user_message_counts, color="yellow")
