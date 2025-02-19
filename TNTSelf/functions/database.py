@@ -94,6 +94,8 @@ class SQLITEDB:
     def set_key(self, key, value):
         if isinstance(value, (dict, list)):
             value = json.dumps(value)
+        elif value is None:
+            value = ""
         self.cache[key] = value
         self.cursor.execute("""
             INSERT OR REPLACE INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
