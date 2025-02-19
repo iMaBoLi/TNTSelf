@@ -1,4 +1,5 @@
 from traceback import format_exc
+import concurrent.futures
 import importlib
 import asyncio
 import shlex
@@ -7,14 +8,21 @@ import random
 import os
 import sys
 
+def load_plugin(file):
+    try:
+        module = file.replace("/", ".").replace(".py", "")
+        importlib.import_module(module)
+        return None
+    except:
+        return {os.path.basename(file): format_exc()}
+
 def load_plugins(files):
     notplugs = {}
-    for file in files:
-        try:
-            module = file.replace("/", ".").replace(".py" , "")
-            importlib.import_module(module)
-        except:
-            notplugs.update({os.path.basename(file): format_exc()})
+    with concurrent.futures.ThreadPoolExecutor() as executor:
+        results = executor.map(load_plugin, files)
+    for result in results:
+        if result:
+            notplugs.update(result)
     return notplugs
 
 def shuffle(list, count=5):
