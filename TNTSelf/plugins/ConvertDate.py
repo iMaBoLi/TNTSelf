@@ -24,7 +24,7 @@ STRINGS = {
     "entofa": "**{STR} Gregorian Date:** ( `{}` )\n**{STR} Persian Date:** ( `{}` )",
 }
 
-@client.Command(command="ConvertDate (\d{4}\/\d{2}\/\d{2})")
+@client.Command(command=r"ConvertDate (\d{4}\/\d{2}\/\d{2})")
 async def convertpersian(event):
     await event.edit(client.STRINGS["wait"])
     date_str = event.pattern_match.group(1)
@@ -34,7 +34,7 @@ async def convertpersian(event):
     text = client.getstrings(STRINGS)["fatoen"].format(date_str, persian_date)
     await event.edit(text)
  
-@client.Command(command="ConvertEnDate (\d{4}\/\d{2}\/\d{2})")
+@client.Command(command=r"ConvertEnDate (\d{4}\/\d{2}\/\d{2})")
 async def convertgregorian(event):
     await event.edit(client.STRINGS["wait"])
     date_str = event.pattern_match.group(1)
