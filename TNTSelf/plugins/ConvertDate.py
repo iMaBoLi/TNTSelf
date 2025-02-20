@@ -28,7 +28,7 @@ STRINGS = {
 async def convertpersian(event):
     await event.edit(client.STRINGS["wait"])
     date_str = event.pattern_match.group(1)
-    gregorian_date = datetime.strptime(date_str, "%Y-%m-%d")
+    gregorian_date = datetime.strptime(date_str, "%Y/%m/%d")
     persian_date = jdatetime.date.fromgregorian(day=gregorian_date.day, month=gregorian_date.month, year=gregorian_date.year)
     persian_date = persian_date.strftime("%Y/%m/%d")
     text = client.getstrings(STRINGS)["fatoen"].format(date_str, persian_date)
@@ -38,7 +38,7 @@ async def convertpersian(event):
 async def convertgregorian(event):
     await event.edit(client.STRINGS["wait"])
     date_str = event.pattern_match.group(1)
-    persian_date = jdatetime.date(*map(int, date_str.split("-")))
+    persian_date = jdatetime.date(*map(int, date_str.split("/")))
     gregorian_date = persian_date.togregorian().strftime("%Y/%m/%d")
     text = client.getstrings(STRINGS)["entofa"].format(date_str, gregorian_date)
     await event.edit(text)
