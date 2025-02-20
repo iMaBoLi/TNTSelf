@@ -1,7 +1,6 @@
 from TNTSelf import client
 from datetime import datetime
 import time
-import sys
 
 __INFO__ = {
     "Category": "Setting",
@@ -18,16 +17,15 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "ping": "**{STR} PonG!!** ( `{}` )\n**{STR} UpTime:** ( `{}` )",
+    "ping": "🏓 **Pong!!**\n📶 **Ping:** `{}` ms\n⏳ **Uptime:** `{}`",
 }
 
 @client.Command(command="Ping")
 async def pingandup(event):
-    start = datetime.now()
-    await event.edit(client.STRINGS["wait"])
-    end = datetime.now()
-    tms = (end - start).microseconds / 1000
-    ping = round(tms / 3, 2)
+    start = time.time()
+    await event.edit("🏓 Pong... ")
+    end = time.time()
+    ping = round((end - start) * 1000, 2)
     uptime = time.time() - event.client.START_TIME
     uptime = client.functions.convert_time(uptime)
     await event.edit(client.getstrings(STRINGS)["ping"].format(ping, uptime))
