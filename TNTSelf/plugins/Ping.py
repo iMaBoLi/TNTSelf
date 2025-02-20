@@ -16,7 +16,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "ping": "**• P o n g !!**\n\n**{STR} Ping:** ( `{} ms` ) \n**{STR} Uptime:** ( `{}` )",
+    "ping": "**{STR} Ping:** ( `{} ms` ) \n**{STR} Uptime:** ( `{}` )",
 }
 
 @client.Command(command="Ping")
