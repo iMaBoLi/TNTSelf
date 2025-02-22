@@ -6,6 +6,7 @@ matplotlib
 somnium
 countryinfo
 deep_translator
+cachetools
 music_tag
 instagrapi
 nest-asyncio
