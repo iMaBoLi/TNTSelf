@@ -1,7 +1,7 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
 from .Menus import convert_expire
-from expiringdict import ExpiringDict
+from cachetools import TTLCache
 import aiocron
 import datetime
 
@@ -11,7 +11,7 @@ STRINGS = {
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
-EXPIRES = ExpiringDict(max_len=1000, max_age_seconds=60)
+EXPIRES = TTLCache(maxsize=1000, ttl=60)
 
 @aiocron.crontab("*/1 * * * *")
 async def checkexpires():
