@@ -19,7 +19,7 @@ def create_empty_board():
 
 # Function to display the board
 def display_board(board):
-    return "\n".join(["|" + "⚪|".join(row) + "|" for row in board])
+    return "\n".join(["⚪|" + "⚪|".join(row) + "|" for row in board])
 
 # Function to create inline buttons for the board
 def create_board_buttons(game_id):
@@ -77,7 +77,7 @@ async def register_player2(event):
                 # Register Player 2
                 pending_games[chat_id]['player2'] = user_id
                 # Create a unique game ID using both player IDs
-                game_id = f"{pending_games[chat_id]['player1']}{pending_games[chat_id]['player2']}"
+                game_id = f"{pending_games[chat_id]['player1']}:{pending_games[chat_id]['player2']}"
                 games[game_id] = {
                     'board': create_empty_board(),
                     'turn': 'player1',  # Player 1 starts
@@ -104,7 +104,7 @@ async def register_player2(event):
         await event.answer('No game is waiting for registration.')
 
 # Event to handle dropping a piece
-@client.on(events.CallbackQuery(pattern=r'drop\:(\d+)\:(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'drop\:([\d\:]+)\:(\d+)'))
 async def handle_drop(event):
     data = event.data.decode('utf-8')
     _, game_id, col = data.split(':')
