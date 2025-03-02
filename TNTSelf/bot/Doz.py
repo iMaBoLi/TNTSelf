@@ -5,6 +5,7 @@ import random
 
 client = client.bot
 
+# Game state and players
 games = {}
 pending_games = {}
 
@@ -43,42 +44,36 @@ def check_winner(board):
 @client.on(events.NewMessage(pattern='/startgame'))
 async def start_game(event):
     chat_id = event.chat_id
+    user_id = event.sender_id
     if chat_id not in pending_games:
-        pending_games[chat_id] = {'players': {}}
-        # Create two inline buttons for registration
-        buttons = [
-            [Button.inline('Player 1 (Click to Register)', 'register_1')],
-            [Button.inline('Player 2 (Click to Register)', 'register_2')]]
-        await event.respond('Click one of the buttons below to register for Tic-Tac-Toe:', buttons=buttons)
+        # Register the first player (the one who sent the /startgame command)
+        pending_games[chat_id] = {'player1': user_id, 'player2': None}
+        # Create an inline button for the second player
+        buttons = [[Button.inline('Register as Player 2', 'register_player2')]]
+        await event.respond('Tic-Tac-Toe game started! Click the button below to register as Player 2:', buttons=buttons)
     else:
-        await event.respond('A game is already waiting for players.')
+        await event.respond('A game is already waiting for Player 2.')
 
-# Event to handle player registration
-@client.on(events.CallbackQuery(pattern=r'register_(\d+)'))
-async def register_player(event):
+# Event to register Player 2
+@client.on(events.CallbackQuery(pattern='register_player2'))
+async def register_player2(event):
     chat_id = event.chat_id
     user_id = event.sender_id
-    button_id = event.pattern_match.group(1)  # Either '1' or '2'
-
     if chat_id in pending_games:
-        if user_id not in pending_games[chat_id]['players'].values():
-            # Register the player and update the button text with a checkmark
-            pending_games[chat_id]['players'][button_id] = user_id
-            buttons = [
-                [Button.inline('Player 1 ✔️' if '1' in pending_games[chat_id]['players'] else 'Player 1 (Click to Register)', 'register_1')],
-                [Button.inline('Player 2 ✔️' if '2' in pending_games[chat_id]['players'] else 'Player 2 (Click to Register)', 'register_2')]]
-            await event.edit('Click one of the buttons below to register for Tic-Tac-Toe:', buttons=buttons)
-
-            # Start the game if both players are registered
-            if len(pending_games[chat_id]['players']) == 2:
-                player1_id = pending_games[chat_id]['players']['1']
-                player2_id = pending_games[chat_id]['players']['2']
-                starter = random.choice(['1', '2'])
-                game_id = f"{chat_id}_{player1_id}_{player2_id}"
+        if pending_games[chat_id]['player2'] is None:
+            if user_id != pending_games[chat_id]['player1']:
+                # Register Player 2
+                pending_games[chat_id]['player2'] = user_id
+                # Randomly decide who starts
+                starter = random.choice(['player1', 'player2'])
+                game_id = f"{chat_id}_{pending_games[chat_id]['player1']}_{pending_games[chat_id]['player2']}"
                 games[game_id] = {
                     'board': [[' ' for _ in range(3)] for _ in range(3)],
-                    'turn': 'X' if starter == '1' else 'O',
-                    'players': {player1_id: 'X', player2_id: 'O'}
+                    'turn': 'X' if starter == 'player1' else 'O',
+                    'players': {
+                        pending_games[chat_id]['player1']: 'X',
+                        pending_games[chat_id]['player2']: 'O'
+                    }
                 }
                 buttons = create_board(game_id)
                 await event.respond(
@@ -88,10 +83,12 @@ async def register_player(event):
                     f'It\'s {games[game_id]["turn"]}\'s turn.',
                     buttons=buttons)
                 del pending_games[chat_id]
+            else:
+                await event.answer('You cannot register as Player 2!')
         else:
-            await event.answer('You have already registered.')
+            await event.answer('Player 2 has already registered.')
     else:
-        await event.answer('No game is waiting for registrations.')
+        await event.answer('No game is waiting for registration.')
 
 # Event to handle player moves
 @client.on(events.CallbackQuery(pattern=r'move_(\d+_\d+_\d+)_(\d+)_(\d+)'))
