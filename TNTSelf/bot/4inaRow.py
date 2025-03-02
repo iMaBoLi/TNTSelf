@@ -117,7 +117,7 @@ async def handle_drop(event):
         if current_player == game['turn']:
             # Find the first empty row in the selected column
             for row in range(ROWS - 1, -1, -1):
-                if game['board'][row][col] == ' ':
+                if game['board'][row][col] == '⚪':
                     # Drop the piece
                     game['board'][row][col] = game['players'][player_id]
                     game['moves'] += 1
