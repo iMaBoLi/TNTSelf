@@ -94,7 +94,7 @@ async def handle_chess_move(event):
     action, game_id, row, col = event.pattern_match.groups()
     row = int(row)
     col = int(col)
-    game = games.get(game_id)
+    game = games.get(int(game_id))
     if game:
         player_id = event.sender_id
         current_player = 'player1' if player_id == list(game['players'].keys())[0] else 'player2'
