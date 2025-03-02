@@ -15,11 +15,11 @@ COLS = 10
 
 # Function to create an empty board
 def create_empty_board():
-    return [[' ' for _ in range(COLS)] for _ in range(ROWS)]
+    return [['⚪' for _ in range(COLS)] for _ in range(ROWS)]
 
 # Function to display the board
 def display_board(board):
-    return "\n".join(["|⚪" + "|⚪".join(row) + "|" for row in board])
+    return "\n".join(["|" + "|".join(row) + "|" for row in board])
 
 # Function to create inline buttons for the board
 def create_board_buttons(game_id):
