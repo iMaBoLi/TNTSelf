@@ -104,10 +104,11 @@ async def register_player2(event):
         await event.answer('No game is waiting for registration.')
 
 # Event to handle dropping a piece
-@client.on(events.CallbackQuery(pattern=r'drop\:((\d+)\:(\d+))\:(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'drop\:(\d+)\:(\d+)\:(\d+)'))
 async def handle_drop(event):
     data = event.data.decode('utf-8')
-    _, game_id, col = data.split(':')
+    _, player1, player2, col = data.split(':')
+    game_id = f"{player1}:{player2}"
     col = int(col)
     game = games.get(game_id)
     if game:
