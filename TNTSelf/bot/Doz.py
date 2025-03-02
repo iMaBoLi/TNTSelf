@@ -67,7 +67,7 @@ async def register_player2(event):
                 # Randomly decide who starts
                 starter = random.choice(['player1', 'player2'])
                 # Shorten game ID
-                game_id = f"{chat_id}:{user_id}"  # Simplified game ID
+                game_id = f"{user_id}{pending_games[chat_id]['player1']}"  # Simplified game ID
                 games[game_id] = {
                     'board': [[' ' for _ in range(3)] for _ in range(3)],
                     'turn': 'X' if starter == 'player1' else 'O',
@@ -92,7 +92,7 @@ async def register_player2(event):
         await event.answer('No game is waiting for registration.')
 
 # Event to handle player moves
-@client.on(events.CallbackQuery(pattern=r'move\:(\d+\:\d+)\:(\d+)\:(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'move\:(\d+)\:(\d+)\:(\d+)'))
 async def handle_move(event):
     data = event.data.decode('utf-8')
     if data.startswith('move:'):
