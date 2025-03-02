@@ -91,10 +91,11 @@ async def register_player2(event):
 # Event to handle piece selection and movement
 @client.on(events.CallbackQuery(pattern=r'(select|move)\:(\d+)\:(\d+)\:(\d+)'))
 async def handle_chess_move(event):
-    action, game_id, row, col = event.pattern_match.groups()
+    data = event.data.decode('utf-8')
+    action, game_id, row, col = data.split(':')
     row = int(row)
     col = int(col)
-    game = games.get(int(game_id))
+    game = games.get(game_id)
     if game:
         player_id = event.sender_id
         current_player = 'player1' if player_id == list(game['players'].keys())[0] else 'player2'
