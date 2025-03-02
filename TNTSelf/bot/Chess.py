@@ -63,7 +63,7 @@ async def register_player2(event):
                 # Register Player 2
                 pending_games[chat_id]['player2'] = user_id
                 # Initialize the game
-                game_id = f"{pending_games[chat_id]['player1']}{user_id}"  # Simplified game ID
+                game_id = f"{user_id}{pending_games[chat_id]['player1']}"  # Simplified game ID
                 games[game_id] = {
                     'board': [row.copy() for row in initial_board],
                     'turn': 'player1',  # Player 1 starts
