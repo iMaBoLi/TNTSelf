@@ -16,7 +16,7 @@ def create_board(game_id):
     for i in range(3):
         row = []
         for j in range(3):
-            row.append(Button.inline(board[i][j], f'move_{game_id}_{i}_{j}'))
+            row.append(Button.inline(board[i][j], f'move:{game_id}:{i}:{j}'))
         buttons.append(row)
     return buttons
 
@@ -49,13 +49,13 @@ async def start_game(event):
         # Register the first player (the one who sent the /startgame command)
         pending_games[chat_id] = {'player1': user_id, 'player2': None}
         # Create an inline button for the second player
-        buttons = [[Button.inline('Register as Player 2', 'register_player2')]]
+        buttons = [[Button.inline('Register as Player 2', 'register:player2')]]
         await event.respond('Tic-Tac-Toe game started! Click the button below to register as Player 2:', buttons=buttons)
     else:
         await event.respond('A game is already waiting for Player 2.')
 
 # Event to register Player 2
-@client.on(events.CallbackQuery(pattern='register_player2'))
+@client.on(events.CallbackQuery(pattern=r'register\:player2'))
 async def register_player2(event):
     chat_id = event.chat_id
     user_id = event.sender_id
@@ -66,7 +66,8 @@ async def register_player2(event):
                 pending_games[chat_id]['player2'] = user_id
                 # Randomly decide who starts
                 starter = random.choice(['player1', 'player2'])
-                game_id = f"{chat_id}_{pending_games[chat_id]['player1']}_{pending_games[chat_id]['player2']}"
+                # Shorten game ID
+                game_id = f"{chat_id}:{user_id}"  # Simplified game ID
                 games[game_id] = {
                     'board': [[' ' for _ in range(3)] for _ in range(3)],
                     'turn': 'X' if starter == 'player1' else 'O',
@@ -91,11 +92,11 @@ async def register_player2(event):
         await event.answer('No game is waiting for registration.')
 
 # Event to handle player moves
-@client.on(events.CallbackQuery(pattern=r'move_(\d+_\d+_\d+)_(\d+)_(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'move\:(\d+\:\d+)\:(\d+)\:(\d+)'))
 async def handle_move(event):
     data = event.data.decode('utf-8')
-    if data.startswith('move_'):
-        _, game_id, row, col = data.split('_')
+    if data.startswith('move:'):
+        _, game_id, row, col = data.split(':')
         row = int(row)
         col = int(col)
         game = games.get(game_id)
