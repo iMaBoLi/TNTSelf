@@ -57,9 +57,10 @@ async def start_4inarow(event):
     await event.respond('4-in-a-Row started! Click the button below to join as Player 2:', buttons=buttons)
 
 # Register Player 2
-@client.on(events.CallbackQuery(pattern=r'register:([a-f0-9\-]+):player2'))
+@client.on(events.CallbackQuery(pattern=r'register:(.*?):player2'))
 async def register_player2(event):
-    game_id = event.pattern_match.group(1)
+    data = event.data.decode('utf-8')
+    game_id = data.split(':')[1]
     user_id = event.sender_id
 
     if game_id not in pending_games:
@@ -99,10 +100,12 @@ async def register_player2(event):
     del pending_games[game_id]
 
 # Handle piece drop
-@client.on(events.CallbackQuery(pattern=r'drop:([a-f0-9\-]+):(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'drop:(.*?):(\d+)'))
 async def handle_drop(event):
-    game_id = event.pattern_match.group(1)
-    col = int(event.pattern_match.group(2))
+    data = event.data.decode('utf-8')
+    parts = data.split(':')
+    game_id = parts[1]
+    col = int(parts[2])
 
     if game_id not in games:
         await event.answer('Game not found!')
