@@ -55,13 +55,17 @@ async def inline_chess(event):
     await event.answer([event.builder.article("TNTSelf - Chess Game 🎮", text=text, buttons=buttons)])
 
 def generate_chess_buttons(board, game_id):
+    piece_emojis = {
+        "P": "♙", "N": "♘", "B": "♗", "R": "♖", "Q": "♕", "K": "♔", 
+        "p": "♟", "n": "♞", "b": "♝", "r": "♜", "q": "♛", "k": "♚", 
+    }
     buttons = []
     for rank in range(8):
         row_buttons = []
         for file in range(8):
             square = chess.square(file, 7 - rank)
             piece = board.piece_at(square)
-            text = piece.symbol() if piece else "⬜" if (rank + file) % 2 == 0 else "⬛"
+            text = piece_emojis.get(piece.symbol(), " ") if piece else " "
             row_buttons.append(Button.inline(text, f"SelectChess:{game_id}:{square}"))
         buttons.append(row_buttons)
     return buttons
