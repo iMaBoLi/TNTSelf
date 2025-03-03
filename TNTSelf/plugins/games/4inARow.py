@@ -4,14 +4,13 @@ import uuid
 import random
 
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Ai Image",
+    "Category": "Games",
+    "Name": "4inARow",
     "Info": {
         "Help": "To Create Image For Your Prompt White Beautiful Styles!",
         "Commands": {
             "{CMD}SStyle <Style-Name>": {
                 "Help": "To Set Style Model",
-                "Vars": [style for style in list(STYLES.keys())[:50]],
             },
             "{CMD}GenPhoto <Prompt>": {
                 "Help": "To Generating Photo",
@@ -46,8 +45,8 @@ ROWS = 8
 COLS = 8
 GAMES = {}
 
-@client.Command(command="Panel")
-async def panel(event):
+@client.Command(command="G4inARow")
+async def 4inarowgame(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
     res = await event.client.inline_query(client.bot.me.username, "4inarowGAME")
@@ -82,7 +81,7 @@ def create_board_buttons(game_id):
     return [buttons]
 
 @client.Callback(data=r"Join4inarow:(.*?)")
-async def join_game(event):
+async def join4inarowgame(event):
     game_id = event.data.decode("utf-8").split(":")[1]
     user_id = event.sender_id
     if game_id not in GAMES:
@@ -93,7 +92,7 @@ async def join_game(event):
         GAMES[game_id]["player2"] = user_id
         turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
         GAMES[game_id]["turn"] = turnplayer
-        GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "🔴", GAMES[game_id]["player2"]: "🟡"}
+        GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "🔵", GAMES[game_id]["player2"]: "🔴"}
         text = client.getstrings(STRINGS)["game_started"].format(player1=GAMES[game_id]["player1"], player2=GAMES[game_id]["player2"], turn=GAMES[game_id]["players"][turnplayer], board=display_board(GAMES[game_id]["board"]))
         buttons = create_board_buttons(game_id)
         await event.edit(text=text ,buttons=buttons)
@@ -101,7 +100,7 @@ async def join_game(event):
         await event.answer(client.getstrings(STRINGS)["already_registered"])
 
 @client.Callback(data=r"Drop4inarow:(.*?):(\d+)")
-async def handle_drop(event):
+async def drop4inarow(event):
     data = event.data.decode("utf-8")
     game_id, col = data.split(":")[1], int(data.split(":")[2])
     if game_id not in GAMES:
