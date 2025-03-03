@@ -64,14 +64,14 @@ def create_board():
     random.shuffle(pairs)
     return [[pairs[i * COLS + j] for j in range(COLS)] for i in range(ROWS)]
 
-def create_board_buttons(game_id, game, reveal=None):
+def create_board_buttons(game_id, game):
     buttons = []
     for i in range(ROWS):
         row_buttons = []
         for j in range(COLS):
             if (i, j) in game["pairs"]:
                 row_buttons.append(Button.inline("✔️", "None"))
-            elif reveal and (i, j) in reveal:
+            elif (i, j) in game["flipped"]:
                 row_buttons.append(Button.inline(game["board"][i][j], "None"))
             else:
                 row_buttons.append(Button.inline("⬜", f"FlipMatchingCards:{game_id}:{i}:{j}"))
@@ -120,19 +120,19 @@ async def flip_matching_cards(event):
 
     game["flipped"].append((row, col))
 
-    # نمایش کارت دوم
-    buttons = create_board_buttons(game_id, game, reveal=game["flipped"])
+    buttons = create_board_buttons(game_id, game)
     await event.edit(text=client.getstrings(STRINGS)["turn_message"].format(
         player_id, game["players"][game["turn"]]
     ), buttons=buttons)
 
     if len(game["flipped"]) == 2:
-        await asyncio.sleep(2)  # صبر برای نمایش کارت دوم
+        await asyncio.sleep(2)  # نمایش کارت دوم برای ۲ ثانیه
         first, second = game["flipped"]
         if game["board"][first[0]][first[1]] == game["board"][second[0]][second[1]]:
             game["pairs"][first] = True
             game["pairs"][second] = True
-        game["flipped"] = [] if (first, second) not in game["pairs"] else game["flipped"]
+        else:
+            game["flipped"] = []  # اگر اشتباه بود، برگردد
         game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
 
     buttons = create_board_buttons(game_id, game)
