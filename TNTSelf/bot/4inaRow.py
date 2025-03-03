@@ -18,7 +18,7 @@ def create_empty_board():
 
 # Display the board as text
 def display_board(board):
-    return "\n".join(["|" + "|".join(row) + "|"] for row in board)
+    return "\n".join("|" + "|".join(row) + "|" for row in board)
 
 # Generate inline buttons for the board
 def create_board_buttons(game_id):
