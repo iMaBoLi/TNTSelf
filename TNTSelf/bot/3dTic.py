@@ -78,7 +78,7 @@ async def start_game(event):
 
     games[chat_id] = {
         'board': create_empty_board(),
-        'players': {user_id: '❌', "Player2": '⭕'},  # Second player is not assigned yet
+        'players': {user_id: '❌', None: '⭕'},  # Second player is not assigned yet
         'turn': user_id,
         'moves': 0
     }
