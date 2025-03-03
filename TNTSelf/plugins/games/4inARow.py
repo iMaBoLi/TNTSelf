@@ -46,7 +46,7 @@ COLS = 8
 GAMES = {}
 
 @client.Command(command="G4inARow")
-async def 4inarowgame(event):
+async def get4inarowgame(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
     res = await event.client.inline_query(client.bot.me.username, "4inarowGAME")
