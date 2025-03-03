@@ -100,7 +100,7 @@ async def register_second_player(event):
         games[chat_id]['players'][user_id] = '⭕'  # ثبت بازیکن دوم
         del games[chat_id]['players']["Player2"]  # حذف مقدار None
 
-        game_id = str(chat_id)
+        game_id = str(chat_id).replace("-", "")
         buttons = create_board_buttons(game_id)
 
         await event.respond(
