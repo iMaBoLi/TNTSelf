@@ -114,7 +114,7 @@ async def register_second_player(event):
         await event.answer('No game found!')
 
 # **Handle player moves**
-@client.on(events.CallbackQuery(pattern=r'move:(\d+):(\d+):(\d+):(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'move\:(\d+)\:(\d+)\:(\d+)\:(\d+)'))
 async def handle_move(event):
     data = event.data.decode('utf-8')
     _, chat_id, z, y, x = data.split(':')
