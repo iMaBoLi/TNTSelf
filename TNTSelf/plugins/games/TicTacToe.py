@@ -61,7 +61,7 @@ def create_board_buttons(game_id):
         line = []
         for col in range(SIZE):
             cell = game["board"][row][col]
-            if cell == "⬜":
+            if cell == " ":
                 line.append(Button.inline(" ", f"MoveTicTacToe:{game_id}:{row}:{col}"))
             else:
                 line.append(Button.inline(cell, "Disabled"))
@@ -109,7 +109,7 @@ async def move_tictactoe(event):
     player_id = event.sender_id
     if player_id != game["turn"]:
         return await event.answer(client.getstrings(STRINGS)["not_your_turn"], alert=True)
-    if game["board"][row][col] != "⬜":
+    if game["board"][row][col] != " ":
         return await event.answer(client.getstrings(STRINGS)["cell_taken"], alert=True)
     player_symbol = game["players"][player_id]
     game["board"][row][col] = player_symbol
