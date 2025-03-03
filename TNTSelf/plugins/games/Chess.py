@@ -1,154 +1,153 @@
 from TNTSelf import client
 from telethon import events, Button
-import chess
 import uuid
-import random
+import chess
+import chess.engine
 
-__INFO__ = {
+INFO = {
     "Category": "Games",
     "Name": "Chess",
     "Info": {
         "Help": "To Create Chess Game And Play With Friends!",
         "Commands": {
-            "{CMD}chess": {
+            "{CMD}GChess": {
                 "Help": "To Play Chess Game",
             },
         },
     },
 }
-client.functions.AddInfo(__INFO__)
+client.functions.AddInfo(INFO)
 
 STRINGS = {
-    "start_game": "**🎮 New Chess Game Started!**\n\n**{STR} Click Below To Join The Game:**",
-    "already_registered": "❌ Game Is Full, Players Already Joined!",
+    "start_game": "**🎮 New Chess Game Started!**\n\n**{STR} Click The Button Below To Join To Game:**",
+    "already_registered": "❌ Game Is Full, Players Already Joined To Game!",
     "cant_play_against_self": "❌ You Cannot Play Against Yourself!",
-    "game_started": "**🎮 Chess Game Started!**\n\n**{STR} Players:**\n\n`{}` : ( `⚪` )\n`{}` : ( `⚫` )\n\n**{STR} It's** ( `{}` ) **Turn!**\n\n{}",
+    "game_started": "**🎮 New Chess Game Started!**\n\n**{STR} Players:**\n\n`{}` : ( `⚪` - White )\n`{}` : ( `⚫` - Black )\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n{}",
     "game_not_found": "**{STR} The Game Is Already Ended Or Not Found!**",
-    "not_your_turn": "❌ It's Not Your Turn!",
-    "invalid_selection": "❌ You Selected An Invalid Piece!",
-    "invalid_move": "❌ This Move Is Not Allowed!",
-    "win_message": "**{STR} Game Ended!**\n\n**🎉 Player** ( `{}` ) **Wins!**\n\n{}",
-    "draw_message": "**{STR} Game Ended!**\n\n**⚖️ It's A Draw!**\n\n{}",
-    "turn_message": "`{STR} Next . . .`\n\n**{STR} It's** ( `{}` ) **Turn!**\n\n{}",
-    "selected_piece": "**{STR} Piece Selected:** `{}` at `{}`\n\n**Choose A Destination:**",
-}
-
-PIECE_SYMBOLS = {
-    "p": "♟", "r": "♜", "n": "♞", "b": "♝", "q": "♛", "k": "♚",
-    "P": "♙", "R": "♖", "N": "♘", "B": "♗", "Q": "♕", "K": "♔",
-    ".": "▪"
+    "not_your_turn": "❌ Its Not Your Turn!",
+    "invalid_move": "❌ Invalid Move!",
+    "win_message": "**{STR} Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**\n\n{}",
+    "draw_message": "**{STR} Game Is Ended!**\n\n**⚖️ Its A Draw!**\n\n{}",
+    "turn_message": "`{STR} Next . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n{}",
 }
 
 GAMES = {}
 
-@client.Command(command="chess")
+@client.Command(command="GChess")
 async def start_chess(event):
-    chat_id = event.chat_id
+    await event.edit(client.STRINGS["wait"])
+    chatid = event.chat_id
+    res = await event.client.inline_query(client.bot.me.username, "chessGAME")
+    await res[0].click(event.chat_id)
+    await event.delete()
+
+@client.Inline(pattern="chessGAME")
+async def inline_chess(event):
     game_id = str(uuid.uuid4())
     GAMES[game_id] = {
         "player1": event.sender_id,
         "player2": None,
         "board": chess.Board(),
         "turn": None,
-        "selected": None,
     }
     text = client.getstrings(STRINGS)["start_game"]
-    join_button = [[Button.inline("• Join Game •", f"JoinChess:{game_id}")]]
-    await event.edit(text, buttons=join_button)
+    buttons = [[Button.inline("• Join Game •", f"JoinChess:{game_id}")]]
+    await event.answer([event.builder.article("TNTSelf - Chess Game 🎮", text=text, buttons=buttons)])
+
+def generate_chess_buttons(board, game_id):
+    buttons = []
+    for rank in range(8):
+        row_buttons = []
+        for file in range(8):
+            square = chess.square(file, 7 - rank)
+            piece = board.piece_at(square)
+            text = piece.symbol() if piece else "⬜" if (rank + file) % 2 == 0 else "⬛"
+            row_buttons.append(Button.inline(text, f"SelectChess:{game_id}:{square}"))
+        buttons.append(row_buttons)
+    return buttons
 
 @client.Callback(data=r"JoinChess:(.*?)", onlysubs=False)
 async def join_chess(event):
     game_id = event.data.decode("utf-8").split(":")[1]
     user_id = event.sender_id
-
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["game_not_found"])
-
+    
     if GAMES[game_id]["player2"] is None:
         if user_id == GAMES[game_id]["player1"]:
             return await event.answer(client.getstrings(STRINGS)["cant_play_against_self"], alert=True)
 
         GAMES[game_id]["player2"] = user_id
-        turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
-        GAMES[game_id]["turn"] = turnplayer
-
+        GAMES[game_id]["turn"] = GAMES[game_id]["player1"]
         text = client.getstrings(STRINGS)["game_started"].format(
-            GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, display_board(GAMES[game_id]["board"])
+            GAMES[game_id]["player1"], GAMES[game_id]["player2"],
+            GAMES[game_id]["turn"], "⚪" if GAMES[game_id]["turn"] == GAMES[game_id]["player1"] else "⚫",
+            GAMES[game_id]["board"]
         )
-        buttons = generate_board_buttons(GAMES[game_id]["board"], game_id)
-        await event.edit(text, buttons=buttons)
+        buttons = generate_chess_buttons(GAMES[game_id]["board"], game_id)
+        await event.edit(text=text, buttons=buttons)
     else:
         await event.answer(client.getstrings(STRINGS)["already_registered"])
 
-def display_board(board):
-    rows = str(board).split("\n")
-    return "\n".join(["|".join(PIECE_SYMBOLS.get(ch, ch) for ch in row.split()) + "|" for row in rows])
-
-def generate_board_buttons(board, game_id):
-    buttons = []
-    rows = str(board).split("\n")
-    for i, row in enumerate(rows):
-        buttons.append([Button.inline(PIECE_SYMBOLS.get(ch, ch), f"SelectChess:{game_id}:{chr(97+j)}{8-i}") for j, ch in enumerate(row.split())])
-    return buttons
-
-@client.Callback(data=r"SelectChess:(.*?):([a-h][1-8])", onlysubs=False)
-async def select_chess_piece(event):
-    data = event.data.decode("utf-8").split(":")
-    game_id, pos = data[1], data[2]
-
+@client.Callback(data=r"SelectChess:(.*?):(\d+)", onlysubs=False)
+async def select_piece(event):
+    game_id, square = event.data.decode("utf-8").split(":")[1:]
+    square = int(square)
+    
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["game_not_found"])
-
+    
     game = GAMES[game_id]
-    player_id = event.sender_id
     board = game["board"]
-
-    if player_id != game["turn"]:
+    
+    if event.sender_id != game["turn"]:
         return await event.answer(client.getstrings(STRINGS)["not_your_turn"], alert=True)
 
-    square = chess.parse_square(pos)
     piece = board.piece_at(square)
+    if not piece or (piece.color == chess.WHITE and game["turn"] != game["player1"]) or (piece.color == chess.BLACK and game["turn"] != game["player2"]):
+        return await event.answer(client.getstrings(STRINGS)["invalid_move"], alert=True)
 
-    if not piece or (piece.color and player_id != game["player1"]) or (not piece.color and player_id != game["player2"]):
-        return await event.answer(client.getstrings(STRINGS)["invalid_selection"], alert=True)
+    legal_moves = [move.to_square for move in board.legal_moves if move.from_square == square]
+    buttons = generate_chess_buttons(board, game_id)
+    
+    for move in legal_moves:
+        rank, file = chess.square_rank(move), chess.square_file(move)
+        buttons[7 - rank][file] = Button.inline("✅", f"MoveChess:{game_id}:{square}:{move}")
 
-    game["selected"] = pos
-    possible_moves = [move.uci()[2:4] for move in board.legal_moves if move.uci().startswith(pos)]
-    buttons = [[Button.inline(PIECE_SYMBOLS["."], f"MoveChess:{game_id}:{pos}:{dest}")] for dest in possible_moves]
+    await event.edit(text=f"Selected piece: `{piece.symbol()}`", buttons=buttons)
 
-    await event.edit(client.getstrings(STRINGS)["selected_piece"].format(PIECE_SYMBOLS[str(piece)], pos), buttons=buttons)
-
-@client.Callback(data=r"MoveChess:(.*?):([a-h][1-8]):([a-h][1-8])", onlysubs=False)
-async def move_chess_piece(event):
-    data = event.data.decode("utf-8").split(":")
-    game_id, start_pos, end_pos = data[1], data[2], data[3]
-
+@client.Callback(data=r"MoveChess:(.*?):(\d+):(\d+)", onlysubs=False)
+async def move_piece(event):
+    game_id, from_square, to_square = event.data.decode("utf-8").split(":")[1:]
+    from_square, to_square = int(from_square), int(to_square)
+    
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["game_not_found"])
-
+    
     game = GAMES[game_id]
-    player_id = event.sender_id
     board = game["board"]
+    
+    move = chess.Move(from_square, to_square)
+    if move not in board.legal_moves:
+        return await event.answer(client.getstrings(STRINGS)["invalid_move"], alert=True)
 
-    if player_id != game["turn"]:
-        return await event.answer(client.getstrings(STRINGS)["not_your_turn"], alert=True)
+    board.push(move)
 
-    move = chess.Move.from_uci(start_pos + end_pos)
+    if board.is_checkmate():
+        winner = game["player1"] if board.turn == chess.BLACK else game["player2"]
+        text = client.getstrings(STRINGS)["win_message"].format(winner, "⚪" if winner == game["player1"] else "⚫", board)
+        await event.edit(text=text)
+        del GAMES[game_id]
+        return
+    
+    if board.is_stalemate() or board.is_insufficient_material() or board.is_seventyfive_moves():
+        await event.edit(client.getstrings(STRINGS)["draw_message"].format(board))
+        del GAMES[game_id]
+        return
 
-    if move in board.legal_moves:
-        board.push(move)
-
-        if board.is_checkmate():
-            text = client.getstrings(STRINGS)["win_message"].format(player_id, display_board(board))
-            del GAMES[game_id]
-        elif board.is_stalemate() or board.is_insufficient_material():
-            text = client.getstrings(STRINGS)["draw_message"].format(display_board(board))
-            del GAMES[game_id]
-        else:
-            game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-            text = client.getstrings(STRINGS)["turn_message"].format(game["turn"], display_board(board))
-            buttons = generate_board_buttons(board, game_id)
-
-        await event.edit(text, buttons=buttons)
-    else:
-        await event.answer(client.getstrings(STRINGS)["invalid_move"], alert=True)
+    game["turn"] = game["player1"] if board.turn == chess.WHITE else game["player2"]
+    text = client.getstrings(STRINGS)["turn_message"].format(
+        game["turn"], "⚪" if game["turn"] == game["player1"] else "⚫", board
+    )
+    buttons = generate_chess_buttons(board, game_id)
+    await event.edit(text=text, buttons=buttons)
