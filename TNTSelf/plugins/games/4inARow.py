@@ -7,16 +7,10 @@ __INFO__ = {
     "Category": "Games",
     "Name": "4inARow",
     "Info": {
-        "Help": "To Create Image For Your Prompt White Beautiful Styles!",
+        "Help": "To Create 4-In-A-Row Game And Play With Friends!",
         "Commands": {
-            "{CMD}SStyle <Style-Name>": {
-                "Help": "To Set Style Model",
-            },
-            "{CMD}GenPhoto <Prompt>": {
-                "Help": "To Generating Photo",
-                "Input": {
-                    "<Prompt>": "Your Prompt For Generate Photo",
-                },
+            "{CMD}G4inarow": {
+                "Help": "To Play 4-In-A-Row Game",
             },
         },
     },
@@ -24,21 +18,16 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "start_game": "🎮 4-in-a-Row started!\nClick the button below to join as Player 2:",
-    "join_button": "Join as Player 2",
-    "already_registered": "❌ Player 2 has already joined.",
-    "cant_play_against_self": "❌ You cannot play against yourself!",
-    "game_not_found": "❌ Game not found.",
-    "not_your_turn": "❌ Its not your turn!",
-    "column_full": "❌ This column is full!",
-    "win_message": "🎉 {player} ({piece}) wins!\n{board}",
-    "draw_message": "⚖️ Its a draw!\n{board}",
-    "turn_message": "🎲 Its {player}s ({piece}) turn.\n{board}",
-    "game_started": "🎮 4-in-a-Row started!\n🔵 Player 1: {player1}\n🔴 Player 2: {player2}\n🎲 {turn}s turn.\n{board}",
-    "joined_p1": "✅ You joined as Player 1! Waiting for Player 2...",
-    "joined_p2": "✅ You joined as Player 2! Game starting...",
-    "game_ended": "🎮 Game ended.",
-    "new_game_text": "🎲 Click to start a new 4-in-a-Row game!"
+    "start_game": "**🎮 New 4-in-a-Row Game Started!**\n\n**{STR} Click The Button Below To Join To Game:**",
+    "already_registered": "❌ Game Is Full, Players Already Joined To Game!",
+    "cant_play_against_self": "❌ You Cannot Play Against Yourself!",
+    "game_started": "**🎮 New 4-in-a-Row Game Started!**\n\n**{STR} Players:**\n\n`{}` : ( `🔵` )\n`{}` : ( `🔴` )\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n`{}`",
+    "game_not_found": "**{STR} The Game Is Already Ended Or Not Found!**",
+    "not_your_turn": "❌ Its Not Your Turn!",
+    "column_full": "❌ This Column Is Full!",
+    "win_message": "**{STR} Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**\n\n`{}`",
+    "draw_message": "**{STR} Game Is Ended!**\n\n**⚖️ Its A Draw!**\n\n`{}`",
+    "turn_message": "`{STR} Next . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n`{}`",
 }
 
 ROWS = 8
@@ -64,7 +53,8 @@ async def inpine4inarow(event):
         "moves": 0
     }
     text = client.getstrings(STRINGS)["start_game"]
-    buttons = [[Button.inline(client.getstrings(STRINGS)["join_button"], f"Join4inarow:{game_id}")]]
+    jtext = "• Join Game •"
+    buttons = [[Button.inline(jtext, f"Join4inarow:{game_id}")]]
     await event.answer([event.builder.article("TNTSelf - 4 In A Row Game 🎮", text=text, buttons=buttons)])
 
 def create_empty_board():
@@ -108,11 +98,12 @@ async def join4inarowgame(event):
     if GAMES[game_id]["player2"] is None:
         if user_id == GAMES[game_id]["player1"]:
             return await event.answer(client.getstrings(STRINGS)["cant_play_against_self"], alert=True)
+        await event.edit(client.STRINGS["wait"])
         GAMES[game_id]["player2"] = user_id
         turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
         GAMES[game_id]["turn"] = turnplayer
         GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "🔵", GAMES[game_id]["player2"]: "🔴"}
-        text = client.getstrings(STRINGS)["game_started"].format(player1=GAMES[game_id]["player1"], player2=GAMES[game_id]["player2"], turn=GAMES[game_id]["players"][turnplayer], board=display_board(GAMES[game_id]["board"]))
+        text = client.getstrings(STRINGS)["game_started"].format(GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, GAMES[game_id]["players"][turnplayer], display_board(GAMES[game_id]["board"]))
         buttons = create_board_buttons(game_id)
         await event.edit(text=text ,buttons=buttons)
     else:
@@ -123,24 +114,19 @@ async def drop4inarow(event):
     data = event.data.decode("utf-8")
     game_id, col = data.split(":")[1], int(data.split(":")[2])
     if game_id not in GAMES:
-        return await event.answer(client.getstrings(STRINGS)["game_not_found"])
+        return await event.edit(client.getstrings(STRINGS)["game_not_found"])
     game = GAMES[game_id]
     player_id = event.sender_id
     if player_id != game["turn"]:
-        return await event.answer(client.getstrings(STRINGS)["not_your_turn"])
+        return await event.answer(client.getstrings(STRINGS)["not_your_turn"], alert=True)
     for row in range(ROWS - 1, -1, -1):
         if game["board"][row][col] == " ⚪ ":
             playerid = " " + game["players"][player_id] + " "
             game["board"][row][col] = playerid
             game["moves"] += 1
             if check_winner(game["board"], playerid):
-                await event.edit(
-                    client.getstrings(STRINGS)["win_message"].format(
-                        player="Player 1" if player_id == game["player1"] else "Player 2",
-                        piece=playerid,
-                        board=display_board(game["board"])
-                    )
-                )
+                text = client.getstrings(STRINGS)["win_message"].format(player_id, game["players"][player_id], board=display_board(game["board"]))
+                await event.edit(text=text)
                 del GAMES[game_id]
                 return
             if game["moves"] == ROWS * COLS:
@@ -148,13 +134,7 @@ async def drop4inarow(event):
                 del GAMES[game_id]
                 return
             game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-            await event.edit(
-                client.getstrings(STRINGS)["turn_message"].format(
-                    player="Player 1" if game["turn"] == game["player1"] else "Player 2",
-                    piece=game["players"][game["turn"]],
-                    board=display_board(game["board"])
-                ),
-                buttons=create_board_buttons(game_id)
-            )
+            text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]], board=display_board(game["board"]))
+            await event.edit(text=text, buttons=create_board_buttons(game_id))
             return
-    await event.answer(client.getstrings(STRINGS)["column_full"])
+    await event.answer(client.getstrings(STRINGS)["column_full"], alert=True)
