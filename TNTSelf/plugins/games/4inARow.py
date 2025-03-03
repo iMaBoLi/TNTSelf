@@ -79,6 +79,25 @@ def create_board_buttons(game_id):
         sname = str(client.functions.create_font((col + 1), 3))
         buttons.append(Button.inline(sname, f"Drop4inarow:{game_id}:{col}"))
     return [buttons]
+    
+def check_winner(board, piece):
+    for row in range(ROWS):
+        for col in range(COLS - 3):
+            if all(board[row][col + i] == piece for i in range(4)):
+                return True
+    for row in range(ROWS - 3):
+        for col in range(COLS):
+            if all(board[row + i][col] == piece for i in range(4)):
+                return True
+    for row in range(ROWS - 3):
+        for col in range(COLS - 3):
+            if all(board[row + i][col + i] == piece for i in range(4)):
+                return True
+    for row in range(3, ROWS):
+        for col in range(COLS - 3):
+            if all(board[row - i][col + i] == piece for i in range(4)):
+                return True
+    return False
 
 @client.Callback(data=r"Join4inarow:(.*?)", onlysubs=False)
 async def join4inarowgame(event):
