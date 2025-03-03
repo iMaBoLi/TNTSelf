@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import events, Button
 import uuid
 import random
+import asyncio
 
 INFO = {
     "Category": "Games",
@@ -21,17 +22,18 @@ STRINGS = {
     "start_game": "🎮 New Matching Cards Game Started!\n\n**{STR} Click The Button Below To Join To Game:",
     "already_registered": "❌ Game Is Full, Players Already Joined To Game!",
     "cant_play_against_self": "❌ You Cannot Play Against Yourself!",
-    "game_started": "🎮 New Matching Cards Game Started!\n\n{STR} Players:\n\n{} : ( 🟦 )\n{} : ( 🟥 )\n\n{STR} Its** ( {} - {} ) Turn!\n\n{}",
+    "game_started": "🎮 New Matching Cards Game Started!\n\n{STR} Players:\n\n{} : ( 🟦 )\n{} : ( 🟥 )\n\n{STR} Its** ( {} - {} ) Turn!",
     "game_not_found": "{STR} The Game Is Already Ended Or Not Found!",
     "not_your_turn": "❌ Its Not Your Turn!",
     "invalid_move": "❌ Invalid Move!",
-    "win_message": "{STR} Game Is Ended!\n\n**🎉 Player** ( {} - {} ) Wins!\n\n{}",
-    "draw_message": "{STR} Game Is Ended!\n\n**⚖️ Its A Draw!\n\n{}",
-    "turn_message": "{STR} Next . . .\n\n{STR} Its** ( {} - {} ) Turn!\n\n{}",
+    "win_message": "{STR} Game Is Ended!\n\n**🎉 Player** ( {} - {} ) Wins!",
+    "draw_message": "{STR} Game Is Ended!\n\n**⚖️ Its A Draw!",
+    "turn_message": "{STR} Next . . .\n\n{STR} Its** ( {} - {} ) Turn!",
 }
 
 ROWS = 4
 COLS = 4
+CARDS = ["🂡", "🂢", "🂣", "🂤", "🂥", "🂦", "🂧", "🂨"]
 GAMES = {}
 
 @client.Command(command="GMatchingCards")
@@ -58,32 +60,19 @@ async def inline_matching_cards(event):
     await event.answer([event.builder.article("TNTSelf - Matching Cards Game 🎮", text=text, buttons=buttons)])
 
 def create_board():
-    cards = ["🂡", "🂢", "🂣", "🂤", "🂥", "🂦", "🂧", "🂨"]
-    pairs = cards + cards
+    pairs = CARDS + CARDS
     random.shuffle(pairs)
     return [[pairs[i * COLS + j] for j in range(COLS)] for i in range(ROWS)]
 
-def display_board(game):
-    board = game["board"]
-    flipped = game["flipped"]
-    result = ""
-    for i in range(ROWS):
-        result += "|"
-        for j in range(COLS):
-            if (i, j) in flipped or (i, j) in game["pairs"]:
-                result += board[i][j] + "|"
-            else:
-                result += "⬜|"
-        result += "\n"
-    return result
-
-def create_board_buttons(game_id, game):
+def create_board_buttons(game_id, game, reveal=None):
     buttons = []
     for i in range(ROWS):
         row_buttons = []
         for j in range(COLS):
             if (i, j) in game["pairs"]:
                 row_buttons.append(Button.inline("✔️", "None"))
+            elif reveal and (i, j) in reveal:
+                row_buttons.append(Button.inline(game["board"][i][j], "None"))
             else:
                 row_buttons.append(Button.inline("⬜", f"FlipMatchingCards:{game_id}:{i}:{j}"))
         buttons.append(row_buttons)
@@ -108,7 +97,7 @@ async def join_matching_cards_game(event):
         }
         text = client.getstrings(STRINGS)["game_started"].format(
             GAMES[game_id]["player1"], GAMES[game_id]["player2"],
-            turn_player, GAMES[game_id]["players"][turn_player], display_board(GAMES[game_id])
+            turn_player, GAMES[game_id]["players"][turn_player]
         )
         buttons = create_board_buttons(game_id, GAMES[game_id])
         await event.edit(text=text, buttons=buttons)
@@ -128,25 +117,31 @@ async def flip_matching_cards(event):
     
     if (row, col) in game["pairs"] or (row, col) in game["flipped"]:
         return await event.answer(client.getstrings(STRINGS)["invalid_move"], alert=True)
-    
+
     game["flipped"].append((row, col))
-    
+
+    # نمایش کارت دوم
+    buttons = create_board_buttons(game_id, game, reveal=game["flipped"])
+    await event.edit(text=client.getstrings(STRINGS)["turn_message"].format(
+        player_id, game["players"][game["turn"]]
+    ), buttons=buttons)
+
     if len(game["flipped"]) == 2:
+        await asyncio.sleep(2)  # صبر برای نمایش کارت دوم
         first, second = game["flipped"]
         if game["board"][first[0]][first[1]] == game["board"][second[0]][second[1]]:
             game["pairs"][first] = True
             game["pairs"][second] = True
-        game["flipped"] = []
+        game["flipped"] = [] if (first, second) not in game["pairs"] else game["flipped"]
         game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-    
-    text = client.getstrings(STRINGS)["turn_message"].format(
-        player_id, game["players"][game["turn"]], display_board(game)
-    )
+
     buttons = create_board_buttons(game_id, game)
-    await event.edit(text=text, buttons=buttons)
-    
+    await event.edit(text=client.getstrings(STRINGS)["turn_message"].format(
+        player_id, game["players"][game["turn"]]
+    ), buttons=buttons)
+
     if len(game["pairs"]) == ROWS * COLS:
         winner = game["player1"] if len(game["pairs"]) % 2 == 0 else game["player2"]
-        text = client.getstrings(STRINGS)["win_message"].format(winner, game["players"][winner], display_board(game))
+        text = client.getstrings(STRINGS)["win_message"].format(winner, game["players"][winner])
         await event.edit(text=text)
         del GAMES[game_id]
