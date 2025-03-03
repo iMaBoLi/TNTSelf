@@ -3,7 +3,7 @@ from telethon import events, Button
 import uuid
 import random
 
-__INFO__ = {
+INFO = {
     "Category": "Games",
     "Name": "TicTacToe",
     "Info": {
@@ -15,19 +15,19 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
+client.functions.AddInfo(INFO)
 
 STRINGS = {
     "start_game": "**🎮 New Tic-Tac-Toe Game Started!**\n\n**{STR} Click The Button Below To Join To Game:**",
     "already_registered": "❌ Game Is Full, Players Already Joined To Game!",
     "cant_play_against_self": "❌ You Cannot Play Against Yourself!",
-    "game_started": "**🎮 New Tic-Tac-Toe Game Started!**\n\n**{STR} Players:**\n\n`{}` : ( `❌` )\n`{}` : ( `⭕` )\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n`{}`",
+    "game_started": "**🎮 New Tic-Tac-Toe Game Started!**\n\n**{STR} Players:**\n\n`{}` : ( ❌ )\n`{}` : ( ⭕ )\n\n**{STR} Its** ( {} - {} ) **Turn!**",
     "game_not_found": "**{STR} The Game Is Already Ended Or Not Found!**",
     "not_your_turn": "❌ Its Not Your Turn!",
     "cell_taken": "❌ This Cell Is Already Taken!",
-    "win_message": "**{STR} Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**\n\n`{}`",
-    "draw_message": "**{STR} Game Is Ended!**\n\n**⚖️ Its A Draw!**\n\n`{}`",
-    "turn_message": "`{STR} Next . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**\n\n`{}`",
+    "win_message": "**{STR} Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**",
+    "draw_message": "**{STR} Game Is Ended!**\n\n**⚖️ Its A Draw!**",
+    "turn_message": "`{STR} Next . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**",
 }
 
 SIZE = 3
@@ -46,7 +46,7 @@ async def inline_tictactoe(event):
     GAMES[game_id] = {
         "player1": event.sender_id,
         "player2": None,
-        "board": create_empty_board(),
+        "board": [[" " for _ in range(SIZE)] for _ in range(SIZE)],
         "turn": None,
         "moves": 0
     }
@@ -54,18 +54,17 @@ async def inline_tictactoe(event):
     buttons = [[Button.inline("• Join Game •", f"JoinTicTacToe:{game_id}")]]
     await event.answer([event.builder.article("TNTSelf - Tic Tac Toe Game 🎮", text=text, buttons=buttons)])
 
-def create_empty_board():
-    return [["⬜" for _ in range(SIZE)] for _ in range(SIZE)]
-
-def display_board(board):
-    return "\n".join("|" + "|".join(row) + "|" for row in board)
-
 def create_board_buttons(game_id):
     buttons = []
+    game = GAMES[game_id]
     for row in range(SIZE):
         line = []
         for col in range(SIZE):
-            line.append(Button.inline(f"{row + 1},{col + 1}", f"MoveTicTacToe:{game_id}:{row}:{col}"))
+            cell = game["board"][row][col]
+            if cell == "⬜":
+                line.append(Button.inline(" ", f"MoveTicTacToe:{game_id}:{row}:{col}"))
+            else:
+                line.append(Button.inline(cell, "Disabled"))
         buttons.append(line)
     return buttons
 
@@ -94,7 +93,7 @@ async def join_tictactoe_game(event):
         turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
         GAMES[game_id]["turn"] = turnplayer
         GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "❌", GAMES[game_id]["player2"]: "⭕"}
-        text = client.getstrings(STRINGS)["game_started"].format(GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, GAMES[game_id]["players"][turnplayer], display_board(GAMES[game_id]["board"]))
+        text = client.getstrings(STRINGS)["game_started"].format(GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, GAMES[game_id]["players"][turnplayer])
         buttons = create_board_buttons(game_id)
         await event.edit(text=text, buttons=buttons)
     else:
@@ -116,14 +115,16 @@ async def move_tictactoe(event):
     game["board"][row][col] = player_symbol
     game["moves"] += 1
     if check_winner(game["board"], player_symbol):
-        text = client.getstrings(STRINGS)["win_message"].format(player_id, player_symbol, display_board(game["board"]))
-        await event.edit(text=text)
+        text = client.getstrings(STRINGS)["win_message"].format(player_id, player_symbol)
+        buttons = create_board_buttons(game_id)
+        await event.edit(text=text, buttons=buttons)
         del GAMES[game_id]
         return
     if game["moves"] == SIZE * SIZE:
-        await event.edit(client.getstrings(STRINGS)["draw_message"].format(display_board(game["board"])))
+        await event.edit(client.getstrings(STRINGS)["draw_message"])
         del GAMES[game_id]
         return
     game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-    text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]], display_board(game["board"]))
-    await event.edit(text=text, buttons=create_board_buttons(game_id))
+    text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]])
+    buttons = create_board_buttons(game_id)
+    await event.edit(text=text, buttons=buttons)
