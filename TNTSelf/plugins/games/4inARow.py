@@ -58,7 +58,7 @@ async def inpine4inarow(event):
     await event.answer([event.builder.article("TNTSelf - 4 In A Row Game 🎮", text=text, buttons=buttons)])
 
 def create_empty_board():
-    return [[" ⚪ " for _ in range(COLS)] for _ in range(ROWS)]
+    return [["⚪" for _ in range(COLS)] for _ in range(ROWS)]
 
 def display_board(board):
     return "\n".join("|" + "|".join(row) + "|" for row in board)
@@ -120,21 +120,21 @@ async def drop4inarow(event):
     if player_id != game["turn"]:
         return await event.answer(client.getstrings(STRINGS)["not_your_turn"], alert=True)
     for row in range(ROWS - 1, -1, -1):
-        if game["board"][row][col] == " ⚪ ":
-            playerid = " " + game["players"][player_id] + " "
+        if game["board"][row][col] == "⚪":
+            playerid = game["players"][player_id]
             game["board"][row][col] = playerid
             game["moves"] += 1
             if check_winner(game["board"], playerid):
-                text = client.getstrings(STRINGS)["win_message"].format(player_id, game["players"][player_id], board=display_board(game["board"]))
+                text = client.getstrings(STRINGS)["win_message"].format(player_id, playerid, display_board(game["board"]))
                 await event.edit(text=text)
                 del GAMES[game_id]
                 return
             if game["moves"] == ROWS * COLS:
-                await event.edit(client.getstrings(STRINGS)["draw_message"].format(board=display_board(game["board"])))
+                await event.edit(client.getstrings(STRINGS)["draw_message"].format(display_board(game["board"])))
                 del GAMES[game_id]
                 return
             game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-            text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]], board=display_board(game["board"]))
+            text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]], display_board(game["board"]))
             await event.edit(text=text, buttons=create_board_buttons(game_id))
             return
     await event.answer(client.getstrings(STRINGS)["column_full"], alert=True)
