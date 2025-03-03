@@ -130,13 +130,14 @@ async def drop4inarow(event):
         return await event.answer(client.getstrings(STRINGS)["not_your_turn"])
     for row in range(ROWS - 1, -1, -1):
         if game["board"][row][col] == " ⚪ ":
-            game["board"][row][col] = " " + game["players"][player_id] + " "
+            playerid = " " + game["players"][player_id] + " "
+            game["board"][row][col] = playerid
             game["moves"] += 1
-            if check_winner(game["board"], game["players"][player_id]):
+            if check_winner(game["board"], playerid):
                 await event.edit(
                     client.getstrings(STRINGS)["win_message"].format(
                         player="Player 1" if player_id == game["player1"] else "Player 2",
-                        piece=game["players"][player_id],
+                        piece=playerid,
                         board=display_board(game["board"])
                     )
                 )
