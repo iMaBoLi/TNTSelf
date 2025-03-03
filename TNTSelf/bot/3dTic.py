@@ -78,7 +78,7 @@ async def start_game(event):
 
     games[chat_id] = {
         'board': create_empty_board(),
-        'players': {user_id: '❌', None: '⭕'},  # Second player is not assigned yet
+        'players': {user_id: '❌', "Player2": '⭕'},  # Second player is not assigned yet
         'turn': user_id,
         'moves': 0
     }
@@ -92,13 +92,13 @@ async def register_second_player(event):
     chat_id = event.chat_id
     user_id = event.sender_id
 
-    if chat_id in games and games[chat_id]['players'][None] is not None:
+    if chat_id in games and not games[chat_id]['players']["Player2"]:
         await event.answer('Game is already in progress or Player 2 has already joined.')
         return
 
-    if chat_id in games and games[chat_id]['players'][None] is None:
+    if chat_id in games and games[chat_id]['players']["Player2"]:
         games[chat_id]['players'][user_id] = '⭕'  # ثبت بازیکن دوم
-        del games[chat_id]['players'][None]  # حذف مقدار None
+        del games[chat_id]['players']["Player2"]  # حذف مقدار None
 
         game_id = str(chat_id)
         buttons = create_board_buttons(game_id)
