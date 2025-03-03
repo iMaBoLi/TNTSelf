@@ -63,7 +63,7 @@ async def register_player2(event):
                 # Register Player 2
                 pending_games[chat_id]['player2'] = user_id
                 # Initialize the game
-                game_id = f"{user_id}{pending_games[chat_id]['player1']}"  # Simplified game ID
+                game_id = f"{pending_games[chat_id]['player1']}:{pending_games[chat_id]['player2']}"  # Simplified game ID
                 games[game_id] = {
                     'board': [row.copy() for row in initial_board],
                     'turn': 'player1',  # Player 1 starts
@@ -89,10 +89,11 @@ async def register_player2(event):
         await event.answer('No game is waiting for registration.')
 
 # Event to handle piece selection and movement
-@client.on(events.CallbackQuery(pattern=r'(select|move)\:(\d+)\:(\d+)\:(\d+)'))
+@client.on(events.CallbackQuery(pattern=r'(select|move)\:(\d+)\:(\d+)\:(\d+)\:(\d+)'))
 async def handle_chess_move(event):
     data = event.data.decode('utf-8')
-    action, game_id, row, col = data.split(':')
+    action, player1, player2, row, col = data.split(':')
+    game_id = f"{player1}:{player2}"
     row = int(row)
     col = int(col)
     game = games.get(game_id)
