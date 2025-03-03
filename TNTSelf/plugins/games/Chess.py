@@ -45,8 +45,7 @@ def generate_board_buttons(board, game_id):
     board_str = str(board).replace(" ", "").split("\n")
     
     for i, row in enumerate(board_str):
-        buttons.append([Button.inline(PIECE_SYMBOLS[ch], f"SelectChess:{game_id}:{8-i}{chr(97+j)}") for j, ch in enumerate(row)])
-    
+        buttons.append([Button.inline(PIECE_SYMBOLS[ch], f"SelectChess:{game_id}:{chr(97+j)}{8-i}") for j, ch in enumerate(row)])
     return buttons
 
 @client.Command(command="Gchess")
