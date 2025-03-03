@@ -34,7 +34,7 @@ STRINGS = {
     "win_message": "🎉 {player} ({piece}) wins!\n{board}",
     "draw_message": "⚖️ Its a draw!\n{board}",
     "turn_message": "🎲 Its {player}s ({piece}) turn.\n{board}",
-    "game_started": "🎮 4-in-a-Row started!\n🔴 Player 1: {player1}\n🟡 Player 2: {player2}\n🎲 {turn}s turn.\n{board}",
+    "game_started": "🎮 4-in-a-Row started!\n🔵 Player 1: {player1}\n🔴 Player 2: {player2}\n🎲 {turn}s turn.\n{board}",
     "joined_p1": "✅ You joined as Player 1! Waiting for Player 2...",
     "joined_p2": "✅ You joined as Player 2! Game starting...",
     "game_ended": "🎮 Game ended.",
@@ -76,7 +76,7 @@ def display_board(board):
 def create_board_buttons(game_id):
     buttons = []
     for col in range(COLS):
-        sname = "• " + str(client.functions.create_font((col + 1), 3)) + " •"
+        sname = str(client.functions.create_font((col + 1), 3))
         buttons.append(Button.inline(sname, f"Drop4inarow:{game_id}:{col}"))
     return [buttons]
 
