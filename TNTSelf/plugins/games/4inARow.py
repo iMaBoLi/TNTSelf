@@ -80,7 +80,7 @@ def create_board_buttons(game_id):
         buttons.append(Button.inline(sname, f"Drop4inarow:{game_id}:{col}"))
     return [buttons]
 
-@client.Callback(data=r"Join4inarow:(.*?)", only_subs=False)
+@client.Callback(data=r"Join4inarow:(.*?)", onlysubs=False)
 async def join4inarowgame(event):
     game_id = event.data.decode("utf-8").split(":")[1]
     user_id = event.sender_id
@@ -99,7 +99,7 @@ async def join4inarowgame(event):
     else:
         await event.answer(client.getstrings(STRINGS)["already_registered"])
 
-@client.Callback(data=r"Drop4inarow:(.*?):(\d+)", only_subs=False)
+@client.Callback(data=r"Drop4inarow:(.*?):(\d+)", onlysubs=False)
 async def drop4inarow(event):
     data = event.data.decode("utf-8")
     game_id, col = data.split(":")[1], int(data.split(":")[2])
