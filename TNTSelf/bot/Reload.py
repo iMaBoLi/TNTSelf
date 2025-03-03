@@ -19,6 +19,7 @@ async def reload_plugins():
     for handler, _ in client.bot.list_event_handlers():
         client.bot.remove_event_handler(handler)
     client.PLUGINS = sorted(glob.glob("TNTSelf/plugins/*.py"))
+    client.PLUGINS += sorted(glob.glob("TNTSelf/plugins/games/*.py"))
     files = client.PLUGINS
     client.bot.PLUGINS = sorted(glob.glob("TNTSelf/bot/*.py"))
     files += client.bot.PLUGINS
