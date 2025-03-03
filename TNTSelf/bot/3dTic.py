@@ -78,7 +78,7 @@ async def start_game(event):
 
     games[chat_id] = {
         'board': create_empty_board(),
-        'players': {user_id: '❌', None: '⭕'},  # Second player is not assigned yet
+        'players': {user_id: '❌', "Player2": '⭕'},  # Second player is not assigned yet
         'turn': user_id,
         'moves': 0
     }
@@ -92,18 +92,26 @@ async def register_second_player(event):
     chat_id = event.chat_id
     user_id = event.sender_id
 
+    if chat_id in games and games[chat_id]['players'][None] is not None:
+        await event.answer('Game is already in progress or Player 2 has already joined.')
+        return
+
     if chat_id in games and games[chat_id]['players'][None] is None:
-        games[chat_id]['players'][None] = user_id  # Assign second player
+        games[chat_id]['players'][user_id] = '⭕'  # ثبت بازیکن دوم
+        del games[chat_id]['players'][None]  # حذف مقدار None
+
         game_id = str(chat_id)
         buttons = create_board_buttons(game_id)
 
         await event.respond(
-            f'Game started between {list(games[chat_id]["players"].keys())[0]} (❌) and {user_id} (⭕)!\n'
+            f'Game started!\n'
+            f'Player 1 (❌): {list(games[chat_id]["players"].keys())[0]}\n'
+            f'Player 2 (⭕): {user_id}\n'
             f'It\'s Player 1\'s turn.\n{display_board(games[chat_id]["board"])}',
             buttons=buttons
         )
     else:
-        await event.answer('Game is already in progress or Player 2 has already joined.')
+        await event.answer('No game found!')
 
 # **Handle player moves**
 @client.on(events.CallbackQuery(pattern=r'move:(\d+):(\d+):(\d+):(\d+)'))
