@@ -143,6 +143,14 @@ async def flip_matching_cards(event):
             game["flipped"] = []
             game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
 
+    try:
+        buttons = create_board_buttons(game_id, game)
+        await event.edit(text=client.getstrings(STRINGS)["turn_message"].format(
+            player_id, game["players"][game["turn"]]
+        ), buttons=buttons)
+    except:
+        pass
+
     if len(game["pairs"]) == ROWS * COLS:
         winner = max(game["scores"], key=game["scores"].get)
         text = client.getstrings(STRINGS)["win_message"].format(winner, game["players"][winner])
