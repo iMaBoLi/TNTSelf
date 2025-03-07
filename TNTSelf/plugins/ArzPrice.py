@@ -16,7 +16,8 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "arz": """**{STR} Arz Prices:**
+    "arz": """
+**{STR} Arz Prices:**
 **  • Dollar-$:** ( `{}` ﷼ )
 **  • Euro-€:** ( `{}` ﷼ )\n
 **{STR} Gold Prices:**
