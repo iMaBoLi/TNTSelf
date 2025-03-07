@@ -1,6 +1,6 @@
-import requests
-from telethon import Button
 from TNTSelf import client
+from telethon import Button
+import requests
 
 INFO = {
     "Category": "Football",
@@ -29,10 +29,10 @@ LEAGUES = {
     "Champions League": {"code": "CL", "name": "Champions League"},
     "Iran Pro League": {"code": "IRN", "name": "Iran Pro League"},
     "Saudi Pro League": {"code": "KSA", "name": "Saudi Pro League"},
-    "AFC Champions League": {"code": "AFCCL", "name": "AFC Champions League"},
-    "Primeira Liga": {"code": "PT", "name": "Primeira Liga"},
+    "AFC Champions League": {"code": "ACL", "name": "AFC Champions League"},
+    "Primeira Liga": {"code": "PPL", "name": "Primeira Liga"},
     "UAE Pro League": {"code": "UAE", "name": "UAE Pro League"},
-    "Brasileirão": {"code": "BRA", "name": "Brasileirão"}
+    "Brasileirão": {"code": "BSA", "name": "Brasileirão"}
 }
 
 TEXTS = {
@@ -97,17 +97,13 @@ async def league_table(event):
     data = fetch_data(f"competitions/{league_code}/standings")
 
     if data and data.get("standings"):
-        # Header of the table
         table_string = f"{'Pos':<5} | {'Team':<20} | {'Points':<6}\n"
         table_string += "-" * 40 + "\n"
 
-        # Add rows for each team
         for standing in data["standings"][0]["table"]:
             position = standing["position"]
             team_name = standing["team"]["name"]
             points = standing["points"]
-
-            # Format each row to align columns
             table_string += f"{position:<5} | {team_name:<20} | {points:<6}\n"
 
         await event.edit(f"📊 {league_name} Table:\n\n{table_string}", buttons=[[Button.inline("⬅️ Back", data=f"League:{league_code}")]])
@@ -122,7 +118,7 @@ async def league_fixtures(event):
 
     if data and data.get("matches"):
         fixture_string = ""
-        for match in data["matches"][:10]:  # Display only the next 10 matches
+        for match in data["matches"][:10]:
             home_team = match["homeTeam"]["name"]
             away_team = match["awayTeam"]["name"]
             utc_date = match["utcDate"]
