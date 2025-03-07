@@ -17,7 +17,6 @@ INFO = {
 client.functions.AddInfo(INFO)
 
 API_KEY = "961e1b29aa7d40fdbf4aac14a291ef3b"
-
 BASE_URL = "https://api.football-data.org/v4"
 
 LEAGUES = {
@@ -79,7 +78,6 @@ async def leagues_panel(event):
 async def league_details(event):
     league_code = event.data_match.group(1).decode('utf-8')
     league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
-
     buttons = [
         [Button.inline("📊 Table", data=f"Table:{league_code}"),
          Button.inline("📅 Fixtures", data=f"Fixtures:{league_code}")],
@@ -87,7 +85,6 @@ async def league_details(event):
          Button.inline("⚽ Top Scorers", data=f"Scorers:{league_code}")],
         [Button.inline(TEXTS["back_to_leagues"], data="BackToLeagues")]
     ]
-
     await event.edit(f"⚽ {league_name} - Select an option:", buttons=buttons)
 
 @client.Callback(data=r"Table\:(.*)")
