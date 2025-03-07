@@ -97,17 +97,23 @@ async def league_table(event):
     data = fetch_data(f"competitions/{league_code}/standings")
 
     if data and data.get("standings"):
-        table_string = ""
+        table_string = "📊 " + league_name + " Table:\n\n"
+        table_string += "Pos  | Team             | Points\n"
+        table_string += "-----------------------------\n"  # Create the line separating header and rows
+
         for standing in data["standings"][0]["table"]:
-            team_name = standing["team"]["name"]
+            team_name = standing["team"]["shortName"]  # Use shortName for the team
             position = standing["position"]
             points = standing["points"]
-            table_string += f"{position}. {team_name} - {points} points\n"
 
-        await event.edit(f"{TEXTS['table_title'].format(league_name=league_name)}\n\n{table_string}", buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
+            # Create a formatted row with team names and points aligned
+            table_string += f"{position:<4} | {team_name:<15} | {points:<6}\n"
+        
+        table_string += "\n"  # Add extra line at the bottom for spacing
+        await event.edit(table_string, buttons=[[Button.inline("⬅️ Back", data=f"League:{league_code}")]])
     else:
-        await event.edit(TEXTS["table_error"], buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-
+        await event.edit("❌ Could not retrieve table data.", buttons=[[Button.inline("⬅️ Back", data=f"League:{league_code}")]])
+        
 @client.Callback(data=r"Fixtures\:(.*)")
 async def league_fixtures(event):
     league_code = event.data_match.group(1).decode('utf-8')
