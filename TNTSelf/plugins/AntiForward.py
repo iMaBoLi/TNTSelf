@@ -15,7 +15,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "change": "**{STR} The Anti Forward Mode Has Been {}!**"
+    "change": "**{STR} The Anti Forward Mode Was {}!**"
 }
 
 @client.Command(command="AntiForward (On|Off)")
