@@ -9,7 +9,7 @@ import glob
 
 STRINGS = {
     "reload": "**{STR} The Reload Selfs Was Completed!**",
-    "updates": "**{STR} Updates:**\n\n• `{}`\n\n• `{}`"
+    "updates": "**{STR} Updates:**\n\n• `{}`"
 }
 
 async def reload_plugins():
@@ -43,7 +43,7 @@ async def reload_plugins():
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
     update = await client.functions.runcmd("git pull origin master")
-    await send.reply(client.getstrings(STRINGS)["updates"].format(update[0], update[1]))
+    await send.reply(client.getstrings(STRINGS)["updates"].format(update[0]))
     helpinfo = client.HELP
     selfcmds = client.COMMANDS
     await reload_plugins()
