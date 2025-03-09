@@ -10,14 +10,14 @@ from telethon.tl.types import (
     Document, InputDocumentFileLocation, InputPeerPhotoFileLocation,
     InputFileLocation, InputPhotoFileLocation, InputEncryptedFile,
     InputStickerSetThumb, InputSecureFileLocation, InputWallPaper,
-    InputWallpaperSlug, InputTakeoutFileLocation
+    InputTakeoutFileLocation
 )
 
 TypeLocation = Union[
     Document, InputDocumentFileLocation, InputPeerPhotoFileLocation,
     InputFileLocation, InputPhotoFileLocation, InputEncryptedFile,
     InputStickerSetThumb, InputSecureFileLocation, InputWallPaper,
-    InputWallpaperSlug, InputTakeoutFileLocation
+    InputTakeoutFileLocation
 ]
 
 class fast_updown:
