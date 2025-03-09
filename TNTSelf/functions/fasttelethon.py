@@ -358,7 +358,6 @@ async def _internal_transfer_to_telegram(
     else:
         return InputFile(file_id, part_count, FILENAME, hash_md5.hexdigest()), file_size
 
-
 class fast_updown:
     def __init__(self, client: TelegramClient):
         self.client = client
@@ -371,12 +370,12 @@ class fast_updown:
     ):
         if not out:
             outfile = "DownFile"
-            if isinstance(file, Document) and file.attributes:
-                for attr in file.attributes:
+            if isinstance(location, Document) and location.attributes:
+                for attr in location.attributes:
                     if hasattr(attr, 'file_name'):
                         outfile = attr.file_name
                         break
-            extension = mimetypes.guess_extension(getattr(file, 'mime_type', ''))
+            extension = mimetypes.guess_extension(getattr(location, 'mime_type', ''))
             if extension and not outfile.endswith(extension):
                 outfile += extension
             out = outfile
