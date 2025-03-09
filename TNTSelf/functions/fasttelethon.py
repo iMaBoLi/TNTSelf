@@ -318,7 +318,6 @@ def stream_file(file_to_stream: BinaryIO, chunk_size=1024):
             break
         yield data_read
 
-
 async def _internal_transfer_to_telegram(
     client: TelegramClient, response: BinaryIO, progress_callback: callable
 ) -> Tuple[TypeInputFile, int]:
