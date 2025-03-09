@@ -370,7 +370,16 @@ class fast_updown:
         out: BinaryIO,
         progress_callback: callable = None,
     ) -> BinaryIO:
-        out = os.path.join(self.client.PATH, out)
+        outfile = "DownFile"
+        if isinstance(file, Document) and file.attributes:
+            for attr in file.attributes:
+                if hasattr(attr, 'file_name'):
+                    outfile = attr.file_name
+                    break
+        extension = mimetypes.guess_extension(getattr(file, 'mime_type', ''))
+        if extension and not outfile.endswith(extension):
+            outfile += extension
+        out = os.path.join(self.client.PATH, outfile)
         size = location.size
         dc_id, location = utils.get_input_location(location)
         downloader = ParallelTransferrer(self.client, dc_id)
