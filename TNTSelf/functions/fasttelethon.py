@@ -365,6 +365,7 @@ class fast_updown:
         self.client = client
 
     async def download(
+        self,
         location: TypeLocation,
         out: BinaryIO,
         progress_callback: callable = None,
@@ -386,6 +387,7 @@ class fast_updown:
         return out
 
     async def upload(
+        self,
         file,
         progress_callback: callable = None,
     ) -> TypeInputFile:
