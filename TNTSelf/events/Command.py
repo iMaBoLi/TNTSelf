@@ -51,7 +51,7 @@ def Command(
                 getCmd = client.functions.checkCmd(event.text)
                 if getCmd:
                     client.COMMANDS[getCmd]["count"] += 1
-                if getCmd and limitCmd:
+                if getCmd and limitCmd and event.sender_id not in client.ADMINS:
                     last = client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
                     if last and (last + limitCmd >= nowtime):
