@@ -8,12 +8,16 @@ from telethon.tl.functions.upload import SaveBigFilePartRequest, SaveFilePartReq
 from telethon.tl.functions.upload import GetFileRequest
 from telethon.tl.types import (
     Document, InputDocumentFileLocation, InputPeerPhotoFileLocation,
-    InputFileLocation, InputPhotoFileLocation, InputFile, InputFileBig
+    InputFileLocation, InputPhotoFileLocation, InputEncryptedFile,
+    InputStickerSetThumb, InputSecureFileLocation, InputWallPaper,
+    InputWallpaperSlug, InputTakeoutFileLocation
 )
 
 TypeLocation = Union[
     Document, InputDocumentFileLocation, InputPeerPhotoFileLocation,
-    InputFileLocation, InputPhotoFileLocation
+    InputFileLocation, InputPhotoFileLocation, InputEncryptedFile,
+    InputStickerSetThumb, InputSecureFileLocation, InputWallPaper,
+    InputWallpaperSlug, InputTakeoutFileLocation
 ]
 
 class fast_updown:
