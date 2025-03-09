@@ -16,7 +16,7 @@ TypeLocation = Union[
     InputFileLocation, InputPhotoFileLocation
 ]
 
-class FileTransfer:
+class fast_updown:
     def __init__(self, client: TelegramClient):
         self.client = client
 
