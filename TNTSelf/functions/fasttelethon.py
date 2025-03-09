@@ -1,9 +1,7 @@
 import asyncio
 import hashlib
-import inspect
 import logging
 import math
-import mimetypes
 import os
 from collections import defaultdict
 from typing import (
@@ -19,6 +17,7 @@ from typing import (
 
 from telethon import TelegramClient, helpers, utils
 from telethon.crypto import AuthKey
+from telethon.helpers import _maybe_await
 from telethon.network import MTProtoSender
 from telethon.tl.alltlobjects import LAYER
 from telethon.tl.functions import InvokeWithLayerRequest
@@ -42,9 +41,7 @@ from telethon.tl.types import (
     TypeInputFile,
 )
 
-FILENAME = ""
-
-log: logging.Logger = logging.getLogger("FastTelethon")
+log: logging.Logger = logging.getLogger("_Fast-Telethon_")
 
 TypeLocation = Union[
     Document,
@@ -53,7 +50,6 @@ TypeLocation = Union[
     InputFileLocation,
     InputPhotoFileLocation,
 ]
-
 
 class DownloadSender:
     client: TelegramClient
@@ -88,7 +84,6 @@ class DownloadSender:
 
     def disconnect(self) -> Awaitable[None]:
         return self.sender.disconnect()
-
 
 class UploadSender:
     client: TelegramClient
@@ -136,7 +131,6 @@ class UploadSender:
             await self.previous
         return await self.sender.disconnect()
 
-
 class ParallelTransferrer:
     client: TelegramClient
     loop: asyncio.AbstractEventLoop
@@ -147,6 +141,10 @@ class ParallelTransferrer:
 
     def __init__(self, client: TelegramClient, dc_id: Optional[int] = None) -> None:
         self.client = client
+        try:
+            self.client.refresh_auth(client)
+        except AttributeError:
+            pass
         self.loop = self.client.loop
         self.dc_id = dc_id or self.client.session.dc_id
         self.auth_key = (
@@ -156,6 +154,10 @@ class ParallelTransferrer:
         )
         self.senders = None
         self.upload_ticker = 0
+        try:
+            self.client.clear_auth(self.client)
+        except AttributeError:
+            pass
 
     async def _cleanup(self) -> None:
         await asyncio.gather(*[sender.disconnect() for sender in self.senders])
@@ -163,11 +165,12 @@ class ParallelTransferrer:
 
     @staticmethod
     def _get_connection_count(
-        file_size: int, max_count: int = 20, full_size: int = 100 * 1024 * 1024
+        file_size: int,
     ) -> int:
+        full_size = 100 * (1024 ** 2)
         if file_size > full_size:
-            return max_count
-        return math.ceil((file_size / full_size) * max_count)
+            return 20
+        return math.ceil((file_size / full_size) * 20)
 
     async def _init_download(
         self, connections: int, file: TypeLocation, part_count: int, part_size: int
@@ -180,6 +183,7 @@ class ParallelTransferrer:
                 remainder -= 1
                 return minimum + 1
             return minimum
+
         self.senders = [
             await self._create_download_sender(
                 file, 0, part_size, connections * part_size, get_part_count()
@@ -271,7 +275,7 @@ class ParallelTransferrer:
         connection_count = connection_count or self._get_connection_count(file_size)
         part_size = (part_size_kb or utils.get_appropriated_part_size(file_size)) * 1024
         part_count = (file_size + part_size - 1) // part_size
-        is_large = file_size > 10 * 1024 * 1024
+        is_large = file_size > 10 * (1024 ** 2)
         await self._init_upload(connection_count, file_id, part_count, is_large)
         return part_size, part_count, is_large
 
@@ -296,9 +300,7 @@ class ParallelTransferrer:
 
         part = 0
         while part < part_count:
-            tasks = []
-            for sender in self.senders:
-                tasks.append(self.loop.create_task(sender.next()))
+            tasks = [self.loop.create_task(sender.next()) for sender in self.senders]
             for task in tasks:
                 data = await task
                 if not data:
@@ -306,7 +308,6 @@ class ParallelTransferrer:
                 yield data
                 part += 1
         await self._cleanup()
-
 
 parallel_transfer_locks: DefaultDict[int, asyncio.Lock] = defaultdict(
     lambda: asyncio.Lock()
@@ -319,24 +320,24 @@ def stream_file(file_to_stream: BinaryIO, chunk_size=1024):
             break
         yield data_read
 
-async def _internal_transfer_to_telegram(
-    client: TelegramClient, response: BinaryIO, progress_callback: callable
+async def TransferTel(
+    client: TelegramClient,
+    response: BinaryIO,
+    filename: str,
+    progress_callback: callable,
 ) -> Tuple[TypeInputFile, int]:
     file_id = helpers.generate_random_long()
     file_size = os.path.getsize(response.name)
-
     hash_md5 = hashlib.md5()
     uploader = ParallelTransferrer(client)
     part_size, part_count, is_large = await uploader.init_upload(file_id, file_size)
     buffer = bytearray()
     for data in stream_file(response):
         if progress_callback:
-            r = progress_callback(response.tell(), file_size)
-            if inspect.isawaitable(r):
-                try:
-                    await r
-                except BaseException:
-                    pass
+            try:
+                await _maybe_await(progress_callback(response.tell(), file_size))
+            except:
+                pass
         if not is_large:
             hash_md5.update(data)
         if len(buffer) == 0 and len(data) == part_size:
@@ -355,53 +356,40 @@ async def _internal_transfer_to_telegram(
         await uploader.upload(bytes(buffer))
     await uploader.finish_upload()
     if is_large:
-        return InputFileBig(file_id, part_count, FILENAME), file_size
-    else:
-        return InputFile(file_id, part_count, FILENAME, hash_md5.hexdigest()), file_size
+        return InputFileBig(file_id, part_count, filename), file_size
+    return InputFile(file_id, part_count, filename, hash_md5.hexdigest()), file_size
 
 class fast_updown:
-    def __init__(self, client: TelegramClient):
-        self.client = client
+    def __init__(self, sinclient):
+        self.client = sinclient
 
-    async def download(
-        self,
-        location,
-        out=None,
-        progress_callback=None,
-    ):
-        if not out:
-            outfile = "DownFile"
-            if isinstance(location, Document) and location.attributes:
-                for attr in location.attributes:
-                    if hasattr(attr, 'file_name'):
-                        outfile = attr.file_name
-                        break
-            extension = mimetypes.guess_extension(getattr(location, 'mime_type', ''))
-            if extension and not outfile.endswith(extension):
-                outfile += extension
-            out = outfile
-        out = os.path.join(self.client.PATH, out)
-        size = location.size
-        dc_id, location = utils.get_input_location(location)
+    async def download(self, event, outfile=None, progress_callback=None):
+        if outfile:
+            opfile = open(outfile, "wb")
+        else:
+            if event.file.name:
+                outfile = self.client.PATH + event.file.name
+                opfile = open(outfile, "wb")
+            elif event.file.media:
+                outfile = self.client.PATH + str(event.file.media.id) + event.file.ext
+                opfile = open(outfile, "wb")
+            else:
+                outfile = self.client.PATH + str(event.file.id) + event.file.ext
+                opfile = open(outfile, "wb")
+        size = event.file.size
+        dc_id, location = utils.get_input_location(event)
         downloader = ParallelTransferrer(self.client, dc_id)
         downloaded = downloader.download(location, size)
         async for x in downloaded:
-            out.write(x)
+            opfile.write(x)
             if progress_callback:
-                progress = progress_callback(out.tell(), size)
-                if inspect.isawaitable(progress):
-                    try:
-                        await progress
-                    except BaseException:
-                        pass
-        return out
+                try:
+                    await _maybe_await(progress_callback(opfile.tell(), size))
+                except:
+                    pass
+        return outfile
 
-    async def upload(
-        self,
-        file,
-        progress_callback=None,
-    ):
-        global FILENAME
-        FILENAME = file
+    async def upload(self, file, progress_callback=None):
         opfile = open(file, "rb")
-        return (await _internal_transfer_to_telegram(self.client, opfile, progress_callback))[0]
+        transfer = await TransferTel(self.client, opfile, opfile.name, progress_callback)
+        return transfer[0]
