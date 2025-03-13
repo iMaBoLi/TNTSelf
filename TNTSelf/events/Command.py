@@ -74,8 +74,9 @@ def Command(
                 await client.bot.send_message(client.REALM, errortext)
         for sinclient in client.clients:
             sinclient = client.clients[sinclient]
-            sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
-            if allowedits:
-                sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
+            if not any(handler.callback == wrapper for handler in sinclient.list_event_handlers()):
+                sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
+                if allowedits:
+                    sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
         return wrapper
     return decorator
