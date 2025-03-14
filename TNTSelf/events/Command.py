@@ -51,10 +51,11 @@ def Command(
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
                 getCmd = client.functions.checkCmd(event.text)
-                mcid = str(event.chat_id) + "|" + str(event.id) + getCmd
-                if getCmd and mcid not in MCIDS:
-                    client.COMMANDS[getCmd]["count"] += 1
-                    MCIDS.append(mcid)
+                if getCmd:
+                    mcid = str(event.chat_id) + "|" + str(event.id) + getCmd
+                    if mcid not in MCIDS:
+                        client.COMMANDS[getCmd]["count"] += 1
+                        MCIDS.append(mcid)
                 if getCmd and limitCmd and event.sender_id not in client.ADMINS:
                     last = client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
