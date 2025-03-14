@@ -1,8 +1,0 @@
-name: tntself
-language: python
-runtimeConfig:
-  start:
-    - "python3 -m TNTSelf"
-telemetry:
-  logs:
-    logLevel: INFO
