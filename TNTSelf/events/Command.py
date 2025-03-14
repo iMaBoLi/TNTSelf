@@ -4,6 +4,8 @@ from traceback import format_exc
 import time
 import re
 
+MCIDS = []
+
 def Command(
     command=None,
     custom=False,
@@ -49,7 +51,8 @@ def Command(
                 event.userid = await client.functions.getuserid(event) if userid else 0
                 event.chatid = await client.functions.getchatid(event) if chatid else 0
                 getCmd = client.functions.checkCmd(event.text)
-                if getCmd:
+                mcid = str(event.chat_id) + "|" + str(event.id)
+                if getCmd and mcid not in MCIDS:
                     client.COMMANDS[getCmd]["count"] += 1
                 if getCmd and limitCmd and event.sender_id not in client.ADMINS:
                     last = client.COMMANDS[getCmd]["last"]
@@ -74,9 +77,8 @@ def Command(
                 await client.bot.send_message(client.REALM, errortext)
         for sinclient in client.clients:
             sinclient = client.clients[sinclient]
-            if not any(handler.callback == wrapper for handler in sinclient.list_event_handlers()):
-                sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
-                if allowedits:
-                    sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
+            sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
+            if allowedits:
+                sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
         return wrapper
     return decorator
