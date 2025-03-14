@@ -54,6 +54,7 @@ def Command(
                 mcid = str(event.chat_id) + "|" + str(event.id)
                 if getCmd and mcid not in MCIDS:
                     client.COMMANDS[getCmd]["count"] += 1
+                    MCIDS.append(mcid)
                 if getCmd and limitCmd and event.sender_id not in client.ADMINS:
                     last = client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
