@@ -26,6 +26,7 @@ class MultiClients:
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
+                    base_logger=self.logger,
                 )
                 try:
                     _client.start(phone="+989120000000")
@@ -55,6 +56,7 @@ class MultiClients:
                 session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
+                base_logger=self.logger,
             )
             await _client.start()
             clname = int(name.split("-")[-1])
