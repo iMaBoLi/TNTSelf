@@ -25,7 +25,7 @@ STRINGS = {
 @client.Command(command="Time")
 async def time(event):
     await event.edit(client.STRINGS["wait"])
-    link = "https://www.time.ir/Content/media/image/2024/01/202_orig.jpg"
+    link = "https://www.time.ir/Content/media/image/2025/03/270_orig.jpg"
     taghvim = event.client.PATH + "TaghVim.jpg"
     with open(taghvim, "wb") as f:
         f.write(requests.get(link).content)
