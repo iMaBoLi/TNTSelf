@@ -3,6 +3,7 @@ from telethon.tl.types import InputMediaPhoto, InputPhoto
 from telethon.tl.functions.messages import UploadMediaRequest
 from telethon.tl.types import InputSingleMedia
 import requests
+import os
 
 __INFO__ = {
     "Category": "Usage",
@@ -36,6 +37,7 @@ async def digikalasearch(event):
     if not items:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
     medias = []
+    photos = []
     for item in items[:5]:
         title = item.get("title_fa", "Not-TiTle")
         price = item.get("price", {}).get("selling_price", "Not-Price")
@@ -47,9 +49,13 @@ async def digikalasearch(event):
         photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
         phfile = event.client.PATH + title[:10] + ".jpg"
         photo = await client.functions.download_file(photourl[0], phfile)
+        photos.append(photo)
         file = await event.client.upload_file(photo)
-        medias.append(InputSingleMedia(media=file.id, message=caption))
-    await event.reply(str(len(medias)))
-    await event.reply(str(medias[0]))
-    await event.client.send_file(event.chat_id, file=medias)
-    await event.delete()
+        medias.append(InputSingleMedia(media=InputMediaPhoto(file), message=caption))
+    if medias:
+        await event.client.send_file(event.chat_id, file=medias)
+        await event.delete()
+    else:
+        await event.edit(client.getstrings(STRINGS)["not"].format(query))
+    for photo in photos:
+        os.remove(photo)
