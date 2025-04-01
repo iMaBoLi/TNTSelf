@@ -50,6 +50,6 @@ async def digikalasearch(event):
         phfile = event.client.PATH + title + ".jpg"
         photo = await client.functions.download_file(photourl[0], phfile)
         file = await event.client.upload_file(photo)
-        medias.append(InputSingleMedia(media=InputMediaPhoto(file), message=caption))
+        medias.append(InputSingleMedia(media=file.id, message=caption))
     await event.client.send_file(event.chat_id, file=medias)
     await event.delete()
