@@ -1,4 +1,6 @@
 from TNTSelf import client
+from telethon.tl.types import InputMediaPhoto, InputPhoto
+from telethon.tl.functions.messages import UploadMediaRequest
 import requests
 
 __INFO__ = {
@@ -20,7 +22,8 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "not": "**{STR} The Digikala Product For** ( `{}` ) **Is Not Found!**",
-    "search": "**{STR} Query:** ( `{}` )\n\n**{STR} Title:** ( `{}` )\n\n`{}`"
+    "search": "**{STR} Searching In Digikala For Query:** ( `{}` )",
+    "caption": "**{STR} Product:** ( [{}]({}) )\n\n**{STR} Price:** ( `{}` )\n**{STR} Rating:** ( `{}` )\n**{STR} Reviews:** ( `{}` )",
 }
 
 @client.Command(command="DigiSearch (.*)")
@@ -33,11 +36,20 @@ async def digikalasearch(event):
     if not items:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
     message = client.getstrings(STRINGS)["search"].format(query)
+    medias = []
     for item in items[:5]:
         title = item.get("title_fa", "Not-TiTle")
         price = item.get("price", {}).get("selling_price", "Not-Price")
-        rating = item.get("rating", {}).get("rate", "No rating")
-        review_count = item.get("review_count", "No reviews")
-        product_url = item.get("url", {}).get("uri", "https://www.digikala.com")
-        message += client.getstrings(STRINGS)["product"].format(title, product_url, price, rating, review_count)
-    await event.edit(message)
+        rating = item.get("rating", {}).get("rate", "Not-Rating")
+        review_count = item.get("review_count", "Not-Reviews")
+        product_url = item.get("url", {}).get("uri", "")
+        product_url = "https://www.digikala.com" + product_url
+        caption = client.getstrings(STRINGS)["caption"].format(title, product_url, price, rating, review_count)
+        photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
+        phfile = event.client.PATH + title + ".jpg"
+        photo = await client.functions.download_file(photourl[0], phfile)
+        file = await event.client.upload_file(photo)
+        input_photo = await event.client(UploadMediaRequest(event.chat_id, InputMediaPhoto(file)))
+        medias.append(InputPhoto(id=input_photo.id, access_hash=input_photo.access_hash, file_reference=input_photo.file_reference, caption=caption))
+    await event.client.send_file(event.chat_id, file=medias)
+    await event.delete()
