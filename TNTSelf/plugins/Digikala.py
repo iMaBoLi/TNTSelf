@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon.tl.types import InputMediaPhoto, InputPhoto
 from telethon.tl.functions.messages import UploadMediaRequest
+from telethon.tl.types import InputSingleMedia
 import requests
 
 __INFO__ = {
@@ -48,7 +49,7 @@ async def digikalasearch(event):
         photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
         phfile = event.client.PATH + title + ".jpg"
         photo = await client.functions.download_file(photourl[0], phfile)
-        input_photo = await event.client.upload_file(photo)
-        medias.append(InputPhoto(id=input_photo.id, access_hash=input_photo.access_hash, file_reference=input_photo.file_reference, caption=caption))
+        file = await event.client.upload_file(photo)
+        medias.append(InputSingleMedia(media=InputMediaPhoto(file), message=caption))
     await event.client.send_file(event.chat_id, file=medias)
     await event.delete()
