@@ -23,7 +23,6 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "not": "**{STR} The Digikala Product For** ( `{}` ) **Is Not Found!**",
-    "search": "**{STR} Searching In Digikala For Query:** ( `{}` )",
     "caption": "**{STR} Product:** ( [{}]({}) )\n\n**{STR} Price:** ( `{}` )\n**{STR} Rating:** ( `{}` )\n**{STR} Reviews:** ( `{}` )",
 }
 
@@ -36,7 +35,6 @@ async def digikalasearch(event):
     items = results["data"]["products"]
     if not items:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
-    message = client.getstrings(STRINGS)["search"].format(query)
     medias = []
     for item in items[:5]:
         title = item.get("title_fa", "Not-TiTle")
@@ -51,5 +49,7 @@ async def digikalasearch(event):
         photo = await client.functions.download_file(photourl[0], phfile)
         file = await event.client.upload_file(photo)
         medias.append(InputSingleMedia(media=file.id, message=caption))
+    await event.reply(str(len(medias)))
+    await event.reply(str((medias[0]))
     await event.client.send_file(event.chat_id, file=medias)
     await event.delete()
