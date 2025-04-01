@@ -45,7 +45,7 @@ async def digikalasearch(event):
         product_url = "https://www.digikala.com" + product_url
         caption = client.getstrings(STRINGS)["caption"].format(title, product_url, price, rating, review_count)
         photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
-        phfile = event.client.PATH + title + ".jpg"
+        phfile = event.client.PATH + title[:10] + ".jpg"
         photo = await client.functions.download_file(photourl[0], phfile)
         file = await event.client.upload_file(photo)
         medias.append(InputSingleMedia(media=file.id, message=caption))
