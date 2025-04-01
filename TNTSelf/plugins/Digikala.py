@@ -48,8 +48,7 @@ async def digikalasearch(event):
         photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
         phfile = event.client.PATH + title + ".jpg"
         photo = await client.functions.download_file(photourl[0], phfile)
-        file = await event.client.upload_file(photo)
-        input_photo = await event.client(UploadMediaRequest(event.chat_id, InputMediaPhoto(file)))
+        input_photo = await event.client.upload_file(photo)
         medias.append(InputPhoto(id=input_photo.id, access_hash=input_photo.access_hash, file_reference=input_photo.file_reference, caption=caption))
     await event.client.send_file(event.chat_id, file=medias)
     await event.delete()
