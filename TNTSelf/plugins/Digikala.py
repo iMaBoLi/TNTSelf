@@ -46,14 +46,18 @@ async def digikalasearch(event):
         product_url = item.get("url", {}).get("uri", "")
         product_url = "https://www.digikala.com" + product_url
         caption = client.getstrings(STRINGS)["caption"].format(title, product_url, price, rating, review_count)
-        photourl = item.get("images", {}).get("main", {}).get("url", ["https://www.digikala.com/mag/wp-content/uploads/2020/09/logo.jpg"])
+        photourl = item.get("images", {}).get("main", {}).get("url")
+        if not photourl:
+            continue
         phfile = event.client.PATH + title[:10] + ".jpg"
-        photo = await client.functions.download_file(photourl[0], phfile)
+        photo = await client.functions.download_file(photourl, phfile)
         photos.append(photo)
         file = await event.client.upload_file(photo)
+        if not file or not hasattr(file, 'id'):
+            continue
         medias.append(InputSingleMedia(media=file.id, message=caption))
     if medias:
-        await event.client.send_file(event.chat_id, file=medias)
+        await event.client.send_file(event.chat_id, file=[m for m in medias if m])
         await event.delete()
     else:
         await event.edit(client.getstrings(STRINGS)["not"].format(query))
