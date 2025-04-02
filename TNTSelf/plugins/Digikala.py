@@ -21,76 +21,72 @@ __INFO__ = {
 }
 client.functions.AddInfo(__INFO__)
 
+# استرینگ‌های ثابت
 STRINGS = {
-    "not": "**{STR} The Digikala Product For** ( `{}` ) **Is Not Found!**",
-    "caption": "**{STR} Product:** ( [{}]({}) )\n\n**{STR} Price:** ( `{}` )\n**{STR} Rating:** ( `{}` )\n**{STR} Reviews:** ( `{}` )",
+    "wait": "لطفاً صبر کنید، در حال جستجو هستم...",
+    "not_found": "محصولی برای جستجوی `{}` پیدا نشد!",
+    "product_info": """
+**عنوان محصول:** [{}]({})
+**قیمت:** `{} تومان`
+**امتیاز:** `{}` 
+**تعداد نظرات:** `{}`
+    """,
 }
 
-@client.Command(command="DigiSearch (.*)")
-async def digikalasearch(event):
-    await event.edit(client.STRINGS["wait"])
-    query = str(event.pattern_match.group(1))[:70]
+# هندل کردن دستور DigiSearch
+@client.Command(command="/DigiSearch (.+)")
+async def digikala_search(event):
+    query = event.pattern_match.group(1).strip()
+    await event.reply(STRINGS["wait"])  # پیام انتظار
     search_url = f"https://api.digikala.com/v1/search/?q={query}"
+
     try:
-        results = requests.get(search_url).json()
-        items = results["data"]["products"]
+        # دریافت اطلاعات از دیجی‌کالا
+        response = requests.get(search_url).json()
+        products = response.get("data", {}).get("products", [])
     except Exception as e:
-        await event.edit(f"خطا در دسترسی به اطلاعات دیجی‌کالا: {e}")
-        return
+        return await event.reply(f"خطا در ارتباط با دیجی‌کالا: {e}")
 
-    # بررسی اینکه آیتمی از API دریافت شده باشد.
-    if not items:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(query))
+    # بررسی اینکه محصولی پیدا شده باشد
+    if not products:
+        return await event.reply(STRINGS["not_found"].format(query))
 
+    # لیست محصولات برای ارسال
     medias = []
-    photos = []
-
-    for item in items[:5]:
-        title = item.get("title_fa", "Unknown Title")
-        price = item.get("price", {}).get("selling_price", "Unknown Price")
-        rating = item.get("rating", {}).get("rate", "No Rating")
-        review_count = item.get("review_count", "No Reviews")
-        product_url = item.get("url", {}).get("uri", "")
-        product_url = "https://www.digikala.com" + product_url
-        caption = client.getstrings(STRINGS)["caption"].format(title, product_url, price, rating, review_count)
-
-        # لینک تصویر اصلی محصول
-        photourl = item.get("images", {}).get("main", {}).get("url")
-        if not photourl:
-            continue  # اگر عکسی موجود نیست، این محصول را رد کن
-
-        # دانلود عکس
+    for product in products[:5]:  # نمایش حداکثر 5 محصول
         try:
-            phfile = event.client.PATH + str(item.get("id", "DigiProduct")) + ".jpg"
-            photo = await client.functions.download_file(photourl[0], phfile)
-            photos.append(photo)  # اضافه کردن تصویر به لیست فایل‌های محلی
-        except Exception as e:
-            print(f"خطا در دانلود عکس: {e}")
-            continue
+            title = product.get("title_fa", "نامشخص")
+            price = product.get("price", {}).get("selling_price", "نامشخص")
+            rating = product.get("rating", {}).get("rate", "نامشخص")
+            reviews = product.get("review_count", "نامشخص")
+            product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
 
-        # آپلود فایل به تلگرام
-        try:
-            file = await event.client.upload_file(photo)
-        except Exception as e:
-            print(f"خطا در آپلود فایل تلگرام: {e}")
-            continue
+            # لینک تصویر محصول
+            image_url = product.get("images", {}).get("main", {}).get("url", None)
+            if not image_url:
+                continue  # اگر تصویری موجود نباشد از حلقه رد می‌شود
 
-        # اطمینان از معتبر بودن فایل و مقدار InputSingleMedia
-        if file and hasattr(file, 'id'):
+            # دانلود تصویر
+            image_path = f"{title[:10]}.jpg"
+            with open(image_path, "wb") as f:
+                f.write(requests.get(image_url).content)
+
+            # آپلود تصویر به تلگرام
+            file = await event.client.upload_file(image_path)
+
+            # اضافه کردن به لیست مدیاها
+            caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
             medias.append(InputSingleMedia(media=file, message=caption))
-    
-    # حذف فایل‌های خالی در لیست & ارسال فایل‌ها
-    medias = [medias[0]]
-    await event.reply(str(medias[0]))
-    if medias:
-        try:
-            await event.client.send_file(event.chat_id, file=medias)
+
+            # حذف فایل موقت
+            os.remove(image_path)
+
         except Exception as e:
-            await event.edit(f"خطا در ارسال فایل‌ها: {e}")
-        finally:
-            # پاک کردن تصاویر دانلود شده
-            for photo in photos:
-                os.remove(photo)
+            print(f"مشکل در پردازش محصول: {e}")
+            continue
+
+    # ارسال مدیاها به صورت آلبوم
+    if medias:
+        await event.client.send_file(event.chat_id, medias)
     else:
-        # اگر مدیا موجود نباشد
-        await event.edit(client.getstrings(STRINGS)["not"].format(query))
+        await event.reply(STRINGS["not_found"].format(query))
