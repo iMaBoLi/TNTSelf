@@ -61,7 +61,7 @@ async def digikalasearch(event):
 
         # دانلود عکس
         try:
-            phfile = event.client.PATH + title[:10] + ".jpg"
+            phfile = event.client.PATH + item.get("id", "DigiProduct") + ".jpg"
             photo = await client.functions.download_file(photourl[0], phfile)
             photos.append(photo)  # اضافه کردن تصویر به لیست فایل‌های محلی
         except Exception as e:
