@@ -50,7 +50,7 @@ async def digikalasearch(event):
         if not photourl:
             continue
         phfile = event.client.PATH + title[:10] + ".jpg"
-        photo = await client.functions.download_file(photourl, phfile)
+        photo = await client.functions.download_file(photourl[0], phfile)
         photos.append(photo)
         file = await event.client.upload_file(photo)
         if not file or not hasattr(file, 'id'):
