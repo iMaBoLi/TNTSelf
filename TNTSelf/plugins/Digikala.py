@@ -34,7 +34,7 @@ STRINGS = {
 }
 
 # هندل کردن دستور DigiSearch
-@client.Command(command="/DigiSearch (.+)")
+@client.Command(command="DigiSearch (.+)")
 async def digikala_search(event):
     query = event.pattern_match.group(1).strip()
     await event.reply(STRINGS["wait"])  # پیام انتظار
@@ -81,11 +81,9 @@ async def digikala_search(event):
             # حذف فایل موقت
             os.remove(image_path)
 
-        except Exception as e:
-            print(f"مشکل در پردازش محصول: {e}")
+        except:
             continue
 
-    # ارسال مدیاها به صورت آلبوم
     if medias:
         await event.client.send_file(event.chat_id, medias)
     else:
