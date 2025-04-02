@@ -69,7 +69,7 @@ async def digikala_search(event):
             # دانلود تصویر
             image_path = f"{title[:10]}.jpg"
             with open(image_path, "wb") as f:
-                f.write(requests.get(image_url).content)
+                f.write(requests.get(image_url[0]).content)
 
             # آپلود تصویر به تلگرام
             file = await event.client.upload_file(image_path)
