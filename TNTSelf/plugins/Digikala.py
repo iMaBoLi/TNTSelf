@@ -81,6 +81,7 @@ async def digikalasearch(event):
     
     # حذف فایل‌های خالی در لیست & ارسال فایل‌ها
     medias = [m for m in medias if m and m.media]
+    await event.reply(str(medias[0]))
     if medias:
         try:
             await event.client.send_file(event.chat_id, file=medias)
