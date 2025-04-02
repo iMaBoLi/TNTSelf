@@ -77,10 +77,10 @@ async def digikalasearch(event):
 
         # اطمینان از معتبر بودن فایل و مقدار InputSingleMedia
         if file and hasattr(file, 'id'):
-            medias.append(InputSingleMedia(media=InputMediaPhoto(file), message=caption))
+            medias.append(InputSingleMedia(media=file.id, message=caption))
     
     # حذف فایل‌های خالی در لیست & ارسال فایل‌ها
-    medias = [m for m in medias if m and m.media]
+    medias = [medias[0]]
     await event.reply(str(medias[0]))
     if medias:
         try:
