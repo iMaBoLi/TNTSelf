@@ -89,7 +89,7 @@ async def handle_unsplash_search(event):
                         file.write(chunk)
                 downloaded_files.append(file_path)
         if downloaded_files:
-            await event.reply(files=downloaded_files)
+            await event.reply(file=downloaded_files)
         await event.edit(client.getstrings(STRINGS)["completed"])
     finally:
         for file in downloaded_files:
