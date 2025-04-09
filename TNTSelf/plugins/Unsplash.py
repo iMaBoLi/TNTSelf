@@ -74,7 +74,6 @@ async def handle_unsplash_search(event):
     query = event.pattern_match.group(1).strip()
     if not event.client.DB.get_key("UNSPLASH_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
-    
     await event.edit(client.getstrings(STRINGS)["downloading"])
     status, result = unsplash_search(event, query)
     if not status:
@@ -91,7 +90,6 @@ async def handle_unsplash_search(event):
                 downloaded_files.append(file_path)
         if downloaded_files:
             await event.reply(files=downloaded_files)
-
         await event.edit(client.getstrings(STRINGS)["completed"])
     finally:
         for file in downloaded_files:
