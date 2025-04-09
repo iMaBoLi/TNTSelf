@@ -65,7 +65,7 @@ async def save_unsplash_api(event):
     event.client.DB.set_key("UNSPLASH_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="UnsplashSearch (.*)", limitCmd=60)
+@client.Command(command="SUnsplash (.*)", limitCmd=60)
 async def unsplash_search_cmd(event):
     await event.edit(client.STRINGS["wait"])
     event.client.loop.create_task(handle_unsplash_search(event))
@@ -79,8 +79,6 @@ async def handle_unsplash_search(event):
     status, result = unsplash_search(event, query)
     if not status:
         return await event.edit(client.getstrings(STRINGS)["error"].format(result))
-    
-    # دانلود تصاویر
     downloaded_files = []
     try:
         for i, image_url in enumerate(result):
@@ -91,14 +89,11 @@ async def handle_unsplash_search(event):
                     for chunk in response.iter_content(1024):
                         file.write(chunk)
                 downloaded_files.append(file_path)
-        
-        # ارسال تصاویر به صورت یکجا
         if downloaded_files:
             await event.reply(files=downloaded_files)
 
         await event.edit(client.getstrings(STRINGS)["completed"])
     finally:
-        # پاک‌سازی فایل‌های دانلودشده
         for file in downloaded_files:
             if os.path.exists(file):
                 os.remove(file)
