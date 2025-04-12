@@ -43,7 +43,7 @@ def unsplash_search(event, query):
     params = {
         "query": query,
         "page": random.randint(1,4),
-        "per_page": 100,
+        "per_page": 50,
         "client_id": api_key,
         "order_by": "relevant",
         "content_filter": "high",
