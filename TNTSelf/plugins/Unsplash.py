@@ -43,7 +43,7 @@ def unsplash_search(event, query):
     params = {
         "query": query,
         "page": random.randint(1,4),
-        "per_page": 10,
+        "per_page": 100,
         "client_id": api_key,
         "order_by": "relevant",
         "content_filter": "high",
@@ -58,6 +58,7 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
+    results = client.functions.shuffle(results, 3)
     images = [result["urls"]["raw"] for result in results]
     return True, images
 
