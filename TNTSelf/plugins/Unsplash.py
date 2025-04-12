@@ -56,7 +56,7 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    images = [result["urls"]["regular"] for result in results]
+    images = [result["urls"]["raw"] for result in results]
     return True, images
 
 @client.Command(command="SetUnsplashKey (.*)")
