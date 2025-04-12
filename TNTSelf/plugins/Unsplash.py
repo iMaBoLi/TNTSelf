@@ -31,7 +31,7 @@ STRINGS = {
     "notsave": "**{STR} The Unsplash API Key Is Not Saved!**",
     "notfound": "**{STR} No Images Found for Your Query!**",
     "error": "**{STR} An Error Occurred During the Search!**\n**{STR} Error:** ( `{}` )",
-    "downloading": "**{STR} Downloading Images, Please Wait...**",
+    "downloading": "**{STR} Downloading Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
 
@@ -79,7 +79,7 @@ async def handle_unsplash_search(event):
     query = event.pattern_match.group(2)[:70].strip()
     if not event.client.DB.get_key("UNSPLASH_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
-    await event.edit(client.getstrings(STRINGS)["downloading"])
+    await event.edit(client.getstrings(STRINGS)["downloading"].format(query))
     status, result = unsplash_search(event, query)
     if not status:
         return await event.edit(client.getstrings(STRINGS)["error"].format(result))
