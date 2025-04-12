@@ -1,6 +1,7 @@
 from TNTSelf import client
 import requests
 import os
+import random
 
 __INFO__ = {
     "Category": "Tools",
@@ -41,6 +42,7 @@ def unsplash_search(event, query):
     url = "https://api.unsplash.com/search/photos"
     params = {
         "query": query,
+        "page": random.randint(1,4),
         "per_page": 10,
         "client_id": api_key,
         "order_by": "relevant",
