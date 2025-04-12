@@ -46,11 +46,14 @@ def unsplash_search(event, query):
         "client_id": api_key,
     }
     response = requests.get(url, params=params)
+    data = response.json()
     
     if response.status_code != 200:
+        errors = data.get("erros", [])
+        if errors:
+            return False, errors[0]
         return False, f"HTTP Error {response.status_code}"
-    
-    data = response.json()
+
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
@@ -65,13 +68,14 @@ async def save_unsplash_api(event):
     event.client.DB.set_key("UNSPLASH_APIKEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
-@client.Command(command="SUnsplash (.*)", limitCmd=60)
+@client.Command(command="SUnsplash(Png | )(.*)", limitCmd=60)
 async def unsplash_search_cmd(event):
     await event.edit(client.STRINGS["wait"])
     event.client.loop.create_task(handle_unsplash_search(event))
 
 async def handle_unsplash_search(event):
-    query = event.pattern_match.group(1).strip()
+    sendtype = event.pattern_match.group(1)
+    query = event.pattern_match.group(2).strip()
     if not event.client.DB.get_key("UNSPLASH_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     await event.edit(client.getstrings(STRINGS)["downloading"])
@@ -83,14 +87,21 @@ async def handle_unsplash_search(event):
         for i, image_url in enumerate(result):
             response = requests.get(image_url, stream=True)
             if response.status_code == 200:
-                file_path = os.path.join(event.client.PATH, f"unsplash_image_{i+1}.jpg")
+                imgname = f"UnsImage_{query[:8]}_{i+1}.png"
+                file_path = os.path.join(event.client.PATH, imgname)
                 with open(file_path, "wb") as file:
                     for chunk in response.iter_content(1024):
                         file.write(chunk)
                 downloaded_files.append(file_path)
         if downloaded_files:
-            await event.reply(file=downloaded_files)
-        await event.edit(client.getstrings(STRINGS)["completed"])
+            caption = client.getstrings(STRINGS)["completed"]
+            if "Png" in str(sendtype.title()):
+                await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=True)
+            else:
+                await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=False)
+        await event.delete()
+    except Exception as error:
+        return await event.edit(client.getstrings(STRINGS)["error"].format(error))
     finally:
         for file in downloaded_files:
             if os.path.exists(file):
