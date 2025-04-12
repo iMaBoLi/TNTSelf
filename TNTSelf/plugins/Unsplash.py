@@ -38,26 +38,24 @@ def unsplash_search(event, query):
     api_key = event.client.DB.get_key("UNSPLASH_APIKEY")
     if not api_key:
         return False, "Unsplash API Key Not Found"
-    
     url = "https://api.unsplash.com/search/photos"
     params = {
         "query": query,
         "per_page": 10,
         "client_id": api_key,
+        "order_by": "relevant",
+        "content_filter": "high",
     }
     response = requests.get(url, params=params)
     data = response.json()
-    
     if response.status_code != 200:
         errors = data.get("errors", [])
         if errors:
             return False, errors[0]
         return False, f"HTTP Error {response.status_code}"
-
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    
     images = [result["urls"]["regular"] for result in results]
     return True, images
 
