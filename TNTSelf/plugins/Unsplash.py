@@ -30,7 +30,7 @@ STRINGS = {
     "setapi": "**{STR} The Unsplash API Key** ( `{}` ) **Has Been Saved!**",
     "notsave": "**{STR} The Unsplash API Key Is Not Saved!**",
     "notfound": "**{STR} No Images Found for Your Query!**",
-    "error": "**{STR} An Error Occurred During the Search!**\n**{STR} Error:** ( `{}` )",
+    "error": "**{STR} An Error Occurred During the Search!**\n\n**{STR} Error:** ( `{}` )",
     "downloading": "**{STR} Downloading Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
@@ -42,7 +42,7 @@ def unsplash_search(event, query):
     url = "https://api.unsplash.com/search/photos"
     params = {
         "query": query,
-        "page": random.randint(1,4),
+        "page": random.randint(1, 3),
         "per_page": 50,
         "client_id": api_key,
         "order_by": "relevant",
