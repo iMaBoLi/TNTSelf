@@ -32,17 +32,58 @@ STRINGS = {
 }
 
 CATEGORYS = {
-    "Setting": ["Help", "Panel", "Self", "Lists", "Manage", "Save", "Realm", "BackUp", "Privacy", "Similar", "Ping"],
-    "Manage": ["Quick", "Spector", "Save", "Auto", "Love", "Calculator", "White", "Black", "MarkRead", "Monshi", "Monshi Pv", "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"],
-    "Tools": ["Arz", "Currency", "Unzip", "Time", "QrCode", "Translate", "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Country Info"],
-    "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
-    "Usage": ["Youtube", "Instagram", "Google Search", "Google Play", "News", "Cover File", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Rotater"],
-    "Convert": ["Convert Video", "Convert Photo", "Color Photo", "Filter Video", "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", "Invert Photo", "Mirror Photo", "Round Photo"],
-    "Funs": ["Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", "Danestani", "FakeMail", "Password", "Number To Word", "Sign", "Copy Sticker", "Len", "Contact", "Emojis"],
-    "Account": ["Edit Profile", "Set Profile", "My Info", "Name Time", "Bio Time", "My Stickers", "Share Me", "Left", "Online", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Blocks", "Clean Gifs", "Clean Stickers"],
-    "Groups": ["Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", "Welcome", "GoodBy", "Comment", "Auto Join", "Auto Leave", "Invite VC", "Channel Sign", "Global Search"],
-    "Pv": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Pv Mute", "Filter Pv"],
-    "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile"],
+    "Setting": [
+        "Help", "Panel", "Self", "Lists", "Manage", "Save", "Realm", 
+        "BackUp", "Privacy", "Similar", "Ping"
+    ],
+    "Manage": [
+        "Quick", "Spector", "Save", "Auto", "Love", "Calculator", 
+        "White", "Black", "MarkRead", "Monshi", "Monshi Pv", 
+        "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"
+    ],
+    "Tools": [
+        "Arz", "Currency", "Unzip", "Time", "QrCode", "Translate", 
+        "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
+        "Image Slicer", "Screen Shot", "Ai Image", "Country Info"
+    ],
+    "Practical": [
+        "Action", "Copy Action", "Edit Modes", "Anti Forward", 
+        "Anti Edit", "Auto Edit", "Auto Delete", "Auto Translate", 
+        "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"
+    ],
+    "Usage": [
+        "Youtube", "Instagram", "Google Search", "Google Play", "News", 
+        "Cover File", "Trim Video", "Trim Audio", "Video Shot", 
+        "Extract Audio", "Edit Duration", "Music Info", "Rotater"
+    ],
+    "Convert": [
+        "Convert Video", "Convert Photo", "Color Photo", "Filter Video", 
+        "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", 
+        "Invert Photo", "Mirror Photo", "Round Photo"
+    ],
+    "Funs": [
+        "Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", 
+        "Danestani", "FakeMail", "Password", "Number To Word", "Sign", 
+        "Copy Sticker", "Len", "Contact", "Emojis"
+    ],
+    "Account": [
+        "Edit Profile", "Set Profile", "My Info", "Name Time", 
+        "Bio Time", "My Stickers", "Share Me", "Left", "Online", 
+        "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", 
+        "Delete Contacts"
+    ],
+    "Groups": [
+        "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", 
+        "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", 
+        "Welcome", "GoodBy", "Comment", "Auto Join", "Auto Leave"
+    ],
+    "Pv": [
+        "MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", 
+        "Clean Medias", "Pv Mute", "Filter Pv"
+    ],
+    "Users": [
+        "User Info", "Get Profiles", "Get Stories", "Copy Profile"
+    ],
     "Variebels": list(VARIEBELS.keys()),
 }
 
