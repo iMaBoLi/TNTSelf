@@ -1,99 +1,107 @@
 from TNTSelf import client
 from google import genai
-import requests
+from datetime import datetime
+import os
 
 __INFO__ = {
     "Category": "Tools",
-    "Name": "Gemini",
+    "Name": "GeminiChat",
     "Info": {
-        "Help": "To Use From Google Gemini For Chat And Create Photo!",
+        "Help": "Use Google Gemini for chat and manage sessions.",
         "Commands": {
-            "{CMD}SetGeminiKey <Key>": "Set Google Gemini Api Key",
-            "{CMD}GemText <Text>": "To Get Response For Text",
-            "{CMD}GemPhoto <Text>": "To Create Photo For Text",
+            "{CMD}StartSession": "Start a new chat session.",
+            "{CMD}ClearSession": "Clear the current chat session.",
+            "{CMD}ExportSession": "Export the current chat session to an HTML file.",
+            "{CMD}GeminiChat <Text>": "Send a message to Gemini and get a response."
         },
     },
 }
 client.functions.AddInfo(__INFO__)
 
+# Global variable for storing chat sessions
+CHAT_SESSION = []
+
 STRINGS = {
-    "setapi": "**{STR} The Gemini ApiKey** ( `{}` ) **Has Been Saved!**",
-    "noapi": "**{STR} The Gemini ApiKey Is Not Saved!**",
-    "getgem": "**{STR} Geeting Gemini Result For Question** ( `{}` ) **...**",
-    "invkeygem": "**{STR} The Gemini ApiKey Is Invalid!**",
-    "ergem": "**{STR} The Gemini Result Not Received!**\n\n`{}`",
-    "resgem": "**{STR} Question** ( `{}` ):\n\n**Gemini:**",
-    "getimg": "**{STR} Geeting Gemini Photo For Prompt** ( `{}` ) **...**",
-    "caption": "**{STR} The Gemini Photo For Prompt** ( `{}` ) **Created!**"
+    "start_session": "**A new chat session has been started!**",
+    "clear_session": "**The current chat session has been cleared!**",
+    "no_session": "**No chat session available to export!**",
+    "export_success": "**Chat session exported successfully!**\n\n`{}`",
+    "add_message": "**Message added to the chat!**",
+    "no_api_key": "**The Gemini API key is not set! Please use `{CMD}SetGeminiKey` to set it.**",
+    "invalid_api_key": "**The Gemini API key is invalid!**",
+    "gemini_error": "**An error occurred while communicating with Gemini:** `{}`",
+    "gemini_response": "**Gemini Response:** `{}`",
 }
 
 @client.Command(command="SetGeminiKey (.*)")
-async def savegeminiapi(event):
+async def set_gemini_key(event):
     await event.edit(client.STRINGS["wait"])
-    api = event.pattern_match.group(1)
-    client.DB.set_key("GEMINI_APIKEY", api)
-    await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
-    
-@client.Command(command="GemText (.*)")
-async def geminichat(event):
+    api_key = event.pattern_match.group(1)
+    client.DB.set_key("GEMINI_APIKEY", api_key)
+    await event.edit(f"**Gemini API Key has been set successfully!**")
+
+@client.Command(command="StartSession")
+async def start_session(event):
+    global CHAT_SESSION
+    CHAT_SESSION = []  # Clear current session
+    await event.edit(client.getstrings(STRINGS)["start_session"])
+
+@client.Command(command="ClearSession")
+async def clear_session(event):
+    global CHAT_SESSION
+    CHAT_SESSION = []  # Clear messages
+    await event.edit(client.getstrings(STRINGS)["clear_session"])
+
+@client.Command(command="GeminiChat (.*)")
+async def gemini_chat(event):
+    global CHAT_SESSION
     await event.edit(client.STRINGS["wait"])
-    query = event.pattern_match.group(1)
+    user_message = event.pattern_match.group(1)
     apikey = client.DB.get_key("GEMINI_APIKEY")
+
     if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["noapi"])
-    await event.edit(client.getstrings(STRINGS)["getgem"].format(query))
+        return await event.edit(client.getstrings(STRINGS)["no_api_key"])
+
+    # Add user message to session
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    CHAT_SESSION.append({"sender": "User", "text": user_message, "timestamp": timestamp})
+
     try:
         geminiclient = genai.Client(api_key=apikey)
         response = await geminiclient.aio.models.generate_content(
             model="gemini-2.0-flash", 
-            contents=query,
+            contents=user_message,
         )
-        result = response.text
+        gemini_response = response.text
     except Exception as error:
-        if "API key not valid. Please pass a valid API key." in str(error):
-            return await event.edit(client.getstrings(STRINGS)["invkeygem"])
+        if "API key not valid" in str(error):
+            return await event.edit(client.getstrings(STRINGS)["invalid_api_key"])
         else:
-            return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
-    text = client.getstrings(STRINGS)["resgem"].format(query)
-    await event.edit(text)
-    result = result if len(result) <= 4000 else result[:4000] + "  ...."
-    await event.reply(result)
-    
-@client.Command(command="GemPhoto (.*)")
-async def geminiphoto(event):
-    await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(genimgaes(event))
-    
-async def genimgaes(event):
-    query = event.pattern_match.group(1)
-    apikey = client.DB.get_key("GEMINI_APIKEY")
-    if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["noapi"])
-    await event.edit(client.getstrings(STRINGS)["getimg"].format(query))
-    try:
-        geminiclient = genai.Client(api_key=apikey)
-        gen_images = await geminiclient.aio.models.generate_images(
-            model="gemini-2.0-flash-exp-image-generation",
-            prompt=query,
-            config=genai.types.GenerateImagesConfig(
-                number_of_images=3,
-                safety_filter_level="BLOCK_ONLY_HIGH",
-                person_generation="ALLOW_ADULT",
-                aspect_ratio="3:4",
-                negative_prompt="Outside",
-            ) 
-        )
-    except Exception as error:
-        if "API key not valid. Please pass a valid API key." in str(error):
-            return await event.edit(client.getstrings(STRINGS)["invkeygem"])
-        else:
-            return await event.edit(client.getstrings(STRINGS)["ergem"].format(error))
-    files = []
-    for i, image in enumerate(gen_images.generated_images):
-        filename = query[:10] + "-" + str(i) + ".jpg"
-        with open(filename, "wb") as f:
-            f.write(image.image.image_bytes)
-        files.append(filename)
-    caption = client.getstrings(STRINGS)["caption"].format(query)
-    await client.send_file(event.chat_id, files, caption=caption)
-    await event.delete()
+            return await event.edit(client.getstrings(STRINGS)["gemini_error"].format(error))
+
+    # Add Gemini response to session
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    CHAT_SESSION.append({"sender": "Gemini", "text": gemini_response, "timestamp": timestamp})
+
+    await event.edit(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
+
+@client.Command(command="ExportSession")
+async def export_session(event):
+    global CHAT_SESSION
+    if not CHAT_SESSION:
+        return await event.edit(client.getstrings(STRINGS)["no_session"])
+
+    # Generate HTML content
+    html_content = "<html><body><h1>Gemini Chat Session</h1><ul>"
+    for msg in CHAT_SESSION:
+        html_content += f"<li><b>[{msg['timestamp']}] {msg['sender']}:</b> {msg['text']}</li>"
+    html_content += "</ul></body></html>"
+
+    # Save to file
+    file_name = "gemini_chat_session.html"
+    with open(file_name, "w", encoding="utf-8") as f:
+        f.write(html_content)
+
+    # Send the file
+    await client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
+    os.remove(file_name)  # Clean up the file
