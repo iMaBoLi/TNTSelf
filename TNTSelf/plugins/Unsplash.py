@@ -95,7 +95,7 @@ async def handle_unsplash_search(event):
                 await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=False)
             await event.delete()
         else:
-            return await event.edit(client.getstrings(STRINGS)["notfound"])
+            await event.edit(client.getstrings(STRINGS)["notfound"])
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["error"].format(error))
     finally:
