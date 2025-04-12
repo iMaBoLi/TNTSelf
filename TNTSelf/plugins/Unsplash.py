@@ -83,21 +83,19 @@ async def handle_unsplash_search(event):
     downloaded_files = []
     try:
         for i, image_url in enumerate(result):
-            response = requests.get(image_url, stream=True)
-            if response.status_code == 200:
-                imgname = f"UnsImage_{query[:8]}_{i+1}.png"
-                file_path = os.path.join(event.client.PATH, imgname)
-                with open(file_path, "wb") as file:
-                    for chunk in response.iter_content(1024):
-                        file.write(chunk)
-                downloaded_files.append(file_path)
+            imgname = f"UnsImage_{query[:8]}_{i+1}.png"
+            file_path = os.path.join(event.client.PATH, imgname)
+            downfile = await client.functions.download_file(image_url, file_path)
+            downloaded_files.append(downfile)
         if downloaded_files:
             caption = client.getstrings(STRINGS)["completed"]
             if "Png" in str(sendtype.title()):
                 await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=True)
             else:
                 await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=False)
-        await event.delete()
+            await event.delete()
+        else:
+            return await event.edit(client.getstrings(STRINGS)["notfound"])
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["error"].format(error))
     finally:
