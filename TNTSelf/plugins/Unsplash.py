@@ -29,9 +29,9 @@ STRINGS = {
     "setapi": "**{STR} The Unsplash API Key** ( `{}` ) **Has Been Saved!**",
     "notsave": "**{STR} The Unsplash API Key Is Not Saved!**",
     "notfound": "**{STR} No Images Found for Your Query!**",
-    "error": "**{STR} An Error Occurred During the Search!**\n**Error:** ( `{}` )",
+    "error": "**{STR} An Error Occurred During the Search!**\n**{STR} Error:** ( `{}` )",
     "downloading": "**{STR} Downloading Images, Please Wait...**",
-    "completed": "**{STR} Images Downloaded and Sent Successfully!**",
+    "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
 
 def unsplash_search(event, query):
@@ -73,7 +73,7 @@ async def unsplash_search_cmd(event):
 
 async def handle_unsplash_search(event):
     sendtype = event.pattern_match.group(1)
-    query = event.pattern_match.group(2).strip()
+    query = event.pattern_match.group(2)[:70].strip()
     if not event.client.DB.get_key("UNSPLASH_APIKEY"):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     await event.edit(client.getstrings(STRINGS)["downloading"])
@@ -88,12 +88,13 @@ async def handle_unsplash_search(event):
             downfile = await client.functions.download_file(image_url, file_path)
             downloaded_files.append(downfile)
         if downloaded_files:
-            caption = client.getstrings(STRINGS)["completed"]
+            caption = client.getstrings(STRINGS)["completed"].format(query)
             if "Png" in str(sendtype.title()):
-                await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=True)
+                await event.client.send_file(event.chat_id, downloaded_files, force_document=True)
+                await event.edit(caption)
             else:
                 await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=False)
-            await event.delete()
+                await event.delete()
         else:
             await event.edit(client.getstrings(STRINGS)["notfound"])
     except Exception as error:
