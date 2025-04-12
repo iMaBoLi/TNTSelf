@@ -87,11 +87,11 @@ async def gemini_chat(event):
 
 @client.Command(command="ExportSession")
 async def export_session(event):
+    await event.edit(client.STRINGS["wait"])
     global CHAT_SESSION
     if not CHAT_SESSION:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
 
-    # Generate HTML content
     html_content = "<html><body><h1>Gemini Chat Session</h1><ul>"
     for msg in CHAT_SESSION:
         html_content += f"<li><b>[{msg['timestamp']}] {msg['sender']}:</b> {msg['text']}</li>"
@@ -103,5 +103,5 @@ async def export_session(event):
         f.write(html_content)
 
     # Send the file
-    await client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
+    await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
     os.remove(file_name)  # Clean up the file
