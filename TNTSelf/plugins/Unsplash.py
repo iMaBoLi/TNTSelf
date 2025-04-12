@@ -49,7 +49,7 @@ def unsplash_search(event, query):
     data = response.json()
     
     if response.status_code != 200:
-        errors = data.get("erros", [])
+        errors = data.get("errors", [])
         if errors:
             return False, errors[0]
         return False, f"HTTP Error {response.status_code}"
