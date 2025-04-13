@@ -57,9 +57,11 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    results = random.shuffle(results)
-    #results = client.functions.shuffle(results, count=3)
-    images = [result["urls"]["raw"] for result in results[:10]]
+    images = []
+    for i in range(10):
+        rimg = random.choice(results)
+        image = results[rimg]["urls"]["raw"]
+        images.append(image)
     return True, images
 
 @client.Command(command="SetUnsplashKey (.*)")
