@@ -172,52 +172,88 @@ async def geminiimage(event):
         os.remove(file_name)
     except Exception as error:
         return await event.edit(f"خطا در تولید تصویر: `{error}`")
-        
-import openai
+
 import requests
-from TNTSelf import client
-from datetime import datetime
 import os
 
+REPLICATE_API_URL = "https://api.replicate.com/v1/predictions"
+REPLICATE_MODEL = "stability-ai/sdxl"
+REPLICATE_VERSION = "fbe8d18c... (برو از replicate.com کپی کن)"
+
 STRINGS.update({
-    "no_openai_api": "The OpenAI API Key is not set!",
-    "set_openai_api": "The OpenAI API Key ( {} ) has been saved successfully!",
-    "image_gen_success": "Image generated successfully!",
-    "image_gen_error": "An error occurred while generating the image: {}",
+    "set_api": "**Replicate API Key** ( `{}` ) **has been saved successfully!**",
+    "no_api": "**The Replicate API Key is not set!**",
+    "gen_error": "**An error occurred while generating the image:** `{}`",
+    "gen_wait": "**Generating image... please wait!**",
+    "image_sent": "**Here is your generated image!**",
 })
 
-@client.Command(command="SetOpenaiKey (.*)")
-async def set_openai_key(event):
+@client.Command(command="SetReplicateKey (.*)")
+async def set_replicate_key(event):
     api_key = event.pattern_match.group(1)
-    client.DB.set_key("OPENAI_APIKEY", api_key)
-    await event.edit(client.getstrings(STRINGS)["set_openai_api"].format(api_key))
+    client.DB.set_key("REPLICATE_APIKEY", api_key)
+    await event.edit(client.getstrings(STRINGS)["set_api"].format(api_key))
 
-@client.Command(command="OpenaiImage (.*)")
-async def generate_openai_image(event):
+@client.Command(command="GenImage (.*)")
+async def generate_image(event):
     prompt = event.pattern_match.group(1)
-    apikey = client.DB.get_key("OPENAI_APIKEY")
-
+    apikey = client.DB.get_key("REPLICATE_APIKEY")
+    
     if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["no_openai_api"])
+        return await event.edit(client.getstrings(STRINGS)["no_api"])
+
+    await event.edit(client.getstrings(STRINGS)["gen_wait"])
+
+    headers = {
+        "Authorization": f"Token {apikey}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "version": REPLICATE_VERSION,
+        "input": {
+            "prompt": prompt
+        }
+    }
 
     try:
-        openai.api_key = apikey
+        response = requests.post(REPLICATE_API_URL, json=payload, headers=headers)
+        result = response.json()
+        prediction_url = result["urls"]["get"]
 
-        response = openai.Image.create(
-            prompt=prompt,
-            n=1,
-            size="1024x1024"
-        )
-
-        image_url = response['data'][0]['url']
-        image_data = requests.get(image_url).content
-        file_name = f"openai_image_{datetime.now().strftime('%Y%m%d%H%M%S')}.png"
-
-        with open(file_name, "wb") as f:
-            f.write(image_data)
-
-        await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["image_gen_success"])
-        os.remove(file_name)
+        # منتظر بمون تا پردازش کامل شه
+        while True:
+            prediction = requests.get(prediction_url, headers=headers).json()
+            if prediction["status"] == "succeeded":
+                image_url = prediction["output"][0]
+                break
+            elif prediction["status"] == "failed":
+                raise Exception("Image generation failed.")
+        
+        await client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_sent"])
 
     except Exception as e:
-        await event.edit(client.getstrings(STRINGS)["image_gen_error"].format(e))
+        await event.edit(client.getstrings(STRINGS)["gen_error"].format(str(e)))
+
+
+from TNTSelf import client
+import requests
+import urllib.parse
+
+STRINGS.update({
+    "generating": "**در حال ساخت تصویر...**",
+    "image_done": "**اینم تصویر ساخته‌شده بر اساس متن تو:**",
+    "image_error": "**خطایی در ساخت تصویر پیش اومد:** `{}`"
+})
+
+@client.Command(command="GenImage2 (.*)")
+async def generate_image_free(event):
+    prompt = event.pattern_match.group(1)
+    await event.edit(client.getstrings(STRINGS)["generating"])
+
+    try:
+        encoded_prompt = urllib.parse.quote(prompt)
+        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+        await client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_done"])
+    except Exception as e:
+        await event.edit(client.getstrings(STRINGS)["image_error"].format(str(e)))
