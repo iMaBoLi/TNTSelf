@@ -36,6 +36,7 @@ Wand
 google-play-scraper
 googlesearch-python
 google-genai
+google-generativeai
 
 
 git+https://github.com/yt-dlp/yt-dlp
