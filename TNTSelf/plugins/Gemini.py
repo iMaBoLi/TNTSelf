@@ -68,9 +68,9 @@ async def cleargemini(event):
     GEMINI_SESSION = None
     await event.edit(client.getstrings(STRINGS)["clear_session"])
 
-@client.Command(command="ExportGeminiSession")
+@client.Command(command="ExportGemini")
 async def exportgemini(event):
-    if GEMINI_SESSION is None or not GEMINI_SESSION.history:
+    if GEMINI_SESSION is None or not GEMINI_SESSION._curated_history:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
     html_content = """
     <html>
@@ -125,11 +125,10 @@ async def exportgemini(event):
         <h1>Gemini Chat Session</h1>
         <div class="chat-box">
     """
-    for msg in GEMINI_SESSION.history:
+    for msg in GEMINI_SESSION._curated_history:
         role = "user" if msg.role == "user" else "gemini"
         text = msg.parts[0].text.replace('\n', '<br>')
         html_content += f'<div class="message {role} clearfix">{text}</div>'
-
     html_content += """
         </div>
     </body>
