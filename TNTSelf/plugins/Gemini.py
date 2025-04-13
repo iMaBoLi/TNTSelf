@@ -142,3 +142,33 @@ async def exportgemini(event):
     await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"])
     os.remove(file_name)
     await event.delete()
+    
+@client.Command(command="GeminiImage (.*)")
+async def geminiimage(event):
+    await event.edit(client.STRINGS["wait"])
+    prompt = event.pattern_match.group(1)
+    apikey = client.DB.get_key("GEMINI_APIKEY")
+    if not apikey:
+        return await event.edit(client.getstrings(STRINGS)["no_api"])
+    try:
+        geminiclient = genai.Client(api_key=apikey)
+        response = geminiclient.models.generate_images(
+            model='imagen-3.0-generate-002',
+            prompt=prompt,
+                config=genai.types.GenerateImagesConfig(
+                number_of_images=1,
+                include_rai_reason=True,
+                output_mime_type='image/jpeg',
+            ),
+        )
+        
+        if not response or not response.parts or not hasattr(response.parts[0], 'inline_data'):
+            return await event.edit("تصویری برای این درخواست تولید نشد.")
+        img_data = response.parts[0].inline_data.data
+        file_name = "generated_image.jpg"
+        with open(file_name, "wb") as f:
+            f.write(img_data)
+        await event.client.send_file(event.chat_id, file_name, caption=f"تصویر تولید شده برای:\n`{prompt}`")
+        os.remove(file_name)
+    except Exception as error:
+        return await event.edit(f"خطا در تولید تصویر: `{error}`")
