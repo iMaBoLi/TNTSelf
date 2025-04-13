@@ -220,8 +220,6 @@ async def generate_image(event):
         response = requests.post(REPLICATE_API_URL, json=payload, headers=headers)
         result = response.json()
         prediction_url = result["urls"]["get"]
-
-        # منتظر بمون تا پردازش کامل شه
         while True:
             prediction = requests.get(prediction_url, headers=headers).json()
             if prediction["status"] == "succeeded":
@@ -229,31 +227,8 @@ async def generate_image(event):
                 break
             elif prediction["status"] == "failed":
                 raise Exception("Image generation failed.")
-        
         await client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_sent"])
-
     except Exception as e:
-        await event.edit(client.getstrings(STRINGS)["gen_error"].format(str(e)))
+        await event.edit(client.getstrings(STRINGS)["gen_error"].format(str(result)))
 
 
-from TNTSelf import client
-import requests
-import urllib.parse
-
-STRINGS.update({
-    "generating": "**در حال ساخت تصویر...**",
-    "image_done": "**اینم تصویر ساخته‌شده بر اساس متن تو:**",
-    "image_error": "**خطایی در ساخت تصویر پیش اومد:** `{}`"
-})
-
-@client.Command(command="GenImage2 (.*)")
-async def generate_image_free(event):
-    prompt = event.pattern_match.group(1)
-    await event.edit(client.getstrings(STRINGS)["generating"])
-
-    try:
-        encoded_prompt = urllib.parse.quote(prompt)
-        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
-        await event.client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_done"])
-    except Exception as e:
-        await event.edit(client.getstrings(STRINGS)["image_error"].format(str(e)))
