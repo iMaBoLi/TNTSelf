@@ -178,7 +178,7 @@ import os
 
 REPLICATE_API_URL = "https://api.replicate.com/v1/predictions"
 REPLICATE_MODEL = "stability-ai/sdxl"
-REPLICATE_VERSION = "fbe8d18c... (برو از replicate.com کپی کن)"
+REPLICATE_VERSION = "7762fd07cf82c948538e41f63f77d685e02b063e37e496e96eefd46c929f9bdc"
 
 STRINGS.update({
     "set_api": "**Replicate API Key** ( `{}` ) **has been saved successfully!**",
