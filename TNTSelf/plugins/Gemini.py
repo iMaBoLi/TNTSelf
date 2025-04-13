@@ -70,6 +70,7 @@ async def cleargemini(event):
 
 @client.Command(command="ExportGemini")
 async def exportgemini(event):
+    await event.edit(client.STRINGS["wait"])
     if GEMINI_SESSION is None or not GEMINI_SESSION._curated_history:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
     html_content = """
@@ -137,6 +138,6 @@ async def exportgemini(event):
     file_name = "gemini_chat_session.html"
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(html_content)
-    await client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
+    await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
     os.remove(file_name)
     await event.delete()
