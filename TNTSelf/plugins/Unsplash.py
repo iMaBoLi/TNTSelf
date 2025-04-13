@@ -58,7 +58,9 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    results = client.functions.shuffle(results, count=3)
+    for i in range(5):
+        results = random.shuffle(results)
+    #results = client.functions.shuffle(results, count=3)
     images = [result["urls"]["raw"] for result in results[:10]]
     return True, images
 
