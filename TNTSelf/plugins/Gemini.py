@@ -172,3 +172,52 @@ async def geminiimage(event):
         os.remove(file_name)
     except Exception as error:
         return await event.edit(f"خطا در تولید تصویر: `{error}`")
+        
+import openai
+import requests
+from TNTSelf import client
+from datetime import datetime
+import os
+
+STRINGS.update({
+    "no_openai_api": "The OpenAI API Key is not set!",
+    "set_openai_api": "The OpenAI API Key ( {} ) has been saved successfully!",
+    "image_gen_success": "Image generated successfully!",
+    "image_gen_error": "An error occurred while generating the image: {}",
+})
+
+@client.Command(command="SetOpenaiKey (.*)")
+async def set_openai_key(event):
+    api_key = event.pattern_match.group(1)
+    client.DB.set_key("OPENAI_APIKEY", api_key)
+    await event.edit(client.getstrings(STRINGS)["set_openai_api"].format(api_key))
+
+@client.Command(command="OpenaiImage (.*)")
+async def generate_openai_image(event):
+    prompt = event.pattern_match.group(1)
+    apikey = client.DB.get_key("OPENAI_APIKEY")
+
+    if not apikey:
+        return await event.edit(client.getstrings(STRINGS)["no_openai_api"])
+
+    try:
+        openai.api_key = apikey
+
+        response = openai.Image.create(
+            prompt=prompt,
+            n=1,
+            size="1024x1024"
+        )
+
+        image_url = response['data'][0]['url']
+        image_data = requests.get(image_url).content
+        file_name = f"openai_image_{datetime.now().strftime('%Y%m%d%H%M%S')}.png"
+
+        with open(file_name, "wb") as f:
+            f.write(image_data)
+
+        await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["image_gen_success"])
+        os.remove(file_name)
+
+    except Exception as e:
+        await event.edit(client.getstrings(STRINGS)["image_gen_error"].format(e))
