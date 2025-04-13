@@ -1,6 +1,5 @@
 from TNTSelf import client
 from google import genai
-from google.generativeai import GenerativeModel
 from datetime import datetime
 import os
 
@@ -49,10 +48,9 @@ async def gemini_chat(event):
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["no_api"])
     try:
-        genai.configure(api_key=apikey)
         if GEMINI_SESSION is None:
-            model = GenerativeModel("gemini-pro")
-            GEMINI_SESSION = model.start_chat()
+            geminiclient = genai.Client(api_key=apikey)
+            GEMINI_SESSION = geminiclient.chats.create(model='gemini-2.0-flash-001')
             await event.edit(client.getstrings(STRINGS)["session_created"])
         response = GEMINI_SESSION.send_message(user_message)
         gemini_response = response.text
@@ -129,7 +127,7 @@ async def exportgemini(event):
     """
     for msg in GEMINI_SESSION.history:
         role = "user" if msg.role == "user" else "gemini"
-        text = msg.parts[0].text.replace('\n', '<br>')  # تبدیل newline به <br> برای حفظ فرمت
+        text = msg.parts[0].text.replace('\n', '<br>')
         html_content += f'<div class="message {role} clearfix">{text}</div>'
 
     html_content += """
