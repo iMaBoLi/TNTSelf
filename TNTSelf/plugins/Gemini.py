@@ -26,9 +26,9 @@ STRINGS = {
     "invalid_api": "**The Gemini API Key is invalid!**",
     "clear_session": "**The current Gemini session has been cleared!**",
     "no_session": "**No Gemini session available to export!**",
-    "export_success": "**Session exported successfully!**\n\n`{}`",
+    "export_success": "**Session exported successfully!**",
     "gemini_error": "**An error occurred while communicating with Gemini:** `{}`",
-    "gemini_response": "**Gemini Response:** `{}`",
+    "gemini_response": "**Gemini Response:**\n\n`{}`",
     "session_created": "**A new Gemini session has been created!**",
 }
 
@@ -124,7 +124,10 @@ async def exportgemini(event):
     </head>
     <body>
         <h1>Gemini Chat Session</h1>
+        <br>
         <div class="chat-box">
+        <br>
+        <br>
     """
     for msg in GEMINI_SESSION._curated_history:
         role = "user" if msg.role == "user" else "gemini"
@@ -135,9 +138,9 @@ async def exportgemini(event):
     </body>
     </html>
     """
-    file_name = "gemini_chat_session.html"
+    file_name = os.path.join(event.client.PATH, "Gemini.html")
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(html_content)
-    await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
+    await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"])
     os.remove(file_name)
     await event.delete()
