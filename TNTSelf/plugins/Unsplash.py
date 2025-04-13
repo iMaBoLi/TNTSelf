@@ -60,7 +60,7 @@ def unsplash_search(event, query):
     images = []
     for i in range(10):
         rimg = random.choice(results)
-        image = results[rimg]["urls"]["raw"]
+        image = rimg["urls"]["raw"]
         images.append(image)
     return True, images
 
