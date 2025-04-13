@@ -60,7 +60,7 @@ def unsplash_search(event, query):
     items = list(results.items())
     random.shuffle(items)
     imgs = dict(items)
-    images = [img["urls"]["raw"] for img in imgs]
+    images = [img["urls"]["raw"] for img in imgs[:10]]
     return True, images
 
 @client.Command(command="SetUnsplashKey (.*)")
