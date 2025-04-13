@@ -15,7 +15,7 @@ __INFO__ = {
                     "<Key>": "Unsplash API Key",
                 },
             },
-            "{CMD}UnsplashSearch <query>": {
+            "{CMD}SUnsplash <query>": {
                 "Help": "To Search and Download Images from Unsplash",
                 "Input": {
                     "<query>": "Search Keywords",
