@@ -125,8 +125,6 @@ async def exportgemini(event):
     <body>
         <h1>Gemini Chat Session</h1>
         <br>
-        <div class="chat-box">
-        <br>
         <br>
     """
     for msg in GEMINI_SESSION._curated_history:
