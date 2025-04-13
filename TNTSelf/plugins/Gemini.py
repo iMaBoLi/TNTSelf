@@ -70,16 +70,73 @@ async def cleargemini(event):
     GEMINI_SESSION = None
     await event.edit(client.getstrings(STRINGS)["clear_session"])
 
-@client.Command(command="ExportGemini")
+@client.Command(command="ExportGeminiSession")
 async def exportgemini(event):
-    await event.edit(client.STRINGS["wait"])
     if GEMINI_SESSION is None or not GEMINI_SESSION.history:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
-    html_content = "<html><body><h1>  Gemini Chat Session</h1><ul>"
+    html_content = """
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Gemini Chat Session</title>
+        <style>
+            body {
+                background: #1e1e2f;
+                color: #f5f5f5;
+                font-family: Arial, sans-serif;
+                padding: 30px;
+            }
+            .chat-box {
+                max-width: 700px;
+                margin: 0 auto;
+                padding: 20px;
+                background: #2e2e3f;
+                border-radius: 15px;
+                box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            }
+            .message {
+                padding: 10px 15px;
+                margin: 10px 0;
+                border-radius: 10px;
+                max-width: 80%;
+                word-wrap: break-word;
+                clear: both;
+            }
+            .user {
+                background-color: #4e8ef7;
+                float: right;
+                text-align: right;
+            }
+            .gemini {
+                background-color: #3c3c5a;
+                float: left;
+                text-align: left;
+            }
+            h1 {
+                text-align: center;
+                color: #ffffff;
+            }
+            .clearfix::after {
+                content: "";
+                display: block;
+                clear: both;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Gemini Chat Session</h1>
+        <div class="chat-box">
+    """
     for msg in GEMINI_SESSION.history:
-        role = "User" if msg.role == "user" else "Gemini"
-        html_content += f"<li><b>{role}:</b> {msg.parts[0].text}</li>"
-    html_content += "</ul></body></html>"
+        role = "user" if msg.role == "user" else "gemini"
+        text = msg.parts[0].text.replace('\n', '<br>')  # تبدیل newline به <br> برای حفظ فرمت
+        html_content += f'<div class="message {role} clearfix">{text}</div>'
+
+    html_content += """
+        </div>
+    </body>
+    </html>
+    """
     file_name = "gemini_chat_session.html"
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(html_content)
