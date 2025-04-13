@@ -1,5 +1,6 @@
 from TNTSelf import client
 from google import genai
+from google.generativeai import GenerativeModel
 from datetime import datetime
 import os
 
@@ -18,7 +19,6 @@ __INFO__ = {
 }
 client.functions.AddInfo(__INFO__)
 
-# Store the active session globally
 GEMINI_SESSION = None
 
 STRINGS = {
@@ -48,50 +48,45 @@ async def gemini_chat(event):
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["no_api"])
 
-    if GEMINI_SESSION is None:
-        # Create a new session if it doesn't exist
-        GEMINI_SESSION = genai.Client(api_key=apikey).aio.models.start_session(
-            model="gemini-2.0-flash"
-        )
-        await event.edit(client.getstrings(STRINGS)["session_created"])
-
-    # Send the message to Gemini
     try:
-        response = await GEMINI_SESSION.generate_content(contents=user_message)
+        genai.configure(api_key=apikey)
+
+        if GEMINI_SESSION is None:
+            model = GenerativeModel("gemini-pro")
+            GEMINI_SESSION = model.start_chat()
+            await event.edit(client.getstrings(STRINGS)["session_created"])
+
+        response = GEMINI_SESSION.send_message(user_message)
         gemini_response = response.text
+
+        await event.edit(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
+
     except Exception as error:
         if "API key not valid" in str(error):
             return await event.edit(client.getstrings(STRINGS)["invalid_api"])
         else:
             return await event.edit(client.getstrings(STRINGS)["gemini_error"].format(error))
 
-    await event.edit(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
-
 @client.Command(command="ClearGeminiSession")
 async def clear_gemini_session(event):
     global GEMINI_SESSION
-    if GEMINI_SESSION:
-        GEMINI_SESSION.close()
-        GEMINI_SESSION = None
+    GEMINI_SESSION = None
     await event.edit(client.getstrings(STRINGS)["clear_session"])
 
-@client.Command(command="ExportGeminiSession")
+@client.Command(command="ExportGemini")
 async def export_gemini_session(event):
     if GEMINI_SESSION is None or not GEMINI_SESSION.history:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
 
-    # Generate HTML content from session history
-    html_content = "<html><body><h1>Gemini Chat Session</h1><ul>"
+    html_content = "<html><body><h1>  Gemini Chat Session</h1><ul>"
     for msg in GEMINI_SESSION.history:
-        sender = "User" if msg.sender == "user" else "Gemini"
-        html_content += f"<li><b>[{msg.timestamp}] {sender}:</b> {msg.text}</li>"
+        role = "User" if msg.role == "user" else "Gemini"
+        html_content += f"<li><b>{role}:</b> {msg.parts[0].text}</li>"
     html_content += "</ul></body></html>"
 
-    # Save to file
     file_name = "gemini_chat_session.html"
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(html_content)
 
-    # Send the file
     await client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
-    os.remove(file_name)  # Clean up the file
+    os.remove(file_name)
