@@ -19,8 +19,7 @@ def load_plugins(files):
 
 def shuffle(list, count=5):
     for i in range(count):
-        r = random.random()
-        random.shuffle(list, lambda: r)
+        random.shuffle(list)
     return list
 
 async def runcmd(cmd):
