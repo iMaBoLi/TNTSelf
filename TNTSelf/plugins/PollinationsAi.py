@@ -1,0 +1,37 @@
+from TNTSelf import client
+import requests
+import urllib.parse
+
+__INFO__ = {
+    "Category": "Tools",
+    "Name": "Pollinations",
+    "Info": {
+        "Help": "To Craete Images With Pollinations Ai For Prompts!",
+        "Commands": {
+            "{CMD}GenPoll <Prompt>": {
+                "Help": "To Generate Photo",
+                "Input": {
+                    "<Prompt>": "Your Prompt For Generate Photo",
+                },
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "image_done": "**{STR} The Pollinations Ai Image Successfuly Created!**",
+    "image_error": "**{STR} The Image Is Not Created!**\n\n**{STR} Error:** ( `{}` )",
+}
+
+@client.Command(command="GenPoll (.*)")
+async def genimagepoll(event):
+    await event.edit(client.STRINGS["wait"])
+    prompt = event.pattern_match.group(1)
+    try:
+        encoded_prompt = urllib.parse.quote(prompt)
+        image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
+        await event.client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_done"])
+        await event.delete()
+    except Exception as error:
+        await event.edit(client.getstrings(STRINGS)["image_error"].format(str(error)))
