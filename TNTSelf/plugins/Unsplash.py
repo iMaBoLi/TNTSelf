@@ -42,7 +42,7 @@ def unsplash_search(event, query):
     url = "https://api.unsplash.com/search/photos"
     params = {
         "query": query,
-        "per_page": 100,
+        "per_page": 30,
         "client_id": api_key,
         "order_by": "relevant",
         "content_filter": "high",
@@ -57,11 +57,10 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    images = []
-    for i in range(10):
-        rimg = random.choice(results)
-        image = rimg["urls"]["raw"]
-        images.append(image)
+    items = list(results.items())
+    random.shuffle(items)
+    imgs = dict(items)
+    images = [img["urls"]["raw"] for img in imgs]
     return True, images
 
 @client.Command(command="SetUnsplashKey (.*)")
