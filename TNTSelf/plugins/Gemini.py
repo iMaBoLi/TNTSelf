@@ -35,58 +35,54 @@ STRINGS = {
 
 @client.Command(command="SetGeminiKey (.*)")
 async def set_gemini_key(event):
+    await event.edit(client.STRINGS["wait"])
     api_key = event.pattern_match.group(1)
     client.DB.set_key("GEMINI_APIKEY", api_key)
     await event.edit(client.getstrings(STRINGS)["set_api"].format(api_key))
 
 @client.Command(command="Gemini (.*)")
 async def gemini_chat(event):
+    await event.edit(client.STRINGS["wait"])
     global GEMINI_SESSION
     user_message = event.pattern_match.group(1)
     apikey = client.DB.get_key("GEMINI_APIKEY")
-
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["no_api"])
-
     try:
         genai.configure(api_key=apikey)
-
         if GEMINI_SESSION is None:
             model = GenerativeModel("gemini-pro")
             GEMINI_SESSION = model.start_chat()
             await event.edit(client.getstrings(STRINGS)["session_created"])
-
         response = GEMINI_SESSION.send_message(user_message)
         gemini_response = response.text
-
         await event.edit(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
-
     except Exception as error:
         if "API key not valid" in str(error):
             return await event.edit(client.getstrings(STRINGS)["invalid_api"])
         else:
             return await event.edit(client.getstrings(STRINGS)["gemini_error"].format(error))
 
-@client.Command(command="ClearGeminiSession")
-async def clear_gemini_session(event):
+@client.Command(command="ClearGemini")
+async def cleargemini(event):
+    await event.edit(client.STRINGS["wait"])
     global GEMINI_SESSION
     GEMINI_SESSION = None
     await event.edit(client.getstrings(STRINGS)["clear_session"])
 
 @client.Command(command="ExportGemini")
-async def export_gemini_session(event):
+async def exportgemini(event):
+    await event.edit(client.STRINGS["wait"])
     if GEMINI_SESSION is None or not GEMINI_SESSION.history:
         return await event.edit(client.getstrings(STRINGS)["no_session"])
-
     html_content = "<html><body><h1>  Gemini Chat Session</h1><ul>"
     for msg in GEMINI_SESSION.history:
         role = "User" if msg.role == "user" else "Gemini"
         html_content += f"<li><b>{role}:</b> {msg.parts[0].text}</li>"
     html_content += "</ul></body></html>"
-
     file_name = "gemini_chat_session.html"
     with open(file_name, "w", encoding="utf-8") as f:
         f.write(html_content)
-
     await client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"].format(file_name))
     os.remove(file_name)
+    await event.delete()
