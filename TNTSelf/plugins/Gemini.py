@@ -77,7 +77,7 @@ async def exportgemini(event):
     <html>
     <head>
         <meta charset="UTF-8">
-        <title>Gemini Chat Session</title>
+        <title>• [ Gemini Ai Chat ] •</title>
         <style>
             body {
                 background: #1e1e2f;
@@ -130,6 +130,9 @@ async def exportgemini(event):
     for msg in GEMINI_SESSION._curated_history:
         role = "user" if msg.role == "user" else "gemini"
         text = msg.parts[0].text.replace('\n', '<br>')
+        text = text.replace('**', '<b>')
+        text = text.replace('`', '<code>')
+        text = text.replace('```', '<code>')
         html_content += f'<div class="message {role} clearfix">{text}</div>'
     html_content += """
         </div>
@@ -142,93 +145,3 @@ async def exportgemini(event):
     await event.client.send_file(event.chat_id, file_name, caption=client.getstrings(STRINGS)["export_success"])
     os.remove(file_name)
     await event.delete()
-    
-@client.Command(command="GeminiImage (.*)")
-async def geminiimage(event):
-    await event.edit(client.STRINGS["wait"])
-    prompt = event.pattern_match.group(1)
-    apikey = client.DB.get_key("GEMINI_APIKEY")
-    if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["no_api"])
-    try:
-        geminiclient = genai.Client(api_key=apikey)
-        response = geminiclient.models.generate_images(
-            model='imagen-3.0-generate-002',
-            prompt=prompt,
-                config=genai.types.GenerateImagesConfig(
-                number_of_images=1,
-                include_rai_reason=True,
-                output_mime_type='image/jpeg',
-            ),
-        )
-        
-        if not response or not response.parts or not hasattr(response.parts[0], 'inline_data'):
-            return await event.edit("تصویری برای این درخواست تولید نشد.")
-        img_data = response.parts[0].inline_data.data
-        file_name = "generated_image.jpg"
-        with open(file_name, "wb") as f:
-            f.write(img_data)
-        await event.client.send_file(event.chat_id, file_name, caption=f"تصویر تولید شده برای:\n`{prompt}`")
-        os.remove(file_name)
-    except Exception as error:
-        return await event.edit(f"خطا در تولید تصویر: `{error}`")
-
-import requests
-import os
-
-REPLICATE_API_URL = "https://api.replicate.com/v1/predictions"
-REPLICATE_MODEL = "stability-ai/sdxl"
-REPLICATE_VERSION = "7762fd07cf82c948538e41f63f77d685e02b063e37e496e96eefd46c929f9bdc"
-
-STRINGS.update({
-    "set_api": "**Replicate API Key** ( `{}` ) **has been saved successfully!**",
-    "no_api": "**The Replicate API Key is not set!**",
-    "gen_error": "**An error occurred while generating the image:** `{}`",
-    "gen_wait": "**Generating image... please wait!**",
-    "image_sent": "**Here is your generated image!**",
-})
-
-@client.Command(command="SetReplicateKey (.*)")
-async def set_replicate_key(event):
-    api_key = event.pattern_match.group(1)
-    client.DB.set_key("REPLICATE_APIKEY", api_key)
-    await event.edit(client.getstrings(STRINGS)["set_api"].format(api_key))
-
-@client.Command(command="GenImage (.*)")
-async def generate_image(event):
-    prompt = event.pattern_match.group(1)
-    apikey = client.DB.get_key("REPLICATE_APIKEY")
-    
-    if not apikey:
-        return await event.edit(client.getstrings(STRINGS)["no_api"])
-
-    await event.edit(client.getstrings(STRINGS)["gen_wait"])
-
-    headers = {
-        "Authorization": f"Token {apikey}",
-        "Content-Type": "application/json"
-    }
-
-    payload = {
-        "version": REPLICATE_VERSION,
-        "input": {
-            "prompt": prompt
-        }
-    }
-
-    try:
-        response = requests.post(REPLICATE_API_URL, json=payload, headers=headers)
-        result = response.json()
-        prediction_url = result["urls"]["get"]
-        while True:
-            prediction = requests.get(prediction_url, headers=headers).json()
-            if prediction["status"] == "succeeded":
-                image_url = prediction["output"][0]
-                break
-            elif prediction["status"] == "failed":
-                raise Exception("Image generation failed.")
-        await client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_sent"])
-    except Exception as e:
-        await event.edit(client.getstrings(STRINGS)["gen_error"].format(str(result)))
-
-
