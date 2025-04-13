@@ -58,7 +58,7 @@ def unsplash_search(event, query):
     results = data.get("results", [])
     if not results:
         return False, "No Images Found"
-    results = client.functions.shuffle(results, 3)
+    results = client.functions.shuffle(results, count=3)
     images = [result["urls"]["raw"] for result in results[:10]]
     return True, images
 
@@ -72,6 +72,9 @@ async def save_unsplash_api(event):
 @client.Command(command="SUnsplash(Png | )(.*)", limitCmd=60)
 async def unsplash_search_cmd(event):
     await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(handle_unsplash_search(event))
+
+async def handle_unsplash_search(event):
     sendtype = event.pattern_match.group(1)
     query = event.pattern_match.group(2)[:70].strip()
     if not event.client.DB.get_key("UNSPLASH_APIKEY"):
