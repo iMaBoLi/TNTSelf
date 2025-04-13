@@ -42,8 +42,7 @@ def unsplash_search(event, query):
     url = "https://api.unsplash.com/search/photos"
     params = {
         "query": query,
-        "page": random.randint(1, 3),
-        "per_page": 50,
+        "per_page": 100,
         "client_id": api_key,
         "order_by": "relevant",
         "content_filter": "high",
