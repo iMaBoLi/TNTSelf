@@ -83,26 +83,26 @@ async def handle_unsplash_search(event):
     status, result = unsplash_search(event, query)
     if not status:
         return await event.edit(client.getstrings(STRINGS)["error"].format(result))
-    downloaded_files = []
+    photos = []
     try:
         for i, image_url in enumerate(result):
             imgname = f"UnsImage_{query[:8]}_{i+1}.png"
             file_path = os.path.join(event.client.PATH, imgname)
             downfile = await client.functions.download_file(image_url, file_path)
-            downloaded_files.append(downfile)
-        if downloaded_files:
+            photos.append(downfile)
+        if photos:
             caption = client.getstrings(STRINGS)["completed"].format(query)
             if "Png" in str(sendtype.title()):
-                await event.client.send_file(event.chat_id, downloaded_files, force_document=True)
+                await event.client.send_file(event.chat_id, photos, force_document=True)
                 await event.edit(caption)
             else:
-                await event.client.send_file(event.chat_id, downloaded_files, caption=caption, force_document=False)
+                await event.client.send_file(event.chat_id, photos, caption=caption, force_document=False)
                 await event.delete()
         else:
             await event.edit(client.getstrings(STRINGS)["notfound"])
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["error"].format(error))
     finally:
-        for file in downloaded_files:
+        for file in photos:
             if os.path.exists(file):
                 os.remove(file)
