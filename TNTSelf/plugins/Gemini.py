@@ -254,6 +254,6 @@ async def generate_image_free(event):
     try:
         encoded_prompt = urllib.parse.quote(prompt)
         image_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}"
-        await client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_done"])
+        await event.client.send_file(event.chat_id, image_url, caption=client.getstrings(STRINGS)["image_done"])
     except Exception as e:
         await event.edit(client.getstrings(STRINGS)["image_error"].format(str(e)))
