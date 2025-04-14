@@ -157,6 +157,13 @@ async def ytinfo(event):
 @client.Command(command="YtSearch (.*)")
 async def ytsearch(event):
     await event.edit(client.STRINGS["wait"])
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    if not os.path.exists(COOKIES):
+        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notcookie"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(COOKIES)
     query = event.pattern_match.group(1)[:20]
     message = "@" + client.bot.me.username + " " + "YTSearch:" + query
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
@@ -165,11 +172,16 @@ async def ytsearch(event):
 @client.Inline(pattern="YTSearch\\:(.*)")
 async def ytsearchinline(event):
     query = event.pattern_match.group(1)
+    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     answers = []
-    searchs = client.functions.yt_search(query, limit=20)
+    searchs, error = client.functions.yt_search(query, COOKIES, limit=20)
+    if error == "Cookie Error":
+        return await event.edit(client.getstrings(STRINGS)["invcookie"])
+    elif error:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     for search in searchs:
-        link = search["link"]
-        text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["viewCount"]["text"], search["duration"])
+        link = search["url"]
+        text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], search["duration"])
         infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
         vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
         audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
@@ -177,11 +189,10 @@ async def ytsearchinline(event):
         thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
         answer = event.builder.article(
             title=search["title"],
-            description=search["viewCount"]["text"],
+            description=search["view_count"],
             text=text,
             buttons=buttons,
             thumb=thumb,
         )
         answers.append(answer)
     await event.answer(answers)
-    
