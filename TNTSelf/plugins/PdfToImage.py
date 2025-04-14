@@ -26,7 +26,7 @@ STRINGS = {
 @client.Command(command="PDFToImage")
 async def pdftoimage(event):
     await event.edit(client.STRINGS["wait"])
-    await asyncio.gather(pdftoimage_convert(event))
+    event.client.loop.create_task(pdftoimage_convert(event))
 
 async def pdftoimage_convert(event):
     if reply:= event.checkReply(["PDF File"]):
