@@ -15,17 +15,18 @@ def yt_info(link, COOKIES):
             "quiet": True,
             "skip_download": True,
         }
-        info = yt_dlp.YoutubeDL(ydl_opts).extract_info(link, download=False)
+        ydl = yt_dlp.YoutubeDL(ydl_opts)
+        info = ydl.extract_info(link, download=False)
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
         elif info.get("is_live", False):
             type = "Live"
+        return info, type, "None"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, "Cookie Error"
         return None, None, error
-    return info, type, "None"
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
