@@ -86,7 +86,7 @@ async def pdftotext_convert(event):
     doc = fitz.open(pdf_path)
     page = page if page < len(doc) else len(doc)
     await event.edit(client.getstrings(STRINGS)["extracting"].format(page))
-    pagecontent = doc.load_page(page)
+    pagecontent = doc.load_page(page - 1)
     pdftext = pagecontent.get_text()
     await event.edit(client.getstrings(STRINGS)["extracted"].format(page, pdftext))
     os.remove(pdf_path)
