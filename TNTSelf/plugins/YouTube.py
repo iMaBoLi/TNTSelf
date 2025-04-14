@@ -206,7 +206,7 @@ async def ytsearchinline(event):
             thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
-                description=str(search["view_count"]),
+                description=str(search["view_count"]) + " Views",
                 text=text,
                 buttons=buttons,
                 thumb=thumb,
