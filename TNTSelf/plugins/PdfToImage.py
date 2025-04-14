@@ -39,7 +39,7 @@ async def pdftoimage_convert(event):
     images = []
     for page_num in range(len(doc)):
         page = doc.load_page(page_num)
-        mat = fitz.Matrix(5, 5)
+        mat = fitz.Matrix(7, 7)
         pix = page.get_pixmap(matrix=mat)
         filename = pdf_path.split(".")[-2]
         imgname = f"PDF_{filename[:8]}_{page_num + 1}.jpg"
