@@ -53,9 +53,9 @@ STRINGS = {
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )\n**{STR} Followers:** ( `{}` )",
     "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )\n**{STR} Followers:** ( `{}` )",
-    "plistlinks": "**{STR} The Videos Link:**\n\n",
+    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )\n**{STR} Followers:** ( `{}` )",
+    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Is Live:** ( `YES` )\n\n**{STR} Uploader:** ( {} )\n**{STR} Followers:** ( `{}` )",
     "searchclick": "**{STR} Click To Follow Button To Get Search Results For Query:** ( `{}` )",
     "searchinfo": "**{STR} Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
@@ -82,10 +82,11 @@ async def ytdownloader(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     downtype = event.pattern_match.group(1).title()
-    link = event.pattern_match.group(2)
-    ytinfo, type ,invcookie = client.functions.yt_info(link, COOKIES)
-    if invcookie:
+    link = event.pattern_match.group(2)ytinfo, type, error = client.functions.yt_info(link, COOKIES)
+    if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
+    elif error != "None":
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     if type == "PlayList":
@@ -127,19 +128,23 @@ async def ytinfo(event):
     ytinfo, type, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error:
+    elif error != "None":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     thumb = await client.functions.yt_thumb(event, link, COOKIES)
-    if type == "PlayList":
-        title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
-        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["view_count"], type, ytinfo["playlist_count"], uploader, (ytinfo["channel_follower_count"] or 0))
-    elif type == "Solo":
+    if type == "Solo":
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
         caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], ytinfo["duration_string"], uploader, (ytinfo["channel_follower_count"] or 0))
+    elif type == "PlayList":
+        title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
+        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["view_count"], type, ytinfo["playlist_count"], uploader, (ytinfo["channel_follower_count"] or 0))
+    elif type == "Live":
+        title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
+        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], uploader, (ytinfo["channel_follower_count"] or 0))
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = ytinfo["description"]
     description = client.getstrings(STRINGS)["description"].format(description)
@@ -182,7 +187,7 @@ async def ytsearchinline(event):
             text=text,
         )
         answers.append(answer)
-    elif error:
+    elif error != "None":
         text = client.getstrings(STRINGS)["infoerror"].format(error)
         answer = event.builder.article(
             title="• Error •",
