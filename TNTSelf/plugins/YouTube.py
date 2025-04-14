@@ -8,6 +8,10 @@ __INFO__ = {
     "Info": {
         "Help": "To Download And Search On Youtube!",
         "Commands": {
+            "{CMD}SetYTCookie":  {
+                "Help": "To Set Youtube Cookie File",
+                "Reply": ["TXT File"],
+            },
             "{CMD}YtSearch <Text>": {
                 "Help": "To Search On Youtube",
                 "Input": {
@@ -38,6 +42,9 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
+    "savecookie": "**{STR} The Youtube Cookie File Has Been Saved!**",
+    "notcookie": "**{STR} The Youtube Cookie File Is Not Saved!**",
+    "invcookie": "**{STR} The Youtube Cookie File Is Invalid!**",
     "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
@@ -50,28 +57,48 @@ STRINGS = {
     "searchclick": "**{STR} Click To Follow Button To Get Search Results For Query:** ( `{}` )",
     "searchinfo": "**{STR} Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
+
+@client.Command(command="SetYTCookie")
+async def setytcookie(event):
+    await event.edit(client.STRINGS["wait"])
+    if reply:= event.checkReply(["TXT File"]):
+        return await event.edit(reply)
+    info = await event.reply_message.save()
+    event.client.DB.set_key("YOUTUBE_COOKIES", info)
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    await event.client.download_media(event.reply_message, COOKIES)
+    await event.edit(client.getstrings(STRINGS)["savecookie"])  
     
 @client.Command(command="Yt(Video|Audio) (.*)")
 async def ytdownloader(event):
     await event.edit(client.STRINGS["wait"])
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    if not os.path.exists(COOKIES):
+        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notcookie"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(COOKIES)
     downtype = event.pattern_match.group(1).title()
     link = event.pattern_match.group(2)
-    ytinfo, type = client.functions.yt_info(link)
+    ytinfo, type ,invcookie = client.functions.yt_info(link, COOKIES)
+    if invcookie:
+        return await event.edit(client.getstrings(STRINGS)["invcookie"])
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     if type == "PlayList":
         return await event.edit(client.getstrings(STRINGS)["plistlink"].format(link))
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
-        file = await client.functions.yt_video(event, link)
+        file = await client.functions.yt_video(event, link, COOKIES)
         filename = ytinfo["title"] + ".mp4"
         attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=ytinfo["width"], h=ytinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "Audio":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(link))
-        file = await client.functions.yt_audio(event, link)
+        file = await client.functions.yt_audio(event, link, COOKIES)
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = await client.functions.yt_thumb(event, link)
+    thumb = await client.functions.yt_thumb(event, link, COOKIES)
     filesize = os.path.getsize(file)
     filesize = client.functions.convert_bytes(filesize)
     caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], filesize, ytinfo["duration_string"])
@@ -85,11 +112,20 @@ async def ytdownloader(event):
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
     await event.edit(client.STRINGS["wait"])
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    if not os.path.exists(COOKIES):
+        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notcookie"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(COOKIES)
     link = event.pattern_match.group(1)
-    ytinfo, type = client.functions.yt_info(link)
+    ytinfo, type, invcookie = client.functions.yt_info(link, COOKIES)
+    if invcookie:
+        return await event.edit(client.getstrings(STRINGS)["invcookie"])
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = await client.functions.yt_thumb(event, link)
+    thumb = await client.functions.yt_thumb(event, link, COOKIES)
     if type == "PlayList":
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
