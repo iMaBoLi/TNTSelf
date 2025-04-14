@@ -1,6 +1,7 @@
 from TNTSelf import client
 import yt_dlp
 from PIL import Image
+from traceback import format_exc
 import secrets
 import re
 import os
@@ -26,7 +27,7 @@ def yt_info(link, COOKIES):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, "Cookie Error"
-        return None, None, error
+        return None, None, format_exc()
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
@@ -82,4 +83,4 @@ def yt_search(query, COOKIES, limit=20):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, "Cookie Error"
-        return None, error
+        return None, format_exc()
