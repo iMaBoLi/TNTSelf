@@ -77,6 +77,7 @@ def yt_search(query, COOKIES, limit=20):
         for result in search_result["entries"]:
             if result.get("duration", None):
                 results.append(result)
+        return results, None
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, "Cookie Error"
