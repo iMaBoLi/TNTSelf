@@ -1,5 +1,6 @@
 from TNTSelf import client
 import fitz
+import asyncio
 import os
 
 __INFO__ = {
@@ -25,7 +26,7 @@ STRINGS = {
 @client.Command(command="PDFToImage")
 async def pdftoimage(event):
     await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(pdftoimage_convert(event))
+    asyncio.create_task(pdftoimage_convert(event))
 
 async def pdftoimage_convert(event):
     if reply:= event.checkReply(["PDF File"]):
