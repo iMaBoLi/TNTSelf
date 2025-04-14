@@ -18,7 +18,7 @@ def yt_info(link, COOKIES):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, True
-        return None, None, False
+        return None, None, error
     return info, type, False
 
 async def yt_video(event, link, COOKIES):
