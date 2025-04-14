@@ -1,0 +1,56 @@
+from TNTSelf import client
+import fitz
+import asyncio
+import os
+
+__INFO__ = {
+    "Category": "Usage",
+    "Name": "PDF To Image",
+    "Info": {
+        "Help": "To Converting PDF Files To Image!",
+        "Commands": {
+            "{CMD}PDFToImage":  {
+                "Help": "To Convert PDF To Image",
+                "Reply": ["PDF File"],
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "converting": "**{STR} Converting PDF File To Images ...**\n\n**{STR} Pages:** ( `{}` )",
+    "converted": "**{STR} The PDF File Converted To Images!**",
+}
+
+@client.Command(command="PDFToImage")
+async def pdftoimage(event):
+    await event.edit(client.STRINGS["wait"])
+    await asyncio.gather(pdftoimage_convert(event))
+
+async def pdftoimage_convert(event):
+    if reply:= event.checkReply(["PDF File"]):
+        return await event.edit(reply)
+    if event.reply_message.file.size > client.MAX_SIZE:
+        return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    callback = event.progress(download=True)
+    pdf_path = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    await event.edit(client.getstrings(STRINGS)["converting"].format(len(doc)))
+    doc = fitz.open(pdf_path)
+    images = []
+    for page_num in range(len(doc)):
+        page = doc.load_page(page_num)
+        mat = fitz.Matrix(5, 5)
+        pix = page.get_pixmap(matrix=mat)
+        filename = pdf_path.split(".")[-2]
+        imgname = f"PDF_{filename[:8]}_{page_num + 1}.jpg"
+        img_path = os.path.join(event.client.PATH, imgname)
+        pix.save(img_path)
+        images.append(img_path)
+    caption = client.getstrings(STRINGS)["converted"]
+    for phs in list(client.functions.chunks(images, 9)):
+        await event.respond(caption, file=phs)
+    os.remove(pdf_path)
+    for ph in images:
+        os.remove(ph)
+    await event.delete()
