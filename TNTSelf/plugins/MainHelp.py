@@ -42,9 +42,10 @@ CATEGORYS = {
         "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"
     ],
     "Tools": [
-        "Arz", "Currency", "Unzip", "Time", "QrCode", "Translate", 
+        "Arz", "Currency", "PDF To Image", "Unzip", "Time", "QrCode", "Translate", 
         "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
-        "Image Slicer", "Screen Shot", "Ai Image", "Country Info"
+        "Image Slicer", "Screen Shot", "Ai Image", "Country Info",
+        "Digikala", "Unsplash", "Pollinations",
     ],
     "Practical": [
         "Action", "Copy Action", "Edit Modes", "Anti Forward", 
