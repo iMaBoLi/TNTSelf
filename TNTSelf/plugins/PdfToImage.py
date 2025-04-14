@@ -52,5 +52,10 @@ async def pdftoimage_convert(event):
             for ph in images:
                 os.remove(ph)
             images = []
+    if images:
+        caption = client.getstrings(STRINGS)["converted"]
+        await event.respond(caption, file=images)
+        for ph in images:
+            os.remove(ph)
     os.remove(pdf_path)
     await event.delete()
