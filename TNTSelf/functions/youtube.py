@@ -19,7 +19,7 @@ def yt_info(link, COOKIES):
             "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(link, download=False)
+        info = ydl.extract_info(f"ytsearch:{link}", download=False)
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
