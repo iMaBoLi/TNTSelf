@@ -15,9 +15,11 @@ def yt_info(link, COOKIES):
     try:
         info = YoutubeDL({"format": "best", "cookiefile": COOKIES}).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
-    except:
-        return None, None
-    return info, type
+    except Exception as error:
+        if "--cookies" in error:
+            return None, None, True
+        return None, None, False
+    return info, type, False
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
