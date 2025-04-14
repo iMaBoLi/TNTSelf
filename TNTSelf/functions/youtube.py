@@ -29,7 +29,7 @@ def yt_info(link, COOKIES):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, "Cookie Error"
-        return None, None, format_exc()
+        return None, None, format_exc()[:3000]
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
@@ -85,4 +85,4 @@ def yt_search(query, COOKIES, limit=20):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, "Cookie Error"
-        return None, format_exc()
+        return None, format_exc()[:3000]
