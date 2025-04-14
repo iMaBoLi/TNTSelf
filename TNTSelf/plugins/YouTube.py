@@ -45,6 +45,7 @@ STRINGS = {
     "savecookie": "**{STR} The Youtube Cookie File Has Been Saved!**",
     "notcookie": "**{STR} The Youtube Cookie File Is Not Saved!**",
     "invcookie": "**{STR} The Youtube Cookie File Is Invalid!**",
+    "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
     "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
@@ -120,9 +121,11 @@ async def ytinfo(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     link = event.pattern_match.group(1)
-    ytinfo, type, invcookie = client.functions.yt_info(link, COOKIES)
-    if invcookie:
+    ytinfo, type, error = client.functions.yt_info(link, COOKIES)
+    if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
+    elif error:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     thumb = await client.functions.yt_thumb(event, link, COOKIES)
