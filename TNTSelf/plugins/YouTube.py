@@ -170,9 +170,9 @@ async def ytsearchinline(event):
     for search in searchs:
         link = search["link"]
         text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["viewCount"]["text"], search["duration"])
-        infoshare = f"http://t.me/share/text?text=.YtInfo+{link}"
-        vidshare = f"http://t.me/share/text?text=.YtVideo+{link}"
-        audshare = f"http://t.me/share/text?text=.YtAudio+{link}"
+        infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
+        vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
+        audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
         buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
         thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
         answer = event.builder.article(
