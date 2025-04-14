@@ -32,6 +32,7 @@ numpy
 pilgram
 scikit-image
 qrcode
+pymupdf
 Wand
 google-play-scraper
 googlesearch-python
