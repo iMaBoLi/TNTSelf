@@ -13,7 +13,12 @@ THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookie
 
 def yt_info(link, COOKIES):
     try:
-        info = YoutubeDL({"cookiefile": COOKIES}).extract_info(link, download=False)
+        ydl_opts = {
+            "cookiefile": COOKIES,
+            "quiet": True,
+            "skip_download": True,
+        }
+        info = YoutubeDL(ydl_opts).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
