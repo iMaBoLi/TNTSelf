@@ -13,10 +13,10 @@ THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookie
 
 def yt_info(link, COOKIES):
     try:
-        info = YoutubeDL({"format": "best", "cookiefile": COOKIES}).extract_info(link, download=False)
+        info = YoutubeDL({"cookiefile": COOKIES}).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
     except Exception as error:
-        if "--cookies" in error:
+        if "--cookies" in str(error):
             return None, None, True
         return None, None, False
     return info, type, False
