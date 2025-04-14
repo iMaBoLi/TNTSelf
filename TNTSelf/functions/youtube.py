@@ -6,12 +6,12 @@ import secrets
 import re
 import os
 
-COOKIES = "../tmp/youtube-cookies.txt"
+#COOKIES = "../tmp/youtube-cookies.txt"
 
 MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
-def yt_info(link):
+def yt_info(link, COOKIES):
     try:
         info = YoutubeDL({"format": "best", "cookiefile": COOKIES}).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
@@ -19,7 +19,7 @@ def yt_info(link):
         return None, None
     return info, type
 
-async def yt_video(event, link):
+async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
@@ -27,7 +27,7 @@ async def yt_video(event, link):
     await client.functions.runcmd(cmd)
     return outfile
 
-async def yt_audio(event, link):
+async def yt_audio(event, link, COOKIES):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
@@ -35,7 +35,7 @@ async def yt_audio(event, link):
     await client.functions.runcmd(cmd)
     return outfile
 
-async def yt_thumb(event, link):
+async def yt_thumb(event, link, COOKIES):
     videoid = link[-11:]
     token = secrets.token_hex(nbytes=5)
     thumb = event.client.PATH + "youtube/" + f"{token} - {videoid}"
