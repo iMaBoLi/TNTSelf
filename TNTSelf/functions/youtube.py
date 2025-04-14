@@ -13,11 +13,9 @@ def yt_info(link, COOKIES):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
-            'quiet': True,
-            'skip_download': True,
-            'extract_flat': False,
-            'force_generic_extractor': False,
-            'format': 'bestvideo+bestaudio/best',
+            "quiet": True,
+            "skip_download": True,
+            "extract_flat": "in_playlist",
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         info = ydl.extract_info(link, download=False)
@@ -71,10 +69,10 @@ def yt_search(query, COOKIES, limit=20):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
-            'quiet': True,
-            'extract_flat': 'in_playlist',
-            'default_search': 'ytsearch',
-            'noplaylist': True,
+            "quiet": True,
+            "extract_flat": "in_playlist",
+            "default_search": "ytsearch",
+            "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         search_result = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
