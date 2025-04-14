@@ -6,8 +6,6 @@ import secrets
 import re
 import os
 
-#COOKIES = "../tmp/youtube-cookies.txt"
-
 MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
