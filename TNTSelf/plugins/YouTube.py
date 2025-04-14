@@ -48,6 +48,7 @@ STRINGS = {
     "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
     "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
+    "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
@@ -89,6 +90,8 @@ async def ytdownloader(event):
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     if type == "PlayList":
         return await event.edit(client.getstrings(STRINGS)["plistlink"].format(link))
+    if type == "Live":
+        return await event.edit(client.getstrings(STRINGS)["livelink"].format(link))
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
         file = await client.functions.yt_video(event, link, COOKIES)
