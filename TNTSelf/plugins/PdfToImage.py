@@ -1,6 +1,5 @@
 from TNTSelf import client
 import fitz
-import asyncio
 import os
 
 __INFO__ = {
