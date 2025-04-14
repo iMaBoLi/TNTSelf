@@ -7,11 +7,18 @@ __INFO__ = {
     "Category": "Usage",
     "Name": "PDF To Image",
     "Info": {
-        "Help": "To Converting PDF Files To Image!",
+        "Help": "To Converting PDF Files To Image And Extract Texts!",
         "Commands": {
             "{CMD}PDFToImage":  {
                 "Help": "To Convert PDF To Image",
                 "Reply": ["PDF File"],
+            },
+            "{CMD}PDFToText <Page>":  {
+                "Help": "To Extract PDF Page To Text",
+                "Reply": ["PDF File"],
+                "Input": {
+                    "<Page>": "Page Number",
+                },
             },
         },
     },
