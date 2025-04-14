@@ -14,8 +14,9 @@ def yt_info(link, COOKIES):
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
-            "skip_download": True,
             "extract_flat": "in_playlist",
+            "default_search": "ytsearch",
+            "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         info = ydl.extract_info(link, download=False)
