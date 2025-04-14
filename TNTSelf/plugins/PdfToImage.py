@@ -73,7 +73,7 @@ async def pdftoimage_convert(event):
 @client.Command(command="PDFToText (\d*)")
 async def pdftotext(event):
     await event.edit(client.STRINGS["wait"])
-    asyncio.create_task(pdftoimage_convert(event))
+    asyncio.create_task(pdftotext_convert(event))
 
 async def pdftotext_convert(event):
     if reply:= event.checkReply(["PDF File"]):
