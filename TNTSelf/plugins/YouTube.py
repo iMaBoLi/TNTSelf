@@ -176,23 +176,34 @@ async def ytsearchinline(event):
     answers = []
     searchs, error = client.functions.yt_search(query, COOKIES, limit=20)
     if error == "Cookie Error":
-        return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error:
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
-    for search in searchs:
-        link = search["url"]
-        text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], search["duration"])
-        infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
-        vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
-        audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
-        buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
-        thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
+        text = client.getstrings(STRINGS)["invcookie"]
         answer = event.builder.article(
-            title=search["title"],
-            description=search["view_count"],
+            title="• Cookie Error •",
             text=text,
-            buttons=buttons,
-            thumb=thumb,
         )
         answers.append(answer)
+    elif error:
+        text = client.getstrings(STRINGS)["infoerror"].format(error)
+        answer = event.builder.article(
+            title="• Error •",
+            text=text,
+        )
+        answers.append(answer)
+    else:
+        for search in searchs:
+            link = search["url"]
+            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], search["duration"])
+            infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
+            vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
+            audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
+            buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
+            thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
+            answer = event.builder.article(
+                title=search["title"],
+                description=search["view_count"],
+                text=text,
+                buttons=buttons,
+                thumb=thumb,
+            )
+            answers.append(answer)
     await event.answer(answers)
