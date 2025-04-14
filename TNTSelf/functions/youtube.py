@@ -16,7 +16,7 @@ def yt_info(link, COOKIES):
         info = YoutubeDL({"cookiefile": COOKIES}).extract_info(link, download=False)
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
     except Exception as error:
-        if "--cookies" in str(error):
+        if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, True
         return None, None, False
     return info, type, False
