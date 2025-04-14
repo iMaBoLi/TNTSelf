@@ -17,9 +17,9 @@ def yt_info(link, COOKIES):
         type = "PlayList" if info.get("playlist_count", None) else "Solo"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
-            return None, None, True
+            return None, None, "Cookie Error"
         return None, None, error
-    return info, type, False
+    return info, type, None
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
