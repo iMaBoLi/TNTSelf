@@ -82,7 +82,8 @@ async def ytdownloader(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     downtype = event.pattern_match.group(1).title()
-    link = event.pattern_match.group(2)ytinfo, type, error = client.functions.yt_info(link, COOKIES)
+    link = event.pattern_match.group(2)
+    ytinfo, type, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
     elif error != "None":
