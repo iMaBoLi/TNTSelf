@@ -35,8 +35,8 @@ async def pdftoimage_convert(event):
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
     pdf_path = await event.client.fast.download(event.reply_message, progress_callback=callback)
-    await event.edit(client.getstrings(STRINGS)["converting"].format(len(doc)))
     doc = fitz.open(pdf_path)
+    await event.edit(client.getstrings(STRINGS)["converting"].format(len(doc)))
     images = []
     for page_num in range(len(doc)):
         page = doc.load_page(page_num)
