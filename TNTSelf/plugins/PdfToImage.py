@@ -4,7 +4,7 @@ import asyncio
 import os
 
 __INFO__ = {
-    "Category": "Usage",
+    "Category": "Tools",
     "Name": "PDF To Image",
     "Info": {
         "Help": "To Converting PDF Files To Image And Extract Texts!",
