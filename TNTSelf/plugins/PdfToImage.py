@@ -21,6 +21,8 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "converting": "**{STR} Converting PDF File To Images ...**\n\n**{STR} Pages:** ( `{}` )",
     "converted": "**{STR} The PDF File Converted To Images!**",
+    "extracting": "**{STR} Extracting PDF Page** ( `{}` ) **To Text ...**",
+    "extracted": "**{STR} The Text Of Page** ( `{}` ) **For PDF File:**\n\n`{}`",
 }
 
 @client.Command(command="PDFToImage")
@@ -60,3 +62,24 @@ async def pdftoimage_convert(event):
             os.remove(ph)
     os.remove(pdf_path)
     await event.delete()
+
+@client.Command(command="PDFToText (\d*)")
+async def pdftotext(event):
+    await event.edit(client.STRINGS["wait"])
+    asyncio.create_task(pdftoimage_convert(event))
+
+async def pdftotext_convert(event):
+    if reply:= event.checkReply(["PDF File"]):
+        return await event.edit(reply)
+    if event.reply_message.file.size > client.MAX_SIZE:
+        return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    page = int(event.pattern_match.group(1))
+    callback = event.progress(download=True)
+    pdf_path = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    doc = fitz.open(pdf_path)
+    page = page if page < len(doc) else len(doc)
+    await event.edit(client.getstrings(STRINGS)["extracting"].format(page))
+    pagecontent = doc.load_page(page)
+    pdftext = pagecontent.get_text()
+    await event.edit(client.getstrings(STRINGS)["extracted"].format(page, pdftext))
+    os.remove(pdf_path)
