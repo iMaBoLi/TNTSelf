@@ -198,7 +198,8 @@ async def ytsearchinline(event):
     else:
         for search in searchs:
             link = search["url"]
-            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], search["duration"])
+            viewcount = str(search["view_count"]) + " Views"
+            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]))
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
             audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
@@ -206,7 +207,7 @@ async def ytsearchinline(event):
             thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
-                description=str(search["view_count"]) + " Views",
+                description=viewcount,
                 text=text,
                 buttons=buttons,
                 thumb=thumb,
