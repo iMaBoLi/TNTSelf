@@ -28,7 +28,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "converting": "**{STR} Converting PDF File To Images ...**\n\n**{STR} Pages:** ( `{}` )",
     "converted": "**{STR} The PDF File Converted To Images!**",
-    "extracting": "**{STR} Extracting PDF Page** ( `{}` ) **To Text ...**",
+    "extracting": "**{STR} Extracting PDF Page** ( `{}` ) **Text ...**",
     "extracted": "**{STR} The Text Of Page** ( `{}` ) **For PDF File:**\n\n`{}`",
 }
 
