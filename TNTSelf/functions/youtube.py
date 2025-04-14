@@ -1,6 +1,5 @@
 from TNTSelf import client
-from youtubesearchpython import VideosSearch
-from yt_dlp import YoutubeDL
+import yt_dlp
 from PIL import Image
 import secrets
 import re
@@ -16,7 +15,7 @@ def yt_info(link, COOKIES):
             "quiet": True,
             "skip_download": True,
         }
-        info = YoutubeDL(ydl_opts).extract_info(link, download=False)
+        info = yt_dlp.YoutubeDL(ydl_opts).extract_info(link, download=False)
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
@@ -62,7 +61,23 @@ def convert_thumb(file):
     except:
         os.rename(file + ".webp", thumb)
     return thumb
-    
-def yt_search(query, limit=50):
-    results = VideosSearch(query, limit=limit)
-    return results.result()["result"]
+
+def yt_search(query, COOKIES, limit=20):
+    try:
+        ydl_opts = {
+            "cookiefile": COOKIES,
+            'quiet': True,
+            'extract_flat': 'in_playlist',
+            'default_search': 'ytsearch',
+            'noplaylist': True,
+        }
+        ydl = yt_dlp.YoutubeDL(ydl_opts)
+        search_result = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
+        results = []
+        for result in search_result["entries"]:
+            if result.get("duration", None):
+                results.append(result)
+    except Exception as error:
+        if "Sign in to confirm you’re not a bot" in str(error):
+            return None, "Cookie Error"
+        return None, error
