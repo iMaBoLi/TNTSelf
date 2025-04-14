@@ -128,6 +128,7 @@ def mediatype(event):
             "font/ttf": "TTF File",
             "text/plain": "TXT File",
             "application/zip": "ZIP File",
+            "application/pdf": "PDF File",
             "application/vnd.android.package-archive": "APP File",
         }
         filetype = TYPES[mimetype] if mimetype in TYPES else "File"
