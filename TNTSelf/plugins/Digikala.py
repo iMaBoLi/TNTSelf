@@ -62,14 +62,19 @@ async def digikalasearch(event):
 
         simage = await event.client.send_file("me", image_path)
         
-        file = types.InputPhoto(
-            id=simage.photo.id,
-            access_hash=simage.photo.access_hash,
-            file_reference=simage.photo.file_reference,
+        file = types.InputMediaUploadedPhoto(
+            file=file,
+            spoiler=True,
+            stickers=[types.InputDocument(
+                id=simage.photo.id,
+                access_hash=simage.photo.access_hash,
+                file_reference=simage.photo.file_reference,
+            )],
+            ttl_seconds=42,
         )
         
         media = types.InputSingleMedia(
-            media=types.InputMediaUploadedPhoto(file=file),
+            media=file,
             message=caption,
         )
         
@@ -80,6 +85,11 @@ async def digikalasearch(event):
         await event.client(functions.messages.SendMultiMediaRequest(
             peer=event.chat_id,
             multi_media=medias,
+             noforwards=True,
+            update_stickersets_order=True,
+            invert_media=True,
+            allow_paid_floodskip=True,
+            effect=-12398745604826,
         ))
     else:
         await event.reply(STRINGS["not_media"].format(query))
