@@ -41,12 +41,13 @@ async def digikalasearch(event):
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
     medias = []
-    for product in products[:3]:
+    for product in products[:9]:
 
         image_url = product.get("images", {}).get("main", {}).get("url", None)
         if not image_url:
             continue
 
+        pid = product.get("id", 0000000)
         title = product.get("title_fa", "Unknown") + " - " + product.get("title_en", "Unknown")
         price = product.get("default_variant", {}).get("price", {}).get("selling_price", 0)
         rating = round(product.get("rating", {}).get("rate", 0))
@@ -56,7 +57,7 @@ async def digikalasearch(event):
 
         caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews).strip()
 
-        image_path = event.client.PATH + f"{re.sub(r'[^a-zA-Z0-9]', '', title[:10])}.jpg"
+        image_path = event.client.PATH + f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
 
         file = await event.client.upload_file(image_path)
@@ -68,7 +69,7 @@ async def digikalasearch(event):
         )
         
         medias.append(media)
-        os.remove(image_path)
+        #os.remove(image_path)
 
     if medias:
         await event.client(functions.messages.SendMultiMediaRequest(
