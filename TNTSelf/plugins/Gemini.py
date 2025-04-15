@@ -21,15 +21,15 @@ client.functions.AddInfo(__INFO__)
 GEMINI_SESSION = None
 
 STRINGS = {
-    "set_api": "**The Gemini API Key** ( `{}` ) **has been saved successfully!**",
-    "no_api": "**The Gemini API Key is not set!**",
-    "invalid_api": "**The Gemini API Key is invalid!**",
-    "clear_session": "**The current Gemini session has been cleared!**",
-    "no_session": "**No Gemini session available to export!**",
-    "export_success": "**Session exported successfully!**",
-    "gemini_error": "**An error occurred while communicating with Gemini:** `{}`",
-    "gemini_response": "**Gemini Response:**\n\n`{}`",
-    "session_created": "**A new Gemini session has been created!**",
+    "set_api": "**{STR} The Gemini API Key** ( `{}` ) **Has Been Saved!**",
+    "no_api": "**{STR} The Gemini API Key Is Not Saved!**",
+    "invalid_api": "**{STR} The Gemini API Key Is Invalid!**",
+    "clear_session": "**{STR} The Current Gemini Session Has Been Cleared!**",
+    "no_session": "**{STR} The Gemini Session Is Not Available!**",
+    "export_success": "**{STR} The Gemini Session Exported!**",
+    "gemini_error": "**{STR} The Error While Getting Gemini Response!**\n\n**{STR} Error:** ( `{}` )",
+    "gemini_ask": "**{STR} Your Ask:** ( `{}` )\n\n**{STR} Gemini Response:**",
+    "gemini_response": "**{STR} Gemini:**\n\n( `{}` )",
 }
 
 @client.Command(command="SetGeminiKey (.*)")
@@ -39,7 +39,7 @@ async def set_gemini_key(event):
     client.DB.set_key("GEMINI_APIKEY", api_key)
     await event.edit(client.getstrings(STRINGS)["set_api"].format(api_key))
 
-@client.Command(command="Gemini (.*)")
+@client.Command(command=r"Gemini ([\s\S]*)")
 async def gemini_chat(event):
     await event.edit(client.STRINGS["wait"])
     global GEMINI_SESSION
@@ -51,10 +51,10 @@ async def gemini_chat(event):
         if GEMINI_SESSION is None:
             geminiclient = genai.Client(api_key=apikey)
             GEMINI_SESSION = geminiclient.chats.create(model='gemini-2.0-flash-001')
-            await event.edit(client.getstrings(STRINGS)["session_created"])
         response = GEMINI_SESSION.send_message(user_message)
         gemini_response = response.text
-        await event.edit(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
+        await event.edit(client.getstrings(STRINGS)["gemini_ask"].format(user_message))
+        await event.reply(client.getstrings(STRINGS)["gemini_response"].format(gemini_response))
     except Exception as error:
         if "API key not valid" in str(error):
             return await event.edit(client.getstrings(STRINGS)["invalid_api"])
@@ -123,7 +123,7 @@ async def exportgemini(event):
         </style>
     </head>
     <body>
-        <h1>Gemini Chat Session</h1>
+        <h1>• [ Gemini Ai Chat ] •</h1>
         <br>
         <br>
     """
