@@ -1,19 +1,19 @@
 from TNTSelf import client
-from telethon.tl.types import InputMediaPhoto
-from telethon.tl.types import InputSingleMedia
+from telethon.tl.types import InputMediaPhoto, InputSingleMedia
 import requests
 import os
+import re
 
 __INFO__ = {
     "Category": "Usage",
     "Name": "Digikala",
     "Info": {
-        "Help": "To Search Within Digikala Website",
+        "Help": "Search products on Digikala website",
         "Commands": {
             "{CMD}DigiSearch <query>": {
-                "Help": "Search On Digikala",
+                "Help": "Search Digikala for a product",
                 "Input": {
-                    "<query>": "Search Query",
+                    "<query>": "Search term",
                 },
             },
         },
@@ -21,70 +21,63 @@ __INFO__ = {
 }
 client.functions.AddInfo(__INFO__)
 
-# استرینگ‌های ثابت
 STRINGS = {
-    "wait": "لطفاً صبر کنید، در حال جستجو هستم...",
-    "not_found": "محصولی برای جستجوی `{}` پیدا نشد!",
+    "wait": "Please wait, searching...",
+    "not_found": "No products found for `{}`.",
+    "not_media": "No media found for `{}`.",
     "product_info": """
-**عنوان محصول:** [{}]({})
-**قیمت:** `{} تومان`
-**امتیاز:** `{}` 
-**تعداد نظرات:** `{}`
+**Title:** [{}]({})
+**Price:** `{} Toman`
+**Rating:** `{}`
+**Reviews:** `{}`
     """,
 }
 
-# هندل کردن دستور DigiSearch
 @client.Command(command="DigiSearch (.+)")
 async def digikala_search(event):
     query = event.pattern_match.group(1).strip()
-    await event.reply(STRINGS["wait"])  # پیام انتظار
+    if not query:
+        return await event.reply("Please provide a search term.")
+    
+    await event.reply(STRINGS["wait"])
     search_url = f"https://api.digikala.com/v1/search/?q={query}"
 
     try:
-        # دریافت اطلاعات از دیجی‌کالا
         response = requests.get(search_url).json()
         products = response.get("data", {}).get("products", [])
     except Exception as e:
-        return await event.reply(f"خطا در ارتباط با دیجی‌کالا: {e}")
+        return await event.reply(f"Error connecting to Digikala: {e}")
 
-    # بررسی اینکه محصولی پیدا شده باشد
     if not products:
         return await event.reply(STRINGS["not_found"].format(query))
 
-    # لیست محصولات برای ارسال
     medias = []
-    for product in products[:5]:  # نمایش حداکثر 5 محصول
+    for product in products[:5]:
         try:
-            title = product.get("title_fa", "نامشخص")
-            price = product.get("price", {}).get("selling_price", "نامشخص")
-            rating = product.get("rating", {}).get("rate", "نامشخص")
-            reviews = product.get("review_count", "نامشخص")
+            title = product.get("title_fa", "Unknown")
+            price = product.get("price", {}).get("selling_price", "Unknown")
+            rating = product.get("rating", {}).get("rate", "Unknown")
+            reviews = product.get("review_count", "Unknown")
             product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
 
-            # لینک تصویر محصول
-            image_url = product.get("images", {}).get("main", {}).get("url", None)
+            image_url = product.get("images", {}).get("main", {}).get("url")
             if not image_url:
-                continue  # اگر تصویری موجود نباشد از حلقه رد می‌شود
+                continue
 
-            # دانلود تصویر
-            image_path = f"{title[:10]}.jpg"
+            image_data = requests.get(image_url).content
+            safe_title = re.sub(r"[\\/*?\"<>|]", "", title)[:10]
+            image_path = f"{safe_title}.jpg"
             with open(image_path, "wb") as f:
-                f.write(requests.get(image_url[0]).content)
+                f.write(image_data)
 
-            # آپلود تصویر به تلگرام
             file = await event.client.upload_file(image_path)
-
-            # اضافه کردن به لیست مدیاها
-            caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
+            caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews).strip()
             medias.append(InputSingleMedia(media=file, message=caption))
-
-            # حذف فایل موقت
             os.remove(image_path)
-
         except:
             continue
 
     if medias:
-        await event.client.send_file(event.chat_id, medias)
+        await event.client.send_file(event.chat_id, medias, caption=None)
     else:
-        await event.reply(STRINGS["not_found"].format(query))
+        await event.reply(STRINGS["not_media"].format(query))
