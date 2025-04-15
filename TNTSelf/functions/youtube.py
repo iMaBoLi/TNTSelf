@@ -52,7 +52,7 @@ async def yt_thumb(event, ytinfo):
     token = secrets.token_hex(nbytes=5)
     thumbpath = event.client.PATH + "youtube/" + f"{token} - {videoid}"
     thumb = ytinfo["thumbnails"][-1]["url"]
-    dthumb = client.functions.download_file(thumb, thumbpath)
+    dthumb = await client.functions.download_file(thumb, thumbpath)
     return dthumb
 
 def yt_search(query, COOKIES, limit=20):
