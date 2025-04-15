@@ -87,10 +87,7 @@ def mention(info, custom=None, userid=True):
             men = f"[{custom}](@{info.username})"
         else:
             men = f"[{custom}](tg://user?id={info.id})"
-        if userid:
-            return f"{men} `-` `{info.id}`"
-        else:
-            return men
+        return men
     else:
         if info.username:
             men = f"[{custom}](https://t.me/{info.username})"
