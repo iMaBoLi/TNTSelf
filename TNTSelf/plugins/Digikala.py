@@ -70,6 +70,7 @@ async def digikalasearch(event):
             await msg.edit(caption)
             os.remove(medias[i]["image"])
         await event.delete()
-        await messages[0].reply("Use This!")
+        await messages.reply("Use This!")
+        await messages.forward_to(event.chat_id)
     else:
         await event.reply(STRINGS["not_media"].format(query))
