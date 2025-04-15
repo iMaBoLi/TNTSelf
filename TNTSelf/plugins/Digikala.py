@@ -40,7 +40,7 @@ async def digikalasearch(event):
     products = response.get("data", {}).get("products", [])
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
-    medias = []
+    medias = {}
     for product in products[:2]:
 
         image_url = product.get("images", {}).get("main", {}).get("url", None)
@@ -60,37 +60,16 @@ async def digikalasearch(event):
         image_path = f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
         
-        simage = await event.client.send_file("me", image_path)
-
-        file = await event.client.upload_file(image_path)
+        medias.update({"image":image_path, "caption": caption})
         
-        upphoto = types.InputMediaUploadedPhoto(
-            file=file,
-            spoiler=True,
-            stickers=[types.InputDocument(
-                id=simage.photo.id,
-                access_hash=simage.photo.access_hash,
-                file_reference=simage.photo.file_reference,
-            )],
-            ttl_seconds=42,
-        )
-        
-        media = types.InputSingleMedia(
-            media=upphoto,
-            message=caption,
-        )
-        
-        medias.append(media)
-        #os.remove(image_path)
-
     if medias:
-        await event.client(functions.messages.SendMultiMediaRequest(
-            peer=event.chat_id,
-            multi_media=medias,
-             noforwards=True,
-            update_stickersets_order=True,
-            invert_media=True,
-            allow_paid_floodskip=True,
-        ))
+        photos = [img["image"] for image in medias]
+        messages = await event.client.send_file(event.chat_id, photos)
+        for i, msg in enumerate(messages):
+            caption = photos[i]["caption"]
+            await msg.edit(caption)
+            os.remove(ohotos[i]["image"])
+        await event.delete()
+        await messages[0].reply("Use This!")
     else:
         await event.reply(STRINGS["not_media"].format(query))
