@@ -60,20 +60,13 @@ async def digikala_search(event):
             if not image_url:
                 continue
 
-            image_data = requests.get(image_url[0]).content
-            image_path = f"tmp_{title[:10]}.jpg"
-            with open(image_path, "wb") as f:
-                f.write(image_data)
-
-            file = await event.client.upload_file(image_path)
-            os.remove(image_path)
-
+            response = requests.get(image_url[0], stream=True)
+            response.raise_for_status()
             caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
-            media = InputSingleMedia(
-                media=InputMediaUploadedPhoto(file),
+            media.append(InputMediaPhoto(
+                media=response.raw,
                 message=caption,
-                entities=[]
-            )
+            ))
             medias.append(media)
 
         except Exception as e:
