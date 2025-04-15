@@ -63,11 +63,10 @@ async def digikala_search(event):
             response = requests.get(image_url[0], stream=True)
             response.raise_for_status()
             caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
-            media.append(InputMediaPhoto(
+            medias.append(InputMediaPhoto(
                 media=response.raw,
                 message=caption,
             ))
-            medias.append(media)
 
         except Exception as e:
             await event.reply(str(e))
