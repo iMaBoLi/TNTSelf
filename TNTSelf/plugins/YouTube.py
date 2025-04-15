@@ -137,15 +137,15 @@ async def ytinfo(event):
     if type == "Solo":
         title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["view_count"], client.functions.convert_time(ytinfo["duration"]), uploader, (ytinfo["channel_follower_count"] or 0))
+        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["view_count"], client.functions.convert_time(ytinfo["duration"]), uploader)
     elif type == "PlayList":
         title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["view_count"], type, ytinfo["playlist_count"], uploader, (ytinfo["channel_follower_count"] or 0))
+        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["view_count"], type, ytinfo["playlist_count"], uploader)
     elif type == "Live":
         title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["view_count"], uploader, (ytinfo["channel_follower_count"] or 0))
+        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["view_count"], uploader)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = ytinfo["description"]
     description = client.getstrings(STRINGS)["description"].format(description)
