@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon.tl.types import InputMediaUploadedPhoto, InputSingleMedia
+from telethon.tl.types import InputMediaPhoto
 import requests
 import os
 
@@ -64,8 +64,9 @@ async def digikala_search(event):
             response.raise_for_status()
             caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
             medias.append(InputMediaPhoto(
-                media=response.raw,
-                message=caption,
+                file=response.raw,
+                caption=caption,
+                parse_mode='md'
             ))
 
         except Exception as e:
