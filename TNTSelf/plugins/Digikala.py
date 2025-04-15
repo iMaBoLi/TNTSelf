@@ -8,12 +8,12 @@ __INFO__ = {
     "Category": "Usage",
     "Name": "Digikala",
     "Info": {
-        "Help": "Search products on Digikala",
+        "Help": "To Search And Getting Products On Digikala!",
         "Commands": {
-            "{CMD}DigiSearch <query>": {
-                "Help": "Search for products",
+            "{CMD}SDigi <query>": {
+                "Help": "To Search For Products",
                 "Input": {
-                    "<query>": "Product name",
+                    "<query>": "Product Name",
                 },
             },
         },
@@ -29,9 +29,10 @@ STRINGS = {
 **{STR} Rating:** ( `{}` )
 **{STR} Review Count:** ( `{}` )
     """,
+    "products": "**{STR} The Digikala Products For** ( `{}` ) **Is Sended!**",
 }
 
-@client.Command(command="DigiSearch (.+)")
+@client.Command(command="SDigi (.+)")
 async def digikalasearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1).strip()
@@ -41,12 +42,10 @@ async def digikalasearch(event):
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
     medias = []
-    for product in products[:2]:
-
+    for product in products[:9]:
         image_url = product.get("images", {}).get("main", {}).get("url", None)
         if not image_url:
             continue
-
         pid = product.get("id", 0000000)
         title = product.get("title_fa", "Unknown") + " - " + product.get("title_en", "Unknown")
         price = product.get("default_variant", {}).get("price", {}).get("selling_price", 0)
@@ -54,14 +53,10 @@ async def digikalasearch(event):
         rating = str(rating) + " %"
         reviews = product.get("rating", {}).get("count", 0)
         product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
-
         caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews).strip()
-
         image_path = f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
-        
         medias.append({"image":image_path, "caption": caption})
-        
     if medias:
         photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
@@ -69,8 +64,7 @@ async def digikalasearch(event):
             caption = medias[i]["caption"]
             await msg.edit(caption)
             os.remove(medias[i]["image"])
+        await messages[0].reply(client.getstrings(STRINGS)["products"].format(query))
         await event.delete()
-        #await messages.reply("Use This!")
-        await event.reply(messages)
     else:
-        await event.reply(STRINGS["not_media"].format(query))
+        await event.edit(STRINGS["not_found"].format(query))
