@@ -63,7 +63,7 @@ async def digikalasearch(event):
         medias.update({"image":image_path, "caption": caption})
         
     if medias:
-        photos = [img["image"] for image in medias]
+        photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
         for i, msg in enumerate(messages):
             caption = photos[i]["caption"]
