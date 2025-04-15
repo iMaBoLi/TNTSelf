@@ -62,12 +62,9 @@ async def digikala_search(event):
         image_url = product.get("images", {}).get("main", {}).get("url")
         if not image_url:
             continue
-
-        image_data = requests.get(image_url).content
         safe_title = re.sub(r"[\\/*?\"<>|]", "", title)[:10]
-        image_path = f"{safe_title}.jpg"
-        with open(image_path, "wb") as f:
-            f.write(image_data)
+        image_path = event.client.PATH + f"{safe_title}.jpg"
+        await client.functions.download_media(image_url, image_path)
 
         file = await event.client.upload_file(image_path)
         caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews).strip()
