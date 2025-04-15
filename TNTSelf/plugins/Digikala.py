@@ -23,10 +23,10 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "not_found": "**{STR} The Products For** ( `{}` ) **Is Not Not Founded!**",
     "product_info": """
-**Title:** [{}]({})
-**Price:** `{} Toman`
-**Rating:** `{}`
-**Review Count:** `{}`
+**{STR} Title:** ( [{}]({}) )\n
+**{STR} Price:** ( `{:,} Toman` )
+**{STR} Rating:** ( `{}` )
+**{STR} Review Count:** ( `{}` )
     """,
 }
 
@@ -40,9 +40,10 @@ async def digikalasearch(event):
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
     for product in products[:5]:
-        title = product.get("title_fa", "Unknown")
-        price = product.get("price", {}).get("selling_price", "Unknown")
-        rating = product.get("rating", {}).get("rate", "Unknown")
+        title = product.get("title_fa", "Unknown") + " - " + product.get("title_en", "Unknown")
+        price = product.get("price", {}).get("selling_price", 0)
+        rating = round(product.get("rating", {}).get("rate", 0))
+        rating = "% " + str(rating)
         reviews = product.get("review_count", "Unknown")
         product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
         image_url = product.get("images", {}).get("main", {}).get("url", None)
