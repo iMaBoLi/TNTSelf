@@ -1,6 +1,5 @@
 from TNTSelf import client
 import yt_dlp
-from PIL import Image
 from traceback import format_exc
 import secrets
 import re
@@ -47,24 +46,13 @@ async def yt_audio(event, link, COOKIES):
     await client.functions.runcmd(cmd)
     return outfile
 
-async def yt_thumb(event, link, COOKIES):
-    videoid = link[-11:]
+async def yt_thumb(event, ytinfo):
+    videoid = ytinfo["url"][-11:]
     token = secrets.token_hex(nbytes=5)
-    thumb = event.client.PATH + "youtube/" + f"{token} - {videoid}"
-    cmd = THUMB.format(outfile=thumb, link=link, cookies=COOKIES)
-    await client.functions.runcmd(cmd)
-    thumb = convert_thumb(thumb)
-    return thumb
-
-def convert_thumb(file):
-    thumb = file + ".jpg"
-    try:
-        img = Image.open(file + ".webp")
-        img.save(thumb, format="jpeg")
-        os.remove(file + ".webp")
-    except:
-        os.rename(file + ".webp", thumb)
-    return thumb
+    thumbpath = event.client.PATH + "youtube/" + f"{token} - {videoid}"
+    thumb = ytinfo["thumbnails"][-1]["url"]
+    dthumb = client.functions.download_file(thumb, thumbpath)
+    return dthumb
 
 def yt_search(query, COOKIES, limit=20):
     try:
