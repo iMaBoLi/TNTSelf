@@ -59,6 +59,8 @@ async def digikalasearch(event):
 
         image_path = f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
+        
+        simage = await event.client.send_file("me", image_path)
 
         file = await event.client.upload_file(image_path)
         
