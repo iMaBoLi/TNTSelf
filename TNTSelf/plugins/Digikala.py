@@ -78,7 +78,7 @@ async def digikala_search(event):
 
         except Exception as e:
             await event.reply(str(e))
-
+    await event.reply(str(images))
     if medias:
         await event.client.send_file(
             event.chat_id,
