@@ -1,7 +1,8 @@
 from TNTSelf import client
-from telethon.tl.types import InputMediaPhoto
+from telethon import functions, types
 import requests
 import os
+import re
 
 __INFO__ = {
     "Category": "Usage",
@@ -39,21 +40,41 @@ async def digikalasearch(event):
     products = response.get("data", {}).get("products", [])
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
-    for product in products[:3]:
+    medias = []
+    for product in products[:5]:
+
+        image_url = product.get("images", {}).get("main", {}).get("url", None)
+        if not image_url:
+            continue
+
         title = product.get("title_fa", "Unknown") + " - " + product.get("title_en", "Unknown")
         price = product.get("default_variant", {}).get("price", {}).get("selling_price", 0)
         rating = round(product.get("rating", {}).get("rate", 0))
         rating = str(rating) + " %"
         reviews = product.get("rating", {}).get("count", 0)
         product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
-        image_url = product.get("images", {}).get("main", {}).get("url", None)
-        imagepath = event.client.PATH + f"DIGI_{title[:10]}.jpg"
-        image = None
-        try:
-            image = await client.functions.download_file(image_url[0], imagepath)
-        except:
-            pass
-        caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews)
-        await event.respond(caption, file=imagepath)
-        await event.delete()
-        os.remove(imagepath)
+
+        caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews).strip()
+
+        image_path = event.client.PATH + f"DIGI_{title[:10]}.jpg"
+        await client.functions.download_media(image_url, image_path)
+
+        file = await event.client.upload_file(image_path)
+        
+        media = types.InputSingleMedia(
+            media=types.InputMediaUploadedPhoto(
+                file=file,
+            ),
+            message=caption,
+        )
+        
+        medias.append(media)
+        os.remove(image_path)
+
+    if medias:
+        await event.client(functions.messages.SendMultiMediaRequest(
+            peer=event.chat_id,
+            multi_media=medias,
+        ))
+    else:
+        await event.reply(STRINGS["not_media"].format(query))
