@@ -68,14 +68,23 @@ async def digikala_search(event):
             file = await event.client.upload_file(image_path)
             os.remove(image_path)
 
-            input_media = InputMediaUploadedPhoto(file)
             caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
-            medias.append(InputSingleMedia(media=input_media, message=caption))
+            media = InputSingleMedia(
+                media=InputMediaUploadedPhoto(file),
+                message=caption,
+                entities=[]
+            )
+            medias.append(media)
 
         except Exception as e:
             continue
 
     if medias:
-        await event.client.send_file(event.chat_id, file=medias)
+        await event.client.send_file(
+            event.chat_id,
+            file=medias,
+            force_document=False,
+            allow_cache=False
+        )
     else:
         await event.reply(STRINGS["not_found"].format(query))
