@@ -91,7 +91,6 @@ async def digikalasearch(event):
             update_stickersets_order=True,
             invert_media=True,
             allow_paid_floodskip=True,
-            effect=-12398745604826,
         ))
     else:
         await event.reply(STRINGS["not_media"].format(query))
