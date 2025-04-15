@@ -34,7 +34,7 @@ async def writetablo(event):
     ‎|￣￣￣￣￣￣￣￣￣￣￣￣￣|\n\n
     """
     finaltext += stext
-    finaltext = """
+    finaltext += """
     ‎|____＿＿＿＿＿＿＿＿＿＿＿|
 ‎                    \ (•_•) / 
 ‎                      \      / 
