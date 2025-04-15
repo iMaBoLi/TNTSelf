@@ -77,7 +77,7 @@ async def digikala_search(event):
             medias.append(media)
 
         except Exception as e:
-            continue
+            await event.reply(str(e))
 
     if medias:
         await event.client.send_file(
