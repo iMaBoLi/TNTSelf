@@ -104,7 +104,7 @@ async def ytdownloader(event):
         file = await client.functions.yt_audio(event, link, COOKIES)
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = await client.functions.yt_thumb(event, link, COOKIES)
+    thumb = await client.functions.yt_thumb(event, ytinfo)
     filesize = os.path.getsize(file)
     filesize = client.functions.convert_bytes(filesize)
     caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], filesize, ytinfo["duration_string"])
@@ -133,7 +133,7 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = await client.functions.yt_thumb(event, link, COOKIES)
+    thumb = await client.functions.yt_thumb(event, ytinfo)
     if type == "Solo":
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
@@ -204,7 +204,7 @@ async def ytsearchinline(event):
             vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
             audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
             buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
-            thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
+            thumb = types.InputWebDocument(yt_, 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
                 description=viewcount,
