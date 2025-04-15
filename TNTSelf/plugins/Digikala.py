@@ -66,9 +66,9 @@ async def digikalasearch(event):
         photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
         for i, msg in enumerate(messages):
-            caption = photos[i]["caption"]
+            caption = medias[i]["caption"]
             await msg.edit(caption)
-            os.remove(ohotos[i]["image"])
+            os.remove(medias[i]["image"])
         await event.delete()
         await messages[0].reply("Use This!")
     else:
