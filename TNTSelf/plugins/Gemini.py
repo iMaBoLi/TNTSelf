@@ -82,7 +82,7 @@ async def exportgemini(event):
             body {
                 background: #1e1e2f;
                 color: #f5f5f5;
-                font-family: Arial, sans-serif;
+                font-family: Georgia, serif;
                 padding: 30px;
             }
             .chat-box {
@@ -104,12 +104,12 @@ async def exportgemini(event):
             .user {
                 background-color: #4e8ef7;
                 float: right;
-                text-align: right;
+                text-align: center;
             }
             .gemini {
                 background-color: #3c3c5a;
                 float: left;
-                text-align: left;
+                text-align: center;
             }
             h1 {
                 text-align: center;
