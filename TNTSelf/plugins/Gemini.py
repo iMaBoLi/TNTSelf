@@ -29,7 +29,7 @@ STRINGS = {
     "export_success": "**{STR} The Gemini Session Exported!**",
     "gemini_error": "**{STR} The Error While Getting Gemini Response!**\n\n**{STR} Error:** ( `{}` )",
     "gemini_ask": "**{STR} Your Ask:** ( `{}` )\n\n**{STR} Gemini Response:**",
-    "gemini_response": "**{STR} Gemini:**\n\n( `{}` )",
+    "gemini_response": "**{STR} Gemini:**\n\n( {} )",
 }
 
 @client.Command(command="SetGeminiKey (.*)")
