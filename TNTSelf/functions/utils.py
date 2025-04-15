@@ -1,6 +1,6 @@
 from traceback import format_exc
-import importlib.util
-from multiprocessing import Pool, cpu_count
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import importlib
 import asyncio
 import shlex
 import math
@@ -8,28 +8,23 @@ import random
 import os
 import sys
 
-def import_module_from_path(path):
+def import_single(file):
     try:
-        name = os.path.splitext(os.path.basename(path))[0]
-        spec = importlib.util.spec_from_file_location(name, path)
-        if spec is None:
-            return (name, "spec is None")
-        module = importlib.util.module_from_spec(spec)
-        sys.modules[name] = module
-        spec.loader.exec_module(module)
+        module = file.replace("/", ".").replace(".py", "")
+        importlib.import_module(module)
         return None
     except Exception:
-        return (os.path.basename(path), format_exc())
+        return (os.path.basename(file), format_exc())
 
-def load_plugins(files, workers=None):
+def load_plugins(files, max_workers=10):
     notplugs = {}
-    workers = workers or cpu_count()
-    with Pool(workers) as pool:
-        results = pool.map(import_module_from_path, files)
-    for result in results:
-        if result:
-            filename, error = result
-            notplugs[filename] = error
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(import_single, f): f for f in files}
+        for future in as_completed(futures):
+            result = future.result()
+            if result:
+                filename, error = result
+                notplugs[filename] = error
     return notplugs
 
 def shuffle(list, count=5):
