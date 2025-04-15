@@ -57,7 +57,7 @@ async def digikalasearch(event):
         caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews).strip()
 
         image_path = event.client.PATH + f"DIGI_{title[:10]}.jpg"
-        await client.functions.download_media(image_url, image_path)
+        await client.functions.download_file(image_url, image_path)
 
         file = await event.client.upload_file(image_path)
         
