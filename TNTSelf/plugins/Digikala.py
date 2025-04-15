@@ -53,29 +53,26 @@ async def digikala_search(event):
 
     medias = []
     for product in products[:5]:
-        try:
-            title = product.get("title_fa", "Unknown")
-            price = product.get("price", {}).get("selling_price", "Unknown")
-            rating = product.get("rating", {}).get("rate", "Unknown")
-            reviews = product.get("review_count", "Unknown")
-            product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
+        title = product.get("title_fa", "Unknown")
+        price = product.get("price", {}).get("selling_price", "Unknown")
+        rating = product.get("rating", {}).get("rate", "Unknown")
+        reviews = product.get("review_count", "Unknown")
+        product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
 
-            image_url = product.get("images", {}).get("main", {}).get("url")
-            if not image_url:
-                continue
-
-            image_data = requests.get(image_url).content
-            safe_title = re.sub(r"[\\/*?\"<>|]", "", title)[:10]
-            image_path = f"{safe_title}.jpg"
-            with open(image_path, "wb") as f:
-                f.write(image_data)
-
-            file = await event.client.upload_file(image_path)
-            caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews).strip()
-            medias.append(InputSingleMedia(media=file, message=caption))
-            os.remove(image_path)
-        except:
+        image_url = product.get("images", {}).get("main", {}).get("url")
+        if not image_url:
             continue
+
+        image_data = requests.get(image_url).content
+        safe_title = re.sub(r"[\\/*?\"<>|]", "", title)[:10]
+        image_path = f"{safe_title}.jpg"
+        with open(image_path, "wb") as f:
+            f.write(image_data)
+
+        file = await event.client.upload_file(image_path)
+        caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews).strip()
+        medias.append(InputSingleMedia(media=file, message=caption))
+        os.remove(image_path)
 
     if medias:
         await event.client.send_file(event.chat_id, medias, caption=None)
