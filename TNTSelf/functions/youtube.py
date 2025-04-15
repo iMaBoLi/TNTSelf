@@ -50,7 +50,7 @@ async def yt_audio(event, link, COOKIES):
 async def yt_thumb(event, ytinfo):
     videoid = ytinfo["url"][-11:]
     token = secrets.token_hex(nbytes=5)
-    thumbpath = event.client.PATH + "youtube/" + f"{token} - {videoid}"
+    thumbpath = event.client.PATH + "youtube/" + f"{token} - {videoid}.jpg"
     thumb = ytinfo["thumbnails"][-1]["url"]
     dthumb = await client.functions.download_file(thumb, thumbpath)
     return dthumb
