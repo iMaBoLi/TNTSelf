@@ -21,8 +21,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "wait": "Please wait, searching...",
-    "not_found": "No product found for `{}`",
+    "not_found": "**{STR} The Products For** ( `{}` ) **Is Not Not Founded!**",
     "product_info": """
 **Title:** [{}]({})
 **Price:** `{} Toman`
@@ -32,53 +31,28 @@ STRINGS = {
 }
 
 @client.Command(command="DigiSearch (.+)")
-async def digikala_search(event):
+async def digikalasearch(event):
+    await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1).strip()
-    await event.reply(STRINGS["wait"])
     search_url = f"https://api.digikala.com/v1/search/?q={query}"
-
-    try:
-        response = requests.get(search_url).json()
-        products = response.get("data", {}).get("products", [])
-    except Exception as e:
-        return await event.reply(f"Error contacting Digikala: {e}")
-
+    response = requests.get(search_url).json()
+    products = response.get("data", {}).get("products", [])
     if not products:
-        return await event.reply(STRINGS["not_found"].format(query))
-
-    medias = []
-
+        return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
     for product in products[:5]:
+        title = product.get("title_fa", "Unknown")
+        price = product.get("price", {}).get("selling_price", "Unknown")
+        rating = product.get("rating", {}).get("rate", "Unknown")
+        reviews = product.get("review_count", "Unknown")
+        product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
+        image_url = product.get("images", {}).get("main", {}).get("url", None)
+        imagepath = event.client.PATH + f"DIGI_{title[:10]}.jpg"
+        image = None
         try:
-            title = product.get("title_fa", "Unknown")
-            price = product.get("price", {}).get("selling_price", "Unknown")
-            rating = product.get("rating", {}).get("rate", "Unknown")
-            reviews = product.get("review_count", "Unknown")
-            product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
-
-            image_url = product.get("images", {}).get("main", {}).get("url", None)
-            if not image_url:
-                continue
-
-            response = requests.get(image_url[0], stream=True)
-            response.raise_for_status()
-            caption = STRINGS["product_info"].format(title, product_url, price, rating, reviews)
-            medias.append(InputMediaPhoto(
-                file=response.raw,
-                caption=caption,
-                parse_mode='md'
-            ))
-
-        except Exception as e:
-            await event.reply(str(e))
-    for x in medias:
-       await event.reply(str(x))
-    if medias:
-        await event.client.send_file(
-            event.chat_id,
-            file=medias,
-            force_document=False,
-            allow_cache=False
-        )
-    else:
-        await event.reply(STRINGS["not_found"].format(query))
+            image = await client.functions.download_file(image_url[0], imagepath)
+        except:
+            pass
+        caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews)
+        await event.respond(caption, file=imagepath)
+        await event.delete()
+        os.remove(imagepath)
