@@ -25,7 +25,7 @@ STRINGS = {
     "image_error": "**{STR} The Image Is Not Created!**\n\n**{STR} Error:** ( `{}` )",
 }
 
-@client.Command(command="GenPoll (.*)")
+@client.Command(command=r"GenPoll ([\s\S]*)")
 async def genimagepoll(event):
     await event.edit(client.STRINGS["wait"])
     prompt = event.pattern_match.group(1)
