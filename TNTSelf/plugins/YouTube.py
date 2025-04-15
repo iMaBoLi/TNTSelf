@@ -204,7 +204,7 @@ async def ytsearchinline(event):
             vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
             audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
             buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
-            thumb = types.InputWebDocument(yt_, 0, "image/jpg", [])
+            thumb = types.InputWebDocument(yt, 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
                 description=viewcount,
