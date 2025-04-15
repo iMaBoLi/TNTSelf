@@ -41,7 +41,7 @@ async def digikalasearch(event):
     if not products:
         return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
     medias = []
-    for product in products[:9]:
+    for product in products[:2]:
 
         image_url = product.get("images", {}).get("main", {}).get("url", None)
         if not image_url:
@@ -60,8 +60,13 @@ async def digikalasearch(event):
         image_path = f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
 
-        file = await event.client.upload_file(image_path)
-        await event.reply(str(file))
+        simage = await event.client.send_file("me", image_path)
+        
+        file = types.InputPhoto(
+            id=simage.photo.id,
+            access_hash=simage.photo.access_hash,
+            file_reference=simage.photo.file_reference,
+        )
         
         media = types.InputSingleMedia(
             media=types.InputMediaUploadedPhoto(file=file),
