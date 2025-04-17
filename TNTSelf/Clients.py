@@ -30,7 +30,6 @@ class MultiClients:
                     api_hash=config.APIHASH,
                     base_logger=self.logger,
                 )
-                _client = await self.add_callpy_client(_client)
                 try:
                     _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
@@ -62,7 +61,6 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
-            _client = await self.add_callpy_client(_client)
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
@@ -102,6 +100,7 @@ class MultiClients:
             tasks = list()
             cli = self.clients[client]
             await cli.start()
+            cli = await self.add_callpy_client(cli)
             tasks.append(cli.run_until_disconnected())
             try:
                 done, tasks = await asyncio.gather(*tasks)
@@ -113,7 +112,8 @@ class MultiClients:
     async def run_client(self, client):
         tasks = list()
         await client.start()
-        tasks.append(client.run_until_disconnected())
+        cli = await self.add_callpy_client(client)
+        tasks.append(cli.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
         
     async def add_callpy_client(self, client):
