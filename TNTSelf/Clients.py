@@ -30,7 +30,7 @@ class MultiClients:
                     api_hash=config.APIHASH,
                     base_logger=self.logger,
                 )
-                _client.CALLPY = self.add_callpy_client(_client)
+                self.add_callpy_client(_client)
                 try:
                     _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
@@ -62,7 +62,7 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
-            _client.CALLPY = self.add_callpy_client(_client)
+            self.add_callpy_client(_client)
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
@@ -119,10 +119,10 @@ class MultiClients:
     async def add_callpy_client(self, client):
         tasks = list()
         call_py = PyTgCalls(client)
+        client.CALLPY = call_py
         await call_py.start()
         tasks.append(idle())
         done, tasks = await asyncio.gather(*tasks)
-        return call_py
 
     def add_client_vars(self, client):
         nest_asyncio.apply()
