@@ -30,7 +30,7 @@ class MultiClients:
                     api_hash=config.APIHASH,
                     base_logger=self.logger,
                 )
-                _client = self.add_callpy_client(_client)
+                _client = await self.add_callpy_client(_client)
                 try:
                     _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
@@ -62,7 +62,7 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
-            _client = self.add_callpy_client(_client)
+            _client = await self.add_callpy_client(_client)
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
