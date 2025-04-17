@@ -119,7 +119,7 @@ class MultiClients:
     async def add_callpy_client(self, client):
         tasks = list()
         call_py = PyTgCalls(client)
-        client.CALLPY = call_py
+        setattr(client, "CALLPY", call_py)
         await call_py.start()
         tasks.append(idle())
         done, tasks = await asyncio.gather(*tasks)
