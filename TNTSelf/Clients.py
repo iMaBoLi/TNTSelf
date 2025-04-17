@@ -1,6 +1,8 @@
 from TNTSelf import config
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+from pytgcalls import PyTgCalls
+from pytgcalls import idle
 from traceback import format_exc
 import asyncio
 import nest_asyncio
@@ -30,6 +32,7 @@ class MultiClients:
                 )
                 try:
                     _client.start(phone="+989120000000")
+                    _client.CALLPY = add_callpy_client(_client)
                     self.clients.update({clname: _client})
                 except:
                     self.logger.error(f"• Error In Setup Self ( {clname} ) :")
@@ -59,6 +62,7 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
+            _client.CALLPY = add_callpy_client(_client)
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
@@ -110,6 +114,13 @@ class MultiClients:
         tasks = list()
         await client.start()
         tasks.append(client.run_until_disconnected())
+        done, tasks = await asyncio.gather(*tasks)
+        
+    async def add_callpy_client(self, client):
+        tasks = list()
+        call_py = PyTgCalls(client)
+        await call_py.start()
+        tasks.append(idle())
         done, tasks = await asyncio.gather(*tasks)
 
     def add_client_vars(self, client):
