@@ -32,7 +32,7 @@ class MultiClients:
                 )
                 try:
                     _client.start(phone="+989120000000")
-                    _client.CALLPY = add_callpy_client(_client)
+                    _client.CALLPY = self.add_callpy_client(_client)
                     self.clients.update({clname: _client})
                 except:
                     self.logger.error(f"• Error In Setup Self ( {clname} ) :")
@@ -62,7 +62,7 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
-            _client.CALLPY = add_callpy_client(_client)
+            _client.CALLPY = self.add_callpy_client(_client)
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
