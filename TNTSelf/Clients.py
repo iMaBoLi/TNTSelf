@@ -30,9 +30,9 @@ class MultiClients:
                     api_hash=config.APIHASH,
                     base_logger=self.logger,
                 )
+                _client.CALLPY = self.add_callpy_client(_client)
                 try:
                     _client.start(phone="+989120000000")
-                    _client.CALLPY = self.add_callpy_client(_client)
                     self.clients.update({clname: _client})
                 except:
                     self.logger.error(f"• Error In Setup Self ( {clname} ) :")
