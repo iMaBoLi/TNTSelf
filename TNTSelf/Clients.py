@@ -32,7 +32,7 @@ class MultiClients:
                 )
                 _client.start(phone="+989120000000")
                 call_py = PyTgCalls(_client)
-                client.CALLPY = call_py
+                _client.CALLPY = call_py
                 try:
                     self.clients.update({clname: _client})
                 except:
@@ -64,7 +64,7 @@ class MultiClients:
             )
             await _client.start()
             call_py = PyTgCalls(_client)
-            client.CALLPY = call_py
+            _client.CALLPY = call_py
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
