@@ -30,8 +30,10 @@ class MultiClients:
                     api_hash=config.APIHASH,
                     base_logger=self.logger,
                 )
+                _client.start(phone="+989120000000")
+                call_py = PyTgCalls(_client)
+                client.CALLPY = call_py
                 try:
-                    _client.start(phone="+989120000000")
                     self.clients.update({clname: _client})
                 except:
                     self.logger.error(f"• Error In Setup Self ( {clname} ) :")
@@ -61,6 +63,8 @@ class MultiClients:
                 base_logger=self.logger,
             )
             await _client.start()
+            call_py = PyTgCalls(_client)
+            client.CALLPY = call_py
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
@@ -100,6 +104,7 @@ class MultiClients:
             tasks = list()
             cli = self.clients[client]
             await cli.start()
+            await cli.CALLPY.start()
             cli = await self.add_callpy_client(cli)
             tasks.append(cli.run_until_disconnected())
             try:
@@ -112,16 +117,8 @@ class MultiClients:
     async def run_client(self, client):
         tasks = list()
         await client.start()
-        cli = await self.add_callpy_client(client)
+        await client.CALLPY.start()
         tasks.append(cli.run_until_disconnected())
-        done, tasks = await asyncio.gather(*tasks)
-        
-    async def add_callpy_client(self, client):
-        tasks = list()
-        call_py = PyTgCalls(client)
-        setattr(client, "CALLPY", call_py)
-        await call_py.start()
-        tasks.append(idle())
         done, tasks = await asyncio.gather(*tasks)
 
     def add_client_vars(self, client):
