@@ -122,6 +122,7 @@ class MultiClients:
         await call_py.start()
         tasks.append(idle())
         done, tasks = await asyncio.gather(*tasks)
+        return call_py
 
     def add_client_vars(self, client):
         nest_asyncio.apply()
