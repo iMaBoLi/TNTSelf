@@ -43,8 +43,8 @@ async def setslowmode(event):
         "15m": 900,
         "1h": 3600,
     }
-    slowtime = SLOWS[slowtime.lower()]
-    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chat_id, seconds=slowtime))
+    stime = SLOWS[slowtime.lower()]
+    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chat_id, seconds=stime))
     await event.edit(client.getstrings(STRINGS)["setslow"].format(slowtime))
 
 @client.Command(command=r"UnSlow")
@@ -54,5 +54,5 @@ async def unslowmode(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.checkAdmin(change_info=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
-    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chatid, seconds=0))
+    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chat_id, seconds=0))
     await event.edit(client.getstrings(STRINGS)["unslow"])
