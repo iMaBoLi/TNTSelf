@@ -34,7 +34,7 @@ async def setslowmode(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.checkAdmin(change_info=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
-    slowtime = int(event.pattern_match.group(1))
+    slowtime = event.pattern_match.group(1)
     SLOWS = {
         "10s": 10,
         "30s": 30,
