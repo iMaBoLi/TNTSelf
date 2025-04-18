@@ -32,16 +32,3 @@ async def cleanbetween(event):
     dels = await event.client.delete_messages(event.chat_id, messages)
     count = dels[0].pts_count if dels else 0
     await event.edit(client.getstrings(STRINGS)["delbetween"].format(count, firstm, lastm))
-    
-@client.Command(command=r"CleanB2 (\d*)\-(\d*)", chatid=True)
-async def cleanbetween(event):
-    await event.edit(client.STRINGS["wait"])
-    if not event.chatid:
-        return await event.edit(client.STRINGS["chat"]["all"])
-    id1 = int(event.pattern_match.group(1))
-    id2 = int(event.pattern_match.group(2))
-    firstm, lastm = min(id1, id2), max(id1, id2)
-    messages = [mid for mid in range(firstm, lastm)]
-    dels = await event.client.delete_messages(event.chatid, messages)
-    count = dels[0].pts_count if dels else 0
-    await event.edit(client.getstrings(STRINGS)["delbetween"].format(count, firstm, lastm))
