@@ -11,31 +11,25 @@ __INFO__ = {
         "Help": "To Download And Search On Aparat!",
         "Commands": {
             "{CMD}SetYTCookie":  {
-                "Help": "To Set Youtube Cookie File",
+                "Help": "To Set Aparat Cookie File",
                 "Reply": ["TXT File"],
             },
-            "{CMD}AparatSearch <Text>": {
-                "Help": "To Search On Youtube",
+            "{CMD}SAparat <Text>": {
+                "Help": "To Search On Aparat",
                 "Input": {
                     "<Text>": "Query For Search",
                 },
             },
-            "{CMD}AparatVideo <Link>": {
-                "Help": "To Download Video",
+            "{CMD}DAparat <Link>": {
+                "Help": "To Download Video Or Audio",
                 "Input": {
-                    "<Link>": "Link Of Youtube",
+                    "<Link>": "Link Of Aparat",
                 },
             },
-            "{CMD}AparatAudio <Link>": {
-                "Help": "To Download Audio",
-                "Input": {
-                    "<Link>": "Link Of Youtube",
-                },
-            },
-            "{CMD}AparatInfo <Link>": {
+            "{CMD}GAparat <Link>": {
                 "Help": "To Get Video Info",
                 "Input": {
-                    "<Link>": "Link Of Youtube",
+                    "<Link>": "Link Of Aparat",
                 },
             },
         },
