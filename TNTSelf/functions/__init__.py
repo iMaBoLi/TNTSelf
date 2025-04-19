@@ -40,6 +40,8 @@ def add_vars():
     setattr(client, "Callback", Callback)
     setattr(client, "Inline", Inline)
     setattr(client, "BotCommand", BotCommand)
+    UAGS = open("TNTSelf/functions/UserAgents.txt", "r").readlines()
+    setattr(client, "UAGS", UAGS)
 
     os.environ["TZ"] = "Asia/Tehran"
     time.tzset()
