@@ -57,7 +57,7 @@ async def cryptoprice(event):
                 error = result["message"].title()
                 return await event.edit(client.getstrings(STRINGS)["notres"].format(error))
     else:
-        BESTCRYPTOS = "btc,eth,ton,trx,bnb,doge,xrp,bch"
+        BESTCRYPTOS = "btc,eth,ton,trx,bnb,doge,not,doge,shib"
         link = "https://api.nobitex.ir/market/stats?dstCrypto=rls"
         result = await client.functions.request(link, headers=headers)
         result = json.loads(result)
