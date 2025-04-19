@@ -76,7 +76,7 @@ def aparat_search(query):
     videos = result.get("videobysearch", [])
     return videos
     
-@client.Command(command="DAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
+@client.Command(command=r"DAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatdownloader(event):
     await event.edit(client.STRINGS["wait"])
     videoid = event.pattern_match.group(1)
@@ -172,7 +172,7 @@ async def aparatinfo(event):
     os.remove(thumb)
     await event.delete()
 
-@client.Command(command="SAparat (.*)")
+@client.Command(command=r"SAparat (.*)")
 async def aparatsearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)[:50]
@@ -180,7 +180,7 @@ async def aparatsearch(event):
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
     await event.delete()
 
-@client.Inline(pattern="AparatSearch\\:(.*)")
+@client.Inline(pattern=r"AparatSearch\:(.*)")
 async def aparatsearchinline(event):
     query = event.pattern_match.group(1)
     answers = []
