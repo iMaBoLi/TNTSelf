@@ -41,9 +41,6 @@ async def create_progress(event, current, total, start, download=False, upload=F
         text = client.STRINGS["progress"]["Text"].format(strmode, strings, round(perc, 2), client.functions.convert_bytes(current), client.functions.convert_bytes(total), client.functions.convert_bytes(speed), client.functions.convert_time(eta), client.functions.convert_time(duration))
         await event.edit(text)
 
-setattr(types.Message, "create_progress", create_progress)
-setattr(client, "create_progress", create_progress)
-
 async def getuserid(event, number=1):
     userid = 0
     inputs = event.text.split(" ")
