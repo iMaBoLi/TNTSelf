@@ -125,14 +125,14 @@ async def downaparat(event):
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality))
         ext = ".mp4"
-        filename = info["title"] + ".mp4"
+        filename = info["title"] + ext
         attributes = [types.DocumentAttributeVideo(duration=info["duration"], w=intquality, h=intquality, supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "Audio":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid, quality))
         ext = ".mp3"
-        filename = info["title"] + ".mp3"
+        filename = info["title"] + ext
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
+    thumb = event.client.user.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
     await client.functions.download_file(vidurl, filename)
