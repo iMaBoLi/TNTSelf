@@ -41,10 +41,10 @@ def get_coin():
             price_element = row.find("td", class_="nf")
             if price_element:
                 coin_info["price"] = price_element.text.strip().replace(",", "")
-            coin_data[market_slug] = coin_info
-            count += 1
-            if count >= 100:
-                return coin_data
+                coin_data[market_slug] = coin_info
+                count += 1
+                if count >= 100:
+                    return coin_data
     return coin_data
 
 @client.Command(command="SCoin")
