@@ -177,7 +177,7 @@ async def aparatsearchinline(event):
         return await event.answer(answers)
     for result in results:
         videoid = result["id"]
-        link = result["url"]
+        link = result["frame"]
         viewcount = str(result["visit_count"]) + " Views"
         text = client.getstrings(STRINGS)["info"].format(link, result["title"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}AparatInfo+{link}"
