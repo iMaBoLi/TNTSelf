@@ -17,7 +17,8 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "currency": "**{STR} Currency Prices:**\n\n",
+    "currency": "**{STR} The Currency Prices:**\n\n",
+    "currencyminor": "**{STR} The Other Currency Prices:**\n\n",
 }
 
 def get_currency(minor=False):
