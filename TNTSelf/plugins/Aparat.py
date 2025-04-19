@@ -117,7 +117,7 @@ async def downaparat(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     videoid = event.data_match.group(2).decode('utf-8')
     downtype = event.data_match.group(3).decode('utf-8')
-    quality = event.data_match.group(3).decode('utf-8')
+    quality = event.data_match.group(4).decode('utf-8')
     intquality = int(quality.replace("p", ""))
     info = aparat_info(videoid)
     videoid = info["uid"]
