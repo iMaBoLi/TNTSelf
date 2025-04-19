@@ -52,19 +52,25 @@ STRINGS = {
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Is Live:** ( `YES` )\n\n**{STR} Uploader:** ( {} )",
-    "searchclick": "**{STR} Click To Follow Button To Get Search Results For Query:** ( `{}` )",
-    "searchinfo": "**{STR} Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( {} )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "searchinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
+
+def aparat_info(videoid):
+    url = f"https://www.aparat.com/etc/api/video/videohash/{videoid}"
+    result = requests.get(url)
+    if result.status_code != 200:
+        return None
+    result = result.json()
+    videos = result.get("video", {})
+    return videos
 
 def aparat_search(query):
     nquery = quote(query)
     url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/10"
     result = requests.get(url)
     result = result.json()
-    videos = result.get("videobysearch", None)
+    videos = result.get("videobysearch", [])
     return videos
     
 @client.Command(command="Aparat(Video|Audio) (.*)")
@@ -111,48 +117,26 @@ async def aparatdownloader(event):
     os.remove(thumb)
     await event.delete()
 
-@client.Command(command="AparatInfo (.*)")
+@client.Command(command=r"AparatInfo (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatinfo(event):
     await event.edit(client.STRINGS["wait"])
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    link = event.pattern_match.group(1)
-    aparatinfo, type, error = client.functions.aparat_info(link, COOKIES)
-    if error == "Cookie Error":
-        return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error != "None":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
-    if not aparatinfo:
+    videoid = event.pattern_match.group(1)
+    info = aparat_info(videoid)
+    if not info:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = await client.functions.aparat_thumb(event, aparatinfo)
-    if type == "Solo":
-        title = f'[{aparatinfo["title"]}]({aparatinfo["url"]})'
-        uploader = f'[{aparatinfo["uploader"]}]({aparatinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["soloinfo"].format(title, aparatinfo["view_count"], client.functions.convert_time(aparatinfo["duration"]), uploader)
-    elif type == "PlayList":
-        title = f'[{aparatinfo["title"]}]({aparatinfo["url"]})'
-        uploader = f'[{aparatinfo["uploader"]}]({aparatinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, aparatinfo["view_count"], type, aparatinfo["playlist_count"], uploader)
-    elif type == "Live":
-        title = f'[{aparatinfo["title"]}]({aparatinfo["url"]})'
-        uploader = f'[{aparatinfo["uploader"]}]({aparatinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["liveinfo"].format(title, aparatinfo["view_count"], uploader)
+    videoid = info["uid"]
+    link = f"https://www.aparat.com/v/{uid}"
+    title = info["title"]
+    viewcount = str(info["visit_cnt"]) + " Views"
+    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
+    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    thumb = event.client.PATH + f"Aparat-{title[:10]}.jpg"
+    await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
-    description = aparatinfo["description"]
+    description = info["tag_str"]
     desctext = client.getstrings(STRINGS)["description"].format(description)
     if description and len(desctext) < 4096:
         await send.reply(desctext)
-    if type == "PlayList":
-        links = client.getstrings(STRINGS)["plistlinks"]
-        for row, video in enumerate(aparatinfo["entries"]):
-            link = "https://www.youtube.com/watch?v=" + video["id"]
-            links += f"**{row + 1} -** `{link}`\n"
-        await send.reply(links)
     os.remove(thumb)
     await event.delete()
 
@@ -178,10 +162,10 @@ async def aparatsearchinline(event):
         answers.append(answer)
         return await event.answer(answers)
     for result in results:
-        videoid = result["id"]
-        link = result["frame"]
+        videoid = result["uid"]
+        link = f"https://www.aparat.com/v/{uid}"
         viewcount = str(result["visit_cnt"]) + " Views"
-        text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], viewcount, client.functions.convert_time(result["duration"]))
+        text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}AparatInfo+{link}"
         vidshare = f"http://t.me/share/text?text={client.CMD}AparatVideo+{link}"
         audshare = f"http://t.me/share/text?text={client.CMD}AparatAudio+{link}"
