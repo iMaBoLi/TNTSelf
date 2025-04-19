@@ -101,9 +101,11 @@ async def inpineaparat(event):
     buttons = []
     for video in info["file_link_all"]:
         quality = video["profile"]
-        buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{videoid}:Video:{quality}"))
-    buttons = list(client.functions.chunks(buttons, 2))
-    buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{videoid}:Audio:0")])
+        if quality:
+            buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{videoid}:Video:{quality}"))
+    if buttons:
+        buttons = list(client.functions.chunks(buttons, 2))
+        buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{videoid}:Audio:0")])
     await event.answer(
         [
             event.builder.article(
