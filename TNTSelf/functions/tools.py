@@ -26,7 +26,7 @@ async def download_file(link, filename, event=None):
         total_size = int(content.headers.get("content-length", 0))
         downloaded = 0
         with open(filename, "wb") as file:
-            async for chunk in content.content.iter_chunked(1024):
+            async for chunk in content.content.iter_chunked(1048576 * 5):
                 file.write(chunk)
                 downloaded += len(chunk)
                 if event:
