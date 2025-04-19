@@ -22,14 +22,14 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
 async def download_file(link, filename, event=None):
     newtime = time.time()
     async def _download(content):
-        total_size = int(content.headers.get('content-length', 0))
+        total_size = int(content.headers.get("content-length", 0))
         downloaded = 0
         with open(filename, "wb") as file:
             async for chunk in content.content.iter_chunked(1024):
                 file.write(chunk)
                 downloaded += len(chunk)
                 if event:
-                    event.client.loop.create_task(client.create_progress(event, downloaded, total_size, newtime, download=True, filename))
+                    event.client.loop.create_task(client.create_progress(event=event, current=downloaded, total=total_size, start=newtime, download=True, filename=filename))
         return filename
     return await request(link, evaluate=_download)
 
