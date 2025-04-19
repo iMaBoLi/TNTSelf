@@ -11,6 +11,9 @@ __INFO__ = {
             "{CMD}SCurrency": {
                 "Help": "To Get Prices",
             },
+            "{CMD}SOCurrency": {
+                "Help": "To Get Other Prices",
+            },
         },
     },
 }
@@ -51,7 +54,7 @@ def get_currency(minor=False):
                 return currency_data
     return currency_data
 
-@client.Command(command="S(OCurrency|Currency)")
+@client.Command(command="S(Currency|OCurrency)")
 async def getcurrency(event):
     await event.edit(client.STRINGS["wait"])
     curtype = event.pattern_match.group(1).lower()
