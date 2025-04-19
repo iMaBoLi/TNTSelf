@@ -51,5 +51,5 @@ async def getcurrency(event):
         name = allcurrency[currency]['name_fa']
         namad = allcurrency[currency]['name_en']
         price = allcurrency[currency]['price']
-        text += f"**• {name}** ( `{namad}` ) : [ `{price}` **﷼** ]"
+        text += f"**• {name}** ( `{namad}` ) : [ `{price}` **﷼** ]\n"
     await event.edit(text)
