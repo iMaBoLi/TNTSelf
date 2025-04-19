@@ -43,10 +43,12 @@ async def cryptoprice(event):
         result = await client.functions.request(link, headers=headers)
         result = json.loads(result)
         if result["status"] == "ok":
+            if not result["stats"].get(f"{srccur}-rls", None):
+                return await event.edit(client.getstrings(STRINGS)["notcrypto"].format(query))
             curinfo = result["stats"][f"{srccur}-rls"]
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            text = client.getstrings(STRINGS)["cryptoprice"].format(query, int(curinfo["latest"]), int(result["global"]["binance"][srccur]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
+            text = client.getstrings(STRINGS)["cryptoprice"].format(query, int(round(curinfo["latest"])), int(round(result["global"]["binance"][srccur])), int(round(curinfo["dayHigh"])), int(round(curinfo["dayLow"])), curinfo["dayChange"], changepos)
             await event.edit(text)
         elif result["status"] == "failed":
             if result["code"] == "InvalidCrypto":
@@ -55,7 +57,7 @@ async def cryptoprice(event):
                 error = result["message"].title()
                 return await event.edit(client.getstrings(STRINGS)["notres"].format(error))
     else:
-        BESTCURS = "btc,eth,trx,bnb,doge,xrp,bch"
+        BESTCURS = "btc,eth,ton,trx,bnb,doge,xrp,bch,shib"
         link = f"https://api.nobitex.ir/market/stats?srcCrypto={BESTCURS}&dstCrypto=rls"
         result = await client.functions.request(link, headers=headers)
         result = json.loads(result)
@@ -66,5 +68,5 @@ async def cryptoprice(event):
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestcrypto"]
-            text += single.format(curname, int(curinfo["latest"]), int(result["global"]["binance"][curname]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
+            text += single.format(curname, int(round(curinfo["latest"])), int(round(result["global"]["binance"][curname])), int(round(curinfo["dayHigh"])), int(round(curinfo["dayLow"])), curinfo["dayChange"], changepos)
         await event.edit(text)
