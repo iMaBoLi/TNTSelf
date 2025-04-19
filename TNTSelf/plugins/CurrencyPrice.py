@@ -46,11 +46,11 @@ def get_currency():
 async def getcurrency(event):
     await event.edit(client.STRINGS["wait"])
     allcurrency = get_currency()
+    sourcetext = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
     text = client.getstrings(STRINGS)["currency"]
     for currency in allcurrency:
         name = allcurrency[currency]['name_fa']
         namad = allcurrency[currency]['name_en']
         price = allcurrency[currency]['price']
-        text = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
-        text += text.format(namad, name, int(price))
+        text += sourcetext.format(namad, name, int(price))
     await event.edit(text)
