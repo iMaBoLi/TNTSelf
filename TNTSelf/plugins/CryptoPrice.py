@@ -57,7 +57,7 @@ async def cryptoprice(event):
                 error = result["message"].title()
                 return await event.edit(client.getstrings(STRINGS)["notres"].format(error))
     else:
-        BESTCURS = "btc,eth,ton,trx,bnb,doge,xrp,bch,shib"
+        BESTCURS = "btc,eth,ton,trx,bnb,doge,xrp,bch"
         link = f"https://api.nobitex.ir/market/stats?srcCrypto={BESTCURS}&dstCrypto=rls"
         result = await client.functions.request(link, headers=headers)
         result = json.loads(result)
@@ -65,13 +65,8 @@ async def cryptoprice(event):
         for cur in result["stats"]:
             curname = cur.split("-")[0]
             curinfo = result["stats"][cur]
-            if curinfo.get("dayChange"):
-                daychange = curinfo["dayChange"]
-                changepos = str(curinfo["dayChange"])
-                changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            else:
-                daychange = "-"
-                changepos = "-"
+            changepos = str(curinfo["dayChange"])
+            changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestcrypto"]
-            text += single.format(curname, int(float(curinfo["latest"])), int(float(result["global"]["binance"][curname])), int(float(curinfo["dayHigh"])), int(float(curinfo["dayLow"])), daychange, changepos)
+            text += single.format(curname, int(float(curinfo["latest"])), int(float(result["global"]["binance"][curname])), int(float(curinfo["dayHigh"])), int(float(curinfo["dayLow"])), curinfo["dayChange"], changepos)
         await event.edit(text)
