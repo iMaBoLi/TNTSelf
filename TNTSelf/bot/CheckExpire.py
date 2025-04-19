@@ -13,7 +13,6 @@ STRINGS = {
 
 EXPIRES = TTLCache(maxsize=1000, ttl=60)
 
-@aiocron.crontab("*/1 * * * *")
 async def checkexpires():
     allclients = client.clients
     for userid in allclients:
@@ -38,7 +37,6 @@ async def checkexpires():
         if data["Expires"] == 0:
             await uninstall_self(userid)
 
-@aiocron.crontab("*/1 * * * *")
 async def checkself():
     allclients = client.clients
     for userid in allclients:
@@ -56,3 +54,6 @@ async def checkself():
             if not data["Runned"]:
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
+                
+aiocron.crontab("*/1 * * * *", checkexpires)
+aiocron.crontab("*/1 * * * *", checkself)
