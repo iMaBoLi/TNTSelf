@@ -168,12 +168,18 @@ async def aparatsearchinline(event):
     answers = []
     results = aparat_search(query)
     if not results:
-        return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+        text = client.getstrings(STRINGS)["infoerror"].format(error)
+        answer = event.builder.article(
+            title="• Error •",
+            text=text,
+        )
+        answers.append(answer)
+        return await event.answer(answers)
     for result in results:
         videoid = result["id"]
         link = result["url"]
         viewcount = str(result["visit_count"]) + " Views"
-        text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], viewcount, client.functions.convert_time(result["duration"]))
+        text = client.getstrings(STRINGS)["info"].format(link, result["title"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}AparatInfo+{link}"
         vidshare = f"http://t.me/share/text?text={client.CMD}AparatVideo+{link}"
         audshare = f"http://t.me/share/text?text={client.CMD}AparatAudio+{link}"
