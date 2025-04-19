@@ -68,5 +68,5 @@ async def cryptoprice(event):
             changepos = str(cryptoinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestcrypto"]
-            text += single.format(cryptoname, int(float(cryptoinfo["latest"])), int(float(result["global"]["binance"][cryptoname])), int(float(cryptoinfo["dayHigh"])), int(float(cryptoinfo["dayLow"])), cryptoinfo["dayChange"], changepos)
+            text += single.format(cryptoname, int(float(cryptoinfo["latest"])), int(float(result["global"]["binance"][cryptoname.lower()])), int(float(cryptoinfo["dayHigh"])), int(float(cryptoinfo["dayLow"])), cryptoinfo["dayChange"], changepos)
         await event.edit(text)
