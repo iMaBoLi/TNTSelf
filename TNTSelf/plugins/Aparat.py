@@ -201,7 +201,7 @@ async def aparatsearchinline(event):
         text = client.getstrings(STRINGS)["searchinfo"].format(result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
-        buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
+        buttons = [[Button.url("• Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
         thumb = types.InputWebDocument(result["big_poster"], 0, "image/jpg", [])
         answer = event.builder.article(
             title=result["title"],
