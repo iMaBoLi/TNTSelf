@@ -2,6 +2,7 @@ from aiohttp import ClientSession
 import requests
 import json
 import random
+import time
 import re
 
 async def request(url, post=False, head=False, headers=None, evaluate=None, object=False, re_json=False, re_content=False, *args, **kwargs,):
@@ -18,7 +19,8 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
             return data
         return await data.text()
 
-async def download_file(link, filename, progress_callback=None):
+async def download_file(link, filename, event=None):
+    newtime = time.time()
     async def _download(content):
         total_size = int(content.headers.get('content-length', 0))
         downloaded = 0
@@ -26,8 +28,8 @@ async def download_file(link, filename, progress_callback=None):
             async for chunk in content.content.iter_chunked(1024):
                 file.write(chunk)
                 downloaded += len(chunk)
-                if progress_callback:
-                    await progress_callback(total=total_size, current=downloaded)
+                if event:
+                    event.client.loop.create_task(client.create_progress(event, downloaded, total_size, newtime, download=True, filename))
         return filename
     return await request(link, evaluate=_download)
 
