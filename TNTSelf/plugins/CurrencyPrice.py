@@ -20,12 +20,17 @@ STRINGS = {
     "currency": "**{STR} Currency Prices:**\n\n",
 }
 
-def get_currency():
-    response = requests.get("https://www.tgju.org/currency")
+def get_currency(minor=False):
+    if minor:
+        LINK = "https://www.tgju.org/currency-minor"
+    else:
+        LINK = "https://www.tgju.org/currency"
+    response = requests.get(LINK)
     html_code = response.text
     soup = BeautifulSoup(html_code, "html.parser")
     currency_data = {}
     table_rows = soup.find_all("tr")
+    count = 0
     for row in table_rows:
         if "data-market-nameslug" in row.attrs:
             market_slug = row["data-market-nameslug"].replace("price_", "")
@@ -40,19 +45,26 @@ def get_currency():
             if price_element:
                 currency_info["price"] = price_element.text.strip().replace(",", "")
             currency_data[market_slug] = currency_info
+            count += 1
+            if count >= 100:
+                return currency_data
     return currency_data
 
-@client.Command(command="SCurrency")
+@client.Command(command="S(OCurrency|Currency)")
 async def getcurrency(event):
     await event.edit(client.STRINGS["wait"])
-    allcurrency = get_currency()
+    curtype = event.pattern_match.group(1).lower()
+    if curtype == "currency":
+        allcurrency = get_currency()
+        text = client.getstrings(STRINGS)["currency"]
+    else:
+        allcurrency = get_currency(minor=True)
+        text = client.getstrings(STRINGS)["currencyminor"]
     sourcetext = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
-    text = client.getstrings(STRINGS)["currency"]
     for currency in allcurrency:
-        name = allcurrency[currency]['name_fa']
-        namad = allcurrency[currency]['name_en']
-        if namad == "DOLLAR_RL":
-            namad = "USD"
-        price = allcurrency[currency]['price']
+        name = allcurrency[currency]["name_fa"]
+        namad = allcurrency[currency]["name_en"]
+        if namad == "DOLLAR_RL": namad = "USD"
+        price = allcurrency[currency]["price"]
         text += sourcetext.format(name, namad, int(price))
     await event.edit(text)
