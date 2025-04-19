@@ -48,9 +48,9 @@ STRINGS = {
     "downvideo": "**{STR} Downloadig Video From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )",
+    "videoinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
 
 def aparat_info(videoid):
@@ -93,11 +93,10 @@ async def inpineaparat(event):
     videoid = event.pattern_match.group(1)
     info = aparat_info(videoid)
     videoid = info["uid"]
-    link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
     uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
-    text = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
     thumb = types.InputWebDocument(info["big_poster"], 0, "image/jpg", [])
     buttons = []
     for video in info["file_link_all"]:
@@ -124,10 +123,9 @@ async def downaparat(event):
     intquality = int(quality.replace("p", ""))
     info = aparat_info(videoid)
     videoid = info["uid"]
-    link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
-    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
+    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality))
         ext = ".mp4"
@@ -162,10 +160,9 @@ async def aparatinfo(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["invalidid"].format(videoid))
     videoid = info["uid"]
-    link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
-    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
+    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
@@ -201,7 +198,7 @@ async def aparatsearchinline(event):
         videoid = result["uid"]
         link = f"https://www.aparat.com/v/{videoid}"
         viewcount = str(result["visit_cnt"]) + " Views"
-        text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
+        text = client.getstrings(STRINGS)["searchinfo"].format(result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
         buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
