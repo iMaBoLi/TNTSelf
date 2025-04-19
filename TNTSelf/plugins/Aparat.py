@@ -44,15 +44,11 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
-    "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
-    "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
-    "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
-    "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
-    "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
-    "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "invalidid": "**{STR} The Entered Aparat VideoID** ( `{}` ) **Is Invalid!**",
+    "downvideo": "**{STR} Downloadig Video From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
+    "downaudio": "**{STR} Downloadig Audio From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( {} )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
@@ -74,64 +70,94 @@ def aparat_search(query):
     videos = result.get("videobysearch", [])
     return videos
     
-@client.Command(command="Aparat(Video|Audio) (.*)")
+@client.Command(command="DAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatdownloader(event):
     await event.edit(client.STRINGS["wait"])
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    downtype = event.pattern_match.group(1).title()
-    link = event.pattern_match.group(2)
-    aparatinfo, type, error = client.functions.aparat_info(link, COOKIES)
-    if error == "Cookie Error":
-        return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error != "None":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
-    if not aparatinfo:
-        return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    if type == "PlayList":
-        return await event.edit(client.getstrings(STRINGS)["plistlink"].format(link))
-    if type == "Live":
-        return await event.edit(client.getstrings(STRINGS)["livelink"].format(link))
-    if downtype == "Video":
-        await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
-        file = await client.functions.aparat_video(event, link, COOKIES)
-        filename = aparatinfo["title"] + ".mp4"
-        attributes = [types.DocumentAttributeVideo(duration=aparatinfo["duration"], w=aparatinfo["width"], h=aparatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
-    elif downtype == "Audio":
-        await event.edit(client.getstrings(STRINGS)["downaudio"].format(link))
-        file = await client.functions.aparat_audio(event, link, COOKIES)
-        filename = aparatinfo["title"] + ".mp3"
-        attributes = [types.DocumentAttributeAudio(duration=aparatinfo["duration"], voice=False, title=aparatinfo["title"], performer=aparatinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = await client.functions.aparat_thumb(event, aparatinfo)
-    filesize = os.path.getsize(file)
-    filesize = client.functions.convert_baparates(filesize)
-    caption = client.getstrings(STRINGS)["caption"].format(aparatinfo["title"], aparatinfo["uploader"], aparatinfo["view_count"], filesize, client.functions.convert_time(aparatinfo["duration"]))
-    callback = event.progress(event, upload=True, filename=filename)
-    uploadfile = await event.client.fast.upload(file, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
-    os.remove(file)
-    os.remove(thumb)
-    await event.delete()
-
-@client.Command(command=r"AparatInfo (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
-async def aparatinfo(event):
-    await event.edit(client.STRINGS["wait"])
-    videoid = event.pattern_match.group(1)
+    videoid = event.pattern_match.group(2)
     info = aparat_info(videoid)
     if not info:
-        return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
+        return await event.edit(client.getstrings(STRINGS)["invalidid"].format(videoid))
+    videoid = info["uid"]
+    res = await event.client.inline_query(client.bot.me.username, f"GetAparat:{videoid}")
+    await res[0].click(event.chat_id)
+    await event.delete()
+
+@client.Inline(pattern=r"GetAparat\:(.*)")
+async def inpineaparat(event):
+    videoid = event.pattern_match.group(1)
+    info = aparat_info(videoid)
+    videoid = info["uid"]
+    link = f"https://www.aparat.com/v/{videoid}"
+    title = info["title"]
+    viewcount = str(info["visit_cnt"]) + " Views"
+    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
+    text = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    thumb = types.InputWebDocument(result["big_poster"], 0, "image/jpg", [])
+    buttons = []
+    for video in info["file_link_all"]:
+        quality = video["profile"]
+        buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{videoid}:Video:{quality}"))
+    buttons = list(client.functions.chunks(buttons, 2))
+    buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{videoid}:Audio:0")])
+    await event.answer(
+        [
+            event.builder.article(
+            title="TNTSelf - Aparat",
+            text=text,
+            buttons=buttons,
+            thumb=thumb,
+            )
+        ],
+    )
+
+@client.Callback(data=r"DownAparat\:(.*)\:(.*)\:(.*)")
+async def downaparat(event):
+    videoid = event.data_match.group(1).decode('utf-8')
+    downtype = event.data_match.group(2).decode('utf-8')
+    quality = event.data_match.group(3).decode('utf-8')
+    intquality = int(quality.replace("p", ""))
+    info = aparat_info(videoid)
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
     uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
     caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
-    thumb = event.client.PATH + f"Aparat-{title[:10]}.jpg"
+    if downtype == "Video":
+        await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality))
+        ext = ".mp4"
+        filename = info["title"] + ".mp4"
+        attributes = [types.DocumentAttributeVideo(duration=info["duration"], w=intquality, h=intquality, supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
+    elif downtype == "Audio":
+        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid, quality))
+        ext = ".mp3"
+        filename = info["title"] + ".mp3"
+        attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
+    thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
+    await client.functions.download_file(info["big_poster"], thumb)
+    filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
+    await client.functions.download_file(vidurl, filename)
+    callback = event.progress(event, upload=True, filename=filename)
+    uploadfile = await event.client.fast.upload(filename, progress_callback=callback)
+    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+    os.remove(filename)
+    os.remove(thumb)
+    await event.delete()
+
+@client.Command(command=r"GAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
+async def aparatinfo(event):
+    await event.edit(client.STRINGS["wait"])
+    videoid = event.pattern_match.group(1)
+    info = aparat_info(videoid)
+    if not info:
+        return await event.edit(client.getstrings(STRINGS)["invalidid"].format(videoid))
+    videoid = info["uid"]
+    link = f"https://www.aparat.com/v/{videoid}"
+    title = info["title"]
+    viewcount = str(info["visit_cnt"]) + " Views"
+    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
+    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = info["tag_str"]
