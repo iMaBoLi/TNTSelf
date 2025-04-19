@@ -54,8 +54,11 @@ STRINGS = {
 }
 
 def aparat_info(videoid):
+    headers = headers = {
+        "User-Agent": client.UAGS()
+    }
     url = f"https://www.aparat.com/etc/api/video/videohash/{videoid}"
-    result = requests.get(url)
+    result = requests.get(url, headers=headers)
     if result.status_code != 200:
         return None
     result = result.json()
@@ -63,9 +66,12 @@ def aparat_info(videoid):
     return videos
 
 def aparat_search(query):
+    headers = headers = {
+        "User-Agent": client.UAGS()
+    }
     nquery = quote(query)
     url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/10"
-    result = requests.get(url)
+    result = requests.get(url, headers=headers)
     result = result.json()
     videos = result.get("videobysearch", [])
     return videos
