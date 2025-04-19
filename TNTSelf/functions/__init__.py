@@ -43,7 +43,9 @@ def add_vars():
     setattr(client, "BotCommand", BotCommand)
     def UAGS():
         UAGS = open("TNTSelf/functions/UserAgents.txt", "r").readlines()
-        return random.choice(UAGS)
+        UAG = random.choice(UAGS)
+        UAG = UAG.replace("\n", "")
+        return UAG
     setattr(client, "UAGS", UAGS)
 
     os.environ["TZ"] = "Asia/Tehran"
