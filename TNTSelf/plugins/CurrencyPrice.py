@@ -51,6 +51,8 @@ async def getcurrency(event):
     for currency in allcurrency:
         name = allcurrency[currency]['name_fa']
         namad = allcurrency[currency]['name_en']
+        if namad == "DOLLAR_RL":
+            namad = "USD"
         price = allcurrency[currency]['price']
-        text += sourcetext.format(namad, name, int(price))
+        text += sourcetext.format(name, namad, int(price))
     await event.edit(text)
