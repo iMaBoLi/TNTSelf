@@ -30,7 +30,6 @@ async def download_file(link, filename, progress_callback=None):
         return filename
     return await request(link, evaluate=_download)
 
-
 class FakeEmail:
 	def __init__(self, session=None):
 		self.session = session			
