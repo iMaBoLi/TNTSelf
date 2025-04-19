@@ -54,7 +54,7 @@ STRINGS = {
 }
 
 def aparat_info(videoid):
-    headers = headers = {
+    headers = {
         "User-Agent": client.UAGS()
     }
     url = f"https://www.aparat.com/etc/api/video/videohash/{videoid}"
@@ -66,7 +66,7 @@ def aparat_info(videoid):
     return videos
 
 def aparat_search(query):
-    headers = headers = {
+    headers = {
         "User-Agent": client.UAGS()
     }
     nquery = quote(query, safe="")
