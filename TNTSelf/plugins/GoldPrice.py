@@ -52,11 +52,9 @@ async def getgold(event):
     await event.edit(client.STRINGS["wait"])
     allgold = get_gold()
     text = client.getstrings(STRINGS)["gold"]
-    sourcetext = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
+    sourcetext = "**• {} :** [ **﷼** `{:,}` ]\n"
     for gold in allgold:
         name = allgold[gold]["name_fa"]
-        namad = allgold[gold]["name_en"]
-        if namad == "DOLLAR_RL": namad = "USD"
         price = allgold[gold]["price"]
-        text += sourcetext.format(name, namad, int(price))
+        text += sourcetext.format(name, int(price))
     await event.edit(text)
