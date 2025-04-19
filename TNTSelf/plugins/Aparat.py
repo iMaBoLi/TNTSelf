@@ -51,6 +51,7 @@ STRINGS = {
     "videoinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "downcompleted": "**{STR} The Download From Aparat Completed!**",
 }
 
 def aparat_info(videoid):
@@ -146,11 +147,11 @@ async def downaparat(event):
     filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
     await client.functions.download_file(vidurl, filename, event=event)
     callback = client.progress(event, upload=True, filename=filename)
-    uploadfile = await event.client.fast.upload(filename, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+    uploadfile = await event.client.user.fast.upload(filename, progress_callback=callback)
+    await event.client.user.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
     os.remove(thumb)
-    await event.delete()
+    await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
 
 @client.Command(command=r"GAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatinfo(event):
