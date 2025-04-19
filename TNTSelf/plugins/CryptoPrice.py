@@ -48,7 +48,7 @@ async def cryptoprice(event):
             curinfo = result["stats"][f"{srccur}-rls"]
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            text = client.getstrings(STRINGS)["cryptoprice"].format(query, int(round(curinfo["latest"])), int(round(result["global"]["binance"][srccur])), int(round(curinfo["dayHigh"])), int(round(curinfo["dayLow"])), curinfo["dayChange"], changepos)
+            text = client.getstrings(STRINGS)["cryptoprice"].format(query, int(float(curinfo["latest"])), int(float(result["global"]["binance"][srccur])), int(float(curinfo["dayHigh"])), int(float(curinfo["dayLow"])), curinfo["dayChange"], changepos)
             await event.edit(text)
         elif result["status"] == "failed":
             if result["code"] == "InvalidCrypto":
@@ -68,5 +68,5 @@ async def cryptoprice(event):
             changepos = str(curinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestcrypto"]
-            text += single.format(curname, int(round(curinfo["latest"])), int(round(result["global"]["binance"][curname])), int(round(curinfo["dayHigh"])), int(round(curinfo["dayLow"])), curinfo["dayChange"], changepos)
+            text += single.format(curname, int(float(curinfo["latest"])), int(float(result["global"]["binance"][curname])), int(float(curinfo["dayHigh"])), int(float(curinfo["dayLow"])), curinfo["dayChange"], changepos)
         await event.edit(text)
