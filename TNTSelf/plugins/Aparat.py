@@ -136,7 +136,7 @@ async def downaparat(event):
     await client.functions.download_file(info["big_poster"], thumb)
     vidurl = ""
     for video in info["file_link_all"]:
-        if quality == video["profile"]:
+        if quality == video["profile"] or str(quality) == "0":
             vidurl = video["urls"][0]
     filename = event.client.user.PATH + f'Aparat-{downtype}-{videoid}{quality}{ext}'
     await client.functions.download_file(vidurl, filename)
