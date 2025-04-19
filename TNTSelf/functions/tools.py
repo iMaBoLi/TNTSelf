@@ -27,7 +27,7 @@ async def download_file(link, filename, progress_callback=None):
                 file.write(chunk)
                 downloaded += len(chunk)
                 if progress_callback:
-                    await progress_callback(total_size, downloaded)
+                    await progress_callback(total=total_size, current=downloaded)
         return filename
     return await request(link, evaluate=_download)
 
