@@ -53,6 +53,7 @@ STRINGS = {
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
     "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( {} )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
 
@@ -125,7 +126,7 @@ async def aparatinfo(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     videoid = info["uid"]
-    link = f"https://www.aparat.com/v/{uid}"
+    link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
     uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
@@ -163,7 +164,7 @@ async def aparatsearchinline(event):
         return await event.answer(answers)
     for result in results:
         videoid = result["uid"]
-        link = f"https://www.aparat.com/v/{uid}"
+        link = f"https://www.aparat.com/v/{videoid}"
         viewcount = str(result["visit_cnt"]) + " Views"
         text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}AparatInfo+{link}"
