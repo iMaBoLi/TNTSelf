@@ -25,9 +25,9 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "notcrypto": "**{STR} The Digital Crypto** ( `{}` ) **Is Not Found!**",
     "notres": "**{STR} Error Get Digital Crypto Price!**\n**{STR} Error:** ( `{}` )",
-    "cryptoprice": "**{STR} Digital Crypto:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
-    "bestprice": "**{STR} Best Crypto Prices:**\n\n",
-    "bestcrypto": "  **• Name:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - USDT Price:** ( `{:,}$` )\n**     - High Price:** (  `{:,}` ﷼ )\n**     - Low Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
+    "cryptoprice": "**{STR} Symbol:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
+    "bestprice": "**{STR} The Best Crypto Prices:**\n\n",
+    "bestcrypto": "  **• SymBol:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
 }
 
 headers = requests.utils.default_headers()
@@ -68,5 +68,5 @@ async def cryptoprice(event):
             changepos = str(cryptoinfo["dayChange"])
             changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
             single = client.getstrings(STRINGS)["bestcrypto"]
-            text += single.format(cryptoname, int(float(cryptoinfo["latest"])), int(float(result["global"]["binance"][cryptoname.lower()])), int(float(cryptoinfo["dayHigh"])), int(float(cryptoinfo["dayLow"])), cryptoinfo["dayChange"], changepos)
+            text += single.format(cryptoname, int(float(cryptoinfo["latest"])), cryptoinfo["dayChange"], changepos)
         await event.edit(text)
