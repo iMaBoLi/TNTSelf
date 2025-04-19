@@ -17,13 +17,19 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
         if head or object:
             return data
         return await data.text()
-
-async def download_file(link, filename):
+async def download_file(link, filename, progress_callback=None):
     async def _download(content):
+        total_size = int(content.headers.get('content-length', 0))
+        downloaded = 0
         with open(filename, "wb") as file:
-            file.write(await content.read())
+            async for chunk in content.content.iter_chunked(1024):
+                file.write(chunk)
+                downloaded += len(chunk)
+                if callback:
+                    await progress_callback(total_size, downloaded)
         return filename
     return await request(link, evaluate=_download)
+
 
 class FakeEmail:
 	def __init__(self, session=None):
