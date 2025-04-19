@@ -20,17 +20,10 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
             return data
         return await data.text()
 
-async def download_file(link, filename, event=None):
-    newtime = time.time()
+async def download_file(link, filename):
     async def _download(content):
-        total_size = int(content.headers.get("content-length", 0))
-        downloaded = 0
         with open(filename, "wb") as file:
-            async for chunk in content.content.iter_chunked(1048576 * 10):
-                file.write(chunk)
-                downloaded += len(chunk)
-                if event:
-                    await client.create_progress(event=event, current=downloaded, total=total_size, start=newtime, download=True)
+            file.write(await content.read())
         return filename
     return await request(link, evaluate=_download)
 
