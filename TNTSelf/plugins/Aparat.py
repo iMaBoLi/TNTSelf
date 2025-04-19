@@ -95,8 +95,7 @@ async def inpineaparat(event):
     videoid = info["uid"]
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
-    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
-    text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     thumb = types.InputWebDocument(info["big_poster"], 0, "image/jpg", [])
     buttons = []
     for video in info["file_link_all"]:
