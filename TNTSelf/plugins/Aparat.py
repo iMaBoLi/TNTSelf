@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types, Button
+from urllib.parse import quote
 import requests
 import os
 
@@ -59,10 +60,11 @@ STRINGS = {
 }
 
 def aparat_search(query):
-    url = f"https://www.aparat.com/etc/api/videoBySearch/text/{query}/perpage/10"
+    nquery = quote(query)
+    url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/10"
     result = requests.get(url)
     result = result.json()
-    videos = result["videobysearch"]
+    videos = result.get("videobysearch", None)
     return videos
     
 @client.Command(command="Aparat(Video|Audio) (.*)")
