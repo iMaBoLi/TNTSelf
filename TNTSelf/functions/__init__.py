@@ -15,6 +15,7 @@ from TNTSelf.functions.data import *
 import os
 import time
 import jdatetime
+import random
 from telethon.extensions.markdown import DEFAULT_DELIMITERS
 from telethon.tl.types import MessageEntityUnderline
 from telethon.tl.types import MessageEntityBlockquote
@@ -40,7 +41,9 @@ def add_vars():
     setattr(client, "Callback", Callback)
     setattr(client, "Inline", Inline)
     setattr(client, "BotCommand", BotCommand)
-    UAGS = open("TNTSelf/functions/UserAgents.txt", "r").readlines()
+    def UAGS():
+        UAGS = open("TNTSelf/functions/UserAgents.txt", "r").readlines()
+        return random.choice(UAGS)
     setattr(client, "UAGS", UAGS)
 
     os.environ["TZ"] = "Asia/Tehran"
