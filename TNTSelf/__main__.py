@@ -22,6 +22,9 @@ client.LOGS.info(f"• Successfully Installed {installed} Plugin From Bot Plugin
 for plug in notplugs:
     client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
 
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
+
 client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
 client.LOGS.info(f"• TNTSelf Version: {client.__version__}")
