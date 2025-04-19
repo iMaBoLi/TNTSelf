@@ -25,7 +25,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "notcrypto": "**{STR} The Digital Crypto** ( `{}` ) **Is Not Found!**",
     "notres": "**{STR} Error Get Digital Crypto Price!**\n**{STR} Error:** ( `{}` )",
-    "cryptoprice": "**{STR} Symbol:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
+    "cryptoprice": "**{STR} SymBol:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
     "bestprice": "**{STR} The Best Crypto Prices:**\n\n",
     "bestcrypto": "  **• SymBol:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
 }
