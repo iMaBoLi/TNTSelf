@@ -55,7 +55,7 @@ async def getcoin(event):
     sourcetext = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
     for coin in allcoin:
         name = allcoin[coin]["name_fa"]
-        namad = allcurrency[currency]["name_en"]
+        namad = allcoin[coin]["name_en"]
         price = allcoin[coin]["price"]
         text += sourcetext.format(name, namad, int(price))
     await event.edit(text)
