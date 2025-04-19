@@ -44,7 +44,7 @@ def get_currency(minor=False):
                 currency_name_with_flag = currency_name_element.text.strip()
                 currency_name_fa = currency_name_with_flag.split("</span>")[-1].strip()
                 currency_info["name_fa"] = currency_name_fa
-                currency_info["name_en"] = market_slug.upper()
+                currency_info["name_en"] = market_slug.upper().replace("_", " ")
             price_element = row.find("td", class_="nf")
             if price_element:
                 currency_info["price"] = price_element.text.strip().replace(",", "")
