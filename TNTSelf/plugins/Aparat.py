@@ -135,9 +135,9 @@ async def downaparat(event):
     thumb = event.client.user.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
-    callback = event.progress(event, download=True, filename=filename)
+    callback = client.progress(event, download=True, filename=filename)
     await client.functions.download_file(vidurl, filename, progress_callback=callback)
-    callback = event.progress(event, upload=True, filename=filename)
+    callback = client.progress(event, upload=True, filename=filename)
     uploadfile = await event.client.fast.upload(filename, progress_callback=callback)
     await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
