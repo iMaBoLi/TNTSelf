@@ -193,10 +193,9 @@ async def aparatsearchinline(event):
         link = f"https://www.aparat.com/v/{videoid}"
         viewcount = str(result["visit_cnt"]) + " Views"
         text = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]))
-        infoshare = f"http://t.me/share/text?text={client.CMD}AparatInfo+{link}"
-        vidshare = f"http://t.me/share/text?text={client.CMD}AparatVideo+{link}"
-        audshare = f"http://t.me/share/text?text={client.CMD}AparatAudio+{link}"
-        buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
+        infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
+        downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
+        buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
         thumb = types.InputWebDocument(result["big_poster"], 0, "image/jpg", [])
         answer = event.builder.article(
             title=result["title"],
