@@ -17,6 +17,7 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
         if head or object:
             return data
         return await data.text()
+
 async def download_file(link, filename, progress_callback=None):
     async def _download(content):
         total_size = int(content.headers.get('content-length', 0))
