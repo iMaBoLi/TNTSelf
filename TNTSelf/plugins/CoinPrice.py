@@ -52,10 +52,9 @@ async def getcoin(event):
     await event.edit(client.STRINGS["wait"])
     allcoin = get_coin()
     text = client.getstrings(STRINGS)["coin"]
-    sourcetext = "**• {} -** ( `{}` ) : [ **﷼** `{:,}` ]\n"
+    sourcetext = "**• {} :** [ **﷼** `{:,}` ]\n"
     for coin in allcoin:
         name = allcoin[coin]["name_fa"]
-        namad = allcoin[coin]["name_en"]
         price = allcoin[coin]["price"]
-        text += sourcetext.format(name, namad, int(price))
+        text += sourcetext.format(name, int(price))
     await event.edit(text)
