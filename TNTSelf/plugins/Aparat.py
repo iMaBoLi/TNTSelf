@@ -138,16 +138,17 @@ async def downaparat(event):
         ext = ".mp3"
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = event.client.user.PATH + f"Aparatthumb-{title[:10]}.jpg"
+    thumb = event.client.user.PATH + f"Aparatthumb-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     vidurl = ""
     for video in info["file_link_all"]:
         if quality == video["profile"]:
             vidurl = video["urls"][0]
-    filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{quality}{ext}'
+    filename = event.client.user.PATH + f'Aparat-{downtype}-{videoid}{quality}{ext}'
     await client.functions.download_file(vidurl, filename, event=event)
     callback = client.progress(event, upload=True)
-    await event.client.user.send_file(event.chat_id, filename, thumb=thumb, attributes=attributes, caption=caption, progress_callback=callback)
+    uploadfile = await event.client.user.fast.upload(filename, progress_callback=callback)
+    await event.client.user.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
     os.remove(thumb)
     await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
@@ -163,7 +164,7 @@ async def aparatinfo(event):
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
-    thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
+    thumb = event.client.PATH + f"Aparatthumb-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = info["tag_str"]
