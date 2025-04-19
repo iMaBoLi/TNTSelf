@@ -101,6 +101,8 @@ async def inpineaparat(event):
     if buttons:
         buttons = list(client.functions.chunks(buttons, 2))
         buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{chatid}:{videoid}:Audio:0")])
+    else:
+        buttons.append([Button.inline(f"• Nothing •", data="Empty")])
     await event.answer(
         [
             event.builder.article(
