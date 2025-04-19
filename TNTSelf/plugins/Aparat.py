@@ -69,7 +69,7 @@ def aparat_search(query):
     headers = headers = {
         "User-Agent": client.UAGS()
     }
-    nquery = quote(query)
+    nquery = quote(query, safe="")
     url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/10"
     result = requests.get(url, headers=headers)
     result = result.json()
