@@ -140,6 +140,10 @@ async def downaparat(event):
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
     thumb = event.client.user.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
+    vidurl = ""
+    for video in info["file_link_all"]:
+        if quality == video["profile"]:
+            vidurl = video["urls"][0]
     filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
     callback = client.progress(event, download=True, filename=filename)
     await client.functions.download_file(vidurl, filename, progress_callback=callback)
