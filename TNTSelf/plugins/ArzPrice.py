@@ -1,14 +1,21 @@
 from TNTSelf import client
 import requests
+import json
 
 __INFO__ = {
     "Category": "Tools",
-    "Name": "Arz",
+    "Name": "Currency",
     "Info": {
-        "Help": "To Get Arz Prices!",
+        "Help": "To Get Digital Currency Prices!",
         "Commands": {
-            "{CMD}SArz": {
-                "Help": "To Get Prices",
+            "{CMD}CPrice": {
+                "Help": "To Get Trends Prices",
+            },
+            "{CMD}CPrice <Arz>": {
+                "Help": "To Get Currency Price",
+                "Input": {
+                    "<Arz>": "Currency ShortName",
+                },
             },
         },
     },
@@ -16,38 +23,48 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "arz": """
-**{STR} Arz Prices:**
-**  • Dollar-$:** ( `{}` ﷼ )
-**  • Euro-€:** ( `{}` ﷼ )\n
-**{STR} Gold Prices:**
-**  • Geram-24:** ( `{}` ﷼ )
-**  • Geram-18:** ( `{}` ﷼ )
-**  • Ab Shode:** ( `{}` ﷼ )
-**  • Mesghal:** ( `{}` ﷼ )\n
-**{STR} Coin Prices:**
-**  • Tamam Seke:** ( `{}` ﷼ )
-**  • Nim Seke:** ( `{}` ﷼ )
-**  • Rob Seke:** ( `{}` ﷼ )
-""",
+    "notarz": "**{STR} The Digital Currency** ( `{}` ) **Is Not Found!**",
+    "notres": "**{STR} Error Get Digital Currency Price!**\n**{STR} Error:** ( `{}` )",
+    "arzprice": "**{STR} Digital Currency:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
+    "bestprice": "**{STR} Best Currency Prices:**\n\n",
+    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - USDT Price:** ( `{:,}$` )\n**     - High Price:** (  `{:,}` ﷼ )\n**     - Low Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
 }
 
-TOKEN = "595772:678419731ec23"
+headers = requests.utils.default_headers()
+headers["User-Agent"] = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36"
 
-@client.Command(command="SArz")
-async def getarz(event):
+@client.Command(command="CPrice ?(.*)?")
+async def currencyprice(event):
     await event.edit(client.STRINGS["wait"])
-    prlink = f"https://one-api.ir/price/?token={TOKEN}&action=tgju"
-    prices = requests.get(prlink).json()["result"]
-    text = client.getstrings(STRINGS)["arz"].format(
-        prices["currencies"]["dollar"]["p"],
-        prices["currencies"]["eur"]["p"],
-        prices["gold"]["geram24"]["p"],
-        prices["gold"]["geram18"]["p"],
-        prices["gold"]["ab_shode"]["p"],
-        prices["gold"]["mesghal"]["p"],
-        prices["coin"]["sekeb"]["p"],
-        prices["coin"]["nim"]["p"],
-        prices["coin"]["rob"]["p"],
-    )
-    await event.edit(text=text)
+    query = event.pattern_match.group(1)
+    if query:
+        srccur = query.lower().replace(" ", "%20")
+        link = f"https://api.nobitex.ir/market/stats?srcCurrency={srccur}&dstCurrency=rls"
+        result = await client.functions.request(link, headers=headers)
+        result = json.loads(result)
+        if result["status"] == "ok":
+            curinfo = result["stats"][f"{srccur}-rls"]
+            changepos = str(curinfo["dayChange"])
+            changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
+            text = client.getstrings(STRINGS)["arzprice"].format(query, int(curinfo["latest"]), int(result["global"]["binance"][srccur]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
+            await event.edit(text)
+        elif result["status"] == "failed":
+            if result["code"] == "InvalidCurrency":
+                return await event.edit(client.getstrings(STRINGS)["notarz"].format(query))
+            else:
+                error = result["message"].title()
+                return await event.edit(client.getstrings(STRINGS)["notres"].format(error))
+    else:
+        BESTCURS = "btc,eth,trx,bnb,doge,xrp,bch"
+        link = f"https://api.nobitex.ir/market/stats?srcCurrency={BESTCURS}&dstCurrency=rls"
+        result = await client.functions.request(link, headers=headers)
+        result = json.loads(result)
+        text = client.getstrings(STRINGS)["bestprice"]
+        for cur in result["stats"]:
+            curname = cur.split("-")[0]
+            curinfo = result["stats"][cur]
+            changepos = str(curinfo["dayChange"])
+            changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
+            single = client.getstrings(STRINGS)["bestarz"]
+            text += single.format(curname, int(curinfo["latest"]), int(result["global"]["binance"][curname]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
+        await event.edit(text)
