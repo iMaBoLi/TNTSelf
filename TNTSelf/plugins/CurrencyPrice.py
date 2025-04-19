@@ -1,21 +1,15 @@
 from TNTSelf import client
 import requests
-import json
+from bs4 import BeautifulSoup
 
 __INFO__ = {
     "Category": "Tools",
-    "Name": "Currency",
+    "Name": "Currency Price",
     "Info": {
-        "Help": "To Get Digital Currency Prices!",
+        "Help": "To Get Currency Prices!",
         "Commands": {
-            "{CMD}CPrice": {
-                "Help": "To Get Trends Prices",
-            },
-            "{CMD}CPrice <Arz>": {
-                "Help": "To Get Currency Price",
-                "Input": {
-                    "<Arz>": "Currency ShortName",
-                },
+            "{CMD}SCurrency": {
+                "Help": "To Get Prices",
             },
         },
     },
@@ -23,48 +17,39 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "notarz": "**{STR} The Digital Currency** ( `{}` ) **Is Not Found!**",
-    "notres": "**{STR} Error Get Digital Currency Price!**\n**{STR} Error:** ( `{}` )",
-    "arzprice": "**{STR} Digital Currency:** ( `{}` )\n\n**• Price:** ( `{:,}` ﷼ )\n**• USDT Price:** ( `{:,}$` )\n**• High Price:** (  `{:,}` ﷼ )\n**• Low Price:** ( `{:,}` ﷼ )\n\n**• Change:** ( `{}%` `{}` )",
-    "bestprice": "**{STR} Best Currency Prices:**\n\n",
-    "bestarz": "  **• Name:** ( `{}` )\n**     - Price:** ( `{:,}` ﷼ )\n**     - USDT Price:** ( `{:,}$` )\n**     - High Price:** (  `{:,}` ﷼ )\n**     - Low Price:** ( `{:,}` ﷼ )\n**     - Change:** ( `{}%` `{}` )\n\n",
+    "currency": "**{STR} Currency Prices:**\n\n",
 }
 
-headers = requests.utils.default_headers()
-headers["User-Agent"] = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.87 Safari/537.36"
+def get_currency():
+    response = requests.get("https://www.tgju.org/currency")
+    html_code = response.text
+    soup = BeautifulSoup(html_code, "html.parser")
+    currency_data = {}
+    table_rows = soup.find_all("tr")
+    for row in table_rows:
+        if "data-market-nameslug" in row.attrs:
+            market_slug = row["data-market-nameslug"].replace("price_", "")
+            currency_info = {}
+            currency_name_element = row.find("th")
+            if currency_name_element:
+                currency_name_with_flag = currency_name_element.text.strip()
+                currency_name_fa = currency_name_with_flag.split("</span>")[-1].strip()
+                currency_info["name_fa"] = currency_name_fa
+                currency_info["name_en"] = market_slug.upper()
+            price_element = row.find("td", class_="nf")
+            if price_element:
+                currency_info["price"] = price_element.text.strip().replace(",", "")
+            currency_data[market_slug] = currency_info
+    return currency_data
 
-@client.Command(command="CPrice ?(.*)?")
-async def currencyprice(event):
+@client.Command(command="SCurrency")
+async def getcurrency(event):
     await event.edit(client.STRINGS["wait"])
-    query = event.pattern_match.group(1)
-    if query:
-        srccur = query.lower().replace(" ", "%20")
-        link = f"https://api.nobitex.ir/market/stats?srcCurrency={srccur}&dstCurrency=rls"
-        result = await client.functions.request(link, headers=headers)
-        result = json.loads(result)
-        if result["status"] == "ok":
-            curinfo = result["stats"][f"{srccur}-rls"]
-            changepos = str(curinfo["dayChange"])
-            changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            text = client.getstrings(STRINGS)["arzprice"].format(query, int(curinfo["latest"]), int(result["global"]["binance"][srccur]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
-            await event.edit(text)
-        elif result["status"] == "failed":
-            if result["code"] == "InvalidCurrency":
-                return await event.edit(client.getstrings(STRINGS)["notarz"].format(query))
-            else:
-                error = result["message"].title()
-                return await event.edit(client.getstrings(STRINGS)["notres"].format(error))
-    else:
-        BESTCURS = "btc,eth,trx,bnb,doge,xrp,bch"
-        link = f"https://api.nobitex.ir/market/stats?srcCurrency={BESTCURS}&dstCurrency=rls"
-        result = await client.functions.request(link, headers=headers)
-        result = json.loads(result)
-        text = client.getstrings(STRINGS)["bestprice"]
-        for cur in result["stats"]:
-            curname = cur.split("-")[0]
-            curinfo = result["stats"][cur]
-            changepos = str(curinfo["dayChange"])
-            changepos = "🔴" if changepos.startswith("-") else ("🟢" if changepos != "0" else "⚪️")
-            single = client.getstrings(STRINGS)["bestarz"]
-            text += single.format(curname, int(curinfo["latest"]), int(result["global"]["binance"][curname]), int(curinfo["dayHigh"]), int(curinfo["dayLow"]), curinfo["dayChange"], changepos)
-        await event.edit(text)
+    allcurrency = get_currency()
+    text = client.getstrings(STRINGS)["currency"]
+    for currency in allcurrency:
+        name = allcurrency[currency]['name_fa']
+        namad = allcurrency[currency]['name_en']
+        price = allcurrency[currency]['price']
+        text += f"**• {name}** ( `{namad}` ) : [ `{price}` **﷼** ]"
+    await event.edit(text)
