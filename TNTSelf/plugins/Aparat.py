@@ -79,13 +79,14 @@ async def aparatdownloader(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["invalidid"].format(videoid))
     videoid = info["uid"]
-    res = await event.client.inline_query(client.bot.me.username, f"GetAparat:{videoid}")
+    res = await event.client.inline_query(client.bot.me.username, f"GetAparat:{event.chat_id}:{videoid}")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"GetAparat\:(.*)")
+@client.Inline(pattern=r"GetAparat\:(.*)\:(.*)")
 async def inpineaparat(event):
-    videoid = event.pattern_match.group(1)
+    chatid = event.pattern_match.group(1)
+    videoid = event.pattern_match.group(2)
     info = aparat_info(videoid)
     videoid = info["uid"]
     title = info["title"]
@@ -96,10 +97,10 @@ async def inpineaparat(event):
     for video in info["file_link_all"]:
         quality = video["profile"]
         if quality:
-            buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{videoid}:Video:{quality}"))
+            buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{chatid}:{videoid}:Video:{quality}"))
     if buttons:
         buttons = list(client.functions.chunks(buttons, 2))
-        buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{videoid}:Audio:0")])
+        buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{chatid}:{videoid}:Audio:0")])
     await event.answer(
         [
             event.builder.article(
@@ -111,10 +112,11 @@ async def inpineaparat(event):
         ],
     )
 
-@client.Callback(data=r"DownAparat\:(.*)\:(.*)\:(.*)")
+@client.Callback(data=r"DownAparat\:(.*)\:(.*)\:(.*)\:(.*)")
 async def downaparat(event):
-    videoid = event.data_match.group(1).decode('utf-8')
-    downtype = event.data_match.group(2).decode('utf-8')
+    chatid = int(event.data_match.group(1).decode('utf-8'))
+    videoid = event.data_match.group(2).decode('utf-8')
+    downtype = event.data_match.group(3).decode('utf-8')
     quality = event.data_match.group(3).decode('utf-8')
     intquality = int(quality.replace("p", ""))
     info = aparat_info(videoid)
@@ -142,7 +144,7 @@ async def downaparat(event):
     await client.functions.download_file(vidurl, filename)
     callback = client.progress(event, upload=True)
     uploadfile = await event.client.user.fast.upload(filename, progress_callback=callback)
-    await event.client.user.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+    await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
     os.remove(thumb)
     await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
