@@ -48,7 +48,7 @@ STRINGS = {
     "downvideo": "**{STR} Downloadig Video From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "videoinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Aparat Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
 }
@@ -121,8 +121,7 @@ async def downaparat(event):
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
-    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
-    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality))
         ext = ".mp4"
@@ -155,8 +154,7 @@ async def aparatinfo(event):
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
-    uploader = f'[{info["sender_name"]}](https://www.aparat.com/{info["username"]})'
-    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), uploader)
+    caption = client.getstrings(STRINGS)["videoinfo"].format(link, title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     thumb = event.client.PATH + f"Aparatthumb-{title[:10]}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
