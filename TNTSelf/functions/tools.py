@@ -30,7 +30,7 @@ async def download_file(link, filename, event=None):
                 file.write(chunk)
                 downloaded += len(chunk)
                 if event:
-                    event.client.loop.create_task(client.create_progress(event=event, current=downloaded, total=total_size, start=newtime, download=True, filename=filename))
+                    event.client.loop.create_task(client.create_progress(event=event, current=downloaded, total=total_size, start=newtime, download=True))
         return filename
     return await request(link, evaluate=_download)
 
