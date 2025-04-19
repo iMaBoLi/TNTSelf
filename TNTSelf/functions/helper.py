@@ -18,6 +18,7 @@ def progress(event, download=False, upload=False, filename=None):
     return callback
 
 setattr(types.Message, "progress", progress)
+setattr(client, "progress", progress)
 
 async def create_progress(event, current, total, start, download=False, upload=False, filename=None):
     filename = " " + filename if filename else ""
