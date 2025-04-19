@@ -73,7 +73,7 @@ def aparat_search(query):
 @client.Command(command="DAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatdownloader(event):
     await event.edit(client.STRINGS["wait"])
-    videoid = event.pattern_match.group(2)
+    videoid = event.pattern_match.group(1)
     info = aparat_info(videoid)
     if not info:
         return await event.edit(client.getstrings(STRINGS)["invalidid"].format(videoid))
