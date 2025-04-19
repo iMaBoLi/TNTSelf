@@ -147,8 +147,7 @@ async def downaparat(event):
     filename = event.client.user.PATH + f'Aparat-{downtype}-{title[:10]}{ext}'
     await client.functions.download_file(vidurl, filename, event=event)
     callback = client.progress(event, upload=True, filename=filename)
-    uploadfile = await event.client.user.fast.upload(filename, progress_callback=callback)
-    await event.client.user.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+    await event.client.user.send_file(event.chat_id, filename, thumb=thumb, attributes=attributes, caption=caption, progress_callback=callback)
     os.remove(filename)
     os.remove(thumb)
     await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
