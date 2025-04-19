@@ -168,9 +168,9 @@ async def aparatsearchinline(event):
     answers = []
     results = aparat_search(query)
     if not results:
-        text = client.getstrings(STRINGS)["infoerror"].format(results)
+        text = client.getstrings(STRINGS)["notsearch"].format(query)
         answer = event.builder.article(
-            title="• Error •",
+            title="• Not Search Result !!!",
             text=text,
         )
         answers.append(answer)
