@@ -42,7 +42,9 @@ CATEGORYS = {
         "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"
     ],
     "Tools": [
-        "Arz", "Currency", "PDF To Image", "Unzip", "Time", "QrCode", "Translate", 
+        "Translate", "Time",
+        "Currency Price", "Crypto Price", "Gold Price", "Coin Price",
+        "PDF To Image", "Unzip", "QrCode", 
         "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
         "Image Slicer", "Screen Shot", "Ai Image", "Country Info",
         "Digikala", "Unsplash", "Pollinations",
