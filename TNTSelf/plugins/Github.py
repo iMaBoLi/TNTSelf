@@ -41,6 +41,7 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
     "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Default Branch:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**{STR} Description:** ( `{}` )\n\n**[{STR} Download Repository]({})**",
+    "notdown": "**{STR} The Github Repository Is Not Downloaded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )\n**{STR} Branch:** ( `{}` )",
     "notuser": "**{STR} The Github User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n\n**{STR} Bio:** ( `{}` )",
     "notsearchrepo": "**{STR} The Github Search For Query** ( `{}` ) **Is Not Founded!**",
@@ -70,11 +71,12 @@ async def getrepoinfo(event):
     )
     await event.edit(text)
     
-@client.Command(command=r"GitDown (?:https?://)?github\.com/([^/]+)/([^/#?]+)")
+@client.Command(command=r"GitDown (?:https?://)?github\.com/([^/]+)/([^/#?]+) ?(.*)?")
 async def downrepo(event):
     await event.edit(client.STRINGS["wait"])
     username = event.pattern_match.group(1)
     reponame = event.pattern_match.group(2)
+    branch = event.pattern_match.group(3)
     repourl = f"https://api.github.com/repos/{username}/{reponame}"
     repoinfo = requests.get(repourl)
     repoinfo = repoinfo.json()
@@ -92,10 +94,13 @@ async def downrepo(event):
         repoinfo["description"],
         f"http://t.me/share/text?text={client.CMD}GitDown+{repoinfo['html_url']}",
     )
-    defbranch = repoinfo["default_branch"]
+    defbranch = repoinfo["default_branch"] if not branch else branch
     zipurl = f"https://github.com/{username}/{reponame}/archive/refs/heads/{defbranch}.zip"
     zippath = event.client.PATH + f'{repoinfo["name"]}-{defbranch}.zip'
-    await client.functions.download_file(zipurl, zippath)
+    try:
+        await client.functions.download_file(zipurl, zippath)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["notdown"].format(username, reponame, defbranch))
     await event.client.send_file(event.chat_id, zippath, caption=caption)
     os.remove(zippath)
     await event.delete()
