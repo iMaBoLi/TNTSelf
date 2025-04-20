@@ -58,9 +58,9 @@ async def searchsound(event):
         return await event.edit(client.getstrings(STRINGS)["nokey"])
     try:
         SOUNDCLOUD = SoundCloud(auth_token=authkey)
+        results = SOUNDCLOUD.search_tracks(query)
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
-    results = SOUNDCLOUD.search_tracks(query)
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
     medias = []
@@ -95,9 +95,9 @@ async def getsound(event):
         return await event.edit(client.getstrings(STRINGS)["nokey"])
     try:
         SOUNDCLOUD = SoundCloud(auth_token=authkey)
+        track = SOUNDCLOUD.get_track(trackid)
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
-    track = SOUNDCLOUD.get_track(trackid)
     if not track:
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
     trackid = track.id
