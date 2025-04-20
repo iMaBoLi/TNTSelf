@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import types
-from spotipy import Spotify
-from spotipy.oauth2 import SpotifyOAuth
+import spotipy
+from spotipy.oauth2 import SpotifyClientCredentials
 from datetime import datetime
 import requests
 import os
@@ -60,8 +60,8 @@ def get_spotify_client(db):
         return None
     try:
         cid, secret, redirect = creds.split("|")
-        auth = SpotifyOAuth(client_id=cid, client_secret=secret, redirect_uri=redirect, scope="user-library-read")
-        return Spotify(auth_manager=auth)
+        sp = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid,client_secret=secret))
+        return sp
     except:
         return None
 
