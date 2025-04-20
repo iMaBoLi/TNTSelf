@@ -47,12 +47,12 @@ STRINGS = {
     "setkey": "**{STR} The Spotify Credentials Has Been Saved!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
     "nokey": "**{STR} The Spotify Credentials Is Not Saved!**",
     "notsearch": "**{STR} The Spotify Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**[{STR} Get Track Info]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} TrackID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**[{STR} Get Track Info]({})**",
     "searchresults": "**{STR} The Spotify Tracks For Query** ( `{}` ) **Is Sended!**",
-    "nottrack": "**{STR} The Spotify Track ID** ( `{}` ) **Is Not Founded!**",
-    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**{STR} Link:** ( {} )",
-    "notuser": "**{STR} The Spotify User** ( `{}` ) **Is Not Founded!**",
-    "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "nottrack": "**{STR} The Spotify TrackID** ( `{}` ) **Is Not Founded!**",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} TrackID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**{STR} Link:** ( {} )",
+    "notuser": "**{STR} The Spotify UserID** ( `{}` ) **Is Not Founded!**",
+    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} UserID:** ( `{}` )\n**{STR} Popularity:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Link:** ( {} )",
 }
 
 @client.Command(command="SetSpotifyKey (.*)\|(.*)")
@@ -155,7 +155,7 @@ async def spotifyuser(event):
     except:
         return await event.edit(client.getstrings(STRINGS)["notuser"].format(userid))
     await event.reply(str(userinfo))
-    caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["display_name"], userinfo["id"], "-", "-", userinfo["followers"]["total"], "-", userinfo["external_urls"]["spotify"], "-")
+    caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["name"], userinfo["id"], userinfo["popularity"], userinfo["followers"]["total"], userinfo["external_urls"]["spotify"])
     image_url = userinfo["images"][0]["url"] if userinfo["images"] else None
     image_path = event.client.PATH + f"SPOTIFYUSER_{userid}.jpg"
     await client.functions.download_file(image_url, image_path)
