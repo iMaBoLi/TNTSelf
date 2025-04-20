@@ -65,7 +65,7 @@ def convert_bytes(size_bytes):
 
 def convert_time(seconds, strings=True, ms=False):
     if ms:
-        seconds = int(seconds) * 1000
+        seconds = int(seconds) / 1000
     if int(seconds) == 0: return "0"
     minutes, seconds = divmod(int(seconds), 60)
     hours, minutes = divmod(minutes, 60)
