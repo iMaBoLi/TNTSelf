@@ -63,7 +63,6 @@ async def searchsound(event):
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
-    return await event.edit(client.getstrings(STRINGS)["notsearch"].format(results[0]))
     medias = []
     for result in results:
         trackid = result.id
