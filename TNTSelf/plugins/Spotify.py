@@ -72,8 +72,8 @@ async def setspotifykey(event):
     try:
         cid, secret = creds.split("|")
         Spotify(auth_manager=SpotifyOAuth(client_id=cid, client_secret=secret))
-    except:
-        return await event.edit(client.getstrings(STRINGS)["invkey"].format(creds))
+    except Exception as error:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(error))
     event.client.DB.set_key("SPOTIFY_KEY", creds)
     await event.edit(client.getstrings(STRINGS)["setkey"].format(creds))
 
