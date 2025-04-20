@@ -33,8 +33,9 @@ STRINGS = {
     "setkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Has Been Saved!**",
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notresult": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
+    "nottrack": "**{STR} The SoundCloud Track ID** ( `{}` ) **Is Not Founded!**",
 }
 
 @client.Command(command="SetSoundKey (.*)")
@@ -51,9 +52,6 @@ async def soundcloudkey(event):
 @client.Command(command="SSound (.*)")
 async def searchsound(event):
     await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(sound_search(event))
-
-async def sound_search(event):
     query = str(event.pattern_match.group(1))
     authkey = event.client.DB.get_key("SOUNDCLOUD_KEY")
     if not authkey:
@@ -68,7 +66,7 @@ async def sound_search(event):
     medias = []
     for result in results:
         trackid = result.id
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
+        caption = client.getstrings(STRINGS)["trackinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
@@ -86,3 +84,26 @@ async def sound_search(event):
         await event.delete()
     else:
         return await event.edit(client.getstrings(STRINGS)["notresult"].format(query))
+        
+@client.Command(command="GSound (.*)")
+async def getsound(event):
+    await event.edit(client.STRINGS["wait"])
+    trackid = int(event.pattern_match.group(1))
+    authkey = event.client.DB.get_key("SOUNDCLOUD_KEY")
+    if not authkey:
+        return await event.edit(client.getstrings(STRINGS)["nokey"])
+    try:
+        SOUNDCLOUD = SoundCloud(auth_token=authkey)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    track = SOUNDCLOUD.get_track(trackid)
+    if not track:
+        return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
+    trackid = track.id
+    caption = client.getstrings(STRINGS)["trackinfo"].format(track.title, trackid, (track.genre or "-"), (track.label_name or "-"), track.likes_count, client.functions.convert_time(track.duration), track.user.full_name, track.permalink_url, track.permalink_url, track.description)
+    image_url = track.artwork_url
+    image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
+    await client.functions.download_file(image_url, image_path)
+    await event.client.send_file(event.chat_id, image_path, caption=caption)
+    os.remove(image_path)
+    await event.delete()
