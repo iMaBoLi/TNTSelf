@@ -42,9 +42,9 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "invkey": "**{STR} The Spotify Credentials** ( `{}` ) **Are Invalid!**",
-    "setkey": "**{STR} The Spotify Credentials** ( `{}` ) **Have Been Saved!**",
-    "nokey": "**{STR} The Spotify Credentials Are Not Saved!**",
+    "invkey": "**{STR} The Spotify Credentials Is Invalid!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
+    "setkey": "**{STR} The Spotify Credentials Has Been Saved!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
+    "nokey": "**{STR} The Spotify Credentials Is Not Saved!**",
     "notsearch": "**{STR} The Spotify Search For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The Spotify Tracks For Query** ( `{}` ) **Is Sended!**",
@@ -54,36 +54,43 @@ STRINGS = {
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
 }
 
-def get_spotify_client(db):
-    creds = db.get_key("SPOTIFY_KEY")
+def get_spotify_client(event):
+    creds = event.client.DB.get_key("SPOTIFY_KEY") or {}
     if not creds:
         return None
     try:
-        cid, secret, redirect = creds.split("|")
+        cid = creds["id"]
+        secret = creds["secret"]
         sp = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid,client_secret=secret))
         return sp
     except:
         return None
 
-@client.Command(command="SetSpotifyKey (.*)")
+@client.Command(command="SetSpotifyKey (.*)\|(.*)")
 async def setspotifykey(event):
     await event.edit(client.STRINGS["wait"])
-    creds = event.pattern_match.group(1)
+    cid = event.pattern_match.group(1)
+    secret = event.pattern_match.group(2)
     try:
-        cid, secret, redirect = creds.split("|")
-        Spotify(auth_manager=SpotifyOAuth(client_id=cid, client_secret=secret, redirect_uri=redirect))
+        spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid, client_secret=secret))
     except:
-        return await event.edit(client.getstrings(STRINGS)["invkey"].format(creds))
-    event.client.DB.set_key("SPOTIFY_KEY", creds)
-    await event.edit(client.getstrings(STRINGS)["setkey"].format(creds))
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
+    event.client.DB.set_key("SPOTIFY_KEY", {"id": cid, "secret": secret})
+    await event.edit(client.getstrings(STRINGS)["setkey"].format(cid, secret))
 
 @client.Command(command="SpotifySearch (.*)")
 async def spotifysearch(event):
     await event.edit(client.STRINGS["wait"])
     query = str(event.pattern_match.group(1))
-    spotify = get_spotify_client(event.client.DB)
-    if not spotify:
+    spkeys = event.client.DB.get_key("SPOTIFY_KEY") or {}
+    if not spkeys:
         return await event.edit(client.getstrings(STRINGS)["nokey"])
+    cid = spkeys["id"]
+    secret = spkeys["secret"]
+    try:
+        spotify = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid, client_secret=secret))
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
     results = spotify.search(q=query, type="track", limit=9)["tracks"]["items"]
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
@@ -114,9 +121,15 @@ async def spotifysearch(event):
 async def spotifytrack(event):
     await event.edit(client.STRINGS["wait"])
     trackid = event.pattern_match.group(1)
-    spotify = get_spotify_client(event.client.DB)
-    if not spotify:
+    spkeys = event.client.DB.get_key("SPOTIFY_KEY") or {}
+    if not spkeys:
         return await event.edit(client.getstrings(STRINGS)["nokey"])
+    cid = spkeys["id"]
+    secret = spkeys["secret"]
+    try:
+        spotify = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid, client_secret=secret))
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
     try:
         track = spotify.track(trackid)
     except:
@@ -134,9 +147,15 @@ async def spotifytrack(event):
 async def spotifyuser(event):
     await event.edit(client.STRINGS["wait"])
     userid = event.pattern_match.group(1)
-    spotify = get_spotify_client(event.client.DB)
-    if not spotify:
+    spkeys = event.client.DB.get_key("SPOTIFY_KEY") or {}
+    if not spkeys:
         return await event.edit(client.getstrings(STRINGS)["nokey"])
+    cid = spkeys["id"]
+    secret = spkeys["secret"]
+    try:
+        spotify = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid, client_secret=secret))
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
     try:
         userinfo = spotify.user(userid)
     except:
