@@ -19,19 +19,19 @@ __INFO__ = {
                     "<ClientID>|<ClientSecret>|<RedirectURI>": "Credentials For Spotify Access",
                 },
             },
-            "{CMD}SpotifySearch <query>": {
+            "{CMD}SPSearch <query>": {
                 "Help": "To Search Tracks",
                 "Input": {
                     "<query>": "Query For Search",
                 },
             },
-            "{CMD}SpotifyTrack <trackid>": {
+            "{CMD}SPTrack <trackid>": {
                 "Help": "To Get Track Info",
                 "Input": {
                     "<trackid>": "ID For Track",
                 },
             },
-            "{CMD}SpotifyUser <username>": {
+            "{CMD}SPUser <username>": {
                 "Help": "To Get User Info",
                 "Input": {
                     "<username>": "Username Of Spotify User",
@@ -55,18 +55,6 @@ STRINGS = {
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
 }
 
-def get_spotify_client(event):
-    creds = event.client.DB.get_key("SPOTIFY_KEY") or {}
-    if not creds:
-        return None
-    try:
-        cid = creds["id"]
-        secret = creds["secret"]
-        sp = spotipy.Spotify(auth_manager=SpotifyClientCredentials(client_id=cid,client_secret=secret))
-        return sp
-    except:
-        return None
-
 @client.Command(command="SetSpotifyKey (.*)\|(.*)")
 async def setspotifykey(event):
     await event.edit(client.STRINGS["wait"])
@@ -79,7 +67,7 @@ async def setspotifykey(event):
     event.client.DB.set_key("SPOTIFY_KEY", {"id": cid, "secret": secret})
     await event.edit(client.getstrings(STRINGS)["setkey"].format(cid, secret))
 
-@client.Command(command="SpotifySearch (.*)")
+@client.Command(command="SPSearch (.*)")
 async def spotifysearch(event):
     await event.edit(client.STRINGS["wait"])
     query = str(event.pattern_match.group(1))
@@ -102,8 +90,8 @@ async def spotifysearch(event):
         for art in result["artists"]:
             artists += f'{art["name"]} - '
         artists = artists[:-3]
-        sharetrack = f"http://t.me/share/text?text={client.CMD}SpotifyTrack+{trackid}"
-        shareuser = f"http://t.me/share/text?text={client.CMD}SpotifyUser+{user['id']}"
+        sharetrack = f"http://t.me/share/text?text={client.CMD}SPTrack+{trackid}"
+        shareuser = f"http://t.me/share/text?text={client.CMD}SPUser+{user['id']}"
         caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack, shareuser)
         image_url = result["album"]["images"][0]["url"] if result["album"]["images"] else None
         if not image_url: continue
@@ -121,7 +109,7 @@ async def spotifysearch(event):
     else:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
 
-@client.Command(command="SpotifyTrack (.*)")
+@client.Command(command="SPTrack (.*)")
 async def spotifytrack(event):
     await event.edit(client.STRINGS["wait"])
     trackid = event.pattern_match.group(1)
@@ -150,7 +138,7 @@ async def spotifytrack(event):
     os.remove(image_path)
     await event.delete()
 
-@client.Command(command="SpotifyUser (.*)")
+@client.Command(command="SPUser (.*)")
 async def spotifyuser(event):
     await event.edit(client.STRINGS["wait"])
     userid = event.pattern_match.group(1)
@@ -166,7 +154,8 @@ async def spotifyuser(event):
     try:
         userinfo = spotify.user(userid)
     except:
-        return await event.edit(client.getstrings(STRINGS)["notuser"].format(userid))
+        await event.edit(client.getstrings(STRINGS)["notuser"].format(userid))
+    userinfo = spotify.search(q=userid, type="user", limit=1)["users"]["items"]
     caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["display_name"], userinfo["id"], "-", "-", userinfo["followers"]["total"], "-", userinfo["external_urls"]["spotify"], "-")
     image_url = userinfo["images"][0]["url"] if userinfo["images"] else None
     image_path = event.client.PATH + f"SPOTIFYUSER_{userid}.jpg"
