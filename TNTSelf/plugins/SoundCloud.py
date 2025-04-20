@@ -148,7 +148,7 @@ async def getscuser(event):
     if not userinfo:
         return await event.edit(client.getstrings(STRINGS)["notuser"].format(user))
     caption = client.getstrings(STRINGS)["userinfo"].format(userinfo.full_name, userinfo.id, userinfo.track_count, userinfo.playlist_count, userinfo.followers_count, userinfo.likes_count, userinfo.permalink_url, (userinfo.description or "-"))
-    image_url = track.avatar_url
+    image_url = userinfo.avatar_url
     image_path = event.client.PATH + f"SOUNDUSER_{userinfo.id}.jpg"
     await client.functions.download_file(image_url, image_path)
     await event.client.send_file(event.chat_id, image_path, caption=caption)
