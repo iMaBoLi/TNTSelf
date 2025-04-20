@@ -66,14 +66,15 @@ async def sound_search(event):
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notresult"].format(query))
     medias = []
-    for result in results[:9]:
+    for result in results:
         trackid = result.id
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, result.genre, result.label_name, result.like_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, result.genre, result.label_name, result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
         await client.functions.download_file(image_url, image_path)
         medias.append({"image": image_path, "caption": caption})
+        if len(media) >= 9: break
     if medias:
         photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
