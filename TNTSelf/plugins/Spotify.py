@@ -55,7 +55,7 @@ STRINGS = {
     "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} UserID:** ( `{}` )\n**{STR} Popularity:** ( `%{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Link:** ( {} )",
 }
 
-@client.Command(command="SetSpotifyKey (.*)\|(.*)")
+@client.Command(command=r"SetSpotifyKey (.*)\|(.*)")
 async def setspotifykey(event):
     await event.edit(client.STRINGS["wait"])
     cid = event.pattern_match.group(1)
