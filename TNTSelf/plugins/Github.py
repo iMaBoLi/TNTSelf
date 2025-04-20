@@ -42,9 +42,9 @@ STRINGS = {
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
-    "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
-    "notuser": "**{STR} The SoundCloud User** ( `{}` ) **Is Not Founded!**",
-    "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "notuser": "**{STR} The Github User** ( `{}` ) **Is Not Founded!**",
+    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Bio:** ( `{}` )",
 }
 
 @client.Command(command=r"GitRepo (?:https?://)?github\.com/([^/]+)/([^/#?]+)")
@@ -66,7 +66,6 @@ async def getrepoinfo(event):
         repoinfo["default_branch"],
         repoinfo["owner"]["login"],
         repoinfo["owner"]["id"],
-        client.functions.convert_bytes(repoinfo["size"] * 1000),
         repoinfo["html_url"],
         repoinfo["description"],
     )
@@ -91,7 +90,6 @@ async def downrepo(event):
         repoinfo["default_branch"],
         repoinfo["owner"]["login"],
         repoinfo["owner"]["id"],
-        client.functions.convert_bytes(repoinfo["size"] * 1000),
         repoinfo["html_url"],
         repoinfo["description"],
     )
@@ -101,4 +99,30 @@ async def downrepo(event):
     await client.functions.download_file(zipurl, zippath)
     await event.client.send_file(event.chat_id, zippath, caption=caption)
     os.remove(zippath)
+    await event.delete()
+    
+@client.Command(command=r"GitUser (?:https?://)?github\.com/([^/]+)")
+async def getuserinfo(event):
+    await event.edit(client.STRINGS["wait"])
+    username = event.pattern_match.group(1)
+    userurl = f"https://api.github.com/users/{username}"
+    userinfo = requests.get(userurl)
+    userinfo = userinfo.json()
+    if userinfo.get("status") == "404":
+        return await event.edit(client.getstrings(STRINGS)["notuser"].format(username))
+    caption = client.getstrings(STRINGS)["userinfo"].format(
+        userinfo["name"],
+        userinfo["id"],
+        userinfo["followers"],
+        userinfo["following"],
+        userinfo["public_repos"],
+        userinfo["public_gists"],
+        userinfo["html_url"],
+        userinfo["bio"],
+    )
+    avurl = userinfo["avatar_url"]
+    avpath = event.client.PATH + f'GIT-{userinfo["login"]}.jpg'
+    await client.functions.download_file(avurl, avpath)
+    await event.client.send_file(event.chat_id, avpath, caption=caption)
+    os.remove(avpath)
     await event.delete()
