@@ -102,7 +102,7 @@ async def inpineaparat(event):
             buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{chatid}:{videoid}:Video:{quality}"))
     if buttons:
         buttons = list(client.functions.chunks(buttons, 2))
-        buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{chatid}:{videoid}:Audio:Audio")])
+        buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{chatid}:{videoid}:Audio:000p")])
     else:
         buttons.append([Button.inline(f"• Nothing •", data="Empty")])
     await event.answer(
@@ -144,7 +144,7 @@ async def downaparat(event):
     for video in info["file_link_all"]:
         if str(quality) == video["profile"]:
             vidurl = video["urls"][0]
-    if not vidurl and str(quality) in ["240p", "Audio"]:
+    if not vidurl and str(quality) in ["240p", "000p"]:
         vidurl = info["file_link"]
     filename = event.client.user.PATH + f'Aparat-{downtype}-{videoid}{quality}{ext}'
     await client.functions.download_file(vidurl, filename)
