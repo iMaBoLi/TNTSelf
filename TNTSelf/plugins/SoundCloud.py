@@ -85,7 +85,7 @@ async def searchsound(event):
         trackid = result.id
         sharetrack = f"http://t.me/share/text?text={client.CMD}SCTrack+{trackid}"
         shareuser = f"http://t.me/share/text?text={client.CMD}SCUser+{result.user.id}"
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.user.id, sharetrack, shareuser)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration, ms=True), result.user.full_name, result.user.id, sharetrack, shareuser)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
