@@ -72,7 +72,7 @@ async def getrepoinfo(event):
     )
     await event.edit(text)
     
-@client.Command(command=r"GitDown (?:https?://)?github\.com/([a-zA-Z0-9]+)/([a-zA-Z0-9]+) ?(.*)?")
+@client.Command(command=r"GitDown (?:https?://)?github\.com/([a-zA-Z0-9-_]+)/([a-zA-Z0-9]+-_) ?(.*)?")
 async def downrepo(event):
     await event.edit(client.STRINGS["wait"])
     username = event.pattern_match.group(1)
