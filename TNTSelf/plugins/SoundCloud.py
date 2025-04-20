@@ -23,6 +23,18 @@ __INFO__ = {
                     "<query>": "Query For Search",
                 },
             },
+            "{CMD}GSound <trackid>": {
+                "Help": "To Get Track Info",
+                "Input": {
+                    "<trackid>": "ID For Track",
+                },
+            },
+            "{CMD}USound <trackid>": {
+                "Help": "To Get Track Info",
+                "Input": {
+                    "<trackid>": "ID For Track",
+                },
+            },
         },
     },
 }
@@ -37,6 +49,8 @@ STRINGS = {
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The SoundCloud Track ID** ( `{}` ) **Is Not Founded!**",
     "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Link:** ( {} )\n**{STR} Description:** ( `{}` )",
+    "notuser": "**{STR} The SoundCloud User** ( `{}` ) **Is Not Founded!**",
+    "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n**{STR} Description:** ( `{}` )",
 }
 
 @client.Command(command="SetSoundKey (.*)")
@@ -109,6 +123,33 @@ async def getsound(event):
     caption = client.getstrings(STRINGS)["trackinfo"].format(track.title, trackid, (track.genre or "-"), (track.label_name or "-"), track.likes_count, client.functions.convert_time(track.duration), track.user.full_name, track.permalink_url, track.description)
     image_url = track.artwork_url
     image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
+    await client.functions.download_file(image_url, image_path)
+    await event.client.send_file(event.chat_id, image_path, caption=caption)
+    os.remove(image_path)
+    await event.delete()
+    
+@client.Command(command="USound (.*)")
+async def getscuser(event):
+    await event.edit(client.STRINGS["wait"])
+    user = event.pattern_match.group(1)
+    authkey = event.client.DB.get_key("SOUNDCLOUD_KEY")
+    if not authkey:
+        return await event.edit(client.getstrings(STRINGS)["nokey"])
+    try:
+        SOUNDCLOUD = SoundCloud(auth_token=authkey)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    if not SOUNDCLOUD.is_auth_token_valid() or not SOUNDCLOUD.is_auth_token_valid():
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    if user.isdigit():
+        userinfo = SOUNDCLOUD.get_user(int(user))
+    else:
+        userinfo = SOUNDCLOUD.get_user_by_username(user)
+    if not userinfo:
+        return await event.edit(client.getstrings(STRINGS)["notuser"].format(user))
+    caption = client.getstrings(STRINGS)["userinfo"].format(userinfo.full_name, userinfo.id, userinfo.track_count, userinfo.playlist_count, userinfo.followers_count, userinfo.likes_count, userinfo.permalink_url, (userinfo.description or "-"))
+    image_url = track.avatar_url
+    image_path = event.client.PATH + f"SOUNDUSER_{userinfo.id}.jpg"
     await client.functions.download_file(image_url, image_path)
     await event.client.send_file(event.chat_id, image_path, caption=caption)
     os.remove(image_path)
