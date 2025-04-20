@@ -38,13 +38,11 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "notsearch": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
-    "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
     "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**{STR} Description:** ( `{}` )",
     "notuser": "**{STR} The Github User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n\n**{STR} Bio:** ( `{}` )",
+    "notsearchrepo": "**{STR} The Github Search For Query** ( `{}` ) **Is Not Founded!**",
 }
 
 @client.Command(command=r"GitRepo (?:https?://)?github\.com/([^/]+)/([^/#?]+)")
@@ -123,3 +121,46 @@ async def getuserinfo(event):
     await event.client.send_file(event.chat_id, avpath, caption=caption)
     os.remove(avpath)
     await event.delete()
+    
+@client.Command(command="GitSearch (.*)")
+async def gitsearch(event):
+    await event.edit(client.STRINGS["wait"])
+    query = event.pattern_match.group(1)
+    message = "@" + client.bot.me.username + " " + "Github:" + query
+    await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
+    await event.delete()
+
+@client.Inline(pattern=r"Github\:(.*)")
+async def githubsearchinline(event):
+    query = event.pattern_match.group(1)
+    answers = []
+    searchurl = f"https://api.github.com/search/repositories?q={query}"
+    searchs = requests.get(searchurl)
+    searchs = searchs.json()
+    if searchs.get("total_count") == 0:
+        text = client.getstrings(STRINGS)["notsearchrepo"].format(query)
+        answer = event.builder.article(
+            title="• GitHub Search Error •",
+            text=text,
+        )
+        answers.append(answer)
+    else:
+        for repoinfo in searchs["items"][:20]:
+            text = client.getstrings(STRINGS)["repoinfo"].format(
+                repoinfo["name"],
+                repoinfo["watchers_count"],
+                repoinfo["stargazers_count"],
+                repoinfo["forks_count"],
+                repoinfo["open_issues_count"],
+                repoinfo["default_branch"],
+                repoinfo["owner"]["login"],
+                repoinfo["owner"]["id"],
+                repoinfo["description"],
+            )
+            answer = event.builder.article(
+                title=repoinfo["name"],
+                description=repoinfo["owner"]["login"],
+                text=text,
+            )
+            answers.append(answer)
+    await event.answer(answers)
