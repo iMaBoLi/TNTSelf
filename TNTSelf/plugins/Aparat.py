@@ -94,6 +94,8 @@ async def inpineaparat(event):
     text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"])
     thumb = types.InputWebDocument(info["big_poster"], 0, "image/jpg", [])
     buttons = []
+    if info["file_link"]:
+        buttons.append(Button.inline("• 240p •", data=f"DownAparat:{chatid}:{videoid}:Video:240p"))
     for video in info["file_link_all"]:
         quality = video["profile"]
         if quality:
@@ -142,6 +144,8 @@ async def downaparat(event):
     for video in info["file_link_all"]:
         if quality == video["profile"] or str(quality) == "0":
             vidurl = video["urls"][0]
+    if not vidurl and str(quality) == "240p":
+        vidurl = info["file_link"]
     filename = event.client.user.PATH + f'Aparat-{downtype}-{videoid}{quality}{ext}'
     await client.functions.download_file(vidurl, filename)
     callback = client.progress(event, upload=True)
