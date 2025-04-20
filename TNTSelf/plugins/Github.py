@@ -64,7 +64,7 @@ async def getrepoinfo(event):
         response["open_issues_count"],
         response["owner"]["login"],
         response["owner"]["id"],
-        client.functions.convert_bytes(response["size"]),
+        client.functions.convert_bytes(response["size"] * 1000),
         response["html_url"],
         response["description"],
     )
