@@ -209,7 +209,7 @@ async def aparatsearchinline(event):
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
         buttons = [[Button.url("• Info •", url=infoshare), Button.url("• Download •", url=downshare)]]
-        thumb = types.InputWebDocument(result["big_poster"], 0, "image/jpg", [])
+        thumb = types.InputWebDocument(result["big_poster"], 1024, "image/jpeg", [])
         answer = event.builder.article(
             title=result["title"],
             description=viewcount,
