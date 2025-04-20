@@ -45,7 +45,7 @@ STRINGS = {
     "setkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Has Been Saved!**",
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notsearch": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n\n**[{STR} Get More Info !!!]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get More Info !!!]({})**",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The SoundCloud Track ID** ( `{}` ) **Is Not Founded!**",
     "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n**{STR} Description:** ( `{}` )",
@@ -84,7 +84,7 @@ async def searchsound(event):
     for result in results:
         trackid = result.id
         sharetrack = f"http://t.me/share/text?text={client.CMD}GSound+{trackid}"
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.user.id, result.permalink_url, sharetrack)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.user.id, sharetrack)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
