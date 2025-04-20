@@ -50,7 +50,7 @@ STRINGS = {
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The Spotify Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The Spotify Track ID** ( `{}` ) **Is Not Founded!**",
-    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n**{STR} Link:** ( {} )",
     "notuser": "**{STR} The Spotify User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
 }
@@ -135,11 +135,11 @@ async def spotifytrack(event):
         track = spotify.track(trackid)
     except:
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
-    file = "m.txt"
-    res = str(json.dumps(track, indent=4))
-    open(file, "w").write(res)
-    user = track["artists"][0]
-    caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, "-", "-", 0, client.functions.convert_time(track["duration_ms"]), user["name"], user["id"], track["external_urls"]["spotify"], "-")
+    artists = ""
+    for art in track["artists"]:
+        artists += f'{art["name"]} - '
+    artists = artists[:-3]
+    caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, client.functions.convert_time(track["duration_ms"]), artists, track["external_urls"]["spotify"])
     image_url = track["album"]["images"][0]["url"] if track["album"]["images"] else None
     image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
     await client.functions.download_file(image_url, image_path)
