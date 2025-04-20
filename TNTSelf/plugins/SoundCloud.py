@@ -1,0 +1,88 @@
+from TNTSelf import client
+from telethon import types
+from soundcloud import SoundCloud
+from datetime import datetime, timezone
+import requests
+import os
+
+__INFO__ = {
+    "Category": "Usage",
+    "Name": "Soundcloudgram",
+    "Info": {
+        "Help": "To Manage And Download SoundCloud Medias!",
+        "Commands": {
+            "{CMD}SetSoundKey <Key>": {
+                "Help": "To Set SoundCloud AuthKey",
+                "Input": {
+                    "<Key>": "AuthKey Of Account",
+                },
+            },
+            "{CMD}SSound <query>": {
+                "Help": "To Search Tracks",
+                "Input": {
+                    "<query>": "Query For Search",
+                },
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "invkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Is Invalid!**",
+    "setkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Has Been Saved!**",
+    "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
+    "notresult": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+}
+
+@client.Command(command="SetSoundKey (.*)")
+async def soundcloudkey(event):
+    await event.edit(client.STRINGS["wait"])
+    authkey = event.pattern_match.group(1)
+    try:
+        SOUNDCLOUD = SoundCloud(auth_token=authkey)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    event.client.DB.set_key("SOUNDCLOUD_KEY", authkey)
+    await event.edit(client.getstrings(STRINGS)["setkey"].format(authkey))
+    
+@client.Command(command="SSound (.*)")
+async def searchsound(event):
+    await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(sound_search(event))
+
+async def sound_search(event):
+    query = str(event.pattern_match.group(1))
+    authkey = event.client.DB.get_key("SOUNDCLOUD_KEY")
+    if not authkey:
+        return await event.edit(client.getstrings(STRINGS)["nokey"])
+    try:
+        SOUNDCLOUD = SoundCloud(auth_token=authkey)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    results = SOUNDCLOUD.search_tracks(query)
+    if not results:
+        return await event.edit(client.getstrings(STRINGS)["notresult"].format(query))
+    medias = []
+    for result in results:
+        trackid = result.id
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, result.genre, result.label_name, result.like_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
+        image_url = result.artwork_url
+        if not image_url: continue
+        image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
+        await client.functions.download_file(image_url, image_path)
+        medias.append({"image":image_path, "caption": caption})
+
+    if medias:
+        photos = [img["image"] for img in medias]
+        messages = await event.client.send_file(event.chat_id, photos)
+        for i, msg in enumerate(messages):
+            caption = medias[i]["caption"]
+            await msg.edit(caption)
+            os.remove(medias[i]["image"])
+        await messages[0].reply(client.getstrings(STRINGS)["products"].format(query))
+        await event.delete()
+    await event.client.send_file(event.chat_id, photo, caption=caption)
+    os.remove(photo)
+    await event.delete()
