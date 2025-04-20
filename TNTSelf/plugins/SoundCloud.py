@@ -45,7 +45,7 @@ STRINGS = {
     "setkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Has Been Saved!**",
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notsearch": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info!]({})**\n**[{STR} Get User Info !]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The SoundCloud Track ID** ( `{}` ) **Is Not Founded!**",
     "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
