@@ -11,25 +11,25 @@ __INFO__ = {
     "Info": {
         "Help": "To Manage And Download SoundCloud Medias!",
         "Commands": {
-            "{CMD}SetSoundKey <Key>": {
+            "{CMD}SetSCKey <Key>": {
                 "Help": "To Set SoundCloud AuthKey",
                 "Input": {
                     "<Key>": "AuthKey Of Account",
                 },
             },
-            "{CMD}SSound <query>": {
+            "{CMD}SCSearch <query>": {
                 "Help": "To Search Tracks",
                 "Input": {
                     "<query>": "Query For Search",
                 },
             },
-            "{CMD}GSound <trackid>": {
+            "{CMD}SCTrack <trackid>": {
                 "Help": "To Get Track Info",
                 "Input": {
                     "<trackid>": "ID For Track",
                 },
             },
-            "{CMD}USound <trackid>": {
+            "{CMD}SCUser <trackid>": {
                 "Help": "To Get Track Info",
                 "Input": {
                     "<trackid>": "ID For Track",
@@ -53,7 +53,7 @@ STRINGS = {
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n**{STR} Description:** ( `{}` )",
 }
 
-@client.Command(command="SetSoundKey (.*)")
+@client.Command(command="SetSCKey (.*)")
 async def soundcloudkey(event):
     await event.edit(client.STRINGS["wait"])
     authkey = event.pattern_match.group(1)
@@ -64,7 +64,7 @@ async def soundcloudkey(event):
     event.client.DB.set_key("SOUNDCLOUD_KEY", authkey)
     await event.edit(client.getstrings(STRINGS)["setkey"].format(authkey))
     
-@client.Command(command="SSound (.*)")
+@client.Command(command="SCSearch (.*)")
 async def searchsound(event):
     await event.edit(client.STRINGS["wait"])
     query = str(event.pattern_match.group(1))
@@ -103,7 +103,7 @@ async def searchsound(event):
     else:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
         
-@client.Command(command="GSound (.*)")
+@client.Command(command="SCTrack (.*)")
 async def getsound(event):
     await event.edit(client.STRINGS["wait"])
     trackid = int(event.pattern_match.group(1))
@@ -128,7 +128,7 @@ async def getsound(event):
     os.remove(image_path)
     await event.delete()
     
-@client.Command(command="USound (.*)")
+@client.Command(command="SCUser (.*)")
 async def getscuser(event):
     await event.edit(client.STRINGS["wait"])
     user = event.pattern_match.group(1)
