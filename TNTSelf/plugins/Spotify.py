@@ -91,7 +91,7 @@ async def spotifysearch(event):
             artists += f'`{art["name"]}` - `{art["id"]}`\n'
         artists = artists[:-2]
         sharetrack = f"http://t.me/share/text?text={client.CMD}SPTrack+{trackid}"
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"], ms=True), artists, sharetrack)
         image_url = result["album"]["images"][0]["url"] if result["album"]["images"] else None
         if not image_url: continue
         image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
@@ -129,7 +129,7 @@ async def spotifytrack(event):
     for art in track["artists"]:
         artists += f'`{art["name"]}`- `{art["id"]}`\n'
     artists = artists[:-2]
-    caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, client.functions.convert_time(track["duration_ms"]), artists, track["external_urls"]["spotify"])
+    caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, client.functions.convert_time(track["duration_ms"], ms=True), artists, track["external_urls"]["spotify"])
     image_url = track["album"]["images"][0]["url"] if track["album"]["images"] else None
     image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
     await client.functions.download_file(image_url, image_path)
