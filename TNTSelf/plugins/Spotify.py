@@ -47,10 +47,10 @@ STRINGS = {
     "setkey": "**{STR} The Spotify Credentials Has Been Saved!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
     "nokey": "**{STR} The Spotify Credentials Is Not Saved!**",
     "notsearch": "**{STR} The Spotify Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**[{STR} Get Track Info]({})**",
     "searchresults": "**{STR} The Spotify Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The Spotify Track ID** ( `{}` ) **Is Not Founded!**",
-    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n\n**{STR} Link:** ( {} )",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**{STR} Link:** ( {} )",
     "notuser": "**{STR} The Spotify User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
 }
@@ -88,11 +88,10 @@ async def spotifysearch(event):
         trackid = result["id"]
         artists = ""
         for art in result["artists"]:
-            artists += f'{art["name"]} - '
-        artists = artists[:-3]
+            artists += f'{art["name"]} - {art["id"]}\n'
+        artists = artists[:-2]
         sharetrack = f"http://t.me/share/text?text={client.CMD}SPTrack+{trackid}"
-        shareuser = f"http://t.me/share/text?text={client.CMD}SPUser+{user['id']}"
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack, shareuser)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack)
         image_url = result["album"]["images"][0]["url"] if result["album"]["images"] else None
         if not image_url: continue
         image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
@@ -128,8 +127,8 @@ async def spotifytrack(event):
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
     artists = ""
     for art in track["artists"]:
-        artists += f'{art["name"]} - '
-    artists = artists[:-3]
+        artists += f'{art["name"]} - {art["id"]}\n'
+    artists = artists[:-2]
     caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, client.functions.convert_time(track["duration_ms"]), artists, track["external_urls"]["spotify"])
     image_url = track["album"]["images"][0]["url"] if track["album"]["images"] else None
     image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
