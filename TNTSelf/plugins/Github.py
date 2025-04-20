@@ -1,4 +1,5 @@
 from TNTSelf import client
+from telethon import functions, types
 import requests
 import os
 
