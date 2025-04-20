@@ -109,7 +109,7 @@ async def inpineaparat(event):
         buttons.append([Button.inline(f"• Nothing •", data="Empty")])
     await event.answer(
         [
-            event.builder.article(
+            event.builder.photo(
                 thumb,
                 text=text,
                 buttons=buttons,
