@@ -97,7 +97,7 @@ async def downrepo(event):
     )
     defbranch = repoinfo["default_branch"]
     zipurl = f"https://github.com/{username}/{reponame}/archive/refs/heads/{defbranch}.zip"
-    zippath = event.client.PATH + f"{name}-{defbranch}.zip"
+    zippath = event.client.PATH + f'{repoinfo["name"]}-{defbranch}.zip'
     await client.functions.download_file(zipurl, zippath)
     await event.client.send_file(event.chat_id, zippath, caption=caption)
     os.remove(zippath)
