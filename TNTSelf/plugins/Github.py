@@ -72,12 +72,12 @@ async def getrepoinfo(event):
     )
     await event.edit(text)
     
-@client.Command(command=r"GitDown ((?:https?://)?github\.com/([^/]+)/([^/#?]+))( \| )?(.*)?")
+@client.Command(command=r"GitDown (?:https?://)?github\.com/([a-zA-Z0-9]+)/([a-zA-Z0-9]+) ?(.*)?")
 async def downrepo(event):
     await event.edit(client.STRINGS["wait"])
-    username = event.pattern_match.group(2)
-    reponame = event.pattern_match.group(3)
-    branch = event.pattern_match.group(4)
+    username = event.pattern_match.group(1)
+    reponame = event.pattern_match.group(2)
+    branch = event.pattern_match.group(3)
     repourl = f"https://api.github.com/repos/{username}/{reponame}"
     repoinfo = requests.get(repourl)
     repoinfo = repoinfo.json()
