@@ -34,6 +34,7 @@ STRINGS = {
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notresult": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "searchresults": "**{STR} The Digikala Products For** ( `{}` ) **Is Sended!**",
 }
 
 @client.Command(command="SetSoundKey (.*)")
@@ -72,8 +73,7 @@ async def sound_search(event):
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
         await client.functions.download_file(image_url, image_path)
-        medias.append({"image":image_path, "caption": caption})
-
+        medias.append({"image": image_path, "caption": caption})
     if medias:
         photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
@@ -81,8 +81,7 @@ async def sound_search(event):
             caption = medias[i]["caption"]
             await msg.edit(caption)
             os.remove(medias[i]["image"])
-        await messages[0].reply(client.getstrings(STRINGS)["products"].format(query))
+        await messages[0].reply(client.getstrings(STRINGS)["searchresults"].format(query))
         await event.delete()
-    await event.client.send_file(event.chat_id, photo, caption=caption)
-    os.remove(photo)
-    await event.delete()
+    else:
+        return await event.edit(client.getstrings(STRINGS)["notresult"].format(query))
