@@ -131,12 +131,12 @@ async def downaparat(event):
     viewcount = str(info["visit_cnt"]) + " Views"
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"], link)
     if downtype == "Video":
-        await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality))
+        await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality), file=None)
         ext = ".mp4"
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeVideo(duration=info["duration"], w=intquality, h=intquality, supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "Audio":
-        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
+        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid), file=None)
         ext = ".mp3"
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
@@ -156,7 +156,7 @@ async def downaparat(event):
     await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
     os.remove(thumb)
-    await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
+    await event.edit(text=client.getstrings(STRINGS)["downcompleted"], file=None)
 
 @client.Command(command=r"GAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatinfo(event):
