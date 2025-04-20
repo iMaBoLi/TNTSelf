@@ -59,8 +59,8 @@ def get_spotify_client(db):
     if not creds:
         return None
     try:
-        cid, secret, redirect = creds.split("|")
-        auth = SpotifyOAuth(client_id=cid, client_secret=secret, redirect_uri=redirect, scope="user-library-read")
+        cid, secret = creds.split("|")
+        auth = SpotifyOAuth(client_id=cid, client_secret=secret, scope="user-library-read")
         return Spotify(auth_manager=auth)
     except:
         return None
@@ -70,8 +70,8 @@ async def setspotifykey(event):
     await event.edit(client.STRINGS["wait"])
     creds = event.pattern_match.group(1)
     try:
-        cid, secret, redirect = creds.split("|")
-        Spotify(auth_manager=SpotifyOAuth(client_id=cid, client_secret=secret, redirect_uri=redirect))
+        cid, secret = creds.split("|")
+        Spotify(auth_manager=SpotifyOAuth(client_id=cid, client_secret=secret))
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(creds))
     event.client.DB.set_key("SPOTIFY_KEY", creds)
