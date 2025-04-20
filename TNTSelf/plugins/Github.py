@@ -42,6 +42,7 @@ STRINGS = {
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
     "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Default Branch:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**{STR} Description:** ( `{}` )\n\n**[{STR} Download Repository]({})**",
     "notdown": "**{STR} The Github Repository Is Not Downloaded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )\n**{STR} Branch:** ( `{}` )",
+    "drepoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Default Branch:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**{STR} Description:** ( `{}` )",
     "notuser": "**{STR} The Github User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n\n**{STR} Bio:** ( `{}` )",
     "notsearchrepo": "**{STR} The Github Search For Query** ( `{}` ) **Is Not Founded!**",
@@ -71,18 +72,18 @@ async def getrepoinfo(event):
     )
     await event.edit(text)
     
-@client.Command(command=r"GitDown (?:https?://)?github\.com/([^/]+)/([^/#?]+) ?(.*)?")
+@client.Command(command=r"GitDown ((.*) | )(?:https?://)?github\.com/([^/]+)/([^/#?]+)")
 async def downrepo(event):
     await event.edit(client.STRINGS["wait"])
-    username = event.pattern_match.group(1)
-    reponame = event.pattern_match.group(2)
-    branch = event.pattern_match.group(3)
+    branch = event.pattern_match.group(1)
+    username = event.pattern_match.group(2)
+    reponame = event.pattern_match.group(3)
     repourl = f"https://api.github.com/repos/{username}/{reponame}"
     repoinfo = requests.get(repourl)
     repoinfo = repoinfo.json()
     if repoinfo.get("status") == "404":
         return await event.edit(client.getstrings(STRINGS)["notrepo"].format(username, reponame))
-    caption = client.getstrings(STRINGS)["repoinfo"].format(
+    caption = client.getstrings(STRINGS)["drepoinfo"].format(
         repoinfo["name"],
         repoinfo["watchers_count"],
         repoinfo["stargazers_count"],
@@ -92,7 +93,6 @@ async def downrepo(event):
         repoinfo["owner"]["login"],
         repoinfo["owner"]["id"],
         repoinfo["description"],
-        f"http://t.me/share/text?text={client.CMD}GitDown+{repoinfo['html_url']}",
     )
     defbranch = repoinfo["default_branch"] if not branch else branch
     zipurl = f"https://github.com/{username}/{reponame}/archive/refs/heads/{defbranch}.zip"
