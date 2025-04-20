@@ -34,7 +34,7 @@ STRINGS = {
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notresult": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
-    "searchresults": "**{STR} The Digikala Products For** ( `{}` ) **Is Sended!**",
+    "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
 }
 
 @client.Command(command="SetSoundKey (.*)")
