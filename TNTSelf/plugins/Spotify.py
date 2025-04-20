@@ -13,10 +13,11 @@ __INFO__ = {
     "Info": {
         "Help": "To Manage And Download Spotify Medias!",
         "Commands": {
-            "{CMD}SetSpotifyKey <ClientID>|<ClientSecret>|<RedirectURI>": {
+            "{CMD}SetSpotifyKey <clientid>|<clientsecret>": {
                 "Help": "To Set Spotify Credentials",
                 "Input": {
-                    "<ClientID>|<ClientSecret>|<RedirectURI>": "Credentials For Spotify Access",
+                    "<clientid>": "Client ID For Spotify",
+                    "<clientsecret>": "Client Secret For Spotify",
                 },
             },
             "{CMD}SPSearch <query>": {
