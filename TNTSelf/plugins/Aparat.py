@@ -136,7 +136,7 @@ async def downaparat(event):
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeVideo(duration=info["duration"], w=intquality, h=intquality, supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "Audio":
-        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid), file=None)
+        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
         ext = ".mp3"
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
@@ -156,7 +156,7 @@ async def downaparat(event):
     await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
     os.remove(filename)
     os.remove(thumb)
-    await event.edit(text=client.getstrings(STRINGS)["downcompleted"], file=None)
+    await event.edit(text=client.getstrings(STRINGS)["downcompleted"])
 
 @client.Command(command=r"GAparat (?:https?:\/\/)?(?:www\.)?aparat\.com\/(?:v\/|video\/)([\w-]+)")
 async def aparatinfo(event):
@@ -209,13 +209,11 @@ async def aparatsearchinline(event):
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
         buttons = [[Button.url("• Info •", url=infoshare), Button.url("• Download •", url=downshare)]]
-        thumb = types.InputWebDocument(result["big_poster"], 1024, "image/jpeg", [])
         answer = event.builder.article(
             title=result["title"],
             description=viewcount,
             text=text,
             buttons=buttons,
-            thumb=thumb,
         )
         answers.append(answer)
     await event.answer(answers)
