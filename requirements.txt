@@ -23,6 +23,8 @@ psutil
 PyGithub
 shazamio
 wikipedia
+soundcloud-v2
+spotipy
 aiocron
 bs4
 image_slicer
