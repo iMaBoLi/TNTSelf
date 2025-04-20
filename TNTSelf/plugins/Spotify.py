@@ -152,8 +152,8 @@ async def spotifyuser(event):
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
     try:
         userinfo = spotify.user(userid)
-    except:
-        return await event.edit(client.getstrings(STRINGS)["notuser"].format(userid))
+    except Exception as e:
+        return await event.edit(client.getstrings(STRINGS)["notuser"].format(e))
     caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["display_name"], userinfo["id"], "-", "-", userinfo["followers"]["total"], "-", userinfo["external_urls"]["spotify"], "-")
     image_url = userinfo["images"][0]["url"] if userinfo["images"] else None
     image_path = event.client.PATH + f"SPOTIFYUSER_{userid}.jpg"
