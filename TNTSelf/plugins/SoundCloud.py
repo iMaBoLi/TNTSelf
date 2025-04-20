@@ -33,9 +33,10 @@ STRINGS = {
     "setkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Has Been Saved!**",
     "nokey": "**{STR} The SoundCloud Auth Key Is Not Saved!**",
     "notsearch": "**{STR} The SoundCloud Search For Query** ( `{}` ) **Is Not Founded!**",
-    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( [{}]({}) )\n**{STR} Link:** ( {} )\n\n**[{STR} Get More Info !!!]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**[{STR} Get More Info !!!]({})**",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The SoundCloud Track ID** ( `{}` ) **Is Not Founded!**",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Link:** ( {} )\n**{STR} Description:** ( `{}` )",
 }
 
 @client.Command(command="SetSoundKey (.*)")
@@ -58,16 +59,18 @@ async def searchsound(event):
         return await event.edit(client.getstrings(STRINGS)["nokey"])
     try:
         SOUNDCLOUD = SoundCloud(auth_token=authkey)
-        results = SOUNDCLOUD.search_tracks(query)
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    if not SOUNDCLOUD.is_auth_token_valid() or not SOUNDCLOUD.is_auth_token_valid():
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    results = SOUNDCLOUD.search_tracks(query)
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
     medias = []
     for result in results:
         trackid = result.id
         sharetrack = f"http://t.me/share/text?text={client.CMD}GSound+{trackid}"
-        caption = client.getstrings(STRINGS)["trackinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.user.permalink_url, result.permalink_url, sharetrack)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, sharetrack)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
@@ -95,13 +98,15 @@ async def getsound(event):
         return await event.edit(client.getstrings(STRINGS)["nokey"])
     try:
         SOUNDCLOUD = SoundCloud(auth_token=authkey)
-        track = SOUNDCLOUD.get_track(trackid)
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    if not SOUNDCLOUD.is_auth_token_valid() or not SOUNDCLOUD.is_auth_token_valid():
+        return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
+    track = SOUNDCLOUD.get_track(trackid)
     if not track:
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
     trackid = track.id
-    caption = client.getstrings(STRINGS)["trackinfo"].format(track.title, trackid, (track.genre or "-"), (track.label_name or "-"), track.likes_count, client.functions.convert_time(track.duration), track.user.full_name, track.permalink_url, track.permalink_url, track.description)
+    caption = client.getstrings(STRINGS)["trackinfo"].format(track.title, trackid, (track.genre or "-"), (track.label_name or "-"), track.likes_count, client.functions.convert_time(track.duration), track.user.full_name, track.permalink_url, track.description)
     image_url = track.artwork_url
     image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
     await client.functions.download_file(image_url, image_path)
