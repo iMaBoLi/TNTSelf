@@ -5,6 +5,7 @@ from spotipy.oauth2 import SpotifyClientCredentials
 from datetime import datetime
 import requests
 import os
+import json
 
 __INFO__ = {
     "Category": "Usage",
@@ -134,6 +135,9 @@ async def spotifytrack(event):
         track = spotify.track(trackid)
     except:
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
+    file = "m.txt"
+    res = str(json.dumps(track, indent=4))
+    open(file, "w").write(res)
     user = track["artists"][0]
     caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, "-", "-", 0, client.functions.convert_time(track["duration_ms"]), user["name"], user["id"], track["external_urls"]["spotify"], "-")
     image_url = track["album"]["images"][0]["url"] if track["album"]["images"] else None
