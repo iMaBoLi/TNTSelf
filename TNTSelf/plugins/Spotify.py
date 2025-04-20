@@ -151,7 +151,7 @@ async def spotifyuser(event):
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(cid, secret))
     try:
-        userinfo = spotify.user(userid)
+        userinfo = spotify.artist(userid)
     except Exception as e:
         return await event.edit(client.getstrings(STRINGS)["notuser"].format(e))
     caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["display_name"], userinfo["id"], "-", "-", userinfo["followers"]["total"], "-", userinfo["external_urls"]["spotify"], "-")
