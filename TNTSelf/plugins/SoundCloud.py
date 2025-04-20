@@ -7,7 +7,7 @@ import os
 
 __INFO__ = {
     "Category": "Usage",
-    "Name": "Soundcloudgram",
+    "Name": "SoundCloud",
     "Info": {
         "Help": "To Manage And Download SoundCloud Medias!",
         "Commands": {
