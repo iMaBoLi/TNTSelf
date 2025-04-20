@@ -47,10 +47,10 @@ STRINGS = {
     "setkey": "**{STR} The Spotify Credentials Has Been Saved!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
     "nokey": "**{STR} The Spotify Credentials Is Not Saved!**",
     "notsearch": "**{STR} The Spotify Search For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
+    "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The Spotify Tracks For Query** ( `{}` ) **Is Sended!**",
     "nottrack": "**{STR} The Spotify Track ID** ( `{}` ) **Is Not Founded!**",
-    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n**{STR} Link:** ( {} )",
+    "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:** ( `{}` )\n\n**{STR} Link:** ( {} )",
     "notuser": "**{STR} The Spotify User** ( `{}` ) **Is Not Founded!**",
     "userinfo": "**{STR} Full Name:** ( `{}` )\n\n**{STR} User ID:** ( `{}` )\n**{STR} Tracks:** ( `{}` )\n**{STR} PlayLists:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
 }
@@ -98,10 +98,13 @@ async def spotifysearch(event):
     medias = []
     for result in results:
         trackid = result["id"]
-        user = result["artists"][0]
+        artists = ""
+        for art in result["artists"]:
+            artists += f'{art["name"]} - '
+        artists = artists[:-3]
         sharetrack = f"http://t.me/share/text?text={client.CMD}SpotifyTrack+{trackid}"
         shareuser = f"http://t.me/share/text?text={client.CMD}SpotifyUser+{user['id']}"
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, "-", "-", 0, client.functions.convert_time(result["duration_ms"]), user["name"], user["id"], sharetrack, shareuser)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack, shareuser)
         image_url = result["album"]["images"][0]["url"] if result["album"]["images"] else None
         if not image_url: continue
         image_path = event.client.PATH + f"SPOTIFY_{trackid}.jpg"
