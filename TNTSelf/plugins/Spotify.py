@@ -52,7 +52,7 @@ STRINGS = {
     "nottrack": "**{STR} The Spotify TrackID** ( `{}` ) **Is Not Founded!**",
     "trackinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} TrackID:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Artists:**\n{}\n\n**{STR} Link:** ( {} )",
     "notuser": "**{STR} The Spotify UserID** ( `{}` ) **Is Not Founded!**",
-    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} UserID:** ( `{}` )\n**{STR} Popularity:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Link:** ( {} )",
+    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} UserID:** ( `{}` )\n**{STR} Popularity:** ( `%{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Link:** ( {} )",
 }
 
 @client.Command(command="SetSpotifyKey (.*)\|(.*)")
@@ -154,7 +154,6 @@ async def spotifyuser(event):
         userinfo = spotify.artist(userid)
     except:
         return await event.edit(client.getstrings(STRINGS)["notuser"].format(userid))
-    await event.reply(str(userinfo))
     caption = client.getstrings(STRINGS)["userinfo"].format(userinfo["name"], userinfo["id"], userinfo["popularity"], userinfo["followers"]["total"], userinfo["external_urls"]["spotify"])
     image_url = userinfo["images"][0]["url"] if userinfo["images"] else None
     image_path = event.client.PATH + f"SPOTIFYUSER_{userid}.jpg"
