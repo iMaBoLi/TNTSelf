@@ -88,7 +88,7 @@ async def spotifysearch(event):
         trackid = result["id"]
         artists = ""
         for art in result["artists"]:
-            artists += f'{art["name"]} - {art["id"]}\n'
+            artists += f'`{art["name"]}` - `{art["id"]}`\n'
         artists = artists[:-2]
         sharetrack = f"http://t.me/share/text?text={client.CMD}SPTrack+{trackid}"
         caption = client.getstrings(STRINGS)["searchinfo"].format(result["name"], trackid, client.functions.convert_time(result["duration_ms"]), artists, sharetrack)
@@ -127,7 +127,7 @@ async def spotifytrack(event):
         return await event.edit(client.getstrings(STRINGS)["nottrack"].format(trackid))
     artists = ""
     for art in track["artists"]:
-        artists += f'{art["name"]} - {art["id"]}\n'
+        artists += f'`{art["name"]}`- `{art["id"]}`\n'
     artists = artists[:-2]
     caption = client.getstrings(STRINGS)["trackinfo"].format(track["name"], trackid, client.functions.convert_time(track["duration_ms"]), artists, track["external_urls"]["spotify"])
     image_url = track["album"]["images"][0]["url"] if track["album"]["images"] else None
