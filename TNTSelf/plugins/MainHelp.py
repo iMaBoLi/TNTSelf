@@ -55,7 +55,7 @@ CATEGORYS = {
         "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"
     ],
     "Usage": [
-        "Youtube", "Instagram", "Aparat", "Google Search", "Google Play", "News", 
+        "Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify", "Google Search", "Google Play", "News", 
         "Cover File", "Trim Video", "Trim Audio", "Video Shot", 
         "Extract Audio", "Edit Duration", "Music Info", "Rotater"
     ],
