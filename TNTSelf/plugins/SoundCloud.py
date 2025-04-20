@@ -66,7 +66,7 @@ async def sound_search(event):
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notresult"].format(query))
     medias = []
-    for result in results:
+    for result in results[:9]:
         trackid = result.id
         caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, result.genre, result.label_name, result.like_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
         image_url = result.artwork_url
