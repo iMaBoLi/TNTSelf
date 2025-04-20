@@ -68,7 +68,7 @@ async def sound_search(event):
     medias = []
     for result in results:
         trackid = result.id
-        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, result.genre, result.label_name, result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(result.title, trackid, (result.genre or "-"), (result.label_name or "-"), result.likes_count, client.functions.convert_time(result.duration), result.user.full_name, result.permalink_url, result.permalink_url, result.description)
         image_url = result.artwork_url
         if not image_url: continue
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
