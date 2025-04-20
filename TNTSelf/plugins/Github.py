@@ -42,9 +42,9 @@ STRINGS = {
     "searchinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} Track ID:** ( `{}` )\n**{STR} Genre:** ( `{}` )\n**{STR} Label:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**[{STR} Get Track Info]({})**\n**[{STR} Get User Info]({})**",
     "searchresults": "**{STR} The SoundCloud Tracks For Query** ( `{}` ) **Is Sended!**",
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
-    "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Description:** ( `{}` )",
+    "repoinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} Watchs:** ( `{}` )\n**{STR} Stars:** ( `{}` )\n**{STR} Forks:** ( `{}` )\n**{STR} Issues:** ( `{}` )\n**{STR} Uploader:** ( `{}` - `{}` )\n\n**{STR} Description:** ( `{}` )",
     "notuser": "**{STR} The Github User** ( `{}` ) **Is Not Founded!**",
-    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n**{STR} Link:** ( {} )\n\n**{STR} Bio:** ( `{}` )",
+    "userinfo": "**{STR} Name:** ( `{}` )\n\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Repos:** ( `{}` )\n**{STR} Gists:** ( `{}` )\n\n**{STR} Bio:** ( `{}` )",
 }
 
 @client.Command(command=r"GitRepo (?:https?://)?github\.com/([^/]+)/([^/#?]+)")
@@ -66,7 +66,6 @@ async def getrepoinfo(event):
         repoinfo["default_branch"],
         repoinfo["owner"]["login"],
         repoinfo["owner"]["id"],
-        repoinfo["html_url"],
         repoinfo["description"],
     )
     await event.edit(text)
@@ -90,7 +89,6 @@ async def downrepo(event):
         repoinfo["default_branch"],
         repoinfo["owner"]["login"],
         repoinfo["owner"]["id"],
-        repoinfo["html_url"],
         repoinfo["description"],
     )
     defbranch = repoinfo["default_branch"]
@@ -117,7 +115,6 @@ async def getuserinfo(event):
         userinfo["following"],
         userinfo["public_repos"],
         userinfo["public_gists"],
-        userinfo["html_url"],
         userinfo["bio"],
     )
     avurl = userinfo["avatar_url"]
