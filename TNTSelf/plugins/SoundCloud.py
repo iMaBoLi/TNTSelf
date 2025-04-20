@@ -75,7 +75,7 @@ async def searchsound(event):
         SOUNDCLOUD = SoundCloud(auth_token=authkey)
     except:
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
-    if not SOUNDCLOUD.is_auth_token_valid() or not SOUNDCLOUD.is_auth_token_valid():
+    if not SOUNDCLOUD.is_auth_token_valid():
         return await event.edit(client.getstrings(STRINGS)["invkey"].format(authkey))
     results = SOUNDCLOUD.search_tracks(query)
     if not results:
