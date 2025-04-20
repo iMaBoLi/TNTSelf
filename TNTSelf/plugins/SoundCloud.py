@@ -74,7 +74,7 @@ async def sound_search(event):
         image_path = event.client.PATH + f"SOUND_{trackid}.jpg"
         await client.functions.download_file(image_url, image_path)
         medias.append({"image": image_path, "caption": caption})
-        if len(media) >= 9: break
+        if len(medias) >= 9: break
     if medias:
         photos = [img["image"] for img in medias]
         messages = await event.client.send_file(event.chat_id, photos)
