@@ -57,7 +57,8 @@ STRINGS = {
     "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Is Live:** ( `YES` )\n\n**{STR} Uploader:** ( {} )",
     "searchclick": "**{STR} Click To Follow Button To Get Search Results For Query:** ( `{}` )",
-    "searchinfo": "**{STR} Link:** ( {} )\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Published:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
 }
 
 @client.Command(command="SetYTCookie")
@@ -163,14 +164,7 @@ async def ytinfo(event):
 @client.Command(command="YtSearch (.*)")
 async def ytsearch(event):
     await event.edit(client.STRINGS["wait"])
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    query = event.pattern_match.group(1)[:20]
+    query = event.pattern_match.group(1)
     message = "@" + client.bot.me.username + " " + "YTSearch:" + query
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
     await event.delete()
@@ -178,39 +172,27 @@ async def ytsearch(event):
 @client.Inline(pattern="YTSearch\\:(.*)")
 async def ytsearchinline(event):
     query = event.pattern_match.group(1)
-    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
-    answers = []
-    searchs, error = client.functions.yt_search(query, COOKIES, limit=20)
-    if error == "Cookie Error":
-        text = client.getstrings(STRINGS)["invcookie"]
+    searchs = search_youtube(query)
+    if not searchs:
+        text = client.getstrings(STRINGS)["notsearch"].format(query)
         answer = event.builder.article(
-            title="• Cookie Error •",
-            text=text,
-        )
-        answers.append(answer)
-    elif error != "None":
-        text = client.getstrings(STRINGS)["infoerror"].format(error)
-        answer = event.builder.article(
-            title="• Error •",
+            title="• Not Youtube Result •",
             text=text,
         )
         answers.append(answer)
     else:
         for search in searchs:
             link = search["url"]
-            viewcount = str(search["view_count"]) + " Views"
-            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]))
+            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["views"], search["published"], search["duration"], search["channel"])
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
             audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
             buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
-            thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
-                description=viewcount,
+                description=search["views"],
                 text=text,
                 buttons=buttons,
-                thumb=thumb,
             )
             answers.append(answer)
     await event.answer(answers)
