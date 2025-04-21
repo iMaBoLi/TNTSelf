@@ -172,7 +172,7 @@ async def ytsearch(event):
 @client.Inline(pattern="YTSearch\\:(.*)")
 async def ytsearchinline(event):
     query = event.pattern_match.group(1)
-    searchs = search_youtube(query)
+    searchs = client.functions.search_youtube(query)
     if not searchs:
         text = client.getstrings(STRINGS)["notsearch"].format(query)
         answer = event.builder.article(
