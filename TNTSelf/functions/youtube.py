@@ -1,6 +1,8 @@
 from TNTSelf import client
 import yt_dlp
 from traceback import format_exc
+import requests
+import json
 import secrets
 import re
 import os
@@ -75,3 +77,100 @@ def yt_search(query, COOKIES, limit=20):
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, "Cookie Error"
         return None, format_exc()[:3000]
+
+def get_video_details(video_id):
+    try:
+        url = "https://www.youtube.com/youtubei/v1/player?key=AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8"
+        payload = {
+            "context": {
+                "client": {
+                    "hl": "en",
+                    "gl": "US",
+                    "clientName": "WEB",
+                    "clientVersion": "2.20210721.00.00"
+                }
+            },
+            "videoId": video_id
+        }
+        response = requests.post(url, json=payload)
+        data = response.json()
+        video_details = data.get('videoDetails', {})
+        microformat = data.get('microformat', {}).get('playerMicroformatRenderer', {})
+        return {
+            'description': video_details.get('shortDescription', ''),
+            'likes': data.get('likeCount', ''),
+            'comment_count': data.get('commentCount', ''),
+            'category': video_details.get('category', ''),
+            'keywords': video_details.get('keywords', []),
+            'is_live': video_details.get('isLiveContent', False),
+            'upload_date': microformat.get('uploadDate', ''),
+            'tags': microformat.get('tags', [])
+        }
+    except:
+        return {}
+
+def search_youtube(query, max_results=20):
+    try:
+        search_url = "https://www.youtube.com/youtubei/v1/search"
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+        }
+        payload = {
+            "context": {
+                "client": {
+                    "hl": "en",
+                    "gl": "US",
+                    "clientName": "WEB",
+                    "clientVersion": "2.20210721.00.00"
+                }
+            },
+            "query": query,
+            "params": "EgIQAQ%3D%3D"
+        }
+        response = requests.post(search_url, headers=headers, json=payload)
+        data = response.json()
+        videos = []
+        contents = data.get('contents', {}).get('twoColumnSearchResultsRenderer', {}).get('primaryContents', {}).get('sectionListRenderer', {}).get('contents', [{}])
+        
+        for section in contents:
+            items = section.get('itemSectionRenderer', {}).get('contents', [])
+            for item in items:
+                if 'videoRenderer' in item and len(videos) < max_results:
+                    video = item['videoRenderer']
+                    video_id = video.get('videoId', '')
+                    title = video.get('title', {}).get('runs', [{}])[0].get('text', '')
+                    channel = video.get('ownerText', {}).get('runs', [{}])[0].get('text', '')
+                    view_count = video.get('viewCountText', {}).get('simpleText', '')
+                    published_time = video.get('publishedTimeText', {}).get('simpleText', '')
+                    duration = video.get('lengthText', {}).get('simpleText', '')
+                    thumbnails = video.get('thumbnail', {}).get('thumbnails', [])
+                    thumbnail_url = thumbnails[-1]['url'] if thumbnails else ''
+                    details = get_video_details(video_id)
+                    
+                    videos.append({
+                        'video_id': video_id,
+                        'title': title,
+                        'url': f'https://www.youtube.com/watch?v={video_id}',
+                        'channel': {
+                            'name': channel,
+                            'url': f'https://www.youtube.com/channel/{video.get("channelId", "")}'
+                        },
+                        'views': view_count,
+                        'duration': duration,
+                        'published': published_time,
+                        'thumbnail': thumbnail_url,
+                        'stats': {
+                            'likes': details.get('likes', ''),
+                            'comment_count': details.get('comment_count', '')
+                        },
+                        'details': {
+                            'description': details.get('description', ''),
+                            'category': details.get('category', ''),
+                            'tags': details.get('tags', []),
+                            'is_live': details.get('is_live', False),
+                            'upload_date': details.get('upload_date', '')
+                        }
+                    })
+        return videos
+    except Exception as e:
+        return {'error': str(e)}
