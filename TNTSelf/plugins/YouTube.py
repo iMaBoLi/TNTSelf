@@ -189,11 +189,13 @@ async def ytsearchinline(event):
             vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
             audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
             buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
+            thumb = types.InputWebDocument(search["thumbnail"], 0, "image/jpg", [])
             answer = event.builder.article(
                 title=search["title"],
                 description=search["views"],
                 text=text,
                 buttons=buttons,
+                thumb=thumb,
             )
             answers.append(answer)
     await event.answer(answers)
