@@ -34,7 +34,7 @@ def get_video_info(video_id):
     views = video_details.get("viewCount")
     published = microformat.get("publishDate")
     description = video_details.get("shortDescription")
-    thumbnail = video_details.get("thumbnail", {}).get("thumbnails", [{}])[-1]["url"]
+    thumbnail = video_details.get("thumbnail", {}).get("thumbnails", [{}])[-1].get("url", "")
     duration = int(video_details.get("lengthSeconds", 0))
 
     # استخراج لایک‌ها (تقریبی از initialData)
