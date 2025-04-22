@@ -35,18 +35,17 @@ def yt_info(link, COOKIES):
 
         for fmt in result.get("formats", []):
             filesize = fmt.get("filesize") or fmt.get("filesize_approx")
-            if not filesize or not fmt.get("format_id"):
+            if not filesize or not fmt.get("format_id") or not fmt.get("format_note"):
                 continue
             has_audio = fmt.get("acodec") not in [None, "none"]
             has_video = fmt.get("vcodec") not in [None, "none"]
-            if not has_audio and not has_video:
-                continue
-            quality = fmt.get("format_note") or f"{fmt.get('height', '')}p"
+            quality = fmt.get("format_note")
             format_data = {
                 "format_id": fmt["format_id"],
                 "ext": fmt.get("ext"),
                 "filesize": filesize,
                 "height": fmt.get("height"),
+                "width": fmt.get("width"),
                 "tbr": fmt.get("tbr"),
             }
             if has_video and has_audio:
