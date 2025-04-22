@@ -46,13 +46,14 @@ def yt_info(link, COOKIES):
                 "format_id": fmt["format_id"],
                 "ext": fmt.get("ext"),
                 "filesize": filesize,
+                "height": fmt.get("height"),
                 "tbr": fmt.get("tbr"),
             }
             if has_video and has_audio:
                 result["video_formats"][quality] = format_data
             elif has_audio and not has_video:
                 result["audio_formats"][quality] = format_data
-        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
+        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: (x[1]["tbr"], x[1]["height"]), reverse=True))
         result["audio_formats"] = dict(sorted(result["audio_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
         return result, "Empty"
     except Exception as error:
