@@ -44,7 +44,7 @@ def yt_info(link, COOKIES):
             type = "PlayList"
         elif info.get("is_live", False):
             type = "Live"
-        jsoninfo = json.dumps(info, indent=False, ensure_ascii=False)
+        jsoninfo = json.dumps(info, indent=4, ensure_ascii=False)
         return jsoninfo, type, "None"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
