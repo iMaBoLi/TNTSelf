@@ -189,7 +189,7 @@ async def ytinfo(event):
         for row, video in enumerate(ytinfo["entries"]):
             link = video["original_url"]
             title = video["title"]
-            links += f"**{row + 1} -** ( [`{link}`] - `{title}` )\n"
+            links += f"**{row + 1} -** ( [`{link}`] - `{title}` )\n\n"
         await send.reply(links)
     os.remove(thumb)
     await event.delete()
