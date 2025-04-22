@@ -1,6 +1,5 @@
 from TNTSelf import client
 import yt_dlp
-from traceback import format_exc
 from urllib.parse import quote_plus
 import requests
 import json
@@ -11,17 +10,6 @@ import os
 MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
-    DESIRED_FORMATS = {
-        "144p": "160",
-        "240p": "133",
-        "360p": "134",
-        "480p": "135",
-        "720p": "136",
-        "1080p": "137",
-        "1440p": "400",
-        "2160p": "401",
-        "best_audio": "140"
-    }
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
@@ -32,12 +20,6 @@ def yt_info(link, COOKIES):
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         info = ydl.extract_info(link, download=False)
-        info["download_formats"] = {}
-        for fmt_name, fmt_id in DESIRED_FORMATS.items():
-            for fmt in info.get("formats", []):
-                if fmt.get("format_id") == fmt_id:
-                    info["download_formats"][fmt_name] = fmt_id
-                    break
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
@@ -47,7 +29,7 @@ def yt_info(link, COOKIES):
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, "Cookie Error"
-        return None, None, format_exc()[:3000]
+        return None, None, error
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
@@ -65,34 +47,8 @@ async def yt_audio(event, link, COOKIES):
     await client.functions.runcmd(cmd)
     return outfile
 
-def yt_search(query, COOKIES):
-    try:
-        ydl_opts = {
-            "cookiefile": COOKIES,
-            "quiet": True,
-            "no_warnings": True,
-            "extract_flat": False,
-            "format": "(bestvideo[vcodec^=h264]/bestvideo)[height<=1080]+(bestaudio[acodec^=aac]/bestaudio)/best",
-            "ignore_no_formats_error": True,
-        }
-        ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(link, download=False)
-        type = "Solo"
-        if info.get("playlist_count", None):
-            type = "PlayList"
-        elif info.get("is_live", False):
-            type = "Live"
-        return info, type, "None"
-    except Exception as error:
-        if "Sign in to confirm you’re not a bot" in str(error):
-            return None, None, "Cookie Error"
-        return None, None, format_exc()[:3000]
-
-def search_youtube(query, max_results=20, quote=True):
-    if quote:
-        search_url = f"https://www.youtube.com/results?search_query={query}&hl=en&gl=US"
-    else:
-        search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
+def search_youtube(query, max_results=50):
+    search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
     headers = {
         "User-Agent": client.UAGS(),
     }
