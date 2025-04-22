@@ -1,6 +1,7 @@
 from TNTSelf import client
 import yt_dlp
 from urllib.parse import quote_plus
+from traceback import format_exc
 import requests
 import json
 import secrets
@@ -51,19 +52,16 @@ def yt_info(link, COOKIES):
                 "has_video": has_video,
             }
             if has_video and has_audio:
-                quality_key = format_data["quality"]
-                existing = result["video_formats"].get(quality_key)
-                if not existing or format_data["tbr"] > existing["tbr"]:
-                    result["video_formats"][quality_key] = format_data
+                result["video_formats"].append(format_data)
             elif has_audio and not has_video:
                 result["audio_formats"].append(format_data)
-        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
+        result["video_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
         result["audio_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
         return result, "Empty"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, "Cookie Error"
-        return None, str(error)
+        return None, str(format_exc())
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
