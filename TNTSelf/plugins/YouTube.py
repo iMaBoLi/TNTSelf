@@ -3,6 +3,7 @@ from telethon import functions, types, Button
 import os
 import time
 import re
+import secrets
 
 __INFO__ = {
     "Category": "Usage",
@@ -164,7 +165,8 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = event.client.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
+    token = secrets.token_hex(nbytes=5)
+    thumb = event.client.PATH + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
