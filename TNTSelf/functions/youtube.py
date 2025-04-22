@@ -7,7 +7,7 @@ import json
 import re
 import os
 
-DOWNLOAD = "yt-dlp -o '{outfile}' --write-thumbnail -f {formatid} {videoid} --cookies {cookies}"
+DOWNLOAD = "yt-dlp -o '{outfile}' -f {formatid} {videoid} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
     try:
