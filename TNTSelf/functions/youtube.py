@@ -8,7 +8,7 @@ import secrets
 import re
 import os
 
-MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
+DOWNLOAD = "yt-dlp -o '{outfile}' --write-thumbnail -f {formatid} {videoid} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
     try:
@@ -60,21 +60,13 @@ def yt_info(link, COOKIES):
             return None, "Cookie"
         return None, str(format_exc())
 
-async def yt_video(event, link, COOKIES):
-    videoid = link[-11:]
+async def yt_download(videoid, formatid, outfile, COOKIES):
     token = secrets.token_hex(nbytes=5)
-    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
-    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link, cookies=COOKIES)
-    await client.functions.runcmd(cmd)
-    return outfile
-
-async def yt_audio(event, link, COOKIES):
-    videoid = link[-11:]
-    token = secrets.token_hex(nbytes=5)
-    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
-    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link, cookies=COOKIES)
-    await client.functions.runcmd(cmd)
-    return outfile
+    CMD = DOWNLOAD.format(outfile=outfile, formatid=formatid, videoid=videoid, cookies=COOKIES)
+    await client.functions.runcmd(CMD)
+    if os.path.exists(outfile):
+        return outfile
+    return None
 
 def search_youtube(query, max_results=50):
     search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
