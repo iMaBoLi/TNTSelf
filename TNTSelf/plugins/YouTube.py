@@ -97,55 +97,6 @@ async def setytcookie(event):
     COOKIES = event.client.PATH + "youtube-cookies.txt"
     await event.client.download_media(event.reply_message, COOKIES)
     await event.edit(client.getstrings(STRINGS)["savecookie"])  
-    
-@client.Command(command="Yt(Video|Audio) (.*)")
-async def ytdownloader(event):
-    await event.edit(client.STRINGS["wait"])
-    link = event.pattern_match.group(2)
-    checklink = YTREGEX.search(link)
-    if not checklink:
-        return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    downtype = event.pattern_match.group(1).title()
-    ytinfo, type, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie":
-        return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error != "None":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
-    if not ytinfo:
-        return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    if type == "PlayList":
-        return await event.edit(client.getstrings(STRINGS)["plistlink"].format(link))
-    if type == "Live":
-        return await event.edit(client.getstrings(STRINGS)["livelink"].format(link))
-    if downtype == "Video":
-        await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
-        file = await client.functions.yt_video(event, link, COOKIES)
-        filename = ytinfo["title"] + ".mp4"
-        attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=ytinfo["width"], h=ytinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
-    elif downtype == "Audio":
-        await event.edit(client.getstrings(STRINGS)["downaudio"].format(link))
-        file = await client.functions.yt_audio(event, link, COOKIES)
-        filename = ytinfo["title"] + ".mp3"
-        attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = event.client.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
-    thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-    await client.functions.download_file(thumburl, thumb)
-    filesize = os.path.getsize(file)
-    filesize = client.functions.convert_bytes(filesize)
-    caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], filesize, client.functions.convert_time(ytinfo["duration"]))
-    callback = event.progress(event, upload=True, filename=filename)
-    uploadfile = await event.client.fast.upload(file, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
-    os.remove(file)
-    os.remove(thumb)
-    await event.delete()
 
 @client.Command(command="YtDown (.*)")
 async def ytdown(event):
@@ -237,7 +188,7 @@ async def youtubedowninline(event):
             break
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
-        buttons += videobuttons
+        buttons += audiobuttons
 
     if buttons:
         thumb = event.client.user.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
@@ -380,7 +331,7 @@ async def youtubesearch(event):
 @client.Inline(pattern=r"YouTubeSearch\:(.*)")
 async def youtubesearchinline(event):
     query = event.pattern_match.group(1)
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     searchs, error = client.functions.yt_search(query)
     if error == "Cookie":
         text = client.getstrings(STRINGS)["invcookie"]
