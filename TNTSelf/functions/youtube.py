@@ -50,7 +50,7 @@ async def yt_audio(event, link, COOKIES):
     await client.functions.runcmd(cmd)
     return outfile
 
-def search_youtube(query, max_results=50, quote=True):
+def search_youtube(query, max_results=20, quote=True):
     if quote:
         search_url = f"https://www.youtube.com/results?search_query={query}&hl=en&gl=US"
     else:
