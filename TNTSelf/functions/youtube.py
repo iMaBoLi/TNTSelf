@@ -28,7 +28,6 @@ def yt_info(link, COOKIES):
             "quiet": True,
             "no_warnings": True,
             "extract_flat": False,
-            "format": "(bestvideo[vcodec^=h264]/bestvideo)[height<=1080]+(bestaudio[acodec^=aac]/bestaudio)/best",
             "ignore_no_formats_error": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
