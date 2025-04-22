@@ -16,13 +16,9 @@ def yt_info(link, COOKIES):
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
-            "extract_flat": "in_playlist",
-            "default_search": "ytsearch",
-            "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(f"ytsearch:{link}", download=False)
-        info = info["entries"][0]
+        info = ydl.extract_info(link, download=False)
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
@@ -50,7 +46,7 @@ async def yt_audio(event, link, COOKIES):
     await client.functions.runcmd(cmd)
     return outfile
 
-def search_youtube(query, max_results=50, quote=True):
+def search_youtube(query, max_results=50, quote=True, play):
     if quote:
         search_url = f"https://www.youtube.com/results?search_query={query}&hl=en&gl=US"
     else:
