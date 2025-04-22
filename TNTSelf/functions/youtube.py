@@ -38,7 +38,7 @@ def yt_info(link, COOKIES):
                 continue
             has_audio = fmt.get("acodec") not in [None, "none"]
             has_video = fmt.get("vcodec") not in [None, "none"]
-            quality = fmt.get("format_note")
+            quality = fmt.get("format_note").title()
             format_data = {
                 "format_id": fmt["format_id"],
                 "ext": fmt.get("ext"),
