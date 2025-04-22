@@ -32,7 +32,7 @@ def yt_info(link, COOKIES):
             "ignore_no_formats_error": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(link, download=False)
+        info, _ = ydl.extract_info(link, download=False)
         info["download_formats"] = {}
         for fmt_name, fmt_id in DESIRED_FORMATS.items():
             for fmt in info.get("formats", []):
