@@ -162,22 +162,22 @@ async def ytinfo(event):
     await event.delete()
 
 @client.Command(command="YtSearch (.*)")
-async def ytsearch(event):
+async def youtubesearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
-    message = "@" + client.bot.me.username + " " + "YTSearch:" + query
+    message = "@" + client.bot.me.username + " " + "YouTubeSearch:" + query
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
     await event.delete()
 
-@client.Inline(pattern="YTSearch\\:(.*)")
-async def ytsearchinline(event):
+@client.Inline(pattern="YouTubeSearch\\:(.*)")
+async def youtubesearchinline(event):
     query = event.pattern_match.group(1)
     answers = []
     searchs = client.functions.search_youtube(query)
     if not searchs:
         text = client.getstrings(STRINGS)["notsearch"].format(query)
         answer = event.builder.article(
-            title="• Not Youtube Result •",
+            title="• Not Youtube Result! •",
             text=text,
         )
         answers.append(answer)
