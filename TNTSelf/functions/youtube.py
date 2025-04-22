@@ -43,7 +43,7 @@ def yt_info(link, COOKIES):
             type = "PlayList"
         elif info.get("is_live", False):
             type = "Live"
-        jsoninfo = json.loads(jsoninfo)
+        jsoninfo = json.loads(info)
         jsoninfo = json.dumps(jsoninfo, indent=4, ensure_ascii=False)
         return jsoninfo, type, "None"
     except Exception as error:
