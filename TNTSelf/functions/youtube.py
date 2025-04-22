@@ -4,7 +4,6 @@ from urllib.parse import quote_plus
 from traceback import format_exc
 import requests
 import json
-import secrets
 import re
 import os
 
@@ -61,7 +60,6 @@ def yt_info(link, COOKIES):
         return None, str(format_exc())
 
 async def yt_download(videoid, formatid, outfile, COOKIES):
-    token = secrets.token_hex(nbytes=5)
     CMD = DOWNLOAD.format(outfile=outfile, formatid=formatid, videoid=videoid, cookies=COOKIES)
     await client.functions.runcmd(CMD)
     if os.path.exists(outfile):
