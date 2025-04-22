@@ -166,7 +166,7 @@ async def ytdown(event):
     await event.delete()
 
 @client.Inline(pattern=r"YouTubeDownload\:(.*)")
-async def youtubesearchinline(event):
+async def youtubedowninline(event):
     link = event.pattern_match.group(1)
     COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     ytinfo, error = client.functions.yt_info(link, COOKIES)
@@ -250,7 +250,6 @@ async def youtubesearchinline(event):
             buttons=buttons,
         )
         await event.answer([answer])
-        os.remove(thumb)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
