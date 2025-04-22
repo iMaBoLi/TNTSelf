@@ -365,6 +365,13 @@ async def ytinfo(event):
 @client.Command(command="YtSearch (.*)")
 async def youtubesearch(event):
     await event.edit(client.STRINGS["wait"])
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    if not os.path.exists(COOKIES):
+        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notcookie"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(COOKIES)
     query = event.pattern_match.group(1)
     message = "@" + client.bot.me.username + " " + "YouTubeSearch:" + query
     await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
@@ -373,30 +380,53 @@ async def youtubesearch(event):
 @client.Inline(pattern=r"YouTubeSearch\:(.*)")
 async def youtubesearchinline(event):
     query = event.pattern_match.group(1)
-    answers = []
-    searchs = client.functions.search_youtube(query)
-    if not searchs:
-        text = client.getstrings(STRINGS)["notsearch"].format(query)
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    searchs, error = client.functions.yt_search(query)
+    if error == "Cookie":
+        text = client.getstrings(STRINGS)["invcookie"]
         answer = event.builder.article(
-            title="• Not Youtube Result! •",
+            title="• Invalid Youtube Cookies! •",
             text=text,
         )
-        answers.append(answer)
+        await event.answer([answer])
+    elif error != "Empty":
+        text = client.getstrings(STRINGS)["infoerror"].format(error)
+        answer = event.builder.article(
+            title="• Error Youtube Info! •",
+            text=text,
+        )
+        await event.answer([answer])
+    elif not searchs:
+        text = client.getstrings(STRINGS)["notsearch"].format(query)
+        answer = event.builder.article(
+            title="• Not Youtube Search! •",
+            text=text,
+        )
+        await event.answer([answer])
     else:
+        answers = []
         for search in searchs:
-            link = search["url"]
-            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["views"], search["published"], search["duration"], search["channel"])
+            
+            link = search["original_url"]
+            
+            title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+            uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
+            published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
+            caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
-            vidshare = f"http://t.me/share/text?text={client.CMD}YtVideo+{link}"
-            audshare = f"http://t.me/share/text?text={client.CMD}YtAudio+{link}"
-            buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download Video •", url=vidshare)], [Button.url("• Download Audio •", url=audshare)]]
-            thumb = types.InputWebDocument(search["thumbnail"], 0, "image/jpg", [])
+            downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
+          
+            buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
+            
+            thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
+        
             answer = event.builder.article(
                 title=search["title"],
-                description=search["views"],
+                description=("{:,}".format(search["view_count"])) + " views",
                 text=text,
                 buttons=buttons,
                 thumb=thumb,
             )
             answers.append(answer)
-    await event.answer(answers)
+        await event.answer(answers)
