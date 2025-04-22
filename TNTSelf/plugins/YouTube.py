@@ -97,7 +97,7 @@ async def setytcookie(event):
 @client.Command(command="Yt(Video|Audio) (.*)")
 async def ytdownloader(event):
     await event.edit(client.STRINGS["wait"])
-    link = event.pattern_match.group(1)
+    link = event.pattern_match.group(2)
     checklink = YTREGEX.search(link)
     if not checklink:
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
