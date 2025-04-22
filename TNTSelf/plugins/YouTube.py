@@ -53,9 +53,9 @@ STRINGS = {
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Description:** ( `{}` )",
-    "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} Views:** ( `{}` )\n**{STR} Is Live:** ( `YES` )\n\n**{STR} Uploader:** ( {} )",
+    "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "searchclick": "**{STR} Click To Follow Button To Get Search Results For Query:** ( `{}` )",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Published:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
@@ -134,20 +134,19 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    #thumb = event.client.PATH + f"THUMB-{ytinfo['id']}.jpg"
-    thumb=None
+    thumb = event.client.PATH + f"THUMB-{ytinfo['id']}.jpg"
+    thumburl = ytinfo["thumbnails"][-1]["url"]
+    await client.functions.download_file(thumburl, thumb)
+    title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+    uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
     if type == "Solo":
-        title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
-        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["view_count"], client.functions.convert_time(ytinfo["duration"]), uploader)
+        published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
+        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     elif type == "PlayList":
-        title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
-        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["view_count"], type, ytinfo["playlist_count"], uploader)
+        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["id"], ytinfo["view_count"], type, ytinfo["playlist_count"], uploader)
     elif type == "Live":
-        title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
-        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["view_count"], uploader)
+        published = client.functions.convert_time(time.time() - ytinfo["release_timestamp"])
+        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["concurrent_view_count"], ytinfo["like_count"], published, uploader)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = ytinfo["description"]
     desctext = client.getstrings(STRINGS)["description"].format(description)
@@ -156,7 +155,7 @@ async def ytinfo(event):
     if type == "PlayList":
         links = client.getstrings(STRINGS)["plistlinks"]
         for row, video in enumerate(ytinfo["entries"]):
-            link = "https://www.youtube.com/watch?v=" + video["id"]
+            link = video["original_url"]
             links += f"**{row + 1} -** `{link}`\n"
         await send.reply(links)
     os.remove(thumb)
