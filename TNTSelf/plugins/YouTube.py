@@ -21,14 +21,8 @@ __INFO__ = {
                     "<Text>": "Query For Search",
                 },
             },
-            "{CMD}YtVideo <Link>": {
-                "Help": "To Download Video",
-                "Input": {
-                    "<Link>": "Link Of Youtube",
-                },
-            },
-            "{CMD}YtAudio <Link>": {
-                "Help": "To Download Audio",
+            "{CMD}YtDown <Link>": {
+                "Help": "To Download Video Or Audio",
                 "Input": {
                     "<Link>": "Link Of Youtube",
                 },
