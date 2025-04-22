@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import functions, types, Button
 import os
 import time
+import re
 
 __INFO__ = {
     "Category": "Usage",
@@ -46,6 +47,7 @@ STRINGS = {
     "savecookie": "**{STR} The Youtube Cookie File Has Been Saved!**",
     "notcookie": "**{STR} The Youtube Cookie File Is Not Saved!**",
     "invcookie": "**{STR} The Youtube Cookie File Is Invalid!**",
+    "notytlink": "**{STR} The Entered Link** ( `{}` ) **Is Not Youtube Link!**",
     "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
     "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
@@ -62,6 +64,25 @@ STRINGS = {
     "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Published:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
 }
 
+YTREGEX = re.compile(
+    r"""(?x)
+    (?:https?:\/\/)?
+    (?:www\.)?
+    (?:m\.)?
+    (?:youtube\.com|youtu\.be)\/
+    (?:
+        (?:watch\?v=|
+        embed\/|
+        v\/|
+        shorts\/|
+        live\/|
+        playlist\?list=|
+        @[\w\-]+\/live)
+    )?
+    ([\w\-]{11,})
+    """
+)
+
 @client.Command(command="SetYTCookie")
 async def setytcookie(event):
     await event.edit(client.STRINGS["wait"])
@@ -76,6 +97,10 @@ async def setytcookie(event):
 @client.Command(command="Yt(Video|Audio) (.*)")
 async def ytdownloader(event):
     await event.edit(client.STRINGS["wait"])
+    link = event.pattern_match.group(1)
+    checklink = YTREGEX.search(link)
+    if not checklink:
+        return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
     COOKIES = event.client.PATH + "youtube-cookies.txt"
     if not os.path.exists(COOKIES):
         info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
@@ -84,7 +109,6 @@ async def ytdownloader(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     downtype = event.pattern_match.group(1).title()
-    link = event.pattern_match.group(2)
     ytinfo, type, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
@@ -120,6 +144,10 @@ async def ytdownloader(event):
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
     await event.edit(client.STRINGS["wait"])
+    link = event.pattern_match.group(1)
+    checklink = YTREGEX.search(link)
+    if not checklink:
+        return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
     COOKIES = event.client.PATH + "youtube-cookies.txt"
     if not os.path.exists(COOKIES):
         info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
@@ -127,7 +155,6 @@ async def ytinfo(event):
             return await event.edit(client.getstrings(STRINGS)["notcookie"])
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
-    link = event.pattern_match.group(1)
     ytinfo, type, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
