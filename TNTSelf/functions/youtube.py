@@ -8,7 +8,7 @@ import secrets
 import re
 import os
 
-MAIN = "yt-dlp -o "{outfile}" --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
+MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
     DESIRED_FORMATS = {
