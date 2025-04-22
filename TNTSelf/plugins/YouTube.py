@@ -211,23 +211,21 @@ async def youtubesearchinline(event):
     buttons = []
     
     videobuttons = []
-    for vformat in ytinfo["video_formats"]:
-        quality = vformat["quality"]
-        formatid = vformat["format_id"]
-        filesize = client.functions.convert_bytes(vformat["filesize"])
-        name = f"• {quality} ( {filesize} ) •"
-        data = f"YTD:V:{videoid}:{formatid}:{quality}"
+    for vquality in ytinfo["video_formats"]:
+        formatid = ytinfo["video_formats"][vquality]["format_id"]
+        filesize = client.functions.convert_bytes(ytinfo["video_formats"][vquality]["filesize"])
+        name = f"• {vquality} ( {filesize} ) •"
+        data = f"YTD:V:{videoid}:{formatid}:{vquality}"
         videobuttons.append(Button.inline(name, data))
     if videobuttons:
         videobuttons = list(client.functions.chunks(videobuttons, 2))
 
     audiobuttons = []
-    for aformat in ytinfo["audio_formats"]:
-        quality = aformat["quality"]
-        formatid = aformat["format_id"]
-        filesize = client.functions.convert_bytes(aformat["filesize"])
-        name = f"• {quality} ( {filesize} ) •"
-        data = f"YTD:A:{videoid}:{formatid}:{quality}"
+    for aquality in ytinfo["audio_formats"]:
+        formatid = ytinfo["audio_formats"][aquality]["format_id"]
+        filesize = client.functions.convert_bytes(ytinfo["audio_formats"][aquality]["filesize"])
+        name = f"• {aquality} ( {filesize} ) •"
+        data = f"YTD:A:{videoid}:{formatid}:{aquality}"
         audiobuttons.append(Button.inline(name, data))
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
