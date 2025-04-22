@@ -30,33 +30,30 @@ def yt_info(link, COOKIES):
             type = "Solo"
         result["type"] = type
 
-        result["video_formats"] = []
-        result["audio_formats"] = []
+        result["video_formats"] = {}
+        result["audio_formats"] = {}
 
         for fmt in result.get("formats", []):
             filesize = fmt.get("filesize") or fmt.get("filesize_approx")
-            if not filesize or not fmt.get("format_id") or fmt.get("ext") != "mp4":
+            if not filesize or not fmt.get("format_id") or not fmt.get("format_note"):
                 continue
-            has_audio = fmt.get("acodec") != "none"
-            has_video = fmt.get("vcodec") != "none"
-            if not has_audio and not has_video:
-                continue
+            has_audio = fmt.get("acodec") not in [None, "none"]
+            has_video = fmt.get("vcodec") not in [None, "none"]
+            quality = fmt.get("format_note")
             format_data = {
                 "format_id": fmt["format_id"],
                 "ext": fmt.get("ext"),
-                "quality": fmt.get("format_note") or f"{fmt.get('height', '')}p",
                 "filesize": filesize,
-                "fps": fmt.get("fps"),
+                "height": fmt.get("height"),
+                "width": fmt.get("width"),
                 "tbr": fmt.get("tbr"),
-                "has_audio": has_audio,
-                "has_video": has_video,
             }
             if has_video and has_audio:
-                result["video_formats"].append(format_data)
+                result["video_formats"][quality] = format_data
             elif has_audio and not has_video:
-                result["audio_formats"].append(format_data)
-        result["video_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
-        result["audio_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
+                result["audio_formats"][quality] = format_data
+        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: (x[1]["tbr"], x[1]["height"]), reverse=True))
+        result["audio_formats"] = dict(sorted(result["audio_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
         return result, "Empty"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
