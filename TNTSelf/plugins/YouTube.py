@@ -283,10 +283,10 @@ async def ytinfo(event):
             return await event.edit(client.getstrings(STRINGS)["notcookie"])
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
-    ytinfo, type, error = client.functions.yt_info(link, COOKIES)
+    ytinfo, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie Error":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error != "None":
+    elif error != "Empty":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
@@ -296,12 +296,12 @@ async def ytinfo(event):
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-    if type == "Solo":
+    if ytinfo["type"] == "Solo":
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
         caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
-    elif type == "PlayList":
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["id"], ytinfo["view_count"], type, ytinfo["playlist_count"], uploader)
-    elif type == "Live":
+    elif ytinfo["type"] == "PlayList":
+        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["type"], ytinfo["playlist_count"], uploader)
+    elif ytinfo["type"] == "Live":
         published = client.functions.convert_time(time.time() - ytinfo["release_timestamp"])
         caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["concurrent_view_count"], ytinfo["like_count"], published, uploader)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
@@ -309,7 +309,7 @@ async def ytinfo(event):
         description = str(ytinfo["description"])[:3000]
         desctext = client.getstrings(STRINGS)["description"].format(description)
         await send.reply(desctext)
-    if type == "PlayList":
+    if ytinfo["type"] == "PlayList":
         links = client.getstrings(STRINGS)["plistlinks"]
         for row, video in enumerate(ytinfo["entries"]):
             link = video["original_url"]
