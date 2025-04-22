@@ -257,6 +257,7 @@ async def youtubedowninline(event):
             buttons=buttons,
         )
         await event.answer([answer])
+        os.remove(thumb)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
