@@ -66,6 +66,30 @@ async def yt_download(videoid, formatid, outfile, COOKIES):
         return outfile
     return None
 
+def yt_search(query, COOKIES):
+    try:
+        ydl_opts = {
+            "cookiefile": COOKIES,
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": False,
+            "ignore_no_formats_error": True,
+            "force_generic_extractor": True,
+        }
+        ydl = yt_dlp.YoutubeDL(ydl_opts)
+        search_url = f"ytsearch30:{query}"
+        result = ydl.extract_info(search_url, download=False)
+
+        if not result or not result.get("entries"):
+            return None, "NoResults"
+
+        return result["entries"], "Empty"
+
+    except Exception as error:
+        if "Sign in to confirm you’re not a bot" in str(error):
+            return None, "Cookie"
+        return None, str(format_exc())
+
 def search_youtube(query, max_results=50):
     search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
     headers = {
