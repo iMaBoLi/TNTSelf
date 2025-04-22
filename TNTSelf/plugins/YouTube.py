@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import functions, types, Button
 import os
+import time
 
 __INFO__ = {
     "Category": "Usage",
