@@ -185,21 +185,23 @@ async def youtubedowninline(event):
         buttons += audiobuttons
 
     if buttons:
-        thumb = event.client.user.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
         thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-        await client.functions.download_file(thumburl, thumb)
 
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
         caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
-        answer = event.builder.photo(
-            thumb,
+        thumb = types.InputWebDocument(thumburl, 0, "image/jpg", [])
+
+        answer = event.builder.article(
+            title=ytinfo["title"],
             text=caption,
             buttons=buttons,
+            thumb=thumb,
+            content=thumb,
         )
-        await event.answer([answer])
+        await event.answer([answer], cache_time=0)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
