@@ -51,6 +51,9 @@ STRINGS = {
     "notytlink": "**{STR} The Entered Link** ( `{}` ) **Is Not Youtube Link!**",
     "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
     "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
+    "notinfo": "**{STR} The Youtube Information For Link** ( `{}` ) **Is Not Founded!**",
+    "notsupport": "**{STR} The Entered Youtube {} Link** ( `{}` ) **Is Not Supported!**",
+    "notytlink": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Not Formats For Download!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
     "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
@@ -143,6 +146,121 @@ async def ytdownloader(event):
     os.remove(file)
     os.remove(thumb)
     await event.delete()
+
+@client.Command(command="YtDown (.*)")
+async def ytdown(event):
+    await event.edit(client.STRINGS["wait"])
+    link = event.pattern_match.group(1)
+    checklink = YTREGEX.search(link)
+    if not checklink:
+        return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
+    COOKIES = event.client.PATH + "youtube-cookies.txt"
+    if not os.path.exists(COOKIES):
+        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notcookie"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(COOKIES)
+    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{link}")
+    await res[0].click(event.chat_id)
+    await event.delete()
+
+@client.Inline(pattern=r"YouTubeDownload\:(.*)")
+async def youtubesearchinline(event):
+    link = event.pattern_match.group(1)
+    answers = []
+    ytinfo, error = client.functions.yt_info(link, COOKIES)
+    if error == "Cookie":
+        text = client.getstrings(STRINGS)["invcookie"]
+        answer = event.builder.article(
+            title="• Invalid Youtube Cookies! •",
+            text=text,
+        )
+        await event.answer([answer])
+    elif error == "Link":
+        text = client.getstrings(STRINGS)["linkinv"].format(link)
+        answer = event.builder.article(
+            title="• Invalid Youtube Link! •",
+            text=text,
+        )
+        await event.answer([answer])
+    elif error != "Empty":
+        text = client.getstrings(STRINGS)["infoerror"].format(error)
+        answer = event.builder.article(
+            title="• Error Youtube Info! •",
+            text=text,
+        )
+        await event.answer([answer])
+    elif not ytinfo:
+        text = client.getstrings(STRINGS)["notinfo"].format(link)
+        answer = event.builder.article(
+            title="• Not Youtube Info! •",
+            text=text,
+        )
+        await event.answer([answer])
+    if ytinfo["type"] in ["PlayList", "Live"]:
+        text = client.getstrings(STRINGS)["notsupport"].format(ytinfo["type"], link)
+        answer = event.builder.article(
+            title="• Not Support Link! •",
+            text=text,
+        )
+        await event.answer([answer])
+    
+    videoid = ytinfo["id"]
+        
+    buttons = []
+    
+    videobuttons = []
+    for vformat in ytinfo["video_formats"]:
+        quality = vformat["quality"]
+        formatid = vformat["format_id"]
+        filesize = client.functions.convert_bytes(vformat["filesize"])
+        name = f"• {quality} ( {filesize} ) •"
+        data = f"YTD:V:{videoid}:{formatid}:{quality}"
+        videobuttons.append(Button.inline(name, data))
+    if videobuttons:
+        videobuttons = list(client.functions.chunks(videobuttons, 2))
+
+    audiobuttons = []
+    for aformat in ytinfo["audio_formats"]:
+        quality = aformat["quality"]
+        formatid = aformat["format_id"]
+        filesize = client.functions.convert_bytes(aformat["filesize"])
+        name = f"• {quality} ( {filesize} ) •"
+        data = f"YTD:A:{videoid}:{formatid}:{quality}"
+        audiobuttons.append(Button.inline(name, data))
+    if audiobuttons:
+        audiobuttons = list(client.functions.chunks(audiobuttons, 2))
+        
+    buttons = videobuttons + audiobuttons
+
+    if buttons:
+        token = secrets.token_hex(nbytes=5)
+
+        thumb = event.client.PATH + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
+        thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
+        await client.functions.download_file(thumburl, thumb)
+
+        title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
+        published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
+        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+    
+        uptime = await event.client.user.upload_file(thumb)
+        answer = event.builder.photo(
+            upthumb,
+            text=caption,
+            buttons=buttons,
+        )
+        os.remove(thumb)
+        await event.answer([answer])
+    else:
+        text = client.getstrings(STRINGS)["notformat"].format(link)
+        answer = event.builder.article(
+            title="• Not Format For Download! •",
+            text=text,
+        )
+        await event.answer([answer])
 
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
