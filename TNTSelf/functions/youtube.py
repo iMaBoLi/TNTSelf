@@ -11,6 +11,63 @@ import os
 MAIN = "yt-dlp -o "{outfile}" --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
+    DESIRED_FORMATS = {
+        "144p": "160",
+        "240p": "133",
+        "360p": "134",
+        "480p": "135",
+        "720p": "136",
+        "1080p": "137",
+        "1440p": "400",
+        "2160p": "401",
+        "best_audio": "140"
+    }
+    try:
+        ydl_opts = {
+            "cookiefile": COOKIES,
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": False,
+            "format": "(bestvideo[vcodec^=h264]/bestvideo)[height<=1080]+(bestaudio[acodec^=aac]/bestaudio)/best",
+            "ignore_no_formats_error": True,
+        }
+        ydl = yt_dlp.YoutubeDL(ydl_opts)
+        info = ydl.extract_info(link, download=False)
+        info["download_formats"] = {}
+        for fmt_name, fmt_id in DESIRED_FORMATS.items():
+            for fmt in info.get("formats", []):
+                if fmt.get("format_id") == fmt_id:
+                    info["download_formats"][fmt_name] = fmt_id
+                    break
+        type = "Solo"
+        if info.get("playlist_count", None):
+            type = "PlayList"
+        elif info.get("is_live", False):
+            type = "Live"
+        jsoninfo = json.dumps(info, indent=False, ensure_ascii=False)
+        return jsoninfo, type, "None"
+    except Exception as error:
+        if "Sign in to confirm you’re not a bot" in str(error):
+            return None, None, "Cookie Error"
+        return None, None, format_exc()[:3000]
+
+async def yt_video(event, link, COOKIES):
+    videoid = link[-11:]
+    token = secrets.token_hex(nbytes=5)
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
+    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link, cookies=COOKIES)
+    await client.functions.runcmd(cmd)
+    return outfile
+
+async def yt_audio(event, link, COOKIES):
+    videoid = link[-11:]
+    token = secrets.token_hex(nbytes=5)
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
+    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link, cookies=COOKIES)
+    await client.functions.runcmd(cmd)
+    return outfile
+
+def yt_search(query, COOKIES):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
@@ -32,22 +89,6 @@ def yt_info(link, COOKIES):
         if "Sign in to confirm you’re not a bot" in str(error):
             return None, None, "Cookie Error"
         return None, None, format_exc()[:3000]
-
-async def yt_video(event, link, COOKIES):
-    videoid = link[-11:]
-    token = secrets.token_hex(nbytes=5)
-    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
-    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link, cookies=COOKIES)
-    await client.functions.runcmd(cmd)
-    return outfile
-
-async def yt_audio(event, link, COOKIES):
-    videoid = link[-11:]
-    token = secrets.token_hex(nbytes=5)
-    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
-    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link, cookies=COOKIES)
-    await client.functions.runcmd(cmd)
-    return outfile
 
 def search_youtube(query, max_results=20, quote=True):
     if quote:
