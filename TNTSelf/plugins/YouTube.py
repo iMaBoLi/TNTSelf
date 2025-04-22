@@ -134,7 +134,8 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = await client.functions.yt_thumb(event, ytinfo)
+    #thumb = event.client.PATH + f"THUMB-{ytinfo['id']}.jpg"
+    thumb=None
     if type == "Solo":
         title = f'[{ytinfo["title"]}]({ytinfo["url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
