@@ -32,7 +32,7 @@ def yt_info(link, COOKIES):
         result["video_formats"] = []
         result["audio_formats"] = []
 
-        for fmt in info.get("formats", []):
+        for fmt in result.get("formats", []):
             filesize = fmt.get("filesize") or fmt.get("filesize_approx")
             if not filesize or not fmt.get("format_id") or fmt.get("ext") != "mp4":
                 continue
