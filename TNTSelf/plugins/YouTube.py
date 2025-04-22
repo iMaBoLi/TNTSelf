@@ -114,7 +114,7 @@ async def ytdownloader(event):
         await get.download_media(COOKIES)
     downtype = event.pattern_match.group(1).title()
     ytinfo, type, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie Error":
+    if error == "Cookie":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
     elif error != "None":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
@@ -217,8 +217,14 @@ async def youtubedowninline(event):
         name = f"• {vquality} ( {filesize} ) •"
         data = f"YTD:V:{videoid}:{formatid}:{vquality}"
         videobuttons.append(Button.inline(name, data))
+        if len(videobuttons) >= 20:
+            break
     if videobuttons:
         videobuttons = list(client.functions.chunks(videobuttons, 2))
+        buttons += videobuttons
+
+    SPACE = "┈━━══━━┈"
+    buttons.append([Button.inline(SPACE, "Empty")])
 
     audiobuttons = []
     for aquality in ytinfo["audio_formats"]:
@@ -227,10 +233,11 @@ async def youtubedowninline(event):
         name = f"• {aquality} ( {filesize} ) •"
         data = f"YTD:A:{videoid}:{formatid}:{aquality}"
         audiobuttons.append(Button.inline(name, data))
+        if len(audiobuttons) >= 20:
+            break
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
-        
-    buttons = videobuttons + audiobuttons
+        buttons += videobuttons
 
     if buttons:
         token = secrets.token_hex(nbytes=5)
