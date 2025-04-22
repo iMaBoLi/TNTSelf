@@ -1,83 +1,102 @@
-import re
+from TNTSelf import client
+import yt_dlp
+from traceback import format_exc
+from urllib.parse import quote_plus
 import requests
 import json
+import secrets
+import re
+import os
 
-headers = {
-    "User-Agent": "Mozilla/5.0"
-}
+MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
+THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
-def get_video_info(video_id):
-    url = f"https://www.youtube.com/watch?v={video_id}&hl=en&gl=US"
-    r = requests.get(url, headers=headers)
-    if r.status_code != 200:
-        return {"error": "Could not fetch video page"}
-
-    # استخراج ytInitialPlayerResponse
-    match = re.search(r'var ytInitialPlayerResponse = ({.*?});', r.text)
-    if not match:
-        return {"error": "Could not find player data"}
-    player_data = json.loads(match.group(1))
-
-    # استخراج ytInitialData (برای اطلاعات کامنت و لایک و کپشن)
-    match_data = re.search(r'var ytInitialData = ({.*?});</script>', r.text)
-    if not match_data:
-        return {"error": "Could not find initial data"}
-    data = json.loads(match_data.group(1))
-
-    video_details = player_data.get("videoDetails", {})
-    microformat = player_data.get("microformat", {}).get("playerMicroformatRenderer", {})
-
-    # استخراج اطلاعات
-    title = video_details.get("title")
-    channel = video_details.get("author")
-    channel_url = f"https://www.youtube.com/channel/{video_details.get('channelId')}"
-    views = video_details.get("viewCount")
-    published = microformat.get("publishDate")
-    description = video_details.get("shortDescription")
-    thumbnail = video_details.get("thumbnail", {}).get("thumbnails", [{}])[-1].get("url", "")
-    duration = int(video_details.get("lengthSeconds", 0))
-
-    # استخراج لایک‌ها (تقریبی از initialData)
+def yt_info(link, COOKIES):
     try:
-        video_secondary = data['contents']['twoColumnWatchNextResults']['results']['results']['contents']
-        for item in video_secondary:
-            if 'videoPrimaryInfoRenderer' in item:
-                primary = item['videoPrimaryInfoRenderer']
-                buttons = primary.get('videoActions', {}).get('menuRenderer', {}).get('topLevelButtons', [])
-                like_label = buttons[0]['toggleButtonRenderer']['defaultText']['accessibility']['accessibilityData']['label']
-                likes = re.search(r'([\d,\.]+)', like_label).group(1).replace(',', '')
-                break
-            else:
-                likes = "unknown"
-    except:
-        likes = "unknown"
+        ydl_opts = {
+            "cookiefile": COOKIES,
+            "quiet": True,
+            "extract_flat": "in_playlist",
+            "default_search": "ytsearch",
+            "noplaylist": True,
+        }
+        ydl = yt_dlp.YoutubeDL(ydl_opts)
+        info = ydl.extract_info(f"ytsearch:{link}", download=False)
+        info = info["entries"][0]
+        type = "Solo"
+        if info.get("playlist_count", None):
+            type = "PlayList"
+        elif info.get("is_live", False):
+            type = "Live"
+        return info, type, "None"
+    except Exception as error:
+        if "Sign in to confirm you’re not a bot" in str(error):
+            return None, None, "Cookie Error"
+        return None, None, format_exc()[:3000]
 
-    # استخراج تعداد کامنت
-    try:
-        comment_count = data['contents']['twoColumnWatchNextResults']['results']['results']['contents']
-        for item in comment_count:
-            if 'itemSectionRenderer' in item:
-                comment_section = item['itemSectionRenderer']
-                comment_count_text = comment_section.get('header', {}).get('commentsHeaderRenderer', {}).get('countText', {}).get('simpleText')
-                break
-            else:
-                comment_count_text = "unknown"
-    except:
-        comment_count_text = "unknown"
+async def yt_video(event, link, COOKIES):
+    videoid = link[-11:]
+    token = secrets.token_hex(nbytes=5)
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp4"
+    cmd = MAIN.format(outfile=outfile, format="best", size=client.MAX_SIZE, link=link, cookies=COOKIES)
+    await client.functions.runcmd(cmd)
+    return outfile
 
-    return {
-        "title": title,
-        "url": f"https://www.youtube.com/watch?v={video_id}",
-        "video_id": video_id,
-        "channel": channel,
-        "channel_url": channel_url,
-        "views": f"{views} views" if views else "unknown",
-        "published_date": published,
-        "duration_seconds": duration,
-        "thumbnail": thumbnail,
-        "likes": likes,
-        "comments": comment_count_text,
-        "description": description
+async def yt_audio(event, link, COOKIES):
+    videoid = link[-11:]
+    token = secrets.token_hex(nbytes=5)
+    outfile = event.client.PATH + "youtube/" + f"{token} - {videoid}.mp3"
+    cmd = MAIN.format(outfile=outfile, format="bestaudio", size=client.MAX_SIZE, link=link, cookies=COOKIES)
+    await client.functions.runcmd(cmd)
+    return outfile
+
+def search_youtube(query, max_results=50, quote=True):
+    if quote:
+        search_url = f"https://www.youtube.com/results?search_query={query}&hl=en&gl=US"
+    else:
+        search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
+    headers = {
+        "User-Agent": client.UAGS(),
     }
+    response = requests.get(search_url, headers=headers)
+    if response.status_code != 200:
+        return []
+    match = re.search(r"var ytInitialData = ({.*?});</script>", response.text)
+    if not match:
+        return []
+    data = json.loads(match.group(1))
+    try:
+        videos = []
+        contents = data["contents"]["twoColumnSearchResultsRenderer"]["primaryContents"]["sectionListRenderer"]["contents"]
+        for section in contents:
+            items = section.get("itemSectionRenderer", {}).get("contents", [])
+            for item in items:
+                video_data = item.get("videoRenderer")
+                if not video_data:
+                    continue
+                video_id = video_data.get("videoId")
+                title = video_data.get("title", {}).get("runs", [{}])[0].get("text", "")
+                url = f"https://www.youtube.com/watch?v={video_id}"
+                thumbnail = video_data.get("thumbnail", {}).get("thumbnails", [{}])[-1].get("url", "")
+                channel = video_data.get("ownerText", {}).get("runs", [{}])[0].get("text", "")
+                channel_url = "https://www.youtube.com" + video_data.get("ownerText", {}).get("runs", [{}])[0].get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
+                views = video_data.get("viewCountText", {}).get("simpleText", "نامشخص")
+                published = video_data.get("publishedTimeText", {}).get("simpleText", "نامشخص")
+                length = video_data.get("lengthText", {}).get("simpleText", "نامشخص")
+                videos.append({
+                    "title": title,
+                    "url": url,
+                    "video_id": video_id,
+                    "thumbnail": thumbnail,
+                    "channel": channel,
+                    "channel_url": channel_url,
+                    "views": views,
+                    "published": published,
+                    "duration": length
+                })
 
-# تست با یه آیدی ویدیو واقعی
+                if len(videos) >= max_results:
+                    return videos
+        return videos
+    except:
+        return []
