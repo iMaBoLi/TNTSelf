@@ -240,9 +240,7 @@ async def youtubedowninline(event):
         buttons += videobuttons
 
     if buttons:
-        token = secrets.token_hex(nbytes=5)
-
-        thumb = event.client.user.PATH + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
+        thumb = event.client.user.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
         thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
         await client.functions.download_file(thumburl, thumb)
 
@@ -257,7 +255,6 @@ async def youtubedowninline(event):
             buttons=buttons,
         )
         await event.answer([answer])
-        os.remove(thumb)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
@@ -267,11 +264,53 @@ async def youtubedowninline(event):
         await event.answer([answer])
         
 @client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)\:(.*)")
-async def setpanel(event):
-    dtype = event.data_match.group(1).decode('utf-8')
+async def ytdownbuttons(event):
+    downtype = event.data_match.group(1).decode('utf-8')
     videoid = event.data_match.group(2).decode('utf-8')
     formatid = event.data_match.group(3).decode('utf-8')
     quality = event.data_match.group(4).decode('utf-8')
+    
+    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
+    ytinfo, error = client.functions.yt_info(videoid, COOKIES)
+    
+    if downtype == "V":
+        formatinfo = ytinfo["video_formats"][quality]
+    elif downtype == "A":
+        formatinfo = ytinfo["audio_formats"][quality]
+
+    thumb = event.client.user.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
+    if not os.path.exists(thumb):
+        thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
+        await client.functions.download_file(thumburl, thumb)
+
+    title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
+    uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
+    published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
+    caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+    
+    token = secrets.token_hex(nbytes=5)
+    
+    if downtype == "V":
+        await event.edit(client.getstrings(STRINGS)["downvideo"].format(link))
+        outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp4"
+        downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES)
+        filename = ytinfo["title"] + ".mp4"
+        attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=formatinfo["width"], h=formatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
+    elif downtype == "A":
+        await event.edit(client.getstrings(STRINGS)["downaudio"].format(link))
+        outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp3"
+        downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES)
+        filename = ytinfo["title"] + ".mp3"
+        attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
+    
+    if downfile:
+        callback = event.progress(event, upload=True, filename=filename)
+        uploadfile = await event.client.fast.upload(downfile, progress_callback=callback)
+        await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+        os.remove(file)
+    else:
+        print("Sorry")
+    os.remove(thumb)
 
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
