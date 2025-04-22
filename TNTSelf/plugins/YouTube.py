@@ -332,7 +332,7 @@ async def youtubesearch(event):
 async def youtubesearchinline(event):
     query = event.pattern_match.group(1)
     COOKIES = event.client.user.PATH + "youtube-cookies.txt"
-    searchs, error = client.functions.yt_search(query)
+    searchs, error = client.functions.yt_search(query, COOKIES)
     if error == "Cookie":
         text = client.getstrings(STRINGS)["invcookie"]
         answer = event.builder.article(
