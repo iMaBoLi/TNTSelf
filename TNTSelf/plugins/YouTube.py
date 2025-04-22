@@ -168,7 +168,7 @@ async def ytdown(event):
 @client.Inline(pattern=r"YouTubeDownload\:(.*)")
 async def youtubesearchinline(event):
     link = event.pattern_match.group(1)
-    answers = []
+    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     ytinfo, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie":
         text = client.getstrings(STRINGS)["invcookie"]
@@ -261,6 +261,13 @@ async def youtubesearchinline(event):
             text=text,
         )
         await event.answer([answer])
+        
+@client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)\:(.*)")
+async def setpanel(event):
+    dtype = event.data_match.group(1).decode('utf-8')
+    videoid = event.data_match.group(2).decode('utf-8')
+    formatid = event.data_match.group(3).decode('utf-8')
+    quality = event.data_match.group(4).decode('utf-8')
 
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
