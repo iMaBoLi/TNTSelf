@@ -30,8 +30,8 @@ def yt_info(link, COOKIES):
             type = "Solo"
         result["type"] = type
 
-        result["video_formats"] = []
-        result["audio_formats"] = []
+        result["video_formats"] = {}
+        result["audio_formats"] = {}
 
         for fmt in result.get("formats", []):
             filesize = fmt.get("filesize") or fmt.get("filesize_approx")
