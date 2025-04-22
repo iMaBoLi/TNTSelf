@@ -1,7 +1,7 @@
 from TNTSelf import client
 import yt_dlp
-from traceback import format_exc
 from urllib.parse import quote_plus
+from traceback import format_exc
 import requests
 import json
 import secrets
@@ -9,26 +9,62 @@ import re
 import os
 
 MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
-THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
+            "no_warnings": True,
+            "extract_flat": False,
+            "ignore_no_formats_error": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(link, download=False)
-        type = "Solo"
-        if info.get("playlist_count", None):
+        result = ydl.extract_info(link, download=False)
+
+        if result.get("entries"):
             type = "PlayList"
-        elif info.get("is_live", False):
+        elif result.get("is_live"):
             type = "Live"
-        return info, type, "None"
+        else:
+            type = "Solo"
+        result["type"] = type
+
+        result["video_formats"] = []
+        result["audio_formats"] = []
+
+        for fmt in result.get("formats", []):
+            filesize = fmt.get("filesize") or fmt.get("filesize_approx")
+            if not filesize or not fmt.get("format_id") or fmt.get("ext") != "mp4":
+                continue
+            has_audio = fmt.get("acodec") != "none"
+            has_video = fmt.get("vcodec") != "none"
+            if not (has_audio or has_video):
+                continue
+            format_data = {
+                "format_id": fmt["format_id"],
+                "ext": fmt.get("ext"),
+                "quality": fmt.get("format_note") or f"{fmt.get('height', '')}p",
+                "filesize": filesize,
+                "fps": fmt.get("fps"),
+                "tbr": fmt.get("tbr"),
+                "has_audio": has_audio,
+                "has_video": has_video,
+            }
+            if has_video and has_audio:
+                quality_key = format_data["quality"]
+                existing = result["video_formats"].get(quality_key)
+                if not existing or format_data["tbr"] > existing["tbr"]:
+                    result["video_formats"][quality_key] = format_data
+            elif has_audio and not has_video:
+                result["audio_formats"].append(format_data)
+        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
+        result["audio_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
+        return result, "Empty"
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
-            return None, None, "Cookie Error"
-        return None, None, format_exc()[:3000]
+            return None, "Cookie Error"
+        return None, str(format_exc())
 
 async def yt_video(event, link, COOKIES):
     videoid = link[-11:]
@@ -46,11 +82,8 @@ async def yt_audio(event, link, COOKIES):
     await client.functions.runcmd(cmd)
     return outfile
 
-def search_youtube(query, max_results=50, quote=True):
-    if quote:
-        search_url = f"https://www.youtube.com/results?search_query={query}&hl=en&gl=US"
-    else:
-        search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
+def search_youtube(query, max_results=50):
+    search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
     headers = {
         "User-Agent": client.UAGS(),
     }
