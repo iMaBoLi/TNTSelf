@@ -55,7 +55,7 @@ STRINGS = {
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
-    "description": "**{STR} Description:** ( `{}` )",
+    "description": "**{STR} Video Description:** ( `{}` )",
     "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
@@ -162,8 +162,8 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = event.client.PATH + f'THUMB-{ytinfo["id"]}.jpg'
-    thumburl = ytinfo["thumbnails"][-1]["url"]
+    thumb = event.client.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
+    thumburl = ytinfo["thumbnails"][-2]["url"]
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
@@ -176,10 +176,9 @@ async def ytinfo(event):
         published = client.functions.convert_time(time.time() - ytinfo["release_timestamp"])
         caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["concurrent_view_count"], ytinfo["like_count"], published, uploader)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
-    description = ytinfo["description"]
+    description = str(ytinfo["description"])[:3000]
     desctext = client.getstrings(STRINGS)["description"].format(description)
-    if description and len(desctext) < 4096:
-        await send.reply(desctext)
+    await send.reply(desctext)
     if type == "PlayList":
         links = client.getstrings(STRINGS)["plistlinks"]
         for row, video in enumerate(ytinfo["entries"]):
