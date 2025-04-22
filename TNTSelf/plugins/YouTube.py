@@ -163,7 +163,7 @@ async def ytinfo(event):
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     thumb = event.client.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
-    thumburl = ytinfo["thumbnails"][-2]["url"]
+    thumburl = f'https://i.ytimg.com/vi_webp/{ytinfo["id"]}/hqdefault.webp'
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
