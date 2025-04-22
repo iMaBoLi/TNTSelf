@@ -39,7 +39,7 @@ def yt_info(link, COOKIES):
                 continue
             has_audio = fmt.get("acodec") != "none"
             has_video = fmt.get("vcodec") != "none"
-            if not (has_audio or has_video):
+            if not has_audio and not has_video:
                 continue
             format_data = {
                 "format_id": fmt["format_id"],
