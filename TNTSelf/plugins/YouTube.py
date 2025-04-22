@@ -134,7 +134,7 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    thumb = event.client.PATH + f'THUMB-{ytinfo["title"]}.jpg'
+    thumb = event.client.PATH + f'THUMB-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnails"][-1]["url"]
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
