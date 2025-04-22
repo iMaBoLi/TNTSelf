@@ -8,21 +8,20 @@ import secrets
 import re
 import os
 
-MAIN = "yt-dlp -o '{outfile}' --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
-THUMB = "yt-dlp -o '{outfile}' --write-thumbnail --skip-download {link} --cookies {cookies}"
+MAIN = "yt-dlp -o "{outfile}" --write-thumbnail -f {format} --max-filesize {size} {link} --cookies {cookies}"
 
 def yt_info(link, COOKIES):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
-            "extract_flat": "in_playlist",
-            "default_search": "ytsearch",
-            "noplaylist": True,
+            "no_warnings": True,
+            "extract_flat": False,
+            "format": "(bestvideo[vcodec^=h264]/bestvideo)[height<=1080]+(bestaudio[acodec^=aac]/bestaudio)/best",
+            "ignore_no_formats_error": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        info = ydl.extract_info(f"ytsearch:{link}", download=False)
-        info = info["entries"][0]
+        info = ydl.extract_info(link, download=False)
         type = "Solo"
         if info.get("playlist_count", None):
             type = "PlayList"
