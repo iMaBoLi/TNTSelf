@@ -176,9 +176,10 @@ async def ytinfo(event):
         published = client.functions.convert_time(time.time() - ytinfo["release_timestamp"])
         caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["concurrent_view_count"], ytinfo["like_count"], published, uploader)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
-    description = str(ytinfo["description"])[:3000]
-    desctext = client.getstrings(STRINGS)["description"].format(description)
-    await send.reply(desctext)
+    if ytinfo["description"]:
+        description = str(ytinfo["description"])[:3000]
+        desctext = client.getstrings(STRINGS)["description"].format(description)
+        await send.reply(desctext)
     if type == "PlayList":
         links = client.getstrings(STRINGS)["plistlinks"]
         for row, video in enumerate(ytinfo["entries"]):
