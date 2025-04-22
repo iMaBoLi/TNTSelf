@@ -52,7 +52,7 @@ def yt_info(link, COOKIES):
                 result["video_formats"].append(format_data)
             elif has_audio and not has_video:
                 result["audio_formats"].append(format_data)
-        result["video_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
+        result["video_formats"] = sorted(result["video_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
         result["audio_formats"] = sorted(result["audio_formats"], key=lambda x: x.get("tbr", 0), reverse=True)
         return result, "Empty"
     except Exception as error:
