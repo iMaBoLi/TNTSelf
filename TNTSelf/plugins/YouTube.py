@@ -130,7 +130,9 @@ async def ytdownloader(event):
         file = await client.functions.yt_audio(event, link, COOKIES)
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = await client.functions.yt_thumb(event, ytinfo)
+    thumb = event.client.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
+    thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
+    await client.functions.download_file(thumburl, thumb)
     filesize = os.path.getsize(file)
     filesize = client.functions.convert_bytes(filesize)
     caption = client.getstrings(STRINGS)["caption"].format(ytinfo["title"], ytinfo["uploader"], ytinfo["view_count"], filesize, client.functions.convert_time(ytinfo["duration"]))
