@@ -244,7 +244,7 @@ async def youtubesearchinline(event):
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
         caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
-        uptime = await event.client.user.upload_file(thumb)
+        upthumb = await event.client.user.upload_file(thumb)
         answer = event.builder.photo(
             upthumb,
             text=caption,
