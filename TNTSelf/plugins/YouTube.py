@@ -82,6 +82,8 @@ YTREGEX = re.compile(
     """
 )
 
+YTINFOS = {}
+
 @client.Command(command="SetYTCookie")
 async def setytcookie(event):
     await event.edit(client.STRINGS["wait"])
@@ -107,54 +109,43 @@ async def ytdown(event):
             return await event.edit(client.getstrings(STRINGS)["notcookie"])
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
-    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{link}")
-    await asyncio.sleep(3)
+    ytinfo, error = client.functions.yt_info(link, COOKIES)
+    if error == "Cookie":
+        text = client.getstrings(STRINGS)["invcookie"]
+        return await event.edit(text)
+    elif error == "Link":
+        text = client.getstrings(STRINGS)["linkinv"].format(link)
+        return await event.edit(text)
+    elif error != "Empty":
+        text = client.getstrings(STRINGS)["infoerror"].format(error)
+        return await event.edit(text)
+    elif not ytinfo:
+        text = client.getstrings(STRINGS)["notinfo"].format(link)
+        return await event.edit(text)
+    if ytinfo["type"] in ["PlayList", "Live"]:
+        text = client.getstrings(STRINGS)["notsupport"].format(ytinfo["type"], link)
+        return await event.edit(text)
+        
+    videoid = ytinfo["id"]
+
+    YTINFOS[ytinfo["id"]] = ytinfo
+    
+    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{videoid}")
     await res[0].click(event.chat_id)
     await event.delete()
 
 @client.Inline(pattern=r"YouTubeDownload\:(.*)")
 async def youtubedowninline(event):
-    link = event.pattern_match.group(1)
-    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
-    ytinfo, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie":
-        text = client.getstrings(STRINGS)["invcookie"]
-        answer = event.builder.article(
-            title="• Invalid Youtube Cookies! •",
-            text=text,
-        )
-        await event.answer([answer])
-    elif error == "Link":
-        text = client.getstrings(STRINGS)["linkinv"].format(link)
-        answer = event.builder.article(
-            title="• Invalid Youtube Link! •",
-            text=text,
-        )
-        await event.answer([answer])
-    elif error != "Empty":
-        text = client.getstrings(STRINGS)["infoerror"].format(error)
-        answer = event.builder.article(
-            title="• Error Youtube Info! •",
-            text=text,
-        )
-        await event.answer([answer])
-    elif not ytinfo:
-        text = client.getstrings(STRINGS)["notinfo"].format(link)
+    videoid = event.pattern_match.group(1)
+    ytinfo = YTINFOS[videoid]
+    if not videoid:
+        text = client.getstrings(STRINGS)["notinfo"].format(videoid)
         answer = event.builder.article(
             title="• Not Youtube Info! •",
             text=text,
         )
         await event.answer([answer])
-    if ytinfo["type"] in ["PlayList", "Live"]:
-        text = client.getstrings(STRINGS)["notsupport"].format(ytinfo["type"], link)
-        answer = event.builder.article(
-            title="• Not Support Link! •",
-            text=text,
-        )
-        await event.answer([answer])
-    
-    videoid = ytinfo["id"]
-        
+
     buttons = []
     
     videobuttons = []
@@ -205,7 +196,7 @@ async def youtubedowninline(event):
         )
         await event.answer([answer])
     else:
-        text = client.getstrings(STRINGS)["notformat"].format(link)
+        text = client.getstrings(STRINGS)["notformat"].format(videoid)
         answer = event.builder.article(
             title="• Not Format For Download! •",
             text=text,
@@ -221,8 +212,11 @@ async def ytdownbuttons(event):
     
     await event.edit(client.STRINGS["wait"])
     
-    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
-    ytinfo, error = client.functions.yt_info(videoid, COOKIES)
+    ytinfo = YTINFOS[videoid]
+    if not ytinfo:
+        COOKIES = event.client.user.PATH + "youtube-cookies.txt"
+        ytinfo, _ = client.functions.yt_info(videoid, COOKIES)
+        YTINFOS[videoid] = ytinfo
     
     if downtype == "V":
         formatinfo = ytinfo["video_formats"][quality]
