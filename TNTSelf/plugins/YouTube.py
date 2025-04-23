@@ -228,7 +228,9 @@ async def ytdownbuttons(event):
         formatinfo = ytinfo["audio_formats"][quality]
         formatid = formatinfo["format_id"]
 
-    thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{ytinfo["id"]}.jpg'
+    token = secrets.token_hex(nbytes=5)
+
+    thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
     await client.functions.download_file(thumburl, thumb)
 
@@ -236,8 +238,6 @@ async def ytdownbuttons(event):
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
     published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
     caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
-    
-    token = secrets.token_hex(nbytes=5)
     
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
@@ -261,7 +261,6 @@ async def ytdownbuttons(event):
         await event.edit(client.getstrings(STRINGS)["downcompleted"])
     else:
         await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality))
-    os.remove(thumb)
 
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
@@ -286,7 +285,7 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     YTINFOS[ytinfo["id"]] = ytinfo
     token = secrets.token_hex(nbytes=5)
-    thumb = event.client.PATH + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
+    thumb = event.client.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
     await client.functions.download_file(thumburl, thumb)
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
