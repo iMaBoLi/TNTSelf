@@ -32,20 +32,20 @@ def scrape_transfermarkt_players(search_query):
             name_element = player.find("td", class_="hauptlink")
             player_info["name"] = name_element.get_text(strip=True) if name_element else None
             
-            # Age - fixed extraction
-            age_element = player.find_all("td", class_="zentriert")[0]
+            # Age - correctly extracted from the first column
+            age_element = player.find("td", class_="zentriert").find("td")
             player_info["age"] = age_element.get_text(strip=True) if age_element else None
             
             # Nationality
             nationality_element = player.find("img", class_="flaggenrahmen")
             player_info["nationality"] = nationality_element["title"] if nationality_element else None
             
-            # Position - fixed extraction
+            # Position - correctly extracted from the second column
             position_element = player.find_all("td", class_="zentriert")[1]
             player_info["position"] = position_element.get_text(strip=True) if position_element else None
             
-            # Current team - fixed extraction
-            team_element = player.find("td", {"class": ["vereinsname"]})
+            # Current team - correctly extracted
+            team_element = player.find("td", class_="vereinsname")
             player_info["current_team"] = team_element.get_text(strip=True) if team_element else None
             
             # Market value
