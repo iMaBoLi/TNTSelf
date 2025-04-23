@@ -51,8 +51,10 @@ STRINGS = {
     "notytlink": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Not Formats For Download!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
     "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
-    "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
-    "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} Link:** ( `{}` )",
+    "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
+    "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
+    "downcompleted": "**{STR} The Download And Send Youtube Content Successfully Completed!**",
+    "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
     "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
@@ -255,9 +257,11 @@ async def ytdownbuttons(event):
         callback = client.progress(event, upload=True, filename=filename)
         uploadfile = await event.client.user.fast.upload(downfile, progress_callback=callback)
         await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
-        os.remove(file)
+        os.remove(downfile)
+        os.remove(thumb)
+        await event.edit(client.getstrings(STRINGS)["downcompleted"])
     else:
-        print("Sorry")
+        await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality))
     os.remove(thumb)
 
 @client.Command(command="YtInfo (.*)")
@@ -281,6 +285,7 @@ async def ytinfo(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
+    YTINFOS[ytinfo["id"]] = ytinfo
     token = secrets.token_hex(nbytes=5)
     thumb = event.client.PATH + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
