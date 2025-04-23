@@ -231,8 +231,6 @@ async def ytdownbuttons(event):
     token = secrets.token_hex(nbytes=5)
 
     thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
-    #thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-    #await client.functions.download_file(thumburl, thumb)
     thumburl = f"https://img.youtube.com/vi/{videoid}/0.jpg"
     await client.functions.download_file(thumburl, thumb)
 
