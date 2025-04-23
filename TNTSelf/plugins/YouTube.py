@@ -253,8 +253,8 @@ async def ytdownbuttons(event):
     
     if downfile:
         callback = client.progress(event, upload=True, filename=filename)
-        uploadfile = await event.client.fast.upload(downfile, progress_callback=callback)
-        await event.client.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+        uploadfile = await event.client.user.fast.upload(downfile, progress_callback=callback)
+        await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
         os.remove(file)
     else:
         print("Sorry")
