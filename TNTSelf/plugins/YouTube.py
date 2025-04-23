@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import functions, types, Button
 import os
+import asyncio
 import time
 import re
 import secrets
@@ -201,6 +202,7 @@ async def youtubedowninline(event):
             thumb=thumb,
             content=thumb,
         )
+        await asyncio.sleep(3)
         await event.answer([answer], cache_time=0)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
