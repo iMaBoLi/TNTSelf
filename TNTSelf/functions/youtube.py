@@ -76,6 +76,7 @@ def yt_search(query, limit, COOKIES):
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
+            "extract_flat": "in_playlist",
             "default_search": "ytsearch",
             "noplaylist": True,
         }
