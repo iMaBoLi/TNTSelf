@@ -360,10 +360,10 @@ async def youtubesearchinline(event):
             
             link = search["original_url"]
             
-            title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
-            uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-            published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-            caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+            title = f'[{search["title"]}]({search["original_url"]})'
+            uploader = f'[{search["uploader"]}]({search["channel_url"]})'
+            published = client.functions.convert_time(time.time() - search["timestamp"])
+            caption = client.getstrings(STRINGS)["soloinfo"].format(title, search["id"], search["view_count"], search["like_count"], search["comment_count"], published, client.functions.convert_time(search["duration"]), uploader)
 
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
