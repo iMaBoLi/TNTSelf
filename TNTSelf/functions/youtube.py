@@ -122,9 +122,9 @@ def search_youtube(query, max_results=50):
                 thumbnail = video_data.get("thumbnail", {}).get("thumbnails", [{}])[-1].get("url", "")
                 channel = video_data.get("ownerText", {}).get("runs", [{}])[0].get("text", "")
                 channel_url = "https://www.youtube.com" + video_data.get("ownerText", {}).get("runs", [{}])[0].get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
-                views = video_data.get("viewCountText", {}).get("simpleText", "نامشخص")
-                published = video_data.get("publishedTimeText", {}).get("simpleText", "نامشخص")
-                length = video_data.get("lengthText", {}).get("simpleText", "نامشخص")
+                views = video_data.get("viewCountText", {}).get("simpleText", "0")
+                published = video_data.get("publishedTimeText", {}).get("simpleText", "0")
+                length = video_data.get("lengthText", {}).get("simpleText", "0")
                 videos.append({
                     "title": title,
                     "url": url,
