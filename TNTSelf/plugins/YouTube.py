@@ -108,6 +108,7 @@ async def ytdown(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{link}")
+    await asyncio.sleep(3)
     await res[0].click(event.chat_id)
     await event.delete()
 
@@ -201,7 +202,14 @@ async def youtubedowninline(event):
     
         thumb = types.InputWebDocument(thumburl, 0, "image/jpg", [])
 
-        await waitresult.edit(text=caption, buttons=buttons)
+        answer = event.builder.article(
+            title=ytinfo["title"],
+            text=caption,
+            buttons=buttons,
+            thumb=thumb,
+            content=thumb,
+        )
+        await event.answer([answer])
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
