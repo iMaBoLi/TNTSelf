@@ -210,12 +210,14 @@ async def youtubedowninline(event):
         )
         await event.answer([answer])
         
-@client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)\:(.*)")
+@client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)")
 async def ytdownbuttons(event):
     downtype = event.data_match.group(1).decode('utf-8')
     videoid = event.data_match.group(2).decode('utf-8')
     formatid = event.data_match.group(3).decode('utf-8')
     quality = event.data_match.group(4).decode('utf-8')
+    
+    await event.edit(client.STRINGS["wait"])
     
     COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     ytinfo, error = client.functions.yt_info(videoid, COOKIES)
