@@ -10,7 +10,7 @@ def tmarket_search(search_query):
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
     }
     
-    players_data = {}
+    players_data = []
     
     response = requests.get(url, headers=headers)
 
@@ -38,6 +38,6 @@ def tmarket_search(search_query):
         market_value_element = player.find("td", class_="rechts hauptlink")
         player_info["market_value"] = market_value_element.get_text(strip=True) if market_value_element else None
             
-        players_data[player_info["name"]] = player_info
+        players_data.append(player_info)
             
-        return players_data
+    return players_data
