@@ -71,18 +71,17 @@ async def yt_download(videoid, formatid, outfile, COOKIES):
         return outfile
     return None
 
-def yt_search(query, COOKIES):
+def yt_search(query, limit, COOKIES):
     try:
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
-            "no_warnings": True,
-            "extract_flat": False,
-            "ignore_no_formats_error": True,
-            "force_generic_extractor": True,
+            "extract_flat": "in_playlist",
+            "default_search": "ytsearch",
+            "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
-        search_url = f"ytsearch30:{query}"
+        search_url = f"ytsearch{limit}:{query}"
         result = ydl.extract_info(search_url, download=False)
 
         if not result or not result.get("entries"):
