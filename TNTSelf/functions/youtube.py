@@ -1,5 +1,6 @@
 from TNTSelf import client
 import yt_dlp
+from functools import lru_cache
 from urllib.parse import quote_plus
 from traceback import format_exc
 import requests
@@ -9,6 +10,7 @@ import os
 
 DOWNLOAD = "yt-dlp -o '{outfile}' -f {formatid} {videoid} --cookies {cookies}"
 
+@lru_cache(maxsize=100)
 def yt_info(link, COOKIES):
     try:
         ydl_opts = {
@@ -17,6 +19,9 @@ def yt_info(link, COOKIES):
             "no_warnings": True,
             "extract_flat": False,
             "ignore_no_formats_error": True,
+            "geo_bypass": True,
+            "no_check_certificates": True,
+            "force_generic_extractor": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         result = ydl.extract_info(link, download=False)
