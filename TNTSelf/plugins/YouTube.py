@@ -212,9 +212,9 @@ async def ytdownbuttons(event):
     
     await event.edit(client.STRINGS["wait"])
     
+    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     ytinfo = YTINFOS[videoid]
     if not ytinfo:
-        COOKIES = event.client.user.PATH + "youtube-cookies.txt"
         ytinfo, _ = client.functions.yt_info(videoid, COOKIES)
         YTINFOS[videoid] = ytinfo
     
