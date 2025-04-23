@@ -158,8 +158,6 @@ async def youtubedowninline(event):
         name = f"• {vquality} ( {filesize} ) •"
         data = f"YTD:V:{videoid}:{chatid}:{vquality}"
         videobuttons.append(Button.inline(name, data))
-        if len(videobuttons) >= 20:
-            break
     if videobuttons:
         videobuttons = list(client.functions.chunks(videobuttons, 2))
         buttons += videobuttons
@@ -174,8 +172,6 @@ async def youtubedowninline(event):
         name = f"• {aquality} ( {filesize} ) •"
         data = f"YTD:A:{videoid}:{chatid}:{aquality}"
         audiobuttons.append(Button.inline(name, data))
-        if len(audiobuttons) >= 20:
-            break
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
         buttons += audiobuttons
