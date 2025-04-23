@@ -134,7 +134,7 @@ async def ytdown(event):
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"YouTubeDownload\:(.*)\:(*)")
+@client.Inline(pattern=r"YouTubeDownload\:(.*)\:(.*)")
 async def youtubedowninline(event):
     videoid = event.pattern_match.group(1)
     chatid = event.pattern_match.group(2)
