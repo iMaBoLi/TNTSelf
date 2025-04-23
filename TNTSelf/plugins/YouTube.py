@@ -362,12 +362,12 @@ async def youtubesearchinline(event):
             
             uploader = f'[{search["uploader"]}]({search["channel_url"]})'
             viewcount = "{:,}".format(search["view_count"]) + " views"
-            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), uploader)
+            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), uploader)
 
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
           
-            buttons = [[Button.url("• Get Info •", url=infoshare)], [Button.url("• Download •", url=downshare)]]
+            buttons = [[Button.url("• Information •", url=infoshare), Button.url("• Download •", url=downshare)]]
             
             thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
         
