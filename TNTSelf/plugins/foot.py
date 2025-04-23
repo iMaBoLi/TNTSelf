@@ -30,7 +30,7 @@ def tmarket_search(search_query):
         player_info["profile_image"] = img_element["data-lazy"] if img_element and "data-lazy" in img_element.attrs else None
 
         nationality_element = player.find("div", class_="country flex-item")
-        player_info["nationality"] = nationality_element if nationality_element else None
+        player_info["nationality"] = str(nationality_element) if nationality_element else None
 
         position_element = player.find("span", class_="position flex-item")
         player_info["position"] = position_element.get_text(strip=True) if position_element else None
