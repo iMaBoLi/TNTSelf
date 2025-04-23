@@ -86,8 +86,10 @@ def yt_search(query, limit, COOKIES):
 
         if not result or not result.get("entries"):
             return None, "NoResults"
+            
+        videos = [entry for entry in result["entries"] if entry.get("_type") != "playlist" and entry.get("ie_key") == "Youtube"]
 
-        return result["entries"], "Empty"
+        return videos, "Empty"
 
     except Exception as error:
         if "Sign in to confirm you’re not a bot" in str(error):
