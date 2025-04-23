@@ -27,18 +27,14 @@ class FootballDataAPI:
     
     def _load_all_data(self, data_type: str):
         if data_type == 'players':
-            competitions = self.get_all_competitions()
-            for comp in competitions:
-                teams = self.get_competition_teams(comp['code'])['teams']
-                for team in teams:
-                    players = self.get_team_players(team['id']).get('players', [])
-                    self._cache['players'].extend(players)
+            teams = self.get_all_teams()
+            for team in teams:
+                players = self.get_team_players(team['id']).get('players', [])
+                self._cache['players'].extend(players)
         
         elif data_type == 'teams':
-            competitions = self.get_all_competitions()
-            for comp in competitions:
-                teams = self.get_competition_teams(comp['code'])['teams']
-                self._cache['teams'].extend(teams)
+            result = self._make_request(f"{self.base_url}/teams")
+            self._cache['teams'] = result.get('teams', [])
         
         elif data_type == 'competitions':
             result = self._make_request(f"{self.base_url}/competitions")
@@ -53,6 +49,11 @@ class FootballDataAPI:
     
     def search_teams(self, team_name: str) -> List[Dict]:
         return self._search_in_cache('teams', team_name)
+        
+    def get_all_teams(self) -> List[Dict]:
+        if not self._cache['teams']:
+            self._load_all_data('teams')
+        return self._cache['teams']
     
     def get_team_details(self, team_id: int) -> Dict:
         endpoint = f"{self.base_url}/teams/{team_id}"
