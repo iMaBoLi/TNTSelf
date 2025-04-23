@@ -62,7 +62,7 @@ STRINGS = {
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Published:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
 }
 
 YTREGEX = re.compile(
@@ -358,12 +358,11 @@ async def youtubesearchinline(event):
         answers = []
         for search in searchs:
             
-            link = search["original_url"]
+            link = search["url"]
             
-            title = f'[{search["title"]}]({search["original_url"]})'
             uploader = f'[{search["uploader"]}]({search["channel_url"]})'
-            published = client.functions.convert_time(time.time() - search["timestamp"])
-            caption = client.getstrings(STRINGS)["soloinfo"].format(title, search["id"], search["view_count"], search["like_count"], search["comment_count"], published, client.functions.convert_time(search["duration"]), uploader)
+            viewcount = "{:,}".format(search["view_count"]) + " views"
+            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), uploader)
 
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
@@ -374,7 +373,7 @@ async def youtubesearchinline(event):
         
             answer = event.builder.article(
                 title=search["title"],
-                description=("{:,}".format(search["view_count"])) + " views",
+                description=viewcount,
                 text=text,
                 buttons=buttons,
                 thumb=thumb,
