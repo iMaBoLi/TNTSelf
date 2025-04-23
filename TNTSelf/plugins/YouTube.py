@@ -130,13 +130,14 @@ async def ytdown(event):
 
     YTINFOS[ytinfo["id"]] = ytinfo
     
-    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{videoid}")
+    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{videoid}:{event.chat_id}")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"YouTubeDownload\:(.*)")
+@client.Inline(pattern=r"YouTubeDownload\:(.*)\:(*)")
 async def youtubedowninline(event):
     videoid = event.pattern_match.group(1)
+    chatid = event.pattern_match.group(2)
     ytinfo = YTINFOS[videoid]
     if not videoid:
         text = client.getstrings(STRINGS)["notinfo"].format(videoid)
@@ -153,7 +154,7 @@ async def youtubedowninline(event):
         formatid = ytinfo["video_formats"][vquality]["format_id"]
         filesize = client.functions.convert_bytes(ytinfo["video_formats"][vquality]["filesize"])
         name = f"• {vquality} ( {filesize} ) •"
-        data = f"YTD:V:{videoid}:{formatid}:{vquality}"
+        data = f"YTD:V:{videoid}:{chatid}:{vquality}"
         videobuttons.append(Button.inline(name, data))
         if len(videobuttons) >= 20:
             break
@@ -169,7 +170,7 @@ async def youtubedowninline(event):
         formatid = ytinfo["audio_formats"][aquality]["format_id"]
         filesize = client.functions.convert_bytes(ytinfo["audio_formats"][aquality]["filesize"])
         name = f"• {aquality} ( {filesize} ) •"
-        data = f"YTD:A:{videoid}:{formatid}:{aquality}"
+        data = f"YTD:A:{videoid}:{chatid}:{aquality}"
         audiobuttons.append(Button.inline(name, data))
         if len(audiobuttons) >= 20:
             break
@@ -207,7 +208,7 @@ async def youtubedowninline(event):
 async def ytdownbuttons(event):
     downtype = event.data_match.group(1).decode('utf-8')
     videoid = event.data_match.group(2).decode('utf-8')
-    formatid = event.data_match.group(3).decode('utf-8')
+    chatid = int(event.data_match.group(3).decode('utf-8'))
     quality = event.data_match.group(4).decode('utf-8')
     
     await event.edit(client.STRINGS["wait"])
@@ -220,8 +221,10 @@ async def ytdownbuttons(event):
     
     if downtype == "V":
         formatinfo = ytinfo["video_formats"][quality]
+        formatid = formatinfo["format_id"]
     elif downtype == "A":
         formatinfo = ytinfo["audio_formats"][quality]
+        formatid = formatinfo["format_id"]
 
     thumb = event.client.user.PATH + f'YTTHUMB-{ytinfo["id"]}.jpg'
     if not os.path.exists(thumb):
@@ -249,9 +252,9 @@ async def ytdownbuttons(event):
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
     
     if downfile:
-        callback = event.progress(event, upload=True, filename=filename)
+        callback = client.progress(event, upload=True, filename=filename)
         uploadfile = await event.client.fast.upload(downfile, progress_callback=callback)
-        await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
+        await event.client.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
         os.remove(file)
     else:
         print("Sorry")
