@@ -115,12 +115,6 @@ async def ytdown(event):
 @client.Inline(pattern=r"YouTubeDownload\:(.*)")
 async def youtubedowninline(event):
     link = event.pattern_match.group(1)
-    waitresult = await event.answer([
-        event.builder.article(
-            title=client.STRINGS["wait"],
-            text=client.STRINGS["wait"],
-        )
-    ])
     COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     ytinfo, error = client.functions.yt_info(link, COOKIES)
     if error == "Cookie":
