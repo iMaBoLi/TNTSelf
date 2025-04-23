@@ -233,6 +233,9 @@ async def ytdownbuttons(event):
     thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
     thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
     await client.functions.download_file(thumburl, thumb)
+    if not os.path.exists(thumb):
+        thumburl = f"https://img.youtube.com/vi/{videoid}/0.jpg"
+        await client.functions.download_file(thumburl, thumb)
 
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
