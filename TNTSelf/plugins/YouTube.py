@@ -114,7 +114,7 @@ async def ytdown(event):
 @client.Inline(pattern=r"YouTubeDownload\:(.*)")
 async def youtubedowninline(event):
     link = event.pattern_match.group(1)
-    await event.answer([
+    waitresult = await event.answer([
         event.builder.article(
             title=client.STRINGS["wait"],
             text=client.STRINGS["wait"],
@@ -201,7 +201,7 @@ async def youtubedowninline(event):
     
         thumb = types.InputWebDocument(thumburl, 0, "image/jpg", [])
 
-        await event.edit(text=caption, buttons=buttons)
+        await waitresult.edit(text=caption, buttons=buttons)
     else:
         text = client.getstrings(STRINGS)["notformat"].format(link)
         answer = event.builder.article(
