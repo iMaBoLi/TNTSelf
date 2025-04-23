@@ -21,6 +21,13 @@ def tmarket_search(search_query):
         pinfo = player.find("div", class_="info flex-item")
         
         player_info = {}
+        
+        player_info["profile_url"] = player["href"] if "href" in player.attrs else None
+        if player_info["profile_url"]:
+            profile_id = player_info["profile_url"].split("/")[-2]
+            player_info["profile_id"] = profile_id
+        else:
+            player_info["profile_id"] = None
             
         name_element = player.find("strong", class_="name flex-content")
         player_info["name"] = name_element.get_text(strip=True) if name_element else None
