@@ -2,6 +2,8 @@ from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
 
+SITES = ["Tasnim", "Khabar Online"]
+
 TASNIMSERVICES = {
     "All": "0",
     "Political": "1",
