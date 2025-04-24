@@ -46,7 +46,7 @@ EDITS = {
     "Bold": "**",
     "Mono": "`",
     "Italic": "__",
-    "Underline": "//",
+    "Underline": "///",
     "Strike": "~~",
     "Spoiler": "||",
     "Hashtag": "Hashtag",
