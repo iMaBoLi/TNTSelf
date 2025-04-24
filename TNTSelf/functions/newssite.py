@@ -114,9 +114,9 @@ def khabaronline_news(service):
     
 SITES = {
     "Tasnim": TASNIMSERVICES,
-    "Khabar Online": KHONLINESERVICES,
+    "Khabar-Online": KHONLINESERVICES,
 }
 FUNCSITES = {
     "Tasnim": tasnim_news,
-    "Khabar Online": khabaronline_news,
+    "Khabar-Online": khabaronline_news,
 }
