@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types, Button
+from TNTSelf.functions.newssite import *
 import requests
 from bs4 import BeautifulSoup
 import os
@@ -19,78 +20,26 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "services": "**❃ Select Which Category You Want To Get News:**",
+    "sites": "**❃ Select Which Site You Want To Get News:**",
+    "services": "**❃ Select Which Category You Want To Get News:**\n\n**{STR} Site:** ( `{}` )",
     "newsinfo": "**{STR} Title:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Summary:** ( `{}` )\n\n\n**[{STR} Get Full Content]({})**",
 }
 
-def tasnim_news(serviceid):
-    if serviceid != "0":
-        url = f"https://www.tasnimnews.com/fa/service/{serviceid}"
-    else:
-        url = "https://www.tasnimnews.com/fa"
-        
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
-    articles = soup.select("article.list-item")
-
-    news_list = []
-
-    for article in articles:
-        link_tag = article.find("a", href=True)
-        title_tag = article.find("h2", class_="title")
-        summary_tag = article.find("h4", class_="lead")
-        time_tag = article.find("time")
-        img_tag = article.find("img")
-        
-        news = {
-            "title": title_tag.get_text(strip=True) if title_tag else "",
-            "summary": summary_tag.get_text(strip=True) if summary_tag else "",
-            "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": f"https://www.tasnimnews.com{link_tag['href']}" if link_tag else "",
-            "image": img_tag["src"] if img_tag else ""
-        }
-
-        news_list.append(news)
-
-    return news_list
-
-SERVICES = {
-    "All": "0",
-    "Political": "1",
-    "Sports": "3",
-    "Social": "2",
-    "Economic": "7",
-    "Culture": "4",
-    "Markets": "1407",
-    "Media": "9",
-    "Provinces": "6",
-    "International": "8",
-    "Space and astronomy": "1486",
-}
-
 @client.Command(command="GNews")
-async def tasnews(event):
+async def getnews(event):
     await event.edit(client.STRINGS["wait"])
-    res = await event.client.inline_query(client.bot.me.username, "GetNewsServices")
+    res = await event.client.inline_query(client.bot.me.username, "GetNewsSites")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"GetNewsServices")
-async def tasnimservicesinline(event):
-    text = client.getstrings(STRINGS)["services"]
+@client.Inline(pattern=r"GetNewsSites")
+async def newssitesinline(event):
+    text = client.getstrings(STRINGS)["sites"]
     
     buttons = []
-    for service in SERVICES:
-        sharename = "• " + service + " •"
-        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + SERVICES[service]
-        shareurl = f"http://t.me/share/text?text={sharetext}"
-        buttons.append(Button.url(sharename, url=shareurl))
-
+    for site in SITES:
+        buttons.append(Button.inline(f"• {site} •", data=f"GetServices:{site}"))
+        
     buttons = list(client.functions.chunks(buttons, 2))
 
     answer = event.builder.article(
@@ -100,11 +49,28 @@ async def tasnimservicesinline(event):
     )
     await event.answer([answer])
     
-@client.Inline(pattern=r"GetNews\:(.*)")
-async def tasnimservicesinline(event):
-    serviceid = event.pattern_match.group(1)
+@client.Callback(data=r"GetServices\:(.*)")
+async def getservices(event):
+    site = str(event.data_match.group(1).decode('utf-8'))
+    text = client.getstrings(STRINGS)["services"].format(site)
     
-    NEWS = tasnim_news(serviceid)
+    buttons = []
+    for service in SITES[site]:
+        sharename = "• " + service + " •"
+        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + site + ":" + SERVICES[service]
+        shareurl = f"http://t.me/share/text?text={sharetext}"
+        buttons.append(Button.url(sharename, url=shareurl))
+
+    buttons = list(client.functions.chunks(buttons, 2))
+
+    await event.answer(text=text, buttons=buttons)
+    
+@client.Inline(pattern=r"GetNews\:(.*)\:(.*)")
+async def newsinline(event):
+    site = event.pattern_match.group(1)
+    service = event.pattern_match.group(1)
+    
+    NEWS = FUNCSITES[site](service)
     
     answers = []
     for news in NEWS:
