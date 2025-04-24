@@ -62,6 +62,7 @@ STRINGS = {
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
     "searchs": "**__{STR} The Youtube Contents Search For Query**__ ( `{}` ) **__Is Sended!**__",
 }
 
@@ -333,12 +334,11 @@ async def youtubesearch(event):
     else:
         medias = []
         for search in searchs:
+            link = search["url"]
             
-            title = f'[{search["title"]}]({search["original_url"]})'
-            uploader = f'[{search["uploader"]}]({search["channel_url"]})'
-            published = client.functions.convert_time(time.time() - search["timestamp"])
-            caption = client.getstrings(STRINGS)["videoinfo"].format(title, search["id"], search["view_count"], search["like_count"], search["comment_count"], published, client.functions.convert_time(search["duration"]), uploader)
-    
+            viewcount = "{:,}".format(search["view_count"]) + " views"
+            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
+
             token = secrets.token_hex(nbytes=5)
 
             thumb = event.client.PATH + "youtube/" + f'YTTHUMB-{token}-{search["id"]}.jpg'
