@@ -333,7 +333,7 @@ async def youtubesearch(event):
         return await event.edit(text)
     else:
         medias = []
-        for search in searchs:
+        for search in searchs[:10]:
             link = search["url"]
             
             viewcount = "{:,}".format(search["view_count"]) + " views"
