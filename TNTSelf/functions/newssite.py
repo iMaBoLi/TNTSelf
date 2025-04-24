@@ -2,15 +2,6 @@ from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
 
-SITES = {
-    "Tasnim": TASNIMSERVICES,
-    "Khabar Online": KHONLINESERVICES,
-}
-FUNCSITES = {
-    "Tasnim": tasnim_news,
-    "Khabar Online": khabaronline_news,
-}
-
 TASNIMSERVICES = {
     "All": "0",
     "Political": "1",
@@ -120,3 +111,12 @@ def khabaronline_news(service):
         news_list.append(news)
         
     return news_list
+    
+SITES = {
+    "Tasnim": TASNIMSERVICES,
+    "Khabar Online": KHONLINESERVICES,
+}
+FUNCSITES = {
+    "Tasnim": tasnim_news,
+    "Khabar Online": khabaronline_news,
+}
