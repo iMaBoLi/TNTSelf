@@ -63,7 +63,7 @@ async def getservices(event):
 
     buttons = list(client.functions.chunks(buttons, 2))
 
-    await event.answer(text=text, buttons=buttons)
+    await event.edit(text=text, buttons=buttons)
     
 @client.Inline(pattern=r"GetNews\:(.*)\:(.*)")
 async def newsinline(event):
