@@ -23,7 +23,7 @@ STRINGS = {
 }
 
 def tasnim_news(serviceid):
-    if serviceid:
+    if serviceid != "0":
         url = f"https://www.tasnimnews.com/fa/service/{serviceid}"
     else:
         url = "https://www.tasnimnews.com/fa"
@@ -59,7 +59,7 @@ def tasnim_news(serviceid):
     return news_list
 
 SERVICES = {
-    "All": None,
+    "All": "0",
     "Political": "1",
     "Sports": "3",
     "Social": "2",
