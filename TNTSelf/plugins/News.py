@@ -47,7 +47,8 @@ async def newssitesinline(event):
         sname = site.replace("-", " ")
         buttons.append(Button.inline(f"• {sname} •", data=f"GetServices:{chatid}:{site}"))
         
-    buttons = list(client.functions.chunks(buttons, 2))
+    #buttons = list(client.functions.chunks(buttons, 2))
+    buttons = [buttons]
 
     answer = event.builder.article(
         title="• TNTSelf - News •",
