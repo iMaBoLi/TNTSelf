@@ -25,6 +25,7 @@ STRINGS = {
     "notnews": "**{STR} The News For Site** ( `{}` ) **And Service** ( `{}` ) **Is Not Founded!**",
     "newsinfo": "**{STR} Title:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Summary:** ( `{}` )\n\n\n**[{STR} Get Full Content]({})**",
     "sendnews": "**__{STR} The News From Site**__ ( `{}` ) **__And Service**__ ( `{}` ) **__Is Sended!**__",
+    "completenews": "**__{STR} The News Is Sended!**__",
 }
 
 @client.Command(command="GNews")
@@ -84,7 +85,7 @@ async def getservices(event):
     for news in NEWS:
         caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
 
-        thumb = event.client.PATH + f'NEWS-{news["title"][:10]}.jpg'
+        thumb = event.client.user.PATH + f'NEWS-{news["title"][:10]}.jpg'
         thumburl = news["image"]
         await client.functions.download_file(thumburl, thumb)
         
@@ -92,13 +93,13 @@ async def getservices(event):
         
     if medias:
         photos = [img["image"] for img in medias]
-        messages = await event.client.send_file(event.chat_id, photos)
+        messages = await event.client.user.send_file(chatid, photos)
         for i, msg in enumerate(messages):
             caption = medias[i]["caption"]
             await msg.edit(caption)
             os.remove(medias[i]["image"])
         await messages[0].reply(client.getstrings(STRINGS)["sendnews"].format(site, service))
-        await event.delete()
+        await event.edit(client.getstrings(STRINGS)["completenews"])
     else:
         text = client.getstrings(STRINGS)["notnews"].format(site, service)
-        await event.edit(text)
+        await event.edit(text=text)
