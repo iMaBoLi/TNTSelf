@@ -6,6 +6,10 @@ SITES = {
     "Tasnim": TASNIMSERVICES,
     "Khabar Online": KHONLINESERVICES,
 }
+FUNCSITES = {
+    "Tasnim": tasnim_news,
+    "Khabar Online": khabaronline_news,
+}
 
 TASNIMSERVICES = {
     "All": "0",
