@@ -20,6 +20,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "services": "**❃ Select Which Category You Want To Get News:**",
+    "newsinfo": "**{STR} Title:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Summary:** ( `{}` )\n\n\n**[{STR} Get Full Content]({})**",
 }
 
 def tasnim_news(serviceid):
@@ -98,3 +99,24 @@ async def tasnimservicesinline(event):
         buttons=buttons,
     )
     await event.answer([answer])
+    
+@client.Inline(pattern=r"GetNews\:(.*)")
+async def tasnimservicesinline(event):
+    serviceid = event.pattern_match.group(1)
+    
+    NEWS = tasnim_news(serviceid)
+    
+    answers = []
+    for news in NEWS:
+        text = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
+
+        thumb = types.InputWebDocument(news["image"], 0, "image/jpg", [])
+
+        answer = event.builder.article(
+            title=news["title"],
+            description=news["time"],
+            text=text,
+            thumb=thumb,
+        )
+        answers.append(answer)
+    await event.answer(answers)
