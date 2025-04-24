@@ -1,6 +1,8 @@
 from TNTSelf import client
+from telethon import functions, types, Button
 import requests
 from bs4 import BeautifulSoup
+import os
 
 def tasnim_news(serviceid):
     if serviceid:
