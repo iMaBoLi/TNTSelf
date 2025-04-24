@@ -67,7 +67,7 @@ async def getservices(event):
     for service in SITES[site]:
         servicename = "• " + service + " •"
         servicetag = SITES[site][service]
-        buttons.append(Button.inline(f"• {servicename} •", data=f"GetNews:{chatid}:{site}:{servicetag}"))
+        buttons.append(Button.inline(servicename, data=f"GetNews:{chatid}:{site}:{servicetag}"))
 
     buttons = list(client.functions.chunks(buttons, 2))
 
@@ -79,15 +79,19 @@ async def getservices(event):
     site = str(event.data_match.group(2).decode('utf-8'))
     service = str(event.data_match.group(3).decode('utf-8'))
     
+    await event.edit(client.STRINGS["wait"])
+    
     NEWS = FUNCSITES[site](service)
     
     medias = []
     for news in NEWS:
         caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
-
-        thumb = event.client.user.PATH + f'NEWS-{news["title"][:10]}.jpg'
-        thumburl = news["image"]
-        await client.functions.download_file(thumburl, thumb)
+        try:
+            thumb = event.client.user.PATH + f'NEWS-{news["title"][:10]}.jpg'
+            thumburl = news["image"]
+            await client.functions.download_file(thumburl, thumb)
+        except:
+            continue
         
         medias.append({"image": thumb, "caption": caption})
         
