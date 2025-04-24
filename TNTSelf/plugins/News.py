@@ -81,8 +81,9 @@ async def tasnews(event):
 
 @client.Inline(pattern=r"GetNewsServices")
 async def tasnimservicesinline(event):
-    text = client.getstrings(STRINGS)["services"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
-
+    text = client.getstrings(STRINGS)["services"]
+    
+    buttons = []
     for service in SERVICES:
         sharename = "• " + service + " •"
         sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + SERVICES[seevice]
@@ -92,7 +93,7 @@ async def tasnimservicesinline(event):
     buttons = list(client.functions.chunks(buttons, 2))
 
     answer = event.builder.article(
-        title=search["title"],
+        title="• TNTSelf - News",
         text=text,
         buttons=buttons,
     )
