@@ -68,7 +68,7 @@ KHONLINESERVICES = {
     "Ai News": "Ai-news",
 }
 def khabaronline_news(service):
-    if serviceid != "0":
+    if service != "0":
         url = f"https://www.khabaronline.ir/service/{service}"
     else:
         url = "https://www.khabaronline.ir/"
