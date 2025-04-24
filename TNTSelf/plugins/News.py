@@ -110,7 +110,7 @@ async def tasnimservicesinline(event):
     for news in NEWS:
         text = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
 
-        thumb = types.InputWebDocument(news["image"], 0, "image/jpg", [])
+        thumb = types.InputWebDocument(news["image"], 0, "image/jpg", []) if news["image"] else None
 
         answer = event.builder.article(
             title=news["title"],
