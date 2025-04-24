@@ -337,7 +337,7 @@ async def youtubesearch(event):
             link = search["url"]
             
             viewcount = "{:,}".format(search["view_count"]) + " views"
-            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
+            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
 
             token = secrets.token_hex(nbytes=5)
 
