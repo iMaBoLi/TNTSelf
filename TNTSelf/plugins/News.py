@@ -95,6 +95,9 @@ async def getservices(event):
         
         medias.append({"image": thumb, "caption": caption})
         
+        if len(medias) >= 10:
+            break
+        
     if medias:
         photos = [img["image"] for img in medias]
         messages = await event.client.user.send_file(chatid, photos)
