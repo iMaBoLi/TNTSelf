@@ -93,7 +93,7 @@ async def tasnimservicesinline(event):
     buttons = list(client.functions.chunks(buttons, 2))
 
     answer = event.builder.article(
-        title="• TNTSelf - News",
+        title="• TNTSelf - News •",
         text=text,
         buttons=buttons,
     )
