@@ -62,7 +62,7 @@ STRINGS = {
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchs": "**__{STR} The Youtube Contents Search For Query** ( `{}` ) **Is Sended!**__",
+    "searchs": "**__{STR} The Youtube Contents Search For Query**__ ( `{}` ) **__Is Sended!**__",
 }
 
 YTREGEX = re.compile(
