@@ -57,12 +57,12 @@ STRINGS = {
     "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
-    "soloinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )",
+    "searchs": "**__{STR} The Youtube Contents Search For Query** ( `{}` ) **Is Sended!**__",
 }
 
 YTREGEX = re.compile(
@@ -182,7 +182,7 @@ async def youtubedowninline(event):
         title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
         uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+        caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
         thumb = types.InputWebDocument(thumburl, 0, "image/jpg", [])
 
@@ -233,7 +233,7 @@ async def ytdownbuttons(event):
     title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
     published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-    caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+    caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
@@ -273,7 +273,7 @@ async def ytinfo(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
     ytinfo, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie Error":
+    if error == "Cookie":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
     elif error != "Empty":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
@@ -288,7 +288,7 @@ async def ytinfo(event):
     uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
     if ytinfo["type"] == "Solo":
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-        caption = client.getstrings(STRINGS)["soloinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
+        caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     elif ytinfo["type"] == "PlayList":
         caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["type"], ytinfo["playlist_count"], uploader)
     elif ytinfo["type"] == "Live":
@@ -319,59 +319,42 @@ async def youtubesearch(event):
             return await event.edit(client.getstrings(STRINGS)["notcookie"])
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
-    query = event.pattern_match.group(1)
-    message = "@" + client.bot.me.username + " " + "YouTubeSearch:" + query
-    await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
-    await event.delete()
-
-@client.Inline(pattern=r"YouTubeSearch\:(.*)")
-async def youtubesearchinline(event):
-    query = event.pattern_match.group(1)
-    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
     searchs, error = client.functions.yt_search(query, 20, COOKIES)
     if error == "Cookie":
         text = client.getstrings(STRINGS)["invcookie"]
-        answer = event.builder.article(
-            title="• Invalid Youtube Cookies! •",
-            text=text,
-        )
-        await event.answer([answer])
+        return await event.edit(text)
     elif error != "Empty":
         text = client.getstrings(STRINGS)["infoerror"].format(error)
-        answer = event.builder.article(
-            title="• Error Youtube Info! •",
-            text=text,
-        )
-        await event.answer([answer])
+        return await event.edit(text)
     elif not searchs:
         text = client.getstrings(STRINGS)["notsearch"].format(query)
-        answer = event.builder.article(
-            title="• Not Youtube Search! •",
-            text=text,
-        )
-        await event.answer([answer])
+        return await event.edit(text)
     else:
-        answers = []
+        medias = []
         for search in searchs:
             
-            link = search["url"]
-            
-            viewcount = "{:,}".format(search["view_count"]) + " views"
-            text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
+            title = f'[{search["title"]}]({search["original_url"]})'
+            uploader = f'[{search["uploader"]}]({search["channel_url"]})'
+            published = client.functions.convert_time(time.time() - search["timestamp"])
+            caption = client.getstrings(STRINGS)["videoinfo"].format(title, search["id"], search["view_count"], search["like_count"], search["comment_count"], published, client.functions.convert_time(search["duration"]), uploader)
+    
+            token = secrets.token_hex(nbytes=5)
 
-            infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
-            downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
-          
-            buttons = [[Button.url("• Information •", url=infoshare), Button.url("• Download •", url=downshare)]]
-            
-            thumb = types.InputWebDocument(search["thumbnails"][-1]["url"], 0, "image/jpg", [])
-        
-            answer = event.builder.article(
-                title=search["title"],
-                description=viewcount,
-                text=text,
-                buttons=buttons,
-                thumb=thumb,
-            )
-            answers.append(answer)
-        await event.answer(answers)
+            thumb = event.client.PATH + "youtube/" + f'YTTHUMB-{token}-{search["id"]}.jpg'
+            thumburl = search["thumbnail"] if search.get("thumbnail") else search["thumbnails"][-1]["url"]
+            await client.functions.download_file(thumburl, thumb)
+    
+            medias.append({"image": thumb, "caption": caption})
+    
+        if medias:
+            photos = [img["image"] for img in medias]
+            messages = await event.client.send_file(event.chat_id, photos)
+            for i, msg in enumerate(messages):
+                caption = medias[i]["caption"]
+                await msg.edit(caption)
+                os.remove(medias[i]["image"])
+            await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
+            await event.delete()
+        else:
+            text = client.getstrings(STRINGS)["notsearch"].format(query)
+            await event.edit(text)
