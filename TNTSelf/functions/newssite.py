@@ -2,6 +2,19 @@ from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
 
+TASNIMSERVICES = {
+    "All": "0",
+    "Political": "1",
+    "Sports": "3",
+    "Social": "2",
+    "Economic": "7",
+    "Culture": "4",
+    "Markets": "1407",
+    "Media": "9",
+    "Provinces": "6",
+    "International": "8",
+    "Space and astronomy": "1486",
+}
 def tasnim_news(serviceid):
     if serviceid != "0":
         url = f"https://www.tasnimnews.com/fa/service/{serviceid}"
@@ -38,6 +51,22 @@ def tasnim_news(serviceid):
 
     return news_list
 
+KHONLINESERVICES = {
+    "All": "0",
+    "Political": "Politics",
+    "Sports": "sport",
+    "Social": "society",
+    "Economic": "Economy",
+    "Culture": "culture",
+    "Provinces": "Provinces",
+    "Media": "multimedia",
+    "Religion": "religion",
+    "International": "World",
+    "Health": "health",
+    "Society": "society",
+    "History": "history",
+    "Ai News": "Ai-news",
+}
 def khabaronline_news(service):
     if serviceid != "0":
         url = f"https://www.khabaronline.ir/service/{service}"
