@@ -76,7 +76,7 @@ SERVICES = {
 async def tasnews(event):
     await event.edit(client.STRINGS["wait"])
     res = await event.client.inline_query(client.bot.me.username, "GetNewsServices")
-    await res[0].click(event.client_id)
+    await res[0].click(event.chat_id)
     await event.delete()
 
 @client.Inline(pattern=r"GetNewsServices")
