@@ -57,7 +57,7 @@ async def getservices(event):
     buttons = []
     for service in SITES[site]:
         sharename = "• " + service + " •"
-        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + site + ":" + SERVICES[service]
+        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + site + ":" + SITES[site][service]
         shareurl = f"http://t.me/share/text?text={sharetext}"
         buttons.append(Button.url(sharename, url=shareurl))
 
