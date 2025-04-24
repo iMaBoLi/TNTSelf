@@ -106,7 +106,10 @@ async def getservices(event):
         for i, msg in enumerate(messages):
             caption = medias[i]["caption"]
             await msg.edit(caption)
-            os.remove(medias[i]["image"])
+            try:
+                os.remove(medias[i]["image"])
+            except:
+                pass
         await messages[0].reply(client.getstrings(STRINGS)["sendnews"].format(site, service))
         await event.edit(client.getstrings(STRINGS)["completenews"])
     else:
