@@ -1,115 +1,79 @@
+from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
 
-class IranianNewsScraper:
-    def fetch_tasnim(self):
-        url = 'https://www.tasnimnews.com/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news-item')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.tasnimnews.com' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+def tasnim_news(serviceid):
+    if serviceid:
+        url = f"https://www.tasnimnews.com/fa/service/{serviceid}"
+    else:
+        url = "https://www.tasnimnews.com/fa"
+        
+    headers = {
+        "User-Agent": client.UAGS(),
+    }
+    
+    response = requests.get(url, headers=headers)
+    
+    soup = BeautifulSoup(html, "html.parser")
+    articles = soup.select("article.list-item")
 
-    def fetch_yjc(self):
-        url = 'https://www.yjc.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news-title')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.yjc.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+    news_list = []
 
-    def fetch_khabaronline(self):
-        url = 'https://www.khabaronline.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.list-item')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.khabaronline.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+    for article in articles:
+        link_tag = article.find("a", href=True)
+        title_tag = article.find("h2", class_="title")
+        summary_tag = article.find("h4", class_="lead")
+        time_tag = article.find("time")
+        img_tag = article.find("img")
+        
+        news = {
+            "title": title_tag.get_text(strip=True) if title_tag else "",
+            "summary": summary_tag.get_text(strip=True) if summary_tag else "",
+            "time": time_tag.get_text(strip=True) if time_tag else "",
+            "link": f"https://www.tasnimnews.com{link_tag['href']}" if link_tag else "",
+            "image": img_tag["src"] if img_tag else ""
+        }
 
-    def fetch_mehrnews(self):
-        url = 'https://www.mehrnews.com/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.mehrnews.com' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+        news_list.append(news)
 
-    def fetch_irna(self):
-        url = 'https://www.irna.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.irna.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+    return news_list
 
-    def fetch_tabnak(self):
-        url = 'https://www.tabnak.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.tabnak.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+SERVICES = {
+    "All": None,
+    "Political": "1",
+    "Sports": "3",
+    "Social": "2",
+    "Economic": "7",
+    "Culture": "4",
+    "Markets": "1407",
+    "Media": "9",
+    "Provinces": "6",
+    "International": "8",
+    "Space and astronomy": "1486",
+}
 
-    def fetch_shahrekhabar(self):
-        url = 'https://www.shahrekhabar.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://www.shahrekhabar.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+@client.Command(command="GNews")
+async def tasnews(event):
+    await event.edit(client.STRINGS["wait"])
+    res = await event.client.inline_query(client.bot.me.username, "GetNewsServices")
+    await res[0].click(event.client_id)
+    await event.delete()
 
-    def fetch_vista(self):
-        url = 'https://vista.ir/'
-        response = requests.get(url)
-        soup = BeautifulSoup(response.content, 'html.parser')
-        items = soup.select('div.news')
-        headlines = []
-        for item in items[:5]:
-            a_tag = item.find('a')
-            if a_tag:
-                title = a_tag.get_text(strip=True)
-                link = 'https://vista.ir' + a_tag['href']
-                headlines.append({'title': title, 'link': link})
-        return headlines
+@client.Inline(pattern=r"GetNewsServices")
+async def tasnimservicesinline(event):
+    text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
+
+    for service in SERVICES:
+        sharename = "• " + service + " •"
+        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + SERVICES[seevice]
+        shareurl = f"http://t.me/share/text?text={sharetext}"
+        buttons.append(Button.url(sharename, url=shareurl))
+
+    buttons = list(client.functions.chunks(buttons, 2))
+
+    answer = event.builder.article(
+        title=search["title"],
+        text=text,
+        buttons=buttons,
+    )
+    await event.answer([answer])
