@@ -76,13 +76,9 @@ def yt_search(query, limit, COOKIES):
         ydl_opts = {
             "cookiefile": COOKIES,
             "quiet": True,
-            "no_warnings": True,
-            "extract_flat": False,
-            "ignore_no_formats_error": True,
-            "geo_bypass": True,
-            "no_check_certificates": True,
-            "force_generic_extractor": True,
+            "extract_flat": "in_playlist",
             "default_search": "ytsearch",
+            "noplaylist": True,
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         search_url = f"ytsearch{limit}:{query}"
