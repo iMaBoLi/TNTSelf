@@ -86,7 +86,7 @@ async def tasnimservicesinline(event):
     buttons = []
     for service in SERVICES:
         sharename = "• " + service + " •"
-        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + SERVICES[seevice]
+        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + SERVICES[service]
         shareurl = f"http://t.me/share/text?text={sharetext}"
         buttons.append(Button.url(sharename, url=shareurl))
 
