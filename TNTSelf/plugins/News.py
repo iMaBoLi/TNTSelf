@@ -38,7 +38,8 @@ async def newssitesinline(event):
     
     buttons = []
     for site in SITES:
-        buttons.append(Button.inline(f"• {site} •", data=f"GetServices:{site}"))
+        sname = site.replace("-", " ")
+        buttons.append(Button.inline(f"• {sname} •", data=f"GetServices:{site}"))
         
     buttons = list(client.functions.chunks(buttons, 2))
 
