@@ -85,7 +85,7 @@ async def getservices(event):
     
     medias = []
     for news in NEWS:
-        caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
+        caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], (news["time"] or "-"), (news["summary"] or "-"), news["link"])
         try:
             thumb = event.client.user.PATH + f'NEWS-{news["title"][:10]}.jpg'
             thumburl = news["image"]
