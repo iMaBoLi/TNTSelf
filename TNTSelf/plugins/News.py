@@ -4,6 +4,24 @@ import requests
 from bs4 import BeautifulSoup
 import os
 
+__INFO__ = {
+    "Category": "Tools",
+    "Name": "News",
+    "Info": {
+        "Help": "To Get Iran News!",
+        "Commands": {
+            "{CMD}GNews":  {
+                "Help": "To Get News",
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "services": "**❃ Select Which Category You Want To Get News:**",
+}
+
 def tasnim_news(serviceid):
     if serviceid:
         url = f"https://www.tasnimnews.com/fa/service/{serviceid}"
@@ -63,7 +81,7 @@ async def tasnews(event):
 
 @client.Inline(pattern=r"GetNewsServices")
 async def tasnimservicesinline(event):
-    text = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
+    text = client.getstrings(STRINGS)["services"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"])
 
     for service in SERVICES:
         sharename = "• " + service + " •"
