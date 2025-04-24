@@ -35,7 +35,7 @@ def tasnim_news(serviceid):
     
     response = requests.get(url, headers=headers)
     
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(response.text, "html.parser")
     articles = soup.select("article.list-item")
 
     news_list = []
