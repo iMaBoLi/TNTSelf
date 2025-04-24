@@ -52,6 +52,6 @@ def add_vars():
     time.tzset()
     jdatetime.set_locale("fa_IR")
     
-    DEFAULT_DELIMITERS["//"] = MessageEntityUnderline
+    DEFAULT_DELIMITERS["///"] = MessageEntityUnderline
     DEFAULT_DELIMITERS["%%"] = MessageEntityBlockquote
     DEFAULT_DELIMITERS["||"] = MessageEntitySpoiler
