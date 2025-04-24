@@ -22,24 +22,29 @@ client.functions.AddInfo(__INFO__)
 STRINGS = {
     "sites": "**❃ Select Which Site You Want To Get News:**",
     "services": "**❃ Select Which Category You Want To Get News:**\n\n**{STR} Site:** ( `{}` )",
+    "notnews": "**{STR} The News For Site** ( `{}` ) **And Service** ( `{}` ) **Is Not Founded!**",
     "newsinfo": "**{STR} Title:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Summary:** ( `{}` )\n\n\n**[{STR} Get Full Content]({})**",
+    "sendnews": "**__{STR} The News From Site**__ ( `{}` ) **__And Service**__ ( `{}` ) **__Is Sended!**__",
 }
 
 @client.Command(command="GNews")
 async def getnews(event):
     await event.edit(client.STRINGS["wait"])
-    res = await event.client.inline_query(client.bot.me.username, "GetNewsSites")
+    chatid = event.chat_id
+    res = await event.client.inline_query(client.bot.me.username, f"GetNewsSites:{chatid}")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"GetNewsSites")
+@client.Inline(pattern=r"GetNewsSites\:(.*)")
 async def newssitesinline(event):
+    chatid = event.pattern_match.group(1)
+    
     text = client.getstrings(STRINGS)["sites"]
     
     buttons = []
     for site in SITES:
         sname = site.replace("-", " ")
-        buttons.append(Button.inline(f"• {sname} •", data=f"GetServices:{site}"))
+        buttons.append(Button.inline(f"• {sname} •", data=f"GetServices:{chatid}:{site}"))
         
     buttons = list(client.functions.chunks(buttons, 2))
 
@@ -50,40 +55,50 @@ async def newssitesinline(event):
     )
     await event.answer([answer])
     
-@client.Callback(data=r"GetServices\:(.*)")
+@client.Callback(data=r"GetServices\:(.*)\:(.*)")
 async def getservices(event):
-    site = str(event.data_match.group(1).decode('utf-8'))
+    chatid = int(event.data_match.group(1).decode('utf-8'))
+    site = str(event.data_match.group(2).decode('utf-8'))
+    
     text = client.getstrings(STRINGS)["services"].format(site)
     
     buttons = []
     for service in SITES[site]:
-        sharename = "• " + service + " •"
-        sharetext = "@" + client.bot.me.username + "+" + "GetNews:" + site + ":" + SITES[site][service]
-        shareurl = f"http://t.me/share/text?text={sharetext}"
-        buttons.append(Button.url(sharename, url=shareurl))
+        servicename = "• " + service + " •"
+        servicetag = SITES[site][service]
+        buttons.append(Button.inline(f"• {servicename} •", data=f"GetNews:{chatid}:{site}:{servicetag}"))
 
     buttons = list(client.functions.chunks(buttons, 2))
 
     await event.edit(text=text, buttons=buttons)
     
-@client.Inline(pattern=r"GetNews\:(.*)\:(.*)")
-async def newsinline(event):
-    site = event.pattern_match.group(1)
-    service = event.pattern_match.group(1)
+@client.Callback(data=r"GetNews\:(.*)\:(.*)\:(.*)")
+async def getservices(event):
+    chatid = int(event.data_match.group(1).decode('utf-8'))
+    site = str(event.data_match.group(2).decode('utf-8'))
+    service = str(event.data_match.group(3).decode('utf-8'))
     
     NEWS = FUNCSITES[site](service)
     
-    answers = []
+    medias = []
     for news in NEWS:
-        text = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
+        caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], news["time"], news["summary"], news["link"])
 
-        thumb = types.InputWebDocument(news["image"], 0, "image/jpg", []) if news["image"] else None
-
-        answer = event.builder.article(
-            title=news["title"],
-            description=news["time"],
-            text=text,
-            thumb=thumb,
-        )
-        answers.append(answer)
-    await event.answer(answers)
+        thumb = event.client.PATH + f'NEWS-{news["title"][:10]}.jpg'
+        thumburl = news["image"]
+        await client.functions.download_file(thumburl, thumb)
+        
+        medias.append({"image": thumb, "caption": caption})
+        
+    if medias:
+        photos = [img["image"] for img in medias]
+        messages = await event.client.send_file(event.chat_id, photos)
+        for i, msg in enumerate(messages):
+            caption = medias[i]["caption"]
+            await msg.edit(caption)
+            os.remove(medias[i]["image"])
+        await messages[0].reply(client.getstrings(STRINGS)["sendnews"].format(site, service))
+        await event.delete()
+    else:
+        text = client.getstrings(STRINGS)["notnews"].format(site, service)
+        await event.edit(text)
