@@ -319,6 +319,7 @@ async def youtubesearch(event):
             return await event.edit(client.getstrings(STRINGS)["notcookie"])
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(COOKIES)
+    query = event.pattern_match.group(1)
     searchs, error = client.functions.yt_search(query, 20, COOKIES)
     if error == "Cookie":
         text = client.getstrings(STRINGS)["invcookie"]
