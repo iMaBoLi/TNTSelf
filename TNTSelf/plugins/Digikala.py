@@ -29,7 +29,7 @@ STRINGS = {
 **{STR} Rating:** ( `{}` )
 **{STR} Review Count:** ( `{}` )
     """,
-    "products": "**__{STR} The Digikala Products For** ( `{}` ) **Is Sended!**__",
+    "products": "**__{STR} The Digikala Products For**__ ( `{}` ) **__Is Sended!**__",
 }
 
 @client.Command(command="SDigi (.+)")
