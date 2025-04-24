@@ -88,7 +88,8 @@ async def getservices(event):
     for news in NEWS:
         caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], (news["time"] or "-"), (news["summary"] or "-"), news["link"])
         try:
-            thumb = event.client.user.PATH + f'NEWS-{news["title"][:10]}.jpg'
+            thtitle = news["title"].replace(" ", "")[:10]
+            thumb = event.client.user.PATH + f'NEWS-{site}-{thtitle}.jpg'
             thumburl = news["image"]
             await client.functions.download_file(thumburl, thumb)
         except:
