@@ -213,14 +213,14 @@ async def aparatsearch(event):
         medias.append({"image": thumb, "caption": caption})
         
     if medias:
-            photos = [img["image"] for img in medias]
-            messages = await event.client.send_file(event.chat_id, photos)
-            for i, msg in enumerate(messages):
-                caption = medias[i]["caption"]
-                await msg.edit(caption)
-                os.remove(medias[i]["image"])
-            await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
-            await event.delete()
-        else:
-            text = client.getstrings(STRINGS)["notsearch"].format(query)
-            await event.edit(text)
+        photos = [img["image"] for img in medias]
+        messages = await event.client.send_file(event.chat_id, photos)
+        for i, msg in enumerate(messages):
+            caption = medias[i]["caption"]
+            await msg.edit(caption)
+            os.remove(medias[i]["image"])
+        await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
+        await event.delete()
+    else:
+        text = client.getstrings(STRINGS)["notsearch"].format(query)
+        await event.edit(text)
