@@ -36,7 +36,9 @@ pilgram
 scikit-image
 qrcode
 pymupdf
+diffusers
 Wand
+chess
 google-play-scraper
 googlesearch-python
 google-genai
