@@ -28,7 +28,7 @@ soundcloud-v2
 spotipy
 aiocron
 bs4
-image_slicer
+image-slicer
 jdatetime
 httpx[http2]
 numpy
