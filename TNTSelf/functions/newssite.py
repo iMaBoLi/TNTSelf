@@ -63,7 +63,6 @@ KHONLINESERVICES = {
     "Religion": "religion",
     "International": "World",
     "Health": "health",
-    "Society": "society",
     "History": "history",
     "Ai News": "Ai-news",
 }
