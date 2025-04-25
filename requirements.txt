@@ -28,7 +28,6 @@ soundcloud-v2
 spotipy
 aiocron
 bs4
-image-slicer
 jdatetime
 httpx[http2]
 numpy
@@ -45,3 +44,4 @@ google-genai
 
 git+https://github.com/yt-dlp/yt-dlp
 git+https://github.com/pytgcalls/pytgcalls
+git+https://github.com/samdobson/image_slicer.git
