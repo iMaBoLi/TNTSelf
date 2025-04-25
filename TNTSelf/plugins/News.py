@@ -79,7 +79,7 @@ async def getservices(event):
     site = str(event.data_match.group(2).decode('utf-8'))
     service = str(event.data_match.group(3).decode('utf-8'))
     
-    return await event.client.user.send_message(chatid, str(event.data))
+    return await event.client.user.send_message(chatid, str(event.stringify()))
     
     await event.edit(client.STRINGS["wait"])
     
