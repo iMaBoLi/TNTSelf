@@ -188,7 +188,7 @@ async def aparatinfo(event):
 async def aparatsearch(event):
     await event.edit(client.STRINGS["wait"])
     
-    query = event.pattern_match.group(1)[:50]
+    query = event.pattern_match.group(1)
     
     results = aparat_search(query)
     
