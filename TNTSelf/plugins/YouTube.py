@@ -185,14 +185,16 @@ async def youtubedowninline(event):
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
         caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
-        thumb = types.InputWebDocument(thumburl, 0, "image/jpg", [])
+        token = secrets.token_hex(nbytes=5)
 
-        answer = event.builder.article(
-            title=ytinfo["title"],
+        thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
+        thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
+        await client.functions.download_file(thumburl, thumb)
+
+        answer = event.builder.photo(
+            thumb,
             text=caption,
             buttons=buttons,
-            thumb=thumb,
-            content=thumb,
         )
         await event.answer([answer])
     else:
