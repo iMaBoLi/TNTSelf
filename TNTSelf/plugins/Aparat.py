@@ -67,7 +67,7 @@ def aparat_search(query):
         "User-Agent": client.UAGS()
     }
     nquery = quote(query, safe="")
-    url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/10"
+    url = f"https://www.aparat.com/etc/api/videoBySearch/text/{nquery}/perpage/20"
     result = requests.get(url, headers=headers)
     result = result.json()
     videos = result.get("videobysearch", [])
@@ -93,8 +93,9 @@ async def inpineaparat(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str(info["visit_cnt"]) + " Views"
-    text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"], link)
+    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    likecount = str("{:,}".format(info["like_cnt"]))
+    text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     thumb = event.client.user.PATH + f"Aparatthumb-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     buttons = []
@@ -130,8 +131,9 @@ async def downaparat(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str(info["visit_cnt"]) + " Views"
-    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"], link)
+    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    likecount = str("{:,}".format(info["like_cnt"]))
+    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     if downtype == "Video":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid, quality), file=None)
         ext = ".mp4"
@@ -171,8 +173,9 @@ async def aparatinfo(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str(info["visit_cnt"]) + " Views"
-    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"], link)
+    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    likecount = str("{:,}".format(info["like_cnt"]))
+    caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     token = secrets.token_hex(nbytes=5)
     thumb = event.client.PATH + f"APTHUMB-{token}-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
@@ -199,7 +202,7 @@ async def aparatsearch(event):
     for result in results:
         videoid = result["uid"]
         link = f"https://www.aparat.com/v/{videoid}"
-        viewcount = str(result["visit_cnt"]) + " Views"
+        viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
         caption = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]), infoshare, downshare)
@@ -211,6 +214,9 @@ async def aparatsearch(event):
         await client.functions.download_file(thumburl, thumb)
         
         medias.append({"image": thumb, "caption": caption})
+        
+        if len(medias) >= 10:
+            break
         
     if medias:
         photos = [img["image"] for img in medias]
