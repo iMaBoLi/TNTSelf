@@ -10,6 +10,7 @@ cachetools
 music_tag
 instagrapi
 nest-asyncio
+ninja
 speechmatics-python
 opencv-python
 moviepy
