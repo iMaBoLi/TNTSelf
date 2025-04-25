@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import functions, types, Button
 from urllib.parse import quote
 import requests
+import secrets
 import os
 
 __INFO__ = {
@@ -44,8 +45,9 @@ STRINGS = {
     "description": "**{STR} Description:** ( `{}` )",
     "videoinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**{STR} Link:** ( {} )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Link:** ( {} )",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Downlaod]({})**",
     "downcompleted": "**{STR} The Download From Aparat Completed!**",
+    "searchs": "**__{STR} The Aparat Contents Search For Query**__ ( `{}` ) **__Is Sended!**__",
 }
 
 def aparat_info(videoid):
@@ -140,7 +142,8 @@ async def downaparat(event):
         ext = ".mp3"
         filename = info["title"] + ext
         attributes = [types.DocumentAttributeAudio(duration=info["duration"], voice=False, title=info["title"], performer=info["sender_name"]), types.DocumentAttributeFilename(file_name=filename)]
-    thumb = event.client.user.PATH + f"Aparatthumb-{videoid}.jpg"
+    token = secrets.token_hex(nbytes=5)
+    thumb = event.client.user.PATH + f"APTHUMB-{token}-{videoid}.jpg"
     if not os.path.exists(thumb):
         await client.functions.download_file(info["big_poster"], thumb)
     vidurl = ""
@@ -170,7 +173,8 @@ async def aparatinfo(event):
     title = info["title"]
     viewcount = str(info["visit_cnt"]) + " Views"
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, info["like_cnt"], client.functions.convert_time(info["duration"]), info["sender_name"], link)
-    thumb = event.client.PATH + f"Aparatthumb-{videoid}.jpg"
+    token = secrets.token_hex(nbytes=5)
+    thumb = event.client.PATH + f"APTHUMB-{token}-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
     description = info["tag_str"]
@@ -183,37 +187,40 @@ async def aparatinfo(event):
 @client.Command(command=r"SAparat (.*)")
 async def aparatsearch(event):
     await event.edit(client.STRINGS["wait"])
+    
     query = event.pattern_match.group(1)[:50]
-    message = "@" + client.bot.me.username + " " + "AparatSearch:" + query
-    await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=message))
-    await event.delete()
-
-@client.Inline(pattern=r"AparatSearch\:(.*)")
-async def aparatsearchinline(event):
-    query = event.pattern_match.group(1)
-    answers = []
+    
     results = aparat_search(query)
+    
     if not results:
-        text = client.getstrings(STRINGS)["notsearch"].format(query)
-        answer = event.builder.article(
-            title="• Not Search Result !!!",
-            text=text,
-        )
-        answers.append(answer)
-        return await event.answer(answers)
+        return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+        
+    medias = []
     for result in results:
         videoid = result["uid"]
         link = f"https://www.aparat.com/v/{videoid}"
         viewcount = str(result["visit_cnt"]) + " Views"
-        text = client.getstrings(STRINGS)["searchinfo"].format(result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]), link)
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
-        buttons = [[Button.url("• Info •", url=infoshare), Button.url("• Download •", url=downshare)]]
-        answer = event.builder.article(
-            title=result["title"],
-            description=viewcount,
-            text=text,
-            buttons=buttons,
-        )
-        answers.append(answer)
-    await event.answer(answers)
+        caption = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]), infoshare, downshare)
+        
+        token = secrets.token_hex(nbytes=5)
+
+        thumb = event.client.PATH + f'APTHUMB-{token}-{videoid}.jpg'
+        thumburl = result["big_poster"]
+        await client.functions.download_file(thumburl, thumb)
+        
+        medias.append({"image": thumb, "caption": caption})
+        
+    if medias:
+            photos = [img["image"] for img in medias]
+            messages = await event.client.send_file(event.chat_id, photos)
+            for i, msg in enumerate(messages):
+                caption = medias[i]["caption"]
+                await msg.edit(caption)
+                os.remove(medias[i]["image"])
+            await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
+            await event.delete()
+        else:
+            text = client.getstrings(STRINGS)["notsearch"].format(query)
+            await event.edit(text)
