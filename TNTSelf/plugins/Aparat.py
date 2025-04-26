@@ -100,11 +100,15 @@ async def inpineaparat(event):
     await client.functions.download_file(info["big_poster"], thumb)
     buttons = []
     if info["file_link"]:
-        buttons.append(Button.inline("• 240p •", data=f"DownAparat:{chatid}:{videoid}:Video:240p"))
+        filesize = client.functions.get_file_size(info["file_link"])
+        filesize = client.functions.convert_bytes(filesize)
+        buttons.append(Button.inline(f"• 240p ( {filesize} ) •", data=f"DownAparat:{chatid}:{videoid}:Video:240p"))
     for video in info["file_link_all"]:
         quality = video["profile"]
         if quality:
-            buttons.append(Button.inline(f"• {quality} •", data=f"DownAparat:{chatid}:{videoid}:Video:{quality}"))
+            filesize = client.functions.get_file_size(video["url"])
+            filesize = client.functions.convert_bytes(filesize)
+            buttons.append(Button.inline(f"• {quality} ( {filesize} ) •", data=f"DownAparat:{chatid}:{videoid}:Video:{quality}"))
     if buttons:
         buttons = list(client.functions.chunks(buttons, 2))
         buttons.append([Button.inline(f"• Audio •", data=f"DownAparat:{chatid}:{videoid}:Audio:000p")])
