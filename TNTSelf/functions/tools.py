@@ -34,7 +34,7 @@ async def download_file(link, filename, event=None):
 
         async with aiofiles.open(filename, "wb") as file:
             while True:
-                chunk = await content.read(chunk_size)
+                chunk = await content.content.read(chunk_size)
                 if not chunk:
                     break
                 await file.write(chunk)
