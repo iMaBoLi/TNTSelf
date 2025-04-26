@@ -65,6 +65,7 @@ def yt_info(link, COOKIES):
 async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     starttime = time.time()
+    loop = asyncio.get_running_loop()
     done_event = asyncio.Event()
 
     class ytdownLogger:
@@ -80,13 +81,13 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
             done_event.set()
             return
         
-        asyncio.create_task(event.client.user.send_message("me", str(d)))
+        loop.create_task(event.client.user.send_message("me", str(d)))
         
         downloaded = d.get("downloaded_bytes", 0)
         total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
         if downloaded and total:
             filename = os.path.basename(outfile)
-            asyncio.create_task(
+            loop.create_task(
                 client.create_progress(
                     event,
                     downloaded,
