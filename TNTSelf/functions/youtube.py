@@ -4,7 +4,6 @@ from urllib.parse import quote_plus
 from traceback import format_exc
 import requests
 import json
-import nest_asyncio
 import asyncio
 import time
 import re
@@ -66,8 +65,6 @@ def yt_info(link, COOKIES):
 async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     starttime = time.time()
-    nest_asyncio.apply()
-    loop = asyncio.get_event_loop()
     done_event = asyncio.Event()
 
     class ytdownLogger:
@@ -83,13 +80,13 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
             done_event.set()
             return
         
-        loop.create_task(event.client.user.send_message("me", str(d)))
+        asyncio.create_task(event.client.user.send_message("me", str(d)))
         
         downloaded = d.get("downloaded_bytes", 0)
         total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
         if downloaded and total:
             filename = os.path.basename(outfile)
-            loop.create_task(
+            asyncio.create_task(
                 client.create_progress(
                     event,
                     downloaded,
