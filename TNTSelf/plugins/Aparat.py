@@ -43,6 +43,7 @@ STRINGS = {
     "downvideo": "**{STR} Downloadig Video From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Aparat ...**\n\n**{STR} VideoID:** ( `{}` )",
     "videoinfo": "**{STR} Title:** ( `{}` )\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**{STR} Link:** ( {} )",
+    "description": "**{STR} Video Description:** ( `{}` )",
     "notsearch": "**{STR} The Aparat Results For Query** ( `{}` ) **Is Not Founded!**",
     "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} VideoID:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Downlaod]({})**",
     "downcompleted": "**{STR} The Download From Aparat Completed!**",
@@ -179,6 +180,10 @@ async def aparatinfo(event):
     thumb = event.client.PATH + f"APTHUMB-{token}-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     send = await event.client.send_file(event.chat_id, thumb, caption=caption)
+    if info["description"]:
+        description = str(info["description"])[:3000]
+        desctext = client.getstrings(STRINGS)["description"].format(description)
+        await send.reply(desctext)
     await event.delete()
 
 @client.Command(command=r"SAparat (.*)")
