@@ -99,10 +99,6 @@ async def inpineaparat(event):
     thumb = event.client.user.PATH + f"Aparatthumb-{videoid}.jpg"
     await client.functions.download_file(info["big_poster"], thumb)
     buttons = []
-    if info["file_link"]:
-        filesize = client.functions.get_file_size(info["file_link"])
-        filesize = client.functions.convert_bytes(filesize)
-        buttons.append(Button.inline(f"• 240p ( {filesize} ) •", data=f"DownAparat:{chatid}:{videoid}:Video:240p"))
     for video in info["file_link_all"]:
         quality = video["profile"]
         if quality:
