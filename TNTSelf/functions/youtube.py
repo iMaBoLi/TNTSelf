@@ -79,23 +79,24 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
             print(msg)
 
     def progress_hook(d):
-        if d["status"] == "downloading":
-            downloaded = d.get("downloaded_bytes", 0)
-            total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
-            if downloaded and total:
-                filename = os.path.basename(outfile)
-                loop.create_task(
-                    client.create_progress(
-                        event,
-                        downloaded,
-                        total,
-                        starttime,
-                        download=True,
-                        filename=filename
-                    )
-                )
-        elif d["status"] == "finished":
+        if d["status"] == "finished":
             done_event.set()
+            return
+        
+        downloaded = d.get("downloaded_bytes", 0)
+        total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
+        if downloaded and total:
+            filename = os.path.basename(outfile)
+            loop.create_task(
+                client.create_progress(
+                    event,
+                    downloaded,
+                    total,
+                    starttime,
+                    download=True,
+                    filename=filename
+                )
+            )
 
     ydl_opts = {
         "cookiefile": COOKIES,
