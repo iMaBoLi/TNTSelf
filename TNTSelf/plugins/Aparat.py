@@ -159,7 +159,7 @@ async def downaparat(event):
     if not vidurl and str(quality) in ["240p", "000p"]:
         vidurl = info["file_link"]
     filename = event.client.user.PATH + f'Aparat-{downtype}-{videoid}{quality}{ext}'
-    await client.functions.download_file(vidurl, filename)
+    await client.functions.download_file(vidurl, filename, event=event)
     callback = client.progress(event, upload=True)
     uploadfile = await event.client.user.fast.upload(filename, progress_callback=callback)
     await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
