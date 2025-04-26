@@ -93,7 +93,7 @@ async def inpineaparat(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    viewcount = str("{:,} Views".format(info["visit_cnt"]))
     likecount = str("{:,}".format(info["like_cnt"]))
     text = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     thumb = event.client.user.PATH + f"Aparatthumb-{videoid}.jpg"
@@ -135,7 +135,7 @@ async def downaparat(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    viewcount = str("{:,} Views".format(info["visit_cnt"]))
     likecount = str("{:,}".format(info["like_cnt"]))
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     if downtype == "Video":
@@ -177,7 +177,7 @@ async def aparatinfo(event):
     videoid = info["uid"]
     link = f"https://www.aparat.com/v/{videoid}"
     title = info["title"]
-    viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+    viewcount = str("{:,} Views".format(info["visit_cnt"]))
     likecount = str("{:,}".format(info["like_cnt"]))
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, videoid, viewcount, likecount, client.functions.convert_time(info["duration"]), info["sender_name"], link)
     token = secrets.token_hex(nbytes=5)
@@ -205,7 +205,7 @@ async def aparatsearch(event):
     for result in results:
         videoid = result["uid"]
         link = f"https://www.aparat.com/v/{videoid}"
-        viewcount = str("{:,}".format(info["visit_cnt"])) + " Views"
+        viewcount = str("{:,} Views".format(info["visit_cnt"]))
         infoshare = f"http://t.me/share/text?text={client.CMD}GAparat+{link}"
         downshare = f"http://t.me/share/text?text={client.CMD}DAparat+{link}"
         caption = client.getstrings(STRINGS)["searchinfo"].format(link, result["title"], videoid, result["username"], viewcount, client.functions.convert_time(result["duration"]), infoshare, downshare)
