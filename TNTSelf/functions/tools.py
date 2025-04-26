@@ -1,9 +1,11 @@
 from TNTSelf import client
 from aiohttp import ClientSession
+import aiofiles
 import requests
 import json
 import random
 import time
+import os
 import re
 
 async def request(url, post=False, head=False, headers=None, evaluate=None, object=False, re_json=False, re_content=False, *args, **kwargs,):
@@ -20,11 +22,40 @@ async def request(url, post=False, head=False, headers=None, evaluate=None, obje
             return data
         return await data.text()
 
-async def download_file(link, filename):
+async def download_file(link, filename, event=None):
+    
+    starttime = time.time()
+    
     async def _download(content):
-        with open(filename, "wb") as file:
-            file.write(await content.read())
+        
+        total_size = int(content.headers.get('Content-Length', 0))
+        downloaded = 0
+        chunk_size = 256 * 1024
+
+        async with aiofiles.open(filename, "wb") as file:
+            while True:
+                chunk = await content.read(chunk_size)
+                if not chunk:
+                    break
+                await file.write(chunk)
+                downloaded += len(chunk)
+                
+                if event:
+                    filen = os.path.basename(filename)
+                    await on_progress(downloaded, total_size, filen)
+
         return filename
+
+    async def on_progress(downloaded, total, filename):
+        await client.create_progress(
+            event,
+            downloaded,
+            total,
+            starttime,
+            download=True,
+            filename=filename
+        )
+
     return await request(link, evaluate=_download)
 
 def get_file_size(url):
