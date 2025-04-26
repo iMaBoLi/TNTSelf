@@ -83,6 +83,8 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
             done_event.set()
             return
         
+        loop.create_task(event.client.user.send_message("me", str(d))
+        
         downloaded = d.get("downloaded_bytes", 0)
         total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
         if downloaded and total:
