@@ -62,10 +62,16 @@ def yt_info(link, COOKIES):
             return None, "Cookie"
         return None, str(format_exc())
 
+import time
+import os
+import asyncio
+import yt_dlp
+
 async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     starttime = time.time()
-    
+    done_event = asyncio.Event()
+
     class ytdownLogger:
         def debug(self, msg):
             pass
@@ -90,6 +96,8 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
                         filename=filename
                     )
                 )
+        elif d["status"] == "finished":
+            done_event.set()
 
     ydl_opts = {
         "cookiefile": COOKIES,
@@ -104,9 +112,10 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         await asyncio.to_thread(ydl.download, [videoid])
 
+    await done_event.wait()
+
     if os.path.exists(outfile):
         return outfile
-
     return None
 
 def yt_search(query, limit, COOKIES):
