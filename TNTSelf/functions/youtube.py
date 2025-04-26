@@ -8,7 +8,7 @@ import json
 import re
 import os
 
-DOWNLOAD = "yt-dlp -o '{outfile}' -f {formatid} {videoid} --cookies {cookies}"
+DOWNLOAD = "yt-dlp -o "{outfile}" -f {formatid} {videoid} --cookies {cookies}"
 
 @lru_cache(maxsize=100)
 def yt_info(link, COOKIES):
@@ -69,6 +69,53 @@ async def yt_download(videoid, formatid, outfile, COOKIES):
     await client.functions.runcmd(CMD)
     if os.path.exists(outfile):
         return outfile
+    return None
+
+async def yt_download(videoid, formatid, outfile, COOKIES, event):
+    
+    starttime = time.time()
+    
+    class MyLogger:
+        def debug(self, msg):
+            pass
+        def warning(self, msg):
+            pass
+        def error(self, msg):
+            print(msg)
+
+    def progress_hook(d):
+        if d["status"] == "downloading":
+            downloaded = d.get("downloaded_bytes", 0)
+            total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
+            if downloaded and total:
+                filename = os.path.basename(outfile)
+                asyncio.create_task(
+                    client.create_progress(
+                        event,
+                        downloaded,
+                        total,
+                        starttime,
+                        download=True,
+                        filename=filename
+                    )
+                )
+
+    ydl_opts = {
+        "cookiefile": COOKIES,
+        "outtmpl": outfile,
+        "format": formatid,
+        "progress_hooks": [progress_hook],
+        "logger": MyLogger(),
+        "quiet": True,
+        "no_warnings": True,
+    }
+
+    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        await asyncio.to_thread(ydl.download, [videoid])
+
+    if os.path.exists(outfile):
+        return outfile
+
     return None
 
 def yt_search(query, limit, COOKIES):
