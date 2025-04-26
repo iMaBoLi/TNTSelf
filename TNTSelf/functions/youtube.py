@@ -1,6 +1,5 @@
 from TNTSelf import client
 import yt_dlp
-from functools import lru_cache
 from urllib.parse import quote_plus
 from traceback import format_exc
 import requests
@@ -8,9 +7,6 @@ import json
 import re
 import os
 
-DOWNLOAD = "yt-dlp -o "{outfile}" -f {formatid} {videoid} --cookies {cookies}"
-
-@lru_cache(maxsize=100)
 def yt_info(link, COOKIES):
     try:
         ydl_opts = {
@@ -64,18 +60,11 @@ def yt_info(link, COOKIES):
             return None, "Cookie"
         return None, str(format_exc())
 
-async def yt_download(videoid, formatid, outfile, COOKIES):
-    CMD = DOWNLOAD.format(outfile=outfile, formatid=formatid, videoid=videoid, cookies=COOKIES)
-    await client.functions.runcmd(CMD)
-    if os.path.exists(outfile):
-        return outfile
-    return None
-
 async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     starttime = time.time()
     
-    class MyLogger:
+    class ytdownLogger:
         def debug(self, msg):
             pass
         def warning(self, msg):
@@ -105,7 +94,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "outtmpl": outfile,
         "format": formatid,
         "progress_hooks": [progress_hook],
-        "logger": MyLogger(),
+        "logger": ytdownLogger(),
         "quiet": True,
         "no_warnings": True,
     }
