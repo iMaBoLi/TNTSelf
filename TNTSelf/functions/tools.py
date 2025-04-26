@@ -27,6 +27,13 @@ async def download_file(link, filename):
         return filename
     return await request(link, evaluate=_download)
 
+def get_file_size(url):
+    response = requests.head(url, allow_redirects=True)
+    size = response.headers.get("Content-Length")
+    if size is None:
+        return 0
+    return int(size)
+
 class FakeEmail:
 	def __init__(self, session=None):
 		self.session = session			
