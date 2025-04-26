@@ -106,7 +106,7 @@ async def inpineaparat(event):
     for video in info["file_link_all"]:
         quality = video["profile"]
         if quality:
-            filesize = client.functions.get_file_size(video["url"])
+            filesize = client.functions.get_file_size(video["urls"][0])
             filesize = client.functions.convert_bytes(filesize)
             buttons.append(Button.inline(f"• {quality} ( {filesize} ) •", data=f"DownAparat:{chatid}:{videoid}:Video:{quality}"))
     if buttons:
