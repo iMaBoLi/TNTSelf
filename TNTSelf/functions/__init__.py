@@ -13,7 +13,6 @@ from TNTSelf.functions.youtube import *
 from TNTSelf.functions.strings import *
 from TNTSelf.functions.data import *
 import os
-import shutil
 import time
 import jdatetime
 import random
