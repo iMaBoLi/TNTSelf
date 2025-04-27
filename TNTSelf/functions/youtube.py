@@ -90,7 +90,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
                 )
             return
         
-        downloaded = d.get("downloaded_bytes", 0)
+        downloaded = os.path.getsize(outfile)
         total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
         if downloaded and total:
             filename = os.path.basename(outfile)
