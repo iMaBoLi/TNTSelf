@@ -71,7 +71,7 @@ async def videoshot(event):
             await save_frame_ffmpeg(file, outfile, frame)
             files.append(outfile)
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
-        for shots in list(client.functions.chunks(files, 9)):
+        for shots in list(client.functions.chunks(files, 10)):
             await event.client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
         try:
             os.remove(file)
