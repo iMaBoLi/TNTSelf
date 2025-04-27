@@ -13,6 +13,7 @@ from TNTSelf.functions.youtube import *
 from TNTSelf.functions.strings import *
 from TNTSelf.functions.data import *
 import os
+import shutil
 import time
 import jdatetime
 import random
@@ -31,8 +32,9 @@ def add_vars():
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
     setattr(client, "MAINPATH", config.MAINPATH)
-    if not os.path.exists(config.MAINPATH):
-        os.mkdir(config.MAINPATH)
+    if os.path.exists(config.MAINPATH):
+        shutil.rmtree(config.MAINPATH)
+    os.mkdir(config.MAINPATH)
 
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
