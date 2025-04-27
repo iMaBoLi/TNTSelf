@@ -30,6 +30,8 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "notduration": "**{STR} The Video Is Not Have Duration!**",
+    "notsupport": "**{STR} The Video Type Is Not Supported!**",
+    "convertvideo": "**{STR} Download Video Completed!**\n\n`{STR} Converting ...`",
     "taking": "**{STR} Taking** ( `{}` ) **Screen Shot From Your Video ...**",
     "taked": "**{STR} Taked** ( `{}` ) **Screen Shot From Your Video ...**",
     "sending": "**{STR} Sending** ( `{}` ) **Screen Shots ...**",
@@ -57,8 +59,17 @@ async def videoshot(event):
         return await event.edit(client.getstrings(STRINGS)["notduration"])
     callback = event.progress(download=True)
     token = secrets.token_hex(nbytes=8)
-    file = event.client.PATH + f"Video-{token}.mp4"
-    file = await event.reply_message.download_media(file, progress_callback=callback)
+    newfile = event.client.PATH + f"Video-{token}.mp4"
+    file = await event.reply_message.download_media(progress_callback=callback)
+    await event.edit(client.getstrings(STRINGS)["convertvideo"])
+    await client.functions.runcmd(f"{client.FFMPEG} -i '{file}' -ac 2 -b:v 2000k -c:a aac -c:v libx264 -b:a 160k -vprofile high -bf 0 -strict experimental -f mp4 '{newfile}.mp4'")
+    if not os.path.exists(newfile):
+        await event.edit(client.getstrings(STRINGS)["notsupport"])
+        try:
+            os.remove(file)
+        except:
+            pass
+        return
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
