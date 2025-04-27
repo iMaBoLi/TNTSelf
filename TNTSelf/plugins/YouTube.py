@@ -245,14 +245,14 @@ async def ytdownbuttons(event):
     
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
-        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", title)
+        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", ytinfo["title"])
         outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp4"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp4"
         attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=formatinfo["width"], h=formatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "A":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
-        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Audio", title)
+        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Audio", ytinfo["title"])
         outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp3"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp3"
