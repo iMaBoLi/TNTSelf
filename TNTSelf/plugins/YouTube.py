@@ -53,6 +53,7 @@ STRINGS = {
     "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
+    "mergtext": "**{STR} Download Youtube {}** ( `{}` ) **Completed!**\n\n`{STR} Merging ...`",
     "downcompleted": "**{STR} The Download And Send Youtube Content Successfully Completed!**",
     "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
@@ -245,12 +246,14 @@ async def ytdownbuttons(event):
     
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
+        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", title)
         outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp4"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp4"
         attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=formatinfo["width"], h=formatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "A":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
+        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Audio", title)
         outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp3"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp3"
