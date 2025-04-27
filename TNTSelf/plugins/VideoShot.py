@@ -28,12 +28,13 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
+    "notduration": "**{STR} The Video Is Not Have Duration!**"
     "taking": "**{STR} Taking** ( `{}` ) **Screen Shot From Your Video ...**",
     "taked": "**{STR} Taked** ( `{}` ) **Screen Shot From Your Video ...**",
     "sending": "**{STR} Sending** ( `{}` ) **Screen Shots ...**",
     "sended": "**{STR} The Screen Shots From Your Video!**",
     "takingdur": "**{STR} Taking Screen Shot From Duration** ( `{}` ) **Of Your Video ...**",
-    "takeddur": "**{STR} The Screen Shot From Your Video!**"
+    "takeddur": "**{STR} The Screen Shot From Your Video!**",
 }
 
 async def get_video_duration(file_path):
@@ -45,7 +46,7 @@ async def get_video_duration(file_path):
         return 0
 
 async def save_frame_ffmpeg(input_path, output_path, time_sec):
-    cmd = f'{client.FFMPEG} -y -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
+    cmd = f'{client.FFMPEG} -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
     await client.functions.runcmd(cmd)
 
 @client.Command(command=r"VShot ((\-)?\d*)")
@@ -56,10 +57,14 @@ async def videoshot(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    duration = 0
+    if event.reply_message.file.duration:
+        duration = event.reply_message.file.duration
+    if not duration:
+        return await event.edit(client.getstrings(STRINGS)["notduration"])
     callback = event.progress(download=True)
     file = await event.reply_message.download_media(progress_callback=callback)
     filename = os.path.basename(file)
-    duration = await get_video_duration(file)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
@@ -74,7 +79,10 @@ async def videoshot(event):
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
         for shots in list(client.functions.chunks(files, 9)):
             await event.client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
-        os.remove(file)
+        try:
+            os.remove(file)
+        except:
+            pass
         for f in files:
             try:
                 os.remove(f)
@@ -88,7 +96,10 @@ async def videoshot(event):
         outfile = event.client.PATH + f"VShot-{filename[:10]}-{data}.jpg"
         await save_frame_ffmpeg(file, outfile, int(data))
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
-        os.remove(file)
+        try:
+            os.remove(file)
+        except:
+            pass
         try:
             os.remove(outfile)
         except:
