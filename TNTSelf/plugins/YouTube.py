@@ -154,6 +154,8 @@ async def youtubedowninline(event):
     
     videobuttons = []
     for vquality in ytinfo["video_formats"]:
+        if len(vquality) > 6:
+            continue
         formatid = ytinfo["video_formats"][vquality]["format_id"]
         filesize = client.functions.convert_bytes(ytinfo["video_formats"][vquality]["filesize"])
         hasaudio = "✔️" if ytinfo["video_formats"][vquality]["has_audio"] else "✖️"
