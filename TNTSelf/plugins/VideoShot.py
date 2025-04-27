@@ -36,17 +36,17 @@ STRINGS = {
     "takeddur": "**{STR} The Screen Shot From Your Video!**"
 }
 
-def get_video_duration(file_path):
+async def get_video_duration(file_path):
     cmd = f'{client.FFPROBE} -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "{file_path}"'
-    output = client.runcmd(cmd)
+    output = await client.functions.runcmd(cmd)
     try:
         return float(output.strip())
     except:
         return 0
 
-def save_frame_ffmpeg(input_path, output_path, time_sec):
+async def save_frame_ffmpeg(input_path, output_path, time_sec):
     cmd = f'{client.FFMPEG} -y -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
-    client.runcmd(cmd)
+    await client.functions.runcmd(cmd)
 
 @client.Command(command=r"VShot ((\-)?\d*)")
 async def videoshot(event):
@@ -59,7 +59,7 @@ async def videoshot(event):
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
     filename = os.path.basename(file)
-    duration = get_video_duration(file)
+    duration = await get_video_duration(file)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
@@ -69,7 +69,7 @@ async def videoshot(event):
         for dur in range(count):
             frame = round(fframe * dur)
             outfile = event.client.PATH + f"VShot-{filename[:10]}-{frame}.jpg"
-            save_frame_ffmpeg(file, outfile, frame)
+            await save_frame_ffmpeg(file, outfile, frame)
             files.append(outfile)
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
         for shots in list(client.functions.chunks(files, 9)):
@@ -86,7 +86,7 @@ async def videoshot(event):
             data = int(duration - 1)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
         outfile = event.client.PATH + f"VShot-{filename[:10]}-{data}.jpg"
-        save_frame_ffmpeg(file, outfile, int(data))
+        await save_frame_ffmpeg(file, outfile, int(data))
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         os.remove(file)
         try:
