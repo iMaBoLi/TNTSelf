@@ -9,6 +9,7 @@ import nest_asyncio
 import logging
 import os
 import json
+import shutil
 import time
 
 class MultiClients:
@@ -154,7 +155,9 @@ class MultiClients:
         setattr(client, "fast", fast_updown(client))
 
         PATH = self.MAINPATH + str(info.id) + "/"
-        if not os.path.exists(PATH):
-            os.mkdir(PATH)
+        if os.path.exists(PATH):
+            shutil.rmtree(PATH)
+        os.mkdir(PATH)
         setattr(client, "PATH", PATH)
+        
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
