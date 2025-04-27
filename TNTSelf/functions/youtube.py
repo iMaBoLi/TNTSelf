@@ -68,7 +68,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     starttime = time.time()
     loop = asyncio.get_running_loop()
-    done_event = asyncio.Event()
 
     class ytdownLogger:
         def debug(self, msg):
@@ -80,7 +79,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
 
     def progress_hook(d):
         if d["status"] == "finished":
-            done_event.set()
             loop.call_soon_threadsafe(
                 lambda: loop.create_task(
                     event.edit(
@@ -135,8 +133,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         await asyncio.to_thread(ydl.download, [videoid])
-
-    await done_event.wait()
 
     if os.path.exists(outfile):
         return outfile
