@@ -160,4 +160,12 @@ class MultiClients:
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
         
+        OTHERPATHS = ["youtube/"]
+        
+        for opath in OTHERPATHS:
+            fopath = PATH + opath
+            if os.path.exists(fopath):
+                shutil.rmtree(fopath) 
+            os.mkdir(fopath)
+        
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
