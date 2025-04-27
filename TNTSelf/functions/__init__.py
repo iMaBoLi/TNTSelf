@@ -37,6 +37,11 @@ def add_vars():
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
     
+    FFMPEG = f"../ffmpeg/ffmpeg"
+    FFPROBE = f"../ffmpeg/ffmpeg"
+    setattr(client, "FFMPEG", FFMPEG)
+    setattr(client, "FFPROBE", FFPROBE)
+    
     setattr(client, "Command", Command)
     setattr(client, "Callback", Callback)
     setattr(client, "Inline", Inline)
