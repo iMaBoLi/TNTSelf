@@ -38,7 +38,7 @@ STRINGS = {
 }
 
 async def save_frame_ffmpeg(input_path, output_path, time_sec):
-    cmd = f'{client.FFMPEG} -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
+    cmd = f'{client.FFMPEG} -ss {time_sec} -i "{input_path}" "{output_path}"'
     await client.functions.runcmd(cmd)
 
 @client.Command(command=r"VShot ((\-)?\d*)")
@@ -55,7 +55,7 @@ async def videoshot(event):
     if not duration:
         return await event.edit(client.getstrings(STRINGS)["notduration"])
     callback = event.progress(download=True)
-    file = await event.reply_message.download_media(progress_callback=callback)
+    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     filename = os.path.basename(file)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
