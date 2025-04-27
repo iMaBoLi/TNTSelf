@@ -81,7 +81,14 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     def progress_hook(d):
         if d["status"] == "finished":
             done_event.set()
-            return await event.edit(event.mergtext)
+            loop.call_soon_threadsafe(
+                lambda: loop.create_task(
+                    event.edit(
+                        event.mergtext
+                        )
+                    )
+                )
+            return
         
         downloaded = d.get("downloaded_bytes", 0)
         total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
