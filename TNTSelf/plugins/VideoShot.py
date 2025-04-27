@@ -1,6 +1,5 @@
 from TNTSelf import client
 from telethon import functions, types
-from moviepy import VideoFileClip
 import os
 
 __INFO__ = {
@@ -10,16 +9,16 @@ __INFO__ = {
         "Help": "To Take Screen Shot From Your Videos!",
         "Commands": {
             "{CMD}VShot <Time>": {
-                 "Help": "To Take Shot From Time",
+                "Help": "To Take Shot From Time",
                 "Input": {
-                    "<Time>" : "Time For Take",
+                    "<Time>": "Time For Take",
                 },
                 "Reply": ["Video"],
             },
             "{CMD}VShot -<Count>": {
-                 "Help": "To Take Multi Shots",
+                "Help": "To Take Multi Shots",
                 "Input": {
-                    "<Count>" : "Count Of Shots",
+                    "<Count>": "Count Of Shots",
                 },
                 "Reply": ["Video"],
             },
@@ -36,45 +35,62 @@ STRINGS = {
     "takingdur": "**{STR} Taking Screen Shot From Duration** ( `{}` ) **Of Your Video ...**",
     "takeddur": "**{STR} The Screen Shot From Your Video!**"
 }
-    
-@client.Command(command="VShot ((\\-)?\\d*)")
+
+def get_video_duration(file_path):
+    cmd = f'{client.FFPROBE} -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "{file_path}"'
+    output = client.runcmd(cmd)
+    try:
+        return float(output.strip())
+    except:
+        return 0
+
+def save_frame_ffmpeg(input_path, output_path, time_sec):
+    cmd = f'{client.FFMPEG} -y -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
+    client.runcmd(cmd)
+
+@client.Command(command=r"VShot ((\-)?\d*)")
 async def videoshot(event):
     await event.edit(client.STRINGS["wait"])
     data = event.pattern_match.group(1)
-    if reply:= event.checkReply(["Video"]):
+    if reply := event.checkReply(["Video"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
     file = await event.client.fast.download(event.reply_message, progress_callback=callback)
-    duration = event.reply_message.file.duration
-    clip = VideoFileClip(file)
+    filename = os.path.basename(file)
+    duration = get_video_duration(file)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
-        count = count if count <= (duration - 1) else duration - 1
-        fframe = round(duration / count, 2)
+        count = count if count <= (duration - 1) else int(duration - 1)
+        fframe = duration / count
         files = []
         for dur in range(count):
-            frame = fframe * dur
-            outfile = event.client.PATH + f"Shot-{str(frame)}.jpg"
-            clip.save_frame(outfile, int(data))
+            frame = round(fframe * dur)
+            outfile = event.client.PATH + f"VShot-{filename[:10]}-{frame}.jpg"
+            save_frame_ffmpeg(file, outfile, frame)
             files.append(outfile)
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
         for shots in list(client.functions.chunks(files, 9)):
             await event.client.send_file(event.chat_id, shots, caption=client.getstrings(STRINGS)["sended"])
         os.remove(file)
-        for file in files:
-            os.remove(file)
+        for f in files:
+            try:
+                os.remove(f)
+            except:
+                pass
         await event.delete()
     else:
         if int(data) > duration:
-            data = duration - 1
-        data = client.functions.convert_time(int(data), strings=False)
+            data = int(duration - 1)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
-        outfile = event.client.PATH + f"Shot-{data}.jpg"
-        clip.save_frame(outfile, int(data))
+        outfile = event.client.PATH + f"VShot-{filename[:10]}-{data}.jpg"
+        save_frame_ffmpeg(file, outfile, int(data))
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         os.remove(file)
-        os.remove(outfile)
+        try:
+            os.remove(outfile)
+        except:
+            pass
         await event.delete()
