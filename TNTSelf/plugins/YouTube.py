@@ -143,6 +143,11 @@ async def youtubedowninline(event):
     videoid = event.pattern_match.group(1)
     chatid = event.pattern_match.group(2)
     ytinfo = YTINFOS[videoid]
+    answer = event.builder.article(
+        title="• Not Youtube Info! •",
+        text="Number 1",
+    )
+    await event.answer([answer])
     if not videoid:
         text = client.getstrings(STRINGS)["notinfo"].format(videoid)
         answer = event.builder.article(
