@@ -181,13 +181,6 @@ async def youtubedowninline(event):
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
         buttons += audiobuttons
-        
-    answer = event.builder.article(
-        title="• Not Youtube Info! •",
-        text="Number 1",
-        buttons=buttons,
-    )
-    await event.answer([answer])
 
     if buttons:
         thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
@@ -197,14 +190,8 @@ async def youtubedowninline(event):
         published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
         caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
-        token = secrets.token_hex(nbytes=5)
-
-        thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
-        thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-        await client.functions.download_file(thumburl, thumb)
-
-        answer = event.builder.photo(
-            thumb,
+        answer = event.builder.article(
+            title="• Download Youtube Formats! •",
             text=caption,
             buttons=buttons,
         )
@@ -216,13 +203,6 @@ async def youtubedowninline(event):
             text=text,
         )
         await event.answer([answer])
-    text = client.getstrings(STRINGS)["notinfo"].format(videoid)
-    answer = event.builder.article(
-            title="• Not Youtube Info! •",
-            text=text,
-            buttons=buttons,
-        )
-    await event.answer([answer])
         
 @client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)")
 async def ytdownbuttons(event):
