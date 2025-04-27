@@ -132,7 +132,7 @@ async def ytdown(event):
         
     videoid = ytinfo["id"]
 
-    YTINFOS[ytinfo["id"]] = ytinfo
+    YTINFOS[videoid] = ytinfo
     
     res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{videoid}:{event.chat_id}")
     await res[0].click(event.chat_id)
