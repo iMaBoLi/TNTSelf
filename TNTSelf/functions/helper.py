@@ -21,7 +21,7 @@ setattr(types.Message, "progress", progress)
 setattr(client, "progress", progress)
 
 async def create_progress(event, current, total, start, download=False, upload=False, filename=None):
-    filename = f"**• File Name:** ( `{filename}` )\n\n" if filename else ""
+    filename = f"**• File Name:** ( `{filename}` )\n\n" if filename else " "
     if download:
         strmode = client.STRINGS["progress"]["Down"] + " ..."
     elif upload:
