@@ -28,7 +28,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "notduration": "**{STR} The Video Is Not Have Duration!**"
+    "notduration": "**{STR} The Video Is Not Have Duration!**",
     "taking": "**{STR} Taking** ( `{}` ) **Screen Shot From Your Video ...**",
     "taked": "**{STR} Taked** ( `{}` ) **Screen Shot From Your Video ...**",
     "sending": "**{STR} Sending** ( `{}` ) **Screen Shots ...**",
