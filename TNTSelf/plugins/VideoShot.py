@@ -37,14 +37,6 @@ STRINGS = {
     "takeddur": "**{STR} The Screen Shot From Your Video!**",
 }
 
-async def get_video_duration(file_path):
-    cmd = f'{client.FFPROBE} -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "{file_path}"'
-    output = await client.functions.runcmd(cmd)
-    try:
-        return float(output.strip())
-    except:
-        return 0
-
 async def save_frame_ffmpeg(input_path, output_path, time_sec):
     cmd = f'{client.FFMPEG} -ss {time_sec} -i "{input_path}" -frames:v 1 -q:v 2 "{output_path}"'
     await client.functions.runcmd(cmd)
