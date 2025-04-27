@@ -52,10 +52,10 @@ def yt_info(link, COOKIES):
                 "has_video": has_video,
                 "has_audio": has_audio,
             }
-            if has_video:
-                result["video_formats"][quality] = format_data
-            elif has_audio and not has_video:
+            if has_audio and not has_video:
                 result["audio_formats"][quality] = format_data
+            elif has_video:
+                result["video_formats"][quality] = format_data
         result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: (x[1]["tbr"], x[1]["height"]), reverse=True))
         result["audio_formats"] = dict(sorted(result["audio_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
         return result, "Empty"
