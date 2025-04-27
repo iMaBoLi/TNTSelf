@@ -31,7 +31,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
             await event.edit(strmode)
         return
     duration = time.time() - start
-    if (duration != 0 and round(duration % 12.00) == 0) or current == total:
+    if (duration != 0 and round(current % 6.00) == 0) or current == total:
         perc = current * 100 / total
         speed = current / duration
         speed = speed if speed else 1
