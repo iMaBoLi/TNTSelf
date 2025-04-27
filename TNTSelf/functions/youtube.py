@@ -110,7 +110,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     ydl_opts = {
         "cookiefile": COOKIES,
         "outtmpl": outfile,
-        "format": f"{formatid}+bestaudio/best",
+        "format": f"{formatid}+bestaudio",
         "progress_hooks": [progress_hook],
         "logger": ytdownLogger(),
         "quiet": True,
