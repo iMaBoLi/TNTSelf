@@ -55,7 +55,7 @@ STRINGS = {
     "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
     "mergtext": "**{STR} Download Youtube {}** ( `{}` ) **Completed!**\n\n`{STR} Merging ...`",
     "downcompleted": "**{STR} The Download And Send Youtube Content Successfully Completed!**",
-    "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )",
+    "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )\n{}",
     "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
     "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
@@ -260,7 +260,7 @@ async def ytdownbuttons(event):
         os.remove(thumb)
         await event.edit(client.getstrings(STRINGS)["downcompleted"])
     else:
-        await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality))
+        await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality, downfile))
 
 @client.Command(command="YtInfo (.*)")
 async def ytinfo(event):
