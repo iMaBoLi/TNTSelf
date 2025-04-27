@@ -185,6 +185,7 @@ async def youtubedowninline(event):
     answer = event.builder.article(
         title="• Not Youtube Info! •",
         text="Number 1",
+        buttons=buttons,
     )
     await event.answer([answer])
 
