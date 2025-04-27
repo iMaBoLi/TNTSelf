@@ -143,11 +143,6 @@ async def youtubedowninline(event):
     videoid = event.pattern_match.group(1)
     chatid = event.pattern_match.group(2)
     ytinfo = YTINFOS[videoid]
-    answer = event.builder.article(
-        title="• Not Youtube Info! •",
-        text="Number 1",
-    )
-    await event.answer([answer])
     if not videoid:
         text = client.getstrings(STRINGS)["notinfo"].format(videoid)
         answer = event.builder.article(
@@ -186,6 +181,12 @@ async def youtubedowninline(event):
     if audiobuttons:
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
         buttons += audiobuttons
+        
+    answer = event.builder.article(
+        title="• Not Youtube Info! •",
+        text="Number 1",
+    )
+    await event.answer([answer])
 
     if buttons:
         thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
