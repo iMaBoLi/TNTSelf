@@ -30,10 +30,11 @@ async def file(event):
     await event.edit(client.STRINGS["wait"])
     file = event.pattern_match.group(1)
     if os.path.exists(file):
-        await event.respond(f"**The {file} File!**", file=file)
+        callback = event.progress(upload=True)
+        await event.client.send_file(event.chat_id, file, caption=f"**File:** ( `{file}` )", progress_callback=callback)
         await event.delete()
     else:
-        await event.edit(f"**The File {file} Is Not Available!**")
+        await event.edit(f"**The File** ( `{file}` ) **Is Not Available!**")
 
 CODERUNNER = None
 
