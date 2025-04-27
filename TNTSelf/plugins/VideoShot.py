@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import functions, types
 import os
+import secrets
 
 __INFO__ = {
     "Category": "Usage",
@@ -55,8 +56,9 @@ async def videoshot(event):
     if not duration:
         return await event.edit(client.getstrings(STRINGS)["notduration"])
     callback = event.progress(download=True)
-    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
-    filename = os.path.basename(file)
+    token = secrets.token_hex(nbytes=8)
+    file = event.client.PATH + f"Video-{token}.mp4"
+    file = await event.reply_message.download_media(file, progress_callback=callback)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
@@ -65,7 +67,7 @@ async def videoshot(event):
         files = []
         for dur in range(count):
             frame = round(fframe * dur)
-            outfile = event.client.PATH + f"VShot-{filename[:10]}-{frame}.jpg"
+            outfile = event.client.PATH + f"VShot-{token}-{frame}.jpg"
             await save_frame_ffmpeg(file, outfile, frame)
             files.append(outfile)
         await event.edit(client.getstrings(STRINGS)["sending"].format(len(files)))
@@ -85,7 +87,7 @@ async def videoshot(event):
         if int(data) > duration:
             data = int(duration - 1)
         await event.edit(client.getstrings(STRINGS)["takingdur"].format(data))
-        outfile = event.client.PATH + f"VShot-{filename[:10]}-{data}.jpg"
+        outfile = event.client.PATH + f"VShot-{token}-{data}.jpg"
         await save_frame_ffmpeg(file, outfile, int(data))
         await event.client.send_file(event.chat_id, outfile, caption=client.getstrings(STRINGS)["takeddur"])
         try:
