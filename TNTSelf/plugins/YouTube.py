@@ -159,8 +159,7 @@ async def youtubedowninline(event):
             continue
         formatid = ytinfo["video_formats"][vquality]["format_id"]
         filesize = client.functions.convert_bytes(ytinfo["video_formats"][vquality]["filesize"])
-        hasaudio = "✔️" if ytinfo["video_formats"][vquality]["has_audio"] else "✖️"
-        name = f"• {vquality} - [{hasaudio}] ( {filesize} ) •"
+        name = f"• {vquality} ( {filesize} ) •"
         data = f"YTD:V:{videoid}:{chatid}:{vquality}"
         videobuttons.append(Button.inline(name, data))
     if videobuttons:
@@ -247,14 +246,14 @@ async def ytdownbuttons(event):
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
         event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", title)
-        outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp4"
+        outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp4"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp4"
         attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=formatinfo["width"], h=formatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
     elif downtype == "A":
         await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
         event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Audio", title)
-        outfile = event.client.user.PATH + "youtube/" + f"{token} - {videoid}.mp3"
+        outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp3"
         downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
