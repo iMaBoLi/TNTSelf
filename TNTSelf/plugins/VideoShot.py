@@ -57,7 +57,7 @@ async def videoshot(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(progress_callback=callback)
     filename = os.path.basename(file)
     duration = await get_video_duration(file)
     if str(data).startswith("-"):
