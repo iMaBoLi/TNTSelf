@@ -209,6 +209,13 @@ async def youtubedowninline(event):
             text=text,
         )
         await event.answer([answer])
+    text = client.getstrings(STRINGS)["notinfo"].format(videoid)
+    answer = event.builder.article(
+            title="• Not Youtube Info! •",
+            text=text,
+            buttons=buttons,
+        )
+    await event.answer([answer])
         
 @client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)")
 async def ytdownbuttons(event):
