@@ -49,8 +49,10 @@ def yt_info(link, COOKIES):
                 "height": fmt.get("height"),
                 "width": fmt.get("width"),
                 "tbr": fmt.get("tbr"),
+                "has_video": has_video,
+                "has_audio": has_audio,
             }
-            if has_video and has_audio:
+            if has_video:
                 result["video_formats"][quality] = format_data
             elif has_audio and not has_video:
                 result["audio_formats"][quality] = format_data
