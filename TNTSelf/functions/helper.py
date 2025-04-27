@@ -21,11 +21,11 @@ setattr(types.Message, "progress", progress)
 setattr(client, "progress", progress)
 
 async def create_progress(event, current, total, start, download=False, upload=False, filename=None):
-    filename = " " + filename if filename else ""
+    filename = f"**• File Name:** ( `{filename}` )\n\n" if filename else ""
     if download:
-        strmode = client.STRINGS["progress"]["Down"] + filename + " ..."
+        strmode = client.STRINGS["progress"]["Down"] + " ..."
     elif upload:
-        strmode = client.STRINGS["progress"]["Up"] + filename + " ..."
+        strmode = client.STRINGS["progress"]["Up"] + " ..."
     if total < 5120:
         if event.to_dict().get("text") and event.text != strmode:
             await event.edit(strmode)
@@ -38,7 +38,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
         eta = round((total - current) / speed) * 1000
         strings = "".join("▰" for i in range(math.floor(perc / 5)))
         strings += "".join("▱" for i in range(20 - len(strings)))
-        text = client.STRINGS["progress"]["Text"].format(strmode, strings, round(perc, 2), client.functions.convert_bytes(current), client.functions.convert_bytes(total), client.functions.convert_bytes(speed), client.functions.convert_time(eta), client.functions.convert_time(duration))
+        text = client.STRINGS["progress"]["Text"].format(strmode, filename, strings, round(perc, 2), client.functions.convert_bytes(current), client.functions.convert_bytes(total), client.functions.convert_bytes(speed), client.functions.convert_time(eta), client.functions.convert_time(duration))
         await event.edit(text)
 
 setattr(types.Message, "create_progress", create_progress)
