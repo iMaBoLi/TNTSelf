@@ -32,9 +32,8 @@ def add_vars():
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
 
     setattr(client, "MAINPATH", config.MAINPATH)
-    if os.path.exists(config.MAINPATH):
-        shutil.rmtree(config.MAINPATH)
-    os.mkdir(config.MAINPATH)
+    if not os.path.exists(config.MAINPATH):
+        os.mkdir(config.MAINPATH)
 
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
