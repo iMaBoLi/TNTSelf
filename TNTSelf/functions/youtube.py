@@ -69,14 +69,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     starttime = time.time()
     loop = asyncio.get_running_loop()
 
-    class ytdownLogger:
-        def debug(self, msg):
-            pass
-        def warning(self, msg):
-            pass
-        def error(self, msg):
-            print(msg)
-
     def progress_hook(d):
         if d["status"] == "finished":
             loop.call_soon_threadsafe(
@@ -110,7 +102,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "outtmpl": outfile,
         "format": f"{formatid}+bestaudio",
         "progress_hooks": [progress_hook],
-        "logger": ytdownLogger(),
         "quiet": True,
         "no_warnings": True,
         "ffmpeg_location": client.FFMPEG,
