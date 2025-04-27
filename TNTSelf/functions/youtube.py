@@ -106,20 +106,29 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     ydl_opts = {
         "cookiefile": COOKIES,
         "outtmpl": outfile,
-        "format": formatid,
+        "format": f"{formatid}/best",
         "progress_hooks": [progress_hook],
         "logger": ytdownLogger(),
         "quiet": True,
         "no_warnings": True,
         "ffmpeg_location": FFMPEG,
         "ffprobe_location": FFPROBE,
-        "merge_output_format": "mp4", 
+        "merge_output_format": "mp4",
         "postprocessors": [
             {
                 "key": "FFmpegMerger",
             }
-            ],
-        }
+        ],
+        "postprocessor_args": [
+            "-movflags", "faststart"
+        ],
+        "noplaylist": True,
+        "ignoreerrors": True,
+        "retries": 3,
+        "overwrites": True,
+        "concurrent_fragment_downloads": 3,
+    }
+    
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         await asyncio.to_thread(ydl.download, [videoid])
 
