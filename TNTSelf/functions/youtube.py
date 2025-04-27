@@ -9,6 +9,9 @@ import time
 import re
 import os
 
+FFMPEG = f"../ffmpeg/ffmpeg"
+FFPROBE = f"../ffmpeg/ffmpeg"
+
 def yt_info(link, COOKIES):
     try:
         ydl_opts = {
@@ -108,8 +111,16 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "logger": ytdownLogger(),
         "quiet": True,
         "no_warnings": True,
-    }
-
+        "ffmpeg_location": FFMPEG,
+        "ffprobe_location": FFPROBE,
+        "merge_output_format": "mp4", 
+        "postprocessors": [
+            {
+                "key": "FFmpegVideoConvertor",
+                "preferedformat": "mp4",
+            }
+            ],
+        }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         await asyncio.to_thread(ydl.download, [videoid])
 
