@@ -28,7 +28,6 @@ class MultiClients:
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
-                    base_logger=self.logger,
                 )
                 _client.start(phone="+989120000000")
                 call_py = PyTgCalls(_client)
@@ -60,7 +59,6 @@ class MultiClients:
                 session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
-                base_logger=self.logger,
             )
             await _client.start()
             call_py = PyTgCalls(_client)
