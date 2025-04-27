@@ -171,6 +171,8 @@ async def youtubedowninline(event):
 
     audiobuttons = []
     for aquality in ytinfo["audio_formats"]:
+        if len(aquality.split(",")) >= 2:
+            continue
         formatid = ytinfo["audio_formats"][aquality]["format_id"]
         filesize = client.functions.convert_bytes(ytinfo["audio_formats"][aquality]["filesize"])
         name = f"• {aquality} ( {filesize} ) •"
