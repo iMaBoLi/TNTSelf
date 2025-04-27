@@ -116,7 +116,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "merge_output_format": "mp4", 
         "postprocessors": [
             {
-                "key": "FFmpegVideoConvertor",
+                "key": "FFmpegMerger",
                 "preferedformat": "mp4",
             }
             ],
