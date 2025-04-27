@@ -39,7 +39,10 @@ async def create_progress(event, current, total, start, download=False, upload=F
         strings = "".join("▰" for i in range(math.floor(perc / 5)))
         strings += "".join("▱" for i in range(20 - len(strings)))
         text = client.STRINGS["progress"]["Text"].format(strmode, filename, strings, round(perc, 2), client.functions.convert_bytes(current), client.functions.convert_bytes(total), client.functions.convert_bytes(speed), client.functions.convert_time(eta), client.functions.convert_time(duration))
-        await event.edit(text)
+        try:
+            await event.edit(text)
+        except:
+            pass
 
 setattr(types.Message, "create_progress", create_progress)
 setattr(client, "create_progress", create_progress)
