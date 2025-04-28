@@ -1,5 +1,6 @@
 from TNTSelf import client
 import os
+import secrets
 
 __INFO__ = {
     "Category": "Convert",
