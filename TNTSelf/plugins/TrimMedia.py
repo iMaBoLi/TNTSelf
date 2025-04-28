@@ -65,7 +65,7 @@ async def trimvideo(event):
         end = event.reply_message.file.duration
     if start >= end:
         start = end - event.reply_message.file.duration
-    attributes = [types.DocumentAttributeVideo(duration=(end - start), w=event.reply_message.file.width, h=event.reply_message.file.height, supports_streaming=True)]
+    attributes = [types.DocumentAttributeVideo(duration=int(end - start), w=event.reply_message.file.width, h=event.reply_message.file.height, supports_streaming=True)]
     thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
