@@ -4,32 +4,32 @@ import secrets
 
 __INFO__ = {
     "Category": "Convert",
-    "Name": "Filter Video",
+    "Name": "Filter Filter",
     "Info": {
-        "Help": "To Convert Video And Add Filters To Video!",
+        "Help": "To Adding Filters To Video!",
         "Commands": {
             "{CMD}SVBw": {
-                "Help": "To Get Black White Video",
+                "Help": "To Add Black White Filter",
                 "Reply": ["Video"],
             },
             "{CMD}SVBlur": {
-                "Help": "To Get Blurred Video",
+                "Help": "To Add Blurred Filter",
                 "Reply": ["Video"],
             },
             "{CMD}SVInvert": {
-                "Help": "To Get Inverted Color Video",
+                "Help": "To Add Inverted Color Filter",
                 "Reply": ["Video"],
             },
-            "{CMD}SVHighContrast": {
-                "Help": "To Get High Contrast Video",
+            "{CMD}SVContrast": {
+                "Help": "To Add High Contrast Filter",
                 "Reply": ["Video"],
             },
-            "{CMD}SVGrayContrast": {
-                "Help": "To Get Gray + Contrast Video",
+            "{CMD}SVGray": {
+                "Help": "To Add Gray Filter",
                 "Reply": ["Video"],
             },
             "{CMD}SVMirror": {
-                "Help": "To Get Mirrored Video",
+                "Help": "To Add Mirrored Filter",
                 "Reply": ["Video"],
             },
         },
@@ -42,7 +42,7 @@ STRINGS = {
     "caption": "**{STR} The Filter** ( `{}` ) **Is Added To Video!**"
 }
 
-@client.Command(command="SV(Bw|Negative|Blur|Invert|HighContrast|GrayContrast|Mirror)")
+@client.Command(command="SV(Bw|Negative|Blur|Invert|Contrast|Gray|Mirror)")
 async def editvideo(event):
     await event.edit(client.STRINGS["wait"])
     vfilter = event.pattern_match.group(1).title()
@@ -60,8 +60,8 @@ async def editvideo(event):
         "Negative": "Negative",
         "Blur": "Blur",
         "Invert": "Invert Colors",
-        "Highcontrast": "High Contrast",
-        "Graycontrast": "Gray + Contrast",
+        "Contrast": "High Contrast",
+        "Gray": "Gray",
         "Mirror": "Mirror",
     }.get(vfilter, vfilter)
     
