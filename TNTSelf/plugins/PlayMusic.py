@@ -61,7 +61,7 @@ async def play_music(event):
     except:
         pass
     
-    await event.client.CALLPY.play(
+    res = await event.client.CALLPY.play(
         event.chat_id,
         MediaStream(
             file_path,
@@ -69,5 +69,7 @@ async def play_music(event):
             video_parameters=video_params
         )
     )
+    open("result.txt", "w").write(str(res))
+    await event.reply(file="result.txt")
     await event.edit(client.getstrings(STRINGS)["playmusic"])
-    os.remove(file_path)
+    #os.remove(file_path)
