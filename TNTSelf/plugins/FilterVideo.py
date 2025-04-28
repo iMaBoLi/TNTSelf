@@ -48,7 +48,7 @@ async def editvideo(event):
     await client.functions.runcmd(cmd)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["caption"].format(addfilter)
-    upfile = await event.client.fast.upload(outfile, progress_callback=callback)
+    upfile = await event.client.upload_file(outfile, progress_callback=callback)
     await client.send_file(event.chat_id, upfile, caption=caption, supports_streaming=True)
     os.remove(file)
     os.remove(outfile)
