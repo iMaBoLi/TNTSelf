@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import types
-from moviepy import VideoFileClip
+import secrets
 import os
 
 __INFO__ = {
@@ -31,28 +31,21 @@ async def exaudio(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
-    event.client.loop.create_task(converttoaudio(event))
-
-async def converttoaudio(event):
+    token = secrets.token_hex(nbytes=5)
+    filename = event.client.PATH + f"ExAudio-{token}.mp4"
     callback = event.progress(download=True)
-    vduration = 0
-    if hasattr(event.reply_message.file, "duration"):
-        vduration = int(event.reply_message.file.duration)
-    video = await event.reply_message.download_media(progress_callback=callback)
+    video = await event.reply_message.download_media(filename, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["exing"])
-    audiofile = event.client.PATH + "ExtractAudio.mp3"
-    clip = VideoFileClip(video)
-    clip.audio.write_audiofile(audiofile)
-    clip.close()
-    if not os.path.exists(audiofile):
+    audio = event.client.PATH + f"ExedAudio-{token}.mp3"
+    CMD = f'{client.FFMPEG} -i {video} -q:a 0 -map a {audio}'
+    if not os.path.exists(audio):
+        os.remove(video)
         return await event.edit(client.getstrings(STRINGS)["notaudio"])
-    voicefile = event.client.PATH + "ExtractAudio.ogg"
-    os.rename(audiofile, voicefile)
-    attributes = [types.DocumentAttributeAudio(duration=vduration, voice=True)]
+    attributes = [types.DocumentAttributeAudio(duration=event.reply_message.file.duration, voice=True)]
     caption = client.getstrings(STRINGS)["exaudio"]
     callback = event.progress(upload=True)
-    uploadfile = await event.client.upload_file(voicefile, progress_callback=callback)
+    uploadfile = await event.client.upload_file(audio, progress_callback=callback)
     await event.client.send_file(event.chat_id, uploadfile, caption=caption, attributes=attributes)        
     os.remove(video)
-    os.remove(voicefile)
+    os.remove(audio)
     await event.delete()
