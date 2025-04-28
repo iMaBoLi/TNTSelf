@@ -20,6 +20,7 @@ def yt_info(link, COOKIES):
             "geo_bypass": True,
             "no_check_certificates": True,
             "force_generic_extractor": True,
+            "max_filesize": "100M",
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         result = ydl.extract_info(link, download=False)
@@ -105,6 +106,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "outtmpl": outfile,
         "format": f"{formatid}+bestaudio",
         "progress_hooks": [progress_hook],
+        "logger": client.LOGS,
         "quiet": True,
         "no_warnings": True,
         "ffmpeg_location": client.FFMPEG,
