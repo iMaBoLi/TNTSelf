@@ -1,6 +1,5 @@
 from TNTSelf import client
 from telethon import types
-from moviepy import AudioFileClip
 import os
 import time
 import secrets
@@ -59,7 +58,7 @@ async def trimvideo(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     token = secrets.token_hex(nbytes=5)
-    filename = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
+    filename = event.client.PATH + f"TrimedVideo-{token}.mp4"
     callback = event.progress(download=True)
     file = await event.reply_message.download_media(filename, progress_callback=callback)
     if end > event.reply_message.file.duration:
@@ -69,7 +68,7 @@ async def trimvideo(event):
     attributes = [types.DocumentAttributeVideo(duration=(end - start), w=event.reply_message.file.width, h=event.reply_message.file.height, supports_streaming=True)]
     thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
-    newfile = event.client.PATH + f"TrimedVideo-{start}-{end}.mp4"
+    newfile = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
     cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
     await client.functions.runcmd(cmd)
     caption = client.getstrings(STRINGS)["trdvid"].format(start, end)
@@ -92,7 +91,7 @@ async def trimaudio(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     token = secrets.token_hex(nbytes=5)
-    filename = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp3"
+    filename = event.client.PATH + f"TrimedAudio-{token}.mp3"
     callback = event.progress(download=True)
     file = await event.reply_message.download_media(filename, progress_callback=callback)
     if end > event.reply_message.file.duration:
@@ -100,7 +99,7 @@ async def trimaudio(event):
     if start >= end:
         start = end - event.reply_message.file.duration 
     await event.edit(client.getstrings(STRINGS)["traud"].format(start, end))
-    newfile = event.client.PATH + f"TrimedAudio-{start}-{end}.mp3"
+    newfile = event.client.PATH + f"TrimedAudio-{token}-{start}-{end}.mp3"
     cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
     await client.functions.runcmd(cmd)
     attributes = [types.DocumentAttributeAudio(duration=(end - start), voice=True)]
