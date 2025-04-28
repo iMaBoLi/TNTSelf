@@ -62,7 +62,7 @@ async def play_music(event):
     except:
         pass
     
-    await event.client.CALLPY.join_group_call(
+    await event.client.CALLPY.play(
         event.chat_id,
         MediaStream(
             file_path,
