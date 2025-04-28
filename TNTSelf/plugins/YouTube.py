@@ -56,7 +56,7 @@ STRINGS = {
     "mergtext": "**{STR} Download Youtube {}** ( `{}` ) **Completed!**\n\n`{STR} Merging ...`",
     "downcompleted": "**{STR} The Download And Send Youtube Content Successfully Completed!**",
     "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )\n{}",
-    "caption": "**{STR} Title:** ( `{}` )\n\n**{STR} Uploader:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Size:** ( `{}` )\n**{STR} Duration:** ( `{}` )",
+    "downinfo": "\n\n**{STR} Quality:** ( `{}` )\n\n**{STR} Downloaded In:** ( `{}` )\n**{STR} Uploaded In:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
     "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
     "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
@@ -236,6 +236,8 @@ async def ytdownbuttons(event):
     published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
     caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
     
+    startdown = time.time()
+    
     if downtype == "V":
         await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
         event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", ytinfo["title"])
@@ -251,9 +253,18 @@ async def ytdownbuttons(event):
         filename = ytinfo["title"] + ".mp3"
         attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
     
+    enddown = time.time()
+    
+    downduration = client.functions.convert_time(enddown - startdown)
+        
     if downfile:
         callback = client.progress(event, upload=True, filename=filename)
         uploadfile = await event.client.user.upload_file(downfile, progress_callback=callback)
+        
+        endupload = time.time()
+        upduration = client.functions.convert_time(endupload - enddown)
+        caption += client.getstrings(STRINGS)["downinfo"].format(quality, downduration, upduration)
+        
         await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
         os.remove(downfile)
         os.remove(thumb)
