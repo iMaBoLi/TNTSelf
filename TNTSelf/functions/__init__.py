@@ -37,9 +37,9 @@ def add_vars():
     setattr(client, "CMD", ".")
     setattr(client, "STR", "֍")
     
-    FFMPEG = f"../ffmpeg/bin/ffmpeg"
-    FFPROBE = f"../ffmpeg/bin/ffprobe"
-    FFPLAY = f"../ffmpeg/bin/ffplay"
+    FFMPEG = f"/home/uxxphnao/ffmpeg/bin/ffmpeg"
+    FFPROBE = f"/home/uxxphnao/ffmpeg/bin/ffprobe"
+    FFPLAY = f"/home/uxxphnao/ffmpeg/bin/ffplay"
     setattr(client, "FFMPEG", FFMPEG)
     setattr(client, "FFPROBE", FFPROBE)
     setattr(client, "FFPLAY", FFPLAY)
