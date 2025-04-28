@@ -58,12 +58,12 @@ STRINGS = {
     "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )\n{}",
     "downinfo": "\n\n**{STR} Quality:** ( `{}` )\n\n**{STR} Downloaded In:** ( `{}` )\n**{STR} Uploaded In:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
-    "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Likes:** ( `{}` )\n**{STR} Comments:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{}` - `{}` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Likes:** ( `{:,}` )\n**{STR} Comments:** ( `{:,}` )\n**{STR} Publish Time:** ( `{} Ago` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` - `{:,} views` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{:,}` )\n**{STR} Publish Time:** ( `{} Ago` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Downlaod]({})**",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Downlaod]({})**",
     "searchs": "**__{STR} The Youtube Contents Search For Query**__ ( `{}` ) **__Is Sended!**__",
 }
 
@@ -349,10 +349,9 @@ async def youtubesearch(event):
         for search in searchs[:10]:
             link = search["url"]
             
-            viewcount = "{:,}".format(search["view_count"]) + " views"
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
-            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], viewcount, client.functions.convert_time(search["duration"]), search["uploader"], infoshare, downshare)
+            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], client.functions.convert_time(search["duration"]), search["uploader"], infoshare, downshare)
 
             token = secrets.token_hex(nbytes=5)
 
