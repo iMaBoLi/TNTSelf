@@ -69,8 +69,8 @@ async def trimvideo(event):
     thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
-    cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
-    await client.functions.runcmd(cmd)
+    CMD = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
+    await client.functions.runcmd(CMD)
     caption = client.getstrings(STRINGS)["trdvid"].format(start, end)
     callback = event.progress(upload=True)
     uploadfile = await event.client.upload_file(newfile, progress_callback=callback)
@@ -100,8 +100,8 @@ async def trimaudio(event):
         start = end - event.reply_message.file.duration 
     await event.edit(client.getstrings(STRINGS)["traud"].format(start, end))
     newfile = event.client.PATH + f"TrimedAudio-{token}-{start}-{end}.mp3"
-    cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
-    await client.functions.runcmd(cmd)
+    CMD = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
+    await client.functions.runcmd(CMD)
     attributes = [types.DocumentAttributeAudio(duration=(end - start), voice=True)]
     caption = client.getstrings(STRINGS)["trdaud"].format(start, end)
     callback = event.progress(upload=True)
