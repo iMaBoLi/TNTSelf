@@ -37,7 +37,7 @@ async def exaudio(event):
     video = await event.reply_message.download_media(filename, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["exing"])
     audio = event.client.PATH + f"ExedAudio-{token}.mp3"
-    CMD = f'{client.FFMPEG} -i {video} -q:a 0 -map a {audio}'
+    CMD = f'ffmpeg -i {video} -q:a 0 -map a {audio}'
     await client.functions.runcmd(CMD)
     if not os.path.exists(audio):
         os.remove(video)
