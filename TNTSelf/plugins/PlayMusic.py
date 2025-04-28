@@ -60,7 +60,7 @@ async def play_music(event):
     try:
         await event.client.CALLPY.start()
     except Exception as e:
-        print("Error starting CALLPY:", e)
+        pass
     
     await event.client.CALLPY.play(
         event.chat_id,
