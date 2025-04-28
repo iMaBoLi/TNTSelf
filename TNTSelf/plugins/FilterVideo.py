@@ -33,11 +33,13 @@ async def editvideo(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    token = secrets.token_hex(nbytes=5)
+    filename = event.client.PATH + f"VF-{token}-{vfilter}.mp4"
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(filename, progress_callback=callback)
     addfilter = "BlackWhite" if vfilter == "Bw" else "Negative"
     await event.edit(client.getstrings(STRINGS)["coning"].format(addfilter))
-    outfile = event.client.PATH + f"FilterVideo-{str(vfilter)}.mp4"
+    outfile = event.client.PATH + f"FilterVideo-{token}-{str(vfilter)}.mp4"
     if vfilter == "Bw":
         cmd = f'ffmpeg -i "{file}" -vf format=gray {outfile} -y'
     elif vfilter == "Negative":
