@@ -42,7 +42,8 @@ async def exaudio(event):
     if not os.path.exists(audio):
         os.remove(video)
         return await event.edit(client.getstrings(STRINGS)["notaudio"])
-    attributes = [types.DocumentAttributeAudio(duration=event.reply_message.file.duration, voice=True)]
+    duration = int((event.reply_message.file.duration or 0))
+    attributes = [types.DocumentAttributeAudio(duration=duration, voice=True)]
     caption = client.getstrings(STRINGS)["exaudio"]
     callback = event.progress(upload=True)
     uploadfile = await event.client.upload_file(audio, progress_callback=callback)
