@@ -70,38 +70,41 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
     loop = asyncio.get_running_loop()
 
     def progress_hook(d):
-        if d["status"] == "finished":
-            loop.call_soon_threadsafe(
-                lambda: loop.create_task(
-                    event.edit(
-                        event.mergtext
+        try:
+            if d["status"] == "finished":
+                loop.call_soon_threadsafe(
+                    lambda: loop.create_task(
+                        event.edit(
+                            event.mergtext
+                            )
+                        )
+                    )
+                return
+        
+            downloaded = d.get("downloaded_bytes", 0)
+            total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
+            if downloaded and total:
+                filename = os.path.basename(outfile)
+                loop.call_soon_threadsafe(
+                    lambda: loop.create_task(
+                        client.create_progress(
+                            event,
+                            downloaded,
+                            total,
+                            starttime,
+                            download=True,
+                            filename=filename
                         )
                     )
                 )
-            return
-        
-        downloaded = d.get("downloaded_bytes", 0)
-        total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
-        if downloaded and total:
-            filename = os.path.basename(outfile)
-            loop.call_soon_threadsafe(
-                lambda: loop.create_task(
-                    client.create_progress(
-                        event,
-                        downloaded,
-                        total,
-                        starttime,
-                        download=True,
-                        filename=filename
-                    )
-                )
-            )
+        except:
+            pass
 
     ydl_opts = {
         "cookiefile": COOKIES,
         "outtmpl": outfile,
         "format": f"{formatid}+bestaudio",
-        #"progress_hooks": [progress_hook],
+        "progress_hooks": [progress_hook],
         "quiet": True,
         "no_warnings": True,
         "ffmpeg_location": client.FFMPEG,
