@@ -166,9 +166,6 @@ async def youtubedowninline(event):
         videobuttons = list(client.functions.chunks(videobuttons, 2))
         buttons += videobuttons
 
-    SPACE = "┈━━══━━┈"
-    buttons.append([Button.inline(SPACE, "Empty")])
-
     audiobuttons = []
     for aquality in ytinfo["audio_formats"]:
         if len(aquality.split(",")) >= 2:
@@ -179,6 +176,8 @@ async def youtubedowninline(event):
         data = f"YTD:A:{videoid}:{chatid}:{aquality}"
         audiobuttons.append(Button.inline(name, data))
     if audiobuttons:
+        SPACE = "┈━━══━━┈"
+        buttons.append([Button.inline(SPACE, "Empty")])
         audiobuttons = list(client.functions.chunks(audiobuttons, 2))
         buttons += audiobuttons
 
