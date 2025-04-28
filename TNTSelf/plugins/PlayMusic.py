@@ -51,9 +51,9 @@ async def play_music(event):
     )
         
     video_params = VideoParameters(
-        width=1920,
-        height=1080,
-        frame_rate=60,
+        width=720,
+        height=720,
+        frame_rate=30,
     )
     
     try:
@@ -61,7 +61,7 @@ async def play_music(event):
     except:
         pass
     
-    res = await event.client.CALLPY.play(
+    await event.client.CALLPY.play(
         event.chat_id,
         MediaStream(
             file_path,
