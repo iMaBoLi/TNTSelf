@@ -3,6 +3,7 @@ from telethon import types
 from moviepy import AudioFileClip
 import os
 import time
+import secrets
 
 __INFO__ = {
     "Category": "Usage",
@@ -57,19 +58,21 @@ async def trimvideo(event):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    token = secrets.token_hex(nbytes=5)
+    filename = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(filename, progress_callback=callback)
     if end > event.reply_message.file.duration:
         end = event.reply_message.file.duration
     if start >= end:
         start = end - event.reply_message.file.duration 
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedVideo-{start}-{end}.mp4"
-    cmd = f'ffmpeg -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
+    cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
     await client.functions.runcmd(cmd)
     caption = client.getstrings(STRINGS)["trdvid"].format(start, end)
     callback = event.progress(upload=True)
-    uploadfile = await event.client.fast.upload(newfile, progress_callback=callback)
+    uploadfile = await event.client.upload_file(newfile, progress_callback=callback)
     await event.client.send_file(event.chat_id, uploadfile, caption=caption)        
     os.remove(newfile)
     os.remove(file)
@@ -78,31 +81,28 @@ async def trimvideo(event):
 @client.Command(command="ATrim (\\d*)\\-(\\d*)")
 async def trimaudio(event):
     await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(atrim(event))
-
-async def atrim(event):
     start = int(event.pattern_match.group(1))
     end = int(event.pattern_match.group(2))
     if reply:= event.checkReply(["Music"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    token = secrets.token_hex(nbytes=5)
+    filename = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp3"
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(filename, progress_callback=callback)
     if end > event.reply_message.file.duration:
         end = event.reply_message.file.duration
     if start >= end:
         start = end - event.reply_message.file.duration 
     await event.edit(client.getstrings(STRINGS)["traud"].format(start, end))
     newfile = event.client.PATH + f"TrimedAudio-{start}-{end}.mp3"
-    clip = AudioFileClip(file).subclip(start, end)
-    clip.write_audiofile(newfile)
-    #cmd = f'ffmpeg -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
-    #await client.functions.runcmd(cmd)
+    cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
+    await client.functions.runcmd(cmd)
     attributes = [types.DocumentAttributeAudio(duration=(end - start), voice=True)]
     caption = client.getstrings(STRINGS)["trdaud"].format(start, end)
     callback = event.progress(upload=True)
-    uploadfile = await event.client.fast.upload(newfile, progress_callback=callback)
+    uploadfile = await event.client.upload_file(newfile, progress_callback=callback)
     await event.client.send_file(event.chat_id, uploadfile, caption=caption, attributes=attributes)        
     os.remove(newfile)
     os.remove(file)
