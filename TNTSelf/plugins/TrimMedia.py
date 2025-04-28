@@ -68,7 +68,6 @@ async def trimvideo(event):
     await event.reply(str(end - start))
     attributes = [types.DocumentAttributeVideo(duration=int(end - start), w=event.reply_message.file.width, h=event.reply_message.file.height, supports_streaming=True)]
     thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
-    await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedVideo-{token}-{start}-{end}.mp4"
     CMD = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
     await client.functions.runcmd(CMD)
