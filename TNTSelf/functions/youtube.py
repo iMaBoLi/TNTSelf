@@ -20,7 +20,6 @@ def yt_info(link, COOKIES):
             "geo_bypass": True,
             "no_check_certificates": True,
             "force_generic_extractor": True,
-            "max_filesize": "100M",
         }
         ydl = yt_dlp.YoutubeDL(ydl_opts)
         result = ydl.extract_info(link, download=False)
