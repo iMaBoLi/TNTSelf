@@ -63,7 +63,7 @@ async def videoshot(event):
     file = await event.reply_message.download_media(newfile, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["convertvideo"])
     #await client.functions.runcmd(f"{client.FFMPEG} -i '{file}' -ac 2 -b:v 2000k -c:a aac -c:v libx264 -b:a 160k -vprofile high -bf 0 -strict experimental -f mp4 '{newfile}.mp4'")
-    if not os.path.exists(newfile + ".mp4"):
+    if not os.path.exists(newfile):
         await event.edit(client.getstrings(STRINGS)["notsupport"])
         try:
             os.remove(file)
