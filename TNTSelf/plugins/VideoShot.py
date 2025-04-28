@@ -41,7 +41,7 @@ STRINGS = {
 }
 
 async def save_frame_ffmpeg(input_path, output_path, time_sec):
-    cmd = f'{client.FFMPEG} -ss {time_sec} -i "{input_path}" "{output_path}"'
+    cmd = f'ffmpeg -ss {time_sec} -i "{input_path}" "{output_path}"'
     await client.functions.runcmd(cmd)
 
 @client.Command(command=r"VShot ((\-)?\d*)")
