@@ -102,7 +102,7 @@ async def trimaudio(event):
     newfile = event.client.PATH + f"TrimedAudio-{token}-{start}-{end}.mp3"
     CMD = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -vn -acodec copy "{newfile}" -y'
     await client.functions.runcmd(CMD)
-    attributes = [types.DocumentAttributeAudio(duration=(end - start), voice=True)]
+    attributes = [types.DocumentAttributeAudio(duration=int(end - start), voice=True)]
     caption = client.getstrings(STRINGS)["trdaud"].format(start, end)
     callback = event.progress(upload=True)
     uploadfile = await event.client.upload_file(newfile, progress_callback=callback)
