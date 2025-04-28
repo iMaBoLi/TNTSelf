@@ -59,18 +59,8 @@ async def videoshot(event):
         return await event.edit(client.getstrings(STRINGS)["notduration"])
     callback = event.progress(download=True)
     token = secrets.token_hex(nbytes=8)
-    newfile = event.client.PATH + f"Video-{token}.mp4"
-    file = await event.reply_message.download_media(newfile, progress_callback=callback)
-    await event.edit(client.getstrings(STRINGS)["convertvideo"])
-    #await client.functions.runcmd(f"{client.FFMPEG} -i '{file}' -ac 2 -b:v 2000k -c:a aac -c:v libx264 -b:a 160k -vprofile high -bf 0 -strict experimental -f mp4 '{newfile}.mp4'")
-    if not os.path.exists(newfile):
-        await event.edit(client.getstrings(STRINGS)["notsupport"])
-        try:
-            os.remove(file)
-        except:
-            pass
-        return
-    #file = newfile + ".mp4"
+    file = event.client.PATH + f"Video-{token}.mp4"
+    file = await event.reply_message.download_media(file, progress_callback=callback)
     if str(data).startswith("-"):
         count = int(data.replace("-", ""))
         await event.edit(client.getstrings(STRINGS)["taking"].format(count))
