@@ -2,6 +2,7 @@ from TNTSelf import client
 from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
 import secrets
+import os
 
 __INFO__ = {
     "Category": "Usage",
@@ -69,3 +70,4 @@ async def play_music(event):
         )
     )
     await event.edit(client.getstrings(STRINGS)["playmusic"])
+    os.remove(file_path)
