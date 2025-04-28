@@ -47,7 +47,7 @@ async def play_music(event):
         return await event.edit("❌ دانلود فایل موفق نبود!")
     
     audio_params = AudioParameters(
-        bitrate=128000,
+        bitrate=48000,
         channels=2
     )
     
