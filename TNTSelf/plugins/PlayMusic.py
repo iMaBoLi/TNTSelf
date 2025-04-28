@@ -1,6 +1,7 @@
 from TNTSelf import client
 from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
+from pytgcalls.types import AudioQuality, VideoQuality
 import secrets
 import os
 
@@ -61,12 +62,11 @@ async def play_music(event):
     except:
         pass
     
-    await event.client.CALLPY.play(
+    await event.client.CALLPY.join_group_call(
         event.chat_id,
         MediaStream(
             file_path,
-            audio_parameters=audio_params,
-            video_parameters=video_params
+            audio_parameters=AudioQuality.HIGH,
         )
     )
     await event.edit(client.getstrings(STRINGS)["playmusic"])
