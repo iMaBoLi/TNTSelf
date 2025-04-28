@@ -12,10 +12,6 @@ __INFO__ = {
                 "Help": "To Get Black White Video",
                 "Reply": ["Video"],
             },
-            "{CMD}SVNegative": {
-                "Help": "To Get Negative Video",
-                "Reply": ["Video"],
-            },
             "{CMD}SVBlur": {
                 "Help": "To Get Blurred Video",
                 "Reply": ["Video"],
@@ -42,8 +38,8 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "coning": "**{STR} Adding** ( `{}` ) **Filter To Video ...**",
-    "caption": "**{STR} The Filter** ( `{}` ) **iS Added To Video!**"
+    "addingfilter": "**{STR} Download Video Completed!**\n\n`{STR} Adding Filter {} ...`",
+    "caption": "**{STR} The Filter** ( `{}` ) **Is Added To Video!**"
 }
 
 @client.Command(command="SV(Bw|Negative|Blur|Invert|HighContrast|GrayContrast|Mirror)")
@@ -69,13 +65,11 @@ async def editvideo(event):
         "Mirror": "Mirror",
     }.get(vfilter, vfilter)
     
-    await event.edit(client.getstrings(STRINGS)["coning"].format(addfilter))
+    await event.edit(client.getstrings(STRINGS)["addingfilter"].format(addfilter))
     outfile = event.client.PATH + f"FilterVideo-{token}-{str(vfilter)}.mp4"
     
     if vfilter == "Bw":
         CMD = f'ffmpeg -i "{file}" -vf format=gray "{outfile}" -y'
-    elif vfilter == "Negative":
-        CMD = f'ffmpeg -i "{file}" -vf lutyuv="y=negval:u=negval:v=negval" "{outfile}" -y'
     elif vfilter == "Blur":
         CMD = f'ffmpeg -i "{file}" -vf "boxblur=10:1" "{outfile}" -y'
     elif vfilter == "Invert":
