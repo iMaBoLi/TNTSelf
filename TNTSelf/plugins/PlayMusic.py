@@ -1,6 +1,7 @@
 from TNTSelf import client
 from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
+import secrets
 
 __INFO__ = {
     "Category": "Usage",
