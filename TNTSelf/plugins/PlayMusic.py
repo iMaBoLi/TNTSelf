@@ -1,7 +1,6 @@
 from TNTSelf import client
 from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
-from pytgcalls.types import AudioQuality, VideoQuality
 import secrets
 import os
 
@@ -26,10 +25,9 @@ STRINGS = {
 
 @client.Command(command="Play")
 async def play_music(event):
-    
     await event.edit(client.STRINGS["wait"])
     
-    if reply:= event.checkReply(["Video", "Music", "Voice"]):
+    if reply := event.checkReply(["Video", "Music", "Voice"]):
         return await event.edit(reply)
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
@@ -45,29 +43,33 @@ async def play_music(event):
     callback = event.progress(download=True)
     file_path = await event.reply_message.download_media(filename, progress_callback=callback)
     
-        
+    if not os.path.exists(file_path):
+        return await event.edit("❌ دانلود فایل موفق نبود!")
+    
     audio_params = AudioParameters(
         bitrate=128000,
         channels=2
     )
-        
+    
     video_params = VideoParameters(
         width=720,
         height=720,
-        frame_rate=30,
+        frame_rate=30
     )
     
     try:
         await event.client.CALLPY.start()
-    except:
-        pass
+    except Exception as e:
+        print("Error starting CALLPY:", e)
     
     await event.client.CALLPY.play(
         event.chat_id,
         MediaStream(
             file_path,
-            audio_parameters=AudioQuality.HIGH,
+            audio_parameters=audio_params,
+            video_parameters=video_params
         )
     )
+    
     await event.edit(client.getstrings(STRINGS)["playmusic"])
-    os.remove(file_path)
+    # اینجا حذف نکن، صبر کن تا پخش تموم شه بعد حذف کن
