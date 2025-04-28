@@ -70,16 +70,19 @@ def convert_time(seconds, strings=True, ms=False):
     minutes, seconds = divmod(int(seconds), 60)
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
+    years, days = divmod(days, 365)
     if strings:
         result = (
-            ((str(days) + "d:") if days else "")
+            ((str(years) + "y:") if years else "")
+            + ((str(days) + "d:") if days else "")
             + ((str(hours) + "h:") if hours else "")
             + ((str(minutes) + "m:") if minutes else "")
             + ((str(seconds) + "s") if seconds else "")
         )
     else:
         result = (
-            ((str(days) + ":") if days else "")
+            ((str(years) + ":") if years else "")
+            + ((str(days) + ":") if days else "")
             + ((str(hours) + ":") if hours else "")
             + ((str(minutes) + ":") if minutes else "")
             + (str(seconds) if seconds else "")
