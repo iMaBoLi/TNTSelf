@@ -65,7 +65,9 @@ async def trimvideo(event):
     if end > event.reply_message.file.duration:
         end = event.reply_message.file.duration
     if start >= end:
-        start = end - event.reply_message.file.duration 
+        start = end - event.reply_message.file.duration
+    attributes = [types.DocumentAttributeVideo(duration=(end - start), w=event.reply_message.file.width, h=event.reply_message.file.height, supports_streaming=True)]
+    thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
     await event.edit(client.getstrings(STRINGS)["trvid"].format(start, end))
     newfile = event.client.PATH + f"TrimedVideo-{start}-{end}.mp4"
     cmd = f'{client.FFMPEG} -i "{file}" -preset ultrafast -ss {start} -to {end} -codec copy -map 0 "{newfile}" -y'
@@ -73,9 +75,11 @@ async def trimvideo(event):
     caption = client.getstrings(STRINGS)["trdvid"].format(start, end)
     callback = event.progress(upload=True)
     uploadfile = await event.client.upload_file(newfile, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, caption=caption)        
+    await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, caption=caption, attributes=attributes)        
     os.remove(newfile)
     os.remove(file)
+    if thumb:
+        os.remove(thumb)
     await event.delete()
     
 @client.Command(command="ATrim (\\d*)\\-(\\d*)")
