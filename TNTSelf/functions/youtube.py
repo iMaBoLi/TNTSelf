@@ -108,8 +108,6 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "logger": client.LOGS,
         "quiet": True,
         "no_warnings": True,
-        #"ffmpeg_location": client.FFMPEG,
-        #"ffprobe_location": client.FFPROBE,
         "merge_output_format": "mp4",
         "postprocessors": [
             {
