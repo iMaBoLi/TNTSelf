@@ -91,7 +91,7 @@ async def editaudio(event):
         
     callback = event.progress(download=True)
     token = secrets.token_hex(nbytes=8)
-    file = event.client.PATH + f"MusicInfo-{token}.mp3"
+    file = event.client.PATH + f"MusicInfo-{token}"
     audio = await event.reply_message.download_media(file, progress_callback=callback)
     
     try:
