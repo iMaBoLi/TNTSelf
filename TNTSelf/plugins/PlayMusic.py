@@ -30,7 +30,7 @@ async def play_video(event):
         )
             
         # Start playing
-        await client.CALLPY.play(
+        await event.client.CALLPY.play(
             event.chat_id,
             stream
         )
