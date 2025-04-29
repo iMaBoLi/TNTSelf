@@ -18,8 +18,8 @@ def dynamic_media_stream(
     return MediaStream(
         audio_path=path,
         media_path=path,
-        audio_parameters=AudioQuality.MEDIUM if video else AudioQuality.STUDIO,
-        video_parameters=VideoQuality.HD_720p if video else VideoQuality.SD_360p,
+        audio_parameters=AudioQuality.HIGH,
+        video_parameters=VideoQuality.FHD_1080p if video else VideoQuality.SD_360p,
         video_flags=(
             MediaStream.Flags.AUTO_DETECT if video else MediaStream.Flags.IGNORE
         ),
