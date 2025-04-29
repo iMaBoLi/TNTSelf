@@ -25,12 +25,12 @@ async def play_video(event):
         
         # 3. Call initialization with debug
         logger.info("Initializing PyTgCalls...")
-        if not hasattr(client, 'CALLPY'):
+        if not hasattr(event.client, 'CALLPY'):
             return await event.edit("❌ CALLPY not initialized")
             
         try:
-            if not client.CALLPY._initiated:
-                await client.CALLPY.start()
+            if not event.client.CALLPY._initiated:
+                await event.client.CALLPY.start()
                 await asyncio.sleep(3)  # Warm-up delay
         except Exception as call_error:
             logger.error(f"Call init failed: {call_error}")
@@ -38,7 +38,7 @@ async def play_video(event):
         
         # 4. Start playback with status checks
         logger.info(f"Attempting playback in chat {event.chat_id}")
-        await client.CALLPY.play(
+        await event.client.CALLPY.play(
             event.chat_id,
             stream
         )
