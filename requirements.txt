@@ -41,7 +41,7 @@ chess
 google-play-scraper
 googlesearch-python
 google-genai
+py-tgcalls==0.9.7
 
 git+https://github.com/yt-dlp/yt-dlp
-git+https://github.com/pytgcalls/pytgcalls
 git+https://github.com/samdobson/image_slicer.git
