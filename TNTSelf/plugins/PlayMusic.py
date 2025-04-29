@@ -64,12 +64,7 @@ async def play_music(event):
     
     await event.client.CALLPY.play(
         event.chat_id,
-        MediaStream(
-            file_path,
-            audio_parameters=audio_params,
-            video_parameters=video_params
-        )
+        "https://aspb3.cdn.asset.aparat.com/aparat-video/e7bcd1a8d5e83ebc2eec9b96d46e36016968424-360p.mp4?wmsAuthSign=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA4Y2VjMjUzMzcwYzQ3YmZkN2RjNWY3MjQ0NWYyNGExIiwiZXhwIjoxNzQ1OTM0Njg4LCJpc3MiOiJTYWJhIElkZWEgR1NJRyJ9.I7Oo96uadpqEgehA9yR1eCbbXC91CJvJwDvKjsnPJZ0",
     )
     
     await event.edit(client.getstrings(STRINGS)["playmusic"])
-    # اینجا حذف نکن، صبر کن تا پخش تموم شه بعد حذف کن
