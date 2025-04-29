@@ -1,8 +1,30 @@
 from TNTSelf import client
-from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
+from pytgcalls.types import (
+    AudioQuality,
+    ChatUpdate,
+    MediaStream,
+    StreamEnded,
+    Update,
+    UpdatedGroupCallParticipant,
+    VideoQuality,
+)
 import asyncio
 import logging
+
+def dynamic_media_stream(
+    path: str, video: bool = False, ffmpeg_params: str = None
+) -> MediaStream:
+    return MediaStream(
+        audio_path=path,
+        media_path=path,
+        audio_parameters=AudioQuality.MEDIUM if video else AudioQuality.STUDIO,
+        video_parameters=VideoQuality.HD_720p if video else VideoQuality.SD_360p,
+        video_flags=(
+            MediaStream.Flags.AUTO_DETECT if video else MediaStream.Flags.IGNORE
+        ),
+        ffmpeg_parameters=ffmpeg_params,
+    )
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,11 +39,11 @@ async def play_video(event):
             return await event.edit("❌ Error: Not in a valid chat")
             
         # 2. Media parameters (optimized for most clients)
-        stream = MediaStream(
-            "https://aspb3.cdn.asset.aparat.com/aparat-video/e7bcd1a8d5e83ebc2eec9b96d46e36016968424-360p.mp4?wmsAuthSign=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA4Y2VjMjUzMzcwYzQ3YmZkN2RjNWY3MjQ0NWYyNGExIiwiZXhwIjoxNzQ1OTM0Njg4LCJpc3MiOiJTYWJhIElkZWEgR1NJRyJ9.I7Oo96uadpqEgehA9yR1eCbbXC91CJvJwDvKjsnPJZ0",  # Test URL
-            audio_parameters=AudioParameters(bitrate=48000, channels=2),
-            video_parameters=VideoParameters(width=1280, height=720, frame_rate=30)
-        )
+        callback = event.progress(download=True)
+        file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
+    
+        
+        stream = dynamic_media_stream(path=file)
         
         # 3. Call initialization with debug
         logger.info("Initializing PyTgCalls...")
