@@ -41,9 +41,8 @@ async def play_video(event):
         # 2. Media parameters (optimized for most clients)
         callback = event.progress(download=True)
         file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
-    
         
-        stream = dynamic_media_stream(path=file)
+        stream = dynamic_media_stream(path=file, video=True)
         
         # 3. Call initialization with debug
         logger.info("Initializing PyTgCalls...")
