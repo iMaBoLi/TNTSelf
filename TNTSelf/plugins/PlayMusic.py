@@ -1,41 +1,50 @@
 from TNTSelf import client
 from pytgcalls.types import MediaStream
 from pytgcalls.types.raw import AudioParameters, VideoParameters
-from traceback import format_exc
 import asyncio
+import logging
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-@client.Command(command="Play")
+@client.Command(command="play")
 async def play_video(event):
     try:
-        await event.edit("Please wait...")
+        await event.edit("🔍 Initializing video playback...")
         
-        # Set audio and video parameters
-        audio_params = AudioParameters(
-            bitrate=48000,
-            channels=2,
-        )
-        
-        video_params = VideoParameters(
-            width=640,
-            height=360,
-            frame_rate=30
-        )
-        
-        # Create media stream (replace with actual video URL)
-        stream = MediaStream(
-            "https://aspb3.cdn.asset.aparat.com/aparat-video/e7bcd1a8d5e83ebc2eec9b96d46e36016968424-360p.mp4?wmsAuthSign=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA4Y2VjMjUzMzcwYzQ3YmZkN2RjNWY3MjQ0NWYyNGExIiwiZXhwIjoxNzQ1OTM0Njg4LCJpc3MiOiJTYWJhIElkZWEgR1NJRyJ9.I7Oo96uadpqEgehA9yR1eCbbXC91CJvJwDvKjsnPJZ0",  # Replace with real video URL
-            audio_parameters=audio_params,
-            video_parameters=video_params
-        )
+        # 1. Validate voice chat
+        if not event.chat:
+            return await event.edit("❌ Error: Not in a valid chat")
             
-        # Start playing
-        await event.client.CALLPY.play(
+        # 2. Media parameters (optimized for most clients)
+        stream = MediaStream(
+            "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",  # Test URL
+            audio_parameters=AudioParameters(bitrate=48000, channels=2),
+            video_parameters=VideoParameters(width=1280, height=720, frame_rate=30)
+        )
+        
+        # 3. Call initialization with debug
+        logger.info("Initializing PyTgCalls...")
+        if not hasattr(client, 'CALLPY'):
+            return await event.edit("❌ CALLPY not initialized")
+            
+        try:
+            if not client.CALLPY._initiated:
+                await client.CALLPY.start()
+                await asyncio.sleep(3)  # Warm-up delay
+        except Exception as call_error:
+            logger.error(f"Call init failed: {call_error}")
+            return await event.edit(f"❌ Call failed: {call_error}")
+        
+        # 4. Start playback with status checks
+        logger.info(f"Attempting playback in chat {event.chat_id}")
+        await client.CALLPY.play(
             event.chat_id,
             stream
         )
         
-        await event.edit("▶️ Now playing in voice chat...")
+        await event.edit("🎥 Video playback started successfully!")
         
-    except:
-        await event.edit(f"❌ Error: {str(format_exc())}")
+    except Exception as e:
+        logger.exception("Playback error")
+        await event.edit(f"⚠️ Playback failed: {str(e)}")
