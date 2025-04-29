@@ -4,12 +4,6 @@ from pytgcalls.types.raw import AudioParameters, VideoParameters
 from traceback import format_exc
 import asyncio
 
-__INFO__ = {
-    "Category": "Usage",
-    "Name": "Play Video",
-}
-
-client.functions.AddInfo(__INFO__)
 
 @client.Command(command="Play")
 async def play_video(event):
