@@ -44,4 +44,4 @@ async def play_video(event):
         await event.edit("▶️ Now playing in voice chat...")
         
     except:
-        await event.edit(f"❌ Error: {str(eformat_exc}")
+        await event.edit(f"❌ Error: {str(format_exc())}")
