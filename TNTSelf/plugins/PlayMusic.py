@@ -1,4 +1,5 @@
 from TNTSelf import client
+import pytgcalls
 from pytgcalls.types.raw import AudioParameters, VideoParameters
 from pytgcalls.types import (
     AudioQuality,
@@ -36,6 +37,7 @@ async def play_video(event):
         stream = dynamic_media_stream(path=file, video=True)
         
         try:
+            event.client.CALLPY = pytgcalls.PyTgCalls(event.client)
             await event.client.CALLPY.start()
         except:
             pass
