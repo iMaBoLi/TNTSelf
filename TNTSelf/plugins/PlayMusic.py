@@ -29,7 +29,7 @@ async def play_video(event):
             return await event.edit("❌ CALLPY not initialized")
             
         try:
-            if not event.client.CALLPY._initiated:
+            if not event.client.CALLPY._app:
                 await event.client.CALLPY.start()
                 await asyncio.sleep(3)  # Warm-up delay
         except Exception as call_error:
