@@ -1,4 +1,5 @@
 from TNTSelf import client
+import secrets
 import os
 
 __INFO__ = {
@@ -21,7 +22,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "flip": "**{STR} The Photo Was Flipped {}!**"
+    "flip": "**{STR} The Photo Was {} Flipped!**"
 }
 
 @client.Command(command="S(H|V)Flip")
@@ -34,9 +35,11 @@ async def flipphoto(event):
 
     flipmode = event.pattern_match.group(1).upper()
     
-    photo = await event.reply_message.download_media(event.client.PATH)
+    token = secrets.token_hex(nbytes=8)
+    filename = event.client.PATH + f"Flip-{token}-{flipmode}.jpg"
+    photo = await event.reply_message.download_media(filename)
     
-    newphoto = event.client.PATH + f"Flipes-{flipmode}-" + os.path.basename(photo)
+    newphoto = event.client.PATH + f"Fliped-" + os.path.basename(photo)
     
     if flipmode == "H":
         CMD = f'ffmpeg -i {photo} -vf "hflip" {newphoto}'
