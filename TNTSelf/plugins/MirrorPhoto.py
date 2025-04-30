@@ -36,8 +36,7 @@ async def flipphoto(event):
     
     photo = await event.reply_message.download_media(event.client.PATH)
     
-    token = secrets.token_hex(nbytes=8)
-    newphoto = event.client.PATH + f"Flip-{token}-{flipmode}.jpg"
+    newphoto = event.client.PATH + f"Flipes-{flipmode}-" + os.path.basename(photo)
     
     if flipmode == "H":
         CMD = f'ffmpeg -i {photo} -vf "hflip" {newphoto}'
