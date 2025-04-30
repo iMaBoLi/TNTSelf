@@ -76,7 +76,7 @@ async def filterphoto(event):
     img = Image.open(photo)
     newimg = img.filter(MODES[mode])
     newimg.save(newphoto)
-    await client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["filter"].format(mode))        
+    await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["filter"].format(mode))        
     os.remove(photo)
     os.remove(newphoto)
     await event.delete()
