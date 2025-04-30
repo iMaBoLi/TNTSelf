@@ -1,15 +1,18 @@
 from TNTSelf import client
-from PIL import Image, ImageOps
 import os
 
 __INFO__ = {
     "Category": "Convert",
-    "Name": "Mirror Photo",
+    "Name": "Flip Photo",
     "Info": {
-        "Help": "To Create Mirror Photo For Your Photo!",
+        "Help": "To Filp Vertically|Horizontally Photos!",
         "Commands": {
-            "{CMD}SMirror": {
-                "Help": "To Create Mirror",
+            "{CMD}SVFlip": {
+                "Help": "To Flip Vertically Photo",
+                "Reply": ["Photo"]
+            },
+            "{CMD}SHFlip": {
+                "Help": "To Flip Horizontally Photo",
                 "Reply": ["Photo"]
             },
         },
@@ -18,20 +21,36 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "mirror": "**{STR} The Photo Has Been Mirrored!**"
+    "flip": "**{STR} The Photo Was Flipped {}!**"
 }
 
-@client.Command(command="SMirror")
-async def mirrorphoto(event):
+@client.Command(command="S(H|V)Flip")
+async def flipphoto(event):
+    
     await event.edit(client.STRINGS["wait"])
+    
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
+
+    flipmode = event.pattern_match.group(1).upper()
+    
     photo = await event.reply_message.download_media(event.client.PATH)
-    newphoto = event.client.PATH + "MirrorPhoto.jpg"
-    img = Image.open(photo)
-    newimg = ImageOps.mirror(img)
-    newimg.save(newphoto)
-    await event.client.send_file(event.chat_id, newphoto, caption=client.getstrings(STRINGS)["mirror"])        
+    
+    token = secrets.token_hex(nbytes=8)
+    newphoto = event.client.PATH + f"Flip-{token}-{flipmode}.jpg"
+    
+    if flipmode == "H":
+        CMD = f'ffmpeg -i {photo} -vf "hflip" {newphoto}'
+        caption = client.getstrings(STRINGS)["flip"].format("Horizontally")
+    elif flipmode == "V":
+        CMD = f'ffmpeg -i {photo} -vf "vflip" {newphoto}'
+        caption = client.getstrings(STRINGS)["flip"].format("Vertically")
+    
+    await client.functions.runcmd(CMD)
+    
+    await event.client.send_file(event.chat_id, newphoto, caption=caption)
+    
     os.remove(photo)
     os.remove(newphoto)
+    
     await event.delete()
