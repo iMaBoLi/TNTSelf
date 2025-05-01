@@ -290,7 +290,7 @@ async def ytinfo(event):
     if error == "Cookie":
         return await event.edit(client.getstrings(STRINGS)["invcookie"])
     elif error != "Empty":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error))
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error[-3800:]))
     if not ytinfo:
         return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
     YTINFOS[ytinfo["id"]] = ytinfo
