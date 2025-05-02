@@ -37,7 +37,7 @@ ACTIONS = [
     "location",
     "record-video",
     "record-audio",
-    "record-round",
+    "record-round"
 ]
 
 EDITS = {
