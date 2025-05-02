@@ -39,6 +39,7 @@ async def setup_selfs():
     except:
         pass
 
+
 client.setup_selfs = setup_selfs
 client.bot.loop.run_until_complete(setup_selfs())
 client.run_all_clients()
