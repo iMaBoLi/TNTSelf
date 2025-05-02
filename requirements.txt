@@ -42,3 +42,6 @@ chess
 google-play-scraper
 googlesearch-python
 google-genai
+yt-dlp
+py-tgcalls
+image_slicer
