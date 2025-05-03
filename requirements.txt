@@ -4,7 +4,6 @@ pillow
 selenium
 matplotlib
 somnium
-flask
 countryinfo
 deep_translator
 cachetools
@@ -42,6 +41,7 @@ chess
 google-play-scraper
 googlesearch-python
 google-genai
-yt-dlp
-py-tgcalls
-image_slicer
+
+git+https://github.com/yt-dlp/yt-dlp
+git+https://github.com/pytgcalls/pytgcalls
+git+https://github.com/samdobson/image_slicer.git
