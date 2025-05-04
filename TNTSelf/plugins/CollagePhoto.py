@@ -31,7 +31,7 @@ async def collagephoto(event):
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     count = int(event.pattern_match.group(1))
-    count = count if count <= 100 else 100
+    count = count if count <= 20 else 20
     photos = []
     token = secrets.token_hex(nbytes=5)
     for i in range(count):
@@ -47,7 +47,7 @@ async def collagephoto(event):
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
     await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
-    os.remove(newphoto)
+    os.remove(clgphoto)
     for photo in photos:
         os.remove(photo)
     await event.delete()
