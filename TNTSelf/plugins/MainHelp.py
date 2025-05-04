@@ -62,7 +62,7 @@ CATEGORYS = {
     ],
     "Convert": [
         "Convert Video", "Convert Photo", "Color Photo", "Filter Video", 
-        "Filter Photo", "Instagram Filter", "Combine Photo", "Bw Photo", 
+        "Filter Photo", "Instagram Filter", "Collage Photo", "Combine Photo", "Bw Photo", 
         "Invert Photo", "Mirror Photo", "Round Photo"
     ],
     "Funs": [
