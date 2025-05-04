@@ -7,7 +7,7 @@ class PhotoCollage:
         self.image_list = image_list
         self.output_path = output_path
         self.canvas_width = 1400
-        self.max_height = 2000
+        self.max_height = 3000
         self.image_spacing = 25
         self.image_border = 5
         self.padding = 40
@@ -78,46 +78,36 @@ class PhotoCollage:
         images = [Image.open(img).convert('RGB') for img in self.image_list]
         num_images = len(images)
         rows_layout = self.calculate_random_rows(num_images)
-        
-        required_height = sum(
-            [self.min_row_height + self.image_spacing] * len(rows_layout)
-        ) + 2 * self.padding - self.image_spacing
-        
-        canvas_height = min(required_height, self.max_height)
+
+        total_row_heights = sum([self.min_row_height + self.image_spacing] * len(rows_layout))
+        canvas_height = total_row_heights + 2 * self.padding
         background = self.create_gradient_background(self.canvas_width, canvas_height)
+        
         y_offset = self.padding
         image_index = 0
-        
+
         for row_count in rows_layout:
             row_images = images[image_index:image_index+row_count]
             image_index += row_count
-            
-            total_aspect = sum(img.width/img.height for img in row_images)
-            available_width = self.canvas_width - (self.image_spacing * (row_count - 1)) - 2*self.padding
-            scale = available_width / total_aspect
-            row_height = max(int(scale), self.min_row_height)
-            
+
+            total_aspect = sum(img.width / img.height for img in row_images)
+            available_width = self.canvas_width - (row_count - 1) * self.image_spacing - 2 * self.padding
+            target_row_height = min(
+                int(available_width / total_aspect),
+                self.min_row_height + 200
+            )
             x_offset = self.padding
-            
+
             for img in row_images:
-                aspect = img.width / img.height
-                new_w = int(scale * aspect)
-                new_h = row_height
-                
+                aspect_ratio = img.width / img.height
+                new_w = int(target_row_height * aspect_ratio)
+                new_h = target_row_height
+
                 resized = img.resize((new_w, new_h), Image.LANCZOS)
                 bordered = ImageOps.expand(resized, border=self.image_border, fill='white')
-                
-                mask = Image.new('L', (new_w + 2*self.image_border, new_h + 2*self.image_border), 0)
-                draw = ImageDraw.Draw(mask)
-                draw.rounded_rectangle(
-                    [0, 0, new_w + 2*self.image_border - 1, new_h + 2*self.image_border - 1],
-                    radius=20,
-                    fill=255
-                )
-                
-                background.paste(bordered, (x_offset, y_offset), mask)
+                background.paste(bordered, (x_offset, y_offset))
                 x_offset += new_w + self.image_spacing
-            
-            y_offset += row_height + self.image_spacing
-        
+
+            y_offset += target_row_height + self.image_spacing
+
         background.save(self.output_path, format='PNG', quality=100)
