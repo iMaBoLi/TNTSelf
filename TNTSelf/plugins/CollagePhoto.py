@@ -37,11 +37,11 @@ async def collagephoto(event):
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
         if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
-            pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}.jpg"
+            pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}"
             photo = await getmsg.download_media(pdown)
             photos.append(photo)
     await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
-    clgphoto = event.client.PATH + f"Collage-{token}.png"
+    clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
     collage_maker = client.functions.PhotoCollage(photos, clgphoto)
     collage_maker.create_collage()
     callback = event.progress(upload=True)
