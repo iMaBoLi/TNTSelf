@@ -95,4 +95,4 @@ class PhotoCollage:
         final_height = min(y_offset, self.max_height)
         final = background.crop((0, 0, self.canvas_width, final_height))
         framed = self.add_random_frame(final)
-        framed.save(self.clgimage)
+        framed.save(self.clgimage, "PNG")
