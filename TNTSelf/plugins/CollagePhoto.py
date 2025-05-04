@@ -1,0 +1,54 @@
+from TNTSelf import client
+import os
+import secrets
+
+__INFO__ = {
+    "Category": "Convert",
+    "Name": "Collage Photo",
+    "Info": {
+        "Help": "To Create Collage Photo For Your Photos!",
+        "Commands": {
+            "{CMD}SCollage <Count>": {
+                "Help": "To Create Collage",
+                "Input": {
+                    "<Count>": "Number For Photos",
+                },
+                "Reply": ["Photo"]
+            },
+        },
+    },
+}
+client.functions.AddInfo(__INFO__)
+
+STRINGS = {
+    "creatingcollage": "**{STR} The Download Photos Completed!**\n\n**{STR} Photos Count:** ( `{}` )\n\n`{STR} Creating Collage ...`",
+    "createdcollage": "**{STR} The Collage Photo Is Created For Your Selected Photos!**\n**{STR} Photos Count:** ( `{}` )",
+}
+
+@client.Command(command=r"SCollage (\d*)")
+async def collagephoto(event):
+    await event.edit(client.STRINGS["wait"])
+    if reply:= event.checkReply(["Photo"]):
+        return await event.edit(reply)
+    count = int(event.pattern_match.group(1))
+    count = count if count <= 100 else 100
+    photos = []
+    token = secrets.token_hex(nbytes=5)
+    for i in range(count):
+        getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        mtype = getmsg.mediatype()
+        if getmsg and getmsg.media and "Photo" in mtype:
+            pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}.jpg"
+            photo = await getmsg.download_media(pdown)
+            photos.append(photo)
+    await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
+    clgphoto = event.client.PATH + f"Collage-{token}.png"
+    collage_maker = client.functions.PhotoCollage(photos, clgphoto)
+    collage_maker.create_collage()
+    callback = event.progress(upload=True)
+    caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
+    await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
+    os.remove(newphoto)
+    for photo in photos:
+        os.remove(photo)
+    await event.delete()
