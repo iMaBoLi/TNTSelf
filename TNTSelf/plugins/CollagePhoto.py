@@ -26,7 +26,7 @@ STRINGS = {
     "collageerror": "**{STR} Error In Creating Collage:**\n\n( `{}` )"
 }
 
-def create_collage_in_background(photos, clgphoto, event, count):
+async def create_collage_in_background(photos, clgphoto, event, count):
     try:
         collage_maker = client.functions.PhotoCollage(photos, clgphoto)
         collage_maker.create_collage()
@@ -79,8 +79,4 @@ async def collagephoto(event):
     
     clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
     
-    threading.Thread(
-        target=create_collage_in_background,
-        args=(photos, clgphoto, event, len(photos)),
-        daemon=True
-    ).start()
+    event.client.loop.create_task(create_collage_in_background(photos, clgphoto, event, len(photos)))
