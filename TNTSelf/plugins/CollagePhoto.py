@@ -36,8 +36,7 @@ async def collagephoto(event):
     token = secrets.token_hex(nbytes=5)
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
-        mtype = getmsg.mediatype()
-        if getmsg and getmsg.media and "Photo" in mtype:
+        if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
             pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}.jpg"
             photo = await getmsg.download_media(pdown)
             photos.append(photo)
