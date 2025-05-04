@@ -34,7 +34,7 @@ async def collagephoto(event):
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
-    count = count if count <= 20 else 20
+    count = count if count <= 30 else 30
     photos = []
     token = secrets.token_hex(nbytes=5)
     for i in range(count):
