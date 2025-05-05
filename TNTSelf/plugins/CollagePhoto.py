@@ -21,6 +21,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
+    "downphotos": "**{STR} Downloading Selected Photos ...**"
     "creatingcollage": "**{STR} The Download Photos Completed!**\n\n**{STR} Photos Count:** ( `{}` )\n\n`{STR} Creating Collage ...`",
     "createdcollage": "**{STR} The Collage Photo Is Created For Your Selected Photos!**\n**{STR} Photos Count:** ( `{}` )",
 }
@@ -34,7 +35,8 @@ async def collagephoto(event):
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
-    count = count if count <= 30 else 30
+    count = count if count <= 50 else 50
+    await event.edit(client.getstrings(STRINGS)["downphotos"])
     photos = []
     token = secrets.token_hex(nbytes=5)
     for i in range(count):
@@ -47,7 +49,7 @@ async def createcollage(event):
     clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
     collage_maker = client.functions.PhotoCollage(photos, clgphoto)
     collage_maker.create_collage()
-    callback = event.progress(upload=True)
+    callback = event.progress(upload=True, filename=clgphoto)
     caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
     await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
     os.remove(clgphoto)
