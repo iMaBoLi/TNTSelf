@@ -6,12 +6,11 @@ class PhotoCollage:
     def __init__(self, image_list, output_path):
         self.image_list = image_list
         self.output_path = output_path
-        self.canvas_width = 1400
-        self.max_height = 3000
-        self.image_spacing = 25
+        self.canvas_width = 1600
+        self.max_height = 4000
+        self.image_spacing = 5
         self.image_border = 5
         self.padding = 40
-        self.min_row_height = 350
 
     def get_random_color(self):
         colors = [
@@ -31,47 +30,34 @@ class PhotoCollage:
         color2 = self.get_random_color()
         background = Image.new('RGB', (width, height), color1)
         draw = ImageDraw.Draw(background)
-        
+
         for y in range(height):
             ratio = y / height
             r = int(color1[0] * (1 - ratio) + color2[0] * ratio)
             g = int(color1[1] * (1 - ratio) + color2[1] * ratio)
             b = int(color1[2] * (1 - ratio) + color2[2] * ratio)
             draw.line([(0, y), (width, y)], fill=(r, g, b))
-        
+
         for _ in range(15):
             x, y = random.randint(0, width), random.randint(0, height)
             radius = random.randint(100, 300)
             draw.ellipse(
-                [x-radius, y-radius, x+radius, y+radius],
+                [x - radius, y - radius, x + radius, y + radius],
                 fill=(*self.get_random_color(), random.randint(30, 80)),
                 outline=None
             )
-        
+
         return background
 
     def calculate_random_rows(self, num_images):
-        if num_images <= 3:
-            return [num_images]
-        
         rows = []
         remaining = num_images
-        
+
         while remaining > 0:
-            if remaining <= 4:
-                rows.append(remaining)
-                break
-                
-            max_in_row = min(6, remaining)
-            min_in_row = max(2, math.floor(max_in_row/2))
-            row_count = random.randint(min_in_row, max_in_row)
-            rows.append(row_count)
-            remaining -= row_count
-        
-        if len(rows) > 1 and rows[-1] == 1:
-            rows[-2] -= 1
-            rows[-1] += 1
-        
+            count = random.randint(2, min(5, remaining))
+            rows.append(count)
+            remaining -= count
+
         return rows
 
     def create_collage(self):
@@ -79,35 +65,44 @@ class PhotoCollage:
         num_images = len(images)
         rows_layout = self.calculate_random_rows(num_images)
 
-        total_row_heights = sum([self.min_row_height + self.image_spacing] * len(rows_layout))
-        canvas_height = total_row_heights + 2 * self.padding
+        canvas_height = self.max_height
         background = self.create_gradient_background(self.canvas_width, canvas_height)
-        
+
         y_offset = self.padding
         image_index = 0
 
         for row_count in rows_layout:
-            row_images = images[image_index:image_index+row_count]
+            row_images = images[image_index:image_index + row_count]
             image_index += row_count
 
-            total_aspect = sum(img.width / img.height for img in row_images)
+            aspect_ratios = [img.width / img.height for img in row_images]
+            total_aspect = sum(aspect_ratios)
             available_width = self.canvas_width - (row_count - 1) * self.image_spacing - 2 * self.padding
-            target_row_height = min(
-                int(available_width / total_aspect),
-                self.min_row_height + 200
+            row_height = int(available_width / total_aspect)
+
+            resized_images = []
+            total_width = 0
+
+            for aspect in aspect_ratios:
+                w = int(row_height * aspect)
+                total_width += w
+                resized_images.append((w, row_height))
+
+            width_correction = available_width - total_width
+            resized_images[-1] = (
+                resized_images[-1][0] + width_correction,
+                resized_images[-1][1]
             )
+
             x_offset = self.padding
-
-            for img in row_images:
-                aspect_ratio = img.width / img.height
-                new_w = int(target_row_height * aspect_ratio)
-                new_h = target_row_height
-
-                resized = img.resize((new_w, new_h), Image.LANCZOS)
-                bordered = ImageOps.expand(resized, border=self.image_border, fill='white')
+            for img, (w, h) in zip(row_images, resized_images):
+                resized = img.resize((w, h), Image.LANCZOS)
+                bordered = ImageOps.expand(resized, border=self.image_border, fill='black')
                 background.paste(bordered, (x_offset, y_offset))
-                x_offset += new_w + self.image_spacing
+                x_offset += w + self.image_spacing
 
-            y_offset += target_row_height + self.image_spacing
+            y_offset += row_height + self.image_spacing
 
-        background.save(self.output_path, format='PNG', quality=100)
+        final_height = y_offset - self.image_spacing + self.padding
+        final_image = background.crop((0, 0, self.canvas_width, final_height))
+        final_image.save(self.output_path, format='PNG', quality=100)
