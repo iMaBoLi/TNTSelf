@@ -108,19 +108,25 @@ class PhotoCollage:
         return background
 
     def calculate_random_rows(self, num_images):
-        if num_images < 2:
-            return [num_images]
-
         rows = []
         remaining = num_images
         min_rows = max(2, (num_images + 5) // 6)
-
+        
+        if num_images <= 6:
+            if num_images in [1,2,3]:
+                return [num_images]
+            elif num_images == 4:
+                return [2, 2]
+            elif num_images == 5:
+                return random.choice([[3, 2], [3, 2]])
+            elif num_images == 6:
+                return random.choice([[3, 3], [4, 2], [2, 4]])
+                
         while remaining > 0:
             if remaining <= 6 and len(rows) >= min_rows - 1:
                 if remaining >= 2:
                     rows.append(remaining)
                 break
-
             max_possible = min(6, remaining)
             min_possible = 3 if remaining > 6 else max(2, remaining)
             count = random.randint(min_possible, max_possible)
@@ -153,6 +159,7 @@ class PhotoCollage:
 
     def create_collage(self):
         images = [Image.open(img).convert("RGB") for img in self.image_list]
+        random.shuffle(images)
         num_images = len(images)
         rows_layout = self.calculate_random_rows(num_images)
 
