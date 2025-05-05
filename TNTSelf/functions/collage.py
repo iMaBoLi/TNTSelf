@@ -8,7 +8,7 @@ class PhotoCollage:
         self.output_path = output_path
         self.canvas_width = 1600
         self.max_height = 4000
-        self.image_spacing = 5
+        self.image_spacing = 20
         self.image_border = 5
         self.padding = 40
 
@@ -97,7 +97,7 @@ class PhotoCollage:
             x_offset = self.padding
             for img, (w, h) in zip(row_images, resized_images):
                 resized = img.resize((w, h), Image.LANCZOS)
-                bordered = ImageOps.expand(resized, border=self.image_border, fill='black')
+                bordered = ImageOps.expand(resized, border=self.image_border, fill='white')
                 background.paste(bordered, (x_offset, y_offset))
                 x_offset += w + self.image_spacing
 
