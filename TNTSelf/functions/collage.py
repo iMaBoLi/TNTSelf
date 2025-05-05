@@ -106,7 +106,7 @@ class PhotoCollage:
 
         return background
 
-    def calculate_random_rows(num_images):
+    def calculate_random_rows(self, num_images):
         if num_images < 2:
             return [num_images]
 
