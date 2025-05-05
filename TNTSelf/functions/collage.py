@@ -1,5 +1,6 @@
 from PIL import Image, ImageDraw, ImageOps
 import random
+import math
 
 class PhotoCollage:
     def __init__(self, image_list, output_path):
