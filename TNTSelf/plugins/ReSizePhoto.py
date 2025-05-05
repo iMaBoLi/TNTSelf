@@ -9,7 +9,7 @@ __INFO__ = {
     "Info": {
         "Help": "To ReSize And Setting Size For Your Photos!",
         "Commands": {
-            "{CMD}SSize <Width>-<Height>": {
+            "{CMD}SReSize <Width>-<Height>": {
                 "Help": "To ReSize Photo",
                 "Input": {
                     "<Width>": "Width Size",
