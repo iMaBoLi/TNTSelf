@@ -29,8 +29,8 @@ class PhotoCollage:
 
     def create_gradient_background(self, width, height):
         gradient_type = random.choice(["vertical", "horizontal", "radial"])
-        color1 = get_random_color()
-        color2 = get_random_color()
+        color1 = self.get_random_color()
+        color2 = self.get_random_color()
         background = Image.new("RGB", (width, height), color1)
         draw = ImageDraw.Draw(background)
 
@@ -65,7 +65,7 @@ class PhotoCollage:
             x = random.randint(0, width)
             y = random.randint(0, height)
             size = random.randint(50, 300)
-            color = get_random_color()
+            color = self.get_random_color()
             alpha = random.randint(20, 100)
 
             if shape_type == "circle":
@@ -101,7 +101,7 @@ class PhotoCollage:
                 y = random.randint(0, height)
                 draw.ellipse(
                     [x - 5, y - 5, x + 5, y + 5],
-                    fill=get_random_color()
+                    fill=self.get_random_color()
                 )
 
         return background
