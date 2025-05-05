@@ -21,7 +21,7 @@ __INFO__ = {
 client.functions.AddInfo(__INFO__)
 
 STRINGS = {
-    "downphotos": "**{STR} Downloading Selected Photos ...**"
+    "downphotos": "**{STR} Downloading Selected Photos ...**",
     "creatingcollage": "**{STR} The Download Photos Completed!**\n\n**{STR} Photos Count:** ( `{}` )\n\n`{STR} Creating Collage ...`",
     "createdcollage": "**{STR} The Collage Photo Is Created For Your Selected Photos!**\n**{STR} Photos Count:** ( `{}` )",
 }
