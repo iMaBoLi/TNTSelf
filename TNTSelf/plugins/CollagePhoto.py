@@ -34,9 +34,8 @@ STRINGS = {
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
-        return await event.edit(reply)
-    with concurrent.futures.ThreadPoolExecutor() as executor:
-        executor.submit(lambda: createcollage(event))
+        return await event.edit(reply):
+    asyncio.run(createcollage(event))
 
 async def createcollage(event):
     try:
