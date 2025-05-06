@@ -1,5 +1,6 @@
 from TNTSelf import client
 import os
+import asyncio
 import secrets
 
 __INFO__ = {
@@ -32,7 +33,7 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    await client.functions.run_background(createcollage, event)
+    await asyncio.create_task(createcollage(event))
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
