@@ -26,6 +26,7 @@ STRINGS = {
     "downphotos": "**{STR} Downloading Selected Photos ...**",
     "creatingcollage": "**{STR} The Download Photos Completed!**\n\n**{STR} Photos Count:** ( `{}` )\n\n`{STR} Creating Collage ...`",
     "createdcollage": "**{STR} The Collage Photo Is Created For Your Selected Photos!**\n\n**{STR} Photos Count:** ( `{}` )",
+    "error": "**{STR} An error occurred while creating the collage: {}**",
 }
 
 @client.Command(command=r"SCollage (\d*)")
@@ -33,29 +34,50 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
+    # اجرای فرآیند کلاژ در یک نخ جداگانه
     thread = threading.Thread(target=lambda: asyncio.run(createcollage(event)))
     thread.start()
 
 async def createcollage(event):
-    count = int(event.pattern_match.group(1))
-    count = count if count <= 50 else 50
-    await event.edit(client.getstrings(STRINGS)["downphotos"])
-    photos = []
-    token = secrets.token_hex(nbytes=5)
-    for i in range(count):
-        getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
-        if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
-            pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}"
-            photo = await getmsg.download_media(pdown)
-            photos.append(photo)
-    await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
-    clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
-    collage_maker = client.functions.PhotoCollage(photos, clgphoto)
-    collage_maker.create_collage()
-    callback = event.progress(upload=True, filename=clgphoto)
-    caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
-    await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
-    os.remove(clgphoto)
-    for photo in photos:
-        os.remove(photo)
-    await event.delete()
+    try:
+        count = int(event.pattern_match.group(1))
+        count = min(count, 50)  # محدود کردن تعداد به 50
+        await event.edit(client.getstrings(STRINGS)["downphotos"])
+
+        photos = []
+        token = secrets.token_hex(nbytes=5)
+
+        # دانلود عکس‌ها
+        for i in range(count):
+            getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+            if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
+                pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}"
+                photo = await getmsg.download_media(pdown)
+                photos.append(photo)
+
+        await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
+
+        # ساخت کلاژ
+        clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
+        collage_maker = client.functions.PhotoCollage(photos, clgphoto)
+        collage_maker.create_collage()
+
+        # آپلود کلاژ
+        callback = event.progress(upload=True, filename=clgphoto)
+        caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
+        await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
+
+    except Exception as e:
+        await event.edit(client.getstrings(STRINGS)["error"].format(str(e)))
+    
+    finally:
+        # پاک‌سازی فایل‌ها
+        try:
+            if os.path.exists(clgphoto):
+                os.remove(clgphoto)
+            for photo in photos:
+                if os.path.exists(photo):
+                    os.remove(photo)
+        except:
+            pass
+        await event.delete()
