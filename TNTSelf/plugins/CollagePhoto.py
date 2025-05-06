@@ -38,12 +38,7 @@ async def process_queue():
         try:
             await createcollage(event)
         except Exception as e:
-            exc_type, exc_obj, exc_tb = traceback.sys.exc_info()
-            fname = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
-            func_name = exc_tb.tb_frame.f_code.co_name
-            line_no = exc_tb.tb_lineno
-            error_msg = f"Error: {str(e)}\nFile: {fname}\nFunction: {func_name}\nLine: {line_no}"
-            await event.edit(client.getstrings(STRINGS)["error"].format(error_msg))
+            await event.edit(client.getstrings(STRINGS)["error"].format(e))
         finally:
             task_queue.task_done()
 
@@ -52,11 +47,7 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    
     await task_queue.put(event)
-    # شروع پردازش صف اگه هنوز شروع نشده
-    if not hasattr(client, '_queue_task'):
-        client._queue_task = event.client.loop.create_task(process_queue())
 
 async def createcollage(event):
     try:
