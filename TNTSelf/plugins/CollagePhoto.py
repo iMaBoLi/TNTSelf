@@ -34,7 +34,7 @@ STRINGS = {
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
-        return await event.edit(reply):
+        return await event.edit(reply)
     asyncio.run(createcollage(event))
 
 async def createcollage(event):
