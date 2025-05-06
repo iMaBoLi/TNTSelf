@@ -1,7 +1,7 @@
 from traceback import format_exc
 import importlib
 import asyncio
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
 import shlex
 import math
 import random
@@ -32,8 +32,8 @@ async def runcmd(cmd):
 
 async def run_background(func, *args, **kwargs):
     loop = asyncio.get_running_loop()
-    with ProcessPoolExecutor() as executor:
-        result = await loop.run_in_executor(executor, func, *args, **kwargs)
+    with ThreadPoolExecutor() as executor:
+        result = await loop.run_in_executor(executor, lambda: func(*args, **kwargs))
         return result
 
 def chunks(elements, size):
