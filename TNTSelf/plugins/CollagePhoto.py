@@ -1,6 +1,8 @@
 from TNTSelf import client
 import os
 import secrets
+import threading
+import asyncio
 
 __INFO__ = {
     "Category": "Convert",
@@ -29,10 +31,11 @@ STRINGS = {
 @client.Command(command=r"SCollage (\d*)")
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
-    if reply:= event.checkReply(["Photo"]):
+    if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    event.client.loop.create_task(createcollage(event))
-        
+    thread = threading.Thread(target=lambda: asyncio.run(createcollage(event)))
+    thread.start()
+
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
     count = count if count <= 50 else 50
