@@ -3,6 +3,7 @@ import os
 import secrets
 import threading
 import asyncio
+import concurrent.futures
 
 __INFO__ = {
     "Category": "Convert",
@@ -34,9 +35,8 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    # اجرای فرآیند کلاژ در یک نخ جداگانه
-    thread = threading.Thread(target=lambda: asyncio.run(createcollage(event)))
-    thread.start()
+    with concurrent.futures.ThreadPoolExecutor() as executor:
+        executor.submit(lambda: asyncio.run(createcollage(event)))
 
 async def createcollage(event):
     try:
