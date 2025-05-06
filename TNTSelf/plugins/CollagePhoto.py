@@ -1,9 +1,6 @@
 from TNTSelf import client
 import os
 import secrets
-import threading
-import asyncio
-import concurrent.futures
 
 __INFO__ = {
     "Category": "Convert",
@@ -30,35 +27,23 @@ STRINGS = {
     "error": "**{STR} An error occurred while creating the collage: {}**",
 }
 
-task_queue = asyncio.Queue()
-
-async def process_queue():
-    while True:
-        event = await task_queue.get()
-        try:
-            await createcollage(event)
-        except Exception as e:
-            await event.edit(client.getstrings(STRINGS)["error"].format(e))
-        finally:
-            task_queue.task_done()
-
 @client.Command(command=r"SCollage (\d*)")
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    await task_queue.put(event)
+    
+    await client.functions.run_background(func=createcollage, event=event)
 
 async def createcollage(event):
     try:
         count = int(event.pattern_match.group(1))
-        count = min(count, 50)  # محدود کردن تعداد به 50
+        count = min(count, 50)
         await event.edit(client.getstrings(STRINGS)["downphotos"])
 
         photos = []
         token = secrets.token_hex(nbytes=5)
 
-        # دانلود عکس‌ها
         for i in range(count):
             getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
             if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
@@ -68,12 +53,10 @@ async def createcollage(event):
 
         await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
 
-        # ساخت کلاژ
         clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
         collage_maker = client.functions.PhotoCollage(photos, clgphoto)
         collage_maker.create_collage()
 
-        # آپلود کلاژ
         callback = event.progress(upload=True, filename=clgphoto)
         caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
         await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
@@ -82,7 +65,6 @@ async def createcollage(event):
         await event.edit(client.getstrings(STRINGS)["error"].format(str(e)))
     
     finally:
-        # پاک‌سازی فایل‌ها
         try:
             if os.path.exists(clgphoto):
                 os.remove(clgphoto)
