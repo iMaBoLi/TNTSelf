@@ -33,7 +33,7 @@ async def collagephoto(event):
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
     
-    await client.functions.run_background(func=createcollage, event=event)
+    await client.functions.run_background(func=createcollage, event)
 
 async def createcollage(event):
     try:
