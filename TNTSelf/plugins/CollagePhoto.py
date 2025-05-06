@@ -37,7 +37,7 @@ async def collagephoto(event):
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
-    count = min(count, 50)
+    count = min(count, 30)
     await event.edit(client.getstrings(STRINGS)["downphotos"])
     photos = []
     token = secrets.token_hex(nbytes=5)
@@ -50,7 +50,7 @@ async def createcollage(event):
     await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
     clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
     collage_maker = client.functions.PhotoCollage(photos, clgphoto)
-    collage_maker.create_collage()
+    await collage_maker.create_collage()
     callback = event.progress(upload=True, filename=clgphoto)
     caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
     await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
