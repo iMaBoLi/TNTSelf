@@ -50,7 +50,7 @@ async def createcollage(event):
     await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
     clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
     collage_maker = client.functions.PhotoCollage(photos, clgphoto)
-    await collage_maker.create_collage()
+    await asyncio.create_task(collage_maker.create_collage())
     callback = event.progress(upload=True, filename=clgphoto)
     caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
     await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
