@@ -17,7 +17,7 @@ if os.path.exists("TNT.log"):
 LOGS = getLogger("TNTSelf")
 basicConfig(
     format="%(asctime)s | %(levelname)s | %(filename)s:%(lineno)d | %(funcName)s >>> %(message)s",
-    level=logging.INFO,
+    level=INFO,
     datefmt="%H:%M",
     handlers=[FileHandler("TNT.log"), StreamHandler()],
 )
