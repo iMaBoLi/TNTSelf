@@ -32,43 +32,25 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    try:
-        count = int(event.pattern_match.group(1))
-        count = min(count, 50)
-        await event.edit(client.getstrings(STRINGS)["downphotos"])
-
-        photos = []
-        token = secrets.token_hex(nbytes=5)
-
-        for i in range(count):
-            getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
-            if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
-                pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}"
-                photo = await getmsg.download_media(pdown)
-                photos.append(photo)
-
-        await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
-
-        clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
-        
-        collage_maker = client.functions.PhotoCollage(photos, clgphoto)
-        
-        await client.functions.run_background(collage_maker.create_collage)
-
-        callback = event.progress(upload=True, filename=clgphoto)
-        caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
-        await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
-
-    except Exception as e:
-        await event.edit(client.getstrings(STRINGS)["error"].format(str(e)))
-    
-    finally:
-        try:
-            if os.path.exists(clgphoto):
-                os.remove(clgphoto)
-            for photo in photos:
-                if os.path.exists(photo):
-                    os.remove(photo)
-        except:
-            pass
-        await event.delete()
+    count = int(event.pattern_match.group(1))
+    count = min(count, 50)
+    await event.edit(client.getstrings(STRINGS)["downphotos"])
+    photos = []
+    token = secrets.token_hex(nbytes=5)
+    for i in range(count):
+        getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        if getmsg and getmsg.media and "Photo" in getmsg.mediatype():
+            pdown = event.client.PATH + f"ClgPhoto-{token}-{str(i)}"
+            photo = await getmsg.download_media(pdown)
+            photos.append(photo)
+    await event.edit(client.getstrings(STRINGS)["creatingcollage"].format(len(photos)))
+    clgphoto = event.client.PATH + f"CollagePhoto-{token}.png"
+    collage_maker = client.functions.PhotoCollage(photos, clgphoto)
+    await client.functions.run_background(collage_maker.create_collage)
+    callback = event.progress(upload=True, filename=clgphoto)
+    caption = client.getstrings(STRINGS)["createdcollage"].format(len(photos))
+    await event.client.send_file(event.chat_id, clgphoto, force_document=True, caption=caption, progress_callback=callback)
+    os.remove(clgphoto)
+    for photo in photos:
+        os.remove(photo)
+    await event.delete()
