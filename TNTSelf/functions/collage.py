@@ -157,7 +157,7 @@ class PhotoCollage:
 
         return rows
 
-    def create_collage(self):
+    async def create_collage(self):
         images = [Image.open(img).convert("RGB") for img in self.image_list]
         random.shuffle(images)
         num_images = len(images)
