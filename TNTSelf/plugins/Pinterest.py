@@ -41,7 +41,6 @@ def search_pinterest(query):
     if script_tag:
         result = json.loads(script_tag.string)
         pins = result.get("initialReduxState", {}).get("pins", {})
-        random.shuffle(pins)
         return pins
     else:
         return {}
