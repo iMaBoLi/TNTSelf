@@ -26,6 +26,7 @@ client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "notsearch": "**{STR} The Pinterest Images For Query** ( `{}` ) **Is Not Founded!**",
+    "downloading": "**{STR} Downloading Pinterest Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "caption": "**{STR} The Pinterest Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
 
@@ -40,7 +41,10 @@ def search_pinterest(query):
     script_tag = soup.find("script", id="__PWS_INITIAL_PROPS__")
     if script_tag:
         result = json.loads(script_tag.string)
-        pins = result.get("initialReduxState", {}).get("pins", {})
+        dpins = result.get("initialReduxState", {}).get("pins", {})
+        items = list(dpins.items())
+        random.shuffle(items)
+        pins = dict(items)
         return pins
     else:
         return {}
@@ -53,13 +57,14 @@ async def pinterestsearch(event):
     results = search_pinterest(query)
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+    await event.edit(client.getstrings(STRINGS)["downloading"].format(query))
     photos = []
     for result in results:
         pininfo = results[result]
         token = secrets.token_hex(nbytes=5)
         imagepath = event.client.PATH + f'PINTEREST-{token}-{result}.png'
         imgurls = pininfo["images"]
-        bimage = max(imgurls.values(), key=lambda x: x["width"])
+        bimage = max(imgurls.values(), key=lambda x: x["width"] + x["height"])
         imageurl = bimage["url"]
         await client.functions.download_file(imageurl, imagepath)
         photos.append(imagepath)
