@@ -55,9 +55,10 @@ async def pinterestsearch(event):
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
     photos = []
     for result in results:
+        pininfo = results[result]
         token = secrets.token_hex(nbytes=5)
         imagepath = event.client.PATH + f'PINTEREST-{token}-{result}.png'
-        imageurl = result["images"][-1]["url"]
+        imageurl = pininfo["images"][-1]["url"]
         await client.functions.download_file(imageurl, imagepath)
         photos.append(imagepath)
         if len(photos) >= 10:
