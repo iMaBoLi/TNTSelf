@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import quote
 import json
 import os
+import secrets
 import random
 
 __INFO__ = {
@@ -40,6 +41,7 @@ def search_pinterest(query):
     if script_tag:
         result = json.loads(script_tag.string)
         pins = result.get("initialReduxState", {}).get("pins", {})
+        random.shuffle(pins)
         return pins
     else:
         return {}
