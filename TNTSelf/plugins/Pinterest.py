@@ -33,7 +33,7 @@ def search_pinterest(query):
     fquery = quote(query, safe="")
     url = f"https://www.pinterest.com/search/pins/?rs=typed&q={fquery}"
     headers = {
-        "User-Agent": client.UAGS()
+        "User-Agent": "Mozilla/5.0 (iPad; CPU OS 8_1_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12B435 Safari/600.1.4"
     }
     response = requests.get(url, headers=headers)
     soup = BeautifulSoup(response.text, "html.parser")
