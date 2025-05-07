@@ -13,7 +13,6 @@ from TNTSelf.functions.youtube import *
 from TNTSelf.functions.strings import *
 from TNTSelf.functions.data import *
 from TNTSelf.functions.collage import *
-from TNTSelf.functions.pinterest import *
 import os
 import time
 import jdatetime
