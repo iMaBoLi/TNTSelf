@@ -32,7 +32,7 @@ def create_table_image(data, output_file):
 
     image = Image.new('RGB', (total_width, total_height), bg_color)
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype(font_path, font_size) if font_path else ImageFont.load_default()
+    font = ImageFont.load_default()
 
     x = padding
     draw.rectangle((0, 0, total_width, row_height), fill=header_bg)
