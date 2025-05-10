@@ -61,7 +61,7 @@ def get_league_data(leagueid, rdata):
         data = props["matches"]["allMatches"]
         return data
     elif rdata == "transfers":
-        data = props["transfers"]["data"][0]
+        data = props["transfers"]["data"]
         return data
     elif rdata == "topplayers":
         data = props["overview"]["topPlayers"]["byRating"]["players"]
