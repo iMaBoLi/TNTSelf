@@ -105,7 +105,7 @@ def get_league_data(leagueid, rdata):
     props = result["props"]["pageProps"]
     
     if rdata == "table":
-        data = props["table"][0]["data"]["table"]["all"][0]
+        data = props["table"][0]["data"]["table"]["all"]
         return data
     elif rdata == "transfers":
         data = props["transfers"]["data"][0]
