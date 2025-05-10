@@ -76,7 +76,7 @@ def get_league_data(leagueid, rdata):
     
 PARTS = {
     "table": "• Table 📊",
-    "matches": "• Matches 🎮"
+    "matches": "• Matches 🎮",
     "transfers": "• Transfers 🔁",
     "topplayers": "• Top Players 🥇",
     "topgoals": "• Top Scorers ⚽",
