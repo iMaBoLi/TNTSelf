@@ -24,6 +24,8 @@ STRINGS = {
     "leagueparts": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
     "leaguetable": "**{STR} Table Of League:** ( `{}` )\n\n",
     "leaguetopplayers": "**{STR} Top Players Of League:** ( `{}` )\n\n",
+    "leaguetopgoals": "**{STR} Top Scorers Of League:** ( `{}` )\n\n",
+    "leaguetopassist": "**{STR} Top Assists Of League:** ( `{}` )\n\n",
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
 }
 LEAGUES = {
@@ -135,7 +137,15 @@ async def leagueparts(event):
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
         for i, player in enumerate(result):
             text += f'**{i} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["rating"]}` ]\n'
-
+    elif part == "topgoals":
+        text = client.getstrings(STRINGS)["leaguetopgoals"].format(leaguename)
+        for i, player in enumerate(result):
+            text += f'**{i} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["goals"]}` ]\n'
+    elif part == "topassist":
+        text = client.getstrings(STRINGS)["leaguetopassist"].format(leaguename)
+        for i, player in enumerate(result):
+            text += f'**{i} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["assists"]}` ]\n'
+            
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
