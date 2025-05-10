@@ -7,7 +7,7 @@ import json
 from PIL import Image, ImageDraw, ImageFont
 
 def create_table_image(data, output_file):
-    headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'Goal Difference', 'Points']
+    headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'GD', 'Points']
     columns = ['name', 'idx', 'played', 'wins', 'draws', 'losses', 'goalConDiff', 'pts']
     font_size = 50
     row_height = 40
@@ -169,7 +169,7 @@ async def leaguedetails(event):
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
     buttons = client.functions.chunker(buttons, [1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
-    await event.edit(text, buttons=buttons, file=None)
+    await event.edit(text, buttons=buttons, file=None, force_document=False)
     
 @client.Callback(data=r"GetPart\:(.*)\:(.*)")
 async def leagueparts(event):
