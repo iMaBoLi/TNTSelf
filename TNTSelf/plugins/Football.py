@@ -31,12 +31,18 @@ STRINGS = {
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
 }
 LEAGUES = {
+    "FCWC": {"code": "77", "name": "World Cup"},
+    "FCWC": {"code": "78", "name": "World Cup (Clubs)"},
     "UCL": {"code": "42", "name": "Champions League"},
+    "EACL": {"code": "73", "name": "Europa League"},
     "PL": {"code": "47", "name": "Premier League"},
     "LL": {"code": "87", "name": "La Liga"},
     "SA": {"code": "55", "name": "Serie A"},
     "BL": {"code": "54", "name": "Bundesliga"},
     "L1": {"code": "53", "name": "Ligue 1"},
+    "LP": {"code": "61", "name": "Liga Portugal"},
+    "SAB": {"code": "268", "name": "Serie A (BR)"},
+    "BLA": {"code": "38", "name": "Bundesliga (Aus)"},
     "ACL": {"code": "525", "name": "AFC Champions League"},
     "IPL": {"code": "523", "name": "Iran Pro League"},
     "SPL": {"code": "536", "name": "Saudi Pro League"},
@@ -103,7 +109,7 @@ async def leaguespanel(event):
     for league in LEAGUES:
         name = "• " + LEAGUES[league]["name"] + " •"
         buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [1,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.answer([event.builder.article("TNTSelf - Football", text=text, buttons=buttons)])
 
@@ -114,7 +120,7 @@ async def getleaguespanel(event):
     for league in LEAGUES:
         name = "• " + LEAGUES[league]["name"] + " •"
         buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [1,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.edit(text, buttons=buttons)
     
@@ -155,14 +161,14 @@ async def leagueparts(event):
                 text += f'**{i+1} -** [`{match["home"]["name"]}`] ( `{match["status"]["scoreStr"]}` ) [`{match["away"]["name"]}`] • |{match["round"]}|\n'
             else:
                 text += f'**{i+1} -** [`{match["home"]["name"]}`] **VS** [`{match["away"]["name"]}`] • |{match["round"]}|\n'
-            if i >= 15:
+            if i >= 14:
                 break
 
     elif part == "transfers":
         text = client.getstrings(STRINGS)["leaguetransfers"].format(leaguename)
         for i, ptrans in enumerate(result):
             text += f'''**{i+1} -** `{ptrans["name"]}` - ( `{ptrans["fromClub"]}` >>> `{ptrans["toClub"]}` )\n'''
-            if i >= 9:
+            if i >= 14:
                 break
 
     elif part == "topplayers":
