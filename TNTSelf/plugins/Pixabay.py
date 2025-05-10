@@ -86,7 +86,6 @@ def pixabay_video(event, query, max_videos=5):
         "key": api_key,
         "q": query,
         "per_page": 100,
-        "video_type": "film",
     }
     response = requests.get(url, params=params)
     if response.status_code != 200:
@@ -95,7 +94,7 @@ def pixabay_video(event, query, max_videos=5):
     data = response.json()
     results = data.get("hits", [])
     if not results:
-        return False, "No Images Found!"
+        return False, "No Videos Found!"
     random.shuffle(results)
     quality_order = ["large", "medium", "small", "tiny"]
     videos = []
