@@ -20,7 +20,7 @@ client.functions.AddInfo(INFO)
 
 STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
-    "fontpage": "**{STR} Select Which Time Font You Want Turn On-Off:**",
+    "leaguetabs": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
     "editpage": "**{STR} Select Which Edit Mode You Want Turn On-Off:**",
     "actionpage": "**{STR} Select Which Action Mode You Want Turn On-Off:**",
     "filterpvpage": "**{STR} Select Which Media Filter For Your Pv You Want Turn On-Off:**",
@@ -38,7 +38,7 @@ LEAGUES = {
     "SPL": {"code": "536", "name": "Saudi Pro League"},
 }
 
-def get_league_data(leagueid, rdata=None):
+def get_league_data(leagueid, rdata):
     url = f"https://www.fotmob.com/leagues/{leagueid}"
     headers = {
         "User-Agent": client.UAGS()
@@ -71,6 +71,12 @@ def get_league_data(leagueid, rdata=None):
         return data
     return props
     
+PARTS = {
+    "info": "Information",
+    "table": "Table",
+    "transfers": "Transfers",
+}
+    
 @client.Command(command="SFoot")
 async def getfootballpanel(event):
     await event.edit(client.STRINGS["wait"])
@@ -86,20 +92,39 @@ async def leaguespanel(event):
         name = LEAGUES[league]["name"]
         buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
     buttons = list(client.functions.chunks(buttons, 2))
-    buttons.append([Button.inline("Close", data="ClosePanel")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.answer([event.builder.article("TNTSelf - Football", text=text, buttons=buttons)])
 
 @client.Callback(data=r"GetLeague\:(.*)")
 async def leaguedetails(event):
     league = event.data_match.group(1).decode("utf-8")
     leaguename = LEAGUES[league]["name"]
+    text = client.getstrings(STRINGS)["leaguetabs"].format(leaguename)
+    buttons = []
+    for part in PARTS:
+        pname = PARTS[part]
+        buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
+    buttons = list(client.functions.chunks(buttons, 2))
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
+    await event.edit(text, buttons=buttons)
+    
+@client.Callback(data=r"GetLeague\:(.*)\:(.*)")
+async def leagueparts(event):
+    league = event.data_match.group(1).decode("utf-8")
+    part = event.data_match.group(2).decode("utf-8")
+    leaguename = LEAGUES[league]["name"]
+    leagueid = LEAGUES[league]["code"]
+    
+    result = get_league_data(leagueid, part)
+    
+    if part == "info":
+        text = client.getstrings(STRINGS)["leaguetabs"].format(result)
+        
     buttons = [
-        [Button.inline("📊 Table", data=f"Table:{league_code}"),
-         Button.inline("📅 Fixtures", data=f"Fixtures:{league_code}")],
-        [Button.inline("🔴 Live Scores", data=f"Live:{league_code}"),
-         Button.inline("⚽ Top Scorers", data=f"Scorers:{league_code}")],
+        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
+        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
     ]
-    await event.edit(f"⚽ {league_ame} - Select an option:", buttons=buttons)
+    await event.edit(text, buttons=buttons)
 
 @client.Callback(data="CloseFoot")
 async def closefoot(event):
