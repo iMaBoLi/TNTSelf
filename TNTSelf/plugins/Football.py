@@ -4,6 +4,59 @@ import requests
 from bs4 import BeautifulSoup
 import json
 
+from PIL import Image, ImageDraw, ImageFont
+
+def create_table_image(data, output_file):
+    headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'Goal Difference', 'Points']
+    columns = ['name', 'idx', 'played', 'wins', 'draws', 'losses', 'goalConDiff', 'pts']
+    font_path = "arial.ttf"
+    font_size = 16
+    row_height = 40
+    padding = 5
+    line_width = 2
+    bg_color = (240, 240, 240)
+    header_bg = (0, 120, 180)
+    row_bg = [(255, 255, 255), (220, 230, 240)]
+    text_color = (0, 0, 0)
+    header_text_color = (255, 255, 255)
+    shadow_color = (100, 100, 100)
+
+    widths = {h: len(h) * 10 for h in headers}
+    for row in data:
+        for h, c in zip(headers, columns):
+            value = str(row.get(c, ''))
+            widths[h] = max(widths[h], len(value) * 10)
+
+    total_width = sum(widths.values()) + (len(headers) + 1) * line_width + 2 * padding
+    total_height = (len(data) + 1) * row_height + 2 * padding
+
+    image = Image.new('RGB', (total_width, total_height), bg_color)
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.truetype(font_path, font_size) if font_path else ImageFont.load_default()
+
+    x = padding
+    draw.rectangle((0, 0, total_width, row_height), fill=header_bg)
+    for h in headers:
+        draw.line((x, 0, x, total_height), fill='black', width=line_width)
+        text_x, text_y = x + widths[h] / 2, row_height / 2
+        draw.text((text_x + 1, text_y + 1), h, font=font, fill=shadow_color, anchor="mm")
+        draw.text((text_x, text_y), h, font=font, fill=header_text_color, anchor="mm")
+        x += widths[h] + line_width
+    draw.line((x, 0, x, total_height), fill='black', width=line_width)
+
+    for i, row in enumerate(data):
+        y = (i + 1) * row_height
+        draw.rectangle((0, y, total_width, y + row_height), fill=row_bg[i % 2])
+        x = padding
+        for h, c in zip(headers, columns):
+            value = str(row.get(c, ''))
+            text_x, text_y = x + widths[h] / 2, y + row_height / 2
+            draw.text((text_x + 1, text_y + 1), value, font=font, fill=shadow_color, anchor="mm")
+            draw.text((text_x, text_y), value, font=font, fill=text_color, anchor="mm")
+            x += widths[h] + line_width
+
+    image.save(output_file)
+
 INFO = {
     "Category": "Usage",
     "Name": "Football",
@@ -21,7 +74,7 @@ client.functions.AddInfo(INFO)
 STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
     "leagueparts": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
-    "editpage": "**{STR} Select Which Edit Mode You Want Turn On-Off:**",
+    "leaguetable": "**{STR} Table League Of:** ( `{}` )\n\n",
     "actionpage": "**{STR} Select Which Action Mode You Want Turn On-Off:**",
     "filterpvpage": "**{STR} Select Which Media Filter For Your Pv You Want Turn On-Off:**",
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
@@ -51,13 +104,10 @@ def get_league_data(leagueid, rdata):
 
     props = result["props"]["pageProps"]
     
-    if rdata == "info":
-        data = props["details"]
-        return data
     if rdata == "table":
         data = props["table"][0]["data"]["table"]["all"][0]
         return data
-    if rdata == "transfers":
+    elif rdata == "transfers":
         data = props["transfers"]["data"][0]
         return data
     elif rdata == "topplayers":
@@ -72,7 +122,6 @@ def get_league_data(leagueid, rdata):
     return props
     
 PARTS = {
-    "info": "• Information 📋",
     "table": "• Table 📊",
     "transfers": "• Transfers 🔁",
     "topplayers": "• Top Players 🥇",
@@ -118,7 +167,7 @@ async def leaguedetails(event):
     for part in PARTS:
         pname = PARTS[part]
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
-    buttons = client.functions.chunker(buttons, [1,1,2,2])
+    buttons = client.functions.chunker(buttons, [1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.edit(text, buttons=buttons)
     
@@ -131,14 +180,18 @@ async def leagueparts(event):
     
     result = get_league_data(leagueid, part)
     
-    if part == "info":
-        text = client.getstrings(STRINGS)["leagueparts"].format(result)
+    file = None
+    
+    if part == "table":
+        text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
+        file = event.client.user.PATH + f"Table-{league}.png"
+        create_table_image(result, file)
         
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
     ]
-    await event.edit(text, buttons=buttons)
+    await event.edit(text, buttons=buttons, file=file)
 
 @client.Callback(data="CloseFoot")
 async def closefoot(event):
