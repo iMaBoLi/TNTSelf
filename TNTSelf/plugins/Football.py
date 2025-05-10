@@ -73,7 +73,7 @@ def get_league_data(leagueid, rdata=None):
     
 @client.Command(command="SFoot")
 async def getfootballpanel(event):
-    await event.edit(TEXTS["wait"])
+    await event.edit(client.STRINGS["wait"])
     res = await event.client.inline_query(client.bot.me.username, "Football")
     await res[0].click(event.chat_id)
     await event.delete()
