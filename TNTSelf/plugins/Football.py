@@ -62,7 +62,7 @@ def get_league_data(leagueid, rdata):
         return data
     elif rdata == "matches":
         data = props.get("matches", {}).get("allMatches", [])
-        return data
+        return data.reverse()
     elif rdata == "transfers":
         data = props.get("transfers", {}).get("data", [])
         return data
