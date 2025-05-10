@@ -20,7 +20,7 @@ client.functions.AddInfo(INFO)
 
 STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
-    "leaguetabs": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
+    "leagueparts": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
     "editpage": "**{STR} Select Which Edit Mode You Want Turn On-Off:**",
     "actionpage": "**{STR} Select Which Action Mode You Want Turn On-Off:**",
     "filterpvpage": "**{STR} Select Which Media Filter For Your Pv You Want Turn On-Off:**",
@@ -72,9 +72,12 @@ def get_league_data(leagueid, rdata):
     return props
     
 PARTS = {
-    "info": "Information",
-    "table": "Table",
-    "transfers": "Transfers",
+    "info": "• Information 📋",
+    "table": "• Table 📊",
+    "transfers": "• Transfers 🔁",
+    "topplayers": "• Top Players 🥇",
+    "topgoals": "• Top Scorers ⚽",
+    "topassist": "• Top Assists ⚽",
 }
     
 @client.Command(command="SFoot")
@@ -89,7 +92,7 @@ async def leaguespanel(event):
     text = client.getstrings(STRINGS)["leagues"]
     buttons = []
     for league in LEAGUES:
-        name = LEAGUES[league]["name"]
+        name = "• " + LEAGUES[league]["name"] + " •"
         buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
     buttons = list(client.functions.chunks(buttons, 2))
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
@@ -99,16 +102,16 @@ async def leaguespanel(event):
 async def leaguedetails(event):
     league = event.data_match.group(1).decode("utf-8")
     leaguename = LEAGUES[league]["name"]
-    text = client.getstrings(STRINGS)["leaguetabs"].format(leaguename)
+    text = client.getstrings(STRINGS)["leagueparts"].format(leaguename)
     buttons = []
     for part in PARTS:
         pname = PARTS[part]
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [1,1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.edit(text, buttons=buttons)
     
-@client.Callback(data=r"GetLeague\:(.*)\:(.*)")
+@client.Callback(data=r"GetPart\:(.*)\:(.*)")
 async def leagueparts(event):
     league = event.data_match.group(1).decode("utf-8")
     part = event.data_match.group(2).decode("utf-8")
@@ -118,7 +121,7 @@ async def leagueparts(event):
     result = get_league_data(leagueid, part)
     
     if part == "info":
-        text = client.getstrings(STRINGS)["leaguetabs"].format(result)
+        text = client.getstrings(STRINGS)["leagueparts"].format(result)
         
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
