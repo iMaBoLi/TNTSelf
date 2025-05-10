@@ -30,8 +30,9 @@ async def create_progress(event, current, total, start, download=False, upload=F
         if event.to_dict().get("text") and event.text != strmode:
             await event.edit(strmode)
         return
+    edittime = 0
     duration = time.time() - start
-    if (duration != 0 and (round(duration % 10.00) == 0 or round(duration) in [2, 5, 8])) or current == total:
+    if time.time() - edittime >= 5 and ((duration != 0 and (round(duration % 8.00) == 0 or round(duration) in [5, 10])) or current == total):
         perc = current * 100 / total
         speed = current / duration
         speed = speed if speed else 1
@@ -41,6 +42,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
         text = client.STRINGS["progress"]["Text"].format(strmode, filename, strings, round(perc, 2), client.functions.convert_bytes(current), client.functions.convert_bytes(total), client.functions.convert_bytes(speed), client.functions.convert_time(eta), client.functions.convert_time(duration))
         try:
             await event.edit(text)
+            edittime = time.time()
         except:
             pass
 
