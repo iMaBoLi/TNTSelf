@@ -5,59 +5,6 @@ from bs4 import BeautifulSoup
 import json
 import os
 
-from PIL import Image, ImageDraw, ImageFont
-
-def create_table_image(data, output_file):
-    headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'GD', 'Points']
-    columns = ['name', 'idx', 'played', 'wins', 'draws', 'losses', 'goalConDiff', 'pts']
-    font_size = 50
-    row_height = 40
-    padding = 5
-    line_width = 2
-    bg_color = (240, 240, 240)
-    header_bg = (0, 120, 180)
-    row_bg = [(255, 255, 255), (220, 230, 240)]
-    text_color = (0, 0, 0)
-    header_text_color = (255, 255, 255)
-    shadow_color = (100, 100, 100)
-
-    widths = {h: len(h) * 10 for h in headers}
-    for row in data:
-        for h, c in zip(headers, columns):
-            value = str(row.get(c, ''))
-            widths[h] = max(widths[h], len(value) * 10)
-
-    total_width = sum(widths.values()) + (len(headers) + 1) * line_width + 2 * padding
-    total_height = (len(data) + 1) * row_height + 2 * padding
-
-    image = Image.new('RGB', (total_width, total_height), bg_color)
-    draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default()
-
-    x = padding
-    draw.rectangle((0, 0, total_width, row_height), fill=header_bg)
-    for h in headers:
-        draw.line((x, 0, x, total_height), fill='black', width=line_width)
-        text_x, text_y = x + widths[h] / 2, row_height / 2
-        draw.text((text_x + 1, text_y + 1), h, font=font, fill=shadow_color, anchor="mm")
-        draw.text((text_x, text_y), h, font=font, fill=header_text_color, anchor="mm")
-        x += widths[h] + line_width
-    draw.line((x, 0, x, total_height), fill='black', width=line_width)
-
-    for i, row in enumerate(data):
-        y = (i + 1) * row_height
-        draw.rectangle((0, y, total_width, y + row_height), fill=row_bg[i % 2])
-        x = padding
-        for h, c in zip(headers, columns):
-            value = str(row.get(c, ''))
-            text_x, text_y = x + widths[h] / 2, y + row_height / 2
-            draw.text((text_x + 1, text_y + 1), value, font=font, fill=shadow_color, anchor="mm")
-            draw.text((text_x, text_y), value, font=font, fill=text_color, anchor="mm")
-            x += widths[h] + line_width
-        draw.line((0, y, total_width, y), fill='black', width=line_width)
-
-    image.save(output_file, quality=95)
-
 INFO = {
     "Category": "Usage",
     "Name": "Football",
@@ -170,7 +117,7 @@ async def leaguedetails(event):
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
     buttons = client.functions.chunker(buttons, [1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
-    await event.edit(text, buttons=buttons, file=None, force_document=False)
+    await event.edit(text, buttons=buttons)
     
 @client.Callback(data=r"GetPart\:(.*)\:(.*)")
 async def leagueparts(event):
@@ -181,20 +128,20 @@ async def leagueparts(event):
     
     result = get_league_data(leagueid, part)
     
-    file = None
-    
     if part == "table":
         text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
-        filename = event.client.user.PATH + f"Table-{league}.png"
-        create_table_image(result, filename)
-        if os.path.exists(filename):
-            file = filename
-        
+        for i, team in enumerate(result):
+            text += f'**{i} -** [ `{team["name"]}` ] - ( `{team["pts"]}` [ `{team["goalConDiff"]}` ]\n'
+    elif part == "topplayers":
+        text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
+        for i, team in enumerate(result):
+            text += f'**{i} -** [ `{team["name"]}` ] - ( `{team["pts"]}` [ `{team["goalConDiff"]}` ]\n'
+
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
     ]
-    await event.edit(text, buttons=buttons, file=file)
+    await event.edit(text, buttons=buttons)
     if file:
         os.remove(file)
 
