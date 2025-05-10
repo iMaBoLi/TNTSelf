@@ -22,6 +22,8 @@ STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
     "leagueparts": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
     "leaguetable": "**{STR} Table Of League:** ( `{}` )\n\n",
+    "leaguematches": "**{STR} Matches Of League:** ( `{}` )\n\n",
+    "leaguetransfers": "**{STR} Player Transfers Of League:** ( `{}` )\n\n",
     "leaguetopplayers": "**{STR} Top Players Of League:** ( `{}` )\n\n",
     "leaguetopgoals": "**{STR} Top Scorers Of League:** ( `{}` )\n\n",
     "leaguetopassist": "**{STR} Top Assists Of League:** ( `{}` )\n\n",
@@ -55,6 +57,9 @@ def get_league_data(leagueid, rdata):
     if rdata == "table":
         data = props["table"][0]["data"]["table"]["all"]
         return data
+    elif rdata == "matches":
+        data = props["matches"]["allMatches"]
+        return data
     elif rdata == "transfers":
         data = props["transfers"]["data"][0]
         return data
@@ -71,6 +76,7 @@ def get_league_data(leagueid, rdata):
     
 PARTS = {
     "table": "• Table 📊",
+    "matches": "• Matches 🎮"
     "transfers": "• Transfers 🔁",
     "topplayers": "• Top Players 🥇",
     "topgoals": "• Top Scorers ⚽",
@@ -131,15 +137,30 @@ async def leagueparts(event):
     if part == "table":
         text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
         for i, team in enumerate(result):
-            text += f'''**{i+1} -** `{team["name"]}` - ( `{team["pts"]} PT's` [ `{team["goalConDiff"]}` ] )\n'''
+            text += f'''**{i+1} -** `{team["name"]}` - ( `{team["pts"]} PT's` ) [ `{team["goalConDiff"]}` ]\n'''
+            
+    elif part == "matches":
+        text = client.getstrings(STRINGS)["leaguematches"].format(leaguename)
+        for i, match in enumerate(result):
+            text += f'**{i+1} -** `{match["home"]["name"]}` `{team["status"]["scoreStr"]}` `{match["away"]["name"]}` [ ///{match["status"]["reason"]["long"]}/// ]\n'
+            if i >= 9:
+                break
+
+    elif part == "transfers":
+        text = client.getstrings(STRINGS)["leaguetransfers"].format(leaguename)
+        for i, team in enumerate(result):
+            text += f'''**{i+1} -** `{team["name"]}` - ( `{team["pts"]} PT's` ) [ `{team["goalConDiff"]}` ]\n'''
+            
     elif part == "topplayers":
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
         for i, player in enumerate(result):
             text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["rating"]}` ]\n'
+            
     elif part == "topgoals":
         text = client.getstrings(STRINGS)["leaguetopgoals"].format(leaguename)
         for i, player in enumerate(result):
             text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["goals"]}` ]\n'
+            
     elif part == "topassist":
         text = client.getstrings(STRINGS)["leaguetopassist"].format(leaguename)
         for i, player in enumerate(result):
