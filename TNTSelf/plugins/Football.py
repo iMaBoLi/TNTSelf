@@ -31,7 +31,7 @@ STRINGS = {
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
 }
 LEAGUES = {
-    "FCWC": {"code": "77", "name": "World Cup"},
+    "FWC": {"code": "77", "name": "World Cup"},
     "FCWC": {"code": "78", "name": "World Cup (Clubs)"},
     "UCL": {"code": "42", "name": "Champions League"},
     "EACL": {"code": "73", "name": "Europa League"},
