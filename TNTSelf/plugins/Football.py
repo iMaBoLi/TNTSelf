@@ -98,6 +98,17 @@ async def leaguespanel(event):
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.answer([event.builder.article("TNTSelf - Football", text=text, buttons=buttons)])
 
+@client.Callback(pattern="GetFootball")
+async def getleaguespanel(event):
+    text = client.getstrings(STRINGS)["leagues"]
+    buttons = []
+    for league in LEAGUES:
+        name = "• " + LEAGUES[league]["name"] + " •"
+        buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
+    buttons = list(client.functions.chunks(buttons, 2))
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
+    await event.edit(text, buttons=buttons)
+    
 @client.Callback(data=r"GetLeague\:(.*)")
 async def leaguedetails(event):
     league = event.data_match.group(1).decode("utf-8")
@@ -108,7 +119,7 @@ async def leaguedetails(event):
         pname = PARTS[part]
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
     buttons = client.functions.chunker(buttons, [1,1,2,2])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.edit(text, buttons=buttons)
     
 @client.Callback(data=r"GetPart\:(.*)\:(.*)")
