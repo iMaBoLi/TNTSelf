@@ -3,6 +3,7 @@ from telethon import Button
 import requests
 from bs4 import BeautifulSoup
 import json
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -184,8 +185,10 @@ async def leagueparts(event):
     
     if part == "table":
         text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
-        file = event.client.user.PATH + f"Table-{league}.png"
-        create_table_image(result, file)
+        filename = event.client.user.PATH + f"Table-{league}.png"
+        create_table_image(result, filename)
+        if os.path.exists(filename):
+            file = filename
         
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
