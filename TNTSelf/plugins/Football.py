@@ -3,7 +3,6 @@ from telethon import Button
 import requests
 from bs4 import BeautifulSoup
 import json
-import os
 
 INFO = {
     "Category": "Usage",
@@ -151,8 +150,6 @@ async def leagueparts(event):
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
     ]
     await event.edit(text, buttons=buttons)
-    if file:
-        os.remove(file)
 
 @client.Callback(data="CloseFoot")
 async def closefoot(event):
