@@ -195,6 +195,8 @@ async def leagueparts(event):
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
     ]
     await event.edit(text, buttons=buttons, file=file)
+    if file:
+        os.remove(file)
 
 @client.Callback(data="CloseFoot")
 async def closefoot(event):
