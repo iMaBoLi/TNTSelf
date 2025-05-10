@@ -22,9 +22,8 @@ client.functions.AddInfo(INFO)
 STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
     "leagueparts": "**{STR} Select Which League Part You Want To Get:**\n\n**{STR} League:** ( `{}` )",
-    "leaguetable": "**{STR} Table League Of:** ( `{}` )\n\n",
-    "actionpage": "**{STR} Select Which Action Mode You Want Turn On-Off:**",
-    "filterpvpage": "**{STR} Select Which Media Filter For Your Pv You Want Turn On-Off:**",
+    "leaguetable": "**{STR} Table Of League:** ( `{}` )\n\n",
+    "leaguetopplayers": "**{STR} Top Players Of League:** ( `{}` )\n\n",
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
 }
 LEAGUES = {
@@ -131,11 +130,11 @@ async def leagueparts(event):
     if part == "table":
         text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
         for i, team in enumerate(result):
-            text += f'**{i} -** [ `{team["name"]}` ] - ( `{team["pts"]}` [ `{team["goalConDiff"]}` ]\n'
+            text += f'**{i} -** `{team["name"]}` - ( `{team["pts"]}` [ `{team["goalConDiff"]}` ] )\n'
     elif part == "topplayers":
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
-        for i, team in enumerate(result):
-            text += f'**{i} -** [ `{team["name"]}` ] - ( `{team["pts"]}` [ `{team["goalConDiff"]}` ]\n'
+        for i, player in enumerate(result):
+            text += f'**{i} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["rating"]}` ]\n'
 
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
