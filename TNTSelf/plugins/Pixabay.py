@@ -96,7 +96,7 @@ def pixabay_video(event, query, max_videos=5):
     if not results:
         return False, "No Videos Found!"
     random.shuffle(results)
-    quality_order = ["large", "medium", "small", "tiny"]
+    quality_order = ["medium", "small", "tiny"]
     videos = []
     for result in results:
         video = result["videos"]
@@ -168,7 +168,7 @@ async def pixabayvideosearch(event):
     caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
     upvideos = []
     for vid in videos:
-        callback = event.progress(upload=True)
+        callback = event.progress(upload=True, filename=vid)
         upvid = await event.client.upload_file(vid, progress_callback=callback)
         upvideos.append(upvid)
     await event.client.send_file(event.chat_id, upvideos, caption=caption, force_document=False)
