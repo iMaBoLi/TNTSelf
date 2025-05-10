@@ -151,8 +151,11 @@ async def leagueparts(event):
     elif part == "matches":
         text = client.getstrings(STRINGS)["leaguematches"].format(leaguename)
         for i, match in enumerate(result):
-            text += f'**{i+1} -** `{match["home"]["name"]}` ( `{match["status"]["scoreStr"]}` ) `{match["away"]["name"]}` [ ///{match["status"]["reason"]["long"]}/// ]\n'
-            if i >= 9:
+            if match["status"]["finished"] and match["status"].get("scoreStr"):
+                text += f'**{i+1} -** `{match["home"]["name"]}` ( `{match["status"]["scoreStr"]}` ) `{match["away"]["name"]}` [ ///{match["status"]["reason"]["long"]}/// ]\n'
+            else:
+                text += f'**{i+1} -** `{match["home"]["name"]}` VS `{match["away"]["name"]}`\n'
+            if i >= 15:
                 break
 
     elif part == "transfers":
