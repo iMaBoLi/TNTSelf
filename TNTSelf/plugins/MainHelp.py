@@ -56,7 +56,7 @@ CATEGORYS = {
     ],
     "Usage": [
         "Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify",
-        "Github", "Google Search", "Google Play", "News", 
+        "Github", "Google Search", "Google Play", "Football", "News", 
         "Cover File", "Trim Video", "Trim Audio", "Video Shot", 
         "Extract Audio", "Edit Duration", "Music Info", "Rotater"
     ],
