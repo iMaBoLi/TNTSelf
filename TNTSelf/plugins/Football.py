@@ -121,7 +121,7 @@ async def leaguedetails(event):
     for part in PARTS:
         pname = PARTS[part]
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
-    buttons = client.functions.chunker(buttons, [1,2,2])
+    buttons = client.functions.chunker(buttons, [1,2,1,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
     await event.edit(text, buttons=buttons)
     
@@ -148,8 +148,8 @@ async def leagueparts(event):
 
     elif part == "transfers":
         text = client.getstrings(STRINGS)["leaguetransfers"].format(leaguename)
-        for i, team in enumerate(result):
-            text += f'''**{i+1} -** `{team["name"]}` - ( `{team["pts"]} PT's` ) [ `{team["goalConDiff"]}` ]\n'''
+        for i, ptrans in enumerate(result):
+            text += f'''**{i+1} -** `{ptrans["name"]}` - ( `{ptrans["fromClub"]}` >>> `{ptrans["toClub"]}` )\n'''
             
     elif part == "topplayers":
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
