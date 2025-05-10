@@ -56,7 +56,7 @@ def get_league_data(leagueid, rdata):
     props = result["props"]["pageProps"]
     
     if rdata == "table":
-        data = props.get("table", {}).
+        data = props.get("table", {})
         if data:
             data = date[0].get("data", {}).get("table", {}).get("all", [])
         return data
