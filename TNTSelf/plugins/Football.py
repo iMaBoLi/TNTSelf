@@ -158,38 +158,35 @@ async def leagueparts(event):
         text = client.getstrings(STRINGS)["leaguematches"].format(leaguename)
         for i, match in enumerate(result):
             if match["status"]["finished"] and match["status"].get("scoreStr"):
-                text += f'**{i+1} -** [`{match["home"]["name"]}`] ( `{match["status"]["scoreStr"]}` ) [`{match["away"]["name"]}`] • |{match["round"]}|\n'
+                text += f'**{i+1} -** [`{match["home"]["name"]}`] ( `{match["status"]["scoreStr"]}` ) [`{match["away"]["name"]}`] • |{match["round"]}|\n\n'
             else:
-                text += f'**{i+1} -** [`{match["home"]["name"]}`] **VS** [`{match["away"]["name"]}`] • |{match["round"]}|\n'
+                text += f'**{i+1} -** [`{match["home"]["name"]}`] **VS** [`{match["away"]["name"]}`] • |{match["round"]}|\n\n'
             if i >= 14:
                 break
 
     elif part == "transfers":
         text = client.getstrings(STRINGS)["leaguetransfers"].format(leaguename)
         for i, ptrans in enumerate(result):
-            text += f'''**{i+1} -** `{ptrans["name"]}` - ( `{ptrans["fromClub"]}` >>> `{ptrans["toClub"]}` )\n'''
+            text += f'**{i+1} -** `{ptrans["name"]}` - ( `{ptrans["fromClub"]}` >>> `{ptrans["toClub"]}` )\n\n'
             if i >= 14:
                 break
 
     elif part == "topplayers":
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
         for i, player in enumerate(result):
-            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["rating"]}` ]\n'
+            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["rating"]}` ]\n\n'
             
     elif part == "topgoals":
         text = client.getstrings(STRINGS)["leaguetopgoals"].format(leaguename)
         for i, player in enumerate(result):
-            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["goals"]}` ]\n'
+            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["goals"]}` ]\n\n'
             
     elif part == "topassist":
         text = client.getstrings(STRINGS)["leaguetopassist"].format(leaguename)
         for i, player in enumerate(result):
-            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["assists"]}` ]\n'
+            text += f'**{i+1} -** `{player["name"]}` - ( `{player["teamName"]}` ) [ `{player["assists"]}` ]\n\n'
             
-    buttons = [
-        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}")],
-        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]
-    ]
+    buttons = [[Button.inline(client.STRINGS["inline"]["Back"], data=f"GetLeague:{league}"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")]]
     await event.edit(text, buttons=buttons)
 
 @client.Callback(data="CloseFoot")
