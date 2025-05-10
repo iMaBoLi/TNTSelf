@@ -38,6 +38,7 @@ STRINGS = {
     "notsave": "**{STR} The Pixabay API Key Is Not Saved!**",
     "error": "**{STR} The Error Occurred During The Pixabay Search!**\n\n**{STR} Error:** ( `{}` )",
     "downloading": "**{STR} Downloading {} For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
+    "uploading": "**{STR} Uploading {} For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "completed": "**{STR} The {} For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
 
@@ -79,6 +80,7 @@ def pixabay_video(event, query, max_videos=5):
         "key": api_key,
         "q": query,
         "per_page": 100,
+        "video_type": "film",
     }
     response = requests.get(url, params=params)
     if response.status_code != 200:
@@ -127,6 +129,7 @@ async def pixabayphotosearch(event):
         file_path = os.path.join(event.client.PATH, imgname)
         downfile = await client.functions.download_file(image_url, file_path)
         photos.append(downfile)
+    await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
     caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
     if "Png" in str(sendtype.title()):
         await event.client.send_file(event.chat_id, photos, force_document=True)
@@ -155,6 +158,7 @@ async def pixabayvideosearch(event):
         file_path = os.path.join(event.client.PATH, imgname)
         downfile = await client.functions.download_file(video_url, file_path, event=event)
         videos.append(downfile)
+    await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
     caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
     callback = event.progress(upload=True)
     await event.client.send_file(event.chat_id, videos, caption=caption, force_document=False, progress_callback=callback)
