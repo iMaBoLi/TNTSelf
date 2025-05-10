@@ -1,177 +1,105 @@
 from TNTSelf import client
 from telethon import Button
 import requests
+from bs4 import BeautifulSoup
+import json
 
 INFO = {
-    "Category": "Football",
-    "Name": "FootballLeagues",
+    "Category": "Usage",
+    "Name": "Football",
     "Info": {
-        "Help": "View Football League Information!",
+        "Help": "To View Football Matches And Leagues Informations!",
         "Commands": {
-            "{CMD}Leagues": {
-                "Help": "Show Football Leagues Panel",
+            "{CMD}SFoot": {
+                "Help": "Get Football Panel",
             },
         },
     },
 }
 client.functions.AddInfo(INFO)
 
-API_KEY = "961e1b29aa7d40fdbf4aac14a291ef3b"
-BASE_URL = "https://api.football-data.org/v4"
-
+STRINGS = {
+    "leagues": "**{STR} Select Which League You Want To Get Details:**",
+    "fontpage": "**{STR} Select Which Time Font You Want Turn On-Off:**",
+    "editpage": "**{STR} Select Which Edit Mode You Want Turn On-Off:**",
+    "actionpage": "**{STR} Select Which Action Mode You Want Turn On-Off:**",
+    "filterpvpage": "**{STR} Select Which Media Filter For Your Pv You Want Turn On-Off:**",
+    "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
+}
 LEAGUES = {
-    "Premier League": {"code": "PL", "name": "Premier League"},
-    "La Liga": {"code": "PD", "name": "La Liga"},
-    "Serie A": {"code": "SA", "name": "Serie A"},
-    "Bundesliga": {"code": "BL1", "name": "Bundesliga"},
-    "Ligue 1": {"code": "FL1", "name": "Ligue 1"},
-    "Champions League": {"code": "CL", "name": "Champions League"},
-    "Iran Pro League": {"code": "IRN", "name": "Iran Pro League"},
-    "Saudi Pro League": {"code": "KSA", "name": "Saudi Pro League"},
-    "AFC Champions League": {"code": "ACL", "name": "AFC Champions League"},
-    "Primeira Liga": {"code": "PPL", "name": "Primeira Liga"},
-    "UAE Pro League": {"code": "UAE", "name": "UAE Pro League"},
-    "Brasileirão": {"code": "BSA", "name": "Brasileirão"}
+    "UCL": {"code": "42", "name": "Champions League"},
+    "PL": {"code": "47", "name": "Premier League"},
+    "LL": {"code": "87", "name": "La Liga"},
+    "SA": {"code": "55", "name": "Serie A"},
+    "BL": {"code": "54", "name": "Bundesliga"},
+    "L1": {"code": "53", "name": "Ligue 1"},
+    "ACL": {"code": "525", "name": "AFC Champions League"},
+    "IPL": {"code": "523", "name": "Iran Pro League"},
+    "SPL": {"code": "536", "name": "Saudi Pro League"},
 }
 
-TEXTS = {
-    "wait": "Please wait...",
-    "close_panel": "❌ Panel closed.",
-    "select_league": "⚽ Select a league to view its details:",
-    "back_to_leagues": "⬅️ Back to Leagues",
-    "live_scores_no_matches": "❌ No live matches currently.",
-    "table_error": "❌ Could not retrieve table data.",
-    "fixtures_error": "❌ Could not retrieve fixtures data.",
-    "scorers_error": "❌ Could not retrieve top scorers.",
-    "live_scores_title": "🔴 {league_name} Live Scores:",
-    "table_title": "📊 {league_name} Table:",
-    "fixtures_title": "📅 {league_name} Fixtures (Next 10):",
-    "top_scorers_title": "⚽ {league_name} Top Scorers:"
-}
+def get_league_data(leagueid, rdata=None):
+    url = f"https://www.fotmob.com/leagues/{leagueid}"
+    headers = {
+        "User-Agent": client.UAGS()
+    }
+    response = requests.get(url, headers=headers)
+    soup = BeautifulSoup(response.text, "html.parser")
 
-def fetch_data(endpoint, params=None):
-    headers = {"X-Auth-Token": API_KEY}
-    response = requests.get(f"{BASE_URL}/{endpoint}", headers=headers, params=params)
-    if response.status_code == 200:
-        return response.json()
-    else:
-        print(f"API Error: {response.status_code} - {response.text}")
-        return None
+    scripttag = soup.find("script", id="__NEXT_DATA__")
+    result = json.loads(scripttag.string)
 
-@client.Command(command="Leagues")
-async def getleagues(event):
+    props = result["props"]["pageProps"]
+    
+    if rdata == "info":
+        data = props["details"]
+        return data
+    if rdata == "table":
+        data = props["table"][0]["data"]["table"]["all"][0]
+        return data
+    if rdata == "transfers":
+        data = props["transfers"]["data"][0]
+        return data
+    elif rdata == "topplayers":
+        data = props["topPlayers"]["byRating"]["players"]
+        return data
+    elif rdata == "topgoals":
+        data = props["topPlayers"]["byGoals"]["players"]
+        return data
+    elif rdata == "topassist":
+        data = props["topPlayers"]["byAssists"]["players"]
+        return data
+    return props
+    
+@client.Command(command="SFoot")
+async def getfootballpanel(event):
     await event.edit(TEXTS["wait"])
-    res = await event.client.inline_query(client.bot.me.username, "FootballLeagues")
+    res = await event.client.inline_query(client.bot.me.username, "Football")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern="FootballLeagues")
-async def leagues_panel(event):
-    text = TEXTS["select_league"]
-    buttons = [
-        [Button.inline(name, data=f"League:{info['code']}")] for name, info in LEAGUES.items()
-    ]
+@client.Inline(pattern="Football")
+async def leaguespanel(event):
+    text = client.getstrings(STRINGS)["leagues"]
+    buttons = []
+    for league in LEAGUES:
+        name = LEAGUES[league]["name"]
+        buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
     buttons.append([Button.inline("Close", data="ClosePanel")])
-    await event.answer([event.builder.article("TNTSelf - Football Leagues", text=text, buttons=buttons)])
+    await event.answer([event.builder.article("TNTSelf - Football", text=text, buttons=buttons)])
 
-@client.Callback(data=r"League\:(.*)")
-async def league_details(event):
-    league_code = event.data_match.group(1).decode('utf-8')
-    league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
+@client.Callback(data=r"GetLeague\:(.*)")
+async def leaguedetails(event):
+    league = event.data_match.group(1).decode("utf-8")
+    leaguename = LEAGUES[league]["name"]
     buttons = [
         [Button.inline("📊 Table", data=f"Table:{league_code}"),
          Button.inline("📅 Fixtures", data=f"Fixtures:{league_code}")],
         [Button.inline("🔴 Live Scores", data=f"Live:{league_code}"),
          Button.inline("⚽ Top Scorers", data=f"Scorers:{league_code}")],
-        [Button.inline(TEXTS["back_to_leagues"], data="BackToLeagues")]
     ]
-    await event.edit(f"⚽ {league_name} - Select an option:", buttons=buttons)
+    await event.edit(f"⚽ {league_ame} - Select an option:", buttons=buttons)
 
-@client.Callback(data=r"Table\:(.*)")
-async def league_table(event):
-    league_code = event.data_match.group(1).decode('utf-8')
-    league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
-    data = fetch_data(f"competitions/{league_code}/standings")
-
-    if data and data.get("standings"):
-        table_string = f"{'Pos':<5} | {'Team':<20} | {'Points':<6}\n"
-        table_string += "-" * 40 + "\n"
-
-        for standing in data["standings"][0]["table"]:
-            position = standing["position"]
-            team_name = standing["team"]["name"]
-            points = standing["points"]
-            table_string += f"{position:<5} | {team_name:<20} | {points:<6}\n"
-
-        await event.edit(f"📊 {league_name} Table:\n\n{table_string}", buttons=[[Button.inline("⬅️ Back", data=f"League:{league_code}")]])
-    else:
-        await event.edit("❌ Could not retrieve table data.", buttons=[[Button.inline("⬅️ Back", data=f"League:{league_code}")]])
-       
-@client.Callback(data=r"Fixtures\:(.*)")
-async def league_fixtures(event):
-    league_code = event.data_match.group(1).decode('utf-8')
-    league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
-    data = fetch_data(f"competitions/{league_code}/matches")
-
-    if data and data.get("matches"):
-        fixture_string = ""
-        for match in data["matches"][:10]:
-            home_team = match["homeTeam"]["name"]
-            away_team = match["awayTeam"]["name"]
-            utc_date = match["utcDate"]
-            fixture_string += f"{home_team} vs {away_team} - {utc_date}\n"
-
-        await event.edit(f"{TEXTS['fixtures_title'].format(league_name=league_name)}\n\n{fixture_string}", buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-    else:
-        await event.edit(TEXTS["fixtures_error"], buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-
-@client.Callback(data=r"Live\:(.*)")
-async def live_scores(event):
-    league_code = event.data_match.group(1).decode('utf-8')
-    league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
-
-    data = fetch_data("matches", params={"competitions": league_code, "status": "LIVE"})
-
-    if data and data.get("matches"):
-        live_scores_string = ""
-        for match in data["matches"]:
-            home_team = match["homeTeam"]["name"]
-            away_team = match["awayTeam"]["name"]
-            score_home = match["score"]["fullTime"]["home"]
-            score_away = match["score"]["fullTime"]["away"]
-            live_scores_string += f"{home_team} {score_home} - {score_away} {away_team}\n"
-
-        await event.edit(f"{TEXTS['live_scores_title'].format(league_name=league_name)}\n\n{live_scores_string}", buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-    else:
-        await event.edit(TEXTS["live_scores_no_matches"], buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-
-@client.Callback(data=r"Scorers\:(.*)")
-async def top_scorers(event):
-    league_code = event.data_match.group(1).decode('utf-8')
-    league_name = next(name for name, info in LEAGUES.items() if info["code"] == league_code)
-    data = fetch_data(f"competitions/{league_code}/scorers")
-
-    if data and data.get("scorers"):
-        top_scorers_string = ""
-        for scorer in data["scorers"][:10]:
-            player_name = scorer["player"]["name"]
-            team_name = scorer["team"]["name"]
-            goals = scorer["goals"]
-            top_scorers_string += f"{player_name} ({team_name}): {goals} goals\n"
-
-        await event.edit(f"{TEXTS['top_scorers_title'].format(league_name=league_name)}\n\n{top_scorers_string}", buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-    else:
-        await event.edit(TEXTS["scorers_error"], buttons=[[Button.inline(TEXTS["back_to_leagues"], data=f"League:{league_code}")]])
-
-@client.Callback(data="BackToLeagues")
-async def back_to_leagues(event):
-    text = TEXTS["select_league"]
-    buttons = [
-        [Button.inline(name, data=f"League:{info['code']}")] for name, info in LEAGUES.items()
-    ]
-    buttons.append([Button.inline("Close", data="ClosePanel")])
-    await event.edit(text=text, buttons=buttons)
-
-@client.Callback(data="ClosePanel")
-async def close_panel(event):
-    await event.edit(TEXTS["close_panel"])
+@client.Callback(data="CloseFoot")
+async def closefoot(event):
+    await event.edit(text=client.getstrings(STRINGS)["closefoot"])
