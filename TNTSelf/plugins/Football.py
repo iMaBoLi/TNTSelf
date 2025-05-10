@@ -85,6 +85,7 @@ async def leaguespanel(event):
     for league in LEAGUES:
         name = LEAGUES[league]["name"]
         buttons.append(Button.inline(name, data=f"GetLeague:{league}"))
+    buttons = list(client.functions.chunks(buttons, 2))
     buttons.append([Button.inline("Close", data="ClosePanel")])
     await event.answer([event.builder.article("TNTSelf - Football", text=text, buttons=buttons)])
 
