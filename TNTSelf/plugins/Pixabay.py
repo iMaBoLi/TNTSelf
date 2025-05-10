@@ -8,7 +8,7 @@ __INFO__ = {
     "Category": "Tools",
     "Name": "Pixabay",
     "Info": {
-        "Help": "To Search And Download Images From Pixabay!",
+        "Help": "To Search And Download Images And Videos From Pixabay!",
         "Commands": {
             "{CMD}SetPixabayKey <Key>": {
                 "Help": "To Set Pixabay API Key",
@@ -24,6 +24,12 @@ __INFO__ = {
             },
             "{CMD}SPixPng <query>": {
                 "Help": "To Search and Download Images From Pixabay ( PNG Format )",
+                "Input": {
+                    "<query>": "Query For Search",
+                },
+            },
+            "{CMD}SVPix <query>": {
+                "Help": "To Search and Download Videos From Pixabay",
                 "Input": {
                     "<query>": "Query For Search",
                 },
@@ -99,6 +105,7 @@ def pixabay_video(event, query, max_videos=5):
             if quality in video:
                 vidurl = video[quality]["url"]
                 videos.append(vidurl)
+                break
         if len(videos) >= max_videos:
             break
     return True, videos
