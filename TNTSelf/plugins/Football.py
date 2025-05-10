@@ -9,8 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 def create_table_image(data, output_file):
     headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'Goal Difference', 'Points']
     columns = ['name', 'idx', 'played', 'wins', 'draws', 'losses', 'goalConDiff', 'pts']
-    font_path = "arial.ttf"
-    font_size = 16
+    font_size = 24
     row_height = 40
     padding = 5
     line_width = 2
@@ -54,8 +53,9 @@ def create_table_image(data, output_file):
             draw.text((text_x + 1, text_y + 1), value, font=font, fill=shadow_color, anchor="mm")
             draw.text((text_x, text_y), value, font=font, fill=text_color, anchor="mm")
             x += widths[h] + line_width
+        draw.line((0, y, total_width, y), fill='black', width=line_width)
 
-    image.save(output_file)
+    image.save(output_file, quality=95)
 
 INFO = {
     "Category": "Usage",
@@ -169,7 +169,7 @@ async def leaguedetails(event):
         buttons.append(Button.inline(pname, data=f"GetPart:{league}:{part}"))
     buttons = client.functions.chunker(buttons, [1,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="GetFootball"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseFoot")])
-    await event.edit(text, buttons=buttons)
+    await event.edit(text, buttons=buttons, file=None)
     
 @client.Callback(data=r"GetPart\:(.*)\:(.*)")
 async def leagueparts(event):
