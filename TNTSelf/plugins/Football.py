@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 def create_table_image(data, output_file):
     headers = ['Team', 'Rank', 'Played', 'Wins', 'Draws', 'Losses', 'Goal Difference', 'Points']
     columns = ['name', 'idx', 'played', 'wins', 'draws', 'losses', 'goalConDiff', 'pts']
-    font_size = 24
+    font_size = 50
     row_height = 40
     padding = 5
     line_width = 2
