@@ -166,8 +166,12 @@ async def pixabayvideosearch(event):
         videos.append(downfile)
     await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
     caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
-    callback = event.progress(upload=True)
-    await event.client.send_file(event.chat_id, videos, caption=caption, force_document=False, progress_callback=callback)
+    upvideos = []
+    for vid in videos:
+        callback = event.progress(upload=True)
+        upvid = await event.client.upload_file(vid, progress_callback=callback)
+        upvideos.append(upvid)
+    await event.client.send_file(event.chat_id, upvideos, caption=caption, force_document=False)
     await event.delete()
     for file in videos:
         os.remove(file)
