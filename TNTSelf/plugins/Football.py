@@ -158,9 +158,9 @@ async def leagueparts(event):
         text = client.getstrings(STRINGS)["leaguematches"].format(leaguename)
         for i, match in enumerate(result):
             if match["status"]["finished"] and match["status"].get("scoreStr"):
-                text += f'**{i+1} -** [`{match["home"]["name"]}`] ( `{match["status"]["scoreStr"]}` ) [`{match["away"]["name"]}`] • |{match["round"]}|\n\n'
+                text += f'**{i+1} -** [`{match["home"]["name"]}`] ( `{match["status"]["scoreStr"]}` ) [`{match["away"]["name"]}`] • |`{match["round"]}`|\n\n'
             else:
-                text += f'**{i+1} -** [`{match["home"]["name"]}`] **VS** [`{match["away"]["name"]}`] • |{match["round"]}|\n\n'
+                text += f'**{i+1} -** [`{match["home"]["name"]}`] **VS** [`{match["away"]["name"]}`] • |`{match["round"]}`|\n\n'
             if i >= 14:
                 break
 
