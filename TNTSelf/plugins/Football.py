@@ -27,6 +27,7 @@ STRINGS = {
     "leaguetopplayers": "**{STR} Top Players Of League:** ( `{}` )\n\n",
     "leaguetopgoals": "**{STR} Top Scorers Of League:** ( `{}` )\n\n",
     "leaguetopassist": "**{STR} Top Assists Of League:** ( `{}` )\n\n",
+    "nopart": "**{STR} This Part Information For League** ( `{}` ) **Is Not Available!**",
     "closefoot":  "**☻︎ The Football Panel Successfuly Closed!**",
 }
 LEAGUES = {
@@ -55,22 +56,22 @@ def get_league_data(leagueid, rdata):
     props = result["props"]["pageProps"]
     
     if rdata == "table":
-        data = props["table"][0]["data"]["table"]["all"]
+        data = props.get("table", {}).get(0, {}).get("data", {}).get("table", {}).get("all", [])
         return data
     elif rdata == "matches":
-        data = props["matches"]["allMatches"]
+        data = props.get("matches", {}).get("allMatches", [])
         return data
     elif rdata == "transfers":
-        data = props["transfers"]["data"]
+        data = props.get("transfers", {}).get("data", [])
         return data
     elif rdata == "topplayers":
-        data = props["overview"]["topPlayers"]["byRating"]["players"]
+        data = props.get("overview", {}).get("topPlayers", {}).get("byRating", {}).get("players", [])
         return data
     elif rdata == "topgoals":
-        data = props["overview"]["topPlayers"]["byGoals"]["players"]
+        data = props.get("overview", {}).get("topPlayers", {}).get("byGoals", {}).get("players", [])
         return data
     elif rdata == "topassist":
-        data = props["overview"]["topPlayers"]["byAssists"]["players"]
+        data = props.get("overview", {}).get("topPlayers", {}).get("byAssists", {}).get("players", [])
         return data
     return props
     
@@ -134,7 +135,10 @@ async def leagueparts(event):
     
     result = get_league_data(leagueid, part)
     
-    if part == "table":
+    if not result:
+        text = client.getstrings(STRINGS)["nopart"].format(leaguename)
+        
+    elif part == "table":
         text = client.getstrings(STRINGS)["leaguetable"].format(leaguename)
         for i, team in enumerate(result):
             text += f'''**{i+1} -** `{team["name"]}` - ( `{team["pts"]} PT's` ) [ `{team["goalConDiff"]}` ]\n'''
@@ -150,7 +154,9 @@ async def leagueparts(event):
         text = client.getstrings(STRINGS)["leaguetransfers"].format(leaguename)
         for i, ptrans in enumerate(result):
             text += f'''**{i+1} -** `{ptrans["name"]}` - ( `{ptrans["fromClub"]}` >>> `{ptrans["toClub"]}` )\n'''
-            
+            if i >= 9:
+                break
+
     elif part == "topplayers":
         text = client.getstrings(STRINGS)["leaguetopplayers"].format(leaguename)
         for i, player in enumerate(result):
