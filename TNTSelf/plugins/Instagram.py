@@ -23,6 +23,18 @@ __INFO__ = {
                     "<Link>": "Link Of Post",
                 },
             },
+            "{CMD}INStory <Link>": {
+                "Help": "To Download Stories",
+                "Input": {
+                    "<Link>": "Link Of Story",
+                },
+            },
+            "{CMD}INUser <UName>": {
+                "Help": "To Get User Information",
+                "Input": {
+                    "<UName>": "Username Of User",
+                },
+            },
         },
     },
 }
