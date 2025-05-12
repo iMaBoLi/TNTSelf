@@ -11,10 +11,6 @@ __INFO__ = {
     "Info": {
         "Help": "To Download And Search On Aparat!",
         "Commands": {
-            "{CMD}SetYTCookie":  {
-                "Help": "To Set Aparat Cookie File",
-                "Reply": ["TXT File"],
-            },
             "{CMD}SAparat <Text>": {
                 "Help": "To Search On Aparat",
                 "Input": {
