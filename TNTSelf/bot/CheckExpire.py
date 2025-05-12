@@ -1,9 +1,9 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
 from .Menus import convert_expire
-from cachetools import TTLCache
 import aiocron
 import datetime
+import time
 
 STRINGS = {
     "ended": "**{STR} Your Expire Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
@@ -11,7 +11,7 @@ STRINGS = {
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
-EXPIRES = TTLCache(maxsize=1000, ttl=60)
+EXPIRES = {}
 
 async def checkexpires():
     allclients = client.clients
@@ -21,9 +21,10 @@ async def checkexpires():
             data["Expires"] = 0
             client.DB.set_key(userid, data)
         if data["Expires"] > 0 and data["Runned"]:
-            if userid in EXPIRES:
+            if userid in EXPIRES \
+            and ((time.time() - EXPIRES[userid]) < 60):
                 continue
-            EXPIRES[userid] = datetime.datetime.now()
+            EXPIRES[userid] = time.time()
             data["Expires"] -= 1
             client.DB.set_key(userid, data)
             expires = data["Expires"]
