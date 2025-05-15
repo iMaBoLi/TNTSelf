@@ -1,5 +1,4 @@
 from TNTSelf import client
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 __INFO__ = {
     "Category": "Account",
