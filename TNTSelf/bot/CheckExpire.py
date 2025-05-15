@@ -1,7 +1,7 @@
 from TNTSelf import client
 from .Uninstall import uninstall_self
 from .Menus import convert_expire
-import aiocron
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import datetime
 import time
 
@@ -55,6 +55,8 @@ async def checkself():
             if not data["Runned"]:
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
-                
-aiocron.crontab("*/1 * * * *", checkexpires)
-aiocron.crontab("*/1 * * * *", checkself)
+
+scheduler = AsyncIOScheduler()
+scheduler.add_job(checkexpires, "checkexpire", minute='*/1')
+scheduler.add_job(checkself, "selfcheck", minute='*/1')
+scheduler.start()
