@@ -1,7 +1,6 @@
 from TNTSelf import client
 from telethon import events, functions
 from jdatetime import datetime
-import aiocron
 import random
 
 __INFO__ = {
