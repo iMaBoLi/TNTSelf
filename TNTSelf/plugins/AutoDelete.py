@@ -1,5 +1,4 @@
 from TNTSelf import client
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import time
 
 __INFO__ = {
@@ -73,6 +72,4 @@ async def autodeleter():
                 del MSGS[msg]
                 sinclient.DB.set_key("AUTODELETE_MSGS", MSGS)
                 
-scheduler = AsyncIOScheduler()
-scheduler.add_job(autodeleter, "interval", seconds=10)
-scheduler.start()
+client.scheduler.add_job(autodeleter, "interval", seconds=10)
