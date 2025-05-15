@@ -1,7 +1,7 @@
 from TNTSelf import client
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .Variebels import add_items
 import random
-import aiocron
 import time
 import asyncio
 
@@ -146,7 +146,6 @@ async def setautosleep(event):
     event.client.DB.set_key("AUTO_SLEEP", sleep)
     await event.edit(client.getstrings(STRINGS)["setsleep"].format(minsleep))
 
-@aiocron.crontab("*/1 * * * *")
 async def autosender():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -165,3 +164,7 @@ async def autosender():
                     achats[chatid] = time.time()
                     sinclient.DB.set_key("AUTO_CHATS", achats)
                     await asyncio.sleep(0.5)
+
+scheduler = AsyncIOScheduler()
+scheduler.add_job(autosender, "cron", minute="*/1")
+scheduler.start()
