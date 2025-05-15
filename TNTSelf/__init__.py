@@ -3,7 +3,6 @@ from TNTSelf.config import SESSIONS
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from TNTSelf import config
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from logging import INFO, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import sys
@@ -42,7 +41,6 @@ client.bot = TelegramClient(
 
 LOGS.info("• Logins To Bot Was Completed!")
 
-client.CRON = AsyncIOScheduler()
 client.ADMINS = config.ADMINS
 client.LOGS = LOGS
 client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
