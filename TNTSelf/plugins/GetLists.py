@@ -43,7 +43,7 @@ async def getlists(event):
     listname = LISTS[inlist][0]
     dblist = LISTS[inlist][1]
     listtype = LISTS[inlist][2]
-    lists = client.DB.get_key(dblist)
+    lists = event.client.DB.get_key(dblist)
     if not lists:
         return await event.edit(client.getstrings(STRINGS)["emptylist"].format(listname))
     text = client.getstrings(STRINGS)["getlist"].format(listname)
