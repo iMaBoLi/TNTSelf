@@ -54,7 +54,7 @@ def search_imdb(query):
     
     return results
     
-@client.Command(command=r"SAparat (.*)")
+@client.Command(command=r"SiMDb (.*)")
 async def aparatsearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)[:70].strip()
