@@ -1,7 +1,6 @@
 from TNTSelf import client
 from telethon import functions
 from .Variebels import add_items
-#import aiocron
 import random
 
 async def namechanger():
@@ -32,9 +31,6 @@ async def biochanger():
                 await sinclient(functions.account.UpdateProfileRequest(about=str(chbio)))
             except:
                 pass
-            
-#aiocron.crontab("*/1 * * * *", namechanger)
-#aiocron.crontab("*/5 * * * *", biochanger)
 
 client.CRON.add_job(namechanger, "cron", minute="*/1")
 client.CRON.add_job(biochanger, "cron", minute="*/5")
