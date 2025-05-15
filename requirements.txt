@@ -26,7 +26,7 @@ shazamio
 wikipedia
 soundcloud-v2
 spotipy
-aiocron
+apscheduler
 bs4
 jdatetime
 httpx[http2]
