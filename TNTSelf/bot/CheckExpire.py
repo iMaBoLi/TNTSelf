@@ -56,7 +56,5 @@ async def checkself():
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
 
-scheduler = AsyncIOScheduler()
-scheduler.add_job(checkexpires, 'cron', minute='*/1')
-scheduler.add_job(checkself, 'cron', minute='*/1')
-scheduler.start()
+scheduler.add_job(checkexpires, "cron", minute="*/1")
+scheduler.add_job(checkself, "cron", minute="*/1")
