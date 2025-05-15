@@ -55,5 +55,5 @@ async def checkself():
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
 
-client.SCHEDULER.add_job(checkexpires, "cron", minute="*/1")
-client.SCHEDULER.add_job(checkself, "cron", minute="*/1")
+client.CRON.add_job(checkexpires, "cron", minute="*/1")
+client.CRON.add_job(checkself, "cron", minute="*/1")
