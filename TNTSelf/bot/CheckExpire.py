@@ -1,4 +1,5 @@
 from TNTSelf import client
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .Uninstall import uninstall_self
 from .Menus import convert_expire
 import datetime
@@ -55,6 +56,7 @@ async def checkself():
                 data["Runned"] = True
                 client.DB.set_key(userid, data)
 
-client.CRON.add_job(checkexpires, "cron", minute="*/1")
-client.CRON.add_job(checkself, "cron", minute="*/1")
-client.CRON.start()
+scheduler = AsyncIOScheduler()
+scheduler.add_job(checkexpires, "cron", minute="*/1")
+scheduler.add_job(checkself, "cron", minute="*/1")
+scheduler.start()
