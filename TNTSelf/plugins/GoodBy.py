@@ -1,7 +1,6 @@
 from TNTSelf import client
 from telethon import events, functions
 from .Variebels import add_items
-import aiocron
 import random
 
 __INFO__ = {
