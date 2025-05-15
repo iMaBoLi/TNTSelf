@@ -43,6 +43,7 @@ client.bot = TelegramClient(
 LOGS.info("• Logins To Bot Was Completed!")
 
 client.scheduler = AsyncIOScheduler(event_loop=client.bot.loop)
+getLogger("apscheduler").setLevel(logging.WARNING)
 client.ADMINS = config.ADMINS
 client.LOGS = LOGS
 client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
