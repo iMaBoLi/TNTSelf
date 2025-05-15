@@ -1,5 +1,5 @@
 from TNTSelf import client
-import aiocron
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 __INFO__ = {
     "Category": "Account",
@@ -27,10 +27,13 @@ async def onlinemode(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
-@aiocron.crontab("*/1 * * * *")
 async def autoonliner():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         onmode = sinclient.DB.get_key("ONLINE_MODE") or "OFF"
         if onmode == "ON":
             await sinclient.send_read_acknowledge(sinclient.me.id)
+            
+scheduler = AsyncIOScheduler()
+scheduler.add_job(autoonliner, "interval", seconds=20)
+scheduler.start()
