@@ -57,3 +57,4 @@ async def checkself():
 
 client.CRON.add_job(checkexpires, "cron", minute="*/1")
 client.CRON.add_job(checkself, "cron", minute="*/1")
+client.CRON.start()
