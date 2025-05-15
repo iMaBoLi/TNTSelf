@@ -42,5 +42,4 @@ async def setup_selfs():
 
 client.setup_selfs = setup_selfs
 client.bot.loop.run_until_complete(setup_selfs())
-client.CRON.start()
 client.run_all_clients()
