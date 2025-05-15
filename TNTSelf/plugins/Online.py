@@ -34,6 +34,4 @@ async def autoonliner():
         if onmode == "ON":
             await sinclient.send_read_acknowledge(sinclient.me.id)
             
-scheduler = AsyncIOScheduler()
-scheduler.add_job(autoonliner, "interval", seconds=20)
-scheduler.start()
+client.scheduler.add_job(autoonliner, "interval", seconds=20)
