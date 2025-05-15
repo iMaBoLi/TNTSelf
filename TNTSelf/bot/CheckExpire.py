@@ -1,5 +1,4 @@
 from TNTSelf import client
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .Uninstall import uninstall_self
 from .Menus import convert_expire
 import datetime
