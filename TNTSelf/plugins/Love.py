@@ -1,5 +1,4 @@
 from TNTSelf import client
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from jdatetime import datetime
 from .Variebels import add_items
 import random
@@ -227,7 +226,5 @@ async def autolove():
                 getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
                 getmsg.text = await add_items(getmsg.text, time=True, user=info)
                 await sinclient.send_message(int(love), getmsg)
-    
-scheduler = AsyncIOScheduler()
-scheduler.add_job(autolove, "cron", minute="*/1")
-scheduler.start()
+
+client.scheduler.add_job(autolove, "cron", minute="*/1")
