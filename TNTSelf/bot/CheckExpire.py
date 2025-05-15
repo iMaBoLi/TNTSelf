@@ -11,6 +11,8 @@ STRINGS = {
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
+EXPIRES = {}
+
 async def checkexpires():
     allclients = client.clients
     for userid in allclients:
@@ -19,6 +21,9 @@ async def checkexpires():
             data["Expires"] = 0
             client.DB.set_key(userid, data)
         if data["Expires"] > 0 and data["Runned"]:
+            if userid in EXPIRES and (time.time() - EXPIRES[userid]) < 60:
+                continue
+            EXPIRES[userid] = time.time()
             data["Expires"] -= 1
             client.DB.set_key(userid, data)
             expires = data["Expires"]
