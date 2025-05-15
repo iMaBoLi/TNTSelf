@@ -36,7 +36,7 @@ STRINGS = {
 async def set_gemini_key(event):
     await event.edit(client.STRINGS["wait"])
     api_key = event.pattern_match.group(1)
-    client.DB.set_key("GEMINI_APIKEY", api_key)
+    event.client.DB.set_key("GEMINI_APIKEY", api_key)
     await event.edit(client.getstrings(STRINGS)["set_api"].format(api_key))
 
 @client.Command(command=r"Gemini ([\s\S]*)")
@@ -44,7 +44,7 @@ async def gemini_chat(event):
     await event.edit(client.STRINGS["wait"])
     global GEMINI_SESSION
     user_message = event.pattern_match.group(1)
-    apikey = client.DB.get_key("GEMINI_APIKEY")
+    apikey = event.client.DB.get_key("GEMINI_APIKEY")
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["no_api"])
     try:
