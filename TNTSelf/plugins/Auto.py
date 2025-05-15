@@ -1,5 +1,4 @@
 from TNTSelf import client
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .Variebels import add_items
 import random
 import time
@@ -165,6 +164,4 @@ async def autosender():
                     sinclient.DB.set_key("AUTO_CHATS", achats)
                     await asyncio.sleep(0.5)
 
-scheduler = AsyncIOScheduler()
-scheduler.add_job(autosender, "cron", minute="*/1")
-scheduler.start()
+client.scheduler.add_job(autosender, "cron", minute="*/1")
