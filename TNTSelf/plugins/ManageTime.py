@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import functions
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from .Variebels import add_items
 import random
 
@@ -32,6 +33,7 @@ async def biochanger():
             except:
                 pass
 
-client.CRON.add_job(namechanger, "cron", minute="*/1")
-client.CRON.add_job(biochanger, "cron", minute="*/5")
-client.CRON.start()
+scheduler = AsyncIOScheduler()
+scheduler.add_job(namechanger, "cron", minute="*/1")
+scheduler.add_job(biochanger, "cron", minute="*/5")
+scheduler.start()
