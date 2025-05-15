@@ -1,5 +1,5 @@
 from TNTSelf import client
-import aiocron
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 import time
 
 __INFO__ = {
@@ -55,7 +55,6 @@ async def autodelete(event):
         MSGS.update({msginfo: time.time()})
         event.client.DB.set_key("AUTODELETE_MSGS", MSGS)
 
-@aiocron.crontab("*/20 * * * * *")
 async def autodeleter():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -73,3 +72,7 @@ async def autodeleter():
                     pass
                 del MSGS[msg]
                 sinclient.DB.set_key("AUTODELETE_MSGS", MSGS)
+                
+scheduler = AsyncIOScheduler()
+scheduler.add_job(autodeleter, "interval", seconds=10)
+scheduler.start()
