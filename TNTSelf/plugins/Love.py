@@ -1,7 +1,7 @@
 from TNTSelf import client
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from jdatetime import datetime
 from .Variebels import add_items
-import aiocron
 import random
 
 __INFO__ = {
@@ -211,7 +211,6 @@ async def cleanlovetimes(event):
     event.client.DB.del_key("LOVETIME_LIST")
     await event.edit(client.getstrings(STRINGS)["cleantime"])
 
-@aiocron.crontab("*/1 * * * *")
 async def autolove():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
@@ -229,3 +228,6 @@ async def autolove():
                 getmsg.text = await add_items(getmsg.text, time=True, user=info)
                 await sinclient.send_message(int(love), getmsg)
     
+scheduler = AsyncIOScheduler()
+scheduler.add_job(autolove, "cron", minute="*/1")
+scheduler.start()
