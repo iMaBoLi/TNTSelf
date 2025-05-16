@@ -15,9 +15,10 @@ STRINGS = {
 ┄┄┄•✾•┄┄┄\n
 **⚠️ Please Visit The Expire Purchase Section For Buy Expires!**
 """,
+    "soon": "**{STR} Coming Soon ...**",
 }
 
 @client.Callback(data="ExpirePrice", onlysubs=False)
 async def expireprices(event):
-    text = client.getstrings(STRINGS)["expireprice"]
+    text = client.getstrings(STRINGS)["soon"]
     await event.edit(text, buttons=back_menu)
