@@ -103,7 +103,7 @@ async def addlogo_inline(event):
 async def waddlogo(event):
     token = event.data_match.group(1).decode('utf-8')
     size = event.data_match.group(2).decode('utf-8')
-    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     addlogos[token]["size"] = size
     event.client.DB.set_key("ADDING_LOGOS", addlogos)
     text = client.getstrings(STRINGS)["wherelogo"]
@@ -119,7 +119,7 @@ async def faddlogo(event):
     token = event.data_match.group(1).decode('utf-8')
     where = event.data_match.group(2).decode('utf-8')
     
-    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     info = addlogos[token]
     downfile = info["file"]
     media_type = info["type"]
