@@ -24,7 +24,7 @@ STRINGS = {
 }
 
 @client.Command(command=r"FContact (\d*)\:(\+\d{10,15})")
-async def createcontact(event):
+async def fakecontact(event):
     await event.edit(client.STRINGS["wait"])
     count = int(event.pattern_match.group(1))
     patphone = str(event.pattern_match.group(2))
