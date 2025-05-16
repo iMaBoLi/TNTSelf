@@ -66,7 +66,7 @@ async def addlogo(event):
     info = event.client.DB.get_key("LOGO_FILE") or {}
     if not info:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
-    token = secrets.token_hex(nbytes=3)
+    token = secrets.token_hex(nbytes=5)
     phname = event.client.PATH + token + ".jpg"
     shname = token + ".jpg"
     await event.reply_message.download_media(phname)
@@ -131,7 +131,8 @@ async def faddlogo(event):
     }
     where = round(WHERES[where][0]), round(WHERES[where][1])
     image.paste(logimg, where, logimg)
-    newphoto = event.client.user.PATH + "AddLogo.png"
+    token = secrets.token_hex(nbytes=5)
+    newphoto = event.client.user.PATH + f"LogoPhoto-{token}.png"
     image.save(newphoto)
     await event.client.user.send_file(chatid, newphoto)
     await event.client.user.send_file(chatid, newphoto, force_document=True, allow_cache=True)
