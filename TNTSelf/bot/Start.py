@@ -4,7 +4,7 @@ from .Menus import main_menu
 
 STRINGS = {
     "start": "**{STR} Hello {}** ( `{}` )\n\n**{STR} Welcome To TNT Self Manager Bot!**\n\n**{STR} This Robot Was Created For Convenient Buying And Managing Your TNT-Self!**",
-    "userid": "**{STR} ID:** ( `{}` )",
+    "userid": "**{STR} Your ID:** ( `{}` )",
     "shareph": "**⚠️ You Must Save Your Phone Number In The Bot!**\n\n**{STR} Please Share Your Phone Number Using The Option Below!**",
     "notshare": "**⚠️ Please Share Your Phone Number Using The Option Below!**\n\n**{STR} Start Again Bot: /start**",
     "savenum": "**✅ Your Phone Number Was Saved!**\n\n**{STR} Phone Number:** ( `{}` )"
