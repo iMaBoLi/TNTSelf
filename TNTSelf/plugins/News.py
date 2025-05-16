@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 import os
 
 __INFO__ = {
-    "Category": "Tools",
+    "Category": "Usage",
     "Name": "News",
     "Info": {
         "Help": "To Get Iran News!",
