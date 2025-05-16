@@ -3,6 +3,7 @@ from .Uninstall import uninstall_self
 from .Menus import convert_expire
 import datetime
 import time
+import asyncio
 
 STRINGS = {
     "ended": "**{STR} Your Expire Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
@@ -20,9 +21,11 @@ async def checkexpires():
             data["Expires"] = 0
             client.DB.set_key(userid, data)
         if data["Expires"] > 0 and data["Runned"]:
-            if userid in EXPIRES and (time.time() - EXPIRES[userid]) < 60:
-                continue
-            EXPIRES[userid] = time.time()
+            if userid in EXPIRES:
+                diffmili = (time.time() - EXPIRES[userid]) / 1000
+                if diffmili < 60:
+                    continue
+            EXPIRES[userid] = time.time() * 1000
             data["Expires"] -= 1
             client.DB.set_key(userid, data)
             expires = data["Expires"]
@@ -33,6 +36,7 @@ async def checkexpires():
             elif expires in [5, 60, 1440, 2880, 4320, 7200]:
                 text = client.getstrings(STRINGS)["ending"].format(convert_expire(expires))
                 await client.bot.send_message(userid, text)
+            await asyncio.sleep(0.1)
         if data["Expires"] == 0:
             await uninstall_self(userid)
 
