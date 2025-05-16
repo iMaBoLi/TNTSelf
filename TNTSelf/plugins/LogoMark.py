@@ -78,34 +78,34 @@ async def addlogo(event):
         get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         await get.download_media(LOGO)
     token = secrets.token_hex(nbytes=5)
-    media_type = event.reply_message.mediatype()
-    ext = ".mp4" if media_type == "Video" else ".jpg"
-    shname = f"LOGOFILE-{token}{ext}"
-    downfile = event.client.PATH + shname
-    await event.reply_message.download_media(downfile)
-    res = await event.client.inline_query(client.bot.me.username, f"AddLogo:{event.chat_id}:{shname}:{media_type}")
+    downfile = event.client.PATH + f"LOGOFILE-{token}"
+    callback = event.progress(download=True)
+    downfile = await event.reply_message.download_media(downfile, progress_callback=callback)
+    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    addlogos[token] = {"file": downfile, "chatid": event.chat_id, "type": event.reply_message.mediatype(), "size": None}
+    event.client.DB.set_key("ADDING_LOGOS", addlogos)
+    res = await event.client.inline_query(client.bot.me.username, f"AddLogo:{token}")
     await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     await event.delete()
     
-@client.Inline(pattern="AddLogo\\:(.*)\\:(.*)\\:(.*)")
+@client.Inline(pattern=r"AddLogo\:(.*)")
 async def addlogo_inline(event):
-    chatid = event.pattern_match.group(1)
-    downfile = event.pattern_match.group(2)
-    media_type = event.pattern_match.group(3)
+    token = event.pattern_match.group(1)
     text = client.getstrings(STRINGS)["sizelogo"]
     buttons = []
     for size in ["Very Small", "Small", "Medium", "Big", "Very Big"]:
         ssize = size.replace(" ", "").lower()
-        buttons.append(Button.inline(f"• {size} •", data=f"WAddLogo:{chatid}:{downfile}:{ssize}:{media_type}"))
+        buttons.append(Button.inline(f"• {size} •", data=f"WAddLogo:{token}:{ssize}"))
     buttons = client.functions.chunker(buttons, [2, 1, 2])
     await event.answer([event.builder.article("TNTSelf - Add Logo", text=text, buttons=buttons)])
 
-@client.Callback(data="WAddLogo\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
+@client.Callback(data=r"WAddLogo\:(.*)\:(.*)")
 async def waddlogo(event):
-    chatid = int(event.data_match.group(1).decode('utf-8'))
-    downfile = event.data_match.group(2).decode('utf-8')
-    size = event.data_match.group(3).decode('utf-8')
-    media_type = event.data_match.group(4).decode('utf-8')
+    token = event.data_match.group(1).decode('utf-8')
+    size = event.data_match.group(2).decode('utf-8')
+    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    addlogos[token]["size"] = size
+    event.client.DB.set_key("ADDING_LOGOS", addlogos)
     text = client.getstrings(STRINGS)["wherelogo"]
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
@@ -113,19 +113,25 @@ async def waddlogo(event):
     buttons = list(client.functions.chunks(buttons, 3))
     await event.edit(text=text, buttons=buttons)
     
-@client.Callback(data="FAddLogo\\:(.*)\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
+@client.Callback(data=r"FAddLogo\:(.*)\:(.*)")
 async def faddlogo(event):
-    chatid = int(event.data_match.group(1).decode('utf-8'))
-    downfile = event.data_match.group(2).decode('utf-8')
-    size = event.data_match.group(3).decode('utf-8')
-    where = event.data_match.group(4).decode('utf-8')
-    media_type = event.data_match.group(5).decode('utf-8')
-    downfile = event.client.PATH + downfile
-    await event.edit(client.getstrings(STRINGS)["adding"])
+    
+    token = event.data_match.group(1).decode('utf-8')
+    where = event.data_match.group(2).decode('utf-8')
+    
+    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    info = addlogos[token]
+    downfile = info["file"]
+    media_type = info["type"]
+    chatid = info["chatid"]
+    size = info["size"]
+    
     logo = event.client.user.PATH + "LOGO.png"
+
+    await event.edit(client.getstrings(STRINGS)["adding"])
     
     token = secrets.token_hex(nbytes=5)
-    output = event.client.PATH + f"LogoMedia-{token}.{downfile.split('.')[-1]}"
+    output = event.client.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
     
     if media_type == "photo":
         image = Image.open(downfile).convert("RGBA")
@@ -187,5 +193,4 @@ async def faddlogo(event):
     await event.client.send_file(chatid, output, force_document=True, allow_cache=True)
     os.remove(downfile)
     os.remove(output)
-    os.remove(logo)
     await event.edit(client.getstrings(STRINGS)["added"])
