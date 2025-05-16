@@ -109,7 +109,7 @@ async def waddlogo(event):
     text = client.getstrings(STRINGS)["wherelogo"]
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
-        buttons.append(Button.inline(f"{where}", data=f"FAddLogo:{chatid}:{downfile}:{size}:{where}:{media_type}"))
+        buttons.append(Button.inline(f"{where}", data=f"FAddLogo:{token}:{where}"))
     buttons = list(client.functions.chunks(buttons, 3))
     await event.edit(text=text, buttons=buttons)
     
