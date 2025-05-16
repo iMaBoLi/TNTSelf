@@ -199,7 +199,7 @@ async def faddlogo(event):
     
     caption = client.getstrings(STRINGS)["added"].format(media_type)
     
-    callback = event.progress(upload=True)
+    callback = client.progress(event=event, upload=True)
     await event.client.user.send_file(chatid, output, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
     
     os.remove(downfile)
