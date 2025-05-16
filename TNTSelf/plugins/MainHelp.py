@@ -63,7 +63,7 @@ CATEGORYS = {
     "Convert": [
         "Convert Video", "Convert Photo", "Color Photo", "Filter Video", 
         "Filter Photo", "Instagram Filter", "Collage Photo", "Combine Photo", "Bw Photo", 
-        "Invert Photo", "Mirror Photo", "Round Photo"
+        "Invert Photo", "Flip Photo", "Round Photo", "Swirl Photo",
     ],
     "Funs": [
         "Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", 
