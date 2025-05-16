@@ -191,7 +191,7 @@ async def faddlogo(event):
 
         x, y = round(WHERES[where][0]), round(WHERES[where][1])
         
-        ffmpeg_cmd = f'ffmpeg -i {downfile} -i {logo} -filter_complex "[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}" -c:a copy -y output.mp4'
+        ffmpeg_cmd = f'ffmpeg -i {downfile} -i {logo} -filter_complex "[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}" -c:a copy -y {output}'
         await client.functions.runcmd(ffmpeg_cmd)
         
         attributes = [types.DocumentAttributeVideo(duration=duration, w=width, h=height, supports_streaming=True)]
