@@ -163,8 +163,8 @@ async def faddlogo(event):
             "ffprobe", "-v", "error", "-show_entries", "stream=width,height",
             "-of", "json", downfile
         ]
-        result = await client.functions.runcmd(probe_cmd)
-        video_info = json.loads(result[0])
+        probe = subprocess.run(probe_cmd, capture_output=True, text=True)
+        video_info = json.loads(probe.stdout)
         width = video_info["streams"][0]["width"]
         height = video_info["streams"][0]["height"]
         minsize = min(width, height)
@@ -188,7 +188,7 @@ async def faddlogo(event):
             "-filter_complex", f"[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}",
             "-c:a", "copy", "-y", output
         ]
-        await client.functions.runcmd(ffmpeg_cmd)
+        subprocess.run(ffmpeg_cmd, capture_output=True)
     
     await event.client.send_file(chatid, output, force_document=True, allow_cache=True)
     os.remove(downfile)
