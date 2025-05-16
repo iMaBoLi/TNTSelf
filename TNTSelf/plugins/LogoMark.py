@@ -194,7 +194,7 @@ async def faddlogo(event):
         ffmpeg_cmd = f'ffmpeg -i {downfile} -i {logo} -filter_complex "[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}" -c:a copy -y {output}'
         await client.functions.runcmd(ffmpeg_cmd)
         
-        attributes = [types.DocumentAttributeVideo(duration=round(duration), w=round(width), h=round(height), supports_streaming=True)]
+        attributes = [types.DocumentAttributeVideo(duration=round(int(duration)), w=round(int(width)), h=round(int(height)), supports_streaming=True)]
         force_document = False
     
     caption = client.getstrings(STRINGS)["added"].format(media_type)
