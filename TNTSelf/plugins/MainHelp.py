@@ -44,7 +44,7 @@ CATEGORYS = {
     "Tools": [
         "Translate", "Time",
         "Currency Price", "Crypto Price", "Gold Price", "Coin Price",
-        "PDF To Image", "Unzip", "QrCode", 
+        "News", "PDF To Image", "Unzip", "QrCode", 
         "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
         "Image Slicer", "Screen Shot", "Ai Image", "Country Info",
         "Digikala", "Unsplash", "Pollinations",
@@ -78,7 +78,7 @@ CATEGORYS = {
     ],
     "Groups": [
         "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", 
-        "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", 
+        "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", "Clean Between", 
         "Welcome", "GoodBy", "Comment", "Slow Mode", "Auto Join", "Auto Leave"
     ],
     "Pv": [
