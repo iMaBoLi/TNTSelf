@@ -44,7 +44,7 @@ CATEGORYS = {
     "Tools": [
         "Translate", "Time",
         "Currency Price", "Crypto Price", "Gold Price", "Coin Price",
-        "News", "PDF To Image", "Unzip", "QrCode", 
+        "PDF To Image", "Unzip", "QrCode", 
         "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
         "Image Slicer", "Screen Shot", "Ai Image", "Country Info",
         "Digikala", "Unsplash", "Pollinations",
@@ -58,7 +58,7 @@ CATEGORYS = {
         "Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify",
         "Github", "Google Search", "Google Play", "Football", "News", 
         "Cover File", "Trim Video", "Trim Audio", "Video Shot", 
-        "Extract Audio", "Edit Duration", "Music Info", "Rotater"
+        "Extract Audio", "Edit Duration", "Music Info", "Rotater", "Convert Date",
     ],
     "Convert": [
         "Convert Video", "Convert Photo", "Color Photo", "Filter Video", 
