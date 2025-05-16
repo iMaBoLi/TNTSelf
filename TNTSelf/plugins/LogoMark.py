@@ -45,19 +45,22 @@ async def setlogo(event):
         return await event.edit(reply)
     info = await event.reply_message.save()
     event.client.DB.set_key("LOGO_FILE", info)
+    LOGO = event.client.PATH + "LOGO.png"
+    await event.client.download_media(event.reply_message, LOGO)
     await event.edit(client.getstrings(STRINGS)["save"])
     
 @client.Command(command="GetLogo")
 async def getlogo(event):
     await event.edit(client.STRINGS["wait"])
-    info = event.client.DB.get_key("LOGO_FILE") or {}
-    if not info:
-        return await event.edit(client.getstrings(STRINGS)["notsave"])
-    logo = event.client.PATH + "Logo.png"
-    get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await get.download_media(logo)
+    LOGO = event.client.PATH + "LOGO.png"
+    if not os.path.exists(LOGO):
+        info = event.client.DB.get_key("LOGO_FILE") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notsave"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(LOGO)
     caption = client.getstrings(STRINGS)["getlogo"]
-    await event.client.send_file(event.chat_id, logo, force_document=True, allow_cache=True, caption=caption)
+    await event.client.send_file(event.chat_id, LOGO, force_document=True, caption=caption)
     await event.delete()
     
 @client.Command(command="AddLogo")
@@ -65,15 +68,21 @@ async def addlogo(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo", "Video"]):
         return await event.edit(reply)
-    info = event.client.DB.get_key("LOGO_FILE") or {}
-    if not info:
-        return await event.edit(client.getstrings(STRINGS)["notsave"])
+    if event.reply_message.file.size > client.MAX_SIZE:
+        return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
+    LOGO = event.client.PATH + "LOGO.png"
+    if not os.path.exists(LOGO):
+        info = event.client.DB.get_key("LOGO_FILE") or {}
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["notsave"])
+        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        await get.download_media(LOGO)
     token = secrets.token_hex(nbytes=5)
-    media_type = "video" if event.reply_message.video else "photo"
-    ext = ".mp4" if media_type == "video" else ".jpg"
-    phname = event.client.PATH + token + ext
-    shname = token + ext
-    await event.reply_message.download_media(phname)
+    media_type = event.reply_message.mediatype()
+    ext = ".mp4" if media_type == "Video" else ".jpg"
+    shname = f"LOGOFILE-{token}{ext}"
+    downfile = event.client.PATH + shname
+    await event.reply_message.download_media(downfile)
     res = await event.client.inline_query(client.bot.me.username, f"AddLogo:{event.chat_id}:{shname}:{media_type}")
     await res[0].click(event.chat_id, reply_to=event.reply_message.id)
     await event.delete()
@@ -81,49 +90,45 @@ async def addlogo(event):
 @client.Inline(pattern="AddLogo\\:(.*)\\:(.*)\\:(.*)")
 async def addlogo_inline(event):
     chatid = event.pattern_match.group(1)
-    phname = event.pattern_match.group(2)
+    downfile = event.pattern_match.group(2)
     media_type = event.pattern_match.group(3)
     text = client.getstrings(STRINGS)["sizelogo"]
     buttons = []
     for size in ["Very Small", "Small", "Medium", "Big", "Very Big"]:
         ssize = size.replace(" ", "").lower()
-        buttons.append(Button.inline(f"• {size} •", data=f"WAddLogo:{chatid}:{phname}:{ssize}:{media_type}"))
+        buttons.append(Button.inline(f"• {size} •", data=f"WAddLogo:{chatid}:{downfile}:{ssize}:{media_type}"))
     buttons = client.functions.chunker(buttons, [2, 1, 2])
     await event.answer([event.builder.article("TNTSelf - Add Logo", text=text, buttons=buttons)])
 
 @client.Callback(data="WAddLogo\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
 async def waddlogo(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
-    phname = event.data_match.group(2).decode('utf-8')
+    downfile = event.data_match.group(2).decode('utf-8')
     size = event.data_match.group(3).decode('utf-8')
     media_type = event.data_match.group(4).decode('utf-8')
     text = client.getstrings(STRINGS)["wherelogo"]
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
-        buttons.append(Button.inline(f"{where}", data=f"FAddLogo:{chatid}:{phname}:{size}:{where}:{media_type}"))
+        buttons.append(Button.inline(f"{where}", data=f"FAddLogo:{chatid}:{downfile}:{size}:{where}:{media_type}"))
     buttons = list(client.functions.chunks(buttons, 3))
     await event.edit(text=text, buttons=buttons)
     
 @client.Callback(data="FAddLogo\\:(.*)\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
 async def faddlogo(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
-    phname = event.data_match.group(2).decode('utf-8')
+    downfile = event.data_match.group(2).decode('utf-8')
     size = event.data_match.group(3).decode('utf-8')
     where = event.data_match.group(4).decode('utf-8')
     media_type = event.data_match.group(5).decode('utf-8')
-    phname = event.client.PATH + phname
+    downfile = event.client.PATH + downfile
     await event.edit(client.getstrings(STRINGS)["adding"])
-    
-    logoinfo = event.client.DB.get_key("LOGO_FILE") or {}
-    logo = event.client.PATH + "Logo.png"
-    get = await event.client.get_messages(int(logoinfo["chat_id"]), ids=int(logoinfo["msg_id"]))
-    await get.download_media(logo)
+    logo = event.client.user.PATH + "LOGO.png"
     
     token = secrets.token_hex(nbytes=5)
-    output = event.client.PATH + f"LogoMedia-{token}.{phname.split('.')[-1]}"
+    output = event.client.PATH + f"LogoMedia-{token}.{downfile.split('.')[-1]}"
     
     if media_type == "photo":
-        image = Image.open(phname).convert("RGBA")
+        image = Image.open(downfile).convert("RGBA")
         width, height = image.size
         logimg = Image.open(logo).convert("RGBA")
         SIZES = {"verysmall": 6, "small": 5, "medium": 4, "big": 3, "verybig": 2}
@@ -150,7 +155,7 @@ async def faddlogo(event):
         numsize = SIZES[size]
         probe_cmd = [
             "ffprobe", "-v", "error", "-show_entries", "stream=width,height",
-            "-of", "json", phname
+            "-of", "json", downfile
         ]
         result = await event.client.runcmd(probe_cmd)
         video_info = json.loads(result[0])
@@ -173,14 +178,14 @@ async def faddlogo(event):
         x, y = round(WHERES[where][0]), round(WHERES[where][1])
         
         ffmpeg_cmd = [
-            "ffmpeg", "-i", phname, "-i", logo,
+            "ffmpeg", "-i", downfile, "-i", logo,
             "-filter_complex", f"[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}",
             "-c:a", "copy", "-y", output
         ]
         await event.client.runcmd(ffmpeg_cmd)
     
     await event.client.send_file(chatid, output, force_document=True, allow_cache=True)
-    os.remove(phname)
+    os.remove(downfile)
     os.remove(output)
     os.remove(logo)
     await event.edit(client.getstrings(STRINGS)["added"])
