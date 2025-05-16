@@ -168,7 +168,7 @@ async def faddlogo(event):
         width = video_info["streams"][0]["width"]
         height = video_info["streams"][0]["height"]
         minsize = min(width, height)
-        lwidth = round(minsize / numsize)
+        lwidth, lheight = round(minsize / numsize), round(minsize / numsize)
         
         WHERES = {
             "↖️": [20, 20],
