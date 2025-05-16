@@ -68,7 +68,7 @@ CATEGORYS = {
     "Funs": [
         "Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", 
         "Danestani", "FakeMail", "Password", "Number To Word", "Sign", 
-        "Copy Sticker", "Len", "Contact", "Emojis"
+        "Copy Sticker", "Len", "Contact", "Emojis", "Tablo",
     ],
     "Account": [
         "Edit Profile", "Set Profile", "My Info", "Name Time", 
@@ -79,7 +79,7 @@ CATEGORYS = {
     "Groups": [
         "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", 
         "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", 
-        "Welcome", "GoodBy", "Comment", "Auto Join", "Auto Leave"
+        "Welcome", "GoodBy", "Comment", "Slow Mode", "Auto Join", "Auto Leave"
     ],
     "Pv": [
         "MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", 
