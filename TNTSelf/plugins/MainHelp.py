@@ -68,7 +68,7 @@ CATEGORYS = {
     "Funs": [
         "Bank Card", "Wikipedia", "Azan", "Poem", "Faal", "Joke", 
         "Danestani", "FakeMail", "Password", "Number To Word", "Sign", 
-        "Copy Sticker", "Len", "Contact", "Emojis", "Tablo",
+        "Copy Sticker", "Len", "Contact", "Emojis", "Tablo", "Fake Contact",
     ],
     "Account": [
         "Edit Profile", "Set Profile", "My Info", "Name Time", 
