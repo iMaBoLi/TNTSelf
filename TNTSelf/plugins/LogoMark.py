@@ -105,7 +105,7 @@ async def waddlogo(event):
     size = event.data_match.group(2).decode('utf-8')
     addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     addlogos[token]["size"] = size
-    event.client.DB.set_key("ADDING_LOGOS", addlogos)
+    event.client.user.DB.set_key("ADDING_LOGOS", addlogos)
     text = client.getstrings(STRINGS)["wherelogo"]
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
@@ -131,7 +131,7 @@ async def faddlogo(event):
     await event.edit(client.getstrings(STRINGS)["adding"])
     
     token = secrets.token_hex(nbytes=5)
-    output = event.client.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
+    output = event.client.user.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
     
     if media_type == "photo":
         image = Image.open(downfile).convert("RGBA")
@@ -163,7 +163,7 @@ async def faddlogo(event):
             "ffprobe", "-v", "error", "-show_entries", "stream=width,height",
             "-of", "json", downfile
         ]
-        result = await event.client.runcmd(probe_cmd)
+        result = await client.functions.runcmd(probe_cmd)
         video_info = json.loads(result[0])
         width = video_info["streams"][0]["width"]
         height = video_info["streams"][0]["height"]
@@ -188,7 +188,7 @@ async def faddlogo(event):
             "-filter_complex", f"[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}",
             "-c:a", "copy", "-y", output
         ]
-        await event.client.runcmd(ffmpeg_cmd)
+        await client.functions.runcmd(ffmpeg_cmd)
     
     await event.client.send_file(chatid, output, force_document=True, allow_cache=True)
     os.remove(downfile)
