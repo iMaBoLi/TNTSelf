@@ -1,5 +1,6 @@
 from TNTSelf import client
 import secrets
+import os
 
 __INFO__ = {
     "Category": "Funs",
