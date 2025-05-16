@@ -37,7 +37,7 @@ async def fakecontact(event):
         condata += f"""BEGIN:VCARD
 FN:{newname}
 TEL;CELL;PREF:{newphone}
-END:VCARD\n
+END:VCARD
 """
     token = secrets.token_hex(nbytes=5)
     confile = event.client.PATH + f"FAKE-{token}-{count}.vcf"
