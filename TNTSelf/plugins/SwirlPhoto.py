@@ -3,7 +3,7 @@ from wand.image import Image
 import os
 
 __INFO__ = {
-    "Category": "Usage",
+    "Category": "Convert",
     "Name": "Swirl Photo",
     "Info": {
         "Help": "To Swirl Your Photo!",
