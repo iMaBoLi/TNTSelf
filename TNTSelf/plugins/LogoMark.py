@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import Button
+from telethon import types, Button
 from PIL import Image
 import os
 import secrets
@@ -34,8 +34,8 @@ STRINGS = {
     "getlogo": "**{STR} The Logo Image!**",
     "sizelogo": "**{STR} Select Size For Adding Logo To Image or Video:**",
     "wherelogo": "**{STR} Select Position For Adding Logo To Image or Video:**",
-    "adding": "**{STR} Adding Logo To Image or Video ...**",
-    "added": "**{STR} The Adding Logo To Your Image or Video Completed!**"
+    "adding": "**{STR} Adding Logo To Your {} ...**",
+    "added": "**{STR} The Adding Logo To Your {} Completed!**"
 }
 
 @client.Command(command="SetLogo")
@@ -128,12 +128,12 @@ async def faddlogo(event):
     
     logo = event.client.user.PATH + "LOGO.png"
 
-    await event.edit(client.getstrings(STRINGS)["adding"])
+    await event.edit(client.getstrings(STRINGS)["adding"].format(media_type))
     
     token = secrets.token_hex(nbytes=5)
     output = event.client.user.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
     
-    if media_type == "photo":
+    if media_type == "Photo":
         image = Image.open(downfile).convert("RGBA")
         width, height = image.size
         logimg = Image.open(logo).convert("RGBA")
@@ -156,17 +156,24 @@ async def faddlogo(event):
         where_pos = round(WHERES[where][0]), round(WHERES[where][1])
         image.paste(logimg, where_pos, logimg)
         image.save(output)
+        
+        attributes = []
+        force_document = True
+        
     else:
+        
         SIZES = {"verysmall": 6, "small": 5, "medium": 4, "big": 3, "verybig": 2}
         numsize = SIZES[size]
-        probe_cmd = [
-            "ffprobe", "-v", "error", "-show_entries", "stream=width,height",
-            "-of", "json", downfile
-        ]
-        probe = subprocess.run(probe_cmd, capture_output=True, text=True)
-        video_info = json.loads(probe.stdout)
+        
+        probe_cmd = f"ffprobe -v error -show_entries stream=width,height,duration -of json {downfile}"
+        
+        probe = await client.functions.runcmd(probe_cmd)
+        video_info = json.loads(probe[0])
+        
+        duration = video_info["streams"][0]["duration"]
         width = video_info["streams"][0]["width"]
         height = video_info["streams"][0]["height"]
+        
         minsize = min(width, height)
         lwidth, lheight = round(minsize / numsize), round(minsize / numsize)
         
@@ -181,16 +188,21 @@ async def faddlogo(event):
             "⬇️": [(width - lwidth) / 2, (height - lheight) - 20],
             "↘️": [(width - lwidth) - 20, (height - lheight) - 20],
         }
+
         x, y = round(WHERES[where][0]), round(WHERES[where][1])
         
-        ffmpeg_cmd = [
-            "ffmpeg", "-i", downfile, "-i", logo,
-            "-filter_complex", f"[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}",
-            "-c:a", "copy", "-y", output
-        ]
-        subprocess.run(ffmpeg_cmd, capture_output=True)
+        ffmpeg_cmd = f'ffmpeg -i {downfile} -i {logo} -filter_complex "[1:v]scale={lwidth}:-1[logo];[0:v][logo]overlay={x}:{y}" -c:a copy -y output.mp4'
+        await client.functions.runcmd(ffmpeg_cmd)
+        
+        attributes = [types.DocumentAttributeVideo(duration=duration, w=width, h=height, supports_streaming=True)]
+        force_document = False
     
-    await event.client.send_file(chatid, output, force_document=True, allow_cache=True)
+    caption = client.getstrings(STRINGS)["added"].format(media_type)
+    
+    callback = event.progress(upload=True)
+    await event.client.user.send_file(chatid, output, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
+    
     os.remove(downfile)
     os.remove(output)
-    await event.edit(client.getstrings(STRINGS)["added"])
+
+    await event.edit(client.getstrings(STRINGS)["added"].format(media_type))
