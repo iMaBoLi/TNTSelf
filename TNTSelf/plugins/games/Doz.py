@@ -112,7 +112,7 @@ async def movedozgame(event):
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["notgame"])
     game = GAMES[game_id]
-    player_id = event.sender_id
+    player_id = str(event.sender_id)
     if player_id != game["turn"]:
         return await event.answer(client.getstrings(STRINGS)["notturn"], alert=True)
     if game["board"][row][col] != " ":
