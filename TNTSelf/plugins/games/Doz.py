@@ -120,6 +120,8 @@ async def movedozgame(event):
     player_symbol = game["players"][player_id]
     game["board"][row][col] = player_symbol
     game["moves"] += 1
+    GAMES[game_id] = game
+    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
     if check_winner(game["board"], player_symbol):
         text = client.getstrings(STRINGS)["wingame"].format(player_id, player_symbol)
         buttons = create_board_buttons(event, game_id, complete=True)
@@ -135,7 +137,7 @@ async def movedozgame(event):
     game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
     GAMES[game_id] = game
     event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-    text = client.getstrings(STRINGS)["turngame"].format(player_id, game["turn"])
+    text = client.getstrings(STRINGS)["turngame"].format(player_id, game["players"][str(game["turn"])])
     buttons = create_board_buttons(event, game_id)
     await event.edit(text=text, buttons=buttons)
 
