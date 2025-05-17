@@ -28,6 +28,7 @@ STRINGS = {
     "win_message": "**{STR} Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**",
     "draw_message": "**{STR} Game Is Ended!**\n\n**⚖️ Its A Draw!**",
     "turn_message": "`{STR} Next . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**",
+    "notmove": "{STR} The Game Is Ended Or Not Found!",
 }
 
 SIZE = 3
@@ -54,17 +55,19 @@ async def inline_tictactoe(event):
     buttons = [[Button.inline("• Join Game •", f"JoinTicTacToe:{game_id}")]]
     await event.answer([event.builder.article("TNTSelf - Tic Tac Toe Game 🎮", text=text, buttons=buttons)])
 
-def create_board_buttons(game_id):
+def create_board_buttons(game_id, complete=False):
     buttons = []
     game = GAMES[game_id]
     for row in range(SIZE):
         line = []
         for col in range(SIZE):
             cell = game["board"][row][col]
-            if cell == " ":
+            if complete:
+                line.append(Button.inline(cell, "NotMove"))
+            elif cell == " ":
                 line.append(Button.inline(" ", f"MoveTicTacToe:{game_id}:{row}:{col}"))
             else:
-                line.append(Button.inline(cell, "Disabled"))
+                line.append(Button.inline(cell, "NotMove"))
         buttons.append(line)
     return buttons
 
@@ -116,7 +119,7 @@ async def move_tictactoe(event):
     game["moves"] += 1
     if check_winner(game["board"], player_symbol):
         text = client.getstrings(STRINGS)["win_message"].format(player_id, player_symbol)
-        buttons = create_board_buttons(game_id)
+        buttons = create_board_buttons(game_id, complete=True)
         await event.edit(text=text, buttons=buttons)
         del GAMES[game_id]
         return
@@ -128,3 +131,8 @@ async def move_tictactoe(event):
     text = client.getstrings(STRINGS)["turn_message"].format(player_id, game["players"][game["turn"]])
     buttons = create_board_buttons(game_id)
     await event.edit(text=text, buttons=buttons)
+
+@client.Callback(data="NotMove")
+async def notmovetic(event):
+    text = client.getstrings(STRINGS)["notmove"]
+    await event.answer(text, alert=True)
