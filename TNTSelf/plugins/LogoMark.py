@@ -32,10 +32,10 @@ STRINGS = {
     "save": "**{STR} The Logo Image Has Been Saved!**",
     "notsave": "**{STR} The Logo Image Is Not Saved!**",
     "getlogo": "**{STR} The Logo Image!**",
-    "sizelogo": "**{STR} Select Size For Adding Logo To Image or Video:**",
-    "wherelogo": "**{STR} Select Position For Adding Logo To Image or Video:**",
-    "adding": "**{STR} Adding Logo To Your {} ...**",
-    "added": "**{STR} The Adding Logo To Your {} Completed!**"
+    "sizelogo": "**{STR} Select Size Of Logo For Adding To {}:**",
+    "wherelogo": "**{STR} Select Location Of Logo For Adding To {}:**",
+    "adding": "**{STR} The Logo Is Adding To Your {}!**\n\n`{STR} Please Wait ...`",
+    "added": "**{STR} The Logo Is Added To Your {} Successfully!**"
 }
 
 @client.Command(command="SetLogo")
@@ -91,7 +91,8 @@ async def addlogo(event):
 @client.Inline(pattern=r"AddLogo\:(.*)")
 async def addlogo_inline(event):
     token = event.pattern_match.group(1)
-    text = client.getstrings(STRINGS)["sizelogo"]
+    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    text = client.getstrings(STRINGS)["sizelogo"].format(addlogos[token]["type"])
     buttons = []
     for size in ["Very Small", "Small", "Medium", "Big", "Very Big"]:
         ssize = size.replace(" ", "").lower()
@@ -106,7 +107,7 @@ async def waddlogo(event):
     addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     addlogos[token]["size"] = size
     event.client.user.DB.set_key("ADDING_LOGOS", addlogos)
-    text = client.getstrings(STRINGS)["wherelogo"]
+    text = client.getstrings(STRINGS)["wherelogo"].format(addlogos[token]["type"])
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
         buttons.append(Button.inline(f"{where}", data=f"FAddLogo:{token}:{where}"))
@@ -133,7 +134,7 @@ async def faddlogo(event):
     token = secrets.token_hex(nbytes=5)
     output = event.client.user.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
     
-    if media_type == "Photo":
+    if "Photo" in media_type:
         image = Image.open(downfile).convert("RGBA")
         width, height = image.size
         logimg = Image.open(logo).convert("RGBA")
