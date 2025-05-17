@@ -81,8 +81,12 @@ async def addlogo(event):
     downfile = event.client.PATH + f"LOGOFILE-{token}"
     callback = event.progress(download=True)
     downfile = await event.reply_message.download_media(downfile, progress_callback=callback)
+    cover = None
+    if event.reply_message.document.thumbs:
+        downthumb = event.client.PATH + token
+        cover = await event.reply_message.download_media(downthumb, thumb=-1)
     addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
-    addlogos[token] = {"file": downfile, "chatid": event.chat_id, "type": event.reply_message.mediatype(), "size": None}
+    addlogos[token] = {"file": downfile, "cover": cover, "chatid": event.chat_id, "type": event.reply_message.mediatype(), "size": None}
     event.client.DB.set_key("ADDING_LOGOS", addlogos)
     res = await event.client.inline_query(client.bot.me.username, f"AddLogo:{token}")
     await res[0].click(event.chat_id, reply_to=event.reply_message.id)
@@ -123,6 +127,7 @@ async def faddlogo(event):
     addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     info = addlogos[token]
     downfile = info["file"]
+    cover = info["cover"]
     media_type = info["type"]
     chatid = info["chatid"]
     size = info["size"]
@@ -201,9 +206,11 @@ async def faddlogo(event):
     caption = client.getstrings(STRINGS)["added"].format(media_type)
     
     callback = client.progress(event=event, upload=True)
-    await event.client.user.send_file(chatid, output, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
+    await event.client.user.send_file(chatid, output, thumb=cover, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
     
     os.remove(downfile)
     os.remove(output)
+    if cover:
+        os.remove(cover)
 
     await event.edit(client.getstrings(STRINGS)["added"].format(media_type))
