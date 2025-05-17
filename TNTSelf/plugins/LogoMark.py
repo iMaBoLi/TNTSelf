@@ -91,7 +91,7 @@ async def addlogo(event):
 @client.Inline(pattern=r"AddLogo\:(.*)")
 async def addlogo_inline(event):
     token = event.pattern_match.group(1)
-    addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
     text = client.getstrings(STRINGS)["sizelogo"].format(addlogos[token]["type"])
     buttons = []
     for size in ["Very Small", "Small", "Medium", "Big", "Very Big"]:
