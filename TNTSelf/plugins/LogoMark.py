@@ -136,8 +136,7 @@ async def faddlogo(event):
 
     await event.edit(client.getstrings(STRINGS)["adding"].format(media_type))
     
-    token = secrets.token_hex(nbytes=5)
-    output = event.client.user.PATH + f"FinalLogo-{token}.{downfile.split('.')[-1]}"
+    output = event.client.user.PATH + "AddedLogo-" + os.path.basename(downfile)
     
     if "Photo" in media_type:
         image = Image.open(downfile).convert("RGBA")
