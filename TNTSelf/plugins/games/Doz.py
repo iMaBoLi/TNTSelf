@@ -141,12 +141,12 @@ async def movedozgame(event):
     buttons = create_board_buttons(event, game_id)
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data="FillCell")
+@client.Callback(data="FillCell", onlysubs=False)
 async def fillcelldoz(event):
     text = client.getstrings(STRINGS)["fillcell"]
     await event.answer(text, alert=True)
 
-@client.Callback(data="NotMove")
+@client.Callback(data="NotMove", onlysubs=False)
 async def notmovedoz(event):
     text = client.getstrings(STRINGS)["notmove"]
     await event.answer(text, alert=True)
