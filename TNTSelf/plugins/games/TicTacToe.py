@@ -5,12 +5,12 @@ import random
 
 INFO = {
     "Category": "Games",
-    "Name": "TicTacToe",
+    "Name": "Doz",
     "Info": {
-        "Help": "To Create Tic-Tac-Toe Game And Play With Friends!",
+        "Help": "To Create Doz Game And Play With Friends!",
         "Commands": {
-            "{CMD}GTicTacToe": {
-                "Help": "To Play Tic-Tac-Toe Game",
+            "{CMD}GMDoz": {
+                "Help": "To Play Doz Game",
             },
         },
     },
