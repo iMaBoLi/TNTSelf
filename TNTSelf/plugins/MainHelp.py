@@ -90,7 +90,7 @@ CATEGORYS = {
     ],
     "Games": [
         "Doz",
-    ]
+    ],
     "Variebels": list(VARIEBELS.keys()),
 }
 
