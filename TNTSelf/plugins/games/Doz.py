@@ -103,7 +103,7 @@ async def joindozgame(event):
     buttons = create_board_buttons(event, game_id)
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data=r"MoveDozeGame\:(.*)\:(.*)\:(.*)", onlysubs=False)
+@client.Callback(data=r"MoveDozGame\:(.*)\:(.*)\:(.*)", onlysubs=False)
 async def movedozgame(event):
     game_id = event.data_match.group(1).decode('utf-8')
     row = int(event.data_match.group(2).decode('utf-8'))
