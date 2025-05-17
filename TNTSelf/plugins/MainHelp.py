@@ -47,7 +47,7 @@ CATEGORYS = {
         "PDF To Image", "Unzip", "QrCode", 
         "Upload Site", "SpeechText", "RemoveBg", "Ocr", "Logo", 
         "Image Slicer", "Screen Shot", "Ai Image", "Country Info",
-        "Digikala", "Unsplash", "Pollinations",
+        "Digikala", "Pinterest", "Unsplash", "Pixabay",
     ],
     "Practical": [
         "Action", "Copy Action", "Edit Modes", "Anti Forward", 
