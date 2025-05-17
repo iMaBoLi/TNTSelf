@@ -47,7 +47,7 @@ async def newssitesinline(event):
         sname = site.replace("-", " ")
         buttons.append(Button.inline(f"• {sname} •", data=f"GetServices:{chatid}:{site}"))
         
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [2,1])
 
     answer = event.builder.article(
         title="• TNTSelf - News •",
@@ -66,10 +66,9 @@ async def getservices(event):
     buttons = []
     for service in SITES[site]:
         servicename = "• " + service + " •"
-        servicetag = SITES[site][service]
-        buttons.append(Button.inline(servicename, data=f"GetNews:{chatid}:{site}:{servicetag}"))
+        buttons.append(Button.inline(servicename, data=f"GetNews:{chatid}:{site}:{service}"))
 
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [3,2])
 
     await event.edit(text=text, buttons=buttons)
     
@@ -78,10 +77,12 @@ async def getservices(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     site = str(event.data_match.group(2).decode('utf-8'))
     service = str(event.data_match.group(3).decode('utf-8'))
+
+    servicetag = SITES[site][service]
     
     await event.edit(client.STRINGS["wait"])
     
-    NEWS = FUNCSITES[site](service)
+    NEWS = FUNCSITES[site](servicetag)
     
     medias = []
     for news in NEWS:
