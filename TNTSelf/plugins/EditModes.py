@@ -1,23 +1,19 @@
 from TNTSelf import client
 import random
 
+__NAME__ = "Edit Modes"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Edit Modes",
-    "Info": {
-        "Help": "To Setting Edit Modes For Your Texts!",
-        "Commands": {
-            "{CMD}E<Mode> <On-Off>": {
-                "Help": f"To Turn On-Off Edit Modes",
-                "Input": {
-                    "<Mode>": "Edit Mode",
-                },
-                "Vars": client.functions.EDITS,
+    "Help": "To Setting Edit Modes For Your Texts!",
+    "Commands": {
+        "{CMD}E<Mode> <On-Off>": {
+            "Input": {
+                "<Mode>": "Edit Mode"
             },
-        },
-    },
+            "Vars": client.functions.EDITS
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "editmode": "**{STR} The Edit Mode** ( `{}` ) **Has Been {}!**"
