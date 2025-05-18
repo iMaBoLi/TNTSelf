@@ -3,28 +3,25 @@ import requests
 import os
 import random
 
+__NAME__ = "Unsplash"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Unsplash",
-    "Info": {
-        "Help": "Search and download images from Unsplash!",
-        "Commands": {
-            "{CMD}SetUnsplashKey <Key>": {
-                "Help": "To Set Unsplash API Key",
-                "Input": {
-                    "<Key>": "Unsplash API Key",
-                },
-            },
-            "{CMD}SUnsplash <query>": {
-                "Help": "To Search and Download Images from Unsplash",
-                "Input": {
-                    "<query>": "Search Keywords",
-                },
-            },
+    "Help": "Search and download images from Unsplash!",
+    "Commands": {
+        "{CMD}SetUnsplashKey <Key>": {
+            "Help": "To Set Unsplash API Key",
+            "Input": {
+                "<Key>": "Unsplash API Key"
+            }
         },
-    },
+        "{CMD}SUnsplash <query>": {
+            "Help": "To Search and Download Images from Unsplash",
+            "Input": {
+                "<query>": "Search Keywords"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setapi": "**{STR} The Unsplash API Key** ( `{}` ) **Has Been Saved!**",
