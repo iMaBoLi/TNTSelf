@@ -3,23 +3,23 @@ from PIL import Image
 import os
 import secrets
 
+__NAME__ = "Rotater"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Rotater",
-    "Info": {
-        "Help": "To Rotate Your Photo And Videos!",
-        "Commands": {
-            "{CMD}SRotate <Num>": {
-                "Help": "To Rotate Video Or Photo",
-                "Input": {
-                    "<Num>": "Number For Rotate ( 1-360 )",
-                },
-                "Reply": ["Photo", "Video"],
+    "Help": "To Rotate Your Photo And Videos!",
+    "Commands": {
+        "{CMD}SRotate <Num>": {
+            "Help": "To Rotate Video Or Photo",
+            "Input": {
+                "<Num>": "Number For Rotate ( 1-360 )"
             },
-        },
-    },
+            "Reply": [
+                "Photo",
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "proted": "**{STR} The Photo Was Rotated To** ( `{}°` )",
