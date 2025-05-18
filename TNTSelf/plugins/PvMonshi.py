@@ -1,26 +1,25 @@
 from TNTSelf import client
 from .Variebels import add_items
 
+__NAME__ = "Monshi Pv"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Monshi Pv",
-    "Info": {
-        "Help": "To Setting Monshi Pv Messages!",
-        "Commands": {
-            "{CMD}MonshiPv <On-Off>": {
-                "Help": "To Turn On-Off Monshi Pv",
-            },
-            "{CMD}SetMonshiPv": {
-                "Help": "To Set Monshi Pv Message",
-                "Reply": ["Message"],
-            },
-            "{CMD}GetMonshiPv": {
-                "Help": "To Getting Saved Monshi Pv Message",
-            },
+    "Help": "To Setting Monshi Pv Messages!",
+    "Commands": {
+        "{CMD}MonshiPv <On-Off>": {
+            "Help": "To Turn On-Off Monshi Pv"
         },
-    },
+        "{CMD}SetMonshiPv": {
+            "Help": "To Set Monshi Pv Message",
+            "Reply": [
+                "Message"
+            ]
+        },
+        "{CMD}GetMonshiPv": {
+            "Help": "To Getting Saved Monshi Pv Message"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Monshi Pv Has Been {}!**",
