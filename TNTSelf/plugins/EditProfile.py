@@ -2,34 +2,31 @@ from TNTSelf import client
 from telethon import functions
 from telethon.errors import UsernameInvalidError, UsernameOccupiedError
 
+__NAME__ = "Edit Profile"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Edit Profile",
-    "Info": {
-        "Help": "To Setting Your Profile Info!",
-        "Commands": {
-            "{CMD}SetName <Text>": {
-                "Help": "To Set First Name",
-                "Input": {
-                    "<Text>": "Text Name",
-                },
-            },
-            "{CMD}SetLName <Text>": {
-                "Help": "To Set Last Name",
-                "Input": {
-                    "<Text>": "Text Last Name",
-                },
-            },
-            "{CMD}SetBio <Text>": {
-                "Help": "To Set Bio",
-                "Input": {
-                    "<Text>": "Text Bio",
-                },
-            },
+    "Help": "To Setting Your Profile Info!",
+    "Commands": {
+        "{CMD}SetName <Text>": {
+            "Help": "To Set First Name",
+            "Input": {
+                "<Text>": "Text Name"
+            }
         },
-    },
+        "{CMD}SetLName <Text>": {
+            "Help": "To Set Last Name",
+            "Input": {
+                "<Text>": "Text Last Name"
+            }
+        },
+        "{CMD}SetBio <Text>": {
+            "Help": "To Set Bio",
+            "Input": {
+                "<Text>": "Text Bio"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 __INFO__ = {
     "Category": "Account",
     "Name": "Set Profile",
@@ -43,7 +40,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "lenname": "**{STR} The Number Of Characters Entered For Name Exceeds The Limit!**",
