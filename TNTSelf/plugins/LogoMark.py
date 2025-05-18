@@ -6,27 +6,29 @@ import secrets
 import subprocess
 import json
 
+__NAME__ = "Logo"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Logo",
-    "Info": {
-        "Help": "To Setting And Adding Custom Logo To Images or Videos!",
-        "Commands": {
-            "{CMD}SetLogo": {
-                "Help": "To Set Logo",
-                "Reply": ["Photo"]
-            },
-            "{CMD}GetLogo": {
-                "Help": "To Get Logo",
-            },
-            "{CMD}AddLogo": {
-                "Help": "To Add Logo To Image or Video",
-                "Reply": ["Photo", "Video"]
-            },
+    "Help": "To Setting And Adding Custom Logo To Images or Videos!",
+    "Commands": {
+        "{CMD}SetLogo": {
+            "Help": "To Set Logo",
+            "Reply": [
+                "Photo"
+            ]
         },
-    },
+        "{CMD}GetLogo": {
+            "Help": "To Get Logo"
+        },
+        "{CMD}AddLogo": {
+            "Help": "To Add Logo To Image or Video",
+            "Reply": [
+                "Photo",
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "save": "**{STR} The Logo Image Has Been Saved!**",
