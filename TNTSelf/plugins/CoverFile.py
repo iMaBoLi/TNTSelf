@@ -1,28 +1,34 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Cover File"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Cover File",
-    "Info": {
-        "Help": "To Setting Cover Photo Of Files!",
-        "Commands": {
-            "{CMD}SetCover": {
-                "Help": "To Set Cover Photo",
-                "Reply": ["Photo"],
-            },
-            "{CMD}AddCover":  {
-                "Help": "To Add Cover To Files",
-                "Reply": ["File", "Music"],
-            },
-            "{CMD}GetCover":  {
-                "Help": "To Get Cover Of File",
-                "Reply": ["File", "Video", "Music"],
-            },
+    "Help": "To Setting Cover Photo Of Files!",
+    "Commands": {
+        "{CMD}SetCover": {
+            "Help": "To Set Cover Photo",
+            "Reply": [
+                "Photo"
+            ]
         },
-    },
+        "{CMD}AddCover": {
+            "Help": "To Add Cover To Files",
+            "Reply": [
+                "File",
+                "Music"
+            ]
+        },
+        "{CMD}GetCover": {
+            "Help": "To Get Cover Of File",
+            "Reply": [
+                "File",
+                "Video",
+                "Music"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "save": "**{STR} The Cover Photo For Files Has Been Saved!**",
