@@ -217,7 +217,10 @@ async def getplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
     text = gethelp(plugin)
-    buttons = [[Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")]]
+    buttons = [
+        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Home"], data="Help")],
+        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")],
+    ]
     await event.edit(text=text, buttons=buttons)
     
 @client.Callback(data=r"CloseHelp")
