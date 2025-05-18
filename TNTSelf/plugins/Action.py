@@ -3,45 +3,31 @@ from telethon import events
 import asyncio
 import random
 
+__NAME__ = "Action"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Action",
-    "Info": {
-        "Help": "To Setting Send Chat Actions!",
-        "Commands": {
-            "{CMD}Action <On-Off>": {
-                "Help": "To Turn On-Off Action In This Chat"
+    "Help": "To Setting Send Chat Actions!",
+    "Commands": {
+        "{CMD}Action <On-Off>": {},
+        "{CMD}ActionAll <On-Off>": {},
+        "{CMD}SetAction <Mode>": {
+            "Input": {
+                "<CMD>": "Mode For Set"
             },
-            "{CMD}ActionAll <On-Off>": {
-                "Help": "To Turn On-Off Action For All Chats"
-            },
-            "{CMD}SetAction <Mode>": {
-                "Help": "To Set Action Mode",
-                "Input": {
-                    "<CMD>": "Mode For Set",
-                },
-                "Vars": [action.title() for action in client.functions.ACTIONS]
-            },
-        },
-    },
+            "Vars": [action.title() for action in client.functions.ACTIONS]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "Copy Action"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Copy Action",
-    "Info": {
-        "Help": "To Setting Copy Chat Actions!",
-        "Commands": {
-            "{CMD}CAction <On-Off>": {
-                "Help": "To Turn On-Off Copy Action In This Chat!"
-            },
-            "{CMD}CActionAll <On-Off>": {
-                "Help": "To Turn On-Off Copy Action For All Chats!"
-            },
-        },
-    },
+    "Help": "To Setting Copy Chat Actions!",
+    "Commands": {
+        "{CMD}CAction <On-Off>": {},
+        "{CMD}CActionAll <On-Off>": {}
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "actionall": "**{STR} The Send Chat Action Has Been {}!**",
