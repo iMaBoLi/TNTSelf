@@ -2,22 +2,19 @@ from TNTSelf import client
 import string
 import random
 
+__NAME__ = "Password"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Password",
-    "Info": {
-        "Help": "To Generate Random Passwords!",
-        "Commands": {
-            "{CMD}GenPass <Count>": {
-                "Help": "To Generate Password",
-                "Input": {
-                    "<Count>": "Number Of Password",
-                },
-            },
-        },
-    },
+    "Help": "To Generate Random Passwords!",
+    "Commands": {
+        "{CMD}GenPass <Count>": {
+            "Help": "To Generate Password",
+            "Input": {
+                "<Count>": "Number Of Password"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "pass": """
