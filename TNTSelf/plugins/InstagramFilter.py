@@ -32,23 +32,19 @@ FILTERS = {
     "xpro2": pilgram.xpro2,
 }
 
+__NAME__ = "Instagram Filter"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Instagram Filter",
-    "Info": {
-        "Help": "To Add Instagram Filters To Photo!",
-        "Commands": {
-            "{CMD}SF<Filter>": {
-                "Help": "To Add Filter",
-                "Input": {
-                    "<Filter>": "Name Of Filter",
-                },
-                "Vars": [fil.title() for fil in FILTERS]
+    "Help": "To Add Instagram Filters To Photo!",
+    "Commands": {
+        "{CMD}SF<Filter>": {
+            "Input": {
+                "<Filter>": "Name Of Filter"
             },
-        },
-    },
+            "Vars": [fil.title() for fil in FILTERS]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "filter": "**{STR} The Instagram Filter** ( `{}` ) **Added To Your Photo!**"
