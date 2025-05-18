@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import types
 
+__NAME__ = "Share Me"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Share Me",
-    "Info": {
-        "Help": "To Share My Account Contact!",
-        "Commands": {
-            "{CMD}ShareMe": {
-                "Help": "To Share Contact",
-            },
-        },
-    },
+    "Help": "To Share My Account Contact!",
+    "Commands": {
+        "{CMD}ShareMe": {
+            "Help": "To Share Contact"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(command="ShareMe")
 async def shareme(event):
