@@ -1,19 +1,16 @@
 from TNTSelf import client
 
+__NAME__ = "Kick"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Kick",
-    "Info": {
-        "Help": "To Kick Users In Chats!",
-        "Commands": {
-            "{CMD}Kick": {
-                "Help": "To Kick User",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-        },
-    },
+    "Help": "To Kick Users In Chats!",
+    "Commands": {
+        "{CMD}Kick": {
+            "Help": "To Kick User",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Kick Users!**",
