@@ -4,20 +4,19 @@ import os
 import secrets
 import asyncio
 
+__NAME__ = "Unzip"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Unzip",
-    "Info": {
-        "Help": "To Unzip Your Zip Files And Send Files!",
-        "Commands": {
-            "{CMD}Unzip": {
-                "Help": "To Unzip Your Zip",
-                "Reply": ["Zip File"]
-            },
-        },
-    },
+    "Help": "To Unzip Your Zip Files And Send Files!",
+    "Commands": {
+        "{CMD}Unzip": {
+            "Help": "To Unzip Your Zip",
+            "Reply": [
+                "Zip File"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "unziping": "**{STR} Unziping Your Zip File ...**",
