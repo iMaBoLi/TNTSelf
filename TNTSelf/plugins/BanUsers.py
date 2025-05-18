@@ -1,31 +1,28 @@
 from TNTSelf import client
 from datetime import timedelta
 
+__NAME__ = "Ban"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Ban",
-    "Info": {
-        "Help": "To Ban/UnBan Users In Chats!",
-        "Commands": {
-            "{CMD}Ban": {
-                "Help": "To Ban User",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}UnBan": {
-                "Help": "To UnBan User",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}TBan <Time>": {
-                "Help": "To Ban User For Seconds",
-                "Getid": "You Must Reply To User",
-                "Input": {
-                    "<Time>": "Time For Ban (Seconds)",
-                },
-            },
+    "Help": "To Ban/UnBan Users In Chats!",
+    "Commands": {
+        "{CMD}Ban": {
+            "Help": "To Ban User",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}UnBan": {
+            "Help": "To UnBan User",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}TBan <Time>": {
+            "Help": "To Ban User For Seconds",
+            "Getid": "You Must Reply To User",
+            "Input": {
+                "<Time>": "Time For Ban (Seconds)"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Ban/UnBan Users!**",
