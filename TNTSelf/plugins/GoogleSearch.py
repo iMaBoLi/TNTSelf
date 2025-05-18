@@ -1,22 +1,19 @@
 from TNTSelf import client
 from googlesearch import search as GSearch
 
+__NAME__ = "Google Search"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Google Search",
-    "Info": {
-        "Help": "To Search Your Text On Google!",
-        "Commands": {
-            "{CMD}SGoogle <Text>": {
-                "Help": "Search On Google!",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-        },
-    },
+    "Help": "To Search Your Text On Google!",
+    "Commands": {
+        "{CMD}SGoogle <Text>": {
+            "Help": "Search On Google!",
+            "Input": {
+                "<Text>": "Text For Search"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notsearch": "**{STR} The Google Search For** ( `{}` ) **Is Not Founded!**",
