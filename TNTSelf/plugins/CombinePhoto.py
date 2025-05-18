@@ -2,30 +2,31 @@ from TNTSelf import client
 from PIL import Image
 import os
 
+__NAME__ = "Combine Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Combine Photo",
-    "Info": {
-        "Help": "To Create Combine Photo For Your Photos!",
-        "Commands": {
-            "{CMD}SCVer <Count>": {
-                "Help": "To Vertical Combine",
-                "Input": {
-                    "<Count>": "Number For Photos",
-                },
-                "Reply": ["Photo"]
+    "Help": "To Create Combine Photo For Your Photos!",
+    "Commands": {
+        "{CMD}SCVer <Count>": {
+            "Help": "To Vertical Combine",
+            "Input": {
+                "<Count>": "Number For Photos"
             },
-            "{CMD}SCHor <Count>": {
-                "Help": "To Horizontal Combine",
-                "Input": {
-                    "<Count>": "Number For Photos",
-                },
-                "Reply": ["Photo"]
-            },
+            "Reply": [
+                "Photo"
+            ]
         },
-    },
+        "{CMD}SCHor <Count>": {
+            "Help": "To Horizontal Combine",
+            "Input": {
+                "<Count>": "Number For Photos"
+            },
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "vercoming": "**{STR} Comining Your Photos In Vertical Mode ...**\n**{STR} Photo Count:** ( `{}` )",
