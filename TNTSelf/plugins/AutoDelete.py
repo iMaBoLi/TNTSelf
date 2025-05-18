@@ -1,25 +1,22 @@
 from TNTSelf import client
 import time
 
+__NAME__ = "Auto Delete"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Auto Delete",
-    "Info": {
-        "Help": "To Setting Auto Delete Messages In Chats!",
-        "Commands": {
-            "{CMD}AutoDelete <On-Off>": {
-                "Help": "To Turn On-Off Auto Delete",
-            },
-            "{CMD}SetDeleteSleep <Time>": {
-                "Help": "To Set Auto Delete Sleep",
-                "Input": {
-                    "<Time>": "Time For Set (1-120)mins",
-                },
-            },
+    "Help": "To Setting Auto Delete Messages In Chats!",
+    "Commands": {
+        "{CMD}AutoDelete <On-Off>": {
+            "Help": "To Turn On-Off Auto Delete"
         },
-    },
+        "{CMD}SetDeleteSleep <Time>": {
+            "Help": "To Set Auto Delete Sleep",
+            "Input": {
+                "<Time>": "Time For Set (1-120)mins"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Delete Message Has Been {}!**",
