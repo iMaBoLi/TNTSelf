@@ -1,24 +1,21 @@
 from TNTSelf import client
 
+__NAME__ = "Sign"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Sign",
-    "Info": {
-        "Help": "To Sign A Text On Your Messages!",
-        "Commands": {
-            "{CMD}Sign <On-Off>": {
-                "Help": "To Turn On-Off Sign Mode",
-            },
-            "{CMD}SetSign <Text>": {
-                "Help": "To Set Sign Text",
-                "Input": {
-                    "<Text>": "Sign Text",
-                },
-            },
+    "Help": "To Sign A Text On Your Messages!",
+    "Commands": {
+        "{CMD}Sign <On-Off>": {
+            "Help": "To Turn On-Off Sign Mode"
         },
-    },
+        "{CMD}SetSign <Text>": {
+            "Help": "To Set Sign Text",
+            "Input": {
+                "<Text>": "Sign Text"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Sign Mode Has Been {}!**",
