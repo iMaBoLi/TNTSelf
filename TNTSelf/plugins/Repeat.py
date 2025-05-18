@@ -1,21 +1,18 @@
 from TNTSelf import client
 
+__NAME__ = "Repeat"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Repeat",
-    "Info": {
-        "Help": "To Setting Repeater And Send Messages Again!",
-        "Commands": {
-            "{CMD}Repeat <On-Off>": None,
-            "{CMD}RepeatAll <On-Off>": None,
-            "{CMD}NewRepeat <Text>": None,
-            "{CMD}DelRepeat <Text>": None,
-            "{CMD}RepeatList": None,
-            "{CMD}CleanRepeatList": None,
-        },
-    },
+    "Help": "To Setting Repeater And Send Messages Again!",
+    "Commands": {
+        "{CMD}Repeat <On-Off>": null,
+        "{CMD}RepeatAll <On-Off>": null,
+        "{CMD}NewRepeat <Text>": null,
+        "{CMD}DelRepeat <Text>": null,
+        "{CMD}RepeatList": null,
+        "{CMD}CleanRepeatList": null
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "repeatall": "**{STR} The Repeat Mode Has Been {}!**",
