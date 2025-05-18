@@ -1,26 +1,30 @@
 from TNTSelf import client
 from telethon import functions
 
+__NAME__ = "Slow Mode"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Slow Mode",
-    "Info": {
-        "Help": "To Setting Slow Mode In Chats!",
-        "Commands": {
-            "{CMD}SetSlow <Time>": {
-                "Help": "To Set Slow Mode Time",
-                "Input": {
-                    "<Time>": "Message Link 1",
-                },
-                "Vars": ["10s", "30s", "1m", "5m", "15m", "1h"],
+    "Help": "To Setting Slow Mode In Chats!",
+    "Commands": {
+        "{CMD}SetSlow <Time>": {
+            "Help": "To Set Slow Mode Time",
+            "Input": {
+                "<Time>": "Message Link 1"
             },
-            "{CMD}UnSlow": {
-                "Help": "To Disable Slow Mode",
-            },
+            "Vars": [
+                "10s",
+                "30s",
+                "1m",
+                "5m",
+                "15m",
+                "1h"
+            ]
         },
-    },
+        "{CMD}UnSlow": {
+            "Help": "To Disable Slow Mode"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setslow": "**{STR} The Slow Mode Was Set To** ( `{}` ) **In This Chat!**",
