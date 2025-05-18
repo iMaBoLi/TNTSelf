@@ -1,53 +1,67 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Upload Site"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Upload Site",
-    "Info": {
-        "Help": "To upload your files to various upload sites!",
-        "Commands": {
-            "{CMD}UPFileio": {
-                "Help": "To upload on Fileio",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPX0at": {
-                "Help": "To upload on X0at",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPMega": {
-                "Help": "To upload on Mega",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPAnonFiles": {
-                "Help": "To upload on AnonFiles",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPTransfer": {
-                "Help": "To upload on Transfer.sh",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPGoogleDrive": {
-                "Help": "To upload on Google Drive",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPDropbox": {
-                "Help": "To upload on Dropbox",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPOneDrive": {
-                "Help": "To upload on OneDrive",
-                "Reply": ["Media"],
-            },
-            "{CMD}UPWeTransfer": {
-                "Help": "To upload on WeTransfer",
-                "Reply": ["Media"],
-            },
+    "Help": "To upload your files to various upload sites!",
+    "Commands": {
+        "{CMD}UPFileio": {
+            "Help": "To upload on Fileio",
+            "Reply": [
+                "Media"
+            ]
         },
-    },
+        "{CMD}UPX0at": {
+            "Help": "To upload on X0at",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPMega": {
+            "Help": "To upload on Mega",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPAnonFiles": {
+            "Help": "To upload on AnonFiles",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPTransfer": {
+            "Help": "To upload on Transfer.sh",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPGoogleDrive": {
+            "Help": "To upload on Google Drive",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPDropbox": {
+            "Help": "To upload on Dropbox",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPOneDrive": {
+            "Help": "To upload on OneDrive",
+            "Reply": [
+                "Media"
+            ]
+        },
+        "{CMD}UPWeTransfer": {
+            "Help": "To upload on WeTransfer",
+            "Reply": [
+                "Media"
+            ]
+        }
+    }
 }
-
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "uploading": "**{STR} Trying Upload File To Site** ( `{}` ) **...**",
