@@ -1,17 +1,14 @@
 from TNTSelf import client
 
+__NAME__ = "Poker"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Poker",
-    "Info": {
-        "Help": "To Setting Send Poker Sticker To Pokers!",
-        "Commands": {
-            "{CMD}Poker <On-Off>": None,
-            "{CMD}PokerAll <On-Off>": None,
-        },
-    },
+    "Help": "To Setting Send Poker Sticker To Pokers!",
+    "Commands": {
+        "{CMD}Poker <On-Off>": null,
+        "{CMD}PokerAll <On-Off>": null
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "pokerall": "**{STR} The Poker Mode Has Been {}!**",
