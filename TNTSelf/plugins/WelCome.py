@@ -3,36 +3,46 @@ from telethon import events, functions
 from .Variebels import add_items
 import random
 
+__NAME__ = "Welcome"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Welcome",
-    "Info": {
-        "Help": "To Manage Auto Welcome In The Chats!",
-        "Commands": {
-            "{CMD}Welcome <On-Off>": {
-                "Help": "To Turn On-Off Welcome Message",
-            },
-            "{CMD}SetWelcome": {
-                "Help": "To Set Welcome Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART", "NAME", "MENTION", "USERNAME", "TITLE", "CHATUSERNAME", "COUNT"],
-            },
-            "{CMD}DelWelcome": {
-                "Help": "To Delete Welcome Message",
-            },
-            "{CMD}GetWelcome": {
-                "Help": "To Getting Welcome Message",
-            },
-            "{CMD}WelcomeList": {
-                "Help": "To Getting Welcome List",
-            },
-            "{CMD}CleanWelcomeList": {
-                "Help": "To Cleaning Welcome List",
-            },
+    "Help": "To Manage Auto Welcome In The Chats!",
+    "Commands": {
+        "{CMD}Welcome <On-Off>": {
+            "Help": "To Turn On-Off Welcome Message"
         },
-    },
+        "{CMD}SetWelcome": {
+            "Help": "To Set Welcome Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME",
+                "TITLE",
+                "CHATUSERNAME",
+                "COUNT"
+            ]
+        },
+        "{CMD}DelWelcome": {
+            "Help": "To Delete Welcome Message"
+        },
+        "{CMD}GetWelcome": {
+            "Help": "To Getting Welcome Message"
+        },
+        "{CMD}WelcomeList": {
+            "Help": "To Getting Welcome List"
+        },
+        "{CMD}CleanWelcomeList": {
+            "Help": "To Cleaning Welcome List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Welcome Mode Has Been {}!**",
