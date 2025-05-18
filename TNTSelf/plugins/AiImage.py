@@ -4,27 +4,21 @@ from telethon.tl.types import InputMediaWebPage
 
 STYLES = Somnium.Styles()
 
+__NAME__ = "Ai Image"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Ai Image",
-    "Info": {
-        "Help": "To Create Image For Your Prompt White Beautiful Styles!",
-        "Commands": {
-            "{CMD}SStyle <Style-Name>": {
-                "Help": "To Set Style Model",
-                "Vars": [style for style in list(STYLES.keys())[:50]],
-            },
-            "{CMD}GenPhoto <Prompt>": {
-                "Help": "To Generating Photo",
-                "Input": {
-                    "<Prompt>": "Your Prompt For Generate Photo",
-                },
-            },
+    "Help": "To Create Image For Your Prompt White Beautiful Styles!",
+    "Commands": {
+        "{CMD}SStyle <Style-Name>": {
+            "Vars": [style for style in list(STYLES.keys())[:50]]
         },
-    },
+        "{CMD}GenPhoto <Prompt>": {
+            "Input": {
+                "<Prompt>": "Your Prompt For Generate Photo"
+            }
+        }
+    }
 }
-
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notid": "**{STR} The Image Style** ( `{}` ) **Is Not Available!**",
