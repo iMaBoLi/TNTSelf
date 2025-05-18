@@ -5,22 +5,19 @@ import requests
 import secrets
 import os
 
+__NAME__ = "iMDb"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "iMDb",
-    "Info": {
-        "Help": "To Search Movies On iMDb Site!",
-        "Commands": {
-            "{CMD}SiMDb <Query>": {
-                "Help": "To Search On iMDb",
-                "Input": {
-                    "<Query>": "Query For Search",
-                },
-            },
-        },
-    },
+    "Help": "To Search Movies On iMDb Site!",
+    "Commands": {
+        "{CMD}SiMDb <Query>": {
+            "Help": "To Search On iMDb",
+            "Input": {
+                "<Query>": "Query For Search"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notsearch": "**{STR} The iMDb Results For Query** ( `{}` ) **Is Not Founded!**",
