@@ -3,20 +3,17 @@ from telethon import events, functions, types, Button
 import asyncio
 import datetime
 
+__NAME__ = "Spector"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Spector",
-    "Info": {
-        "Help": "To Get Spector Panel For Users!",
-        "Commands": {
-            "{CMD}Spector": {
-                "Help": "To Get Spector Panel",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-        },
-    },
+    "Help": "To Get Spector Panel For Users!",
+    "Commands": {
+        "{CMD}Spector": {
+            "Help": "To Get Spector Panel",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "spector": "**❊ Welcome To Spector Menu:**\n\n    **{STR} Select Options Below To Manage Spector Modes:**\n    **{STR} User:** ( {} )",
