@@ -1,26 +1,25 @@
 from TNTSelf import client
 import requests, os
 
+__NAME__ = "RemoveBg"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "RemoveBg",
-    "Info": {
-        "Help": "To Remove Background From Your Photos!",
-        "Commands": {
-            "{CMD}SetRmBgKey <Key>": {
-                "Help": "To Setting RemoveBg Key",
-                "Input": {
-                    "<Key>": "RemoveBg Key",
-                },
-            },
-            "{CMD}RmBg": {
-                "Help": "To Remove Background",
-                "Reply": ["Photo"],
-            },
+    "Help": "To Remove Background From Your Photos!",
+    "Commands": {
+        "{CMD}SetRmBgKey <Key>": {
+            "Help": "To Setting RemoveBg Key",
+            "Input": {
+                "<Key>": "RemoveBg Key"
+            }
         },
-    },
+        "{CMD}RmBg": {
+            "Help": "To Remove Background",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setapi": "**{STR} The RemoveBg ApiKey** ( `{}` ) **Has Been Saved!**",
