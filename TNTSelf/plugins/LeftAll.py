@@ -1,22 +1,19 @@
 from TNTSelf import client
 from telethon import functions
 
+__NAME__ = "Left"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Left",
-    "Info": {
-        "Help": "To Left From All Channels or Groups!",
-        "Commands": {
-            "{CMD}LeftChs": {
-                "Help": "To Left Channels",
-            },
-            "{CMD}LeftGps": {
-                "Help": "To Left Groups",
-            },
+    "Help": "To Left From All Channels or Groups!",
+    "Commands": {
+        "{CMD}LeftChs": {
+            "Help": "To Left Channels"
         },
-    },
+        "{CMD}LeftGps": {
+            "Help": "To Left Groups"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The {} List In Your Account Is Empty!**",
