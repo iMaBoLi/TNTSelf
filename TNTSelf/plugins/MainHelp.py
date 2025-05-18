@@ -3,25 +3,22 @@ from telethon import Button
 from .Variebels import VARIEBELS
 import re
 
+__NAME__ = "Help"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Help",
-    "Info": {
-        "Help": "To Get Help About Self Commands!",
-        "Commands": {
-            "{CMD}Help": {
-                "Help": "To Get Help Panel!",
-            },
-            "{CMD}Help <Name>": {
-               "Help": "To Get Help Of Plugin",
-                "Input": {
-                    "<Name>" : "Name Of Plugin"
-                },
+    "Help": "To Get Help About Self Commands!",
+    "Commands": {
+        "{CMD}Help": {
+            "Help": "To Get Help Panel!",
+        },
+        "{CMD}Help <Name>": {
+            "Help": "To Get Help Of Plugin",
+            "Input": {
+                "<Name>" : "Name Of Plugin"
             },
         },
     },
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notfound": "**✾ The Plugin With Name** ( `{}` ) **Is Not Available!**",
@@ -41,9 +38,15 @@ CATEGORYS = {
         ["Save", "Similar", "Privacy"],
     ],
     "Manage": [
-        "Quick", "Spector", "Save", "Auto", "Love", "Calculator", 
-        "White", "Black", "MarkRead", "Monshi", "Monshi Pv", 
-        "Offline Monshi", "Enemy", "Foshs", "Echo", "Timer", "Until"
+        ["Quick"],
+        ["Spector"],
+        ["Calculator"], 
+        ["White", "Black"],
+        ["MarkRead"],
+        ["Monshi", "Monshi Pv", "Offline Monshi"],
+        ["Enemy", "Foshs"],
+        ["Auto", "Love", "Echo"],
+        ["Timer", "Until"],
     ],
     "Tools": [
         "Translate", "Time",
@@ -75,10 +78,13 @@ CATEGORYS = {
         "Copy Sticker", "Len", "Contact", "Emojis", "Tablo", "Fake Contact",
     ],
     "Account": [
-        "Edit Profile", "Set Profile", "My Info", "Name Time", 
-        "Bio Time", "My Stickers", "Share Me", "Left", "Online", 
-        "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", 
-        "Delete Contacts"
+        ["My Info", "Share Me"],
+        ["Edit Profile", "Set Profile"],
+        ["Name Time", "Bio Time"],
+        ["My Stickers"],
+        ["Left", "Chats Count"],
+        ["Del Profiles", "Clean Profiles"],
+        ["Add Contacts", "Delete Contacts"],
     ],
     "Groups": [
         ["Chat Info"],
