@@ -87,6 +87,7 @@ CATEGORYS = {
         ["Convert Video", "Convert Photo"],
         ["Filter Photo", "Filter Video"], 
         ["Collage Photo", "Combine Photo"],
+        ["ReSize Photo"],
         ["Bw Photo", "Invert Photo", "Color Photo"],
         ["Flip Photo", "Round Photo", "Swirl Photo"],
         ["Instagram Filter"],
