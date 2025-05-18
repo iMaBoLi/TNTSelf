@@ -3,32 +3,31 @@ from telethon import events, functions
 from jdatetime import datetime
 import random
 
+__NAME__ = "Channel Sign"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Channel Sign",
-    "Info": {
-        "Help": "To Manage Sign Text For Your Channel Posts!",
-        "Commands": {
-            "{CMD}ChSign <On-Off>": {
-                "Help": "To Turn On-Off Channel Sign Message",
-            },
-            "{CMD}SetChSign": {
-                "Help": "To Set Channel Sign Message",
-                "Reply": ["Text"],
-            },
-            "{CMD}DelChSign": {
-                "Help": "To Delete Channel Sign Message",
-            },
-            "{CMD}ChSignList": {
-                "Help": "To Getting Channel Sign List",
-            },
-            "{CMD}CleanChSignList": {
-                "Help": "To Cleaning Channel Sign List",
-            },
+    "Help": "To Manage Sign Text For Your Channel Posts!",
+    "Commands": {
+        "{CMD}ChSign <On-Off>": {
+            "Help": "To Turn On-Off Channel Sign Message"
         },
-    },
+        "{CMD}SetChSign": {
+            "Help": "To Set Channel Sign Message",
+            "Reply": [
+                "Text"
+            ]
+        },
+        "{CMD}DelChSign": {
+            "Help": "To Delete Channel Sign Message"
+        },
+        "{CMD}ChSignList": {
+            "Help": "To Getting Channel Sign List"
+        },
+        "{CMD}CleanChSignList": {
+            "Help": "To Cleaning Channel Sign List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Channel Sign Mode Has Been {}!**",
