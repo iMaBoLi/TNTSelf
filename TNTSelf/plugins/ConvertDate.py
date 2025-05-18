@@ -2,22 +2,19 @@ from TNTSelf import client
 import jdatetime
 from datetime import datetime
 
+__NAME__ = "Convert Date"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Convert Date",
-    "Info": {
-        "Help": "Convert Between Persian (Solar Hijri) And Gregorian Dates",
-        "Commands": {
-            "{CMD}ConvertDate <YYYY/MM/DD>": {
-                "Help": "Convert Gregorian Date To Persian Date",
-            },
-            "{CMD}ConvertEnDate <YYYY/MM/DD>": {
-                "Help": "Convert Persian Date To Gregorian Date",
-            },
+    "Help": "Convert Between Persian (Solar Hijri) And Gregorian Dates",
+    "Commands": {
+        "{CMD}ConvertDate <YYYY/MM/DD>": {
+            "Help": "Convert Gregorian Date To Persian Date"
         },
-    },
+        "{CMD}ConvertEnDate <YYYY/MM/DD>": {
+            "Help": "Convert Persian Date To Gregorian Date"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "fatoen": "**{STR} Persian Date:** ( `{}` )\n**{STR} Gregorian Date:** ( `{}` )",
