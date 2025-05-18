@@ -1,28 +1,25 @@
 from TNTSelf import client
 
+__NAME__ = "Bank Card"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Bank Card",
-    "Info": {
-        "Help": "To Save Your Bank Card In Self And Get Information!",
-        "Commands": {
-            "{CMD}SetCard '<Number>' <Name>": {
-                "Help": "To Set Card Info",
-                "Input": {
-                    "<Number>": "Your Card Number",
-                    "<Name>": "Your Name In Card",
-                },
-            },
-            "{CMD}DelCard": {
-                "Help": "To Delete Card Info",
-            },
-            "{CMD}Card": {
-                "Help": "To Get Saved Card Info",
-            },
+    "Help": "To Save Your Bank Card In Self And Get Information!",
+    "Commands": {
+        "{CMD}SetCard '<Number>' <Name>": {
+            "Help": "To Set Card Info",
+            "Input": {
+                "<Number>": "Your Card Number",
+                "<Name>": "Your Name In Card"
+            }
         },
-    },
+        "{CMD}DelCard": {
+            "Help": "To Delete Card Info"
+        },
+        "{CMD}Card": {
+            "Help": "To Get Saved Card Info"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setcard": "**{STR} The Bank Card Saved!**\n\n**{STR} Card Number:** ( `{}` )\n**{STR} Card Name:** ( `{}` )",
