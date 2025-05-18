@@ -1,22 +1,19 @@
 from TNTSelf import client
 from countryinfo import CountryInfo
 
+__NAME__ = "Country Info"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Country Info",
-    "Info": {
-        "Help": "To Get Information About Country!",
-        "Commands": {
-            "{CMD}SCountry <Name>": {
-                "Help": "To Get Info",
-                "Input": {
-                    "<Name>": "Name Of Country",
-                },
-            },
-        },
-    },
+    "Help": "To Get Information About Country!",
+    "Commands": {
+        "{CMD}SCountry <Name>": {
+            "Help": "To Get Info",
+            "Input": {
+                "<Name>": "Name Of Country"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcon": "**{STR} The Country Name** ( `{}` ) **Is Not Finded!**",
