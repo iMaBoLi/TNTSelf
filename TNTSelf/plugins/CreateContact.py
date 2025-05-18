@@ -1,23 +1,20 @@
 from TNTSelf import client
 from telethon import types
 
+__NAME__ = "Contact"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Contact",
-    "Info": {
-        "Help": "To Create Contact With Name And Phone!",
-        "Commands": {
-            "{CMD}SContact <Name>:<Phone>": {
-                "Help": "To Create Contact",
-                "Input": {
-                    "<Name>": "Name Of Contact",
-                    "<Phone>": "Phone Of Contact",
-                },
-            },
-        },
-    },
+    "Help": "To Create Contact With Name And Phone!",
+    "Commands": {
+        "{CMD}SContact <Name>:<Phone>": {
+            "Help": "To Create Contact",
+            "Input": {
+                "<Name>": "Name Of Contact",
+                "<Phone>": "Phone Of Contact"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "created": "**{STR} The Contact With Name** ( `{}` ) **And Phone** ( `{}` ) **Has Been Created!**",
