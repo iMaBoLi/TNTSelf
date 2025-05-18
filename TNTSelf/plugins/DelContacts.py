@@ -1,25 +1,22 @@
 from TNTSelf import client
 from telethon import functions
 
+__NAME__ = "Del Contacts"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Del Contacts",
-    "Info": {
-        "Help": "To Delete Your Account Contacts!",
-        "Commands": {
-            "{CMD}DelContacts": {
-                "Help": "To Delete All Contacts",
-            },
-            "{CMD}DelContacts <Name>": {
-                "Help": "To Delete Contacts With Name",
-                "Input": {
-                    "<Name>": "Name Of Contact",
-                },
-            },
+    "Help": "To Delete Your Account Contacts!",
+    "Commands": {
+        "{CMD}DelContacts": {
+            "Help": "To Delete All Contacts"
         },
-    },
+        "{CMD}DelContacts <Name>": {
+            "Help": "To Delete Contacts With Name",
+            "Input": {
+                "<Name>": "Name Of Contact"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcon": "**{STR} The Contacts List Is Empty!**",
