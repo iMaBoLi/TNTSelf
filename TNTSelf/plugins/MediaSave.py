@@ -1,19 +1,16 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Media Save"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Media Save",
-    "Info": {
-        "Help": "To Save All Medias In Your Pv!",
-        "Commands": {
-            "{CMD}MSave <On-Off>": {
-                "Help": "To Turn On-Off Media Save",
-            },
-        },
-    },
+    "Help": "To Save All Medias In Your Pv!",
+    "Commands": {
+        "{CMD}MSave <On-Off>": {
+            "Help": "To Turn On-Off Media Save"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Save Media Has Been {}!**",
