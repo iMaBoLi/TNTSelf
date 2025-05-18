@@ -2,23 +2,20 @@ from TNTSelf import client
 import secrets
 import os
 
+__NAME__ = "Fake Contact"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Fake Contact",
-    "Info": {
-        "Help": "To Create Fake Contacts With Pattern Numbers!",
-        "Commands": {
-            "{CMD}FContact <Count>:<Phone>": {
-                "Help": "To Create Fake Contact",
-                "Input": {
-                    "<Count>": "Count Of Contact",
-                    "<Phone>": "Number Of Pattern Contact",
-                },
-            },
-        },
-    },
+    "Help": "To Create Fake Contacts With Pattern Numbers!",
+    "Commands": {
+        "{CMD}FContact <Count>:<Phone>": {
+            "Help": "To Create Fake Contact",
+            "Input": {
+                "<Count>": "Count Of Contact",
+                "<Phone>": "Number Of Pattern Contact"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "created": "**{STR} The Fake Contacts With Pattern Phone** ( `{}` ) **Has Been Created!**\n**{STR} Count:** ( `{}` )",
