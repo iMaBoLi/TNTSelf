@@ -6,38 +6,37 @@ import time
 import re
 import secrets
 
+__NAME__ = "Youtube"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Youtube",
-    "Info": {
-        "Help": "To Download And Search On Youtube!",
-        "Commands": {
-            "{CMD}SetYTCookie":  {
-                "Help": "To Set Youtube Cookie File",
-                "Reply": ["TXT File"],
-            },
-            "{CMD}YtSearch <Text>": {
-                "Help": "To Search On Youtube",
-                "Input": {
-                    "<Text>": "Query For Search",
-                },
-            },
-            "{CMD}YtDown <Link>": {
-                "Help": "To Download Video Or Audio",
-                "Input": {
-                    "<Link>": "Link Of Youtube",
-                },
-            },
-            "{CMD}YtInfo <Link>": {
-                "Help": "To Get Video Info",
-                "Input": {
-                    "<Link>": "Link Of Youtube",
-                },
-            },
+    "Help": "To Download And Search On Youtube!",
+    "Commands": {
+        "{CMD}SetYTCookie": {
+            "Help": "To Set Youtube Cookie File",
+            "Reply": [
+                "TXT File"
+            ]
         },
-    },
+        "{CMD}YtSearch <Text>": {
+            "Help": "To Search On Youtube",
+            "Input": {
+                "<Text>": "Query For Search"
+            }
+        },
+        "{CMD}YtDown <Link>": {
+            "Help": "To Download Video Or Audio",
+            "Input": {
+                "<Link>": "Link Of Youtube"
+            }
+        },
+        "{CMD}YtInfo <Link>": {
+            "Help": "To Get Video Info",
+            "Input": {
+                "<Link>": "Link Of Youtube"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "savecookie": "**{STR} The Youtube Cookie File Has Been Saved!**",
