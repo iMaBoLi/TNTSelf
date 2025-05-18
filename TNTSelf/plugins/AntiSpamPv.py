@@ -3,38 +3,57 @@ from telethon import functions
 from .Variebels import add_items
 import random
 
+__NAME__ = "Anti Spam"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Anti Spam",
-    "Info": {
-        "Help": "To Setting Anti Spam For Pv And Protection!",
-        "Commands": {
-            "{CMD}AntiSpamPv <On-Off>": {
-                "Help": "To Turn On-Off AntiSpam Pv",
-            },
-            "{CMD}AntiSpamWarn <On-Off>": {
-                "Help": "To Turn On-Off AntiSpam Pv Warn Message",
-            },
-            "{CMD}SetSpamPvLimit <Limit>": {
-                "Help": "To Set AntiSpam Pv Limit",
-                "Input": {
-                    "<Limit>": "Limit For Messages ( 3-20 )",
-                },
-            },
-            "{CMD}SetAntiSpam": {
-                "Help": "To Set AntiSapm Pv Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART", "NAME", "MENTION", "USERNAME", "WARNS"],
-            },
-            "{CMD}SetAntiSpamWarn": {
-                "Help": "To Set AntiSpam Pv Warn Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART", "NAME", "MENTION", "USERNAME", "WARNS"],
-            },
+    "Help": "To Setting Anti Spam For Pv And Protection!",
+    "Commands": {
+        "{CMD}AntiSpamPv <On-Off>": {
+            "Help": "To Turn On-Off AntiSpam Pv"
         },
-    },
+        "{CMD}AntiSpamWarn <On-Off>": {
+            "Help": "To Turn On-Off AntiSpam Pv Warn Message"
+        },
+        "{CMD}SetSpamPvLimit <Limit>": {
+            "Help": "To Set AntiSpam Pv Limit",
+            "Input": {
+                "<Limit>": "Limit For Messages ( 3-20 )"
+            }
+        },
+        "{CMD}SetAntiSpam": {
+            "Help": "To Set AntiSapm Pv Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME",
+                "WARNS"
+            ]
+        },
+        "{CMD}SetAntiSpamWarn": {
+            "Help": "To Set AntiSpam Pv Warn Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME",
+                "WARNS"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "antimode": "**{STR} The Anti Spam Pv Mode Has Been {}!**",
