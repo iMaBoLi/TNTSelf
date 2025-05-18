@@ -2,19 +2,16 @@ from TNTSelf import client
 import requests
 import os
 
+__NAME__ = "Poem"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Poem",
-    "Info": {
-        "Help": "To Get Random Poem!",
-        "Commands": {
-            "{CMD}SPoem": {
-                "Help": "To Get Random Poem",
-            },
-        },
-    },
+    "Help": "To Get Random Poem!",
+    "Commands": {
+        "{CMD}SPoem": {
+            "Help": "To Get Random Poem"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "poem": "**{STR} Poem Source:** ( `{}` )\n\n`{}`",
