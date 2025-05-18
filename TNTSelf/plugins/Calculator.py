@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, Button
 
+__NAME__ = "Calculator"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Calculator",
-    "Info": {
-        "Help": "To Get Calculator Menu For Operations!",
-        "Commands": {
-            "{CMD}Calc": {
-                "Help": "To Get Calculator",
-            },
-        },
-    },
+    "Help": "To Get Calculator Menu For Operations!",
+    "Commands": {
+        "{CMD}Calc": {
+            "Help": "To Get Calculator"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "calc": "**{STR} Use Following Options For The Calculator:**\n\n**{STR} Operation:** ( `{}` )",
