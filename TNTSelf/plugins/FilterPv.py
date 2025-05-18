@@ -1,33 +1,30 @@
 from TNTSelf import client
 
+__NAME__ = "Filter Pv"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Filter Pv",
-    "Info": {
-        "Help": "To Filter Words In Pv And Delete!",
-        "Commands": {
-            "{CMD}AddFilterPv <Word>": {
-                "Help": "To Add Words To FilterPv List",
-                "Input": {
-                    "<Word>": "Word For Filter",
-                },
-            },
-            "{CMD}DelFilterPv <Word>": {
-                "Help": "To Delete Words From FilterPv List",
-                "Input": {
-                    "<Word>": "Word For Delete",
-                },
-            },
-            "{CMD}FilterPvList": {
-                "Help": "To Getting FilterPv List",
-            },
-            "{CMD}CleanFilterPvList": {
-                "Help": "To Cleaning FilterPv List",
-            },
+    "Help": "To Filter Words In Pv And Delete!",
+    "Commands": {
+        "{CMD}AddFilterPv <Word>": {
+            "Help": "To Add Words To FilterPv List",
+            "Input": {
+                "<Word>": "Word For Filter"
+            }
         },
-    },
+        "{CMD}DelFilterPv <Word>": {
+            "Help": "To Delete Words From FilterPv List",
+            "Input": {
+                "<Word>": "Word For Delete"
+            }
+        },
+        "{CMD}FilterPvList": {
+            "Help": "To Getting FilterPv List"
+        },
+        "{CMD}CleanFilterPvList": {
+            "Help": "To Cleaning FilterPv List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The Word** ( `{}` ) **Already In Words Filter Pv List!**",
