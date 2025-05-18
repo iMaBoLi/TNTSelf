@@ -5,34 +5,31 @@ import requests
 import secrets
 import os
 
+__NAME__ = "Aparat"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Aparat",
-    "Info": {
-        "Help": "To Download And Search On Aparat!",
-        "Commands": {
-            "{CMD}SAparat <Text>": {
-                "Help": "To Search On Aparat",
-                "Input": {
-                    "<Text>": "Query For Search",
-                },
-            },
-            "{CMD}DAparat <Link>": {
-                "Help": "To Download Video Or Audio",
-                "Input": {
-                    "<Link>": "Link Of Aparat",
-                },
-            },
-            "{CMD}GAparat <Link>": {
-                "Help": "To Get Video Info",
-                "Input": {
-                    "<Link>": "Link Of Aparat",
-                },
-            },
+    "Help": "To Download And Search On Aparat!",
+    "Commands": {
+        "{CMD}SAparat <Text>": {
+            "Help": "To Search On Aparat",
+            "Input": {
+                "<Text>": "Query For Search"
+            }
         },
-    },
+        "{CMD}DAparat <Link>": {
+            "Help": "To Download Video Or Audio",
+            "Input": {
+                "<Link>": "Link Of Aparat"
+            }
+        },
+        "{CMD}GAparat <Link>": {
+            "Help": "To Get Video Info",
+            "Input": {
+                "<Link>": "Link Of Aparat"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invalidid": "**{STR} The Entered Aparat VideoID** ( `{}` ) **Is Invalid!**",
