@@ -2,24 +2,33 @@ from TNTSelf import client
 from PIL import Image, ImageOps
 import os
 
+__NAME__ = "Color Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Color Photo",
-    "Info": {
-        "Help": "To Add Color Filters To Photo!",
-        "Commands": {
-            "{CMD}SColor <Color>": {
-                "Help": "To Add Color",
-                "Input": {
-                    "<Color>": "Color For Photo",
-                },
-                "Reply": ["Photo"],
-                "Vars": ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Gray", "Gold"],
+    "Help": "To Add Color Filters To Photo!",
+    "Commands": {
+        "{CMD}SColor <Color>": {
+            "Help": "To Add Color",
+            "Input": {
+                "<Color>": "Color For Photo"
             },
-        },
-    },
+            "Reply": [
+                "Photo"
+            ],
+            "Vars": [
+                "Red",
+                "Blue",
+                "Green",
+                "Yellow",
+                "Purple",
+                "Orange",
+                "Pink",
+                "Gray",
+                "Gold"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "color": "**{STR} The Color** ( `{}` ) **Added To Your Photo!**"
