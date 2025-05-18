@@ -1,29 +1,26 @@
 from TNTSelf import client
 
+__NAME__ = "White"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "White",
-    "Info": {
-        "Help": "To Manage Users On White List!",
-        "Commands": {
-            "{CMD}AddWhite": {
-                "Help": "To Add User On White List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelWhite": {
-                "Help": "To Delete User From White List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}WhiteList": {
-                "Help": "To Getting White List",
-           },
-            "{CMD}CleanWhiteList": {
-                "Help": "To Cleaning White List",
-           },
+    "Help": "To Manage Users On White List!",
+    "Commands": {
+        "{CMD}AddWhite": {
+            "Help": "To Add User On White List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelWhite": {
+            "Help": "To Delete User From White List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}WhiteList": {
+            "Help": "To Getting White List"
+        },
+        "{CMD}CleanWhiteList": {
+            "Help": "To Cleaning White List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The User** ( {} ) **Already In White List!**",
