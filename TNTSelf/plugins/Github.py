@@ -3,40 +3,37 @@ from telethon import functions, types
 import requests
 import os
 
+__NAME__ = "Github"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Github",
-    "Info": {
-        "Help": "To Search And Download GitHub Repositories!",
-        "Commands": {
-            "{CMD}GitSearch <query>": {
-                "Help": "Seach Repositories",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-            "{CMD}GitRepo <link>": {
-                "Help": "Get Repository Info",
-                "Input": {
-                    "<link>": "Link Of Repository",
-                },
-            },
-            "{CMD}GitUser <username>": {
-                "Help": "Get User Info",
-                "Input": {
-                    "<username>": "Username Of User",
-                },
-            },
-            "{CMD}GitDown <link>": {
-                "Help": "Download Repositories",
-                "Input": {
-                    "<link>": "Link Of Repository",
-                },
-            },
+    "Help": "To Search And Download GitHub Repositories!",
+    "Commands": {
+        "{CMD}GitSearch <query>": {
+            "Help": "Seach Repositories",
+            "Input": {
+                "<query>": "Query For Search"
+            }
         },
-    },
+        "{CMD}GitRepo <link>": {
+            "Help": "Get Repository Info",
+            "Input": {
+                "<link>": "Link Of Repository"
+            }
+        },
+        "{CMD}GitUser <username>": {
+            "Help": "Get User Info",
+            "Input": {
+                "<username>": "Username Of User"
+            }
+        },
+        "{CMD}GitDown <link>": {
+            "Help": "Download Repositories",
+            "Input": {
+                "<link>": "Link Of Repository"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notrepo": "**{STR} The Github Repository Is Not Founded!**\n\n**{STR} UserName:** ( `{}` )\n**{STR} Repository Name:** ( `{}` )",
