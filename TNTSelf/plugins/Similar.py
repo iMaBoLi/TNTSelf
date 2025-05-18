@@ -1,19 +1,16 @@
 from TNTSelf import client
 import re
 
+__NAME__ = "Similar"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Similar",
-    "Info": {
-        "Help": "To Setting Send Similar Commands!",
-        "Commands": {
-            "{CMD}Similar <On-Off>": {
-                "Help": "To Turn On-Off Send Similar",
-            },
-        },
-    },
+    "Help": "To Setting Send Similar Commands!",
+    "Commands": {
+        "{CMD}Similar <On-Off>": {
+            "Help": "To Turn On-Off Send Similar"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Send Similar Commands Has Been {}!**",
