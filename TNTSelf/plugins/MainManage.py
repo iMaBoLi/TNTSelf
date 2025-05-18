@@ -2,20 +2,17 @@ from TNTSelf import client
 from telethon import functions, Button
 import asyncio
 
+__NAME__ = "Manage"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Manage",
-    "Info": {
-        "Help": "To Get Manage Panel For Users!",
-        "Commands": {
-            "{CMD}Manage": {
-                "Help": "To Get Manage Panel",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-        },
-    },
+    "Help": "To Get Manage Panel For Users!",
+    "Commands": {
+        "{CMD}Manage": {
+            "Help": "To Get Manage Panel",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "menu": "**{STR} Select The Options Below To Manage User Modes:**\n\n**{STR} User:** ( {} )",
