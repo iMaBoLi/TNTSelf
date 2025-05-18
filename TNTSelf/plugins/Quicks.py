@@ -4,51 +4,51 @@ import asyncio
 import random
 import secrets
 
+__NAME__ = "Quick"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Quick",
-    "Info": {
-        "Help": "To Setting Your Quicks Answers!",
-        "Commands": {
-            "{CMD}Quick <On-Off>": {
-                "Help": "To Turn On-Off Quicks"
-            },
-            "{CMD}AddQuick '<CMD>' <Answers>": {
-                "Help": "To Add Quick To Quicks ( Use , To Split Answers )",
-                "Input": {
-                    "<CMD>": "Command For Quick",
-                    "<Answers>": "Answers For Quick",
-                },
-            },
-            "{CMD}AddQuick <CMD>": {
-                "Help": "To Add Media Quick To Quicks",
-                "Input": {
-                    "<CMD>": "Command For Quick",
-                },
-                "Reply": ["Message", "Media"]
-            },
-            "{CMD}DelQuick <CMD>": {
-                "Help": "To Delete Quick From Quicks",
-                "Input": {
-                    "<CMD>": "Command For Quick",
-                },
-            },
-            "{CMD}GetQuick <CMD>": {
-                "Help": "To Getting Quick From Quicks",
-                "Input": {
-                    "<CMD>": "Command For Quick",
-                },
-            },
-            "{CMD}QuickList": {
-                "Help": "To Getting Quicks List",
-            },
-            "{CMD}CleanQuickList": {
-                "Help": "To Cleaning Quicks List",
-            },
+    "Help": "To Setting Your Quicks Answers!",
+    "Commands": {
+        "{CMD}Quick <On-Off>": {
+            "Help": "To Turn On-Off Quicks"
         },
-    },
+        "{CMD}AddQuick '<CMD>' <Answers>": {
+            "Help": "To Add Quick To Quicks ( Use , To Split Answers )",
+            "Input": {
+                "<CMD>": "Command For Quick",
+                "<Answers>": "Answers For Quick"
+            }
+        },
+        "{CMD}AddQuick <CMD>": {
+            "Help": "To Add Media Quick To Quicks",
+            "Input": {
+                "<CMD>": "Command For Quick"
+            },
+            "Reply": [
+                "Message",
+                "Media"
+            ]
+        },
+        "{CMD}DelQuick <CMD>": {
+            "Help": "To Delete Quick From Quicks",
+            "Input": {
+                "<CMD>": "Command For Quick"
+            }
+        },
+        "{CMD}GetQuick <CMD>": {
+            "Help": "To Getting Quick From Quicks",
+            "Input": {
+                "<CMD>": "Command For Quick"
+            }
+        },
+        "{CMD}QuickList": {
+            "Help": "To Getting Quicks List"
+        },
+        "{CMD}CleanQuickList": {
+            "Help": "To Cleaning Quicks List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Quicks Mode Has Been {}!**",
