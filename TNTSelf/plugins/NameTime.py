@@ -1,38 +1,35 @@
 from TNTSelf import client
 from .ManageTime import namechanger 
 
+__NAME__ = "Name Time"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Name Time",
-    "Info": {
-        "Help": "To Setting Your Name Times",
-        "Commands": {
-            "{CMD}Name <On-Off>": {
-                "Help": "To Turn On-Off Name Mode",
-            },
-            "{CMD}NewName <Text>": {
-                "Help": "To Add Name",
-                "Input": {
-                    "<Text>": "Text For Add",
-                },
-                "Note": "Use ( / ) To Split First And Last Name",
-            },
-            "{CMD}DelName <Text>": {
-                "Help": "To Delete Name",
-                "Input": {
-                    "<Text>": "Text For Delete",
-                },
-            },
-            "{CMD}NameList": {
-                "Help": "To Get Name List",
-            },
-            "{CMD}CleanNameList": {
-                "Help": "To Clean Name List",
-            },
+    "Help": "To Setting Your Name Times",
+    "Commands": {
+        "{CMD}Name <On-Off>": {
+            "Help": "To Turn On-Off Name Mode"
         },
-    },
+        "{CMD}NewName <Text>": {
+            "Help": "To Add Name",
+            "Input": {
+                "<Text>": "Text For Add"
+            },
+            "Note": "Use ( / ) To Split First And Last Name"
+        },
+        "{CMD}DelName <Text>": {
+            "Help": "To Delete Name",
+            "Input": {
+                "<Text>": "Text For Delete"
+            }
+        },
+        "{CMD}NameList": {
+            "Help": "To Get Name List"
+        },
+        "{CMD}CleanNameList": {
+            "Help": "To Clean Name List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Name Mode Has Been {}!**",
