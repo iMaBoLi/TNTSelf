@@ -1,31 +1,28 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Del Profiles"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Del Profiles",
-    "Info": {
-        "Help": "To Delete Profile Phots!",
-        "Commands": {
-            "{CMD}DelProfile": {
-                "Help": "Delete First Profile",
-            },
-            "{CMD}DelProfile <Num>": {
-                "Help": "Delete Inputed Number Profile",
-                "Input": {
-                    "<Num>": "Input Number Profile",
-                },
-            },
-            "{CMD}DelProfile -<Count>": {
-                "Help": "Delete Numbers Of Profiles As Required",
-                "Input": {
-                    "<Count>": "Number Of Profiles",
-                },
-            },
+    "Help": "To Delete Profile Phots!",
+    "Commands": {
+        "{CMD}DelProfile": {
+            "Help": "Delete First Profile"
         },
-    },
+        "{CMD}DelProfile <Num>": {
+            "Help": "Delete Inputed Number Profile",
+            "Input": {
+                "<Num>": "Input Number Profile"
+            }
+        },
+        "{CMD}DelProfile -<Count>": {
+            "Help": "Delete Numbers Of Profiles As Required",
+            "Input": {
+                "<Count>": "Number Of Profiles"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 __INFO__ = {
     "Category": "Account",
@@ -39,7 +36,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "not": "**{STR} The Profile Photos Is Not Found!**",
