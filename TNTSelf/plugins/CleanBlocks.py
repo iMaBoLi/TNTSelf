@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Clean Blocks"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Clean Blocks",
-    "Info": {
-        "Help": "To Clean Blocked Users!",
-        "Commands": {
-            "{CMD}CleanBlocks": {
-                "Help": "To Clean Blocks",
-            },
-        },
-    },
+    "Help": "To Clean Blocked Users!",
+    "Commands": {
+        "{CMD}CleanBlocks": {
+            "Help": "To Clean Blocks"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "cleaning": "**{STR} Cleanning** ( `{}` ) **User Of Blocked Users ...**",
