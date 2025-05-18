@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, types, Button
 
+__NAME__ = "Privacy"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Privacy",
-    "Info": {
-        "Help": "To Manage Privacy Settings for Telegram Account",
-        "Commands": {
-            "{CMD}Privacy": {
-                "Help": "Change Privacy Settings",
-            },
-        },
-    },
+    "Help": "To Manage Privacy Settings for Telegram Account",
+    "Commands": {
+        "{CMD}Privacy": {
+            "Help": "Change Privacy Settings"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "menu": "**{STR} Welcome To Privacy Settings Menu:**\n\n**{STR} Choose An Options To Change Privacy Settings:**",
