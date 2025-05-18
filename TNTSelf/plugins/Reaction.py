@@ -3,19 +3,16 @@ from telethon import functions, types
 import asyncio
 import random
 
+__NAME__ = "Reaction"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Reaction",
-    "Info": {
-        "Help": "To Setting Send Chat Reactions To Messages!",
-        "Commands": {
-            "{CMD}Reaction <On-Off>": "Send Reaction For This Chat!",
-            "{CMD}ReactionAll <On-Off>": "Send Reaction For All Chats!",
-            "{CMD}SetReaction <Mode>": "Set Reaction Emoji!",
-        },
-    },
+    "Help": "To Setting Send Chat Reactions To Messages!",
+    "Commands": {
+        "{CMD}Reaction <On-Off>": "Send Reaction For This Chat!",
+        "{CMD}ReactionAll <On-Off>": "Send Reaction For All Chats!",
+        "{CMD}SetReaction <Mode>": "Set Reaction Emoji!"
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "reactall": "**{STR} The Send Reaction To Messages Has Been {}!**",
