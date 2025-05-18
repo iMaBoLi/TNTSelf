@@ -4,20 +4,21 @@ import aiohttp
 import base64
 import json
 
+__NAME__ = "Shazam"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Shazam",
-    "Info": {
-        "Help": "To Recognize Your Musics In ACRCloud!",
-        "Commands": {
-            "{CMD}SShazam": {
-                "Help": "To Search ACRCloud",
-                "Reply": ["Music", "Video", "Voice"],
-            },
-        },
-    },
+    "Help": "To Recognize Your Musics In ACRCloud!",
+    "Commands": {
+        "{CMD}SShazam": {
+            "Help": "To Search ACRCloud",
+            "Reply": [
+                "Music",
+                "Video",
+                "Voice"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notfound": "**{STR} The Music Is Not Find In ACRCloud!**",
