@@ -81,21 +81,35 @@ CATEGORYS = {
         "Delete Contacts"
     ],
     "Groups": [
-        "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", 
-        "Chat Info", "Chat Stories", "Stats", "Search", "Delete Msg", "Clean Between", 
-        "Welcome", "GoodBy", "Comment", "Slow Mode", "Auto Join", "Auto Leave"
+        ["Chat Info"],
+        ["Ban", "Kick", "Mute"],
+        ["Get Joins", "Get Lefts"],
+        ["Get Users"], 
+        ["Chat Stories"],
+        ["Stats", "Search"],
+        ["Delete Msg", "Clean Between"], 
+        ["Welcome", "GoodBy", "Comment"],
+        ["Slow Mode"],
+        ["Auto Join", "Auto Leave"],
     ],
     "Pv": [
-        "MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", 
-        "Clean Medias", "Pv Mute", "Filter Pv"
+        ["MutePv", "LockPv"],
+        ["Anti Spam"],
+        ["Media Save", "Timer Save"], 
+        ["Clean Medias"],
+        ["Filter Pv"],
+        ["Pv Mute"],
     ],
     "Users": [
-        "User Info", "Get Profiles", "Get Stories", "Copy Profile"
+        ["User Info"],
+        ["Get Profiles", "Get Stories"],
+        ["Copy Profile"],
     ],
     "Games": [
-        "Doz", "4inARow",
+        ["Doz"],
+        ["4inARow"],
     ],
-    "Variebels": list(VARIEBELS.keys()),
+    "Variebels": list(client.functions.chunks(list(VARIEBELS.keys()), 3)),
 }
 CEMOJIS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧",
