@@ -1,24 +1,30 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Global Search"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Global Search",
-    "Info": {
-        "Help": "To Search On Messages In All Chats!",
-        "Commands": {
-            "{CMD}SG<Type> <Text>": {
-                "Help": "Search On Messages",
-                "Input": {
-                    "<Type>": "Message Type For Search",
-                    "<Text>": "Text For Search Or Empty",
-                },
-                "Vars": ["All", "Photo", "Video", "Gif", "Voice", "Music", "File", "Url"],
+    "Help": "To Search On Messages In All Chats!",
+    "Commands": {
+        "{CMD}SG<Type> <Text>": {
+            "Help": "Search On Messages",
+            "Input": {
+                "<Type>": "Message Type For Search",
+                "<Text>": "Text For Search Or Empty"
             },
-        },
-    },
+            "Vars": [
+                "All",
+                "Photo",
+                "Video",
+                "Gif",
+                "Voice",
+                "Music",
+                "File",
+                "Url"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "result": "**{STR} Global Search Result Messages For Text:** ( `{}` )\n{STR} **Filter:** ( `{}` )\n\n",
