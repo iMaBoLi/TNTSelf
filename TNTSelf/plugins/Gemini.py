@@ -3,20 +3,17 @@ from google import genai
 from datetime import datetime
 import os
 
+__NAME__ = "Gemini"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Gemini",
-    "Info": {
-        "Help": "Use Google Gemini for chat and manage sessions.",
-        "Commands": {
-            "{CMD}SetGeminiKey <Key>": "Set Google Gemini API Key.",
-            "{CMD}Gemini <Text>": "Send a message to Gemini and get a response (stored in session).",
-            "{CMD}ClearGeminiSession": "Clear the current Gemini chat session.",
-            "{CMD}ExportGeminiSession": "Export the current Gemini chat session to an HTML file."
-        },
-    },
+    "Help": "Use Google Gemini for chat and manage sessions.",
+    "Commands": {
+        "{CMD}SetGeminiKey <Key>": "Set Google Gemini API Key.",
+        "{CMD}Gemini <Text>": "Send a message to Gemini and get a response (stored in session).",
+        "{CMD}ClearGeminiSession": "Clear the current Gemini chat session.",
+        "{CMD}ExportGeminiSession": "Export the current Gemini chat session to an HTML file."
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 GEMINI_SESSION = None
 
