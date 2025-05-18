@@ -1,23 +1,22 @@
 from TNTSelf import client
 
+__NAME__ = "Replace"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Replace",
-    "Info": {
-        "Help": "To Replace Words In Text!",
-        "Commands": {
-            "{CMD}SReplace <FWord>,<TWord>": {
-                "Help": "To Replace Words",
-                "Input": {
-                    "<FWord>": "Word For Search",
-                    "<TWord>": "Word For Replace",
-                },
-                "Reply": ["Text"]
+    "Help": "To Replace Words In Text!",
+    "Commands": {
+        "{CMD}SReplace <FWord>,<TWord>": {
+            "Help": "To Replace Words",
+            "Input": {
+                "<FWord>": "Word For Search",
+                "<TWord>": "Word For Replace"
             },
-        },
-    },
+            "Reply": [
+                "Text"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(command="SReplace (.*)\\,(.*)")
 async def replacer(event):
