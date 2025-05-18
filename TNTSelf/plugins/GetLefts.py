@@ -2,20 +2,17 @@ from TNTSelf import client
 from telethon import functions, types
 from datetime import datetime
 
+__NAME__ = "Get Lefts"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Get Lefts",
-    "Info": {
-        "Help": "To Get Last Lefted Users!",
-        "Commands": {
-            "{CMD}GetLefts": {
-                "Help": "Get Last Lefts",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-        },
-    },
+    "Help": "To Get Last Lefted Users!",
+    "Commands": {
+        "{CMD}GetLefts": {
+            "Help": "Get Last Lefts",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Get Recent Actions!**",
