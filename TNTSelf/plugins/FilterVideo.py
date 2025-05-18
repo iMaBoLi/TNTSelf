@@ -2,7 +2,7 @@ from TNTSelf import client
 import os
 import secrets
 
-__NAME__ = "Filter Filter"
+__NAME__ = "Filter Video"
 __INFO__ = {
     "Help": "To Adding Filters To Video!",
     "Commands": {
