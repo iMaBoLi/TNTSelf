@@ -1,25 +1,22 @@
 from TNTSelf import client
 
+__NAME__ = "Emoji"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Emoji",
-    "Info": {
-        "Help": "To Add Emoji On Your Text Messages!",
-        "Commands": {
-            "{CMD}Emoji <On-Off>": {
-                "Help": "To Turn On-Off Emoji Mode",
-            },
-            "{CMD}SetEmoji <Emoji1>-<Emoji2>": {
-                "Help": "To Set Emojis",
-                "Input": {
-                    "<Emoji1>": "First Emoji",
-                    "<Emoji2>": "Second Emoji",
-                },
-            },
+    "Help": "To Add Emoji On Your Text Messages!",
+    "Commands": {
+        "{CMD}Emoji <On-Off>": {
+            "Help": "To Turn On-Off Emoji Mode"
         },
-    },
+        "{CMD}SetEmoji <Emoji1>-<Emoji2>": {
+            "Help": "To Set Emojis",
+            "Input": {
+                "<Emoji1>": "First Emoji",
+                "<Emoji2>": "Second Emoji"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Emoji Mode Has Been {}!**",
