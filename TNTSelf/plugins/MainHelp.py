@@ -76,7 +76,7 @@ CATEGORYS = {
         ["SoundCloud", "Spotify"],
         ["Google Search", "Google Play"],
         ["Football", "News"], 
-        "Trim Video", "Trim Audio", "Video Shot", 
+        ["Trim Video", "Trim Audio", "Video Shot"], 
         ["Extract Audio"],
         ["Edit Duration", "Music Info"],
         ["Rotater", "Convert Date"],
