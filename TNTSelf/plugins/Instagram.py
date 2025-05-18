@@ -5,40 +5,37 @@ from datetime import datetime, timezone
 import requests
 import os
 
+__NAME__ = "Instagram"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Instagram",
-    "Info": {
-        "Help": "To Manage And Download Instagram Medias!",
-        "Commands": {
-            "{CMD}INLogin <SesID>": {
-                "Help": "To Login To Account",
-                "Input": {
-                    "<SesID>": "Session ID Of Account",
-                },
-            },
-            "{CMD}INPost <Link>": {
-                "Help": "To Download Posts",
-                "Input": {
-                    "<Link>": "Link Of Post",
-                },
-            },
-            "{CMD}INStory <Link>": {
-                "Help": "To Download Stories",
-                "Input": {
-                    "<Link>": "Link Of Story",
-                },
-            },
-            "{CMD}INUser <UName>": {
-                "Help": "To Get User Information",
-                "Input": {
-                    "<UName>": "Username Of User",
-                },
-            },
+    "Help": "To Manage And Download Instagram Medias!",
+    "Commands": {
+        "{CMD}INLogin <SesID>": {
+            "Help": "To Login To Account",
+            "Input": {
+                "<SesID>": "Session ID Of Account"
+            }
         },
-    },
+        "{CMD}INPost <Link>": {
+            "Help": "To Download Posts",
+            "Input": {
+                "<Link>": "Link Of Post"
+            }
+        },
+        "{CMD}INStory <Link>": {
+            "Help": "To Download Stories",
+            "Input": {
+                "<Link>": "Link Of Story"
+            }
+        },
+        "{CMD}INUser <UName>": {
+            "Help": "To Get User Information",
+            "Input": {
+                "<UName>": "Username Of User"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invsessionid": "**{STR} The Instagram Session ID** ( `{}` ) **Is Invalid!**",
