@@ -1,22 +1,19 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Get Content"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Get Content",
-    "Info": {
-        "Help": "To Get Content With Telegram Link!",
-        "Commands": {
-            "{CMD}GetContent <Link>": {
-                "Help": "To Get Content",
-                "Input": {
-                    "<Name>": "Telegram Post Link",
-                },
-            },
-        },
-    },
+    "Help": "To Get Content With Telegram Link!",
+    "Commands": {
+        "{CMD}GetContent <Link>": {
+            "Help": "To Get Content",
+            "Input": {
+                "<Name>": "Telegram Post Link"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcon": "**{STR} The Telegram Content In Link** ( `{}` ) **Is Not Founded!**",
