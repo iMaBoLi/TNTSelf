@@ -2,24 +2,21 @@ from TNTSelf import client
 from telethon import functions
 import os
 
+__NAME__ = "Chat Stories"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Chat Stories",
-    "Info": {
-        "Help": "To Get Stories Of Chats!",
-        "Commands": {
-            "{CMD}ChStories": {
-                "Help": "To Get Stories",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}ChPinStories": {
-                "Help": "To Get Pinned Stories",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
+    "Help": "To Get Stories Of Chats!",
+    "Commands": {
+        "{CMD}ChStories": {
+            "Help": "To Get Stories",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
         },
-    },
+        "{CMD}ChPinStories": {
+            "Help": "To Get Pinned Stories",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The Stories For {}** ( {} ) **Is Not Found!**",
