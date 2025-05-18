@@ -2,24 +2,25 @@ from TNTSelf import client
 import secrets
 import os
 
+__NAME__ = "Flip Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Flip Photo",
-    "Info": {
-        "Help": "To Filp Vertically|Horizontally Photos!",
-        "Commands": {
-            "{CMD}SVFlip": {
-                "Help": "To Flip Vertically Photo",
-                "Reply": ["Photo"]
-            },
-            "{CMD}SHFlip": {
-                "Help": "To Flip Horizontally Photo",
-                "Reply": ["Photo"]
-            },
+    "Help": "To Filp Vertically|Horizontally Photos!",
+    "Commands": {
+        "{CMD}SVFlip": {
+            "Help": "To Flip Vertically Photo",
+            "Reply": [
+                "Photo"
+            ]
         },
-    },
+        "{CMD}SHFlip": {
+            "Help": "To Flip Horizontally Photo",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "flip": "**{STR} The Photo Was {} Flipped!**"
