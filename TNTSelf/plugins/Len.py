@@ -1,20 +1,19 @@
 from TNTSelf import client
 import string
 
+__NAME__ = "Len"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Len",
-    "Info": {
-        "Help": "To Get Length Of Characters In Message!",
-        "Commands": {
-            "{CMD}GetLen": {
-                "Help": "To Get Length",
-                "Reply": ["Text"],
-            },
-        },
-    },
+    "Help": "To Get Length Of Characters In Message!",
+    "Commands": {
+        "{CMD}GetLen": {
+            "Help": "To Get Length",
+            "Reply": [
+                "Text"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "count": "**{STR} All Characters:** ( `{}` )\n\n**{STR} Words:** ( `{}` )\n**{STR} Numbers:** ( `{}` )",
