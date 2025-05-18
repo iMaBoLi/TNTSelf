@@ -3,39 +3,36 @@ from telethon import functions, types, Button
 import asyncio, random
 import os
 
+__NAME__ = "Enemy"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Enemy",
-    "Info": {
-        "Help": "To Seeting Enemy List And Send Foshs!",
-        "Commands": {
-            "{CMD}AddEnemy": {
-                "Help": "To Add User On Enemy List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelEnemy": {
-                "Help": "To Delete User From Enemy List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}EnemyList": {
-                "Help": "To Getting Enemy List",
-            },
-            "{CMD}CleanEnemyList": {
-                "Help": "To Clean Enemy List",
-            },
-            "{CMD}SetEnemySleep <Time>": {
-                "Help":"Set Sleep For Send Fosh To Enemy!",
-                "Input": {
-                    "<Time>": "Sleep Time ( 0-120 )seconds",
-                },
-            },
-            "{CMD}DelEnemyPms <On-Off>": {
-                "Help": "To Turn On-Off Delete Enemy Pms",
-            },
+    "Help": "To Seeting Enemy List And Send Foshs!",
+    "Commands": {
+        "{CMD}AddEnemy": {
+            "Help": "To Add User On Enemy List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelEnemy": {
+            "Help": "To Delete User From Enemy List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}EnemyList": {
+            "Help": "To Getting Enemy List"
+        },
+        "{CMD}CleanEnemyList": {
+            "Help": "To Clean Enemy List"
+        },
+        "{CMD}SetEnemySleep <Time>": {
+            "Help": "Set Sleep For Send Fosh To Enemy!",
+            "Input": {
+                "<Time>": "Sleep Time ( 0-120 )seconds"
+            }
+        },
+        "{CMD}DelEnemyPms <On-Off>": {
+            "Help": "To Turn On-Off Delete Enemy Pms"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "where": "**{STR} Select You Want This Enemy User To Be Saved For Where:**",
