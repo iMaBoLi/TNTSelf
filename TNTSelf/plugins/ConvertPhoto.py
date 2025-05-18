@@ -2,32 +2,37 @@ from TNTSelf import client
 from PIL import Image
 import os
 
+__NAME__ = "Convert Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Convert Photo",
-    "Info": {
-        "Help": "To Convert Your Photo Formats!",
-        "Commands": {
-            "{CMD}ToPhoto": {
-                "Help": "Sticker To Photo",
-                "Reply": ["Sticker"],
-            },
-            "{CMD}ToSticker": {
-                "Help": "Photo To Sticker",
-                "Reply": ["Photo"],
-            },
-            "{CMD}ToJPG": {
-                "Help": "PNG Photo To JPG",
-                "Reply": ["PNG Photo"],
-            },
-            "{CMD}ToPNG": {
-                "Help": "JPG Photo To PNG",
-                "Reply": ["JPG Photo"],
-            },
+    "Help": "To Convert Your Photo Formats!",
+    "Commands": {
+        "{CMD}ToPhoto": {
+            "Help": "Sticker To Photo",
+            "Reply": [
+                "Sticker"
+            ]
         },
-    },
+        "{CMD}ToSticker": {
+            "Help": "Photo To Sticker",
+            "Reply": [
+                "Photo"
+            ]
+        },
+        "{CMD}ToJPG": {
+            "Help": "PNG Photo To JPG",
+            "Reply": [
+                "PNG Photo"
+            ]
+        },
+        "{CMD}ToPNG": {
+            "Help": "JPG Photo To PNG",
+            "Reply": [
+                "JPG Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "tophoto": "**{STR} The Sticker Converted To Photo!**",
