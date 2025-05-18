@@ -3,27 +3,28 @@ import fitz
 import asyncio
 import os
 
+__NAME__ = "PDF To Image"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "PDF To Image",
-    "Info": {
-        "Help": "To Converting PDF Files To Image And Extract Texts!",
-        "Commands": {
-            "{CMD}PDFToImage":  {
-                "Help": "To Convert PDF To Image",
-                "Reply": ["PDF File"],
-            },
-            "{CMD}PDFToText <Page>":  {
-                "Help": "To Extract PDF Page To Text",
-                "Reply": ["PDF File"],
-                "Input": {
-                    "<Page>": "Page Number",
-                },
-            },
+    "Help": "To Converting PDF Files To Image And Extract Texts!",
+    "Commands": {
+        "{CMD}PDFToImage": {
+            "Help": "To Convert PDF To Image",
+            "Reply": [
+                "PDF File"
+            ]
         },
-    },
+        "{CMD}PDFToText <Page>": {
+            "Help": "To Extract PDF Page To Text",
+            "Reply": [
+                "PDF File"
+            ],
+            "Input": {
+                "<Page>": "Page Number"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "converting": "**{STR} Converting PDF File To Images ...**\n\n**{STR} Pages:** ( `{}` )",
