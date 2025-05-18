@@ -4,19 +4,16 @@ import uuid
 import chess
 import chess.engine
 
-INFO = {
-    "Category": "Games",
-    "Name": "Chess",
-    "Info": {
-        "Help": "To Create Chess Game And Play With Friends!",
-        "Commands": {
-            "{CMD}GChess": {
-                "Help": "To Play Chess Game",
-            },
-        },
-    },
+__NAME__ = "Chess"
+__INFO__ = {
+    "Help": "To Create Chess Game And Play With Friends!",
+    "Commands": {
+        "{CMD}GChess": {
+            "Help": "To Play Chess Game"
+        }
+    }
 }
-client.functions.AddInfo(INFO)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "start_game": "**🎮 New Chess Game Started!**\n\n**{STR} Click The Button Below To Join To Game:**",
