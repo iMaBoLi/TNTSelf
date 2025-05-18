@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import Button
 
+__NAME__ = "Lists"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Lists",
-    "Info": {
-        "Help": "To Get Lists Of Your Saveds Items!",
-        "Commands": {
-            "{CMD}Lists": {
-                "Help": "To Get Lists Panel",
-            },
-        },
-    },
+    "Help": "To Get Lists Of Your Saveds Items!",
+    "Commands": {
+        "{CMD}Lists": {
+            "Help": "To Get Lists Panel"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "main": "**• Dear** ( {} )\n\n    **✾ Please Select The List You Want:**",
