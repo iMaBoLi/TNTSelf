@@ -10,23 +10,19 @@ EMOJIS = {
     "Slot": "🎰",
 }
 
+__NAME__ = "Emojis"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Emojis",
-    "Info": {
-        "Help": "To Send Emoji Games In Chats!",
-        "Commands": {
-            "{CMD}SE<Emoji>": {
-                "Help": "Send Emojis",
-                "Input": {
-                    "<Emoji>": "Emoji Name",
-                },
-                "Vars": list(EMOJIS.keys()),
+    "Help": "To Send Emoji Games In Chats!",
+    "Commands": {
+        "{CMD}SE<Emoji>": {
+            "Input": {
+                "<Emoji>": "Emoji Name"
             },
-        },
-    },
+            "Vars": list(EMOJIS.keys())
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(command="SE(Dice|Dart|Basket|Foot|Boll|Slot)")
 async def gameemojis(event):
