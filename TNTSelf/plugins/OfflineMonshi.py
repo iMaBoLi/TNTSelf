@@ -2,26 +2,25 @@ from TNTSelf import client
 from telethon import types
 from .Variebels import add_items
 
+__NAME__ = "Offline Monshi"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Offline Monshi",
-    "Info": {
-        "Help": "To Setting Offline Monshi Messages!",
-        "Commands": {
-            "{CMD}OffMonshi <On-Off>": {
-                "Help": "To Turn On-Off Monshi Pv",
-            },
-            "{CMD}SetOffMonshi": {
-                "Help": "To Set Monshi Pv Message",
-                "Reply": ["Message"],
-            },
-            "{CMD}GetOffMonshi": {
-                "Help": "To Getting Saved Monshi Pv Message",
-            },
+    "Help": "To Setting Offline Monshi Messages!",
+    "Commands": {
+        "{CMD}OffMonshi <On-Off>": {
+            "Help": "To Turn On-Off Monshi Pv"
         },
-    },
+        "{CMD}SetOffMonshi": {
+            "Help": "To Set Monshi Pv Message",
+            "Reply": [
+                "Message"
+            ]
+        },
+        "{CMD}GetOffMonshi": {
+            "Help": "To Getting Saved Monshi Pv Message"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Offline Monshi Has Been {}!**",
