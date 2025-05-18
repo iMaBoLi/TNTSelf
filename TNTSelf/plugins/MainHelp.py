@@ -80,7 +80,7 @@ CATEGORYS = {
         ["Trim Video", "Trim Audio", "Video Shot"], 
         ["Extract Audio"],
         ["Edit Duration", "Music Info"],
-        ["Rotater", "Convert Date"],
+        ["Tron Checker", "Rotater", "Convert Date"],
         ["Cover File"],
     ],
     "Convert": [
@@ -110,7 +110,7 @@ CATEGORYS = {
         ["Del Profiles", "Clean Profiles"],
         ["Add Contacts", "Del Contacts"],
         ["Clean Gifs", "Clean Stickers"], 
-        ["Global Search"],
+        ["Global Search", "Online"],
     ],
     "Groups": [
         ["Chat Info"],
