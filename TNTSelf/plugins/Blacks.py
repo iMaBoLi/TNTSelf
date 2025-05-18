@@ -1,29 +1,26 @@
 from TNTSelf import client
 
+__NAME__ = "Black"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Black",
-    "Info": {
-        "Help": "To Manage Users On Black List!",
-        "Commands": {
-            "{CMD}AddBlack": {
-                "Help": "To Add User On Black List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelBlack": {
-                "Help": "To Delete User From Black List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}BlackList": {
-                "Help": "To Getting Black List",
-           },
-            "{CMD}CleanBlackList": {
-                "Help": "To Cleaning Black List",
-           },
+    "Help": "To Manage Users On Black List!",
+    "Commands": {
+        "{CMD}AddBlack": {
+            "Help": "To Add User On Black List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelBlack": {
+            "Help": "To Delete User From Black List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}BlackList": {
+            "Help": "To Getting Black List"
+        },
+        "{CMD}CleanBlackList": {
+            "Help": "To Cleaning Black List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The User** ( {} ) **Already In Black List!**",
