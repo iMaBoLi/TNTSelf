@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Clean Stickers"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Clean Stickers",
-    "Info": {
-        "Help": "To Clean Recent Saved Stickers!",
-        "Commands": {
-            "{CMD}CStickers": {
-                "Help": "To Clean Stickers",
-            },
-        },
-    },
+    "Help": "To Clean Recent Saved Stickers!",
+    "Commands": {
+        "{CMD}CStickers": {
+            "Help": "To Clean Stickers"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "cleaned": "**{STR} The Saved Stickers Has Been Cleaned!**",
