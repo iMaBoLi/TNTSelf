@@ -2,37 +2,34 @@ from TNTSelf import client
 from telethon import functions, types
 import os
 
+__NAME__ = "My Info"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "My Info",
-    "Info": {
-        "Help": "To Get Account Information!",
-        "Commands": {
-            "{CMD}MyInfo": {
-                "Help": "To Get Full Info Of Your Account",
-            },
-            "{CMD}MyId": {
-                "Help": "To Get ID Of Your Account",
-            },
-            "{CMD}MyName": {
-                "Help": "To Get Name Of Your Account",
-            },
-            "{CMD}MyBio": {
-                "Help": "To Get Biography Of Your Account",
-            },
-            "{CMD}MyUsername": {
-                "Help": "To Get Username Of Your Account",
-            },
-            "{CMD}MyPhone": {
-                "Help": "To Get Phone Of Your Account",
-            },
-            "{CMD}MyProfile": {
-                "Help": "To Get Profile Picture Of Your Account",
-            },
+    "Help": "To Get Account Information!",
+    "Commands": {
+        "{CMD}MyInfo": {
+            "Help": "To Get Full Info Of Your Account"
         },
-    },
+        "{CMD}MyId": {
+            "Help": "To Get ID Of Your Account"
+        },
+        "{CMD}MyName": {
+            "Help": "To Get Name Of Your Account"
+        },
+        "{CMD}MyBio": {
+            "Help": "To Get Biography Of Your Account"
+        },
+        "{CMD}MyUsername": {
+            "Help": "To Get Username Of Your Account"
+        },
+        "{CMD}MyPhone": {
+            "Help": "To Get Phone Of Your Account"
+        },
+        "{CMD}MyProfile": {
+            "Help": "To Get Profile Picture Of Your Account"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
    "info": "**{STR} Your Profile Info:**\n\n   **{STR} ID:** ( `{}` )\n   **{STR} Name:** ( `{}` )\n   **{STR} UserName:** ( `{}` )\n   **{STR} Biography:** ( `{}` )",
