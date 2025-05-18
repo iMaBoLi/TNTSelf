@@ -4,19 +4,16 @@ import requests
 from bs4 import BeautifulSoup
 import json
 
-INFO = {
-    "Category": "Usage",
-    "Name": "Football",
-    "Info": {
-        "Help": "To View Football Matches And Leagues Informations!",
-        "Commands": {
-            "{CMD}SFoot": {
-                "Help": "Get Football Panel",
-            },
-        },
-    },
+__NAME__ = "Football"
+__INFO__ = {
+    "Help": "To View Football Matches And Leagues Informations!",
+    "Commands": {
+        "{CMD}SFoot": {
+            "Help": "Get Football Panel"
+        }
+    }
 }
-client.functions.AddInfo(INFO)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "leagues": "**{STR} Select Which League You Want To Get Details:**",
