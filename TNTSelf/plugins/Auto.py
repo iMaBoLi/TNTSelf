@@ -4,47 +4,51 @@ import random
 import time
 import asyncio
 
+__NAME__ = "Auto"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Auto",
-    "Info": {
-        "Help": "To Setting Send Auto Messages To Chats!",
-        "Commands": {
-            "{CMD}Auto <On-Off>": {
-                "Help": "To Turn On-Off Auto Message",
-            },
-            "{CMD}AddAuto": {
-                "Help": "To Add Chat On Auto List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}DelAuto": {
-                "Help": "To Add Chat On Auto List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}AutoList": {
-                "Help": "To Getting Auto List",
-            },
-            "{CMD}CleanAutoList": {
-                "Help": "To Clean Auto List",
-            },
-            "{CMD}SetAuto": {
-                "Help": "To Set Auto Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART"],
-            },
-            "{CMD}GetAuto": {
-                "Help": "To Getting Saved Auto Message",
-            },
-            "{CMD}SetAutoSleep <Time>": {
-                "Help": "To Set Sleep For Auto Message",
-                "Input": {
-                    "<Time>": "Sleep Time ( 1-30 Minutes )",
-                },
-            },
+    "Help": "To Setting Send Auto Messages To Chats!",
+    "Commands": {
+        "{CMD}Auto <On-Off>": {
+            "Help": "To Turn On-Off Auto Message"
         },
-    },
+        "{CMD}AddAuto": {
+            "Help": "To Add Chat On Auto List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}DelAuto": {
+            "Help": "To Add Chat On Auto List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}AutoList": {
+            "Help": "To Getting Auto List"
+        },
+        "{CMD}CleanAutoList": {
+            "Help": "To Clean Auto List"
+        },
+        "{CMD}SetAuto": {
+            "Help": "To Set Auto Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART"
+            ]
+        },
+        "{CMD}GetAuto": {
+            "Help": "To Getting Saved Auto Message"
+        },
+        "{CMD}SetAutoSleep <Time>": {
+            "Help": "To Set Sleep For Auto Message",
+            "Input": {
+                "<Time>": "Sleep Time ( 1-30 Minutes )"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Send Auto Message Has Been {}!**",
