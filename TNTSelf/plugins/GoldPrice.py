@@ -2,19 +2,16 @@ from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
 
+__NAME__ = "Gold Price"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Gold Price",
-    "Info": {
-        "Help": "To Get Gold Prices!",
-        "Commands": {
-            "{CMD}SGold": {
-                "Help": "To Get Prices",
-            },
-        },
-    },
+    "Help": "To Get Gold Prices!",
+    "Commands": {
+        "{CMD}SGold": {
+            "Help": "To Get Prices"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "gold": "**{STR} The Gold Prices:**\n\n",
