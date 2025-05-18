@@ -148,7 +148,7 @@ CATEGORYS = {
 }
 CEMOJIS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧",
-    "Usage": "📱", "Sites": "🌐", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
+    "Usage": "📱", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
     "Groups": "👥", "Pv": "💬", "Users": "🙋", "Games": "🎮", "Variebels": "📋"
 }
 
