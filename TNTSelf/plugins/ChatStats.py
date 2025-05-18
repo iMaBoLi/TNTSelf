@@ -5,20 +5,17 @@ import matplotlib.pyplot as plt
 import math
 import os
 
+__NAME__ = "Stats"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Stats",
-    "Info": {
-        "Help": "To Get Today Chat Messages Stats!",
-        "Commands": {
-            "{CMD}CStats": {
-                "Help": "Get Chat Stats",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-        },
-    },
+    "Help": "To Get Today Chat Messages Stats!",
+    "Commands": {
+        "{CMD}CStats": {
+            "Help": "Get Chat Stats",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "stats": """
