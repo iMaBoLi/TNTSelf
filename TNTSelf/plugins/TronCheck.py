@@ -1,22 +1,19 @@
 from TNTSelf import client
 import requests
 
+__NAME__ = "Tron Checker"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Tron Checker",
-    "Info": {
-        "Help": "Check Tron Transaction Or Address Status!",
-        "Commands": {
-            "{CMD}CTron": {
-                "Help": "Check Tron Transaction Status",
-            },
-            "{CMD}TronAddr": {
-                "Help": "Check Tron Wallet Status",
-            },
+    "Help": "Check Tron Transaction Or Address Status!",
+    "Commands": {
+        "{CMD}CTron": {
+            "Help": "Check Tron Transaction Status"
         },
-    },
+        "{CMD}TronAddr": {
+            "Help": "Check Tron Wallet Status"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "trx_status": "**Transaction Status:** `{}`\n**Amount:** `{}` TRX",
