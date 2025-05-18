@@ -3,24 +3,25 @@ import cv2
 import qrcode
 import os
 
+__NAME__ = "QrCode"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "QrCode",
-    "Info": {
-        "Help": "To Create And Read Qr Codes!",
-        "Commands": {
-            "{CMD}SQrCode": {
-                "Help": "To Create QrCode",
-                "Reply": ["Text"],
-            },
-            "{CMD}RQrCode": {
-                "Help": "To Read QrCode",
-                "Reply": ["Photo"],
-            },
+    "Help": "To Create And Read Qr Codes!",
+    "Commands": {
+        "{CMD}SQrCode": {
+            "Help": "To Create QrCode",
+            "Reply": [
+                "Text"
+            ]
         },
-    },
+        "{CMD}RQrCode": {
+            "Help": "To Read QrCode",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "caption": "**{STR} The QrCode Image Is Created!**",
