@@ -2,22 +2,19 @@ from TNTSelf import client
 from telethon import Button
 from jdatetime import datetime
 
+__NAME__ = "Panel"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Panel",
-    "Info": {
-        "Help": "To Get Panel To Setting Self!",
-        "Commands": {
-            "{CMD}Panel": {
-                "Help": "To Get Panel",
-            },
-            "{CMD}PanelPv": {
-                "Help": "To Get Panel In Your Saved Message",
-            },
+    "Help": "To Get Panel To Setting Self!",
+    "Commands": {
+        "{CMD}Panel": {
+            "Help": "To Get Panel"
         },
-    },
+        "{CMD}PanelPv": {
+            "Help": "To Get Panel In Your Saved Message"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "changeturn":  "**➜ The {} Has Been {}!**",
