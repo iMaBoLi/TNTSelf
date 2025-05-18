@@ -8,7 +8,7 @@ __INFO__ = {
     "Help": "To Get Help About Self Commands!",
     "Commands": {
         "{CMD}Help": {
-            "Help": "To Get Help Panel!",
+            "Help": "To Get Help Panel",
         },
         "{CMD}Help <Name>": {
             "Help": "To Get Help Of Plugin",
@@ -235,7 +235,7 @@ async def inlinehelp(event):
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = client.functions.chunker(buttons, [3,2])
+    buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
@@ -246,7 +246,7 @@ async def callhelp(event):
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = client.functions.chunker(buttons, [3,2])
+    buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
