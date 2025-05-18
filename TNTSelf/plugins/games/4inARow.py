@@ -3,19 +3,16 @@ from telethon import events, Button
 import secrets
 import random
 
+__NAME__ = "4inARow"
 __INFO__ = {
-    "Category": "Games",
-    "Name": "4inARow",
-    "Info": {
-        "Help": "To Create 4-In-A-Row Game And Play With Friends!",
-        "Commands": {
-            "{CMD}GM4inARow": {
-                "Help": "To Play 4-In-A-Row Game",
-            },
-        },
-    },
+    "Help": "To Create 4-In-A-Row Game And Play With Friends!",
+    "Commands": {
+        "{CMD}GM4inARow": {
+            "Help": "To Play 4-In-A-Row Game"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "creategame": "**🎮 The New 4-In-A-Row Game Is Created!**\n\n**{STR} Click The Button Below To Join To Game:**",
