@@ -1,33 +1,30 @@
 from TNTSelf import client
 
+__NAME__ = "MarkRead"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "MarkRead",
-    "Info": {
-        "Help": "To Mark Read Messages In Chats!",
-        "Commands": {
-            "{CMD}Read <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For This Chat",
-            },
-            "{CMD}ReadMention <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For Mentions",
-            },
-            "{CMD}ReadAll <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For All Chats",
-            },
-            "{CMD}ReadPv <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For Pvs",
-            },
-            "{CMD}ReadGp <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For Groups",
-            },
-            "{CMD}ReadCh <On-Off>": {
-                "Help": "To Turn On-Off Mark Read For Channels",
-            },
+    "Help": "To Mark Read Messages In Chats!",
+    "Commands": {
+        "{CMD}Read <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For This Chat"
         },
-    },
+        "{CMD}ReadMention <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For Mentions"
+        },
+        "{CMD}ReadAll <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For All Chats"
+        },
+        "{CMD}ReadPv <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For Pvs"
+        },
+        "{CMD}ReadGp <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For Groups"
+        },
+        "{CMD}ReadCh <On-Off>": {
+            "Help": "To Turn On-Off Mark Read For Channels"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "markchat": "**{STR} The MarkRead Mode For This Chat Has Been {}!**",
