@@ -7,22 +7,19 @@ import os
 import secrets
 import random
 
+__NAME__ = "Pinterest"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Pinterest",
-    "Info": {
-        "Help": "To Search And Download Images From Pinterest!",
-        "Commands": {
-            "{CMD}SPin <query>": {
-                "Help": "To Search Images",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-        },
-    },
+    "Help": "To Search And Download Images From Pinterest!",
+    "Commands": {
+        "{CMD}SPin <query>": {
+            "Help": "To Search Images",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notsearch": "**{STR} The Pinterest Images For Query** ( `{}` ) **Is Not Founded!**",
