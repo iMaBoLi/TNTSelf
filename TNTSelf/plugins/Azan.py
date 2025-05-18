@@ -3,22 +3,19 @@ from jdatetime import datetime
 import requests
 import os
 
+__NAME__ = "Azan"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Azan",
-    "Info": {
-        "Help": "To Get Azan Time In City!",
-        "Commands": {
-            "{CMD}SAzan <City>": {
-                "Help": "To Get Azan Time",
-                "Input": {
-                    "<City>": "City Name ( Farsi )",
-                },
-            },
-        },
-    },
+    "Help": "To Get Azan Time In City!",
+    "Commands": {
+        "{CMD}SAzan <City>": {
+            "Help": "To Get Azan Time",
+            "Input": {
+                "<City>": "City Name ( Farsi )"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcity": "**{STR} The City With Name** ( `{}` ) **Is Not Founded!**",
