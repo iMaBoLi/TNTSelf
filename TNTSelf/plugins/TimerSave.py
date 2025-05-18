@@ -1,19 +1,16 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Timer Save"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Timer Save",
-    "Info": {
-        "Help": "To Save Timer Medias In Your Pv!",
-        "Commands": {
-            "{CMD}TSave <On-Off>": {
-                "Help": "To Turn On-Off Timer Media Save",
-            },
-        },
-    },
+    "Help": "To Save Timer Medias In Your Pv!",
+    "Commands": {
+        "{CMD}TSave <On-Off>": {
+            "Help": "To Turn On-Off Timer Media Save"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Downlaod Timer Medias Has Been {}!**",
