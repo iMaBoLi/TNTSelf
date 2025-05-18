@@ -3,20 +3,19 @@ from PIL import Image, ImageDraw
 import numpy as np
 import os
 
+__NAME__ = "Round Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Round Photo",
-    "Info": {
-        "Help": "To Create Round Sticker For Photo!",
-        "Commands": {
-            "{CMD}RPhoto": {
-                "Help": "To Create Round",
-                "Reply": ["Photo"]
-            },
-        },
-    },
+    "Help": "To Create Round Sticker For Photo!",
+    "Commands": {
+        "{CMD}RPhoto": {
+            "Help": "To Create Round",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(command="RPhoto")
 async def roundphoto(event):
