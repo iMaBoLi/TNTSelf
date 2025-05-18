@@ -1,40 +1,37 @@
 from TNTSelf import client
 import time
 
+__NAME__ = "Timer"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Timer",
-    "Info": {
-        "Help": "To Manage Saved Timers In Self!",
-        "Commands": {
-            "{CMD}NewTimer <Name>": {
-                "Help": "To Create New Timer",
-                "Input": {
-                    "<Name>": "Name For Timer",
-                },
-            },
-            "{CMD}DelTimer <Name>": {
-                "Help": "To Delete Saved Timer",
-                "Input": {
-                    "<Name>": "Name For Timer",
-                },
-            },
-            "{CMD}GetTimer <Name>": {
-                "Help": "To Getting Saved Timer",
-                "Input": {
-                    "<Name>": "Name For Timer",
-                },
-            },
-            "{CMD}TimerList": {
-                "Help": "To Getting Timer List",
-            },
-            "{CMD}CleanTimerList": {
-                "Help": "To Cleaning Timer List",
-            },
+    "Help": "To Manage Saved Timers In Self!",
+    "Commands": {
+        "{CMD}NewTimer <Name>": {
+            "Help": "To Create New Timer",
+            "Input": {
+                "<Name>": "Name For Timer"
+            }
         },
-    },
+        "{CMD}DelTimer <Name>": {
+            "Help": "To Delete Saved Timer",
+            "Input": {
+                "<Name>": "Name For Timer"
+            }
+        },
+        "{CMD}GetTimer <Name>": {
+            "Help": "To Getting Saved Timer",
+            "Input": {
+                "<Name>": "Name For Timer"
+            }
+        },
+        "{CMD}TimerList": {
+            "Help": "To Getting Timer List"
+        },
+        "{CMD}CleanTimerList": {
+            "Help": "To Cleaning Timer List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The Timer White Name** ( {} ) **Already In Timer List!**",
