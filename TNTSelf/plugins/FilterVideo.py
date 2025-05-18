@@ -2,40 +2,49 @@ from TNTSelf import client
 import os
 import secrets
 
+__NAME__ = "Filter Filter"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Filter Filter",
-    "Info": {
-        "Help": "To Adding Filters To Video!",
-        "Commands": {
-            "{CMD}SVBw": {
-                "Help": "To Add Black White Filter",
-                "Reply": ["Video"],
-            },
-            "{CMD}SVBlur": {
-                "Help": "To Add Blurred Filter",
-                "Reply": ["Video"],
-            },
-            "{CMD}SVInvert": {
-                "Help": "To Add Inverted Color Filter",
-                "Reply": ["Video"],
-            },
-            "{CMD}SVContrast": {
-                "Help": "To Add High Contrast Filter",
-                "Reply": ["Video"],
-            },
-            "{CMD}SVGray": {
-                "Help": "To Add Gray Filter",
-                "Reply": ["Video"],
-            },
-            "{CMD}SVMirror": {
-                "Help": "To Add Mirrored Filter",
-                "Reply": ["Video"],
-            },
+    "Help": "To Adding Filters To Video!",
+    "Commands": {
+        "{CMD}SVBw": {
+            "Help": "To Add Black White Filter",
+            "Reply": [
+                "Video"
+            ]
         },
-    },
+        "{CMD}SVBlur": {
+            "Help": "To Add Blurred Filter",
+            "Reply": [
+                "Video"
+            ]
+        },
+        "{CMD}SVInvert": {
+            "Help": "To Add Inverted Color Filter",
+            "Reply": [
+                "Video"
+            ]
+        },
+        "{CMD}SVContrast": {
+            "Help": "To Add High Contrast Filter",
+            "Reply": [
+                "Video"
+            ]
+        },
+        "{CMD}SVGray": {
+            "Help": "To Add Gray Filter",
+            "Reply": [
+                "Video"
+            ]
+        },
+        "{CMD}SVMirror": {
+            "Help": "To Add Mirrored Filter",
+            "Reply": [
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "addingfilter": "**{STR} Download Video Completed!**\n\n`{STR} Adding Filter {} ...`",
