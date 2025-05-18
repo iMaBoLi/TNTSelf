@@ -3,30 +3,31 @@ from telethon import functions, types
 import os
 import secrets
 
+__NAME__ = "Video Shot"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Video Shot",
-    "Info": {
-        "Help": "To Take Screen Shot From Your Videos!",
-        "Commands": {
-            "{CMD}VShot <Time>": {
-                "Help": "To Take Shot From Time",
-                "Input": {
-                    "<Time>": "Time For Take",
-                },
-                "Reply": ["Video"],
+    "Help": "To Take Screen Shot From Your Videos!",
+    "Commands": {
+        "{CMD}VShot <Time>": {
+            "Help": "To Take Shot From Time",
+            "Input": {
+                "<Time>": "Time For Take"
             },
-            "{CMD}VShot -<Count>": {
-                "Help": "To Take Multi Shots",
-                "Input": {
-                    "<Count>": "Count Of Shots",
-                },
-                "Reply": ["Video"],
-            },
+            "Reply": [
+                "Video"
+            ]
         },
-    },
+        "{CMD}VShot -<Count>": {
+            "Help": "To Take Multi Shots",
+            "Input": {
+                "<Count>": "Count Of Shots"
+            },
+            "Reply": [
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notduration": "**{STR} The Video Is Not Have Duration!**",
