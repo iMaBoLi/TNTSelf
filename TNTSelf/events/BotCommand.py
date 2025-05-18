@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import events, errors
 from traceback import format_exc
 import asyncio
+import time
 
 def BotCommand(
     pattern=None,
@@ -23,6 +24,7 @@ def BotCommand(
                         "Expires": 0,
                         "Runned": False,
                         "Phone": 0,
+                        "ExTime": time.time()
                     }
                     client.DB.set_key(event.sender_id, SELFINFO)
                 await func(event)
