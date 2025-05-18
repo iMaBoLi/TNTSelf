@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Clean Gifs"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Clean Gifs",
-    "Info": {
-        "Help": "To Clean Recent Saved Gifs!",
-        "Commands": {
-            "{CMD}CGifs": {
-                "Help": "To Delete Gifs",
-            },
-        },
-    },
+    "Help": "To Clean Recent Saved Gifs!",
+    "Commands": {
+        "{CMD}CGifs": {
+            "Help": "To Delete Gifs"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "cleaning": "**{STR} The Saved Gifs Is Cleaning ...**",
