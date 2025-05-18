@@ -3,36 +3,40 @@ from telethon import functions
 from .Variebels import add_items
 import random
 
+__NAME__ = "Comment"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Comment",
-    "Info": {
-        "Help": "To Manage Auto Comment In The Channel Messages!",
-        "Commands": {
-            "{CMD}Comment <On-Off>": {
-                "Help": "To Turn On-Off Comment Message",
-            },
-            "{CMD}SetComment": {
-                "Help": "To Set Comment Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART"],
-            },
-            "{CMD}DelComment": {
-                "Help": "To Delete Comment Message",
-            },
-            "{CMD}GetComment": {
-                "Help": "To Getting Comment Message",
-            },
-            "{CMD}CommentList": {
-                "Help": "To Getting Comment List",
-            },
-            "{CMD}CleanCommentList": {
-                "Help": "To Cleaning Comment List",
-            },
+    "Help": "To Manage Auto Comment In The Channel Messages!",
+    "Commands": {
+        "{CMD}Comment <On-Off>": {
+            "Help": "To Turn On-Off Comment Message"
         },
-    },
+        "{CMD}SetComment": {
+            "Help": "To Set Comment Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART"
+            ]
+        },
+        "{CMD}DelComment": {
+            "Help": "To Delete Comment Message"
+        },
+        "{CMD}GetComment": {
+            "Help": "To Getting Comment Message"
+        },
+        "{CMD}CommentList": {
+            "Help": "To Getting Comment List"
+        },
+        "{CMD}CleanCommentList": {
+            "Help": "To Cleaning Comment List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Comment Mode Has Been {}!**",
