@@ -1,19 +1,16 @@
 from TNTSelf import client
 from .Variebels import add_items
 
+__NAME__ = "Auto Edit"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Auto Edit",
-    "Info": {
-        "Help": "To Edit And Add Variebels To Messages!",
-        "Commands": {
-            "{CMD}AutoEdit <On-Off>": {
-                "Help": "To Turn On-Off Auto Edit"
-            },
-        },
-    },
+    "Help": "To Edit And Add Variebels To Messages!",
+    "Commands": {
+        "{CMD}AutoEdit <On-Off>": {
+            "Help": "To Turn On-Off Auto Edit"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Edit Mode Has Been {}!**",
