@@ -3,30 +3,27 @@ from telethon import functions, types, Button
 import asyncio, random
 import os
 
+__NAME__ = "Echo"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Echo",
-    "Info": {
-        "Help": "To Setting Echo Users And Send User Messages!",
-        "Commands": {
-            "{CMD}AddEcho": {
-                "Help": "To Add User On Echo List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelEcho": {
-                "Help": "To Delete User From Echo List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}EchoList": {
-                "Help": "To Getting Echo List",
-            },
-            "{CMD}CleanEchoList": {
-                "Help": "To Clean Echo List",
-            },
+    "Help": "To Setting Echo Users And Send User Messages!",
+    "Commands": {
+        "{CMD}AddEcho": {
+            "Help": "To Add User On Echo List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelEcho": {
+            "Help": "To Delete User From Echo List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}EchoList": {
+            "Help": "To Getting Echo List"
+        },
+        "{CMD}CleanEchoList": {
+            "Help": "To Clean Echo List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "where": "**{STR} Select You Want This Echo User To Be Saved For Where:**",
