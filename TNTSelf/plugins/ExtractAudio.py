@@ -3,20 +3,19 @@ from telethon import types
 import secrets
 import os
 
+__NAME__ = "Extract Audio"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Extract Audio",
-    "Info": {
-        "Help": "To Extraxt Audio From Video!",
-        "Commands": {
-            "{CMD}ExAudio": {
-                "Help": "To Exctract Audio",
-                "Reply": ["Video"],
-            },
-        },
-    },
+    "Help": "To Extraxt Audio From Video!",
+    "Commands": {
+        "{CMD}ExAudio": {
+            "Help": "To Exctract Audio",
+            "Reply": [
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "exing": "**{STR} Extracting Audio From Video ...**",
