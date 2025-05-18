@@ -2,23 +2,22 @@ from TNTSelf import client
 import image_slicer
 import os
 
+__NAME__ = "Image Slicer"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Image Slicer",
-    "Info": {
-        "Help": "To Create Slice Images With Tiles!",
-        "Commands": {
-            "{CMD}SSlice <Count>": {
-                "Help": "To Slice Image",
-                "Input": {
-                    "<Count>": "Number For Tiles",
-                },
-                "Reply": ["Photo"]
+    "Help": "To Create Slice Images With Tiles!",
+    "Commands": {
+        "{CMD}SSlice <Count>": {
+            "Help": "To Slice Image",
+            "Input": {
+                "<Count>": "Number For Tiles"
             },
-        },
-    },
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "slice": "**{STR} The Photo Was Sliced To** ( `{}` ) **Tiles!**"
