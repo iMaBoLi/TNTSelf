@@ -1,28 +1,25 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "User Info"
 __INFO__ = {
-    "Category": "Users",
-    "Name": "User Info",
-    "Info": {
-        "Help": "To Get Information Of Users!",
-        "Commands": {
-            "{CMD}UInfo": {
-                "Help": "To Get User Info",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}UID": {
-                "Help": "To Get User ID",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}UProfile": {
-                "Help": "To Get User Profile",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
+    "Help": "To Get Information Of Users!",
+    "Commands": {
+        "{CMD}UInfo": {
+            "Help": "To Get User Info",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}UID": {
+            "Help": "To Get User ID",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}UProfile": {
+            "Help": "To Get User Profile",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "info": "**{STR} User Info:**\n\n**{STR} Mention:** ( {} )\n**{STR} ID:** ( `{}` )\n**{STR} First Name:** ( `{}` )\n**{STR} Last Name:** ( `{}` )\n**{STR} Username :** ( `{}` )\n**{STR} Birthday:** ( `{}` )\n**{STR} Location:** ( `{}` )\n**{STR} Status:** ( `{}` )\n**{STR} Common Chats:** ( `{}` )\n**{STR} Bio:** ( `{}` )",
