@@ -1,22 +1,19 @@
 from TNTSelf import client
 import wikipedia
 
+__NAME__ = "Wikipedia"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Wikipedia",
-    "Info": {
-        "Help": "To Search A Note On Wikipedia!",
-        "Commands": {
-            "{CMD}SWiki <Text>": {
-                "Help": "To Search On Wikipedia",
-                "Input": {
-                    "<Text>": "Text For Search",
-                },
-            },
-        },
-    },
+    "Help": "To Search A Note On Wikipedia!",
+    "Commands": {
+        "{CMD}SWiki <Text>": {
+            "Help": "To Search On Wikipedia",
+            "Input": {
+                "<Text>": "Text For Search"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The Wikipedia For** ( `{}` ) **Is Not Found!**",
