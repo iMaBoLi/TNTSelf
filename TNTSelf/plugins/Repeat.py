@@ -4,12 +4,12 @@ __NAME__ = "Repeat"
 __INFO__ = {
     "Help": "To Setting Repeater And Send Messages Again!",
     "Commands": {
-        "{CMD}Repeat <On-Off>": null,
-        "{CMD}RepeatAll <On-Off>": null,
-        "{CMD}NewRepeat <Text>": null,
-        "{CMD}DelRepeat <Text>": null,
-        "{CMD}RepeatList": null,
-        "{CMD}CleanRepeatList": null
+        "{CMD}Repeat <On-Off>": {},
+        "{CMD}RepeatAll <On-Off>": {},
+        "{CMD}NewRepeat <Text>": {},
+        "{CMD}DelRepeat <Text>": {},
+        "{CMD}RepeatList": {},
+        "{CMD}CleanRepeatList": {}
     }
 }
 client.HELP.update({__NAME__: __INFO__})
