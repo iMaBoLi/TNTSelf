@@ -1,29 +1,26 @@
 from TNTSelf import client
 
+__NAME__ = "Pv Mute"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Pv Mute",
-    "Info": {
-        "Help": "To Manage Users On MutePv List!",
-        "Commands": {
-            "{CMD}AddMutePv": {
-                "Help": "To Add User On MutePv List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelMutePv": {
-                "Help": "To Delete User From MutePv List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}MutePvList": {
-                "Help": "To Getting MutePv List",
-            },
-            "{CMD}CleanMutePvList": {
-                "Help": "To Clean MutePv List",
-            },
+    "Help": "To Manage Users On MutePv List!",
+    "Commands": {
+        "{CMD}AddMutePv": {
+            "Help": "To Add User On MutePv List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelMutePv": {
+            "Help": "To Delete User From MutePv List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}MutePvList": {
+            "Help": "To Getting MutePv List"
+        },
+        "{CMD}CleanMutePvList": {
+            "Help": "To Clean MutePv List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The User** ( {} ) **Already In MutePv List!**",
