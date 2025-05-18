@@ -20,7 +20,7 @@ async def checkexpires():
             data["Expires"] = 0
             client.DB.set_key(userid, data)
         if data["Expires"] > 0 and data["Runned"]:
-            if (time.time() - data["ExTime"]) <= 60:
+            if round(time.time() - data["ExTime"]) <= 59:
                 continue
             data["ExTime"] = time.time()
             data["Expires"] -= 1
