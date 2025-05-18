@@ -3,36 +3,46 @@ from telethon import events, functions
 from .Variebels import add_items
 import random
 
+__NAME__ = "GoodBy"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "GoodBy",
-    "Info": {
-        "Help": "To Manage Auto GoodBy In The Chats!",
-        "Commands": {
-            "{CMD}Goodby <On-Off>": {
-                "Help": "To Turn On-Off Goodby Message",
-            },
-            "{CMD}SetGoodby": {
-                "Help": "To Set Goodby Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART", "NAME", "MENTION", "USERNAME", "TITLE", "CHATUSERNAME", "COUNT"],
-            },
-            "{CMD}DelGoodby": {
-                "Help": "To Delete Goodby Message",
-            },
-            "{CMD}GetGoodby": {
-                "Help": "To Getting Goodby Message",
-            },
-            "{CMD}GoodbyList": {
-                "Help": "To Getting Goodby List",
-            },
-            "{CMD}CleanGoodbyList": {
-                "Help": "To Cleaning Goodby List",
-            },
+    "Help": "To Manage Auto GoodBy In The Chats!",
+    "Commands": {
+        "{CMD}Goodby <On-Off>": {
+            "Help": "To Turn On-Off Goodby Message"
         },
-    },
+        "{CMD}SetGoodby": {
+            "Help": "To Set Goodby Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME",
+                "TITLE",
+                "CHATUSERNAME",
+                "COUNT"
+            ]
+        },
+        "{CMD}DelGoodby": {
+            "Help": "To Delete Goodby Message"
+        },
+        "{CMD}GetGoodby": {
+            "Help": "To Getting Goodby Message"
+        },
+        "{CMD}GoodbyList": {
+            "Help": "To Getting Goodby List"
+        },
+        "{CMD}CleanGoodbyList": {
+            "Help": "To Cleaning Goodby List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The GoodBy Mode Has Been {}!**",
