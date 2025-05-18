@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import events, functions
 
+__NAME__ = "Auto Leave"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Auto Leave",
-    "Info": {
-        "Help": "To Manage Auto Leave To Joined Chats!",
-        "Commands": {
-            "{CMD}AutoLeave <On-Off>": {
-                "Help": "To Turn On-Off Auto Leave",
-            },
-        },
-    },
+    "Help": "To Manage Auto Leave To Joined Chats!",
+    "Commands": {
+        "{CMD}AutoLeave <On-Off>": {
+            "Help": "To Turn On-Off Auto Leave"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Leave Mode Has Been {}!**",
