@@ -33,7 +33,7 @@ STRINGS = {
 
 CATEGORYS = {
     "Setting": [
-        ["Help", "Panel"]
+        ["Help", "Panel"],
         ["Self"],
         ["Ping"], 
         ["Lists", "Manage"],
