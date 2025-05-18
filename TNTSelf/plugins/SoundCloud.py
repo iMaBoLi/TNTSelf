@@ -5,40 +5,37 @@ from datetime import datetime, timezone
 import requests
 import os
 
+__NAME__ = "SoundCloud"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "SoundCloud",
-    "Info": {
-        "Help": "To Manage And Download SoundCloud Medias!",
-        "Commands": {
-            "{CMD}SetSCKey <Key>": {
-                "Help": "To Set SoundCloud AuthKey",
-                "Input": {
-                    "<Key>": "AuthKey Of Account",
-                },
-            },
-            "{CMD}SCSearch <query>": {
-                "Help": "To Search Tracks",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-            "{CMD}SCTrack <trackid>": {
-                "Help": "To Get Track Info",
-                "Input": {
-                    "<trackid>": "ID For Track",
-                },
-            },
-            "{CMD}SCUser <trackid>": {
-                "Help": "To Get Track Info",
-                "Input": {
-                    "<trackid>": "ID For Track",
-                },
-            },
+    "Help": "To Manage And Download SoundCloud Medias!",
+    "Commands": {
+        "{CMD}SetSCKey <Key>": {
+            "Help": "To Set SoundCloud AuthKey",
+            "Input": {
+                "<Key>": "AuthKey Of Account"
+            }
         },
-    },
+        "{CMD}SCSearch <query>": {
+            "Help": "To Search Tracks",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        },
+        "{CMD}SCTrack <trackid>": {
+            "Help": "To Get Track Info",
+            "Input": {
+                "<trackid>": "ID For Track"
+            }
+        },
+        "{CMD}SCUser <trackid>": {
+            "Help": "To Get Track Info",
+            "Input": {
+                "<trackid>": "ID For Track"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invkey": "**{STR} The SoundCloud Auth Key** ( `{}` ) **Is Invalid!**",
