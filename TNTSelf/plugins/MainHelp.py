@@ -89,7 +89,7 @@ CATEGORYS = {
         "User Info", "Get Profiles", "Get Stories", "Copy Profile"
     ],
     "Games": [
-        "Doz",
+        "Doz", "4inARow",
     ],
     "Variebels": list(VARIEBELS.keys()),
 }
