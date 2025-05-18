@@ -1,28 +1,25 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Chat Info"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Chat Info",
-    "Info": {
-        "Help": "To Get Information Of Chats!",
-        "Commands": {
-            "{CMD}CHInfo": {
-                "Help": "To Get Chat Info",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}CHID": {
-                "Help": "To Get Chat ID",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}CHProfile": {
-                "Help": "To Get Chat Profile",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
+    "Help": "To Get Information Of Chats!",
+    "Commands": {
+        "{CMD}CHInfo": {
+            "Help": "To Get Chat Info",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
         },
-    },
+        "{CMD}CHID": {
+            "Help": "To Get Chat ID",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}CHProfile": {
+            "Help": "To Get Chat Profile",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "info": "**{STR} {} Info:**\n\n**{STR} ID:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Username :** ( `{}` )\n\n**{STR} Members Count:** ( `{}` )\n**{STR} Administrators Count:** ( `{}` )\n**{STR} Bots Count:** ( `{}` )\n**{STR} Onlines Count:** ( `{}` )\n**{STR} Banned Count:** ( `{}` )\n**{STR} Kicked Count:** ( `{}` )\n**{STR} Description:** ( `{}` )",
