@@ -3,20 +3,19 @@ from PIL import Image, ImageOps
 from PIL.ImageFilter import BLUR, CONTOUR, DETAIL, EDGE_ENHANCE_MORE, EMBOSS, SMOOTH_MORE, SHARPEN
 import os
 
+__NAME__ = "Bw Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Bw Photo",
-    "Info": {
-        "Help": "To Convert Photo To Black White!",
-        "Commands": {
-            "{CMD}SPBw": {
-                "Help": "To Convert Black White",
-                "Reply": ["Photo"]
-            },
-        },
-    },
+    "Help": "To Convert Photo To Black White!",
+    "Commands": {
+        "{CMD}SPBw": {
+            "Help": "To Convert Black White",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 __INFO__ = {
     "Category": "Convert",
     "Name": "Filter Photo",
@@ -34,7 +33,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "bw": "**{STR} The Photo Converted To Black White!**",
