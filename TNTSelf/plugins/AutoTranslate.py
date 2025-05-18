@@ -1,25 +1,22 @@
 from TNTSelf import client
 from deep_translator import GoogleTranslator
 
+__NAME__ = "Auto Translate"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Auto Translate",
-    "Info": {
-        "Help": "To Translate Your Texts And Edit Messages!",
-        "Commands": {
-            "{CMD}AutoTr <On-Off>": {
-                "Help": "To Turn On-Off Auto Translate"
-            },
-            "{CMD}SetTrLang <Lang>": {
-                "Help": "To Set Translate Language",
-                "Input": {
-                    "<Lang>": "Language For Set",
-                },
-            },
+    "Help": "To Translate Your Texts And Edit Messages!",
+    "Commands": {
+        "{CMD}AutoTr <On-Off>": {
+            "Help": "To Turn On-Off Auto Translate"
         },
-    },
+        "{CMD}SetTrLang <Lang>": {
+            "Help": "To Set Translate Language",
+            "Input": {
+                "<Lang>": "Language For Set"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Translate Mode Has Been {}!**",
