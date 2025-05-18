@@ -2,28 +2,33 @@ from TNTSelf import client
 from telethon import types
 import os
 
+__NAME__ = "Convert Video"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Convert Video",
-    "Info": {
-        "Help": "To Convert Video And Gif Formats!",
-        "Commands": {
-            "{CMD}ToVideo": {
-                "Help": "To Convert VideoNote To Video",
-                "Reply": ["VideoNote"],
-            },
-            "{CMD}ToVNote": {
-                "Help": "To Convert Video To VideoNote",
-                "Reply": ["Video"],
-            },
-            "{CMD}ToGif": {
-                "Help": "To Convert Video Or VideoNote Or VSticker To Gif",
-                "Reply": ["Video", "VideoNote", "VideoSticker"],
-            },
+    "Help": "To Convert Video And Gif Formats!",
+    "Commands": {
+        "{CMD}ToVideo": {
+            "Help": "To Convert VideoNote To Video",
+            "Reply": [
+                "VideoNote"
+            ]
         },
-    },
+        "{CMD}ToVNote": {
+            "Help": "To Convert Video To VideoNote",
+            "Reply": [
+                "Video"
+            ]
+        },
+        "{CMD}ToGif": {
+            "Help": "To Convert Video Or VideoNote Or VSticker To Gif",
+            "Reply": [
+                "Video",
+                "VideoNote",
+                "VideoSticker"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "tovideo": "**{STR} The Video Note Converted To Video!**",
