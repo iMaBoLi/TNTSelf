@@ -1,24 +1,21 @@
 from TNTSelf import client
 
+__NAME__ = "Self"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Self",
-    "Info": {
-        "Help": "To Active Or Deactive Self!",
-        "Commands": {
-            "{CMD}SelfAll <On-Off>": {
-                "Help": "To Turn On-Off Self On All Chats"
-            },
-            "{CMD}Self <On-Off>": {
-                "Help": "To Turn On-Off Self In This Chat"
-            },
-            "{CMD}Status": {
-                "Help": "To Get Self Status"
-            },
+    "Help": "To Active Or Deactive Self!",
+    "Commands": {
+        "{CMD}SelfAll <On-Off>": {
+            "Help": "To Turn On-Off Self On All Chats"
         },
-    },
+        "{CMD}Self <On-Off>": {
+            "Help": "To Turn On-Off Self In This Chat"
+        },
+        "{CMD}Status": {
+            "Help": "To Get Self Status"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "allchange": "**{STR} The Self Has Been {} In All Chats!**",
