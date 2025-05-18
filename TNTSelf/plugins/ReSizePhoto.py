@@ -3,14 +3,23 @@ from PIL import Image
 import os
 import secrets
 
+__NAME__ = "ReSize Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "ReSize Photo",
-    "Info": {
-        "Help": "To ReSize And Setting Size For Your Photos!",
-        "Commands": {
-            "{CMD}SReSize <Width>-<Height>": {
-                "Help": "To ReSize Photo",
+    "Help": "To ReSize And Setting Size For Your Photos!",
+    "Commands": {
+        "{CMD}SReSize <Width>-<Height>": {
+            "Help": "To ReSize Photo",
+            "Input": {
+                "<Width>": "Width Size",
+                "<Height>": "Height Size"
+            },
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
+}
+client.HELP.update({__NAME__: __INFO__})                "Help": "To ReSize Photo",
                 "Input": {
                     "<Width>": "Width Size",
                     "<Height>": "Height Size",
@@ -20,7 +29,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "resizephoto": "**{STR} The Photo Has Been Resized Successfully!**\n\n**{STR} Width:** ( `{}` )\n**{STR} Height:** ( `{}` )",
