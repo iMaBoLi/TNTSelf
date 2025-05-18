@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import events, types
 
+__NAME__ = "Anti Edit"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Anti Edit",
-    "Info": {
-        "Help": "To Delete Edited Messages And Send Whitout Edit!",
-        "Commands": {
-            "{CMD}AntiEdit <On-Off>": {
-                "Help": "To Turn On-Off Anti Edit"
-            },
-        },
-    },
+    "Help": "To Delete Edited Messages And Send Whitout Edit!",
+    "Commands": {
+        "{CMD}AntiEdit <On-Off>": {
+            "Help": "To Turn On-Off Anti Edit"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Anti Edit Mode Has Been {}!**"
