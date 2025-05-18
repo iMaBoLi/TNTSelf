@@ -1,31 +1,28 @@
 from TNTSelf import client
 import requests, os
 
+__NAME__ = "Ocr"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Ocr",
-    "Info": {
-        "Help": "To Extract Text From Your Photos!",
-        "Commands": {
-            "{CMD}SetOcrKey <Key>": {
-                "Help": "To Setting OcrApi Key",
-                "Input": {
-                    "<Key>": "OcrApi Key",
-                },
-            },
-            "{CMD}Ocr <Lang>": {
-                "Help": "To Get Ocr Text",
-                "Input": {
-                    "<Lang>": "Ocr Language",
-                },
-            },
-            "{CMD}OcrLangs": {
-                "Help": "To Get Ocr Languages",
-            },
+    "Help": "To Extract Text From Your Photos!",
+    "Commands": {
+        "{CMD}SetOcrKey <Key>": {
+            "Help": "To Setting OcrApi Key",
+            "Input": {
+                "<Key>": "OcrApi Key"
+            }
         },
-    },
+        "{CMD}Ocr <Lang>": {
+            "Help": "To Get Ocr Text",
+            "Input": {
+                "<Lang>": "Ocr Language"
+            }
+        },
+        "{CMD}OcrLangs": {
+            "Help": "To Get Ocr Languages"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setapi": "**{STR} The Ocr ApiKey** ( `{}` ) **Has Been Saved!**",
