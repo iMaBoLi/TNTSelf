@@ -2,20 +2,19 @@ from TNTSelf import client
 from PIL import Image, ImageOps
 import os
 
+__NAME__ = "Invert Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Invert Photo",
-    "Info": {
-        "Help": "To Invert Colors For Your Photo!",
-        "Commands": {
-            "{CMD}SInvert": {
-                "Help": "To Invert Photo",
-                "Reply": ["Photo"]
-            },
-        },
-    },
+    "Help": "To Invert Colors For Your Photo!",
+    "Commands": {
+        "{CMD}SInvert": {
+            "Help": "To Invert Photo",
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invert": "**{STR} The Photo Colors Has Been Inverted!**"
