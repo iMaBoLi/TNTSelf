@@ -4,29 +4,29 @@ from speechmatics.batch_client import BatchClient
 from httpx import HTTPStatusError
 import os
 
+__NAME__ = "SpeechText"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "SpeechText",
-    "Info": {
-        "Help": "To Convert Your Voice And Speech To Text!",
-        "Commands": {
-            "{CMD}SetSpeechKey <Key>": {
-                "Help": "To Setting Speech Text Key",
-                "Input": {
-                    "<Key>": "Speec Text Key",
-                },
-            },
-            "{CMD}SSpeech <Lang>": {
-                "Help": "To Convert To Text",
-                "Input": {
-                    "<Lang>": "Text Language",
-                },
-                "Reply": ["Music", "Voice"],
-            },
+    "Help": "To Convert Your Voice And Speech To Text!",
+    "Commands": {
+        "{CMD}SetSpeechKey <Key>": {
+            "Help": "To Setting Speech Text Key",
+            "Input": {
+                "<Key>": "Speec Text Key"
+            }
         },
-    },
+        "{CMD}SSpeech <Lang>": {
+            "Help": "To Convert To Text",
+            "Input": {
+                "<Lang>": "Text Language"
+            },
+            "Reply": [
+                "Music",
+                "Voice"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setapi": "**{STR} The Speech Text ApiKey** ( `{}` ) **Has Been Saved!**",
