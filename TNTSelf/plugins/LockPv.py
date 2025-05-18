@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions
 
+__NAME__ = "LockPv"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "LockPv",
-    "Info": {
-        "Help": "To Lock Pv And Block Users In Pv!",
-        "Commands": {
-            "{CMD}LockPv <On-Off>": {
-                "Help": "To Turn On-Off Lock Pv",
-            },
-        },
-    },
+    "Help": "To Lock Pv And Block Users In Pv!",
+    "Commands": {
+        "{CMD}LockPv <On-Off>": {
+            "Help": "To Turn On-Off Lock Pv"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Lock Pv Mode Has Been {}!**"
