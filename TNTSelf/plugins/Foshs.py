@@ -1,27 +1,24 @@
 from TNTSelf import client
 
+__NAME__ = "Foshs"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Foshs",
-    "Info": {
-        "Help": "To Setting Your Foshs List",
-        "Commands": {
-            "{CMD}AddFosh <Text>": {
-                "Help": "To Add Fosh",
-                "Input": {
-                    "<Text>": "Text For Add",
-                },
-            },
-            "{CMD}FoshList": {
-                "Help": "To Get Fosh List",
-            },
-            "{CMD}CleanFoshList": {
-                "Help": "To Clean Fosh List",
-            },
+    "Help": "To Setting Your Foshs List",
+    "Commands": {
+        "{CMD}AddFosh <Text>": {
+            "Help": "To Add Fosh",
+            "Input": {
+                "<Text>": "Text For Add"
+            }
         },
-    },
+        "{CMD}FoshList": {
+            "Help": "To Get Fosh List"
+        },
+        "{CMD}CleanFoshList": {
+            "Help": "To Clean Fosh List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "newadd": "**{STR} The Foshs** ( `{}` ) **Added To Fosh List!**",
