@@ -3,23 +3,22 @@ import os
 import asyncio
 import secrets
 
+__NAME__ = "Collage Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Collage Photo",
-    "Info": {
-        "Help": "To Create Collage Photo For Your Photos!",
-        "Commands": {
-            "{CMD}SCollage <Count>": {
-                "Help": "To Create Collage",
-                "Input": {
-                    "<Count>": "Number For Photos",
-                },
-                "Reply": ["Photo"]
+    "Help": "To Create Collage Photo For Your Photos!",
+    "Commands": {
+        "{CMD}SCollage <Count>": {
+            "Help": "To Create Collage",
+            "Input": {
+                "<Count>": "Number For Photos"
             },
-        },
-    },
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "downphotos": "**{STR} Downloading Selected Photos ...**",
