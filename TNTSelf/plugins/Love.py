@@ -3,59 +3,66 @@ from jdatetime import datetime
 from .Variebels import add_items
 import random
 
+__NAME__ = "Love"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Love",
-    "Info": {
-        "Help": "To Manage Users On Love List And Send Love Message!",
-        "Commands": {
-            "{CMD}AddLove": {
-                "Help": "To Add User On Love List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}DelLove": {
-                "Help": "To Delete User From Love List",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}LoveList": {
-                "Help": "To Getting Love List",
-            },
-            "{CMD}CleanLoveList": {
-                "Help": "To Clean Love List",
-            },
-            "{CMD}SetLove": {
-                "Help": "To Set Love Message",
-                "Reply": ["Message", "Media"],
-                "Vars": ["TIME", "DATE", "HEART", "NAME", "MENTION", "USERNAME"],
-            },
-            "{CMD}DeleteLove": {
-                "Help": "To Delete Love Message",
-            },
-            "{CMD}GetLove": {
-                "Help": "To Getting Love Message",
-            },
-            "{CMD}AddLoveTime <Time>": {
-                "Help": "To Add Time To Love Time List",
-                "Input": {
-                    "<Time>": "Time String Ex -> 23:59",
-                },
-            },
-            "{CMD}DelLoveTime <Time>": {
-                "Help": "To Delete Time From Love Time List",
-                "Input": {
-                    "<Time>": "Time String Ex -> 23:59",
-                },
-            },
-            "{CMD}LoveTimeList": {
-                "Help": "To Getting Love Time List",
-            },
-            "{CMD}CleanLoveTimeList": {
-                "Help": "To Cleaning Love Time List",
-            },
+    "Help": "To Manage Users On Love List And Send Love Message!",
+    "Commands": {
+        "{CMD}AddLove": {
+            "Help": "To Add User On Love List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}DelLove": {
+            "Help": "To Delete User From Love List",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}LoveList": {
+            "Help": "To Getting Love List"
+        },
+        "{CMD}CleanLoveList": {
+            "Help": "To Clean Love List"
+        },
+        "{CMD}SetLove": {
+            "Help": "To Set Love Message",
+            "Reply": [
+                "Message",
+                "Media"
+            ],
+            "Vars": [
+                "TIME",
+                "DATE",
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME"
+            ]
+        },
+        "{CMD}DeleteLove": {
+            "Help": "To Delete Love Message"
+        },
+        "{CMD}GetLove": {
+            "Help": "To Getting Love Message"
+        },
+        "{CMD}AddLoveTime <Time>": {
+            "Help": "To Add Time To Love Time List",
+            "Input": {
+                "<Time>": "Time String Ex -> 23:59"
+            }
+        },
+        "{CMD}DelLoveTime <Time>": {
+            "Help": "To Delete Time From Love Time List",
+            "Input": {
+                "<Time>": "Time String Ex -> 23:59"
+            }
+        },
+        "{CMD}LoveTimeList": {
+            "Help": "To Getting Love Time List"
+        },
+        "{CMD}CleanLoveTimeList": {
+            "Help": "To Cleaning Love Time List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Love Mode Has Been {}!**",
