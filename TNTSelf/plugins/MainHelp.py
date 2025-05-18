@@ -213,7 +213,7 @@ async def getcategory(event):
         for plugin in rowplugins:
             pname = f"• {plugin} •"
             rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
-        buttons += rowbuttons
+        buttons.append(rowbuttons)
     #buttons = client.functions.chunker(buttons, [3,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
