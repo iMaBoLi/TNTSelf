@@ -7,23 +7,24 @@ import os
 import time
 import secrets
 
+__NAME__ = "Edit Duration"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Edit Duration",
-    "Info": {
-        "Help": "To Edit Duration Of Music And Videos!",
-        "Commands": {
-            "{CMD}SDuration <Time>": {
-                "Help": "To Set Duration",
-                "Input": {
-                    "<Time>": "Duration Time",
-                },
-                "Reply": ["Video", "Music", "Voice"],
+    "Help": "To Edit Duration Of Music And Videos!",
+    "Commands": {
+        "{CMD}SDuration <Time>": {
+            "Help": "To Set Duration",
+            "Input": {
+                "<Time>": "Duration Time"
             },
-        },
-    },
+            "Reply": [
+                "Video",
+                "Music",
+                "Voice"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 __INFO__ = {
     "Category": "Usage",
     "Name": "Music Info",
@@ -41,7 +42,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "audioduration": "**{STR} The Duration Of This Audio Was Changed To** ( `{}` )",
