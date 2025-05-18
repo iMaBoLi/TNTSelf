@@ -196,9 +196,9 @@ async def callhelp(event):
     text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
     buttons = []
     for category in CATEGORYS:
-        sname = category + " " + CEMOJIS[category]
+        sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunks(buttons, [3,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
@@ -214,7 +214,6 @@ async def getcategory(event):
             pname = f"• {plugin} •"
             rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
         buttons.append(rowbuttons)
-    #buttons = client.functions.chunker(buttons, [3,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
     await event.edit(text=text, buttons=buttons)
