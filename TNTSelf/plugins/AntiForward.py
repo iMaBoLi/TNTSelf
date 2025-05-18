@@ -1,18 +1,15 @@
 from TNTSelf import client
 
+__NAME__ = "Anti Forward"
 __INFO__ = {
-    "Category": "Practical",
-    "Name": "Anti Forward",
-    "Info": {
-        "Help": "To Delete Forwarded Messages And Send Whitout Forward!",
-        "Commands": {
-            "{CMD}AntiForward <On-Off>": {
-                "Help": "To Turn On-Off Anti Forward"
-            },
-        },
-    },
+    "Help": "To Delete Forwarded Messages And Send Whitout Forward!",
+    "Commands": {
+        "{CMD}AntiForward <On-Off>": {
+            "Help": "To Turn On-Off Anti Forward"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Anti Forward Mode Has Been {}!**"
