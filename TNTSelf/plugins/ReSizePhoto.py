@@ -19,16 +19,7 @@ __INFO__ = {
         }
     }
 }
-client.HELP.update({__NAME__: __INFO__})                "Help": "To ReSize Photo",
-                "Input": {
-                    "<Width>": "Width Size",
-                    "<Height>": "Height Size",
-                },
-                "Reply": ["Photo"]
-            },
-        },
-    },
-}
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "resizephoto": "**{STR} The Photo Has Been Resized Successfully!**\n\n**{STR} Width:** ( `{}` )\n**{STR} Height:** ( `{}` )",
