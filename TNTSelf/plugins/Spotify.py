@@ -7,41 +7,38 @@ import requests
 import os
 import json
 
+__NAME__ = "Spotify"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Spotify",
-    "Info": {
-        "Help": "To Manage And Download Spotify Medias!",
-        "Commands": {
-            "{CMD}SetSpotifyKey <clientid>|<clientsecret>": {
-                "Help": "To Set Spotify Credentials",
-                "Input": {
-                    "<clientid>": "Client ID For Spotify",
-                    "<clientsecret>": "Client Secret For Spotify",
-                },
-            },
-            "{CMD}SPSearch <query>": {
-                "Help": "To Search Tracks",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-            "{CMD}SPTrack <trackid>": {
-                "Help": "To Get Track Info",
-                "Input": {
-                    "<trackid>": "ID For Track",
-                },
-            },
-            "{CMD}SPUser <userid>": {
-                "Help": "To Get User Info",
-                "Input": {
-                    "<useird>": "ID Of Spotify User",
-                },
-            },
+    "Help": "To Manage And Download Spotify Medias!",
+    "Commands": {
+        "{CMD}SetSpotifyKey <clientid>|<clientsecret>": {
+            "Help": "To Set Spotify Credentials",
+            "Input": {
+                "<clientid>": "Client ID For Spotify",
+                "<clientsecret>": "Client Secret For Spotify"
+            }
         },
-    },
+        "{CMD}SPSearch <query>": {
+            "Help": "To Search Tracks",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        },
+        "{CMD}SPTrack <trackid>": {
+            "Help": "To Get Track Info",
+            "Input": {
+                "<trackid>": "ID For Track"
+            }
+        },
+        "{CMD}SPUser <userid>": {
+            "Help": "To Get User Info",
+            "Input": {
+                "<useird>": "ID Of Spotify User"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invkey": "**{STR} The Spotify Credentials Is Invalid!**\n\n**{STR} Client ID:** ( `{}` )\n**{STR} Client Secret:** ( `{}` )",
