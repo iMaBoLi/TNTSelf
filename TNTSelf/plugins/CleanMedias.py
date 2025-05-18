@@ -1,23 +1,29 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Clean Medias"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "Clean Medias",
-    "Info": {
-        "Help": "To Clean Medias In Pvs!",
-        "Commands": {
-            "{CMD}Clean<Type>s": {
-                "Help": "Clean Medias",
-                "Input": {
-                    "<Type>": "Media Type",
-                },
-                "Vars": ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url"],
+    "Help": "To Clean Medias In Pvs!",
+    "Commands": {
+        "{CMD}Clean<Type>s": {
+            "Help": "Clean Medias",
+            "Input": {
+                "<Type>": "Media Type"
             },
-        },
-    },
+            "Vars": [
+                "Photo",
+                "Video",
+                "Gif",
+                "Voice",
+                "Music",
+                "File",
+                "Contact",
+                "Url"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "deleting": "**{STR} Deleting Messages Of** ( `{}` ) **Medias In This Chat ...**",
