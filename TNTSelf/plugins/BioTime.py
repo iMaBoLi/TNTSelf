@@ -1,37 +1,34 @@
 from TNTSelf import client
 from .ManageTime import biochanger
 
+__NAME__ = "Bio Time"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Bio Time",
-    "Info": {
-        "Help": "To Setting Your Bio Times",
-        "Commands": {
-            "{CMD}Bio <On-Off>": {
-                "Help": "To Turn On-Off Bio Mode",
-            },
-            "{CMD}NewBio <Text>": {
-                "Help": "To Add Bio",
-                "Input": {
-                    "<Text>": "Text For Add",
-                },
-            },
-            "{CMD}DelBio <Text>": {
-                "Help": "To Delete Bio",
-                "Input": {
-                    "<Text>": "Text For Delete",
-                },
-            },
-            "{CMD}BioList": {
-                "Help": "To Get Bio List",
-            },
-            "{CMD}CleanBioList": {
-                "Help": "To Clean Bio List",
-            },
+    "Help": "To Setting Your Bio Times",
+    "Commands": {
+        "{CMD}Bio <On-Off>": {
+            "Help": "To Turn On-Off Bio Mode"
         },
-    },
+        "{CMD}NewBio <Text>": {
+            "Help": "To Add Bio",
+            "Input": {
+                "<Text>": "Text For Add"
+            }
+        },
+        "{CMD}DelBio <Text>": {
+            "Help": "To Delete Bio",
+            "Input": {
+                "<Text>": "Text For Delete"
+            }
+        },
+        "{CMD}BioList": {
+            "Help": "To Get Bio List"
+        },
+        "{CMD}CleanBioList": {
+            "Help": "To Clean Bio List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Bio Mode Has Been {}!**",
