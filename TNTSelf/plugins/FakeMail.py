@@ -1,24 +1,21 @@
 from TNTSelf import client
 
+__NAME__ = "FakeMail"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "FakeMail",
-    "Info": {
-        "Help": "To Get Fake Email And Messages!",
-        "Commands": {
-            "{CMD}FakeMail": {
-                "Help": "To Get Fake Email!",
-            },
-            "{CMD}GetMail <Session>": {
-               "Help": "To Get Messages Of FakeMail",
-                "Input": {
-                    "<Session>" : "Session Of FakeMail"
-                },
-            },
+    "Help": "To Get Fake Email And Messages!",
+    "Commands": {
+        "{CMD}FakeMail": {
+            "Help": "To Get Fake Email!"
         },
-    },
+        "{CMD}GetMail <Session>": {
+            "Help": "To Get Messages Of FakeMail",
+            "Input": {
+                "<Session>": "Session Of FakeMail"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "mail": "**{STR} The Fake Email Was Created!**\n\n**{STR} Email:** ( `{}` )\n**{STR} Session:** ( `{}` )",
