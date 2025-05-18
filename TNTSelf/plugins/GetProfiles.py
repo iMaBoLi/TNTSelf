@@ -2,20 +2,17 @@ from TNTSelf import client
 from telethon import functions, types
 import os
 
+__NAME__ = "Get Profiles"
 __INFO__ = {
-    "Category": "Users",
-    "Name": "Get Profiles",
-    "Info": {
-        "Help": "To Get Profile Photos Of Users!",
-        "Commands": {
-            "{CMD}GProfiles": {
-                "Help": "To Get Profiles",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-        },
-    },
+    "Help": "To Get Profile Photos Of Users!",
+    "Commands": {
+        "{CMD}GProfiles": {
+            "Help": "To Get Profiles",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The Profile Photos For** ( {} ) **Is Not Found!**",
