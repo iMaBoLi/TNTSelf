@@ -2,23 +2,22 @@ from TNTSelf import client
 from wand.image import Image
 import os
 
+__NAME__ = "Swirl Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Swirl Photo",
-    "Info": {
-        "Help": "To Swirl Your Photo!",
-        "Commands": {
-            "{CMD}Swirl <Num>": {
-                "Help": "To Swirl Photo",
-                "Input": {
-                    "<Num>": "Number For Swirl",
-                },
-                "Reply": ["Photo"],
+    "Help": "To Swirl Your Photo!",
+    "Commands": {
+        "{CMD}Swirl <Num>": {
+            "Help": "To Swirl Photo",
+            "Input": {
+                "<Num>": "Number For Swirl"
             },
-        },
-    },
+            "Reply": [
+                "Photo"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "swirl": "**{STR} The Photo Was Swirled To** ( `{}°` )",
