@@ -1,24 +1,23 @@
 from TNTSelf import client
 from telethon import functions, types, errors
 
+__NAME__ = "Copy Sticker"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Copy Sticker",
-    "Info": {
-        "Help": "To Copy Sticker Set To New Stickers!",
-        "Commands": {
-            "{CMD}CopySticker <Title>:<SName>": {
-               "Help": "To Copy Sticker",
-                "Input": {
-                    "<Title>" : "Title For StickerSet",
-                    "<SName>" : "Short Name For StickerSet"
-                },
-                "Reply": ["Sticker"],
+    "Help": "To Copy Sticker Set To New Stickers!",
+    "Commands": {
+        "{CMD}CopySticker <Title>:<SName>": {
+            "Help": "To Copy Sticker",
+            "Input": {
+                "<Title>": "Title For StickerSet",
+                "<SName>": "Short Name For StickerSet"
             },
-        },
-    },
+            "Reply": [
+                "Sticker"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "invshort": "**{STR} The StickerSet Short Name** ( `{}` ) **Is Invalid!**",
