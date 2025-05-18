@@ -3,22 +3,19 @@ from jdatetime import datetime
 import requests
 import os
 
+__NAME__ = "Tablo"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Tablo",
-    "Info": {
-        "Help": "To Write Your Text In Tablo!",
-        "Commands": {
-            "{CMD}STablo <Text>": {
-                "Help": "To Write Text",
-                "Input": {
-                    "<City>": "Your Text",
-                },
-            },
-        },
-    },
+    "Help": "To Write Your Text In Tablo!",
+    "Commands": {
+        "{CMD}STablo <Text>": {
+            "Help": "To Write Text",
+            "Input": {
+                "<City>": "Your Text"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(command=r"STablo ([\s\S]*)")
 async def writetablo(event):
