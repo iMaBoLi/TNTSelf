@@ -4,22 +4,19 @@ import requests
 import os
 import re
 
+__NAME__ = "Digikala"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Digikala",
-    "Info": {
-        "Help": "To Search And Getting Products On Digikala!",
-        "Commands": {
-            "{CMD}SDigi <query>": {
-                "Help": "To Search For Products",
-                "Input": {
-                    "<query>": "Product Name",
-                },
-            },
-        },
-    },
+    "Help": "To Search And Getting Products On Digikala!",
+    "Commands": {
+        "{CMD}SDigi <query>": {
+            "Help": "To Search For Products",
+            "Input": {
+                "<query>": "Product Name"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not_found": "**{STR} The Products For** ( `{}` ) **Is Not Not Founded!**",
