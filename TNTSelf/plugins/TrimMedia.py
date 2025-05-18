@@ -4,24 +4,23 @@ import os
 import time
 import secrets
 
+__NAME__ = "Trim Video"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Trim Video",
-    "Info": {
-        "Help": "To Trim Your Videos!",
-        "Commands": {
-            "{CMD}VTrim <Start>-<End>": {
-                "Help": "To Trim Video",
-                "Input": {
-                    "<Start>": "Start Time",
-                    "<End>": "End Time",
-                },
-                "Reply": ["Video"],
+    "Help": "To Trim Your Videos!",
+    "Commands": {
+        "{CMD}VTrim <Start>-<End>": {
+            "Help": "To Trim Video",
+            "Input": {
+                "<Start>": "Start Time",
+                "<End>": "End Time"
             },
-        },
-    },
+            "Reply": [
+                "Video"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 __INFO__ = {
     "Category": "Usage",
     "Name": "Trim Audio",
@@ -39,7 +38,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "trvid": "**{STR} Triming Video From** ( `{}` ) **To** ( `{}` ) **...**",
