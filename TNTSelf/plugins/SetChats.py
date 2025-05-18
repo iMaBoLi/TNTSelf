@@ -1,19 +1,16 @@
 from TNTSelf import client
 
+__NAME__ = "Realm"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Realm",
-    "Info": {
-        "Help": "To Setting Your Realm Chat!",
-        "Commands": {
-            "{CMD}SetRealm": {
-                "Help": "To Set Realm",
-                "Note": "Send In Groups"
-            },
-        },
-    },
+    "Help": "To Setting Your Realm Chat!",
+    "Commands": {
+        "{CMD}SetRealm": {
+            "Help": "To Set Realm",
+            "Note": "Send In Groups"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 __INFO__ = {
     "Category": "Setting",
     "Name": "BackUp",
@@ -27,7 +24,6 @@ __INFO__ = {
         },
     },
 }
-client.functions.AddInfo(__INFO__)
 
 STRINGS = {
     "setrealm": "**{STR} This Chat Is Saved For Realm Chat!**",
