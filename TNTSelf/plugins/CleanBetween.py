@@ -1,22 +1,19 @@
 from TNTSelf import client
 
+__NAME__ = "Clean Between"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Clean Between",
-    "Info": {
-        "Help": "To Clean Messages On Between Messages!",
-        "Commands": {
-            "{CMD}CleanB <Msg-Link-1> <Msg-Link-2>": {
-                "Help": "To Clean Between Message",
-                "Input": {
-                    "<Msg-Link-1>": "Message Link 1",
-                    "<Msg-Link-2>": "Message Link 2",
-                },
-            },
-        },
-    },
+    "Help": "To Clean Messages On Between Messages!",
+    "Commands": {
+        "{CMD}CleanB <Msg-Link-1> <Msg-Link-2>": {
+            "Help": "To Clean Between Message",
+            "Input": {
+                "<Msg-Link-1>": "Message Link 1",
+                "<Msg-Link-2>": "Message Link 2"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "delbetween": "**{STR} The** ( `{}` ) **Message Between** ( `{}` - `{}` ) **In This Chat Was Deleted!**",
