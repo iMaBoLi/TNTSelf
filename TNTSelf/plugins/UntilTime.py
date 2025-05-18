@@ -1,40 +1,37 @@
 from TNTSelf import client
 import time
 
+__NAME__ = "Until"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Until",
-    "Info": {
-        "Help": "To Manage Saved Untils In Self!",
-        "Commands": {
-            "{CMD}NewUntil <Name>": {
-                "Help": "To Create New Until",
-                "Input": {
-                    "<Name>": "Name For Until",
-                },
-            },
-            "{CMD}DelUntil <Name>": {
-                "Help": "To Delete Saved Until",
-                "Input": {
-                    "<Name>": "Name For Until",
-                },
-            },
-            "{CMD}GetUntil <Name>": {
-                "Help": "To Getting Saved Until",
-                "Input": {
-                    "<Name>": "Name For Until",
-                },
-            },
-            "{CMD}UntilList": {
-                "Help": "To Getting Until List",
-            },
-            "{CMD}CleanUntilList": {
-                "Help": "To Cleaning Until List",
-            },
+    "Help": "To Manage Saved Untils In Self!",
+    "Commands": {
+        "{CMD}NewUntil <Name>": {
+            "Help": "To Create New Until",
+            "Input": {
+                "<Name>": "Name For Until"
+            }
         },
-    },
+        "{CMD}DelUntil <Name>": {
+            "Help": "To Delete Saved Until",
+            "Input": {
+                "<Name>": "Name For Until"
+            }
+        },
+        "{CMD}GetUntil <Name>": {
+            "Help": "To Getting Saved Until",
+            "Input": {
+                "<Name>": "Name For Until"
+            }
+        },
+        "{CMD}UntilList": {
+            "Help": "To Getting Until List"
+        },
+        "{CMD}CleanUntilList": {
+            "Help": "To Cleaning Until List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The Until White Name** ( {} ) **Already In Until List!**",
