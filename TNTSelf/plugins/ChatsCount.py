@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import types
 
+__NAME__ = "Chats Count"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Chats Count",
-    "Info": {
-        "Help": "To Get Chats Count Of Your Account!",
-        "Commands": {
-            "{CMD}CCount": {
-                "Help": "To Get Count",
-            },
-        },
-    },
+    "Help": "To Get Chats Count Of Your Account!",
+    "Commands": {
+        "{CMD}CCount": {
+            "Help": "To Get Count"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "count": """
