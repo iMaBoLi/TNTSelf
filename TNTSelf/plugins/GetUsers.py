@@ -1,36 +1,33 @@
 from TNTSelf import client
 from telethon import functions, types
 
+__NAME__ = "Get Users"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Get Users",
-    "Info": {
-        "Help": "To Get Admins And Users List!",
-        "Commands": {
-            "{CMD}GetAdmins": {
-                "Help": "Get Amdins List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}GetRecents": {
-                "Help": "Get Recent Users List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}GetBots": {
-                "Help": "Get Bots List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}GetBans": {
-                "Help": "Get Bans Users List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
-            "{CMD}GetKicks": {
-                "Help": "Get Kicks Users List",
-                "Getid": "You Must Send In Chat Or Input ChatID/UserName",
-            },
+    "Help": "To Get Admins And Users List!",
+    "Commands": {
+        "{CMD}GetAdmins": {
+            "Help": "Get Amdins List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
         },
-    },
+        "{CMD}GetRecents": {
+            "Help": "Get Recent Users List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}GetBots": {
+            "Help": "Get Bots List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}GetBans": {
+            "Help": "Get Bans Users List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        },
+        "{CMD}GetKicks": {
+            "Help": "Get Kicks Users List",
+            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Get Users In Chat!**",
