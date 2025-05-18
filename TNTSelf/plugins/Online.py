@@ -1,18 +1,15 @@
 from TNTSelf import client
 
+__NAME__ = "Online"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Online",
-    "Info": {
-        "Help": "To Setting Online Status For Account!",
-        "Commands": {
-            "{CMD}Online <On-Off>": {
-                "Help": "To Turn On-Off Online Mode",
-            },
-        },
-    },
+    "Help": "To Setting Online Status For Account!",
+    "Commands": {
+        "{CMD}Online <On-Off>": {
+            "Help": "To Turn On-Off Online Mode"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Online Mode Has Been {}!**"
