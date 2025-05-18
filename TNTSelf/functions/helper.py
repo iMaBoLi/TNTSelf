@@ -148,10 +148,3 @@ async def save(event):
     return info
 
 setattr(types.Message, "save", save)
-
-def AddInfo(info):
-    plugcat = info["Category"]
-    plugname = info["Name"]
-    pluginfo = info["Info"]
-    pluginfo.update({"Category": plugcat})
-    client.HELP.update({plugname: pluginfo})
