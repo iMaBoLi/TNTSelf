@@ -33,8 +33,12 @@ STRINGS = {
 
 CATEGORYS = {
     "Setting": [
-        "Help", "Panel", "Self", "Lists", "Manage", "Save", "Realm", 
-        "BackUp", "Privacy", "Similar", "Ping"
+        ["Help", "Panel"]
+        ["Self"],
+        ["Ping"], 
+        ["Lists", "Manage"],
+        ["Realm", "BackUp"],
+        ["Save", "Similar", "Privacy"],
     ],
     "Manage": [
         "Quick", "Spector", "Save", "Auto", "Love", "Calculator", 
@@ -204,10 +208,13 @@ async def getcategory(event):
     buttons = []
     if not CATEGORYS[category]:
         return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-    for plugin in CATEGORYS[category]:
-        pname = f"• {plugin} •"
-        buttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
-    buttons = client.functions.chunker(buttons, [3,2,2])
+    for rowplugins in CATEGORYS[category]:
+        rowbuttons = []
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
+        buttons += rowbuttons
+    #buttons = client.functions.chunker(buttons, [3,2,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
     await event.edit(text=text, buttons=buttons)
