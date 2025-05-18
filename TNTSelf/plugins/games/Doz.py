@@ -3,19 +3,16 @@ from telethon import events, Button
 import secrets
 import random
 
-INFO = {
-    "Category": "Games",
-    "Name": "Doz",
-    "Info": {
-        "Help": "To Create Doz Game And Play With Friends!",
-        "Commands": {
-            "{CMD}GMDoz": {
-                "Help": "To Play Doz Game",
-            },
-        },
-    },
+__NAME__ = "Doz"
+__INFO__ = {
+    "Help": "To Create Doz Game And Play With Friends!",
+    "Commands": {
+        "{CMD}GMDoz": {
+            "Help": "To Play Doz Game"
+        }
+    }
 }
-client.functions.AddInfo(INFO)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "creategame": "**🎮 The New Doz Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
