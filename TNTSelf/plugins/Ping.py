@@ -1,19 +1,16 @@
 from TNTSelf import client
 import time
 
+__NAME__ = "Ping"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "Ping",
-    "Info": {
-        "Help": "To Check Ping And Uptime!",
-        "Commands": {
-            "{CMD}Ping": {
-                "Help": "To Get Ping And Uptime",
-            },
-        },
-    },
+    "Help": "To Check Ping And Uptime!",
+    "Commands": {
+        "{CMD}Ping": {
+            "Help": "To Get Ping And Uptime"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "ping": "**{STR} Ping:** ( `{} ms` ) \n**{STR} Uptime:** ( `{}` )",
