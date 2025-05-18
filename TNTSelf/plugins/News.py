@@ -5,19 +5,16 @@ import requests
 from bs4 import BeautifulSoup
 import os
 
+__NAME__ = "News"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "News",
-    "Info": {
-        "Help": "To Get Iran News!",
-        "Commands": {
-            "{CMD}GNews":  {
-                "Help": "To Get News",
-            },
-        },
-    },
+    "Help": "To Get Iran News!",
+    "Commands": {
+        "{CMD}GNews": {
+            "Help": "To Get News"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "sites": "**❃ Select Which Site You Want To Get News:**",
