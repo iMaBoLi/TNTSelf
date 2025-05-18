@@ -1,18 +1,15 @@
 from TNTSelf import client
 
+__NAME__ = "MutePv"
 __INFO__ = {
-    "Category": "Pv",
-    "Name": "MutePv",
-    "Info": {
-        "Help": "To Mute Users In Pv!",
-        "Commands": {
-            "{CMD}MutePv <On-Off>": {
-                "Help": "To Turn On-Off Mute Pv",
-            },
-        },
-    },
+    "Help": "To Mute Users In Pv!",
+    "Commands": {
+        "{CMD}MutePv <On-Off>": {
+            "Help": "To Turn On-Off Mute Pv"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Mute Pv Mode Has Been {}!**"
