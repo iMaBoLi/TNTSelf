@@ -50,6 +50,7 @@ CATEGORYS = {
     ],
     "Tools": [
         ["Unzip", "Translate", "Time"],
+        ["Gemini", "Shazam"],
         ["Currency Price", "Crypto Price"],
         ["Gold Price", "Coin Price"],
         ["PDF To Image", "QrCode", "Upload Site"],
@@ -72,7 +73,7 @@ CATEGORYS = {
     ],
     "Usage": [
         ["Youtube", "Instagram", "Github"],
-        ["Aparat"],
+        ["Aparat", "iMDb"],
         ["SoundCloud", "Spotify"],
         ["Google Search", "Google Play"],
         ["Football", "News"], 
@@ -102,23 +103,27 @@ CATEGORYS = {
     "Account": [
         ["My Info", "Share Me"],
         ["Edit Profile", "Set Profile"],
+        ["Clean Blocks"],
         ["Name Time", "Bio Time"],
         ["My Stickers"],
         ["Left", "Chats Count"],
         ["Del Profiles", "Clean Profiles"],
-        ["Add Contacts", "Delete Contacts"],
+        ["Add Contacts", "Del Contacts"],
+        ["Clean Gifs", "Clean Stickers"], 
+        ["Global Search"],
     ],
     "Groups": [
         ["Chat Info"],
         ["Ban", "Kick", "Mute"],
         ["Get Joins", "Get Lefts"],
         ["Get Users"], 
-        ["Chat Stories"],
+        ["Chat Stories", "Invite VC"],
         ["Stats", "Search"],
         ["Delete Msg", "Clean Between"], 
         ["Welcome", "GoodBy", "Comment"],
         ["Slow Mode"],
         ["Auto Join", "Auto Leave"],
+        ["Channel Sign"],
     ],
     "Pv": [
         ["MutePv", "LockPv"],
@@ -136,12 +141,13 @@ CATEGORYS = {
     "Games": [
         ["Doz"],
         ["4inARow"],
+        ["Chess"]
     ],
     "Variebels": list(client.functions.chunks(list(VARIEBELS.keys()), 3)),
 }
 CEMOJIS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧",
-    "Usage": "📱", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
+    "Usage": "📱", "Sites": "🌐", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
     "Groups": "👥", "Pv": "💬", "Users": "🙋", "Games": "🎮", "Variebels": "📋"
 }
 
