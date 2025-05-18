@@ -1,32 +1,31 @@
 from TNTSelf import client
 
+__NAME__ = "Delete Msg"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Delete Msg",
-    "Info": {
-        "Help": "To Delete Message In Chats!",
-        "Commands": {
-            "{CMD}Del <Count>": {
-                "Help": "To Delete Messages",
-                "Input": {
-                    "<Count>": "Number Of Messages",
-                },
-            },
-            "{CMD}Del <Num>": {
-                "Help": "To Delete Messages Of User",
-                "Input": {
-                    "<Num>": "Number Of Messages",
-                },
-                "Getid": "You Must Reply To User",
-            },
-            "{CMD}Del": {
-                "Help": "To Delete Replied Message",
-                "Reply": ["Message"],
-            },
+    "Help": "To Delete Message In Chats!",
+    "Commands": {
+        "{CMD}Del <Count>": {
+            "Help": "To Delete Messages",
+            "Input": {
+                "<Count>": "Number Of Messages"
+            }
         },
-    },
+        "{CMD}Del <Num>": {
+            "Help": "To Delete Messages Of User",
+            "Input": {
+                "<Num>": "Number Of Messages"
+            },
+            "Getid": "You Must Reply To User"
+        },
+        "{CMD}Del": {
+            "Help": "To Delete Replied Message",
+            "Reply": [
+                "Message"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "chatdel": "**{STR} The** ( `{}` ) **Message In This Chat Was Deleted!**",
