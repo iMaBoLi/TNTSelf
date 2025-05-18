@@ -4,40 +4,37 @@ import os
 import random
 import secrets
 
+__NAME__ = "Pixabay"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Pixabay",
-    "Info": {
-        "Help": "To Search And Download Images And Videos From Pixabay!",
-        "Commands": {
-            "{CMD}SetPixabayKey <Key>": {
-                "Help": "To Set Pixabay API Key",
-                "Input": {
-                    "<Key>": "Pixabay API Key",
-                },
-            },
-            "{CMD}SPix <query>": {
-                "Help": "To Search and Download Images From Pixabay",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-            "{CMD}SPixPng <query>": {
-                "Help": "To Search and Download Images From Pixabay ( PNG Format )",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
-            "{CMD}SVPix <query>": {
-                "Help": "To Search and Download Videos From Pixabay",
-                "Input": {
-                    "<query>": "Query For Search",
-                },
-            },
+    "Help": "To Search And Download Images And Videos From Pixabay!",
+    "Commands": {
+        "{CMD}SetPixabayKey <Key>": {
+            "Help": "To Set Pixabay API Key",
+            "Input": {
+                "<Key>": "Pixabay API Key"
+            }
         },
-    },
+        "{CMD}SPix <query>": {
+            "Help": "To Search and Download Images From Pixabay",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        },
+        "{CMD}SPixPng <query>": {
+            "Help": "To Search and Download Images From Pixabay ( PNG Format )",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        },
+        "{CMD}SVPix <query>": {
+            "Help": "To Search and Download Videos From Pixabay",
+            "Input": {
+                "<query>": "Query For Search"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setapi": "**{STR} The Pixabay API Key** ( `{}` ) **Has Been Saved!**",
