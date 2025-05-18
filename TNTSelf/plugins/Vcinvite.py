@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions, types, errors
 
+__NAME__ = "Invite VC"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Invite VC",
-    "Info": {
-        "Help": "To Invite Users To Voice Chat!",
-        "Commands": {
-            "{CMD}InviteVc": {
-                "Help": "To Invite Users",
-            },
-        },
-    },
+    "Help": "To Invite Users To Voice Chat!",
+    "Commands": {
+        "{CMD}InviteVc": {
+            "Help": "To Invite Users"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcall": "**{STR} The Voice Chat Is Not Found In This Chat!**",
