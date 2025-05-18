@@ -3,28 +3,25 @@ from google_play_scraper import app, exceptions, search
 import requests
 import os
 
+__NAME__ = "Google Play"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Google Play",
-    "Info": {
-        "Help": "To Get Information Of Google Play Apps!",
-        "Commands": {
-            "{CMD}GPInfo <App-ID>": {
-                "Help": "To Get App Info",
-                "Input": {
-                    "<App-Name>": "ID Of App",
-                },
-            },
-            "{CMD}GPSearch <App-Name>": {
-                "Help": "To Search For App",
-                "Input": {
-                    "<App-Name>": "Name Of App",
-                },
-            },
+    "Help": "To Get Information Of Google Play Apps!",
+    "Commands": {
+        "{CMD}GPInfo <App-ID>": {
+            "Help": "To Get App Info",
+            "Input": {
+                "<App-Name>": "ID Of App"
+            }
         },
-    },
+        "{CMD}GPSearch <App-Name>": {
+            "Help": "To Search For App",
+            "Input": {
+                "<App-Name>": "Name Of App"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notapp": "**{STR} The Google Play App With ID** ( `{}` ) **Is Not Founded!**",
