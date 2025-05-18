@@ -2,25 +2,22 @@ from TNTSelf import client
 import requests
 import json
 
+__NAME__ = "Crypto Price"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Crypto Price",
-    "Info": {
-        "Help": "To Get Digital Crypto Prices!",
-        "Commands": {
-            "{CMD}SCrypto": {
-                "Help": "To Get Best Crypto Prices",
-            },
-            "{CMD}Scrypto <Crypto>": {
-                "Help": "To Get Crypto Price",
-                "Input": {
-                    "<Crypto>": "Crypto Name",
-                },
-            },
+    "Help": "To Get Digital Crypto Prices!",
+    "Commands": {
+        "{CMD}SCrypto": {
+            "Help": "To Get Best Crypto Prices"
         },
-    },
+        "{CMD}Scrypto <Crypto>": {
+            "Help": "To Get Crypto Price",
+            "Input": {
+                "<Crypto>": "Crypto Name"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcrypto": "**{STR} The Digital Crypto** ( `{}` ) **Is Not Found!**",
