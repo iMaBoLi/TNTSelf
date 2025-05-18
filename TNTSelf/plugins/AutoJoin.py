@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import events, functions
 
+__NAME__ = "Auto Join"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Auto Join",
-    "Info": {
-        "Help": "To Manage Auto Join To Leaved Chats!",
-        "Commands": {
-            "{CMD}AutoJoin <On-Off>": {
-                "Help": "To Turn On-Off Auto Join",
-            },
-        },
-    },
+    "Help": "To Manage Auto Join To Leaved Chats!",
+    "Commands": {
+        "{CMD}AutoJoin <On-Off>": {
+            "Help": "To Turn On-Off Auto Join"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Join Mode Has Been {}!**",
