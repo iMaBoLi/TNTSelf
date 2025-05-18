@@ -187,7 +187,7 @@ async def inlinehelp(event):
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = client.functions.chunks(buttons, [3,2])
+    buttons = client.functions.chunker(buttons, [3,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
@@ -198,7 +198,7 @@ async def callhelp(event):
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = client.functions.chunks(buttons, [3,2])
+    buttons = client.functions.chunker(buttons, [3,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
