@@ -35,6 +35,7 @@ STRINGS = {
         "Close": "🚫 Close 🚫",
         "NextPage": "Next ▶️",
         "BackPage": "◀️ Back",
+        "Home": "Home 🏠",
         "Back": "🔙 Back",
         "Delete": "🗑️ Delete 🗑️",
         "Clean": "🗑️ Clean 🗑️",
