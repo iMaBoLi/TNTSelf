@@ -1,39 +1,36 @@
 from TNTSelf import client
 
+__NAME__ = "Save"
 __INFO__ = {
-    "Category": "Manage",
-    "Name": "Save",
-    "Info": {
-        "Help": "To Save Your Contents In Backup Channel!",
-        "Commands": {
-            "{CMD}Save <Name>": {
-                "Help": "To Save Your Content White Name",
-                "Input": {
-                    "<Name>": "Name For Content",
-                },
-            },
-            "{CMD}Delete <Name>": {
-                "Help": "To Delete Your Saved Content White Name",
-                "Input": {
-                    "<Name>": "Name For Content",
-                },
-            },
-            "{CMD}Get <Name>": {
-                "Help": "To Get Your Saved Content White Name",
-                "Input": {
-                    "<Name>": "Name For Content",
-                },
-            },
-            "{CMD}SaveList": {
-                "Help": "To Getting Saved Content List",
-            },
-            "{CMD}CleanSaveList": {
-                "Help": "To Clean Saved Content List",
-            },
+    "Help": "To Save Your Contents In Backup Channel!",
+    "Commands": {
+        "{CMD}Save <Name>": {
+            "Help": "To Save Your Content White Name",
+            "Input": {
+                "<Name>": "Name For Content"
+            }
         },
-    },
+        "{CMD}Delete <Name>": {
+            "Help": "To Delete Your Saved Content White Name",
+            "Input": {
+                "<Name>": "Name For Content"
+            }
+        },
+        "{CMD}Get <Name>": {
+            "Help": "To Get Your Saved Content White Name",
+            "Input": {
+                "<Name>": "Name For Content"
+            }
+        },
+        "{CMD}SaveList": {
+            "Help": "To Getting Saved Content List"
+        },
+        "{CMD}CleanSaveList": {
+            "Help": "To Clean Saved Content List"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notall": "**{STR} The Message White Name** ( `{}` ) **Already In Saves List!**",
