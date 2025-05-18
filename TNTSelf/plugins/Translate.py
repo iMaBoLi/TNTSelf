@@ -2,26 +2,25 @@ from TNTSelf import client
 from deep_translator import GoogleTranslator
 import os
 
+__NAME__ = "Translate"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Translate",
-    "Info": {
-        "Help": "To Translate Your Texts!",
-        "Commands": {
-            "{CMD}STr <Lang>": {
-                "Help": "To Translate Text",
-                "Input": {
-                    "<Lang>": "Tranlate Language",
-                },
-                "Reply": ["Text"]
+    "Help": "To Translate Your Texts!",
+    "Commands": {
+        "{CMD}STr <Lang>": {
+            "Help": "To Translate Text",
+            "Input": {
+                "<Lang>": "Tranlate Language"
             },
-            "{CMD}TRLangs": {
-                "Help": "To Get Languages",
-            },
+            "Reply": [
+                "Text"
+            ]
         },
-    },
+        "{CMD}TRLangs": {
+            "Help": "To Get Languages"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notlang": "**{STR} The Language** ( `{}` ) **Is Not Available!**",
