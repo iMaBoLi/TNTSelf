@@ -1,19 +1,18 @@
 from TNTSelf import client
 
+__NAME__ = "Number To Word"
 __INFO__ = {
-    "Category": "Funs",
-    "Name": "Number To Word",
-    "Info": {
-        "Help": "To Convert Number To Word!",
-        "Commands": {
-            "{CMD}ToWord <Number>": {
-                "Help": "To Convert To Word",
-                "Reply": ["Text"],
-            },
-        },
-    },
+    "Help": "To Convert Number To Word!",
+    "Commands": {
+        "{CMD}ToWord <Number>": {
+            "Help": "To Convert To Word",
+            "Reply": [
+                "Text"
+            ]
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "word": "**{STR} Your Number:** ( `{}` )\n\n( `{}` )",
