@@ -4,8 +4,8 @@ __NAME__ = "Poker"
 __INFO__ = {
     "Help": "To Setting Send Poker Sticker To Pokers!",
     "Commands": {
-        "{CMD}Poker <On-Off>": null,
-        "{CMD}PokerAll <On-Off>": null
+        "{CMD}Poker <On-Off>": {},
+        "{CMD}PokerAll <On-Off>": {}
     }
 }
 client.HELP.update({__NAME__: __INFO__})
