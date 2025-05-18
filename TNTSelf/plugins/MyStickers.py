@@ -1,19 +1,16 @@
 from TNTSelf import client
 from telethon import functions
 
+__NAME__ = "My Stickers"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "My Stickers",
-    "Info": {
-        "Help": "To Get List Of Your Stickers!",
-        "Commands": {
-            "{CMD}MyStickers": {
-                "Help": "To Get Stickers",
-            },
-        },
-    },
+    "Help": "To Get List Of Your Stickers!",
+    "Commands": {
+        "{CMD}MyStickers": {
+            "Help": "To Get Stickers"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The List Of Your Stickers Is Empty!**",
