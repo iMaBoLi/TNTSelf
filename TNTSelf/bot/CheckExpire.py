@@ -7,7 +7,7 @@ import asyncio
 
 STRINGS = {
     "ended": "**{STR} Your Expire Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
-    "ending": "**{STR} Your Expire Is Ending! ♻️**\n\n**• Expire:** ( `{}` )",
+    "ending": "**{STR} Your Expire Is Ending ... ♻️**\n\n**• Expire:** ( `{}` )",
     "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
 }
 
@@ -30,7 +30,7 @@ async def checkexpires():
                 await uninstall_self(userid)
                 text = client.getstrings(STRINGS)["ended"]
                 await client.bot.send_message(userid, text)
-            elif expires in [5, 60, 1440, 2880, 4320, 7200]:
+            elif expires in [5, 60, 120, 1440, 2880, 4320, 7200]:
                 text = client.getstrings(STRINGS)["ending"].format(convert_expire(expires))
                 await client.bot.send_message(userid, text)
             await asyncio.sleep(0.1)
