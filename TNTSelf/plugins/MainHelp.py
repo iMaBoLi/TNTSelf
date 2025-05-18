@@ -185,9 +185,9 @@ async def inlinehelp(event):
     text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
     buttons = []
     for category in CATEGORYS:
-        sname = category + " " + CEMOJIS[category]
+        sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunks(buttons, [3,2])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
