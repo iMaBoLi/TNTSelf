@@ -25,8 +25,6 @@ VARIEBELS = {
 
 for Var in VARIEBELS:
     __INFO__ = {
-        "Category": "Variebels",
-        "Name": Var,
         "Info": {
             "Help": "The Variebel For Use In Messages And Other!",
             "Commands": {
@@ -36,7 +34,7 @@ for Var in VARIEBELS:
             },
         },
     }
-    client.functions.AddInfo(__INFO__)
+    client.HELP.update({Var: __INFO__})
     
 async def add_items(text, time=False, font=None, event=None, user=None, chat=None):
     VARS = {}
