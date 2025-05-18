@@ -125,10 +125,9 @@ CEMOJIS = {
 
 def search_category(plugin):
     for category in CATEGORYS:
-        if plugin in CATEGORYS[category]:
-            return category
-    if plugin in client.HELP:
-        return client.HELP[plugin]["Category"]
+        for rowplugins in CATEGORYS[category]:
+            if plugin in rowplugins:
+                return category
     return None
 
 def gethelp(plugin):
