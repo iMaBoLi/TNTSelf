@@ -4,19 +4,16 @@ import jdatetime
 import requests
 import os
 
+__NAME__ = "Time"
 __INFO__ = {
-    "Category": "Tools",
-    "Name": "Time",
-    "Info": {
-        "Help": "To Get Time And Date Information!",
-        "Commands": {
-            "{CMD}Time": {
-                "Help": "To Get Full Time",
-            },
-        },
-    },
+    "Help": "To Get Time And Date Information!",
+    "Commands": {
+        "{CMD}Time": {
+            "Help": "To Get Full Time"
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "time": "**{STR} Time:** ( `{}` )\n**{STR} Date:** ( `{}` )\n**{STR} Day:** ( `{}` )\n**{STR} Month:** ( `{}` )\n\n**{STR} Local:**\n**{STR} Date:** ( `{}` )\n**{STR} Day:** ( `{}` )\n**{STR} Month:** ( `{}` )",
