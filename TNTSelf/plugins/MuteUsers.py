@@ -1,31 +1,28 @@
 from TNTSelf import client
 from datetime import timedelta
 
+__NAME__ = "Mute"
 __INFO__ = {
-    "Category": "Groups",
-    "Name": "Mute",
-    "Info": {
-        "Help": "To Mute/UnMute Users In Chats!",
-        "Commands": {
-            "{CMD}Mute": {
-                "Help": "To Mute User",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}UnMute": {
-                "Help": "To UnMute User",
-                "Getid": "You Must Reply To User Or Input UserID/UserName",
-            },
-            "{CMD}TMute <Time>": {
-                "Help": "To Mute User For Minutes",
-                "Getid": "You Must Reply To User",
-                "Input": {
-                    "<Time>": "Time For Mute (Minutes)",
-                },
-            },
+    "Help": "To Mute/UnMute Users In Chats!",
+    "Commands": {
+        "{CMD}Mute": {
+            "Help": "To Mute User",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
         },
-    },
+        "{CMD}UnMute": {
+            "Help": "To UnMute User",
+            "Getid": "You Must Reply To User Or Input UserID/UserName"
+        },
+        "{CMD}TMute <Time>": {
+            "Help": "To Mute User For Minutes",
+            "Getid": "You Must Reply To User",
+            "Input": {
+                "<Time>": "Time For Mute (Minutes)"
+            }
+        }
+    }
 }
-client.functions.AddInfo(__INFO__)
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Mute/UnMute Users!**",
