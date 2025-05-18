@@ -25,13 +25,10 @@ VARIEBELS = {
 
 for Var in VARIEBELS:
     __INFO__ = {
-        "Help": "To Use Variebels In Your Saved Notes!",
-        "Info": {
-            "Help": "The Variebel For Use In Messages And Other!",
-            "Commands": {
-                Var: {
-                    "Help": VARIEBELS[Var],
-                },
+        "Help": "The Variebel For Use In Messages And Other!",
+        "Commands": {
+            Var: {
+                "Help": VARIEBELS[Var],
             },
         },
     }
