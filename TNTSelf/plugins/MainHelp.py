@@ -144,8 +144,10 @@ CATEGORYS = {
         ["4inARow"],
         ["Chess"]
     ],
-    "Variebels": list(client.functions.chunks(list(VARIEBELS.keys()), 2)),
 }
+
+CATEGORYS["Variebels"] = list(client.functions.chunks(list(VARIEBELS.keys()), 2))
+
 CEMOJIS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧",
     "Usage": "📱", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
