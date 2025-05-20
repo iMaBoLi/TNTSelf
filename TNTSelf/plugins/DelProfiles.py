@@ -24,18 +24,16 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
+__NAME__ = "Clean Profiles"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Clean Profiles",
-    "Info": {
-        "Help": "To Clean Your Profile Photos!",
-        "Commands": {
-            "{CMD}CleanProfiles": {
-                "Help": "Clean Profiles!",
-            },
+    "Help": "To Clean Your Profile Photos!",
+    "Commands": {
+        "{CMD}CleanProfiles": {
+            "Help": "Clean Profiles!",
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The Profile Photos Is Not Found!**",
