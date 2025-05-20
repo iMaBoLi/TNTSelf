@@ -51,7 +51,7 @@ STRINGS = {
     "unameinvalid": "**{STR} The Entered UserName Is Invalid!**",
     "unameall": "**{STR} The Entered UserName Is Already Used!**",
     "setuname": "**{STR} The Profile UserName Was Set To** ( `{}` )",
-    "notprof": "**{STR} The Media Is Unavailable For Your Profile Medias!**", 
+    "notprof": "**{STR} The Media Is Unavailable For Your Profile Medias!**\n\n( `{}` )", 
     "setprof": "**{STR} The Media Is Added To Profile Medias!**", 
 }
 
@@ -99,7 +99,8 @@ async def setprofile(event):
         try:
             await event.client(functions.photos.UploadProfilePhotoRequest(video=profile))
         except:
-            return await event.edit(client.getstrings(STRINGS)["notprof"])
+            from traceback import format_exc
+            return await event.edit(client.getstrings(STRINGS)["notprof"].format(format_exc()))
     else:
         await event.client(functions.photos.UploadProfilePhotoRequest(file=profile))
     await event.edit(client.getstrings(STRINGS)["setprof"])
