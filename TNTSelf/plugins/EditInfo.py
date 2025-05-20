@@ -25,23 +25,22 @@ __INFO__ = {
     }
 }
 client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "Music Info"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Music Info",
-    "Info": {
-        "Help": "To Edit Title And Performer For Music!",
-        "Commands": {
-            "{CMD}SMInfo <Title>:<Name>": {
-                "Help": "To Edit Info",
-                "Input": {
-                    "<Title>": "Title For Music",
-                    "<Name>": "Name Of Performer",
-                },
-                "Reply": ["Music", "Voice"],
+    "Help": "To Edit Title And Performer For Music!",
+    "Commands": {
+        "{CMD}SMInfo <Title>:<Name>": {
+            "Help": "To Edit Info",
+            "Input": {
+                "<Title>": "Title For Music",
+                "<Name>": "Name Of Performer",
             },
+            "Reply": ["Music", "Voice"],
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "audioduration": "**{STR} The Duration Of This Audio Was Changed To** ( `{}` )",
