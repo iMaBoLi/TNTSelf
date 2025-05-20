@@ -80,7 +80,7 @@ async def antipvwarn(event):
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["warnmode"].format(showchange))
 
-@client.Command(command="SetSpamPvLimit (\\d*)")
+@client.Command(command=r"SetSpamPvLimit (\d*)")
 async def setspamlimit(event):
     await event.edit(client.getstrings(STRINGS)["wait"])
     limit = event.pattern_match.group(1)
@@ -124,7 +124,7 @@ async def antispam(event):
     limit = event.client.DB.get_key("ANTISPAM_LIMIT") or 5
     WARNSTEXT = f"{nwarns}/{limit}"
     swarn = event.client.DB.get_key("ANTISPAMPVWARN_MODE") or "OFF"
-    if nwarns >= limit:
+    if nwarns > limit:
         manti = event.client.DB.get_key("ANTISPAM_MEDIA")
         if swarn == "ON" and manti:
             getmsg = await event.client.get_messages(int(manti["chat_id"]), ids=int(manti["msg_id"]))
