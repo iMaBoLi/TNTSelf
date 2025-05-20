@@ -16,23 +16,22 @@ __INFO__ = {
     }
 }
 client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "Filter Photo"
 __INFO__ = {
-    "Category": "Convert",
-    "Name": "Filter Photo",
-    "Info": {
-        "Help": "To Convert Photo Add Filters To Photo!",
-        "Commands": {
-            "{CMD}SP<Filter>": {
-                "Help": "To Add Filters",
-                "Input": {
-                    "<Filter>": "Filter Name",
-                },
-                "Reply": ["Photo"],
-                "Vars": ["Blur", "Contour", "Detail", "Emboss", "Edge", "Smooth", "Sharpen"]
+    "Help": "To Convert Photo Add Filters To Photo!",
+    "Commands": {
+        "{CMD}SP<Filter>": {
+            "Help": "To Add Filters",
+            "Input": {
+                "<Filter>": "Filter Name",
             },
+            "Reply": ["Photo"],
+            "Vars": ["Blur", "Contour", "Detail", "Emboss", "Edge", "Smooth", "Sharpen"]
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "bw": "**{STR} The Photo Converted To Black White!**",
