@@ -27,19 +27,18 @@ __INFO__ = {
     }
 }
 client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "Set Profile"
 __INFO__ = {
-    "Category": "Account",
-    "Name": "Set Profile",
-    "Info": {
-        "Help": "To Set Your Profile Photo or Video!",
-        "Commands": {
-            "{CMD}SetProfile": {
-                "Help": "To Set Profile Photo or Video",
-                "Reply": ["Photo", "Video"],
-            },
+    "Help": "To Set Your Profile Photo or Video!",
+    "Commands": {
+        "{CMD}SetProfile": {
+            "Help": "To Set Profile Photo or Video",
+            "Reply": ["Photo", "Video"],
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "lenname": "**{STR} The Number Of Characters Entered For Name Exceeds The Limit!**",
