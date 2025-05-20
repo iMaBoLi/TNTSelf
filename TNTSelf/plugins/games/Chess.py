@@ -8,7 +8,7 @@ __NAME__ = "Chess"
 __INFO__ = {
     "Help": "To Create Chess Game And Play With Friends!",
     "Commands": {
-        "{CMD}GChess": {
+        "{CMD}GMChess": {
             "Help": "To Play Chess Game"
         }
     }
@@ -30,8 +30,8 @@ STRINGS = {
 
 GAMES = {}
 
-@client.Command(command="GChess")
-async def start_chess(event):
+@client.Command(command="GMChess")
+async def startchessgame(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
     res = await event.client.inline_query(client.bot.me.username, "chessGAME")
@@ -39,7 +39,7 @@ async def start_chess(event):
     await event.delete()
 
 @client.Inline(pattern="chessGAME")
-async def inline_chess(event):
+async def inlinechessgame(event):
     game_id = str(uuid.uuid4())
     GAMES[game_id] = {
         "player1": event.sender_id,
@@ -68,7 +68,7 @@ def generate_chess_buttons(board, game_id):
     return buttons
 
 @client.Callback(data=r"JoinChess:(.*?)", onlysubs=False)
-async def join_chess(event):
+async def joinchessgame(event):
     game_id = event.data.decode("utf-8").split(":")[1]
     user_id = event.sender_id
     if game_id not in GAMES:
@@ -91,7 +91,7 @@ async def join_chess(event):
         await event.answer(client.getstrings(STRINGS)["already_registered"])
 
 @client.Callback(data=r"SelectChess:(.*?):(\d+)", onlysubs=False)
-async def select_piece(event):
+async def selectpiecegame(event):
     game_id, square = event.data.decode("utf-8").split(":")[1:]
     square = int(square)
     
