@@ -21,23 +21,22 @@ __INFO__ = {
     }
 }
 client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "Trim Audio"
 __INFO__ = {
-    "Category": "Usage",
-    "Name": "Trim Audio",
-    "Info": {
-        "Help": "To Trim Your Musics!",
-        "Commands": {
-            "{CMD}ATrim <Start>-<End>": {
-                "Help": "To Trim Music",
-                "Input": {
-                    "<Start>": "Start Time",
-                    "<End>": "End Time",
-                },
-                "Reply": ["Music"],
+    "Help": "To Trim Your Musics!",
+    "Commands": {
+        "{CMD}ATrim <Start>-<End>": {
+            "Help": "To Trim Music",
+            "Input": {
+                "<Start>": "Start Time",
+                "<End>": "End Time",
             },
+            "Reply": ["Music"],
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "trvid": "**{STR} Triming Video From** ( `{}` ) **To** ( `{}` ) **...**",
