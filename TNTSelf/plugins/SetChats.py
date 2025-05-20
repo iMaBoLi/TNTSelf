@@ -11,19 +11,18 @@ __INFO__ = {
     }
 }
 client.HELP.update({__NAME__: __INFO__})
+
+__NAME__ = "BackUp"
 __INFO__ = {
-    "Category": "Setting",
-    "Name": "BackUp",
-    "Info": {
-        "Help": "To Setting Your BackUp Channel!",
-        "Commands": {
-            "{CMD}SetBackUp": {
-                "Help": "To Set BackUp",
-                "Note": "Send In Channels"
-            },
+    "Help": "To Setting Your BackUp Channel!",
+    "Commands": {
+        "{CMD}SetBackUp": {
+            "Help": "To Set BackUp",
+            "Note": "Send In Channels"
         },
     },
 }
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "setrealm": "**{STR} This Chat Is Saved For Realm Chat!**",
