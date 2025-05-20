@@ -133,10 +133,16 @@ async def move_piece(event):
         return await event.answer(client.getstrings(STRINGS)["invalid_move"], alert=True)
 
     board.push(move)
+    
+    check_text = ""
+    if board.is_check():
+        check_text = client.getstrings(STRINGS)["check_message"]
 
     if board.is_checkmate():
         winner = game["player1"] if board.turn == chess.BLACK else game["player2"]
-        text = client.getstrings(STRINGS)["win_message"].format(winner, "⚪" if winner == game["player1"] else "⚫", board)
+        winemoji = "⚪" if winner == game["player1"] else "⚫", 
+        text = client.getstrings(STRINGS)["win_message"].format(winner, winemoji, board)
+        text += check_text
         await event.edit(text=text)
         del GAMES[game_id]
         return
