@@ -112,7 +112,7 @@ async def chatstats(event):
     for i, rect in enumerate(sortreacts):
         recreacts += f"**       >** `{rect}` - ( `{sortreacts[rect]}` )\n"
         if i >= 4: break
-    caption = client.getstrings(STRINGS)["stats"].format(
+    text = client.getstrings(STRINGS)["stats"].format(
         ctype,
         cmention,
         messages,
@@ -130,24 +130,4 @@ async def chatstats(event):
         recreacts,
         recusers,
     )
-    user_names = [(user.username if user.username else (user.first_name + " - " + str(user.id))) for user in top_users]
-    user_message_counts = [user.count for user in top_users]
-    maxmsgs = max(user_message_counts)
-    magnitude = 10 ** (len(str(maxmsgs)) - 1)
-    topmsgs = math.ceil(maxmsgs / magnitude) * magnitude
-    plt.figure(figsize=(topmsgs, len(top_users)), facecolor="black")
-    ax = plt.gca()
-    ax.set_facecolor("black")
-    plt.bar(user_names, user_message_counts, color="yellow")
-    plt.xlabel("Users", color="blue")
-    plt.ylabel("Message Count", color="blue")
-    plt.title("- ( Top [ 5 ] Users by Message Count ) -", color="red")
-    plt.grid(True)
-    ax.tick_params(axis="x", colors="white")
-    ax.tick_params(axis="y", colors="white")
-    sfile = event.client.PATH + str(event.chat_id) + "TOPUSERS.png"
-    plt.savefig(sfile, facecolor="black")
-    plt.close()
-    await event.client.send_file(event.chat_id, sfile, caption=caption)
-    await event.delete()
-    os.remove(sfile)
+    await event.edit(text)
