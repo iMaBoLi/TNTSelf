@@ -5,7 +5,7 @@ import random
 
 __NAME__ = "Anti Spam"
 __INFO__ = {
-    "Help": "To Setting Anti Spam For Pv And Protection!",
+    "Help": "To Setting Anti Spam For Private Chats And Protection!",
     "Commands": {
         "{CMD}AntiSpamPv <On-Off>": {
             "Help": "To Turn On-Off AntiSpam Pv"
@@ -56,7 +56,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "antimode": "**{STR} The Anti Spam Pv Mode Has Been {}!**",
+    "antimode": "**{STR} The Anti Spam Pv Has Been {}!**",
     "warnmode": "**{STR} The Anti Spam Warn Message Has Been {}!**",
     "nolimit": "**{STR} The Anti Spam Limit Must Be Between** ( `{}` ) **And** ( `{}` )",
     "limit": "**{STR} The Anti Spam Limit Messages Was Set To** ( `{}` )",
@@ -128,7 +128,7 @@ async def antispam(event):
         manti = event.client.DB.get_key("ANTISPAM_MEDIA")
         if swarn == "ON" and manti:
             getmsg = await event.client.get_messages(int(manti["chat_id"]), ids=int(manti["msg_id"]))
-            getmsg.text = await event.client.AddVars(getmsg.text, event)
+            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
             getmsg.text = getmsg.text.replace("{WARNS}", WARNSTEXT)
             await event.reply(getmsg)
         WARNS.update({event.sender_id: 0})
