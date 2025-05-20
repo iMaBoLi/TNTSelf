@@ -1,7 +1,6 @@
 from TNTSelf import client
 from telethon import functions
 from .Variebels import add_items
-import random
 
 __NAME__ = "Anti Spam"
 __INFO__ = {
