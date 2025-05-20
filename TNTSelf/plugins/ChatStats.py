@@ -1,9 +1,6 @@
 from TNTSelf import client
 from telethon import functions, types
 from datetime import datetime
-import matplotlib.pyplot as plt
-import math
-import os
 
 __NAME__ = "Stats"
 __INFO__ = {
