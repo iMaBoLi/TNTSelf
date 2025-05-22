@@ -1,5 +1,5 @@
 from TNTSelf import client
-from wand.image import Image
+#from wand.image import Image
 import os
 
 __NAME__ = "Swirl Photo"
