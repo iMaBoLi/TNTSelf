@@ -1,0 +1,54 @@
+from TNTSelf import client
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+import base64
+import secrets
+import os
+
+__NAME__ = "Screen Shot"
+__INFO__ = {
+    "Help": "To Take Full Page Screen Shot From Sites!",
+    "Commands": {
+        "{CMD}SSite <Site>": {
+            "Help": "To Take ScreenShot",
+            "Input": {
+                "<Key>": "Site Url"
+            },
+        },
+    },
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
+    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**",
+}
+
+def fullpage_screenshot(url, output):
+    opts = Options()
+    opts.add_argument('--headless')
+    opts.add_argument('--window-size=1920,1080')
+    d = webdriver.Chrome(options=opts)
+    d.get(url)
+    s = d.execute_cdp_cmd("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
+    with open(output, "wb") as f:
+        f.write(base64.b64decode(s['data']))
+    d.quit()
+    
+@client.Command(command="SSite (.*)", limitCmd=60)
+async def takeshot(event):
+    await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(takescreenshot(event))
+    
+async def takescreenshot(event):
+    url = event.pattern_match.group(1)
+    try:
+        token = secrets.token_hex(nbytes=5)
+        output = event.client.PATH + f"SHOT-{token}.png"
+        fullpage_screenshot(url, output)
+        caption = client.getstrings(STRINGS)["screensite"].format(url)
+        await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
+        await event.delete()
+        os.remove(output)
+    except:
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(url))
