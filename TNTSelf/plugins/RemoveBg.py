@@ -2,7 +2,6 @@ from TNTSelf import client
 import requests, os
 
 __NAME__ = "RemoveBg"
-
 __INFO__ = {
     "Help": "To Remove Background From Your Photos!",
     "Commands": {
