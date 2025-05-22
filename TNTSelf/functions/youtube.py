@@ -104,7 +104,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES, event):
         "cookiefile": COOKIES,
         "outtmpl": outfile,
         "format": f"{formatid}+bestaudio",
-        "progress_hooks": [progress_hook],
+        #"progress_hooks": [progress_hook],
         "logger": client.LOGS,
         "quiet": True,
         "no_warnings": True,
