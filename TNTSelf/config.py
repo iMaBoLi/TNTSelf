@@ -1,6 +1,6 @@
 import os
 
-SESDIR = "config.json"
+SESDIR = "../config.json"
 if os.path.exists(SESDIR):
     SESFILE = open(SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
