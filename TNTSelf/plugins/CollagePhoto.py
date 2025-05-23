@@ -36,7 +36,7 @@ async def collagephoto(event):
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
-    count = min(count, 30)
+    count = min(count, 100)
     await event.edit(client.getstrings(STRINGS)["downphotos"])
     photos = []
     token = secrets.token_hex(nbytes=5)
