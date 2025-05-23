@@ -98,7 +98,7 @@ async def setytcookie(event):
     await event.client.download_media(event.reply_message, COOKIES)
     await event.edit(client.getstrings(STRINGS)["savecookie"])  
 
-@client.Command(command="YtDown (.*)")
+@client.Command(command="YtDown (.*)", limitcmd=300)
 async def ytdown(event):
     await event.edit(client.STRINGS["wait"])
     link = event.pattern_match.group(1)
@@ -271,7 +271,7 @@ async def ytdownbuttons(event):
     else:
         await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality, downfile))
 
-@client.Command(command="YtInfo (.*)")
+@client.Command(command="YtInfo (.*)", limitcmd=180)
 async def ytinfo(event):
     await event.edit(client.STRINGS["wait"])
     link = event.pattern_match.group(1)
@@ -322,7 +322,7 @@ async def ytinfo(event):
     os.remove(thumb)
     await event.delete()
 
-@client.Command(command="YtSearch (.*)")
+@client.Command(command="YtSearch (.*)", limitcmd=120)
 async def youtubesearch(event):
     await event.edit(client.STRINGS["wait"])
     COOKIES = event.client.PATH + "youtube-cookies.txt"
