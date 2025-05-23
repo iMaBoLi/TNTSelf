@@ -29,7 +29,7 @@ async def pingandup(event):
 async def checklinux():
     await client.functions.runcmd("ls")
     await client.functions.request("https://google.com")
-    uptime = time.time() - event.client.START_TIME
+    uptime = time.time() - client.START_TIME
     uptime = client.functions.convert_time(uptime)
     errortext = f"**• Self Checked!**\n\n**• Uptime:** ( `{uptime}` )"
     await client.bot.send_message(client.REALM, errortext)
