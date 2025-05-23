@@ -61,7 +61,10 @@ async def gemini_chat(event):
     try:
         if GEMINI_SESSION is None:
             geminiclient = genai.Client(api_key=apikey)
-            GEMINI_SESSION = geminiclient.chats.create(model='gemini-2.0-flash-001')
+            GEMINI_SESSION = geminiclient.chats.create(
+                model="gemini-2.0-flash-001",
+                history=GEMINI_SESSION._curated_history,
+            )
         response = GEMINI_SESSION.send_message(user_message)
         responsegem = response.text
         await event.edit(client.getstrings(STRINGS)["askgem"].format(user_message))
