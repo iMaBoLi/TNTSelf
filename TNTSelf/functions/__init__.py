@@ -30,6 +30,8 @@ def add_vars():
     setattr(client, "HELP", {})
     setattr(client, "COMMANDS", {})
     setattr(client, "MAX_SIZE", config.MAX_SIZE)
+    
+    setattr(client, "START_TIME", time.time())
 
     setattr(client, "MAINPATH", config.MAINPATH)
     if not os.path.exists(config.MAINPATH):
