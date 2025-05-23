@@ -68,7 +68,7 @@ async def usersgetcategory(event):
             pname = f"• {plugin} •"
             rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
         buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help")])
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["category"].format(menuser, category)
     await event.edit(text=text, buttons=buttons)
@@ -78,6 +78,8 @@ async def usersplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
     text = usersgethelp(plugin)
-    buttons = [[Button.inline(client.STRINGS["inline"]["Back"], data=f"UsersGetCategory:{category}")]]
+    buttons = [
+        [Button.inline(client.STRINGS["inline"]["Back"], data=f"UsersGetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Home"], data="UsersHelp")],
+    ]
     await event.edit(text=text, buttons=buttons)
     
