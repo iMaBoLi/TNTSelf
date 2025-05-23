@@ -65,7 +65,7 @@ class REDISDB:
 class SQLITEDB:
     def __init__(self, userid):
         self.userid = userid
-        self.dbname = "../TNTDB.sqlite"
+        self.dbname = "../TNTSELF.db"
         self.conn = sqlite3.connect(self.dbname)
         self.cursor = self.conn.cursor()
         self.cache = {}
@@ -138,7 +138,4 @@ class SQLITEDB:
         """, (self.userid,))
         self.conn.commit()
 
-try:
-    DATABASE = REDISDB
-except:
-    DATABASE = SQLITEDB
+DATABASE = SQLITEDB
