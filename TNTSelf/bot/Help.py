@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import Button
-from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, VARIEBELS, search_category
+from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, CEMOJIS, VARIEBELS, search_category
 from .Menus import back_menu
 
 def usersgethelp(plugin):
@@ -49,11 +49,13 @@ async def userscallhelp(event):
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["main"].format(menuser)
     buttons = []
-    for category in CATEGORYS:
-        sname = "• " + category + " •"
-        buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append(back_menu[0])
+    for rowplugins in CATEGORYS[category]:
+        rowbuttons = []
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
+        buttons.append(rowbuttons)
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
@@ -62,10 +64,13 @@ async def usersgetcategory(event):
     buttons = []
     if not CATEGORYS[category]:
         return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-    for plugin in CATEGORYS[category]:
-        buttons.append(Button.inline(f"• {plugin} •", data=f"UsersGetHelp:{plugin}:{category}"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
+    for rowplugins in CATEGORYS[category]:
+        rowbuttons = []
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
+        buttons.append(rowbuttons)
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["category"].format(menuser, category)
     await event.edit(text=text, buttons=buttons)
