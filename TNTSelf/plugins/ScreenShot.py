@@ -20,7 +20,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
+    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )\n\n**{STR} Error:** ( `{}` )",
     "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**",
 }
 
@@ -67,5 +67,5 @@ async def takescreenshot(event):
         await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
         os.remove(output)
-    except:
-        await event.edit(client.getstrings(STRINGS)["invsite"].format(url))
+    except Exception as error:
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(url, error))
