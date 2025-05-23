@@ -61,10 +61,13 @@ async def gemini_chat(event):
     try:
         if GEMINI_SESSION is None:
             geminiclient = genai.Client(api_key=apikey)
-            history = GEMINI_SESSION._curated_history if GEMINI_SESSION else None
+            HISTORY = []
+            if GEMINI_SESSION._curated_history:
+                for msg in GEMINI_SESSION._curated_history:
+                    HISTORY.append({msg.role: msg.parts})
             GEMINI_SESSION = geminiclient.chats.create(
                 model="gemini-2.0-flash-001",
-                history=history,
+                history=HISTORY,
             )
         response = GEMINI_SESSION.send_message(user_message)
         responsegem = response.text
