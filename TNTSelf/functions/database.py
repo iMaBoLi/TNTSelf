@@ -138,4 +138,7 @@ class SQLITEDB:
         """, (self.userid,))
         self.conn.commit()
 
-DATABASE = SQLITEDB
+try:
+    DATABASE = REDISDB
+except:
+    DATABASE = SQLITEDB
