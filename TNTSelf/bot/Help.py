@@ -53,7 +53,7 @@ async def userscallhelp(event):
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="BackBotMenu")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
