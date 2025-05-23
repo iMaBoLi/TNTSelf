@@ -27,7 +27,7 @@ STRINGS = {
     "error": "**{STR} An error occurred while creating the collage: {}**",
 }
 
-@client.Command(command=r"SCollage (\d*)", limitcmd=300)
+@client.Command(command=r"SCollage (\d*)", limitCmd=300)
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
