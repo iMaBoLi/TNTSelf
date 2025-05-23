@@ -24,11 +24,11 @@ STRINGS = {
 async def wikisearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)
-    try:
-        search = wikipedia.search(query)[0]
-    except:
+    search = wikipedia.search(query)
+    if not search:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
-    result = wikipedia.summary(search)
+    page = wikipedia.page(search[0])
+    result = page.summary
     if not result:
         return await event.edit(client.getstrings(STRINGS)["not"].format(query))
     if len(result) > 3800:
