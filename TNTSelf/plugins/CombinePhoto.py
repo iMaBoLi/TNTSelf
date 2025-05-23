@@ -35,7 +35,7 @@ STRINGS = {
     "horcom": "**{STR} The Selected Photos Is Combined In Horizontal Mode!**\n**{STR} Photo Count:** ( `{}` )",
 }
 
-@client.Command(command=r"SCVer (\d*)", limitcmd=120)
+@client.Command(command=r"SCVer (\d*)", limitCmd=120)
 async def verticalcombine(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
@@ -76,7 +76,7 @@ async def verticalcombine(event):
         os.remove(photo)
     await event.delete()
     
-@client.Command(command=r"SCHor (\d*)", limitcmd=120)
+@client.Command(command=r"SCHor (\d*)", limitCmd=120)
 async def horizontalcombine(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
