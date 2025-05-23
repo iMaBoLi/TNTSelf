@@ -51,7 +51,7 @@ async def userscallhelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
+        buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
