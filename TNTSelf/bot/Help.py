@@ -49,12 +49,10 @@ async def userscallhelp(event):
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["main"].format(menuser)
     buttons = []
-    for rowplugins in CATEGORYS[category]:
-        rowbuttons = []
-        for plugin in rowplugins:
-            pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
-        buttons.append(rowbuttons)
+    for category in CATEGORYS:
+        sname = "• " + category + " " + CEMOJIS[category]
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
+    buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
