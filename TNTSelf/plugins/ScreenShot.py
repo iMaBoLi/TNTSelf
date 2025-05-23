@@ -20,8 +20,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )\n\n**{STR} Error:** ( `{}` )",
-    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**",
+    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
+    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**\n\n**{STR} Error:** ( `{}` )",
 }
 
 def fullpage_screenshot(url, output):
