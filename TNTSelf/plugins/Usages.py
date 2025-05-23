@@ -3,6 +3,7 @@ from TNTSelf.functions import *
 from telethon import events, functions, types, Button
 from datetime import datetime
 from pathlib import Path
+import speedtest
 import traceback
 import requests
 import asyncio
@@ -142,3 +143,20 @@ async def ls(event):
         await event.respond("**Results In File!**", file="FileList.txt")
         await event.delete()
 
+@client.Command(command="STest", onlyadmins=True)
+async def sptest(event):
+    await event.edit(client.STRINGS["wait"])
+    os.environ["SPEEDTEST_USER_AGENT"] = client.UAGS()
+    s = speedtest.Speedtest()
+    s.get_best_server()
+    download = s.download()
+    upload = s.upload()
+    ping = s.results.ping
+    caption = f"""
+**• Ping:** ( `{ping:.2f} ms` )
+**• Download:** ( `{download / 1_000_000:.2f} Mbps` )
+**• Upload:** ( `{upload / 1_000_000:.2f} Mbps` )
+"""
+    simage = s.results.share()
+    await event.client.send_file(event.chat_id, simage, caption=caption)
+    await event.delete()
