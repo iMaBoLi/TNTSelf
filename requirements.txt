@@ -38,6 +38,7 @@ pymupdf
 diffusers
 Wand
 chess
+speedtest-cli
 google-play-scraper
 googlesearch-python
 google-genai
