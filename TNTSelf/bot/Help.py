@@ -53,7 +53,7 @@ async def userscallhelp(event):
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
@@ -68,7 +68,7 @@ async def usersgetcategory(event):
             pname = f"• {plugin} •"
             rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
         buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["category"].format(menuser, category)
     await event.edit(text=text, buttons=buttons)
