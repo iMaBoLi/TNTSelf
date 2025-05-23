@@ -17,21 +17,27 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "not": "**{STR} The Wikipedia For** ( `{}` ) **Is Not Found!**",
-    "info": "**{STR} Query:** ( `{}` )\n\n**{STR} Title:** ( `{}` )\n\n`{}`"
+    "info": "**{STR} Query:** ( `{}` )\n\n**{STR} Title:** ( `{}` )\n\n`{}`\n\n**[{STR} Read More]({})**"
 }
 
-@client.Command(command="SWiki (.*)")
+@client.Command(command="SWiki (.+)")
 async def wikisearch(event):
     await event.edit(client.STRINGS["wait"])
-    query = event.pattern_match.group(1)
-    search = wikipedia.search(query)
-    if not search:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(query))
-    page = wikipedia.page(search[0])
-    result = page.summary
-    if not result:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(query))
-    if len(result) > 3800:
-        result = result[:3800] + "  ....."
-    text = client.getstrings(STRINGS)["info"].format(query, search, result)
-    await event.edit(text=text)
+    query = event.pattern_match.group(1).strip()
+    try:
+        search_results = wikipedia.search(query)
+        if not search_results:
+            return await event.edit(client.getstrings(STRINGS)["not"].format(query))
+        for result in search_results:
+            try:
+                page = wikipedia.page(result)
+                summary = page.summary
+                if len(summary) > 3800:
+                    summary = summary[:3800] + "  ....."
+                text = client.getstrings(STRINGS)["info"].format(query, page.title, summary, page.url)
+                return await event.edit(text=text)
+            except (wikipedia.exceptions.PageError, wikipedia.exceptions.DisambiguationError):
+                continue
+        await event.edit(client.getstrings(STRINGS)["not"].format(query))
+    except:
+        await event.edit(client.getstrings(STRINGS)["not"].format(query))
