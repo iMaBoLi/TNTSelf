@@ -29,16 +29,16 @@ def fullpage_screenshot(url, output):
     opts.add_argument('--headless')
     opts.add_argument('--disable-gpu')
     opts.add_argument('--hide-scrollbars')
-    opts.add_argument('--force-device-scale-factor=3')
-    opts.add_argument('--window-size=3840,2160')
+    opts.add_argument('--force-device-scale-factor=2')
+    opts.add_argument('--window-size=2560,1440')
 
     driver = webdriver.Chrome(options=opts)
     driver.get(url)
 
     driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
-        "width": 3840,
-        "height": 2160,
-        "deviceScaleFactor": 3,
+        "width": 2560,
+        "height": 1440,
+        "deviceScaleFactor": 2,
         "mobile": False
     })
 
