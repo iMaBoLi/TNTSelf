@@ -21,37 +21,20 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
-    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**\n\n**{STR} Error:** ( `{}` )",
+    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**",
 }
 
 def fullpage_screenshot(url, output):
     opts = Options()
     opts.add_argument('--headless')
-    opts.add_argument('--disable-gpu')
-    opts.add_argument('--hide-scrollbars')
-    opts.add_argument('--force-device-scale-factor=2')
     opts.add_argument('--window-size=2560,1440')
-
-    driver = webdriver.Chrome(options=opts)
-    driver.get(url)
-
-    driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
-        "width": 2560,
-        "height": 1440,
-        "deviceScaleFactor": 2,
-        "mobile": False
-    })
-
-    screenshot = driver.execute_cdp_cmd("Page.captureScreenshot", {
-        "format": "png",
-        "captureBeyondViewport": True,
-        "fromSurface": True
-    })
-
+    d = webdriver.Chrome(options=opts)
+    d.get(url)
+    s = d.execute_cdp_cmd("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
     with open(output, "wb") as f:
-        f.write(base64.b64decode(screenshot["data"]))
-    driver.quit()
-
+        f.write(base64.b64decode(s['data']))
+    d.quit()
+    
 @client.Command(command="SSite (.*)", limitCmd=60)
 async def takeshot(event):
     await event.edit(client.STRINGS["wait"])
@@ -67,5 +50,5 @@ async def takescreenshot(event):
         await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
         os.remove(output)
-    except Exception as error:
-        await event.edit(client.getstrings(STRINGS)["invsite"].format(url, error))
+    except:
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(url))
