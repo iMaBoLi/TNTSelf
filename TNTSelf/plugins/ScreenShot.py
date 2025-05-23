@@ -27,14 +27,31 @@ STRINGS = {
 def fullpage_screenshot(url, output):
     opts = Options()
     opts.add_argument('--headless')
-    opts.add_argument('--window-size=1920,1080')
-    d = webdriver.Chrome(options=opts)
-    d.get(url)
-    s = d.execute_cdp_cmd("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
+    opts.add_argument('--disable-gpu')
+    opts.add_argument('--hide-scrollbars')
+    opts.add_argument('--force-device-scale-factor=3')
+    opts.add_argument('--window-size=3840,2160')
+
+    driver = webdriver.Chrome(options=opts)
+    driver.get(url)
+
+    driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+        "width": 3840,
+        "height": 2160,
+        "deviceScaleFactor": 3,
+        "mobile": False
+    })
+
+    screenshot = driver.execute_cdp_cmd("Page.captureScreenshot", {
+        "format": "png",
+        "captureBeyondViewport": True,
+        "fromSurface": True
+    })
+
     with open(output, "wb") as f:
-        f.write(base64.b64decode(s['data']))
-    d.quit()
-    
+        f.write(base64.b64decode(screenshot["data"]))
+    driver.quit()
+
 @client.Command(command="SSite (.*)", limitCmd=60)
 async def takeshot(event):
     await event.edit(client.STRINGS["wait"])
