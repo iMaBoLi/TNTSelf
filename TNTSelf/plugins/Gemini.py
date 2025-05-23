@@ -64,7 +64,7 @@ async def gemini_chat(event):
             HISTORY = []
             if GEMINI_SESSION and GEMINI_SESSION._curated_history:
                 for msg in GEMINI_SESSION._curated_history:
-                    HISTORY.append({"role": msg.role, "parts": [msg.parts[0].text]})
+                    HISTORY.append({"role": msg.role, "parts": msg.parts})
             GEMINI_SESSION = geminiclient.chats.create(
                 model="gemini-2.0-flash-001",
                 history=HISTORY,
