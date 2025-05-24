@@ -1,7 +1,7 @@
 from TNTSelf import client
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
-import base64
+from Screenshot import Screenshot_Clipping
 import secrets
 import os
 
@@ -20,7 +20,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
+    "screensite": "**{STR} The {}ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
     "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**\n\n**{STR} Error:** ( `{}` )",
 }
 
@@ -41,18 +41,33 @@ def takesshot(url, output):
     driver.save_screenshot(output)
     driver.quit()
     
-@client.Command(command="SSite (.*)", limitCmd=60)
+def takefullsshot(url, output):
+    driver = webdriver.Chrome()
+    driver.get(url)
+    original_size = driver.get_window_size()
+    required_width = driver.execute_script('return document.body.parentNode.scrollWidth')
+    required_height = driver.execute_script('return document.body.parentNode.scrollHeight')
+    driver.set_window_size(required_width, required_height)
+    driver.find_element_by_tag_name('body').screenshot(output)
+    driver.set_window_size(original_size['width'], original_size['height'])
+    driver.quit()
+
+@client.Command(command="SSite(Full | )(.*)", limitCmd=60)
 async def takeshot(event):
     await event.edit(client.STRINGS["wait"])
     event.client.loop.create_task(takescreenshot(event))
     
 async def takescreenshot(event):
-    url = event.pattern_match.group(1)
+    sctype = event.pattern_match.group(1).title()
+    url = event.pattern_match.group(2)
     try:
         token = secrets.token_hex(nbytes=5)
         output = event.client.PATH + f"SHOT-{token}.png"
-        takesshot(url, output)
-        caption = client.getstrings(STRINGS)["screensite"].format(url)
+        if "Full" in sctype:
+            takefullsshot(url, output)
+        else:
+            takesshot(url, output)
+        caption = client.getstrings(STRINGS)["screensite"].format(sctype, url)
         await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
         os.remove(output)
