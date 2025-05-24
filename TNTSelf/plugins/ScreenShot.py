@@ -1,6 +1,6 @@
 from TNTSelf import client
 from selenium import webdriver
-from selenium.webdriver.chrome.options import options
+from selenium.webdriver.chrome.options import Options
 import secrets
 import os
 
