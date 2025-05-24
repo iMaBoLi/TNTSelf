@@ -6,10 +6,16 @@ import os
 
 __NAME__ = "Screen Shot"
 __INFO__ = {
-    "Help": "To Take Full Page Screen Shot From Sites!",
+    "Help": "To Take ScreenShots From Sites!",
     "Commands": {
         "{CMD}SSite <Site>": {
             "Help": "To Take ScreenShot",
+            "Input": {
+                "<Key>": "Site Url"
+            },
+        },
+        "{CMD}SSiteFull <Site>": {
+            "Help": "To Take Full ScreenShot",
             "Input": {
                 "<Key>": "Site Url"
             },
