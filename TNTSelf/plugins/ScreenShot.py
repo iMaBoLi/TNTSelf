@@ -35,7 +35,7 @@ def takefullsshot(url, output):
     required_width = driver.execute_script('return document.body.parentNode.scrollWidth')
     required_height = driver.execute_script('return document.body.parentNode.scrollHeight')
     driver.set_window_size(required_width, required_height)
-    driver.find_element_by_tag_name('body').screenshot(output)
+    driver.save_screenshot(output)
     driver.set_window_size(original_size['width'], original_size['height'])
     driver.quit()
 
