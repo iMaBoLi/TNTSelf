@@ -34,4 +34,4 @@ async def checklinux():
     errortext = f"**• Self Checked!**\n\n**• Uptime:** ( `{uptime}` )"
     await client.bot.send_message(client.REALM, errortext)
     
-client.scheduler.add_job(checklinux, "cron", minute="*/5")
+#client.scheduler.add_job(checklinux, "cron", minute="*/5")
