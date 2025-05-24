@@ -167,35 +167,36 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.chrome.options import Options
 
-def checkgit(email, password):
+def checkkoyeb(email, password):
     user_agent = client.UAGS()
 
     options = Options()
     options.add_argument(f"user-agent={user_agent}")
 
     driver = webdriver.Chrome(options=options)
-    driver.get("https://github.com/login?return_to=https://github.com/dashboard")
+    driver.get("https://app.koyeb.com/auth/signin")
 
     time.sleep(2)
 
-    email_input = driver.find_element(By.NAME, "login")
+    email_input = driver.find_element(By.CSS_SELECTOR, 'input[type="email"]')
     email_input.send_keys(email)
 
-    password_input = driver.find_element(By.NAME, "password")
+    password_input = driver.find_element(By.CSS_SELECTOR, 'input[type="password"]')
     password_input.send_keys(password)
 
-    sign_in_button = driver.find_element(By.NAME, "commit")
+    submit_button = driver.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
     sign_in_button.click()
 
     time.sleep(2)
 
     page_source = driver.page_source
+    
+    file = f"GIT-{email}.png"
+    driver.save_screenshot(file)
 
-    if "Incorrect username or password." in page_source:
+    if "Incorrect email or password" in page_source:
         driver.close()
-        return False, None
+        return False, file
     else:
-        file = f"GIT-{email}.png"
-        driver.save_screenshot(file)
         driver.close()
         return True, file
