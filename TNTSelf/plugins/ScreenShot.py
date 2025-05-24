@@ -35,7 +35,7 @@ def fullpage_screenshot(url, output):
         f.write(base64.b64decode(s['data']))
     d.quit()
     
-def takeshot(url, output):
+def takesshot(url, output):
     driver = webdriver.Chrome()
     driver.get(url)
     driver.save_screenshot(output)
@@ -51,7 +51,7 @@ async def takescreenshot(event):
     try:
         token = secrets.token_hex(nbytes=5)
         output = event.client.PATH + f"SHOT-{token}.png"
-        takeshot(url, output)
+        takesshot(url, output)
         caption = client.getstrings(STRINGS)["screensite"].format(url)
         await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
