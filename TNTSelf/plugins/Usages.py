@@ -176,7 +176,7 @@ def checkkoyeb(email, password):
     driver = webdriver.Chrome(options=options)
     driver.get("https://app.koyeb.com/auth/signin")
 
-    time.sleep(2)
+    time.sleep(1.5)
 
     email_input = driver.find_element(By.CSS_SELECTOR, 'input[type="email"]')
     email_input.send_keys(email)
@@ -187,16 +187,15 @@ def checkkoyeb(email, password):
     submit_button = driver.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
     submit_button.click()
 
-    time.sleep(2)
+    time.sleep(1.5)
 
     page_source = driver.page_source
-    
-    file = f"GIT-{email}.png"
-    driver.save_screenshot(file)
 
-    if "Incorrect email or password" in page_source:
+    if "Incorrect email or password" in page_source or "Must be atleast 8 characters" in page_source:
         driver.close()
-        return False, file
+        return False, None
     else:
+        file = f"GIT-{email}.png"
+        driver.save_screenshot(file)
         driver.close()
         return True, file
