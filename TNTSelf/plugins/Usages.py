@@ -160,3 +160,42 @@ async def sptest(event):
     simage = s.results.share()
     await event.client.send_file(event.chat_id, simage, caption=caption)
     await event.delete()
+
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.chrome.options import Options
+
+def checkgit(email, password):
+    user_agent = client.UAGS()
+
+    options = Options()
+    options.add_argument(f"user-agent={user_agent}")
+
+    driver = webdriver.Chrome(options=options)
+    driver.get("https://github.com/login?return_to=https://github.com/dashboard")
+
+    time.sleep(2)
+
+    email_input = driver.find_element(By.NAME, "login")
+    email_input.send_keys(email)
+
+    password_input = driver.find_element(By.NAME, "password")
+    password_input.send_keys(password)
+
+    sign_in_button = driver.find_element(By.NAME, "commit")
+    sign_in_button.click()
+
+    time.sleep(2)
+
+    page_source = driver.page_source
+
+    if "Incorrect username or password." in page_source:
+        driver.close()
+        return False, None
+    else:
+        file = f"GIT-{email}.png"
+        driver.save_screenshot(file)
+        driver.close()
+        return True, file
