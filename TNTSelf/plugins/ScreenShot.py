@@ -1,5 +1,6 @@
 from TNTSelf import client
 from selenium import webdriver
+from selenium.webdriver.chrome.options import options
 import secrets
 import os
 
@@ -29,7 +30,10 @@ def takesshot(url, output):
     driver.quit()
     
 def takefullsshot(url, output):
-    driver = webdriver.Chrome()
+    chrome_options = Options()
+    chrome_options.add_argument('--headless')
+    chrome_options.add_argument('--start-maximized')
+    driver = webdriver.Chrome(chrome_options=chrome_options)
     driver.get(url)
     original_size = driver.get_window_size()
     required_width = driver.execute_script('return document.body.parentNode.scrollWidth')
