@@ -1,7 +1,5 @@
 from TNTSelf import client
 from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from Screenshot import Screenshot_Clipping
 import secrets
 import os
 
@@ -23,17 +21,6 @@ STRINGS = {
     "screensite": "**{STR} The {}ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
     "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**\n\n**{STR} Error:** ( `{}` )",
 }
-
-def fullpage_screenshot(url, output):
-    opts = Options()
-    opts.add_argument('--headless')
-    opts.add_argument('--window-size=2560,1440')
-    d = webdriver.Chrome(options=opts)
-    d.get(url)
-    s = d.execute_cdp_cmd("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True})
-    with open(output, "wb") as f:
-        f.write(base64.b64decode(s['data']))
-    d.quit()
     
 def takesshot(url, output):
     driver = webdriver.Chrome()
