@@ -21,7 +21,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "screensite": "**{STR} The ScreenShot Taken Successfully!**\n\n**{STR} Site:** ( `{}` )",
-    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**",
+    "invsite": "**{STR} The Site Link** ( `{}` ) **Is Invalid!**\n\n**{STR} Error:** ( `{}` )",
 }
 
 def fullpage_screenshot(url, output):
@@ -56,5 +56,5 @@ async def takescreenshot(event):
         await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
         os.remove(output)
-    except:
-        await event.edit(client.getstrings(STRINGS)["invsite"].format(url))
+    except Exception as error:
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(url, error))
