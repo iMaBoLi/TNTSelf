@@ -185,7 +185,7 @@ def checkkoyeb(email, password):
     password_input.send_keys(password)
 
     submit_button = driver.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
-    sign_in_button.click()
+    submit_button.click()
 
     time.sleep(2)
 
