@@ -71,7 +71,7 @@ async def pdftoimage_convert(event):
     os.remove(pdf_path)
     await event.delete()
 
-@client.Command(command="PDFToText (\d*)")
+@client.Command(command=r"PDFToText (\d*)")
 async def pdftotext(event):
     await event.edit(client.STRINGS["wait"])
     asyncio.create_task(pdftotext_convert(event))
