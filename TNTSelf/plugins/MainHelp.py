@@ -99,7 +99,7 @@ CATEGORYS = {
         ["Number To Word"],
         ["Sign", "Copy Sticker"],
         ["Len", "Contact", "Emojis"],
-        ["Tablo", "Fake Contact"],
+        ["Fake Contact"],
     ],
     "Account": [
         ["My Info", "Share Me"],
