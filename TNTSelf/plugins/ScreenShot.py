@@ -2,6 +2,7 @@ from TNTSelf import client
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 import secrets
+import tempfile
 import os
 
 __NAME__ = "Screen Shot"
@@ -33,6 +34,7 @@ def takesshot(url, output):
     chrome_options = Options()
     chrome_options.add_argument('--no-sandbox')
     chrome_options.add_argument('--disable-dev-shm-usage')
+    chrome_options.add_argument(f"--user-data-dir={tempfile.mkdtemp()}")
     driver = webdriver.Chrome(options=chrome_options)
     driver.get(url)
     driver.save_screenshot(output)
@@ -44,6 +46,7 @@ def takefullsshot(url, output):
     chrome_options.add_argument("--start-maximized")
     chrome_options.add_argument('--no-sandbox')
     chrome_options.add_argument('--disable-dev-shm-usage')
+    chrome_options.add_argument(f"--user-data-dir={tempfile.mkdtemp()}")
     driver = webdriver.Chrome(options=chrome_options)
     driver.get(url)
     original_size = driver.get_window_size()
