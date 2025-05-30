@@ -42,7 +42,7 @@ async def reload_plugins():
 @client.BotCommand(pattern="/reload", onlyadmins=True)
 async def reloadself(event):
     send = await event.reply(client.STRINGS["wait"])
-    update = await client.functions.runcmd("git pull origin google")
+    update = await client.functions.runcmd("git pull")
     await send.reply(client.getstrings(STRINGS)["updates"].format(update[0]))
     helpinfo = client.HELP
     selfcmds = client.COMMANDS
