@@ -35,13 +35,13 @@ STRINGS = {
     "horcom": "**{STR} The Selected Photos Is Combined In Horizontal Mode!**\n**{STR} Photo Count:** ( `{}` )",
 }
 
-@client.Command(command="SCVer (\\d*)")
+@client.Command(command=r"SCVer (\d*)", limitCmd=120)
 async def verticalcombine(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     count = int(event.pattern_match.group(1))
-    count = count if count <= 100 else 100
+    count = min(count, 50)
     photos = []
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
@@ -76,13 +76,13 @@ async def verticalcombine(event):
         os.remove(photo)
     await event.delete()
     
-@client.Command(command="SCHor (\\d*)")
+@client.Command(command=r"SCHor (\d*)", limitCmd=120)
 async def horizontalcombine(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     count = int(event.pattern_match.group(1))
-    count = count if count <= 100 else 100
+    count = min(count, 50)
     photos = []
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))

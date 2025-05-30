@@ -27,7 +27,7 @@ STRINGS = {
     "error": "**{STR} An error occurred while creating the collage: {}**",
 }
 
-@client.Command(command=r"SCollage (\d*)")
+@client.Command(command=r"SCollage (\d*)", limitCmd=300)
 async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
@@ -36,7 +36,7 @@ async def collagephoto(event):
         
 async def createcollage(event):
     count = int(event.pattern_match.group(1))
-    count = min(count, 30)
+    count = min(count, 50)
     await event.edit(client.getstrings(STRINGS)["downphotos"])
     photos = []
     token = secrets.token_hex(nbytes=5)

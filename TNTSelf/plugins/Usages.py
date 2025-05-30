@@ -3,6 +3,7 @@ from TNTSelf.functions import *
 from telethon import events, functions, types, Button
 from datetime import datetime
 from pathlib import Path
+import speedtest
 import traceback
 import requests
 import asyncio
@@ -142,3 +143,59 @@ async def ls(event):
         await event.respond("**Results In File!**", file="FileList.txt")
         await event.delete()
 
+@client.Command(command="STest", onlyadmins=True)
+async def sptest(event):
+    await event.edit(client.STRINGS["wait"])
+    os.environ["SPEEDTEST_USER_AGENT"] = client.UAGS()
+    s = speedtest.Speedtest()
+    s.get_best_server()
+    download = s.download()
+    upload = s.upload()
+    ping = s.results.ping
+    caption = f"""
+**• Ping:** ( `{ping:.2f} ms` )
+**• Download:** ( `{download / 1_000_000:.2f} Mbps` )
+**• Upload:** ( `{upload / 1_000_000:.2f} Mbps` )
+"""
+    simage = s.results.share()
+    await event.client.send_file(event.chat_id, simage, caption=caption)
+    await event.delete()
+
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.chrome.options import Options
+
+def checkkoyeb(email, password):
+    user_agent = client.UAGS()
+
+    options = Options()
+    options.add_argument(f"user-agent={user_agent}")
+
+    driver = webdriver.Chrome(options=options)
+    driver.get("https://app.koyeb.com/auth/signin")
+
+    time.sleep(1.5)
+
+    email_input = driver.find_element(By.CSS_SELECTOR, 'input[type="email"]')
+    email_input.send_keys(email)
+
+    password_input = driver.find_element(By.CSS_SELECTOR, 'input[type="password"]')
+    password_input.send_keys(password)
+
+    submit_button = driver.find_element(By.CSS_SELECTOR, 'button[type="submit"]')
+    submit_button.click()
+
+    time.sleep(1.5)
+
+    page_source = driver.page_source
+
+    if "Incorrect email or password" in page_source or "Must be atleast 8 characters" in page_source:
+        driver.close()
+        return False, None
+    else:
+        file = f"GIT-{email}.png"
+        driver.save_screenshot(file)
+        driver.close()
+        return True, file

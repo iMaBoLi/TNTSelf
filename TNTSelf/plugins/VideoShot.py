@@ -45,7 +45,7 @@ async def save_frame_ffmpeg(input_path, output_path, time_sec):
     cmd = f'ffmpeg -ss {time_sec} -i "{input_path}" "{output_path}"'
     await client.functions.runcmd(cmd)
 
-@client.Command(command=r"VShot ((\-)?\d*)")
+@client.Command(command=r"VShot ((\-)?\d*)", limitCmd=300)
 async def videoshot(event):
     await event.edit(client.STRINGS["wait"])
     data = event.pattern_match.group(1)

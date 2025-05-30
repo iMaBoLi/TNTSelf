@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import Button
-from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, VARIEBELS, search_category
+from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, CEMOJIS, VARIEBELS, search_category
 from .Menus import back_menu
 
 def usersgethelp(plugin):
@@ -50,10 +50,10 @@ async def userscallhelp(event):
     text = client.getstrings(STRINGS)["main"].format(menuser)
     buttons = []
     for category in CATEGORYS:
-        sname = "• " + category + " •"
+        sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append(back_menu[0])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="BackBotMenu")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
@@ -62,9 +62,12 @@ async def usersgetcategory(event):
     buttons = []
     if not CATEGORYS[category]:
         return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-    for plugin in CATEGORYS[category]:
-        buttons.append(Button.inline(f"• {plugin} •", data=f"UsersGetHelp:{plugin}:{category}"))
-    buttons = client.functions.chunker(buttons, [2,1])
+    for rowplugins in CATEGORYS[category]:
+        rowbuttons = []
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
+        buttons.append(rowbuttons)
     buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
     menuser = client.functions.mention(event.sender)
     text = client.getstrings(STRINGS)["category"].format(menuser, category)
@@ -75,6 +78,8 @@ async def usersplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
     text = usersgethelp(plugin)
-    buttons = [[Button.inline(client.STRINGS["inline"]["Back"], data=f"UsersGetCategory:{category}")]]
+    buttons = [
+        [Button.inline(client.STRINGS["inline"]["Back"], data=f"UsersGetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Home"], data="UsersHelp")],
+    ]
     await event.edit(text=text, buttons=buttons)
     
