@@ -1,5 +1,6 @@
 from TNTSelf import client
 from PIL import Image
+import secrets
 import os
 
 __NAME__ = "Combine Photo"
@@ -43,11 +44,15 @@ async def verticalcombine(event):
     count = int(event.pattern_match.group(1))
     count = min(count, 50)
     photos = []
+    token = secrets.token_hex(nbytes=5)
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        if not getmsg:
+            continue
         mtype = getmsg.mediatype()
         if getmsg and getmsg.media and "Photo" in mtype:
-            photo = await getmsg.download_media(event.client.PATH)
+            outpath = event.client.PATH + token
+            photo = await getmsg.download_media(outpath)
             photos.append(photo)
     await event.edit(client.getstrings(STRINGS)["vercoming"].format(len(photos)))
     widths = 0
@@ -66,7 +71,7 @@ async def verticalcombine(event):
         nphoto = nphoto.resize((rowidth, height))
         newimg.paste(nphoto, (5, cheight))
         cheight += height + 5
-    newphoto = event.client.PATH + "VerticalCombine.png"
+    newphoto = event.client.PATH + f"VerCombine-{token}.png"
     newimg.save(newphoto)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["vercom"].format(len(photos))
@@ -84,11 +89,15 @@ async def horizontalcombine(event):
     count = int(event.pattern_match.group(1))
     count = min(count, 50)
     photos = []
+    token = secrets.token_hex(nbytes=5)
     for i in range(count):
         getmsg = await event.client.get_messages(event.chat_id, ids=(event.reply_message.id + i))
+        if not getmsg:
+            continue
         mtype = getmsg.mediatype()
         if getmsg and getmsg.media and "Photo" in mtype:
-            photo = await getmsg.download_media(event.client.PATH)
+            outpath = event.client.PATH + token
+            photo = await getmsg.download_media(outpath)
             photos.append(photo)
     await event.edit(client.getstrings(STRINGS)["horcoming"].format(len(photos)))
     heights = 0
@@ -107,7 +116,7 @@ async def horizontalcombine(event):
         nphoto = nphoto.resize((width, roheight))
         newimg.paste(nphoto, (cwidth, 5))
         cwidth += width + 5
-    newphoto = event.client.PATH + "HorizontalCombine.png"
+    newphoto = event.client.PATH + f"HorCombine-{token}.png"
     newimg.save(newphoto)
     callback = event.progress(upload=True)
     caption = client.getstrings(STRINGS)["horcom"].format(len(photos))
