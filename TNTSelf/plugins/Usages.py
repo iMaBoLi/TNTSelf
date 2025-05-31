@@ -50,7 +50,7 @@ async def runner(code , event):
     global CODERUNNER
     return await CODERUNNER(event , local, chat, reply, chat.id)
 
-@client.Command(command="Run(?:\\s|$)([\\s\\S]*)", onlyadmins=True)
+@client.Command(command=r"Run(?:\s|$)([\s\S]*)", onlyadmins=True)
 async def runcodes(event):
     reply = await event.reply(f"**Running ...**")
     if event.text[4:]:
