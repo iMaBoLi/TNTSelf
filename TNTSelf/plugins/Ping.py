@@ -13,11 +13,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "ping": """
-**├ Ping     :** ( `{}` )
-**├ Strength :** ( `{}` )
-**├ Uptime   :** ( `{}` )
-""",
+    "ping": "**{STR} Ping:** ( `{}` )\n**{STR} Strength:** ( `{}` )\n**{STR} Uptime:** ( `{}` )",
 }
 
 @client.Command(command="Ping")
@@ -27,11 +23,11 @@ async def pingandup(event):
     end = time.time()
     ping = round((end - start) * 1000, 2)
     if ping < 100:
-        picon = "🟢"
+        picon = "🟢 - FAST"
     elif ping < 300:
-        picon = "🟡"
+        picon = "🟡 - MEDIUM"
     else:
-        picon = "🔴"
+        picon = "🔴 - SLOW"
     uptime = time.time() - event.client.START_TIME
     uptime = client.functions.convert_time(uptime)
     await event.edit(client.getstrings(STRINGS)["ping"].format(ping, picon, uptime))
