@@ -14,10 +14,9 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "ping": """
-╭──────────────
-├─ {STR} Ping   : ( `{}` ) [`{}`]
-├─ {STR} Uptime : ( `{}` )
-╰──────────────
+**├ Ping     :** ( `{}` )
+**├ Strength :** ( `{}` )
+**├ Uptime   :** ( `{}` )
 """,
 }
 
