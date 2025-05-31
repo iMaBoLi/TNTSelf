@@ -31,10 +31,10 @@ STRINGS = {
     
 def takesshot(url, output):
     chrome_options = Options()
+    chrome_options.add_argument("--headless=new")
+    chrome_options.add_argument("--disable-gpu")
     chrome_options.add_argument('--no-sandbox')
     chrome_options.add_argument('--disable-dev-shm-usage')
-    unique_dir = f"/tmp/selenium-profile-{secrets.token_hex(nbytes=5)}"
-    chrome_options.add_argument(f"--user-data-dir={unique_dir}")
     driver = webdriver.Chrome(options=chrome_options)
     driver.get(url)
     driver.save_screenshot(output)
