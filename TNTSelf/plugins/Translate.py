@@ -6,7 +6,7 @@ __NAME__ = "Translate"
 __INFO__ = {
     "Help": "To Translate Your Texts!",
     "Commands": {
-        "{CMD}STr <Lang>": {
+        "{CMD}TR <Lang>": {
             "Help": "To Translate Text",
             "Input": {
                 "<Lang>": "Tranlate Language"
@@ -28,10 +28,11 @@ STRINGS = {
     "trfile": "**{STR} The Translator Languages!**",
 }
 
-@client.Command(command="STr (.*)")
+@client.Command(command="TR ?(.*)?")
 async def translattext(event):
     await event.edit(client.STRINGS["wait"])
-    tolang = event.pattern_match.group(1).lower()
+    tolang = event.pattern_match.group(1) or "en"
+    tolang = tolang.lower()
     if not event.reply_message or not event.reply_message.raw_text:
         return await event.edit(client.STRINGS["replytext"])
     if tolang not in client.functions.TRLANGS:
@@ -48,7 +49,7 @@ async def translang(event):
     data = ""
     for lang in client.functions.TRLANGS:
         data += f"{client.functions.TRLANGS[lang].title()} -> {lang}\n"
-    trfile = event.client.PATH + "TRLangs.txt"
+    trfile = event.client.PATH + "Languages.txt"
     open(trfile, "w").write(data)
     caption = client.getstrings(STRINGS)["trfile"]
     await event.client.send_file(event.chat_id, trfile, caption=caption)
