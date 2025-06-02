@@ -1,8 +1,29 @@
 from TNTSelf import client
-from telethon import events, errors
+from TNTSelf.config import CHANNELS
+from telethon import events, Button, errors
 from traceback import format_exc
 import asyncio
 import time
+
+async checksub(event):
+    notsubs = []
+    for channel in CHANNELS:
+        try:
+            await client.bot.get_participant(channel, event.sender_id)
+        except:
+            notsubs.append(channel)
+    if notsubs:
+        ssubs = ""
+        buttons = []
+        for sub in notsubs:
+            ssubs += f"**• @{sub}**\n"
+            sname = "@" + sub
+            surl = f"https://t.me/{sub}"
+            buttons.append([Button.url(sname, surl)])
+        text = client.STRINGS["subscribe"].format(ssubs[:-2])
+        await client.bot.send_message(event.sender_id, text, buttons=buttons)
+        return False
+    return True
 
 def BotCommand(
     pattern=None,
@@ -16,6 +37,8 @@ def BotCommand(
             try:
                 if onlyadmins and event.sender_id not in client.ADMINS: return
                 if not event.is_private or event.out:
+                    return
+                if not await checksub(event):
                     return
                 event.reply_message = await event.get_reply_message()
                 SELFINFO = client.DB.get_key(event.sender_id)
