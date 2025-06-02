@@ -37,7 +37,7 @@ def Callback(
                         return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                     selfall = event.client.user.DB.get_key("SELFALL") or "ON"
                     if selfall == "OFF": return
-                if not await checksub(event):
+                if not onlysubs and not await checksub(event):
                     return
                 await func(event)
             except:
