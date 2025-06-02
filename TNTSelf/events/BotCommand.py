@@ -20,7 +20,7 @@ async def checksub(event):
             sname = "@" + sub
             surl = f"https://t.me/{sub}"
             buttons.append([Button.url(sname, surl)])
-        text = client.STRINGS["subscribe"].format(ssubs[:-2])
+        text = client.STRINGS["subscribe"].format(ssubs[:-1])
         await client.bot.send_message(event.sender_id, text, buttons=buttons)
         return False
     return True
