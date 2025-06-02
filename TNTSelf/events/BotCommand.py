@@ -9,7 +9,7 @@ async def checksub(event):
     notsubs = []
     for channel in CHANNELS:
         try:
-            await client.bot.get_participants(channel, event.sender_id)
+            await client.bot.get_permissions(channel, event.sender_id)
         except:
             notsubs.append(channel)
     if notsubs:
