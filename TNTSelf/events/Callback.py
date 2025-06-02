@@ -1,4 +1,5 @@
 from TNTSelf import client
+from .BotCommand import checksub
 from telethon import events
 from traceback import format_exc
 import re
@@ -34,6 +35,8 @@ def Callback(
                     check = await checkSender(event)
                     if not check:
                         return await event.answer(client.STRINGS["OtherCallback"], alert=True)
+                    if not await checksub(event):
+                        return
                     selfall = event.client.user.DB.get_key("SELFALL") or "ON"
                     if selfall == "OFF": return
                 await func(event)
