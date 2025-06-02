@@ -5,7 +5,7 @@ from traceback import format_exc
 import asyncio
 import time
 
-async checksub(event):
+async def checksub(event):
     notsubs = []
     for channel in CHANNELS:
         try:
