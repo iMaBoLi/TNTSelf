@@ -8,7 +8,7 @@ STRINGS = {
     "panel": "**{STR} Welcome To TNTSelf Manager Panel!**",
     "selfs": "**{STR} The Selfs Information File!**",
     "db": "**{STR} The Database File!**",
-    "favcmds": "**{STR} The Favorite Commands In TNTSelf!**",
+    "favcmds": "**{STR} The Favorite Commands In TNTSelf:**\n\n`{}`",
 }
 
 @client.BotCommand(pattern="/panel", onlyadmins=True)
