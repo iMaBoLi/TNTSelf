@@ -1,9 +1,10 @@
 from TNTSelf import client
 from telethon import types, Button
-from .Menus import user_menu, convert_expire
+from .Menus import user_menu, convert_expire, selfinfo_menu
 
 STRINGS = {
     "user": "**{STR} Welcome To Manage Panel For User:** ( {} - `{}` )",
+    "selfinfo": "**{STR} Welcome To Self Information For User:** ( {} - `{}` )",
     "addexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Expire:** ( `{}` )\n\n**{STR} Expire:** ( `{}` )",
     "delexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Expire:** ( `{}` )\n\n**{STR} Expire:** ( `{}` )",
     "useraddexpire": "**{STR} The** ( `{}` ) **Is Added To Your Expires!**\n**{STR} Expire:** ( `{}` )",
@@ -56,3 +57,12 @@ async def deluexpire(event):
     await event.reply(text)
     text = client.getstrings(STRINGS)["userdelexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
+
+@client.Callback(data=r"SelfInfo:(.*)", onlysubs=False)
+async def seffsinfo(event):
+    userid = int(event.data_match.group(1).decode('utf-8'))
+    info = await event.client.get_entity(userid)
+    mention = client.functions.mention(info)
+    text = client.getstrings(STRINGS)["selfinfo"].format(mention, info.id)
+    buttons = selfinfo_menu(userid)
+    await event.reply(text, buttons=buttons)
