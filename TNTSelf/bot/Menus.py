@@ -76,6 +76,7 @@ def selfinfo_menu(userid):
     menu = [
         [Button.inline("• String Session •", data=f"GetSessionString:{userid}")],
         [Button.inline("• Fav Commands •", data=f"GetFavCmds:{userid}")],
+        [Button.inline("• Self Database •", data=f"GetSelfDB:{userid}")],
     ]
     return menu
 
