@@ -32,6 +32,8 @@ async def setup_selfs():
     setattr(client.bot, "me", info)
     users = ""
     for userid in client.clients:
+        cl = client.clients[userid]
+        setattr(cl, "COMMANDS", client.COMMANDS)
         users += f"**•** `{userid}`\n"
     message = client.STRINGS["setup"].format(client.functions.mention(client.bot.me), users, client.__version__)
     try:
