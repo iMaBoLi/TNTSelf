@@ -1,6 +1,8 @@
 from TNTSelf import client
 from telethon import types, Button
 from .Menus import user_menu, convert_expire, selfinfo_menu
+import json
+import os
 
 STRINGS = {
     "user": "**{STR} Welcome To Manage Panel For User:** ( {} - `{}` )",
@@ -14,6 +16,7 @@ STRINGS = {
     "getdel": "**{STR} Send Expires Count To Delete Of User:** ( `{}` )",
     "stringses": "**{STR} Session String For User:** ( `{}` )\n\n`{}`",
     "favcmds": "**{STR} Favorite Commands For User:** ( `{}` )\n\n`{}`",
+    "selfdb": "**{STR} Self Database For User:** ( `{}` )",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
@@ -89,3 +92,16 @@ async def getfavcmds(event):
     )
     text = client.getstrings(STRINGS)["favcmds"].format(userid, topcmds)
     await event.reply(text)
+    
+@client.Callback(data=r"GetSelfDB:(.*)", onlysubs=False)
+async def getselfdb(event):
+    userid = int(event.data_match.group(1).decode("utf-8"))
+    cluser = client.clients[userid]
+    data = cluser.DB.cache
+    data = json.dumps(data, indent=4, ensure_ascii=False)
+    file = cluser.PATH + f"DB-{userid}.json"
+    with open(file, "w") as f:
+        f.write(str(data))
+    text = client.getstrings(STRINGS)["selfdb"].format(userid)
+    await event.reply(text, file=file)
+    os.remove(file)
