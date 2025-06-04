@@ -31,7 +31,6 @@ async def getselfs(event):
 @client.Callback(data=r"GetDATABASE", onlysubs=False)
 async def getselfdb(event):
     data = client.DB.export_db
-    data = deep_json_parse(data)
     data = json.dumps(data, indent=4, ensure_ascii=False)
     file = client.MAINPATH + "DATABASE.json"
     with open(file, "w") as f:
