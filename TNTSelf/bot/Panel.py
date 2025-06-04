@@ -12,7 +12,7 @@ STRINGS = {
 @client.BotCommand(pattern="/panel", onlyadmins=True)
 async def botpanel(event):
     text = client.getstrings(STRINGS)["panel"]
-    buttons = panel_menu(userid)
+    buttons = panel_menu()
     await event.reply(text, buttons=buttons)
 
 @client.Callback(data=r"GetDATABASE", onlysubs=False)
