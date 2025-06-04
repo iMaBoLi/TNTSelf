@@ -6,7 +6,8 @@ import os
 
 STRINGS = {
     "panel": "**{STR} Welcome To TNTSelf Manager Panel!**",
-    "db": "**{STR} The Database Fil!**",
+    "selfs": "**{STR} The Selfs Information File!**",
+    "db": "**{STR} The Database File!**",
 }
 
 @client.BotCommand(pattern="/panel", onlyadmins=True)
@@ -15,9 +16,21 @@ async def botpanel(event):
     buttons = panel_menu()
     await event.reply(text, buttons=buttons)
 
+@client.Callback(data=r"GetSELFS", onlysubs=False)
+async def getselfs(event):
+    data = client.DB.cache
+    data = deep_json_parse(data)
+    data = json.dumps(data, indent=4, ensure_ascii=False)
+    file = client.MAINPATH + "SELFS.json"
+    with open(file, "w") as f:
+        f.write(str(data))
+    text = client.getstrings(STRINGS)["selfs"]
+    await event.reply(text, file=file)
+    os.remove(file)
+    
 @client.Callback(data=r"GetDATABASE", onlysubs=False)
 async def getselfdb(event):
-    data = client.DB.cache
+    data = client.DB.export_db
     data = deep_json_parse(data)
     data = json.dumps(data, indent=4, ensure_ascii=False)
     file = client.MAINPATH + "DATABASE.json"
