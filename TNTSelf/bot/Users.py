@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import types, Button
-from .Menus import user_menu, convert_expire, selfinfo_menu
+from .Menus import user_menu, deep_json_parse, convert_expire, selfinfo_menu
 import json
 import os
 
@@ -92,29 +92,6 @@ async def getfavcmds(event):
     )
     text = client.getstrings(STRINGS)["favcmds"].format(userid, topcmds)
     await event.reply(text)
-
-def deep_json_parse(data):
-    if isinstance(data, dict):
-        for key, value in list(data.items()):
-            if isinstance(value, str):
-                try:
-                    parsed_value = json.loads(value)
-                    data[key] = deep_json_parse(parsed_value)
-                except json.JSONDecodeError:
-                    continue
-            elif isinstance(value, (dict, list)):
-                data[key] = deep_json_parse(value)
-    elif isinstance(data, list):
-        for i in range(len(data)):
-            if isinstance(data[i], str):
-                try:
-                    parsed_value = json.loads(data[i])
-                    data[i] = deep_json_parse(parsed_value)
-                except json.JSONDecodeError:
-                    continue
-            elif isinstance(data[i], (dict, list)):
-                data[i] = deep_json_parse(data[i])
-    return data
 
 @client.Callback(data=r"GetSelfDB:(.*)", onlysubs=False)
 async def getselfdb(event):
