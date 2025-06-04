@@ -83,6 +83,7 @@ def selfinfo_menu(userid):
 
 def panel_menu():
     menu = [
+        [Button.inline("• Selfs •", data="GetSELFS")],
         [Button.inline("• Database •", data="GetDATABASE")],
     ]
     return menu
