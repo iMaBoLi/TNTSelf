@@ -82,7 +82,7 @@ async def getstringses(event):
 @client.Callback(data=r"GetFavCmds:(.*)", onlysubs=False)
 async def getfavcmds(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
-    data = event.client.COMMANDS
+    data = event.client.user.COMMANDS
     topcmds = "\n".join(
         item[1]["command"]
         for item in sorted(data.items(), key=lambda x: x[1]["count"], reverse=True)[:10]
