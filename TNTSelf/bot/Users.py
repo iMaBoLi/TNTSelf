@@ -13,6 +13,7 @@ STRINGS = {
     "getadd": "**{STR} Send Expires Count To Add For User:** ( `{}` )",
     "getdel": "**{STR} Send Expires Count To Delete Of User:** ( `{}` )",
     "stringses": "**{STR} Session String For User:** ( `{}` )\n\n`{}`",
+    "favcmds": "**{STR} Favorite Commands For User:** ( `{}` )\n\n`{}`",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
@@ -82,9 +83,9 @@ async def getstringses(event):
 async def getfavcmds(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     data = event.client.user.COMMANDS
-    topcmds = [
+    topcmds = "\n".join(
         item[1]["command"]
         for item in sorted(data.items(), key=lambda x: x[1]["count"], reverse=True)[:10]
-    ]
-    text = client.getstrings(STRINGS)["stringses"].format(userid, topcmds)
+    )
+    text = client.getstrings(STRINGS)["favcmds"].format(userid, topcmds)
     await event.reply(text)
