@@ -12,6 +12,7 @@ STRINGS = {
     "getid": "**{STR} Send UserId To Get Panel For This User:**",
     "getadd": "**{STR} Send Expires Count To Add For User:** ( `{}` )",
     "getdel": "**{STR} Send Expires Count To Delete Of User:** ( `{}` )",
+    "stringses": "**{STR} Session String For User:** ( `{}` )\n\n`{}`",
 }
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
@@ -66,3 +67,13 @@ async def seffsinfo(event):
     text = client.getstrings(STRINGS)["selfinfo"].format(mention, info.id)
     buttons = selfinfo_menu(userid)
     await event.reply(text, buttons=buttons)
+    
+@client.Callback(data=r"GetSessionString:(.*)", onlysubs=False)
+async def deluexpire(event):
+    userid = int(event.data_match.group(1).decode('utf-8'))
+    SESDIR = "../config.json"
+    SESFILE = open(SESDIR, "r").read()
+    SESSIONS = eval(SESFILE)
+    stringses = SESSIONS[f"User-{userid}"]
+    text = client.getstrings(STRINGS)["stringses"].format(userid, stringses)
+    await event.reply(text)
