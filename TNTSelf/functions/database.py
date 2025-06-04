@@ -135,7 +135,6 @@ class SQLITEDB:
         self.cursor.execute("SELECT userid, key, value FROM TNTDB")
         rows = self.cursor.fetchall()
         result = {}
-
         for userid, key, value in rows:
             if userid not in result:
                 result[userid] = {}
@@ -143,7 +142,7 @@ class SQLITEDB:
                 result[userid][key] = json.loads(value)
             except (json.JSONDecodeError, TypeError):
                 result[userid][key] = value
-        return result
+        return json.dumps(result, ensure_ascii=False, indent=4)
 
     def flushall(self):
         self.cache = {}
