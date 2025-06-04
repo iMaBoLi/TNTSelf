@@ -22,7 +22,7 @@ def main_menu(userid):
         [Button.inline("🤨 What is this?", data="WTF")],
         [Button.inline("📘 Self Help", data="UsersHelp"), Button.inline("💎 Expire Pricing", data="ExpirePrice")],
         [Button.inline("🛒 Purchase Expire", data="BuyExpire")],
-        [Button.inline(f"🕒 Expire Time: ( {strexpire} )", data="BotEmpty:2")],
+        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:2")],
     ]
     if runned and userid in client.clients:
         runnedbts = [
@@ -46,7 +46,7 @@ def user_menu(userid):
     strexpire = convert_expire(expire)
     runned = "✔️" if data["Runned"] else "✖️"
     menu = [
-        [Button.inline(f"🕒 Expire Time: ( {strexpire} )", data="BotEmpty:6")],
+        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:6")],
         [Button.inline(f"⚙️ Running: ( {runned} )", data="BotEmpty:7")],
         [Button.inline(ESPACE, data="BotEmpty:8")],
         [Button.inline("➕ Add Expire", data=f"AddExpire:{userid}"), Button.inline("➖ Remove Expire", data=f"DelExpire:{userid}")],
@@ -62,7 +62,7 @@ def user_menu(userid):
     return menu
 
 back_menu = [
-    [Button.inline("🔙 Back to Menu", data="BackBotMenu")],
+    [Button.inline("( 🔙 Back )", data="BackBotMenu")],
 ]
 
 def selfinfo_menu(userid):
@@ -77,13 +77,13 @@ def panel_menu():
     menu = [
         [Button.inline("👤 All Selfs", data="GetSELFS")],
         [Button.inline("🧩 Full Database", data="GetDATABASE")],
-        [Button.inline("⭐ All Favorites", data="GetFAVCMDS")],
+        [Button.inline("⭐ Favorites Commands", data="GetFAVCMDS")],
     ]
     return menu
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
-    await event.answer("ℹ️ Display only (No Action)", alert=True)
+    await event.answer(client.STRINGS["inline"]["Show"], alert=True)
 
 def deep_json_parse(data):
     if isinstance(data, dict):
