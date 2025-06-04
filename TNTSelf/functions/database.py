@@ -142,7 +142,7 @@ class SQLITEDB:
                 result[userid][key] = json.loads(value)
             except (json.JSONDecodeError, TypeError):
                 result[userid][key] = value
-        return json.dumps(result, ensure_ascii=False, indent=4)
+        return result
 
     def flushall(self):
         self.cache = {}
