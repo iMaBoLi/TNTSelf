@@ -85,6 +85,7 @@ def panel_menu():
     menu = [
         [Button.inline("• Selfs •", data="GetSELFS")],
         [Button.inline("• Database •", data="GetDATABASE")],
+        [Button.inline("• Favorite Commands •", data="GetFAVCMDS")],
     ]
     return menu
 
