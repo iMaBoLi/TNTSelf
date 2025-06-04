@@ -80,6 +80,12 @@ def selfinfo_menu(userid):
     ]
     return menu
 
+def panel_menu():
+    menu = [
+        [Button.inline("• Database •", data="GetDATABASE")],
+    ]
+    return menu
+
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
     await event.answer(client.STRINGS["inline"]["Show"], alert=True)
