@@ -130,6 +130,20 @@ class SQLITEDB:
             DELETE FROM TNTDB WHERE userid = ? AND key = ?
         """, (self.userid, key))
         self.conn.commit()
+        
+    def export_db(self):
+        self.cursor.execute("SELECT userid, key, value FROM TNTDB")
+        rows = self.cursor.fetchall()
+        result = {}
+
+        for userid, key, value in rows:
+            if userid not in result:
+                result[userid] = {}
+            try:
+                result[userid][key] = json.loads(value)
+            except (json.JSONDecodeError, TypeError):
+                result[userid][key] = value
+        return result
 
     def flushall(self):
         self.cache = {}
