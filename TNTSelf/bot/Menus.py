@@ -56,10 +56,10 @@ def user_menu(userid):
         [Button.inline(f"• Runned: ( {runned} )", data="BotEmpty:7")],
         [Button.inline(ESPACE, data="BotEmpty:8")],
         [Button.inline("• Add Expire ➕", data=f"AddExpire:{userid}"), Button.inline("• Del Expire ➖", data=f"DelExpire:{userid}")],
-        [Button.inline("Self Info 📊", data=f"SelfInfo:{userid}")],
     ]
     if data["Runned"]:
         runnedbts = [
+            [Button.inline("Self Info 📊", data=f"SelfInfo:{userid}")],
             [Button.inline(ESPACE, data="BotEmpty:9")],
             [Button.inline("🚫 UnInstall Self 🚫", data=f"UninstallUserSelf:{userid}")],
         ]
@@ -70,6 +70,14 @@ def user_menu(userid):
 back_menu = [
     [Button.inline("(  🔙  )", data="BackBotMenu")],
 ]
+
+def selfinfo_menu(userid):
+    data = client.DB.get_key(userid)
+    menu = [
+        [Button.inline("• String Session •", data=f"GetSessionString:{userid}")],
+        [Button.inline("• Fav Commands •", data=f"GetFavCmds:{userid}")],
+    ]
+    return menu
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
