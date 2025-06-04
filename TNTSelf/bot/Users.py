@@ -114,7 +114,7 @@ def deep_json_parse(data):
                     continue
             elif isinstance(data[i], (dict, list)):
                 data[i] = deep_json_parse(data[i])
-    return data_match
+    return data
 
 @client.Callback(data=r"GetSelfDB:(.*)", onlysubs=False)
 async def getselfdb(event):
