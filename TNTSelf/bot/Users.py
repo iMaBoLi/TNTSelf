@@ -92,12 +92,36 @@ async def getfavcmds(event):
     )
     text = client.getstrings(STRINGS)["favcmds"].format(userid, topcmds)
     await event.reply(text)
-    
+
+def deep_json_parse(data):
+    if isinstance(data, dict):
+        for key, value in list(data.items()):
+            if isinstance(value, str):
+                try:
+                    parsed_value = json.loads(value)
+                    data[key] = deep_json_parse(parsed_value)
+                except json.JSONDecodeError:
+                    continue
+            elif isinstance(value, (dict, list)):
+                data[key] = deep_json_parse(value)
+    elif isinstance(data, list):
+        for i in range(len(data)):
+            if isinstance(data[i], str):
+                try:
+                    parsed_value = json.loads(data[i])
+                    data[i] = deep_json_parse(parsed_value)
+                except json.JSONDecodeError:
+                    continue
+            elif isinstance(data[i], (dict, list)):
+                data[i] = deep_json_parse(data[i])
+    return data_match
+
 @client.Callback(data=r"GetSelfDB:(.*)", onlysubs=False)
 async def getselfdb(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     cluser = client.clients[userid]
     data = cluser.DB.cache
+    data = deep_json_parse(data)
     data = json.dumps(data, indent=4, ensure_ascii=False)
     file = cluser.PATH + f"DB-{userid}.json"
     with open(file, "w") as f:
