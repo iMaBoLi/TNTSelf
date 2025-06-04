@@ -3,9 +3,9 @@ from telethon import types, Button
 from .Menus import user_menu, convert_expire
 
 STRINGS = {
-    "user": "**{STR} Welcome To Users Panel:**\n\n**{STR} UserID:** ( `{}` )",
-    "addexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Expire:** ( `{}` )\n**{STR} Expire:** ( `{}` )",
-    "delexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Expire:** ( `{}` )\n**{STR} Expire:** ( `{}` )",
+    "user": "**{STR} Welcome To Manage Panel For User:** ( {} - `{}` )",
+    "addexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Added Expire:** ( `{}` )\n\n**{STR} Expire:** ( `{}` )",
+    "delexpire": "**{STR} User ID:** ( `{}` )\n\n**{STR} Deleted Expire:** ( `{}` )\n\n**{STR} Expire:** ( `{}` )",
     "useraddexpire": "**{STR} The** ( `{}` ) **Is Added To Your Expires!**\n**{STR} Expire:** ( `{}` )",
     "userdelexpire": "**{STR} The** ( `{}` ) **From Your Expires Deleted!**\n**{STR} Expire:** ( `{}` )",
     "getid": "**{STR} Send UserId To Get Panel For This User:**",
@@ -15,22 +15,23 @@ STRINGS = {
 
 @client.BotCommand(pattern="/user", onlyadmins=True)
 async def userpanel(event):
-    info = await event.client.get_entity(event.sender_id)
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getid"])
         response = await conv.get_response(send.id)
         userid = int(response.text)
-    text = client.getstrings(STRINGS)["user"].format(userid)
+    info = await event.client.get_entity(userid)
+    mention = client.functions.mention(info)
+    text = client.getstrings(STRINGS)["user"].format(mention, info.id)
     buttons = user_menu(userid)
     await event.reply(text, buttons=buttons)
     
-@client.Callback(data="AddExpire\\:(.*)", onlysubs=False)
+@client.Callback(data=r"AddExpire:(.*)", onlysubs=False)
 async def adduexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getadd"].format(userid))
         response = await conv.get_response(send.id)
-        count = int(response.text)
+        count = eval(str(response.text))
     data = client.DB.get_key(userid)
     data["Expires"] += count
     client.DB.set_key(userid, data)
@@ -39,13 +40,13 @@ async def adduexpire(event):
     text = client.getstrings(STRINGS)["useraddexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
     
-@client.Callback(data="DelExpire\\:(.*)", onlysubs=False)
+@client.Callback(data=r"DelExpire:(.*)", onlysubs=False)
 async def deluexpire(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getdel"].format(userid))
         response = await conv.get_response(send.id)
-        count = int(response.text)
+        count = eval(str(response.text))
     data = client.DB.get_key(userid)
     data["Expires"] -= count
     if data["Expires"] < 0:
