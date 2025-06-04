@@ -20,7 +20,7 @@ async def getselfdb(event):
     data = client.DB.cache
     data = deep_json_parse(data)
     data = json.dumps(data, indent=4, ensure_ascii=False)
-    file = cluser.PATH + "DATABASE.json"
+    file = client.MAINPATH + "DATABASE.json"
     with open(file, "w") as f:
         f.write(str(data))
     text = client.getstrings(STRINGS)["db"]
