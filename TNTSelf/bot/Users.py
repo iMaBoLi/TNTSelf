@@ -28,7 +28,7 @@ async def userpanel(event):
     buttons = user_menu(userid)
     await event.reply(text, buttons=buttons)
     
-@client.Callback(data=r"AddExpire:(.*)", onlysubs=False)
+@client.Callback(data=r"AddExpire:(.*)")
 async def adduexpire(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     async with client.bot.conversation(event.chat_id) as conv:
@@ -43,7 +43,7 @@ async def adduexpire(event):
     text = client.getstrings(STRINGS)["useraddexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
     
-@client.Callback(data=r"DelExpire:(.*)", onlysubs=False)
+@client.Callback(data=r"DelExpire:(.*)")
 async def deluexpire(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     async with client.bot.conversation(event.chat_id) as conv:
@@ -60,7 +60,7 @@ async def deluexpire(event):
     text = client.getstrings(STRINGS)["userdelexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
 
-@client.Callback(data=r"SelfInfo:(.*)", onlysubs=False)
+@client.Callback(data=r"SelfInfo:(.*)")
 async def seffsinfo(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     info = await event.client.get_entity(userid)
@@ -69,7 +69,7 @@ async def seffsinfo(event):
     buttons = selfinfo_menu(userid)
     await event.reply(text, buttons=buttons)
     
-@client.Callback(data=r"GetSessionString:(.*)", onlysubs=False)
+@client.Callback(data=r"GetSessionString:(.*)")
 async def getstringses(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     SESDIR = "../config.json"
@@ -79,7 +79,7 @@ async def getstringses(event):
     text = client.getstrings(STRINGS)["stringses"].format(userid, stringses)
     await event.reply(text)
     
-@client.Callback(data=r"GetFavCmds:(.*)", onlysubs=False)
+@client.Callback(data=r"GetFavCmds:(.*)")
 async def getfavcmds(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     data = event.client.user.COMMANDS
