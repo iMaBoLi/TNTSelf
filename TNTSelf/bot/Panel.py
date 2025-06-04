@@ -8,6 +8,7 @@ STRINGS = {
     "panel": "**{STR} Welcome To TNTSelf Manager Panel!**",
     "selfs": "**{STR} The Selfs Information File!**",
     "db": "**{STR} The Database File!**",
+    "favcmds": "**{STR} The Favorite Commands In TNTSelf!**",
 }
 
 @client.BotCommand(pattern="/panel", onlyadmins=True)
@@ -38,3 +39,14 @@ async def getselfdb(event):
     text = client.getstrings(STRINGS)["db"]
     await event.reply(text, file=file)
     os.remove(file)
+
+@client.Callback(data=r"GetFAVCMDS", onlysubs=False)
+async def getfavcmds(event):
+    data = client.COMMANDS
+    topcmds = "\n".join(
+        item[1]["command"]
+        for item in sorted(data.items(), key=lambda x: x[1]["count"], reverse=True)[:20]
+    )
+    text = client.getstrings(STRINGS)["favcmds"].format(topcmds)
+    await event.reply(text)
+    
