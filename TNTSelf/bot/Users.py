@@ -29,7 +29,7 @@ async def userpanel(event):
     
 @client.Callback(data=r"AddExpire:(.*)", onlysubs=False)
 async def adduexpire(event):
-    userid = int(event.data_match.group(1).decode('utf-8'))
+    userid = int(event.data_match.group(1).decode("utf-8"))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getadd"].format(userid))
         response = await conv.get_response(send.id)
@@ -44,7 +44,7 @@ async def adduexpire(event):
     
 @client.Callback(data=r"DelExpire:(.*)", onlysubs=False)
 async def deluexpire(event):
-    userid = int(event.data_match.group(1).decode('utf-8'))
+    userid = int(event.data_match.group(1).decode("utf-8"))
     async with client.bot.conversation(event.chat_id) as conv:
         send = await event.respond(client.getstrings(STRINGS)["getdel"].format(userid))
         response = await conv.get_response(send.id)
@@ -61,7 +61,7 @@ async def deluexpire(event):
 
 @client.Callback(data=r"SelfInfo:(.*)", onlysubs=False)
 async def seffsinfo(event):
-    userid = int(event.data_match.group(1).decode('utf-8'))
+    userid = int(event.data_match.group(1).decode("utf-8"))
     info = await event.client.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["selfinfo"].format(mention, info.id)
@@ -69,11 +69,22 @@ async def seffsinfo(event):
     await event.reply(text, buttons=buttons)
     
 @client.Callback(data=r"GetSessionString:(.*)", onlysubs=False)
-async def deluexpire(event):
-    userid = int(event.data_match.group(1).decode('utf-8'))
+async def getstringses(event):
+    userid = int(event.data_match.group(1).decode("utf-8"))
     SESDIR = "../config.json"
     SESFILE = open(SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
     stringses = SESSIONS[f"User-{userid}"]
     text = client.getstrings(STRINGS)["stringses"].format(userid, stringses)
+    await event.reply(text)
+    
+@client.Callback(data=r"GetFavCmds:(.*)", onlysubs=False)
+async def getfavcmds(event):
+    userid = int(event.data_match.group(1).decode("utf-8"))
+    data = event.client.user.COMMANDS
+    topcmds = [
+        item[1]["command"]
+        for item in sorted(data.items(), key=lambda x: x[1]["count"], reverse=True)[:10]
+    ]
+    text = client.getstrings(STRINGS)["stringses"].format(userid, topcmds)
     await event.reply(text)
