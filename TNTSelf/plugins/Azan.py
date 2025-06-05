@@ -51,5 +51,5 @@ async def getweatherstatus(event):
     result = get_weather(city)
     if not result:
         return await event.edit(client.getstrings(STRINGS)["notcity"].format(city))
-    text = client.getstrings(STRINGS)["weather"].format(result["location"], resupt["current_temp"], resupt["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
+    text = client.getstrings(STRINGS)["weather"].format(result["location"], result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
     await event.edit(text=text)
