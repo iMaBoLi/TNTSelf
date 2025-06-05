@@ -17,7 +17,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcity": "**{STR} The City With Name** ( `{}` ) **Is Not Founded!**",
-    "weather": "**{STR} City:** ( `{}` )\n**{STR} Location:** ( `{},{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
+    "weather": "**{STR} City:** ( `{}` )\n**{STR} Location:** ( `{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
 }
 
 def get_weather(city):
@@ -53,5 +53,6 @@ async def getweatherstatus(event):
     result = get_weather(city)
     if not result:
         return await event.edit(client.getstrings(STRINGS)["notcity"].format(city))
-    text = client.getstrings(STRINGS)["weather"].format(result["location"], result["longitude"], result["latitude"], result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
+    location = f'{result["longitude"]},{result["latitude"]}' if result["longitude"] and result["latitude"] else '-'
+    text = client.getstrings(STRINGS)["weather"].format(result["location"], location, result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
     await event.edit(text=text)
