@@ -1,16 +1,14 @@
 from TNTSelf import client
-from jdatetime import datetime
 import requests
-import os
 
-__NAME__ = "Azan"
+__NAME__ = "Weather"
 __INFO__ = {
-    "Help": "To Get Azan Time In City!",
+    "Help": "To Get Weather Status In Country And Cities!",
     "Commands": {
-        "{CMD}SAzan <City>": {
-            "Help": "To Get Azan Time",
+        "{CMD}SWeather <Country/City>": {
+            "Help": "To Get Weather Status",
             "Input": {
-                "<City>": "City Name ( Farsi )"
+                "<Country/City>": "Country/City Name"
             }
         }
     }
@@ -19,21 +17,39 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcity": "**{STR} The City With Name** ( `{}` ) **Is Not Founded!**",
-    "azan": "**{STR} City:** ( `{}` )\n**{STR} Date:** ( `{}` )\n\n  **• Azan Sobh:** ( `{}` )\n  **• Toloe Aftab:** ( `{}` )\n  **• Azan Zohr:** ( `{}` )\n  **• Ghorob Aftab:** ( `{}` )\n  **• Azan Maghreb:** ( `{}` )\n  **• Nime Shab:** ( `{}` )",
+    "weather": "**{STR} Location:** ( `{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
 }
 
-TOKEN = "595772:678419731ec23"
+def get_weather(city):
+    tresult = requests.get(f"https://wttr.in/{city}")
+    if "404 UNKNOWN LOCATION" in tresult.text:
+        return {}
+    r = requests.get(f"https://wttr.in/{city}?format=j1").json()
+    desc = r["current_condition"][0]["weatherDesc"][0]["value"]
+    emoji_map = {
+        "Sunny": "☀️", "Clear": "🌙", "Partly cloudy": "⛅", "Cloudy": "☁️",
+        "Overcast": "☁️", "Mist": "🌫️", "Patchy rain possible": "🌦️",
+        "Light rain": "🌧️", "Heavy rain": "🌧️", "Thunderstorm": "⛈️",
+        "Snow": "❄️", "Fog": "🌁"
+    }
+    result = {
+        "location": r.get("nearest_area", [{}])[0].get("areaName", [{}])[0].get("value", ""),
+        "current_temp": f'{r["current_condition"][0]["temp_C"]}°C',
+        "max_temp": f'{r["weather"][0]["maxtempC"]}°C',
+        "min_temp": f'{r["weather"][0]["mintempC"]}°C',
+        "weather_desc": desc,
+        "weather_emoji": emoji_map.get(desc, "🌈"),
+        "wind_speed_kph": f'{r["current_condition"][0]["windspeedKmph"]} km/h',
+        "wind_dir": r["current_condition"][0]["winddir16Point"]
+    }
+    return result
 
-@client.Command(command="SAzan (.*)")
-async def getpoem(event):
+@client.Command(command="SWeather (.*)")
+async def getweatherstatus(event):
     await event.edit(client.STRINGS["wait"])
     city = event.pattern_match.group(1)
-    azanlink = f"https://one-api.ir/owghat/?token={TOKEN}&city={city}&en_num=true"
-    azan = requests.get(azanlink).json()
-    if azan["status"] != 200:
+    result = get_weather(city)
+    if not result:
         return await event.edit(client.getstrings(STRINGS)["notcity"].format(city))
-    azan = azan["result"]
-    jtime = datetime.now()
-    date = jtime.strftime("%Y") + "/" + azan["month"] + "/" + azan["day"]
-    text = client.getstrings(STRINGS)["azan"].format(azan["city"], date, azan["azan_sobh"], azan["toloe_aftab"], azan["azan_zohre"], azan["ghorob_aftab"], azan["azan_maghreb"], azan["nime_shabe_sharie"])
+    text = client.getstrings(STRINGS)["weather"].format(result["location"], resupt["current_temp"], resupt["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
     await event.edit(text=text)
