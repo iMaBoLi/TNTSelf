@@ -41,7 +41,7 @@ async def get4inarowgame(event):
 @client.Inline(pattern="4inarowGAME")
 async def inpine4inarow(event):
     game_id = secrets.token_hex(nbytes=5)
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
+    GAMES = event.client.user.DB.get_key("4IROW_GAMES") or {}
     GAMES[game_id] = {
         "player1": event.sender_id,
         "player2": None,
@@ -49,7 +49,7 @@ async def inpine4inarow(event):
         "turn": None,
         "moves": 0
     }
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+    event.client.user.DB.set_key("4IROW_GAMES", GAMES)
     text = client.getstrings(STRINGS)["creategame"]
     buttons = [[Button.inline("• Join Game •", f"Join4inarowGame:{game_id}")]]
     await event.answer([event.builder.article("TNTSelf - 4 In A Row Game 🎮", text=text, buttons=buttons)])
@@ -90,7 +90,7 @@ def check_winner(board, piece):
 async def join4inarowgame(event):
     game_id = event.data_match.group(1).decode('utf-8')
     user_id = event.sender_id
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
+    GAMES = event.client.user.DB.get_key("4IROW_GAMES") or {}
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["notgame"])
     if user_id == GAMES[game_id]["player1"]:
@@ -100,7 +100,7 @@ async def join4inarowgame(event):
     turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
     GAMES[game_id]["turn"] = turnplayer
     GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "🔵", GAMES[game_id]["player2"]: "🔴"}
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+    event.client.user.DB.set_key("4IROW_GAMES", GAMES)
     text = client.getstrings(STRINGS)["startgame"].format(GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, GAMES[game_id]["players"][turnplayer], display_board(GAMES[game_id]["board"]))
     buttons = create_board_buttons(game_id)
     await event.edit(text=text ,buttons=buttons)
@@ -109,7 +109,7 @@ async def join4inarowgame(event):
 async def drop4inarow(event):
     game_id = event.data_match.group(1).decode('utf-8')
     col = int(event.data_match.group(2).decode('utf-8'))
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
+    GAMES = event.client.user.DB.get_key("4IROW_GAMES") or {}
     if game_id not in GAMES:
         return await event.edit(client.getstrings(STRINGS)["notgame"])
     game = GAMES[game_id]
@@ -122,21 +122,21 @@ async def drop4inarow(event):
             game["board"][row][col] = playerid
             game["moves"] += 1
             GAMES[game_id] = game
-            event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+            event.client.user.DB.set_key("4IROW_GAMES", GAMES)
             if check_winner(game["board"], playerid):
                 text = client.getstrings(STRINGS)["wingame"].format(player_id, playerid, display_board(game["board"]))
                 await event.edit(text=text)
                 del GAMES[game_id]
-                event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+                event.client.user.DB.set_key("4IROW_GAMES", GAMES)
                 return
             if game["moves"] == ROWS * COLS:
                 await event.edit(client.getstrings(STRINGS)["drawgame"].format(display_board(game["board"])))
                 del GAMES[game_id]
-                event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+                event.client.user.DB.set_key("4IROW_GAMES", GAMES)
                 return
             game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
             GAMES[game_id] = game
-            event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+            event.client.user.DB.set_key("4IROW_GAMES", GAMES)
             text = client.getstrings(STRINGS)["turngame"].format(player_id, game["players"][str(game["turn"])], display_board(game["board"]))
             await event.edit(text=text, buttons=create_board_buttons(game_id))
             return
