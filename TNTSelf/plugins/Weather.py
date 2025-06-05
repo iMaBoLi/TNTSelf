@@ -34,8 +34,8 @@ def get_weather(city):
     }
     result = {
         "location": r.get("nearest_area", [{}])[0].get("areaName", [{}])[0].get("value", ""),
-        "latitude": r.get("latitude", ""),
-        "longitude": r.get("longitude", ""),
+        "latitude": r.get("nearest_area", [{}])[0].get("latitude", ""),
+        "longitude": r.get("nearest_area", [{}])[0].get("longitude", ""),
         "current_temp": f'{r["current_condition"][0]["temp_C"]}°C',
         "max_temp": f'{r["weather"][0]["maxtempC"]}°C',
         "min_temp": f'{r["weather"][0]["mintempC"]}°C',
