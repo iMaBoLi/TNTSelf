@@ -58,7 +58,7 @@ CATEGORYS = {
         ["Logo"], 
         ["Image Slicer", "Screen Shot"],
         ["Ai Image"],
-        ["Country Info"],
+        ["Weather", "Country Info"],
         ["Digikala"],
         ["Pinterest", "Unsplash", "Pixabay"],
     ],
@@ -94,7 +94,7 @@ CATEGORYS = {
     ],
     "Funs": [
         ["Bank Card", "Wikipedia"],
-        ["Azan", "Poem", "Faal", "Joke", "Danestani"],
+        ["Poem"],
         ["FakeMail", "Password"],
         ["Number To Word"],
         ["Sign", "Copy Sticker"],
