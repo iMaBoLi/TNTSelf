@@ -17,7 +17,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcity": "**{STR} The City With Name** ( `{}` ) **Is Not Founded!**",
-    "weather": "**{STR} Location:** ( `{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
+    "weather": "**{STR} City:** ( `{}` )\n**{STR} Location:** ( `{},{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
 }
 
 def get_weather(city):
@@ -34,13 +34,15 @@ def get_weather(city):
     }
     result = {
         "location": r.get("nearest_area", [{}])[0].get("areaName", [{}])[0].get("value", ""),
+        "latitude": r.get("latitude", ""),
+        "longitude": r.get("longitude", ""),
         "current_temp": f'{r["current_condition"][0]["temp_C"]}°C',
         "max_temp": f'{r["weather"][0]["maxtempC"]}°C',
         "min_temp": f'{r["weather"][0]["mintempC"]}°C',
         "weather_desc": desc,
         "weather_emoji": emoji_map.get(desc, "🌈"),
         "wind_speed_kph": f'{r["current_condition"][0]["windspeedKmph"]} km/h',
-        "wind_dir": r["current_condition"][0]["winddir16Point"]
+        "wind_dir": r["current_condition"][0]["winddir16Point"],
     }
     return result
 
@@ -51,5 +53,5 @@ async def getweatherstatus(event):
     result = get_weather(city)
     if not result:
         return await event.edit(client.getstrings(STRINGS)["notcity"].format(city))
-    text = client.getstrings(STRINGS)["weather"].format(result["location"], result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
+    text = client.getstrings(STRINGS)["weather"].format(result["location"], result["longitude"], result["latitude"], result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
     await event.edit(text=text)
