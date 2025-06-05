@@ -168,8 +168,8 @@ class MultiClients:
                 shutil.rmtree(fopath) 
             os.mkdir(fopath)
             
-        dkeys = ["DOZ_GAMES", "4IROW_GAMES", "CHESS_GAMES"]
+        dkeys = ["DOZ_GAMES", "4IROW_GAMES", "CHESS_GAMES", "ADDING_LOGOS"]
         for dkey in dkeys:
             DB.del_key(dkey)
-        
+
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
