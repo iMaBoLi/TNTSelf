@@ -31,7 +31,7 @@ STRINGS = {
 CATEGORYS = {
     "Setting": [
         ["Help", "Panel"],
-        ["Self"],
+        ["Self", "Bot"],
         ["Ping"], 
         ["Lists", "Manage"],
         ["Realm", "BackUp"],
