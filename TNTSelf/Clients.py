@@ -152,7 +152,7 @@ class MultiClients:
         setattr(client, "PATH", PATH)
 
         MYBOT = self.create_bot(client)
-        setattr(client, "mybot", MYBOT)
+        setattr(client, "mybot", MYBOT())
             
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
