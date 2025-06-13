@@ -194,7 +194,7 @@ class MultiClients:
                 return MYBOT, strsession
             else:
                 botsession = client.DB.get_key("BOTSESSION")
-                if mybot:
+                if botsession:
                     MYBOT = TelegramClient(
                         session=StringSession(botsession),
                         api_id=config.APIID,
@@ -203,6 +203,7 @@ class MultiClients:
                     await MYBOT.start()
                     strsession = MYBOT.session.save()
                     return MYBOT, strsession
+            return None, None
         except:
             self.logger.error(format_exc())
             return None, None
