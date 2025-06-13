@@ -151,10 +151,8 @@ class MultiClients:
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
 
-        mybot = DB.get_key("MYBOT")
-        if mybot:
-            MYBOT = self.create_bot(client)
-            setattr(client, "mybot", MYBOT)
+        MYBOT = self.create_bot(client)
+        setattr(client, "mybot", MYBOT)
             
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
@@ -183,18 +181,29 @@ class MultiClients:
 
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
         
-    async def create_bot(self, client):
+    async def create_bot(self, client, token=None):
         try:
-            mybot = client.DB.get_key("MYBOT")
             MYBOTPATH = client.PATH + "MYBOT.session"
-            get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
-            await get.download_media(MYBOTPATH)
-            MYBOT = TelegramClient(
-                session=MYBOTPATH,
-                api_id=config.APIID,
-                api_hash=config.APIHASH,
-            ).start()
-            return MYBOT
+            if token:
+                if os.path.exists(MYBOTPATH):
+                    os.remove(MYBOTPATH)
+                MYBOT = TelegramClient(
+                    session=MYBOTPATH,
+                    api_id=config.APIID,
+                    api_hash=config.APIHASH,
+                ).start(bot_token=token)
+                return MYBOT
+            else:
+                mybot = client.DB.get_key("MYBOT")
+                if mybot:
+                    get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
+                    await get.download_media(MYBOTPATH)
+                    MYBOT = TelegramClient(
+                        session=MYBOTPATH,
+                        api_id=config.APIID,
+                        api_hash=config.APIHASH,
+                    ).start()
+                    return MYBOT
         except:
             self.logger.info(format_exc())
             return None
