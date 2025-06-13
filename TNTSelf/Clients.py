@@ -204,5 +204,5 @@ class MultiClients:
                     strsession = MYBOT.session.save()
                     return MYBOT, strsession
         except:
-            self.logger.info(format_exc())
+            self.logger.error(format_exc())
             return None, None
