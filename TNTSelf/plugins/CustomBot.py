@@ -1,8 +1,22 @@
 from TNTSelf import client
 import os
 
+__NAME__ = "Bot"
+__INFO__ = {
+    "Help": "To Setting Custom Bot For Yourself!",
+    "Commands": {
+        "{CMD}SetBot <Token>": {
+            "Help": "To Set Custom Bot",
+            "Input": {
+                "<Token>" : "Bot Token"
+            },
+        },
+    },
+}
+client.HELP.update({__NAME__: __INFO__})
+
 STRINGS = {
-    "setbot": "**{STR} The Custom Bot Token Has Been Saved!**\n\n**{STR} Bot Username:** ( `{}` )\n**{STR} Bot Name:** ( `{}` )\n\n**{STR} Token:** ( `{}` )",
+    "setbot": "**{STR} The Custom Bot Has Been Saved!**\n\n**{STR} Bot Username:** ( `{}` )\n**{STR} Bot Name:** ( `{}` )\n\n**{STR} Token:** ( `{}` )",
     "invtoken": "**{STR} The Telegram Bot Token** ( `{}` ) **Is Invalid!**",
  }
 
