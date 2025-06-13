@@ -191,8 +191,7 @@ class MultiClients:
                     session=MYBOTPATH,
                     api_id=config.APIID,
                     api_hash=config.APIHASH,
-                )
-                MYBOT.start(bot_token=token)
+                ).start(bot_token=token)
                 return MYBOT
             else:
                 mybot = client.DB.get_key("MYBOT")
@@ -203,8 +202,7 @@ class MultiClients:
                         session=MYBOTPATH,
                         api_id=config.APIID,
                         api_hash=config.APIHASH,
-                    )
-                    MYBOT.start()
+                    ).start()
                     return MYBOT
         except:
             self.logger.info(format_exc())
