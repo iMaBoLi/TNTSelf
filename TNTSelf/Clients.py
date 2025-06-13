@@ -189,7 +189,7 @@ class MultiClients:
                     api_id=config.APIID,
                     api_hash=config.APIHASH,
                 )
-                MYBOT.start(bot_token=token)
+                await MYBOT.start(bot_token=token)
                 strsession = MYBOT.session.save()
                 return MYBOT, strsession
             else:
@@ -200,7 +200,7 @@ class MultiClients:
                         api_id=config.APIID,
                         api_hash=config.APIHASH,
                     )
-                    MYBOT.start()
+                    await MYBOT.start()
                     strsession = MYBOT.session.save()
                     return MYBOT, strsession
         except:
