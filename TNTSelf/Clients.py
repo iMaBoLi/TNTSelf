@@ -151,7 +151,7 @@ class MultiClients:
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
 
-        MYBOT = await self.create_bot(client)
+        MYBOT, _ = await self.create_bot(client)
         setattr(client, "mybot", MYBOT)
             
         REALM = DB.get_key("REALM_CHAT") or info.id
@@ -191,8 +191,10 @@ class MultiClients:
                     session=MYBOTPATH,
                     api_id=config.APIID,
                     api_hash=config.APIHASH,
-                ).start(bot_token=token)
-                return MYBOT
+                )
+                MYBOT.start(bot_token=token)
+                strsession = MYBOT.session.save()
+                return MYBOT, strsession
             else:
                 mybot = client.DB.get_key("MYBOT")
                 if mybot:
@@ -202,8 +204,10 @@ class MultiClients:
                         session=MYBOTPATH,
                         api_id=config.APIID,
                         api_hash=config.APIHASH,
-                    ).start()
-                    return MYBOT
+                    )
+                    MYBOT.start()
+                    strsession = MYBOT.session.save()
+                    return MYBOT, strsession
         except:
             self.logger.info(format_exc())
-            return None
+            return None, None
