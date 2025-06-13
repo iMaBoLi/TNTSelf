@@ -150,23 +150,12 @@ class MultiClients:
             shutil.rmtree(PATH)
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
-        
+
         mybot = DB.get_key("MYBOT")
         if mybot:
-            try:
-                MYBOTPATH = PATH + "MYBOT.session"
-                get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
-                await get.download_media(MYBOTPATH)
-                MYBOT = TelegramClient(
-                    session=MYBOTPATH,
-                    api_id=config.APIID,
-                    api_hash=config.APIHASH,
-                ).start()
-                setattr(client, "mybot", MYBOT)
-            except:
-                self.logger.info(format_exc())
-                setattr(client, "mybot", None)
-                
+            MYBOT = self.create_bot(client)
+            setattr(client, "mybot", MYBOT)
+            
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
         BACKUP = DB.get_key("BACKUP_CH") or info.id
@@ -193,3 +182,19 @@ class MultiClients:
             DB.del_key(dkey)
 
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
+        
+    async def create_bot(self, client):
+        try:
+            mybot = client.DB.get_key("MYBOT")
+            MYBOTPATH = client.PATH + "MYBOT.session"
+            get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
+            await get.download_media(MYBOTPATH)
+            MYBOT = TelegramClient(
+                session=MYBOTPATH,
+                api_id=config.APIID,
+                api_hash=config.APIHASH,
+            ).start()
+            return MYBOT
+        except:
+            self.logger.info(format_exc())
+            return None
