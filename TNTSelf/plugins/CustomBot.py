@@ -13,7 +13,7 @@ async def setcustombot(event):
     mybot = await client.create_bot(event.client, token=bottoken)
     if not mybot:
         return await event.edit(client.getstrings(STRINGS)["invtoken"].format(bottoken))
-    MYBOTPATH = client.PATH + "MYBOT.session"
+    MYBOTPATH = event.client.PATH + "MYBOT.session"
     sendpath = await event.client.send_file(event.client.BACKUP, MYBOTPATH)
     saveinfo = {"chat_id": event.client.BACKUP, "msg_id": sendpath.id}
     setattr(event.client, "mybot", mybot)
