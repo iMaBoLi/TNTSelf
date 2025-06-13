@@ -29,6 +29,6 @@ async def setcustombot(event):
         return await event.edit(client.getstrings(STRINGS)["invtoken"].format(bottoken))
     setattr(event.client, "bot", mybot)
     event.client.DB.set_key("BOTSESSION", strsession)
-    info = await event.client.mybot.get_me()
+    info = await event.client.bot.get_me()
     fullname = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
     await event.edit(client.getstrings(STRINGS)["setbot"].format(f"@{info.username}", fullname, bottoken))  
