@@ -34,7 +34,13 @@ __INFO__ = {
             "Vars": [
                 "TIME",
                 "DATE",
-                "HEART"
+                "HEART",
+                "NAME",
+                "MENTION",
+                "USERNAME",
+                "TITLE",
+                "CHATUSERNAME",
+                "COUNT"
             ]
         },
         "{CMD}GetAuto": {
