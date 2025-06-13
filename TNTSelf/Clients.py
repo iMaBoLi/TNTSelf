@@ -135,12 +135,38 @@ class MultiClients:
                 loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
+        
         from TNTSelf.functions import DATABASE
+        
         info = await client.get_me()
         setattr(client, "me", info)
         setattr(client, "id", info.id)
+        
         DB = DATABASE(info.id)
         setattr(client, "DB", DB)
+        
+        PATH = self.MAINPATH + str(info.id) + "/"
+        if os.path.exists(PATH):
+            shutil.rmtree(PATH)
+        os.mkdir(PATH)
+        setattr(client, "PATH", PATH)
+        
+        mybot = DB.get_key("MYBOT")
+        if mybot:
+            try:
+                MYBOTPATH = PATH + "MYBOT.session"
+                get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
+                await get.download_media(MYBOTPATH)
+                MYBOT = TelegramClient(
+                    session=MYBOTPATH,
+                    api_id=config.APIID,
+                    api_hash=config.APIHASH,
+                ).start()
+                setattr(client, "mybot", MYBOT)
+            except:
+                self.logger.info(format_exc())
+                setattr(client, "mybot", None)
+                
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
         BACKUP = DB.get_key("BACKUP_CH") or info.id
@@ -153,12 +179,6 @@ class MultiClients:
 
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
-
-        PATH = self.MAINPATH + str(info.id) + "/"
-        if os.path.exists(PATH):
-            shutil.rmtree(PATH)
-        os.mkdir(PATH)
-        setattr(client, "PATH", PATH)
         
         OTHERPATHS = ["youtube/"]
         
