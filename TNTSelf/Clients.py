@@ -151,8 +151,8 @@ class MultiClients:
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
 
-        MYBOT = self.create_bot(client)
-        setattr(client, "mybot", MYBOT())
+        MYBOT = await self.create_bot(client)
+        setattr(client, "mybot", MYBOT)
             
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
