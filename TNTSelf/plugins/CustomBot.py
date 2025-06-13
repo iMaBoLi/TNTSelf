@@ -16,7 +16,7 @@ async def setcustombot(event):
     MYBOTPATH = event.client.PATH + "MYBOT.session"
     sendpath = await event.client.send_file(event.client.BACKUP, MYBOTPATH)
     saveinfo = {"chat_id": event.client.BACKUP, "msg_id": sendpath.id}
-    setattr(event.client, "mybot", mybot)
+    setattr(event.client, "mybot", mybot())
     event.client.DB.set_key("MYBOT", saveinfo)
     info = await event.client.mybot.get_me()
     fullname = f"{info.first_name} {info.last_name}" if info.last_name else info.first_name
