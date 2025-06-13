@@ -152,7 +152,7 @@ class MultiClients:
         setattr(client, "PATH", PATH)
 
         MYBOT, _ = await self.create_bot(client)
-        setattr(client, "mybot", MYBOT)
+        setattr(client, "bot", MYBOT)
             
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
@@ -183,12 +183,9 @@ class MultiClients:
         
     async def create_bot(self, client, token=None):
         try:
-            MYBOTPATH = client.PATH + "MYBOT.session"
             if token:
-                if os.path.exists(MYBOTPATH):
-                    os.remove(MYBOTPATH)
                 MYBOT = TelegramClient(
-                    session=MYBOTPATH,
+                    session=StringSession(),
                     api_id=config.APIID,
                     api_hash=config.APIHASH,
                 )
@@ -196,12 +193,10 @@ class MultiClients:
                 strsession = MYBOT.session.save()
                 return MYBOT, strsession
             else:
-                mybot = client.DB.get_key("MYBOT")
+                botsession = client.DB.get_key("BOTSESSION")
                 if mybot:
-                    get = await client.get_messages(int(mybot["chat_id"]), ids=int(mybot["msg_id"]))
-                    await get.download_media(MYBOTPATH)
                     MYBOT = TelegramClient(
-                        session=MYBOTPATH,
+                        session=StringSession(botsession),
                         api_id=config.APIID,
                         api_hash=config.APIHASH,
                     )
