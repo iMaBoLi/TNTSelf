@@ -1,8 +1,6 @@
 from TNTSelf import client
 from .Variebels import add_items
-import random
 import time
-import asyncio
 
 __NAME__ = "Smart Edit"
 __INFO__ = {
@@ -73,6 +71,7 @@ async def addsmedit(event):
     send = await event.client.bot.send_message(event.chat_id, event.reply_message)
     smedit = f"{event.chat_id}:{send.id}"
     smmessage = await event.reply_message.save()
+    smmessage["LastTime"] = time.time()
     smedits[smedit] = smmessage
     event.client.DB.set_key("SMEDIT_MESSAGES", smedits)
     await event.edit(client.getstrings(STRINGS)["addsmedit"])
@@ -87,9 +86,13 @@ async def smarteditor():
             for semsg in semessages:
                 chatid, msgid = semsg.split(":")
                 gmsg = semessages[semsg]
+                if round(time.time() - gmsg["LastTime"]) < 59:
+                    continue
                 getmsg = await sinclient.get_messages(int(gmsg["chat_id"]), ids=int(gmsg["msg_id"]))
                 getmsg.text = await add_items(getmsg.text, time=True, event=getmsg, chat=getmsg.chat)
                 orgmsg = await sinclient.bot.get_messages(int(chatid), ids=int(msgid))
                 await orgmsg.edit(getmsg.text, file=getmsg.media)
-
+                semessages[semsg]["LastTime"] = time.time()
+                sinclient.DB.set_key("SMEDIT_MESSAGES", semessages)
+                
 client.scheduler.add_job(smarteditor, "cron", minute="*/1")
