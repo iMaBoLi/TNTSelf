@@ -43,10 +43,10 @@ def get_day_part():
     for start, end, en in [
         (300, 720, "Morning"),
         (720, 900, "Noon"),
-        (900, 1110, "Afternoon"),
+        (900, 1110, "AfterNoon"),
         (1110, 1260, "Evening"),
         (1260, 1440, "Night"),
-        (0, 300, "Midnight")
+        (0, 300, "MidNight")
     ]:
         if start <= t < end:
             return en
