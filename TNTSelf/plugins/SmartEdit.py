@@ -65,6 +65,22 @@ async def smeditmode(event):
 @client.Command(command="AddSmartEdit")
 async def addsmedit(event):
     await event.edit(client.STRINGS["wait"])
+    if not event.client.bot:
+        return await event.edit(client.STRINGS["notbot"])
+    if reply:= event.checkReply():
+        return await event.edit(reply)
+    smedits = event.client.DB.get_key("SMEDIT_MESSAGES") or {}
+    send = await event.client.bot.send_message(event.chat_id, event.reply_message)
+    smedit = f"{event.chat_id}:{send.id}"
+    smmessage = await event.reply_message.save()
+    smmessage["LastTime"] = time.time()
+    smedits[smedit] = smmessage
+    event.client.DB.set_key("SMEDIT_MESSAGES", smedits)
+    await event.edit(client.getstrings(STRINGS)["addsmedit"])
+
+@client.Command(command="AddSmartEdit")
+async def addsmedit(event):
+    await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply():
         return await event.edit(reply)
     smedits = event.client.DB.get_key("SMEDIT_MESSAGES") or {}
@@ -79,9 +95,12 @@ async def addsmedit(event):
 async def smarteditor():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
+        if not sinclient.bot:
+            continue
         smmode = sinclient.DB.get_key("SMEDIT_MODE") or "OFF"
         semessages = sinclient.DB.get_key("SMEDIT_MESSAGES") or {}
-        if not semessages: return
+        if not semessages:
+            continue
         if smmode == "ON":
             for semsg in semessages:
                 chatid, msgid = semsg.split(":")
