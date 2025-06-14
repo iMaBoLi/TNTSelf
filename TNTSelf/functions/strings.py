@@ -3,6 +3,7 @@ STRINGS = {
     "setup": "**❃ The NTN Self Has Been Start Now!**\n\n**❃ Manager :** {}\n\n**❃ Users:**\n{}\n**❃ Version:** `{}`",
     "limitcommand": "**❃ Sorry, Please Wait ( `{}` ) Seconds And Try Again!**",
     "subscribe": "**❃ Please Join To Channels For Use From TNTSelf Manager Bot ...**\n\n{}\n\n**❃ After Join Click Again:** /start",
+    "notbot": "**• You Have Not Added Your Custom Bot!**\n**- Please Add It And Then Submit The Command!**",
     "On": "Actived (✔️)",
     "Off": "DeActived (✖️)",
     "LargeSize": "**✘ The File Size Must Be Less Than From:** ( `{}` )",
