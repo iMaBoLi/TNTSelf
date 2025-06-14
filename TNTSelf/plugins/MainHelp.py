@@ -66,7 +66,7 @@ CATEGORYS = {
         ["Action", "Copy Action"],
         ["Edit Modes"],
         ["Anti Forward", "Anti Edit", "Auto Edit"],
-        ["Smart Edit"]
+        ["Smart Edit"],
         ["Auto Delete", "Auto Translate"], 
         ["Get Content"],
         ["Reaction", "Repeat", "Replace"],
