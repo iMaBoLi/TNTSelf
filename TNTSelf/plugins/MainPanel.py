@@ -59,6 +59,7 @@ def get_modename(mode):
         "ANTIFORWARD_MODE": "Anti Forward",
         "ANTIEDIT_MODE": "Anti Edit",
         "AUTOEDIT_MODE": "Auto Edit",
+        "SMEDIT_MODE": "Smart Edit",
         "DELENEMY_MSGS": "Delete EnemyPm",
         "AUTODELETE_MODE": "Auto Delete",
         "READ_CHATS": "MarkRead",
@@ -118,20 +119,21 @@ async def panelpv(event):
     await res[0].click(event.client.me.id)
     await event.delete()
 
-@client.Inline(pattern="Panel\\:(.*)\\:(.*)")
+@client.Inline(pattern=r"Panel:(.*):(.*)")
 async def inlinepanel(event):
     chatid = event.pattern_match.group(1)
     page = int(event.pattern_match.group(2))
     await event.answer([event.builder.article("TNTSelf - Panel", text=get_text(event, page), buttons=get_buttons(event, chatid, page))])
 
-@client.Callback(data="Page\\:(.*)\\:(.*)")
+@client.Callback(data=r"Page:(.*):(.*)")
 async def panelpages(event):
     chatid = event.data_match.group(1).decode('utf-8')
     page = int(event.data_match.group(2).decode('utf-8'))
-    if page == 0:
-        return await event.answer(client.getstrings(STRINGS)["allpage"], alert=True)
-    await event.edit(text=get_text(event, page), buttons=get_buttons(event, chatid, page))
-    
+    try:
+        await event.edit(text=get_text(event, page), buttons=get_buttons(event, chatid, page))
+    except:
+        await event.answer(client.getstrings(STRINGS)["allpage"], alert=True)
+
 def get_text(event, page):
     TEXTS = {
         1: client.getstrings(STRINGS)["modepage"],
@@ -241,7 +243,7 @@ def get_buttons(event, chatid, page):
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="ClosePanel")])
     return buttons
     
-@client.Callback(data="Set\\:(.*)\\:(.*)\\:(.*)\\:(.*)\\:(.*)")
+@client.Callback(data=r"Set:(.*):(.*):(.*):(.*):(.*)")
 async def setpanel(event):
     key = event.data_match.group(1).decode('utf-8')
     value = event.data_match.group(2).decode('utf-8')
