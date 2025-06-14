@@ -10,6 +10,7 @@ VARIEBELS = {
     "DATE": "Use For Replace With Date String ( Ex: 2222/22/22 )",
     "DAY": "Use For Replace With Day Name",
     "MONTH": "Use For Replace With Month Name",
+    "PART": "Use For Replace With Day Part",
     "HEART": "Use For Replace With Random Heart ( Ex: ❤️ )",
     "RANDOM{ITEMS}": "Use For Replace With Random Item From Items",
     "RANDNUM{FNum-SNum}": "Use For Replace With Random Numbers From Ranges",
@@ -33,7 +34,24 @@ for Var in VARIEBELS:
         },
     }
     client.HELP.update({Var: __INFO__})
-    
+
+from datetime import datetime
+
+def get_day_part():
+    h, m = datetime.now().hour, datetime.now().minute
+    t = h * 60 + m
+    for start, end, en in [
+        (300, 720, "Morning"),
+        (720, 900, "Noon"),
+        (900, 1110, "Afternoon"),
+        (1110, 1260, "Evening"),
+        (1260, 1440, "Night"),
+        (0, 300, "Midnight")
+    ]:
+        if start <= t < end:
+            return en
+    return "Day"
+
 async def add_items(text, time=False, font=None, event=None, user=None, chat=None):
     VARS = {}
     NEWTEXT = text
@@ -45,6 +63,7 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
             "DAY": jtime.strftime("%A"),
             "MONTH": jtime.strftime("%B"),
+            "PART": get_day_part(),
             "HEART": random.choice(client.functions.HEARTS),
         }
         if "RANDOM" in text:
