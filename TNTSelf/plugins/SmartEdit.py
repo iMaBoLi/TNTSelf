@@ -90,6 +90,6 @@ async def smarteditor():
                 getmsg = await sinclient.get_messages(int(gmsg["chat_id"]), ids=int(gmsg["msg_id"]))
                 getmsg.text = await add_items(getmsg.text, time=True, event=getmsg, chat=getmsg.chat)
                 orgmsg = await sinclient.bot.get_messages(int(chatid), ids=int(msgid))
-                await orgmsg.edit(getmsg)
+                await orgmsg.edit(getmsg.text, file=getmsg.media)
 
 client.scheduler.add_job(smarteditor, "cron", minute="*/1")
