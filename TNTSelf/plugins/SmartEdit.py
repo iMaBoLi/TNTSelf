@@ -47,11 +47,12 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "change": "**{STR} The Smart Edit Messages Mode Has Been {}!**",
     "addsmedit": "**{STR} The New Smart Edit Message Was Saved!**",
-    "delsmedit": "**{STR} The Chat** ( `{}` ) **Deleted From SmartEdit List!**",
+    "notsmedit": "**{STR} The Repleyed Message Is Not On Smart Edit List!**",
+    "delsmedit": "**{STR} The Repleyed Message Was Deleted From Smart Edit List!**",
     "empty": "**{STR} The Smart Edit List Is Empty!**",
     "list": "**{STR} The Smart Edit List:**\n\n",
     "aempty": "**{STR} The Smart Edit List Is Already Empty**",
-    "clean": "**{STR} The Smart.Edit List Has Been Cleaned!**",
+    "clean": "**{STR} The Smart Edit List Has Been Cleaned!**",
 }
 
 @client.Command(command="SmartEdit (On|Off)")
@@ -65,6 +66,8 @@ async def smeditmode(event):
 @client.Command(command="AddSmartEdit")
 async def addsmedit(event):
     await event.edit(client.STRINGS["wait"])
+    if not event.is_ch and not event.is_group:
+        return await event.edit(client.STRINGS["only"]["GrCh"])
     if not event.client.bot:
         return await event.edit(client.STRINGS["notbot"])
     if reply:= event.checkReply():
@@ -78,19 +81,45 @@ async def addsmedit(event):
     event.client.DB.set_key("SMEDIT_MESSAGES", smedits)
     await event.edit(client.getstrings(STRINGS)["addsmedit"])
 
-@client.Command(command="AddSmartEdit")
-async def addsmedit(event):
+@client.Command(command="DelSmartEdit")
+async def delsmedit(event):
     await event.edit(client.STRINGS["wait"])
+    if not event.is_ch and not event.is_group:
+        return await event.edit(client.STRINGS["only"]["GrCh"])
+    if not event.client.bot:
+        return await event.edit(client.STRINGS["notbot"])
     if reply:= event.checkReply():
         return await event.edit(reply)
     smedits = event.client.DB.get_key("SMEDIT_MESSAGES") or {}
-    send = await event.client.bot.send_message(event.chat_id, event.reply_message)
-    smedit = f"{event.chat_id}:{send.id}"
-    smmessage = await event.reply_message.save()
-    smmessage["LastTime"] = time.time()
-    smedits[smedit] = smmessage
+    smedit = f"{event.reply_message.chat_id}:{event.reply_message.id}"
+    if smedit not in smedits:
+        return await event.edit(client.getstrings(STRINGS)["notsmedit"])
+    del smedits[smedit]
     event.client.DB.set_key("SMEDIT_MESSAGES", smedits)
-    await event.edit(client.getstrings(STRINGS)["addsmedit"])
+    await event.edit(client.getstrings(STRINGS)["delsmedit"])
+ 
+@client.Command(command="SmartEditList")
+async def smeditlist(event):
+    await event.edit(client.STRINGS["wait"])
+    smedits = event.client.DB.get_key("SMEDIT_MESSAGES") or {}
+    if not smedits:
+        return await event.edit(client.getstrings(STRINGS)["empty"])
+    text = client.getstrings(STRINGS)["list"]
+    for row, smedit in enumerate(smedits):
+        ochatid, msgid = smedit.split(":")
+        chatid = ochatid.replace("-100", "")
+        msglink = f"https://t.me/c/{chatid}/{msgid}"
+        text += f"**{row + 1} -** ( [{ochatid} - {msgid}]({msglink}) )\n"
+    await event.edit(text)
+
+@client.Command(command="CleanSmartEditList")
+async def cleansmeditlist(event):
+    await event.edit(client.STRINGS["wait"])
+    smedits = event.client.DB.get_key("SMEDIT_MESSAGES") or {}
+    if not smedits:
+        return await event.edit(client.getstrings(STRINGS)["aempty"])
+    event.client.DB.del_key("SMEDIT_MESSAGES")
+    await event.edit(client.getstrings(STRINGS)["clean"])
  
 async def smarteditor():
     for sinclient in client.clients:
