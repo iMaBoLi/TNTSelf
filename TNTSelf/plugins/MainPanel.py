@@ -200,7 +200,7 @@ def get_buttons(event, chatid, page):
             allbutton = create_button(event, Mode + "_ALL", None, "Turn", "Turn", chatid, page, "OFF", (Mode.title() + " All"))
             buttons.append([chbutton, allbutton])
         othbutton = []
-        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "DELENEMY_MSGS", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
+        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
             othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
         othbutton.insert(5, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, [], "MarkRead"))
         buttons = buttons + client.functions.chunker(othbutton, [2,2,1,1,2,2])
