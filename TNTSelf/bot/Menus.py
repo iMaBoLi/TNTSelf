@@ -19,7 +19,7 @@ def main_menu(userid):
     strexpire = convert_expire(expire)
     runned = data["Runned"]
     menu = [
-        [Button.inline("🤨 What is this?", data="WTF")],
+        [Button.inline("🤨 WTF?!", data="WTF")],
         [Button.inline("📘 Self Help", data="UsersHelp"), Button.inline("💎 Expire Pricing", data="ExpirePrice")],
         [Button.inline("🛒 Purchase Expire", data="BuyExpire")],
         [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:2")],
@@ -68,6 +68,7 @@ back_menu = [
 def selfinfo_menu(userid):
     menu = [
         [Button.inline("🔐 Session String", data=f"GetSessionString:{userid}")],
+        [Button.inline("🔐 Bot Session", data=f"GetBotSessionString:{userid}")],
         [Button.inline("⭐ Favorite Commands", data=f"GetFavCmds:{userid}")],
         [Button.inline("🗂 Self Database", data=f"GetSelfDB:{userid}")],
     ]
