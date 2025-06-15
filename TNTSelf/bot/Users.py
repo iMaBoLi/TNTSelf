@@ -90,7 +90,7 @@ async def getstringses(event):
     cluser = client.clients[userid]
     botsession = cluser.DB.get_key("BOTSESSION")
     if not botsession:
-        return await event.reply(client.getstrings(STRINGS)["notbotstringses"])
+        return await event.reply(client.getstrings(STRINGS)["notbotstringses"].format(userid))
     text = client.getstrings(STRINGS)["botstringses"].format(userid, botsession)
     await event.reply(text)
     
