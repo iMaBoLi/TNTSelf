@@ -15,6 +15,8 @@ STRINGS = {
     "getadd": "**{STR} Send Expires Count To Add For User:** ( `{}` )",
     "getdel": "**{STR} Send Expires Count To Delete Of User:** ( `{}` )",
     "stringses": "**{STR} Session String For User:** ( `{}` )\n\n`{}`",
+    "botstringses": "**{STR} Session String For Custom Bot Of User:** ( `{}` )\n\n`{}`",
+    "notbotstringses": "**{STR} The Custom Bot Session String For User** ( `{}` ) **Is Not Available!**",
     "favcmds": "**{STR} Favorite Commands For User:** ( `{}` )\n\n`{}`",
     "selfdb": "**{STR} Self Database For User:** ( `{}` )",
 }
@@ -80,6 +82,16 @@ async def getstringses(event):
     SESSIONS = eval(SESFILE)
     stringses = SESSIONS[f"User-{userid}"]
     text = client.getstrings(STRINGS)["stringses"].format(userid, stringses)
+    await event.reply(text)
+    
+@client.Callback(data=r"GetBotSessionString:(.*)", onlysubs=False)
+async def getstringses(event):
+    userid = int(event.data_match.group(1).decode("utf-8"))
+    cluser = client.clients[userid]
+    botsession = cluser.DB.get_key("BOTSESSION")
+    if not botsession:
+        return await event.reply(client.getstrings(STRINGS)["notbotstringses"])
+    text = client.getstrings(STRINGS)["botstringses"].format(userid, botsession)
     await event.reply(text)
     
 @client.Callback(data=r"GetFavCmds:(.*)", onlysubs=False)
