@@ -37,7 +37,7 @@ async def digikalasearch(event):
     search_url = f"https://api.digikala.com/v1/search/?q={query}"
     response = requests.get(search_url)
     if response.status_code != 200:
-        return await event.reply(client.getstrings(STRINGS)["notresult"])
+        return await event.edit(client.getstrings(STRINGS)["notresult"])
     response = response.json()
     products = response.get("data", {}).get("products", [])
     if not products:
