@@ -19,8 +19,9 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "not_found": "**{STR} The Products For** ( `{}` ) **Is Not Not Founded!**",
-    "product_info": """
+    "notdigi": "**{STR} The Digikala Products For** ( `{}` ) **Is Not Not Founded!**",
+    "notresult": "**{STR} The Digikala Products Is Not Not Founded!**",
+    "digininfo": """
 **{STR} Title:** ( [{}]({}) )\n
 **{STR} Price:** ( `{:,} ﷼` )
 **{STR} Rating:** ( `{}` )
@@ -34,10 +35,13 @@ async def digikalasearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1).strip()
     search_url = f"https://api.digikala.com/v1/search/?q={query}"
-    response = requests.get(search_url).json()
+    response = requests.get(search_url)
+    if response.status_code != 200:
+        return await event.reply(client.getstrings(STRINGS)["notresult"])
+    response = response.json()
     products = response.get("data", {}).get("products", [])
     if not products:
-        return await event.reply(client.getstrings(STRINGS)["not_found"].format(query))
+        return await event.reply(client.getstrings(STRINGS)["notdigi"].format(query))
     medias = []
     for product in products[:9]:
         image_url = product.get("images", {}).get("main", {}).get("url", None)
@@ -50,7 +54,7 @@ async def digikalasearch(event):
         rating = str(rating) + " %"
         reviews = product.get("rating", {}).get("count", 0)
         product_url = "https://www.digikala.com" + product.get("url", {}).get("uri", "")
-        caption = client.getstrings(STRINGS)["product_info"].format(title, product_url, price, rating, reviews).strip()
+        caption = client.getstrings(STRINGS)["digininfo"].format(title, product_url, price, rating, reviews).strip()
         image_path = f"DIGI_{str(pid)}.jpg"
         await client.functions.download_file(image_url[0], image_path)
         medias.append({"image":image_path, "caption": caption})
@@ -64,4 +68,4 @@ async def digikalasearch(event):
         await messages[0].reply(client.getstrings(STRINGS)["products"].format(query))
         await event.delete()
     else:
-        await event.edit(STRINGS["not_found"].format(query))
+        await event.edit(STRINGS["notdigi"].format(query))
