@@ -3,6 +3,7 @@ requests
 pillow
 selenium
 matplotlib
+rubpy
 somnium
 countryinfo
 deep_translator
