@@ -26,4 +26,4 @@ def make_image(update: Updates):
     except Exception as e:
         return update.reply(f"خطا در پردازش رنگ: {e}")
 
-bot.start()
+bot.run()
