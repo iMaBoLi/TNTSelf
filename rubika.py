@@ -4,7 +4,6 @@ from rubpy.sessions import StringSession
 
 async def main():
     client = Client(name=StringSession())
-    await client.start()
 
     session_string = await client.export_session_string()
     
