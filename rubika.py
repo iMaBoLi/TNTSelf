@@ -1,9 +1,9 @@
 from rubpy import Client, filters
 from rubpy.types import Updates
-from PIL import Image # pip install -U pillow
+from PIL import Image
 from io import BytesIO
 
-bot = Client('rubikabot.rp')
+bot = Client('rubika')
 
 @bot.on_message_updates(filters.is_group, filters.commands(['rgb', 'RGB']))
 def make_image(update: Updates):
