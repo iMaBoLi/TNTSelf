@@ -3,7 +3,7 @@ from rubpy.types import Updates
 from PIL import Image # pip install -U pillow
 from io import BytesIO
 
-bot = Client('rubikabot')
+bot = Client('rubikabot.rp')
 
 @bot.on_message_updates(filters.is_group, filters.commands(['rgb', 'RGB']))
 def make_image(update: Updates):
