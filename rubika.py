@@ -5,15 +5,10 @@ from rubpy.sessions import StringSession
 async def main():
     client = Client(name=StringSession())
 
-    session_string = await client.export_session_string()
+    session_string = await client.session.save(file_name="rubikases.txt")
     
     print(f"\n✅ Session String:\n{session_string}")
     
-    with open("rubika.session.txt", "w") as f:
-        f.write(session_string)
-    
-    print("💾 Session string saved to rubika.session.txt")
-
     await client.disconnect()
 
 asyncio.run(main())
