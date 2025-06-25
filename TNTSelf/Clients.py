@@ -1,6 +1,7 @@
 from TNTSelf import config
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+from rubpy import Client as RubClient
 from pytgcalls import PyTgCalls
 from pytgcalls import idle
 from traceback import format_exc
@@ -31,6 +32,8 @@ class MultiClients:
                     api_hash=config.APIHASH,
                 )
                 _client.start(phone="+989120000000")
+                rubbot = await self.create_rubika(_client)
+                _client.RUBIKA = rubbot
                 call_py = PyTgCalls(_client)
                 _client.CALLPY = call_py
                 try:
@@ -62,6 +65,8 @@ class MultiClients:
                 api_hash=config.APIHASH,
             )
             await _client.start()
+            rubbot = await self.create_rubika(_client)
+            _client.RUBIKA = rubbot
             call_py = PyTgCalls(_client)
             _client.CALLPY = call_py
             clname = int(name.split("-")[-1])
@@ -104,6 +109,13 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             await cli.CALLPY.start()
+            if cli.RUBIKA:
+                await cli.RUBIKA.connect()
+                try:
+                    await cli.RUBIKA.get_me()
+                    tasks.append(cli.RUBIKA.run())
+                except:
+                    pass
             tasks.append(cli.run_until_disconnected())
             try:
                 done, tasks = await asyncio.gather(*tasks)
@@ -207,3 +219,16 @@ class MultiClients:
         except:
             self.logger.error(format_exc())
             return None, None
+            
+    async def create_rubika(self, client):
+        try:
+            rubinfo = client.DB.get_key("RUBIKA_SESSION") or {}
+            if rubinfo:
+                getmsg = await client.get_messages(int(rubinfo["chat_id"]), ids=int(rubinfo["msg_id"]))
+                sesfile = await getmsg.download_media(rubinfo["file_name"])
+                RUBBOT = RubClient(sesfile)
+                return RUBBOT
+            return None
+        except:
+            self.logger.error(format_exc())
+            return None
