@@ -32,8 +32,6 @@ class MultiClients:
                     api_hash=config.APIHASH,
                 )
                 _client.start(phone="+989120000000")
-                rubbot = await self.create_rubika(_client)
-                _client.RUBIKA = rubbot
                 call_py = PyTgCalls(_client)
                 _client.CALLPY = call_py
                 try:
@@ -65,8 +63,6 @@ class MultiClients:
                 api_hash=config.APIHASH,
             )
             await _client.start()
-            rubbot = await self.create_rubika(_client)
-            _client.RUBIKA = rubbot
             call_py = PyTgCalls(_client)
             _client.CALLPY = call_py
             clname = int(name.split("-")[-1])
@@ -109,6 +105,8 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             await cli.CALLPY.start()
+            rubbot = await self.create_rubika(cli)
+            setattr(cli, "RUBIKA", rubbot)
             if cli.RUBIKA:
                 await cli.RUBIKA.connect()
                 try:
