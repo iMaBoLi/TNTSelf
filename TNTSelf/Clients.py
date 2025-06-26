@@ -105,8 +105,6 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             await cli.CALLPY.start()
-            rubbot = await self.create_rubika(cli)
-            setattr(cli, "RUBIKA", rubbot)
             if cli.RUBIKA:
                 await cli.RUBIKA.connect()
                 try:
@@ -160,6 +158,9 @@ class MultiClients:
             shutil.rmtree(PATH)
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
+        
+        rubbot = await self.create_rubika(client)
+        setattr(client, "RUBIKA", rubbot)
 
         MYBOT, _ = await self.create_bot(client)
         setattr(client, "bot", MYBOT)
