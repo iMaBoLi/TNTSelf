@@ -14,7 +14,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "setrubika": "**{STR} The Rubika Session Has Been Saved!**\n\n**{STR} Name:** ( `{}` )\n**{STR} Phone Number:** ( `{}` )",
+    "setrubika": "**{STR} The Rubika Session Has Been Saved!**\n\n**{STR} My Guid:** ( `{}` )\n**{STR} Name:** ( `{}` )\n**{STR} Phone Number:** ( `{}` )",
     "invses": "**{STR} The Rubika Session Is Expired Or Invalid!**",
  }
 
@@ -33,5 +33,5 @@ async def setrubikasession(event):
     setattr(event.client, "RUBIKA", rubika)
     await rubika.start()
     rinfo = await rubika.get_me()
-    text = client.getstrings(STRINGS)["setrubika"].format(rinfo["user"]["first_name"], ("+" + rinfo["user"]["first_name"]))
+    text = client.getstrings(STRINGS)["setrubika"].format(rinfo["user"]["user_guid"], rinfo["user"]["first_name"], ("+" + rinfo["user"]["phone"]))
     await event.edit(text)
