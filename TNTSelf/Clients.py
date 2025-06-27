@@ -156,8 +156,8 @@ class MultiClients:
         rubbot = await self.create_rubika(client)
         setattr(client, "RUBIKA", rubbot)
         if rubbot:
-            from TNTSelf.functions.rubikarunner import rubikarunner, pattern, filters
-            rubbot.methods.add_handler(rubikarunner, regexp=pattern, filters=filters)
+            from TNTSelf.functions.rubikarunner import rubikarunner
+            rubikarunner(rubbot)
 
         MYBOT, _ = await self.create_bot(client)
         setattr(client, "bot", MYBOT)
