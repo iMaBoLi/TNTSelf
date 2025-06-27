@@ -79,7 +79,7 @@ async def uploadsites(event):
 
     upsize = {
         "fileio": client.MAX_SIZE,
-        "x0at": 220 * 1048576,
+        "x0at": 512 * 1048576,
         "mega": 5 * 1024 * 1024 * 1024,
         "anonfiles": 1 * 1024 * 1024 * 1024,
         "transfer": 100 * 1024 * 1024,
