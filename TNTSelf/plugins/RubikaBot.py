@@ -1,5 +1,5 @@
 from TNTSelf import client
-import os
+import asyncio
 
 __NAME__ = "Rubika"
 __INFO__ = {
@@ -29,7 +29,9 @@ async def setrubikasession(event):
     if not rubika:
         return await event.edit(client.getstrings(STRINGS)["invses"])
     setattr(event.client, "RUBIKA", rubika)
-    event.client.loop.create_task(rubika.run())
+    tasks = list()
+    tasks.append(rubika.run())
+    await asyncio.gather(*tasks)
     rinfo = await rubika.get_me()
     text = client.getstrings(STRINGS)["setrubika"].format(rinfo["user"]["user_guid"], rinfo["user"]["first_name"], ("+" + rinfo["user"]["phone"]))
     await event.edit(text)
