@@ -106,6 +106,7 @@ class MultiClients:
             await cli.start()
             await cli.CALLPY.start()
             tasks.append(cli.run_until_disconnected())
+            tasks.append(cli.RUBIKA.run())
             try:
                 done, tasks = await asyncio.gather(*tasks)
             except:
@@ -154,8 +155,6 @@ class MultiClients:
         
         rubbot = await self.create_rubika(client)
         setattr(client, "RUBIKA", rubbot)
-        if rubbot:
-            await rubbot.start()
 
         MYBOT, _ = await self.create_bot(client)
         setattr(client, "bot", MYBOT)
