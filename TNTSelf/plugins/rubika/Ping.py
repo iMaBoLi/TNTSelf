@@ -6,5 +6,5 @@ for sinclient in client.clients:
     if not sinclient.RUBIKA:
         continue
     @sinclient.RUBIKA.on_message(regexp="ping")
-    async def ping(update):
-        await update.reply("**• Pong !!**")
+    def ping(update):
+        update.reply("**• Pong !!**")
