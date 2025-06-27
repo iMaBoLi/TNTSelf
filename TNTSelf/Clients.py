@@ -105,9 +105,6 @@ class MultiClients:
             cli = self.clients[client]
             await cli.start()
             await cli.CALLPY.start()
-            self.logger.info(f"• Rubika Bot For ( {client} ) Installed!")
-            self.logger.info(await cli.RUBIKA.start())
-            self.logger.info(cli.RUBIKA)
             tasks.append(cli.run_until_disconnected())
             try:
                 done, tasks = await asyncio.gather(*tasks)
@@ -157,6 +154,8 @@ class MultiClients:
         
         rubbot = await self.create_rubika(client)
         setattr(client, "RUBIKA", rubbot)
+        if rubbot:
+            await rubbot.start()
 
         MYBOT, _ = await self.create_bot(client)
         setattr(client, "bot", MYBOT)
