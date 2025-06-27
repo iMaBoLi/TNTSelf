@@ -4,7 +4,6 @@ from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
 from TNTSelf.events.BotCommand import BotCommand
-from TNTSelf.events.RubikaCommand import RubikaCommand
 from TNTSelf.functions.database import *
 from TNTSelf.functions.helper import *
 from TNTSelf.functions.utils import *
@@ -45,7 +44,6 @@ def add_vars():
     setattr(client, "Callback", Callback)
     setattr(client, "Inline", Inline)
     setattr(client, "BotCommand", BotCommand)
-    setattr(client, "RubikaCommand", RubikaCommand)
     
     def UAGS():
         UAGS = open("TNTSelf/functions/UserAgents.txt", "r").readlines()
