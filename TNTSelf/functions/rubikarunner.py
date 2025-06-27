@@ -1,6 +1,8 @@
 from TNTSelf import client
+from pyrubi.types import Message
 
 def rubikarunner(rclient):
-    def ping(update):
-        update.reply("**• Pong !!**")
-    return rclient.methods.add_handler(ping, regexp="ping", filters=None)
+    @client.on_message(regexp="ping")
+    def ping(message: Message):
+        message.reply("**• Pong !!**")
+    return ping
