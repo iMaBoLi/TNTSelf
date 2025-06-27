@@ -3,7 +3,7 @@ from traceback import format_exc
 import time
 import re
 
-def RubikaCommamd(
+def RubikaCommand(
     command=None,
     onlysudo=True,
     **kwargs,
