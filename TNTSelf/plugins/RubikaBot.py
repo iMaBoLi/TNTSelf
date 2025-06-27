@@ -5,9 +5,12 @@ __NAME__ = "Rubika"
 __INFO__ = {
     "Help": "To Setting Bot For Your Rubika Account!",
     "Commands": {
-        "{CMD}SetRubika": {
-            "Help": "To Set Rubika Session File",
-            "Input": ["File"],
+        "{CMD}SetRubika <Auth>:<Private>": {
+            "Help": "To Set Rubika Session Information",
+            "Input": {
+                "<Auth>": "Auth Key Of Rubika",
+                "<Private>": "Private Key Of Rubika"
+            },
         },
     },
 }
