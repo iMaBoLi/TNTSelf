@@ -18,20 +18,18 @@ STRINGS = {
     "invses": "**{STR} The Rubika Session Is Expired Or Invalid!**",
  }
 
-@client.Command(command="SetRubika")
+@client.Command(command="SetRubika (.*)\:(.*)")
 async def setrubikasession(event):
     await event.edit(client.STRINGS["wait"])
-    if reply:= event.checkReply(["File"]):
-        return await event.edit(reply)
-    info = await event.reply_message.save()
-    info["file_name"] = event.client.PATH + "RubikaSession.rp"
+    auth = str(event.pattern_match.group(1))
+    private = str(event.pattern_match.group(2))
+    info = {"auth_key": auth, "private_key": private}
     event.client.DB.set_key("RUBIKA_SESSION", info)
-    await event.reply_message.download_media(info["file_name"])
     rubika = await client.create_rubika(event.client)
     if not rubika:
         return await event.edit(client.getstrings(STRINGS)["invses"])
     setattr(event.client, "RUBIKA", rubika)
-    await rubika.start()
+    event.client.loop.create_task(rubika.run())
     rinfo = await rubika.get_me()
     text = client.getstrings(STRINGS)["setrubika"].format(rinfo["user"]["user_guid"], rinfo["user"]["first_name"], ("+" + rinfo["user"]["phone"]))
     await event.edit(text)
