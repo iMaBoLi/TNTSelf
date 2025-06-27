@@ -6,6 +6,7 @@ import re
 def RubikaCommand(
     command=None,
     onlysudo=True,
+    filters=[],
     **kwargs,
 ):
     CMD = client.CMD
@@ -22,6 +23,6 @@ def RubikaCommand(
         for sinclient in client.clients:
             sinclient = client.clients[sinclient]
             if sinclient.RUBIKA:
-                sinclient.RUBIKA.methods.add_handler(wrapper, regexp=pattern, **kwargs)
+                sinclient.RUBIKA.methods.add_handler(wrapper, regexp=pattern, filters=filters, **kwargs)
         return wrapper
     return decorator
