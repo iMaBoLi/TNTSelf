@@ -1,6 +1,6 @@
 from TNTSelf import client
 
 def rubikarunner(rclient):
-    @rclient.on_message(regexp="ping")
     def ping(update):
         update.reply("**• Pong !!**")
+    return rclient.methods.add_handler(ping, regexp="ping", filters=None)
