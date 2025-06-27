@@ -34,14 +34,6 @@ async def setup_selfs():
     users = ""
     for userid in client.clients:
         cl = client.clients[userid]
-        if cl.RUBIKA:
-            client.LOGS.info("• Installing Rubika Plugins ...")
-            rubplugs = sorted(glob.glob(f"TNTSelf/plugins/rubika/*.py"))
-            notplugs = client.functions.load_plugins(rubplugs)
-            installed = len(rubplugs) - len(notplugs)
-            client.LOGS.info(f"• Successfully Installed {installed} Plugin From Rubika Plugins!")
-            for plug in notplugs:
-                client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
         setattr(cl, "COMMANDS", client.COMMANDS)
         users += f"**•** `{userid}`\n"
     message = client.STRINGS["setup"].format(client.functions.mention(client.bot.me), users, client.__version__)
