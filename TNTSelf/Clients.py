@@ -1,7 +1,7 @@
 from TNTSelf import config
 from telethon import TelegramClient
 from telethon.sessions import StringSession
-from rubpy import Client as RubClient
+from pyrubi import Client as RubClient
 from pytgcalls import PyTgCalls
 from pytgcalls import idle
 from traceback import format_exc
@@ -218,9 +218,7 @@ class MultiClients:
         try:
             rubinfo = client.DB.get_key("RUBIKA_SESSION") or {}
             if rubinfo:
-                getmsg = await client.get_messages(int(rubinfo["chat_id"]), ids=int(rubinfo["msg_id"]))
-                sesfile = await getmsg.download_media(rubinfo["file_name"])
-                RUBBOT = RubClient(sesfile)
+                RUBBOT = RubClient(auth=rubinfo["auth_key"], private=rubinfo["private_key"])
                 return RUBBOT
             return None
         except:
