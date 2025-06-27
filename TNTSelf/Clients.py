@@ -106,12 +106,7 @@ class MultiClients:
             await cli.start()
             await cli.CALLPY.start()
             if cli.RUBIKA:
-                await cli.RUBIKA.connect()
-                try:
-                    await cli.RUBIKA.get_me()
-                    tasks.append(cli.RUBIKA.start())
-                except:
-                    pass
+                await cli.RUBIKA.start()
             tasks.append(cli.run_until_disconnected())
             try:
                 done, tasks = await asyncio.gather(*tasks)
