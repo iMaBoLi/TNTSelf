@@ -63,15 +63,21 @@ schedule = {
 W, H = 2200, 1500
 MARGIN = 80
 TITLE_AREA = 160
-COL_GAP, ROW_GAP = 20, 40
+COL_GAP, ROW_GAP = 20, 30
 RADIUS = 15
 
 BG_COLOR = (28, 32, 48)
 HEADER_FILL = (220, 235, 255)
-CELL_FILL = (245, 250, 255)
 TEXT = (20, 25, 35)
 TITLE_COLOR = (255, 255, 255)
-LINE_COLOR = (180,180,180)
+LINE_COLOR = (180, 180, 180)
+
+colors = [
+    (255, 179, 186), (255, 223, 186), (255, 255, 186),
+    (186, 255, 201), (186, 225, 255), (255, 186, 255),
+    (200, 200, 200), (170, 220, 180), (200, 180, 220),
+    (255, 200, 200), (200, 255, 200)
+]
 
 def load_font(size, bold=False):
     if CUSTOM_FONT_PATH:
@@ -109,41 +115,34 @@ for c, day in enumerate(days):
     th = header_font.getbbox(day)[3]
     draw.text((x0+(col_width-tw)/2, y0+(row_height-th)/2), day, font=header_font, fill=TEXT)
 
-    # Data cells
+    # Rows
     for r in range(rows):
         y0, y1 = y_positions[r+1], y_positions[r+2]
-        draw.rounded_rectangle((x0, y0, x1, y1), radius=RADIUS, fill=CELL_FILL)
+        color = colors[r % len(colors)]
+        draw.rounded_rectangle((x0, y0, x1, y1), radius=RADIUS, fill=color)
 
         if r < len(schedule[day]):
             exercise = schedule[day][r]
-            parts = exercise  # (name, sets, reps)
-            part_count = len(parts)
+            top_text, mid_text, bottom_text = exercise
 
-            if part_count == 3:
-                top_text, mid_text, bottom_text = parts
-                line1_y = y0 + (y1-y0)//3
-                line2_y = y0 + 2*(y1-y0)//3
+            line1_y = y0 + (y1-y0)//3
+            line2_y = y0 + 2*(y1-y0)//3
 
-                tw = draw.textlength(top_text, font=cell_font)
-                th = cell_font.getbbox(top_text)[3]
-                draw.text((x0+(col_width-tw)/2, y0+(line1_y-y0-th)/2), top_text, font=cell_font, fill=TEXT)
+            tw = draw.textlength(top_text, font=cell_font)
+            th = cell_font.getbbox(top_text)[3]
+            draw.text((x0+(col_width-tw)/2, y0+(line1_y-y0-th)/2), top_text, font=cell_font, fill=TEXT)
 
-                draw.line((x0+10, line1_y, x1-10, line1_y), fill=LINE_COLOR, width=1)
+            draw.line((x0+10, line1_y, x1-10, line1_y), fill=LINE_COLOR, width=1)
 
-                tw = draw.textlength(mid_text, font=cell_font)
-                th = cell_font.getbbox(mid_text)[3]
-                draw.text((x0+(col_width-tw)/2, line1_y+(line2_y-line1_y-th)/2), mid_text, font=cell_font, fill=TEXT)
+            tw = draw.textlength(mid_text, font=cell_font)
+            th = cell_font.getbbox(mid_text)[3]
+            draw.text((x0+(col_width-tw)/2, line1_y+(line2_y-line1_y-th)/2), mid_text, font=cell_font, fill=TEXT)
 
-                draw.line((x0+10, line2_y, x1-10, line2_y), fill=LINE_COLOR, width=1)
+            draw.line((x0+10, line2_y, x1-10, line2_y), fill=LINE_COLOR, width=1)
 
-                tw = draw.textlength(bottom_text, font=cell_font)
-                th = cell_font.getbbox(bottom_text)[3]
-                draw.text((x0+(col_width-tw)/2, line2_y+(y1-line2_y-th)/2), bottom_text, font=cell_font, fill=TEXT)
-            else:
-                text = " ".join(parts)
-                tw = draw.textlength(text, font=cell_font)
-                th = cell_font.getbbox(text)[3]
-                draw.text((x0+(col_width-tw)/2, y0+(row_height-th)/2), text, font=cell_font, fill=TEXT)
+            tw = draw.textlength(bottom_text, font=cell_font)
+            th = cell_font.getbbox(bottom_text)[3]
+            draw.text((x0+(col_width-tw)/2, line2_y+(y1-line2_y-th)/2), bottom_text, font=cell_font, fill=TEXT)
 
-img.save("workout_schedule_4x11_3lines.png")
-print("✅ Image saved: workout_schedule_4x11_3lines.png")
+img.save("workout_schedule_colored.png")
+print("✅ Image saved: workout_schedule_colored.png")
