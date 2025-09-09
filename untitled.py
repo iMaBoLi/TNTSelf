@@ -60,11 +60,12 @@ schedule = {
     ]
 }
 
-W, H = 2200, 1500
-MARGIN = 80
-TITLE_AREA = 160
-COL_GAP, ROW_GAP = 20, 30
-RADIUS = 15
+# افزایش اندازه تصویر و فاصله بین ردیف‌ها
+W, H = 3000, 2200
+MARGIN = 100
+TITLE_AREA = 200
+COL_GAP, ROW_GAP = 25, 60  # فاصله بین ستون‌ها و ردیف‌ها
+RADIUS = 20
 
 BG_COLOR = (28, 32, 48)
 HEADER_FILL = (220, 235, 255)
@@ -84,16 +85,17 @@ def load_font(size, bold=False):
         return ImageFont.truetype(CUSTOM_FONT_PATH, size=size)
     return ImageFont.truetype("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size=size)
 
-title_font = load_font(70, bold=True)
-subtitle_font = load_font(32)
-header_font = load_font(34, bold=True)
-cell_font = load_font(24)
+# فونت‌ها بزرگ‌تر
+title_font = load_font(100, bold=True)
+subtitle_font = load_font(48)
+header_font = load_font(48, bold=True)
+cell_font = load_font(36)
 
 img = Image.new("RGB", (W, H), BG_COLOR)
 draw = ImageDraw.Draw(img)
 
 draw.text((MARGIN, MARGIN), TITLE_TEXT, font=title_font, fill=TITLE_COLOR)
-draw.text((MARGIN, MARGIN + 80), SUBTITLE_TEXT, font=subtitle_font, fill=(200, 210, 230))
+draw.text((MARGIN, MARGIN + 100), SUBTITLE_TEXT, font=subtitle_font, fill=(200, 210, 230))
 
 days = list(schedule.keys())
 cols = len(days)
@@ -132,17 +134,17 @@ for c, day in enumerate(days):
             th = cell_font.getbbox(top_text)[3]
             draw.text((x0+(col_width-tw)/2, y0+(line1_y-y0-th)/2), top_text, font=cell_font, fill=TEXT)
 
-            draw.line((x0+10, line1_y, x1-10, line1_y), fill=LINE_COLOR, width=1)
+            draw.line((x0+10, line1_y, x1-10, line1_y), fill=LINE_COLOR, width=2)
 
             tw = draw.textlength(mid_text, font=cell_font)
             th = cell_font.getbbox(mid_text)[3]
             draw.text((x0+(col_width-tw)/2, line1_y+(line2_y-line1_y-th)/2), mid_text, font=cell_font, fill=TEXT)
 
-            draw.line((x0+10, line2_y, x1-10, line2_y), fill=LINE_COLOR, width=1)
+            draw.line((x0+10, line2_y, x1-10, line2_y), fill=LINE_COLOR, width=2)
 
             tw = draw.textlength(bottom_text, font=cell_font)
             th = cell_font.getbbox(bottom_text)[3]
             draw.text((x0+(col_width-tw)/2, line2_y+(y1-line2_y-th)/2), bottom_text, font=cell_font, fill=TEXT)
 
-img.save("workout_schedule_colored.png")
-print("✅ Image saved: workout_schedule_colored.png")
+img.save("workout_schedule_highres.png")
+print("✅ Image saved: workout_schedule_highres.png")
