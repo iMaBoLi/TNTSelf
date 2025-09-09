@@ -137,5 +137,5 @@ for c, day in enumerate(days):
                 th = cell_font.getbbox(text)[3]
                 draw.text((x0+(col_width-tw)/2, y0+(row_height-th)/2), text, font=cell_font, fill=TEXT)
 
-img.save("workout_schedule_4x11.png")
-print("✅ Image saved: workout_schedule_4x11.png")
+img.save("work.png")
+print("✅ Image saved: work.png")
