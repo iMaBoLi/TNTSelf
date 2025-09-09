@@ -46,7 +46,6 @@ draw.text((MARGIN, MARGIN + 70), SUBTITLE_TEXT, font=subtitle_font, fill=(200, 2
 days = list(schedule.keys())
 max_rows = max(len(v) for v in schedule.values())
 
-
 col_widths = []
 row_heights = []
 
@@ -82,16 +81,21 @@ y_positions = [table_y0]
 for h_row in row_heights:
     y_positions.append(y_positions[-1] + h_row + ROW_GAP)
 
+# ---- رسم جدول ----
 for c, day in enumerate(days):
     x0, x1 = x_positions[c], x_positions[c+1]
+
+    # Header cell
     y0, y1 = y_positions[0], y_positions[1]
     draw.rounded_rectangle((x0, y0, x1, y1), radius=RADIUS, fill=HEADER_FILL)
     tw = draw.textlength(day, font=header_font)
     th = header_font.getbbox(day)[3]
     draw.text((x0 + (x1-x0-tw)/2, y0 + (y1-y0-th)/2), day, font=header_font, fill=TEXT)
 
+    # Data cells
     for r in range(max_rows):
-        y0, y1 = y_positions[r+1], y_positions[r+2] if r+1 < len(y_positions) else y_positions[-1]
+        y0, y1 = y_positions[r+1], y_positions[r+2] if (r+2) <= len(y_positions)-1 else y_positions[-1]
+
         if r < len(schedule[day]):
             ex = schedule[day][r]
             parts = [p.strip() for p in ex.split("|")]
@@ -105,9 +109,11 @@ for c, day in enumerate(days):
                 top_text, bottom_text = parts
                 line_y = (y0+y1)//2
                 draw.line((x0+10, line_y, x1-10, line_y), fill=(180,180,180), width=1)
+
                 tw = draw.textlength(top_text, font=cell_font)
                 th = cell_font.getbbox(top_text)[3]
                 draw.text((x0+(x1-x0-tw)/2, y0+(line_y-y0-th)/2), top_text, font=cell_font, fill=TEXT)
+
                 tw = draw.textlength(bottom_text, font=cell_font)
                 th = cell_font.getbbox(bottom_text)[3]
                 draw.text((x0+(x1-x0-tw)/2, line_y+(y1-line_y-th)/2), bottom_text, font=cell_font, fill=TEXT)
@@ -116,5 +122,6 @@ for c, day in enumerate(days):
                 tw = draw.textlength(text, font=cell_font)
                 th = cell_font.getbbox(text)[3]
                 draw.text((x0+(x1-x0-tw)/2, y0+(y1-y0-th)/2), text, font=cell_font, fill=TEXT)
-                
-img.save("workout_plan.png")
+
+img.save("my_dynamic_workout_plan.png")
+print("✅ Image saved: my_dynamic_workout_plan.png")
