@@ -8,7 +8,7 @@ SUBTITLE_TEXT = f"Training Program - {date.today().strftime('%b %d, %Y')}"
 # 4 columns × 11 rows
 schedule = {
     "Day 1": [
-        "Chest Press | 4x12",
+        "ساعد مچ هالتر | 4x12",
         "Incline Dumbbell | 3x10",
         "Cable Fly | 3x15",
         "Biceps Curl | 4x10",
@@ -64,7 +64,7 @@ schedule = {
 W, H = 2000, 1400
 MARGIN = 80
 TITLE_AREA = 160
-COL_GAP, ROW_GAP = 20, 70  # bigger gaps
+COL_GAP, ROW_GAP = 20, 20  # bigger gaps
 RADIUS = 15
 
 BG_COLOR = (28, 32, 48)
@@ -137,5 +137,5 @@ for c, day in enumerate(days):
                 th = cell_font.getbbox(text)[3]
                 draw.text((x0+(col_width-tw)/2, y0+(row_height-th)/2), text, font=cell_font, fill=TEXT)
 
-img.save("work.png")
-print("✅ Image saved: work.png")
+img.save("workout_schedule_4x11.png")
+print("✅ Image saved: workout_schedule_4x11.png")
