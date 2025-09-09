@@ -64,7 +64,7 @@ schedule = {
 W, H = 2000, 1400
 MARGIN = 80
 TITLE_AREA = 160
-COL_GAP, ROW_GAP = 20, 40  # bigger gaps
+COL_GAP, ROW_GAP = 20, 70  # bigger gaps
 RADIUS = 15
 
 BG_COLOR = (28, 32, 48)
