@@ -1,7 +1,7 @@
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, PageBreak
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 import arabic_reshaper
@@ -15,7 +15,7 @@ def fa(text):
 pdfmetrics.registerFont(TTFont("Vazir", "Vazir.ttf"))
 
 # فایل خروجی
-pdf_file = "FullBody_Pro_Workout.pdf"
+pdf_file = "FullBody_Workout_AllInOne.pdf"
 
 # استایل‌ها
 styles = getSampleStyleSheet()
@@ -29,7 +29,7 @@ row_colors = [colors.HexColor("#FADBD8"), colors.HexColor("#D6EAF8"),
               colors.HexColor("#D5F5E3"), colors.HexColor("#FCF3CF"),
               colors.HexColor("#F5EEF8"), colors.HexColor("#EAEDED")]
 
-# داده تمرینی (بیشتر و کامل‌تر + استراحت‌ها)
+# داده تمرینی
 workouts = {
     "🏋️‍♂️ پا (Lower Body)": [
         [fa("حرکت"), fa("عضله هدف"), fa("ست"), fa("تکرار"), fa("استراحت ست"), fa("استراحت حرکت")],
@@ -69,18 +69,20 @@ workouts = {
     ]
 }
 
-# ساخت صفحات
+# ساخت همه‌ی جدول‌ها پشت سر هم
 for title, data in workouts.items():
+    elements.append(Spacer(1, 18))  # فاصله قبل از هر عنوان
     elements.append(Paragraph(fa(title), styles["PersianTitle"]))
-    elements.append(Spacer(1, 12))
+    elements.append(Spacer(1, 12))  # فاصله بین عنوان و جدول
 
-    table = Table(data, colWidths=[120, 150, 50, 70, 80, 90])
+    # جدول
+    table = Table(data, colWidths=[120, 150, 50, 70, 80, 90], rowHeights=28)  # ارتفاع ردیف‌ها بیشتر شد
     style = TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1A5276")),
         ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("FONTNAME", (0, 0), (-1, -1), "Vazir"),
-        ("FONTSIZE", (0, 0), (-1, -1), 12),
+        ("FONTSIZE", (0, 0), (-1, -1), 13),
         ("GRID", (0, 0), (-1, -1), 0.8, colors.black),
     ])
     # رنگ متفاوت برای هر ردیف
@@ -89,7 +91,6 @@ for title, data in workouts.items():
     table.setStyle(style)
 
     elements.append(table)
-    elements.append(PageBreak())
 
 # ساخت PDF
 doc = SimpleDocTemplate(pdf_file, pagesize=A4)
