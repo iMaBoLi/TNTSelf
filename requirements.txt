@@ -39,6 +39,9 @@ pymupdf
 diffusers
 Wand
 chess
+reportlab
+arabic-reshaper
+python-bidi
 speedtest-cli
 google-play-scraper
 googlesearch-python
