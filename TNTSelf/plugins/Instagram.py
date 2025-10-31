@@ -52,7 +52,7 @@ STRINGS = {
     "notuser": "**{STR} The Instagram User** ( `{}` ) **Is Not Founded!**",
     "usercaption": "**{STR} Name: ( `{}` )**\n\n**{STR} Usernams: ( `{}` )**\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Media Count:** ( `{}` )\n**{STR} Bio:** ( `{}` )",
     "errorstory": "**{STR} Error In Getting Account Stories:**\n\n`{}`",
-    "nostory": "**{STR} The Instagram Account Is Haven't Stories!",
+    "nostory": "**{STR} The Instagram Account Is Haven't Stories!**",
     "readingstory": "**{STR} Reading Instagram Stories ...**\n\n** • Count:** ( `{}` )",
     "readstory": "**{STR} The Read Instagram Stories Was Completed!**\n\n** • Count:** ( `{}` )",
 }
@@ -203,7 +203,7 @@ async def readstory(event):
     except:
         return await event.edit(client.getstrings(STRINGS)["invsession"].format(sessionid))
     try:
-        stories = INSTA.user_stories_v1(INSTA.user_id)
+        stories = INSTA.user_stories(INSTA.user_id)
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["errorstory"].format(error))
     if not stories:
