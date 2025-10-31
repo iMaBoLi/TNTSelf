@@ -194,7 +194,6 @@ async def instareadstory(event):
     event.client.loop.create_task(readstory(event))
 
 async def readstory(event):
-    await event.edit(client.STRINGS["wait"])
     sessionid = event.client.DB.get_key("INSTAGRAM_SESSION")
     if not sessionid:
         return await event.edit(client.getstrings(STRINGS)["nosession"])
