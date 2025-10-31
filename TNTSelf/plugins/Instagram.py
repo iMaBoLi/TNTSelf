@@ -51,6 +51,10 @@ STRINGS = {
     "storycaption": "**{STR} Instagram Link: ( `{}` )**\n\n**{STR} Publisher: ( {} )**\n\n**{STR} Pubilsh Time:** ( `{}` )",
     "notuser": "**{STR} The Instagram User** ( `{}` ) **Is Not Founded!**",
     "usercaption": "**{STR} Name: ( `{}` )**\n\n**{STR} Usernams: ( `{}` )**\n**{STR} ID:** ( `{}` )\n**{STR} Followers:** ( `{}` )\n**{STR} Followings:** ( `{}` )\n**{STR} Media Count:** ( `{}` )\n**{STR} Bio:** ( `{}` )",
+    "errorstory": "**{STR} Error In Getting Account Stories:**\n\n`{}`",
+    "nostory": "**{STR} The Instagram Account Is Haven't Stories!",
+    "readingstory": "**{STR} Reading Instagram Stories ...**\n\n** • Count:** ( `{}` )",
+    "readstory": "**{STR} The Read Instagram Stories Was Completed!**\n\n** • Count:** ( `{}` )",
 }
 
 @client.Command(command="INLogin (.*)")
@@ -183,3 +187,29 @@ async def instauserinfo(event):
     await event.client.send_file(event.chat_id, photo, caption=caption)
     os.remove(photo)
     await event.delete()
+    
+@client.Command(command="INRead")
+async def instareadstory(event):
+    await event.edit(client.STRINGS["wait"])
+    event.client.loop.create_task(readstory(event))
+
+async def readstory(event):
+    await event.edit(client.STRINGS["wait"])
+    sessionid = event.client.DB.get_key("INSTAGRAM_SESSION")
+    if not sessionid:
+        return await event.edit(client.getstrings(STRINGS)["nosession"])
+    try:
+        INSTA = Insta()
+        INSTA.login_by_sessionid(sessionid)
+    except:
+        return await event.edit(client.getstrings(STRINGS)["invsession"].format(sessionid))
+    try:
+        stories = INSTA.user_stories_v1(INSTA.user_id)
+    except Exception as error:
+        return await event.edit(client.getstrings(STRINGS)["errorstory"].format(error))
+    if not stories:
+        return await event.edit(client.getstrings(STRINGS)["nostory"])
+    await event.edit(client.getstrings(STRINGS)["readingstory"].format(len(stories)))
+    story_ids = [story.pk for story in stories]
+    INSTA.story_seen(story_ids)
+    await event.edit(client.getstrings(STRINGS)["readstory"].format(len(stories)))
