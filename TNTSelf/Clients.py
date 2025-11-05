@@ -118,7 +118,7 @@ class MultiClients:
         tasks = list()
         await client.start()
         await client.CALLPY.start()
-        tasks.append(cli.run_until_disconnected())
+        tasks.append(client.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
     def add_client_vars(self, client):
