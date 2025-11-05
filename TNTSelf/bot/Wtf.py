@@ -2,7 +2,7 @@ from TNTSelf import client
 from .Menus import back_menu
 
 STRINGS = {
-    "wtf": "**{STR} Coming Soon ...**",
+    "wtf": "**{STR} Coming Soon . . .**",
 }
 
 @client.Callback(data="WTF", onlysubs=False)
