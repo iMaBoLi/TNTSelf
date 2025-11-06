@@ -45,6 +45,7 @@ LOGS.info("• Logins To Bot Was Completed!")
 client.scheduler = AsyncIOScheduler(event_loop=client.bot.loop)
 getLogger("apscheduler").setLevel(WARNING)
 client.ADMINS = config.ADMINS
+client.BACKFILES = config.BACKFILES
 client.LOGS = LOGS
 client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
 client.PLUGINS += sorted(glob.glob(f"TNTSelf/plugins/games/*.py"))
