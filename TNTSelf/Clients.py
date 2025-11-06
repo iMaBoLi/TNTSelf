@@ -2,8 +2,6 @@ from TNTSelf import config
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 from pyrubi import Client as RubClient
-from pytgcalls import PyTgCalls
-from pytgcalls import idle
 from traceback import format_exc
 import asyncio
 import nest_asyncio
@@ -32,8 +30,6 @@ class MultiClients:
                     api_hash=config.APIHASH,
                 )
                 _client.start(phone="+989120000000")
-                call_py = PyTgCalls(_client)
-                _client.CALLPY = call_py
                 try:
                     self.clients.update({clname: _client})
                 except:
@@ -63,8 +59,6 @@ class MultiClients:
                 api_hash=config.APIHASH,
             )
             await _client.start()
-            call_py = PyTgCalls(_client)
-            _client.CALLPY = call_py
             clname = int(name.split("-")[-1])
             self.clients.update({clname: _client})
         except:
@@ -104,7 +98,6 @@ class MultiClients:
             tasks = list()
             cli = self.clients[client]
             await cli.start()
-            await cli.CALLPY.start()
             tasks.append(cli.run_until_disconnected())
             tasks.append(cli.RUBIKA.run())
             try:
@@ -117,7 +110,6 @@ class MultiClients:
     async def run_client(self, client):
         tasks = list()
         await client.start()
-        await client.CALLPY.start()
         tasks.append(clien.run_until_disconnected())
         done, tasks = await asyncio.gather(*tasks)
 
