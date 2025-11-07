@@ -105,6 +105,7 @@ CATEGORYS = {
     "Account": [
         ["My Info", "Share Me"],
         ["Edit Profile", "Set Profile"],
+        ["Random Music"],
         ["Clean Blocks"],
         ["Name Time", "Bio Time"],
         ["My Stickers"],
