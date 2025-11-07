@@ -35,4 +35,4 @@ async def autormusic():
             await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference), unsave=True))
             await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference)))
             
-client.scheduler.add_job(autormusic, "cron", minute="*/")
+client.scheduler.add_job(autormusic, "cron", minute="*/5")
