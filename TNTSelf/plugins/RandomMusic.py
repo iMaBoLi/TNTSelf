@@ -2,7 +2,7 @@ from TNTSelf import client
 from telethon import functions
 import random
 
-__NAME__ = "Random Profile"
+__NAME__ = "Random Music"
 __INFO__ = {
     "Help": "To Setting Random Profile Music On Your Profile!",
     "Commands": {
