@@ -30,9 +30,9 @@ async def autormusic():
         sinclient = client.clients[sinclient]
         rmusicmode = sinclient.DB.get_key("RMUSIC_MODE") or "OFF"
         if rmusicmode == "ON":
-            musics = await event.client(functions.users.GetSavedMusicRequest(id=sinclient.me.id, offset=0, limit=100, hash=range(0, 999999999)))
+            musics = await sinclient(functions.users.GetSavedMusicRequest(id=sinclient.me.id, offset=0, limit=100, hash=range(0, 999999999)))
             rmusic = random.choice(musics.documents)
-            await event.client(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference), unsave=True))
-            await event.client(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference)))
+            await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference), unsave=True))
+            await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference)))
             
-client.scheduler.add_job(autormusic, "cron", minute="*/5")
+client.scheduler.add_job(autormusic, "cron", minute="*/")
