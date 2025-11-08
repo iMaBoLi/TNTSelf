@@ -35,6 +35,7 @@ def BotCommand(
     def decorator(func):
         async def wrapper(event):
             try:
+                if onlysubs and event.sender_id not in client.clients: return
                 if onlyadmins and event.sender_id not in client.ADMINS: return
                 if not event.is_private or event.out:
                     return
