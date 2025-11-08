@@ -11,7 +11,7 @@ async def sendfiles():
     ntime = time.time()
     ctime = os.path.getmtime("../config.json")
     dtime = os.path.getmtime("../TNTSELF.db")
-    if (ntime - ctime) < 50 or (ntime - dtime) < 50:
+    if (ntime - ctime) < 50000 or (ntime - dtime) < 50000:
         caption = client.getstrings(STRINGS)["files"]
         await client.bot.send_file(client.BACKFILES, files, caption=caption)
 
