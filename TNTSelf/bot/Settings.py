@@ -9,6 +9,10 @@ STRINGS = {
     "setregion": "**{STR} Please Choose Your Region To Set For Default Region:**",
 }
 
+REGIONS = {
+    "iRan 🇮🇷": "Asia/Tehran",
+}
+
 @client.BotCommand(pattern="/setting", onlysubs=True)
 async def settingpanel(event):
     mention = client.functions.mention(event.sender)
