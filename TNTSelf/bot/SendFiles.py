@@ -1,5 +1,6 @@
 from TNTSelf import client
 import time
+import os
 
 STRINGS = {
     "files": "**{STR} The BackUp Files!**",
