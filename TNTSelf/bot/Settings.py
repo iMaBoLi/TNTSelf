@@ -1,0 +1,28 @@
+from TNTSelf import client
+from telethon import types, Button
+from .Menus import setting_menu
+import json
+import os
+
+STRINGS = {
+    "setting": "**{STR} Hi {}!**\n\n**{STR} Welcome To Settings Panel For Your Self:**",
+    "setregion": "**{STR} Please Choose Your Region To Set For Default Region:**",
+}
+
+@client.BotCommand(pattern="/setting", onlysubs=True)
+async def settingpanel(event):
+    mention = client.functions.mention(event.sender)
+    text = client.getstrings(STRINGS)["setting"].format(mention)
+    buttons = setting_menu(event.sender_id)
+    await event.reply(text, buttons=buttons)
+    
+@client.Callback(data=r"SetRegion:(.*)", onlysubs=True)
+async def setregion(event):
+    userid = int(event.data_match.group(1).decode("utf-8"))
+    text = client.getstrings(STRINGS)["setregion"]
+    buttons = []
+    for region in REGIONS:
+        reg = REGIONS[region]
+        buttons.append(Button.inline(f"• {region} •", data=f"SetDRegion:{userid}:{reg}"))
+    buttons = list(client.functions.chunks(buttons, 2))
+    await event.edit(text, buttons=buttons)
