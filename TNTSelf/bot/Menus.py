@@ -81,6 +81,12 @@ def panel_menu():
         [Button.inline("⭐ Favorites Commands", data="GetFAVCMDS")],
     ]
     return menu
+    
+def setting_menu(userid):
+    menu = [
+        [Button.inline("🌐 Region", data=f"SetRegion:{userid}")],
+    ]
+    return menu
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
