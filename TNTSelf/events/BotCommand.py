@@ -28,6 +28,7 @@ async def checksub(event):
 def BotCommand(
     pattern=None,
     onlyadmins=False,
+    onlysubs=False,
     **kwargs,
 ):
     if pattern:
