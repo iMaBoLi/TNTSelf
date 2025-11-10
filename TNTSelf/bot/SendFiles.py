@@ -1,4 +1,5 @@
 from TNTSelf import client
+from pathlib import Path
 import time
 import os
 
@@ -9,10 +10,10 @@ STRINGS = {
 async def sendfiles():
     files = ["../config.json", "../TNTSELF.db"]
     ntime = time.time()
-    ctime = os.path.getmtime("../config.json")
-    dtime = os.path.getmtime("../TNTSELF.db")
-    if (ntime - ctime) < 50000 or (ntime - dtime) < 50000:
+    ctime = Path(files[0]).stat().st_mtime
+    dtime = Path(files[1]).stat().st_mtime
+    if (ntime - ctime) < 59 or (ntime - dtime) < 59:
         caption = client.getstrings(STRINGS)["files"]
         await client.bot.send_file(client.BACKFILES, files, caption=caption)
 
-#client.scheduler.add_job(sendfiles, "cron", minute="*/1")
+client.scheduler.add_job(sendfiles, "cron", minute="*/1")
