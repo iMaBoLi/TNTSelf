@@ -4,20 +4,15 @@ import time
 import os
 
 STRINGS = {
-    "files": "**{STR} The BackUp Files!**",
+    "cfile": "**{STR} The Self Config File!**",
+    "dfile": "**{STR} The Self Database File!**",
 }
 
 async def sendfiles():
     files = ["../config.json", "../TNTSELF.db"]
-    ntime = time.time()
-    ctime = Path(files[0]).stat().st_mtime
-    dtime = Path(files[1]).stat().st_mtime
-    await client.bot.send_message(client.BACKFILES, str(ctime))
-    await client.bot.send_message(client.BACKFILES, str(dtime))
-    await client.bot.send_message(client.BACKFILES, str(ntime - ctime))
-    return await client.bot.send_message(client.BACKFILES, str(ntime - dtime))
-    if (ntime - ctime) < 59 or (ntime - dtime) < 59:
-        caption = client.getstrings(STRINGS)["files"]
-        await client.bot.send_file(client.BACKFILES, files, caption=caption)
+    caption = client.getstrings(STRINGS)["cfile"]
+    await client.bot.send_file(client.BACKFILES, files[0], caption=caption)
+    caption = client.getstrings(STRINGS)["dfile"]
+    await client.bot.send_file(client.BACKFILES, files[1], caption=caption)
 
-client.scheduler.add_job(sendfiles, "cron", minute="*/1")
+client.scheduler.add_job(sendfiles, "cron", hour="*/2")
