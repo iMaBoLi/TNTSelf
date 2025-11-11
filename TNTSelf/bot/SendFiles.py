@@ -15,4 +15,4 @@ async def sendfiles():
     caption = client.getstrings(STRINGS)["dfile"]
     await client.bot.send_file(client.BACKFILES, files[1], caption=caption)
 
-client.scheduler.add_job(sendfiles, "cron", hour="*/2")
+client.scheduler.add_job(sendfiles, "cron", hour="*/6")
