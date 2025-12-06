@@ -8,12 +8,11 @@ STRINGS = {
     "dfile": "**{STR} The Self Database File!**",
 }
 
-TIME = 999
-
 async def sendfiles():
+    ltime = client.DB.get_key("SEND_FILES") or 0
     ntime = time.time()
-    if (ntime - TIME) > 30:
-        TIME = ntime
+    if (ntime - ltime) > 30:
+        client.DB.set_key("SEND_FILES", ntime)
         files = ["../config.json", "../TNTSELF.db"]
         caption = client.getstrings(STRINGS)["cfile"]
         await client.bot.send_file(client.BACKFILES, files[0], caption=caption)
