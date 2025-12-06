@@ -49,7 +49,7 @@ async def cleanmedias(event):
     addfilter = filters[filter]
     await event.edit(client.getstrings(STRINGS)["deleting"].format(filter))
     count = 0
-    async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=50):
+    async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=999999999):
         await message.delete()
         count += 1
     await event.edit(client.getstrings(STRINGS)["del"].format(count, filter))
