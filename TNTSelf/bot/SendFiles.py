@@ -8,7 +8,7 @@ STRINGS = {
     "dfile": "**{STR} The Self Database File!**",
 }
 
-TIME = 0
+TIME = 999
 
 async def sendfiles():
     ntime = time.time()
