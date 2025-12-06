@@ -1,6 +1,6 @@
 from TNTSelf import client
 from pathlib import Path
-import datetime
+import time
 import os
 
 STRINGS = {
@@ -8,13 +8,12 @@ STRINGS = {
     "dfile": "**{STR} The Self Database File!**",
 }
 
-TIMES = []
+TIME = 0
 
 async def sendfiles():
-    ltime = datetime.datetime.now()
-    ntime = ltime.strftime("%H:%M")
-    if ntime not in TIMES:
-        TIMES.append(ntime)
+    ntime = time.time()
+    if (ntime - TIME) > 30:
+        TIME = ntime
         files = ["../config.json", "../TNTSELF.db"]
         caption = client.getstrings(STRINGS)["cfile"]
         await client.bot.send_file(client.BACKFILES, files[0], caption=caption)
