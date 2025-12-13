@@ -20,8 +20,9 @@ client.LOGS.info("• Installing Bot Plugins ...")
 notplugs = client.functions.load_plugins(client.bot.PLUGINS)
 installed = len(client.bot.PLUGINS) - len(notplugs)
 client.LOGS.info(f"• Successfully Installed {installed} Plugin From Bot Plugins!")
-for plug in notplugs:
-    client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
+client.LOGS.info(f"• Not Installed {len(notplugs)} Plugin From Bot Plugins!")
+#for plug in notplugs:
+    #client.LOGS.info(f"• {plug} --->  {notplugs[plug]}")
 
 client.LOGS.info(f"• Python Version: {platform.python_version()}")
 client.LOGS.info(f"• Telethon Version: {__version__}")
