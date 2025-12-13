@@ -48,6 +48,7 @@ STRINGS = {
     "notinfo": "**{STR} The Youtube Information For Link** ( `{}` ) **Is Not Founded!**",
     "notsupport": "**{STR} The Entered Youtube {} Link** ( `{}` ) **Is Not Supported!**",
     "notytlink": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Not Formats For Download!**",
+    "notformat":  "**{STR} The Formats For VideoID** ( `{}` ) **Is Not Founded!**",
     "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
     "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
     "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
