@@ -162,7 +162,7 @@ async def faddlogo(event):
         }
         where_pos = round(WHERES[where][0]), round(WHERES[where][1])
         image.paste(logimg, where_pos, logimg)
-        image.save(output)
+        image.save(output, "PNG")
         
         attributes = []
         force_document = True
