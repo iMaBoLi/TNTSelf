@@ -84,7 +84,7 @@ async def addlogo(event):
     callback = event.progress(download=True)
     downfile = await event.reply_message.download_media(downfile, progress_callback=callback)
     cover = None
-    if event.reply_message.document.thumbs:
+    if event.reply_message.document and event.reply_message.document.thumbs:
         downthumb = event.client.PATH + token
         cover = await event.reply_message.download_media(downthumb, thumb=-1)
     addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
