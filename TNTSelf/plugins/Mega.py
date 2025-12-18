@@ -46,7 +46,7 @@ async def setmegaacc(event):
         megaacc = mega.login(email, password)
         MEGAACCS[event.sender_id] = megaacc
     except Exception as error:
-        await event.edit(client.getstrings(STRINGS)["loginerror"].format(error))
+        return await event.edit(client.getstrings(STRINGS)["loginerror"].format(error))
     event.client.DB.set_key("MEGA_ACCOUNT", {"email": email, "password": password})
     await event.edit(client.getstrings(STRINGS)["logincom"].format(email, password))
 
