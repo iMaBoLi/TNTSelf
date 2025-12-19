@@ -11,7 +11,7 @@ STRINGS = {
 async def buyexpire(event):
     text = client.getstrings(STRINGS)["buy"]
     buttons = [
-        [KeyboardButtonUserProfile(text="• Admin 👤", user_id=6565468407)],
+        [Button.user_profile(text="• Admin 👤", user_id=6565468407)],
         back_menu[0]
     ]
     await event.edit(text, buttons=buttons)
