@@ -1,6 +1,7 @@
 from TNTSelf import client
 from telethon import Button
 from telethon.tl.types import KeyboardButtonUserProfile
+from telethon.tl.types import InputKeyboardButtonUserProfile
 from .Menus import back_menu
 
 STRINGS = {
@@ -11,7 +12,7 @@ STRINGS = {
 async def buyexpire(event):
     text = client.getstrings(STRINGS)["buy"]
     buttons = [
-        [Button.user_profile(text="• Admin 👤", user_id=6565468407)],
+        [InputKeyboardButtonUserProfile(text="• Admin 👤", user_id=6565468407)],
         back_menu[0]
     ]
     await event.edit(text, buttons=buttons)
