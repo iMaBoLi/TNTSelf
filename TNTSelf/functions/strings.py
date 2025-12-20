@@ -1,5 +1,5 @@
 STRINGS = {
-    "wait": "**__❃ Please Wait ...**__",
+    "wait": "**__❃ Please WaiT . . .**__",
     "setup": "**❃ The NTN Self Has Been Start Now!**\n\n**❃ Manager :** {}\n\n**❃ Users:**\n{}\n**❃ Version:** `{}`",
     "limitcommand": "**❃ Sorry, Please Wait ( `{}` ) Seconds And Try Again!**",
     "subscribe": "**❃ Please Join To Channels For Use From TNTSelf Manager Bot ...**\n\n{}\n\n**❃ After Join Click Again:** /start",
@@ -30,8 +30,8 @@ STRINGS = {
         "id": "**❉ Please Enter ChatID - ChatUsername!**",
     },
     "inline": {
-        "On": "﹝ ✔️ ﹞",
-        "Off": "﹝ ✖️ ﹞",
+        "On": "﹝ ✅ ﹞",
+        "Off": "﹝ ❌ ﹞",
         "Yes": "Yes ✅",
         "No": "No ❌",
         "Close": "🚫 Close 🚫",
