@@ -31,6 +31,6 @@ async def blockbots(event):
         return await event.edit(client.getstrings(STRINGS)["not"])
     await event.edit(client.getstrings(STRINGS)["blocking"].format(len(bots)))
     for bot in bots:
-        await event.client(functions.messages.DeleteChatRequest(chat_id=bot))
+        await event.client.delete_dialog(bot, revoke=True)
         await event.client(functions.contacts.BlockRequest(id=bot))
     await event.edit(client.getstrings(STRINGS)["blocked"].format(len(bots)))
