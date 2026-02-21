@@ -238,7 +238,8 @@ async def inlinehelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", style=types.KeyboardButtonStyle(bg_primary=True,icon=5323714119189145160)))
+        button = types.KeyboardButtonCallback(sname, data=f"GetCategory:{category}", style=types.KeyboardButtonStyle(bg_primary=True,icon=5323714119189145160))
+        buttons.append(button)
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
