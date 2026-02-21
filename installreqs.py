@@ -1,5 +1,6 @@
 import subprocess
 
+subprocess.check_call(["pip", "install", "-U", "https://github.com/LonamiWebs/Telethon/archive/v1.zip", "--force-reinstall"])
 with open("requirements.txt") as f:
     for line in f:
         package = line.strip()
