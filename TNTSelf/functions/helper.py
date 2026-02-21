@@ -1,11 +1,30 @@
 from TNTSelf import client
 from traceback import format_exc
-from telethon import types
+from telethon import types, Button
 import asyncio
 import time
 import math
 import random
 import os
+
+def buttoninline(text, data=None, color=""):
+        if not data:
+            data = text.encode('utf-8')
+        elif not isinstance(data, (bytes, bytearray, memoryview)):
+            data = str(data).encode('utf-8')
+        if len(data) > 64:
+            raise ValueError("Too Many Bytes For The Data")
+        if color == "blue":
+            style = types.KeyboardButtonStyle(bg_primary=True,icon=5323714119189145160)
+        elif color == "red":
+            style = types.KeyboardButtonStyle(bg_danger=True,icon=5323714119189145160
+        elif color == "green":
+            style = types.KeyboardButtonStyle(bg_success=True, icon=5323714119189145160)
+        else:
+            style = None
+        return types.KeyboardButtonCallback(text, data, style=style)
+
+Button.inline = buttoninline
 
 def progress(event, download=False, upload=False, filename=None):
     newtime = time.time()
