@@ -17,7 +17,7 @@ def buttoninline(text, data=None, color=""):
         if color == "blue":
             style = types.KeyboardButtonStyle(bg_primary=True,icon=5323714119189145160)
         elif color == "red":
-            style = types.KeyboardButtonStyle(bg_danger=True,icon=5323714119189145160
+            style = types.KeyboardButtonStyle(bg_danger=True,icon=5323714119189145160)
         elif color == "green":
             style = types.KeyboardButtonStyle(bg_success=True, icon=5323714119189145160)
         else:
