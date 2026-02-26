@@ -62,7 +62,7 @@ def user_menu(userid):
     return menu
 
 back_menu = [
-    [Button.inline("( 🔙 Back )", data="BackBotMenu")],
+    [Button.inline("( 🔙 Back )", data="BackBotMenu", color="red")],
 ]
 
 def selfinfo_menu(userid):
