@@ -28,6 +28,9 @@ STRINGS = {
     "closehelp": "**☻ The Help Panel Successfully Closed!**",
 }
 
+def getcolor():
+    return random.choice(["blue", "red", "green"])
+
 CATEGORYS = {
     "Setting": [
         ["Help", "Panel"],
@@ -238,7 +241,7 @@ async def inlinehelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="red"))
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color=getcolor()))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
@@ -249,7 +252,7 @@ async def callhelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}"))
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color=getcolor()))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
