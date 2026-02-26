@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import types, Button
 from .Variebels import VARIEBELS
-import re
+import re, random
 
 __NAME__ = "Help"
 __INFO__ = {
