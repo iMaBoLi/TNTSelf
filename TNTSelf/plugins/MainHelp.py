@@ -1,7 +1,7 @@
 from TNTSelf import client
 from telethon import types, Button
 from .Variebels import VARIEBELS
-import re, random
+import re
 
 __NAME__ = "Help"
 __INFO__ = {
@@ -27,9 +27,6 @@ STRINGS = {
     "category": "**ᯓ Dear** ( {} )\n   **✾ Welcome To** ( `{}` ) **Category Help!**\n      **✾ Please Choose Plugin To Get Info:**",
     "closehelp": "**☻ The Help Panel Successfully Closed!**",
 }
-
-def getcolor():
-    return random.choice(["blue", "red", "green"])
 
 CATEGORYS = {
     "Setting": [
@@ -241,7 +238,7 @@ async def inlinehelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color=getcolor()))
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
@@ -252,7 +249,7 @@ async def callhelp(event):
     buttons = []
     for category in CATEGORYS:
         sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color=getcolor()))
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
