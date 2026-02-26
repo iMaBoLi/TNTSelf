@@ -19,22 +19,22 @@ def main_menu(userid):
     strexpire = convert_expire(expire)
     runned = data["Runned"]
     menu = [
-        [Button.inline("🤨 WTF?!", data="WTF")],
-        [Button.inline("📘 Self Help", data="UsersHelp"), Button.inline("💎 Expire Pricing", data="ExpirePrice")],
-        [Button.inline("🛒 Purchase Expire", data="BuyExpire")],
-        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:2")],
+        [Button.inline("🤨 WTF?!", data="WTF", color="blue")],
+        [Button.inline("📘 Self Help", data="UsersHelp", color="blue"), Button.inline("💎 Expire Pricing", data="ExpirePrice", color="blue")],
+        [Button.inline("🛒 Purchase Expire", data="BuyExpire", color="green")],
+        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:2", color="blue")],
     ]
     if runned and userid in client.clients:
         runnedbts = [
             [Button.inline(ESPACE, data="BotEmpty:3")],
-            [Button.inline("✅ Self is Active", data="BotEmpty:4"), Button.inline("❌ Uninstall Self", data="UninstallSelf")],
+            [Button.inline("✅ Self is Active", data="BotEmpty:4", color="green"), Button.inline("❌ Uninstall Self", data="UninstallSelf", color="red")],
         ]
         for rnbts in runnedbts:
             menu.append(rnbts)
     elif expire:
         expbts = [
             [Button.inline(ESPACE, data="BotEmpty:5")],
-            [Button.inline("📦 Install Self", data="InstallSelf")],
+            [Button.inline("📦 Install Self", data="InstallSelf", color="green")],
         ]
         for exbt in expbts:
             menu.append(exbt)
@@ -45,9 +45,10 @@ def user_menu(userid):
     expire = data["Expires"]
     strexpire = convert_expire(expire)
     runned = "✔️" if data["Runned"] else "✖️"
+    rcolor = "green" if data["Runned"] else "red"
     menu = [
-        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:6")],
-        [Button.inline(f"⚙️ Running: ( {runned} )", data="BotEmpty:7")],
+        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:6", color="blue")],
+        [Button.inline(f"⚙️ Running: ( {runned} )", data="BotEmpty:7", color=rcolor)],
         [Button.inline(ESPACE, data="BotEmpty:8")],
         [Button.inline("➕ Add Expire", data=f"AddExpire:{userid}"), Button.inline("➖ Remove Expire", data=f"DelExpire:{userid}")],
     ]
@@ -55,7 +56,7 @@ def user_menu(userid):
         runnedbts = [
             [Button.inline("📊 Self Info", data=f"SelfInfo:{userid}")],
             [Button.inline(ESPACE, data="BotEmpty:9")],
-            [Button.inline("🚫 Uninstall Self", data=f"UninstallUserSelf:{userid}")],
+            [Button.inline("🚫 Uninstall Self", data=f"UninstallUserSelf:{userid}", color="red")],
         ]
         for rnbts in runnedbts:
             menu.append(rnbts)
