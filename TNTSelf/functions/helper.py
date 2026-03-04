@@ -15,11 +15,11 @@ def buttoninline(text, data=None, color=""):
         if len(data) > 64:
             raise ValueError("Too Many Bytes For The Data")
         if color == "blue":
-            style = types.KeyboardButtonStyle(bg_primary=True,icon=5323714119189145160)
+            style = types.KeyboardButtonStyle(bg_primary=True)
         elif color == "red":
-            style = types.KeyboardButtonStyle(bg_danger=True,icon=5323714119189145160)
+            style = types.KeyboardButtonStyle(bg_danger=True)
         elif color == "green":
-            style = types.KeyboardButtonStyle(bg_success=True, icon=5323714119189145160)
+            style = types.KeyboardButtonStyle(bg_success=True)
         else:
             style = None
         return types.KeyboardButtonCallback(text, data, style=style)
