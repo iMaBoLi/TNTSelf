@@ -23,8 +23,9 @@ basicConfig(
     handlers=[FileHandler("TNT.log"), StreamHandler()],
 )
 
-PROXY = (
-    'mtproto',
+from telethon.network import MTProxy
+
+PROXY = MTProxy(
     'tg.capycore.ru',
     443,
     '27ebe852539fb8ec5f327c73262bb721'
