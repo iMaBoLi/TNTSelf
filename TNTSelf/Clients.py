@@ -12,10 +12,11 @@ import shutil
 import time
 
 class MultiClients:
-    def __init__(self, sessions, logger):
+    def __init__(self, sessions, logger, proxy):
         self.sessions = sessions
         self.clients = {}
         self.logger = logger
+        self.proxy = proxy
         self.create_clients()
 
     def create_clients(self):
@@ -28,6 +29,7 @@ class MultiClients:
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
+                    proxy=self.proxy
                 )
                 _client.start(phone="+989120000000")
                 try:
@@ -57,6 +59,7 @@ class MultiClients:
                 session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
+                proxy=self.proxy
             )
             await _client.start()
             clname = int(name.split("-")[-1])
