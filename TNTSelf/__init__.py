@@ -23,9 +23,16 @@ basicConfig(
     handlers=[FileHandler("TNT.log"), StreamHandler()],
 )
 
+PROXY = (
+    'mtproto',
+    'tg.capycore.ru',
+    443,
+    '27ebe852539fb8ec5f327c73262bb721'
+)
+
 LOGS.info("• Login To Accounts ...")
 
-client = MultiClients(sessions=SESSIONS, logger=LOGS)
+client = MultiClients(sessions=SESSIONS, logger=LOGS, proxy=PROXY)
 
 if not client.clients:
     LOGS.error("• Sorry, Nothing Account For Setup!")
@@ -38,6 +45,7 @@ client.bot = TelegramClient(
     session=StringSession(config.BOT_SESSION),
     api_id=config.APIID,
     api_hash=config.APIHASH,
+    proxy=PROXY
 ).start()
 
 LOGS.info("• Logins To Bot Was Completed!")
