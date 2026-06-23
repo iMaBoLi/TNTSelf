@@ -12,7 +12,7 @@ def load_plugins(files):
     notplugs = {}
     for file in files:
         try:
-            module = file.replace("/", ".").replace(".py", "")
+            module = file.replace("/", ".").replace(".py", "").replace("\\", ".")
             importlib.import_module(module)
         except:
             notplugs.update({os.path.basename(file): format_exc()})
