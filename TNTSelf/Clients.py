@@ -12,11 +12,11 @@ import shutil
 import time
 
 class MultiClients:
-    def __init__(self, sessions, logger, proxy):
+    def __init__(self, sessions, logger, loop):
         self.sessions = sessions
         self.clients = {}
         self.logger = logger
-        self.proxy = proxy
+        self.loop = loop
         self.create_clients()
 
     def create_clients(self):
@@ -29,7 +29,7 @@ class MultiClients:
                     session=StringSession(sessionstring),
                     api_id=int(config.APIID),
                     api_hash=config.APIHASH,
-                    proxy=self.proxy
+                    loop=self.loop
                 )
                 _client.start(phone="+989120000000")
                 try:
@@ -59,7 +59,7 @@ class MultiClients:
                 session=StringSession(ssession),
                 api_id=int(config.APIID),
                 api_hash=config.APIHASH,
-                proxy=self.proxy
+                loop=self.loop
             )
             await _client.start()
             clname = int(name.split("-")[-1])
@@ -88,47 +88,42 @@ class MultiClients:
             return wrapper
         return decorator
 
-    def run_all_clients(self):
-        loop = asyncio.get_event_loop()
+    def run_all_clients(self, loop):
         loop.run_until_complete(self._run_all_clients())
         
     async def _run_all_clients(self):
-        tasks = list()
         await self.bot.start()
-        tasks.append(self.bot.run_until_disconnected())
-        done, tasks = await asyncio.gather(*tasks)
+        tasks = [self.bot.run_until_disconnected()]
+        await asyncio.gather(*tasks)
         for client in self.clients:
             tasks = list()
             cli = self.clients[client]
             await cli.start()
             tasks.append(cli.run_until_disconnected())
-            tasks.append(cli.RUBIKA.run())
             try:
-                done, tasks = await asyncio.gather(*tasks)
+                await asyncio.gather(*tasks)
             except:
                 tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
                 for task in tasks:
                     task.cancel()
 
     async def run_client(self, client):
-        tasks = list()
         await client.start()
-        tasks.append(clien.run_until_disconnected())
-        done, tasks = await asyncio.gather(*tasks)
+        tasks = [client.run_until_disconnected()]
+        await asyncio.gather(*tasks)
 
     def add_client_vars(self, client):
         nest_asyncio.apply()
         loop = asyncio.get_event_loop()
         loop.run_until_complete(self._add_coustom_vars(client))
 
-    def add_coustom_vars(self):
+    def add_coustom_vars(self, loop):
         from TNTSelf.functions import add_vars
         add_vars()
         allclients = self.clients
         for userid in allclients:
             client = allclients[userid]
             if client.is_connected():
-                loop = asyncio.get_event_loop()
                 loop.run_until_complete(self._add_coustom_vars(client))
 
     async def _add_coustom_vars(self, client):
