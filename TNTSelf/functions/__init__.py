@@ -53,7 +53,6 @@ def add_vars():
     setattr(client, "UAGS", UAGS)
 
     os.environ["TZ"] = "Asia/Tehran"
-    time.tzset()
     jdatetime.set_locale("fa_IR")
     
     DEFAULT_DELIMITERS["///"] = MessageEntityUnderline
