@@ -13,7 +13,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "ping": "**{STR} PiNG:** ( `{}` )\n**{STR} UPTiMe:** ( `{}` )",
+    "ping": "**{STR} PiNG:** ( `{}` )\n**{STR} UPTiMe :** ( `{}` )",
 }
 
 @client.Command(command="Ping")
