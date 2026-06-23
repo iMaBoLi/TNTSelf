@@ -28,7 +28,7 @@ async def reload_plugins():
     files += glob.glob("TNTSelf/events/*.py")
     for file in files:
         try:
-            module = file.replace("/", ".").replace(".py" , "")
+            module = file.replace("/", ".").replace(".py" , "").replace("\\", ".")
             if module in sys.modules:
                 del sys.modules[module]
             immodule = importlib.import_module(module)
