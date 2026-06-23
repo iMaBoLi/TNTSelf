@@ -51,7 +51,7 @@ async def readqrcode(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
-    qrimg = await event.reply_message.download_media(client.PATH)
+    qrimg = await event.reply_message.download_media(event.client.PATH)
     readqr = cv2.imread(qrimg)
     detector = cv2.QRCodeDetector()
     result, y, z = detector.detectAndDecode(readqr)
