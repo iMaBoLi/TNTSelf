@@ -4,13 +4,14 @@ from telethon import TelegramClient
 from telethon.sessions import StringSession
 from TNTSelf import config
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+import asyncio
 from logging import INFO, WARNING, getLogger, basicConfig, FileHandler, StreamHandler
 from traceback import format_exc
 import sys
 import glob
 import os
 
-__version__ = "3.8.6"
+__version__ = "1.8.5"
 
 if os.path.exists("TNT.log"):
     os.remove("TNT.log")
@@ -23,17 +24,12 @@ basicConfig(
     handlers=[FileHandler("TNT.log"), StreamHandler()],
 )
 
-from telethon.network import MTProxy
-
-PROXY = MTProxy(
-    'tg.capycore.ru',
-    443,
-    '27ebe852539fb8ec5f327c73262bb721'
-)
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
 
 LOGS.info("• Login To Accounts ...")
 
-client = MultiClients(sessions=SESSIONS, logger=LOGS, proxy=PROXY)
+client = MultiClients(sessions=SESSIONS, logger=LOGS, loop=loop)
 
 if not client.clients:
     LOGS.error("• Sorry, Nothing Account For Setup!")
@@ -46,12 +42,13 @@ client.bot = TelegramClient(
     session=StringSession(config.BOT_SESSION),
     api_id=config.APIID,
     api_hash=config.APIHASH,
-    proxy=PROXY
+    loop=loop
 ).start()
 
 LOGS.info("• Logins To Bot Was Completed!")
 
-client.scheduler = AsyncIOScheduler(event_loop=client.bot.loop)
+client.LOOP = loop
+client.scheduler = AsyncIOScheduler(event_loop=loop)
 getLogger("apscheduler").setLevel(WARNING)
 client.ADMINS = config.ADMINS
 client.BACKFILES = config.BACKFILES
