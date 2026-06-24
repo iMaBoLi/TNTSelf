@@ -45,6 +45,7 @@ speedtest-cli
 google-play-scraper
 googlesearch-python
 google-genai
+mega.py
 
 git+https://github.com/yt-dlp/yt-dlp
 git+https://github.com/pytgcalls/pytgcalls
