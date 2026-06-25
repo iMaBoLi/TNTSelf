@@ -27,10 +27,7 @@ STRINGS = {
 
 def search_torob(query):
     url = f"https://torob.com/search/?query={query}"
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    soup = BeautifulSoup(requests.get(url, headers=headers).text, "html.parser")
+    soup = BeautifulSoup(requests.get(url).text, "html.parser")
     return soup
     
 @client.Command(command=r"STorob (.*)")
