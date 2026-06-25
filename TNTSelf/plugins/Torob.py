@@ -35,5 +35,6 @@ async def torobsearch(event):
     await event.edit(client.STRINGS["wait"])
     query = event.pattern_match.group(1)[:70].strip()
     results = search_torob(query)
-    open("file.txt", "w").write(str(results))
+    with open("file.txt", "w", encoding="utf-8") as f:
+        f.write(str(results))
     await event.reply(file="file.txt")
