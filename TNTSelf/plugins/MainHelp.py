@@ -240,7 +240,7 @@ async def inlinehelp(event):
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
 @client.Callback(data=r"Help")
@@ -251,7 +251,7 @@ async def callhelp(event):
         sname = "• " + category + " " + CEMOJIS[category]
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data=r"GetCategory\:(.*)")
@@ -266,7 +266,7 @@ async def getcategory(event):
             pname = f"• {plugin} •"
             rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
         buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
     await event.edit(text=text, buttons=buttons)
 
@@ -277,7 +277,7 @@ async def getplugin(event):
     text = gethelp(plugin)
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Home"], data="Help")],
-        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp")],
+        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
     ]
     await event.edit(text=text, buttons=buttons)
     
