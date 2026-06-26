@@ -238,7 +238,7 @@ async def inlinehelp(event):
     buttons = []
     for category in CATEGORYS:
         ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" {ccount}"
+        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
@@ -250,7 +250,7 @@ async def callhelp(event):
     buttons = []
     for category in CATEGORYS:
         ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" {ccount}"
+        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
         buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
     buttons = client.functions.chunker(buttons, [2,1])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
@@ -266,9 +266,9 @@ async def getcategory(event):
         rowbuttons = []
         for plugin in rowplugins:
             pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}"))
+            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}", color="blue"))
         buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
     await event.edit(text=text, buttons=buttons)
 
