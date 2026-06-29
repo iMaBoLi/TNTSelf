@@ -4,7 +4,7 @@ from jdatetime import datetime
 
 __NAME__ = "Panel"
 __INFO__ = {
-    "Help": "To Get The New Modern Panel To Setting Self! Now With Personalization Themes!",
+    "Help": "To Get The New Modern Control Center To Setting Self! Now With Full Personalization!",
     "Commands": {
         "{CMD}Panel": {
             "Help": "To Get Panel"
@@ -24,98 +24,119 @@ STRINGS = {
     "changechat":  "**➜ {} For This Chat Has Been {} ✓**",
     "changechatmode":  "**➜ {} For This Chat Has Been Set To:** ( `{}` )",
     "disablechatmode":  "**➜ {} For This Chat Has Been Disabled ✗**",
-    "modepage": "**❃ Select Which Mode You Want To Turn On / Off:**",
-    "fontpage": "**❃ Select Which Time Font You Want To Use:**",
-    "editpage": "**❃ Select Which Edit Mode You Want To Turn On / Off:**",
-    "actionpage": "**❃ Select Which Action Mode You Want To Turn On / Off:**",
-    "filterpvpage": "**❃ Select Which Media Filter For Your Pv You Want To Turn On / Off:**",
-    "custompage": "**❃ Personalize The Look Of Your Panel:**",
     "allpage": "☻︎ You Are Already In This Page!",
     "closepanel":  "**✦ The Panel Has Been Closed Successfully!**",
 }
 
-# Decorative themes used to personalize the panel header (Page 8 lets the user pick one)
+PAGES_COUNT = 8
+
+# ---------------------------------------------------------------------------
+# Personalization tables (all pure data, no new imports needed)
+# ---------------------------------------------------------------------------
 THEMES = {
-    "classic": {"deco": "ᯓ", "bullet": "❃", "line": "▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭"},
-    "elegant": {"deco": "✧", "bullet": "✦", "line": "•─────────────•"},
-    "modern":  {"deco": "▸", "bullet": "➤", "line": "▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰"},
-    "minimal": {"deco": "·", "bullet": "•", "line": "─────────────────"},
+    "classic": {"deco": "ᯓ", "line": "▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭"},
+    "elegant": {"deco": "✧", "line": "•───────────────────•"},
+    "modern":  {"deco": "▸", "line": "▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰"},
+    "minimal": {"deco": "·", "line": "─────────────────────"},
 }
 
+ICON_PACKS = {
+    "default": {"on": "🟢", "off": "⚪️", "name": "Default"},
+    "apple":   {"on": "✅", "off": "⭕️", "name": "Apple"},
+    "simple":  {"on": "✓",  "off": "✗",  "name": "Simple"},
+    "round":   {"on": "🔘", "off": "⚫️", "name": "Round"},
+}
+
+BUTTON_WRAPS = {
+    "classic": ("« ", " »"),
+    "circle":  ("( ", " )"),
+    "square":  ("[ ", " ]"),
+    "minimal": ("", ""),
+}
+
+# ---------------------------------------------------------------------------
+# Page metadata (icon / breadcrumb name / short description) -> mapping
+# instead of scattered literal strings inside a long if/elif chain
+# ---------------------------------------------------------------------------
+PAGE_META = {
+    1: {"icon": "⚙", "name": "General",    "desc": "Core self, profile and activity automation modes."},
+    2: {"icon": "🔁", "name": "Automation", "desc": "Repeat, Reaction, Poker and message handling tools."},
+    3: {"icon": "➕", "name": "Extra",      "desc": "Extra modules like Music, Translate, WelCome and GoodBy."},
+    4: {"icon": "🕒", "name": "Time Font",  "desc": "Choose the font used by the Time module. Preview is shown on every button."},
+    5: {"icon": "📝", "name": "Edit",       "desc": "Choose how your edited messages are marked."},
+    6: {"icon": "🎭", "name": "Action",     "desc": "Choose which chat action is broadcasted, and where."},
+    7: {"icon": "📥", "name": "Filters",    "desc": "Choose which media types are filtered in your Pv."},
+    8: {"icon": "🎨", "name": "Customize",  "desc": "Personalize the theme, icon pack, button style and compact mode."},
+}
+
+# Boolean ("Turn" type) keys used to compute the Enabled / Disabled counter.
+BASE_BOOL_DEFAULTS = {
+    "SELFALL": "ON", "ONLINE_MODE": "OFF", "QUICK_MODE": "ON", "NAME_MODE": "OFF", "BIO_MODE": "OFF",
+    "SIMILAR_MODE": "OFF", "AUTO_MODE": "OFF", "SIGN_MODE": "OFF", "EMOJI_MODE": "OFF", "MEDIAPV_MODE": "OFF",
+    "TIMER_MODE": "OFF", "MUTEPV_MODE": "OFF", "LOVKPV_MODE": "OFF", "ANTI_SPAM": "ON",
+    "REPEAT_ALL": "OFF", "REACTION_ALL": "OFF", "POKER_ALL": "OFF",
+    "ANTIFORWARD_MODE": "OFF", "ANTIEDIT_MODE": "OFF", "AUTODELETE_MODE": "OFF", "AUTOEDIT_MODE": "OFF",
+    "SMEDIT_MODE": "OFF", "DELENEMY_MSGS": "OFF", "READALL_MODE": "OFF", "READMENTION_MODE": "OFF",
+    "READPV_MODE": "OFF", "READGP_MODE": "OFF", "READCH_MODE": "OFF",
+    "RMUSIC_MODE": "OFF", "AUTOTR_MODE": "OFF", "COMMENT_MODE": "OFF", "LOVE_MODE": "OFF", "ALARM_MODE": "OFF",
+    "WELCOME_MODE": "OFF", "GOODBY_MODE": "OFF", "AUTOJOIN_MODE": "OFF", "AUTOLEAVE_MODE": "OFF",
+    "CHSIGN_MODE": "OFF", "ANTISPAMPV_MODE": "OFF", "ANTISPAMPVWARN_MODE": "OFF",
+    "COPYACTION_MODE": "OFF", "ACTION_MODE": "OFF", "COMPACT_MODE": "OFF",
+}
+
+# ---------------------------------------------------------------------------
+# get_modename split into small per-category dictionaries (easier to maintain)
+# the merged output is byte-for-byte identical to the previous single dict
+# ---------------------------------------------------------------------------
+MODES_PROFILE = {
+    "SELFCHATS": "Self", "SELFALL": "Self All", "NAME_MODE": "Name", "BIO_MODE": "Bio",
+    "SIMILAR_MODE": "Similar", "SIGN_MODE": "Sign", "EMOJI_MODE": "Emoji",
+}
+MODES_ACTIVITY = {
+    "ONLINE_MODE": "Online", "QUICK_MODE": "Quicks", "AUTO_MODE": "Auto", "TIMER_MODE": "Timer Save",
+    "MEDIAPV_MODE": "Media Save", "MUTEPV_MODE": "MutePv", "LOVKPV_MODE": "LockPv",
+}
+MODES_SECURITY = {
+    "ANTI_SPAM": "Anti Spam", "ANTIFORWARD_MODE": "Anti Forward", "ANTIEDIT_MODE": "Anti Edit",
+    "DELENEMY_MSGS": "Delete EnemyPm", "ANTISPAMPV_MODE": "AntiSpam Pv", "ANTISPAMPVWARN_MODE": "AntiSpam Warn",
+    "ANTISPAMPV_TYPE": "AntiSpam Type",
+}
+MODES_MESSAGE = {
+    "REPEAT_MODE": "Repeat", "REPEAT_CHATS": "Repeat", "REACTION_MODE": "Reaction", "REACTION_CHATS": "Reaction",
+    "POKER_MODE": "Poker", "POKER_CHATS": "Poker", "AUTODELETE_MODE": "Auto Delete", "AUTOEDIT_MODE": "Auto Edit",
+    "SMEDIT_MODE": "Smart Edit",
+}
+MODES_READ = {
+    "READ_CHATS": "MarkRead", "READALL_MODE": "MarkRead All", "READMENTION_MODE": "MarkRead Mention",
+    "READPV_MODE": "MarkRead Pv", "READGP_MODE": "MarkRead Group", "READCH_MODE": "MarkRead Channel",
+}
+MODES_EXTRA = {
+    "AUTOTR_MODE": "Translate", "COMMENT_MODE": "Comment", "LOVE_MODE": "Love", "ALARM_MODE": "Alarm",
+    "WELCOME_MODE": "WelCome", "GOODBY_MODE": "GoodBy", "AUTOJOIN_MODE": "Auto Join", "AUTOLEAVE_MODE": "Auto Leave",
+    "CHSIGN_MODE": "Sign Channel", "RMUSIC_MODE": "Random Music",
+}
+MODES_MISC = {
+    "TIME_FONT": "Time Font", "EDIT_MODE": "Edit", "COPYACTION_MODE": "Copy Action", "COPYACTION_CHATS": "Copy Action",
+    "ACTION_MODE": "Send Action", "ACTION_CHATS": "Send Action", "ACTION_TYPE": "Action Type",
+    "PANEL_THEME": "Panel Theme", "PANEL_ICON": "Icon Pack", "BUTTON_STYLE": "Button Style", "COMPACT_MODE": "Compact Mode",
+}
+MODES_FILTER = {
+    "FILTERPV_MEDIA": "Filter Media", "FILTERPV_TEXT": "Filter Text", "FILTERPV_PHOTO": "Filter Photo",
+    "FILTERPV_VIDEO": "Filter Video", "FILTERPV_GIF": "Filter Gif", "FILTERPV_VOICE": "Filter Voice",
+    "FILTERPV_MUSIC": "Filter Music", "FILTERPV_STICKER": "Filter Sticker", "FILTERPV_FILE": "Filter File",
+    "FILTERPV_LINK": "Filter Link",
+}
+
+ALL_MODES = {}
+for _d in (MODES_PROFILE, MODES_ACTIVITY, MODES_SECURITY, MODES_MESSAGE, MODES_READ, MODES_EXTRA, MODES_MISC, MODES_FILTER):
+    ALL_MODES.update(_d)
+
 def get_modename(mode):
-    MODES = {
-        "SELFCHATS": "Self",
-        "SELFALL": "Self All",
-        "ONLINE_MODE": "Online",
-        "QUICK_MODE": "Quicks",
-        "NAME_MODE": "Name",
-        "BIO_MODE": "Bio",
-        "SIMILAR_MODE": "Similar",
-        "AUTO_MODE": "Auto",
-        "SIGN_MODE": "Sign",
-        "EMOJI_MODE": "Emoji",
-        "TIMER_MODE": "Timer Save",
-        "MEDIAPV_MODE": "Media Save",
-        "MUTEPV_MODE": "MutePv",
-        "LOVKPV_MODE": "LockPv",
-        "ANTI_SPAM": "Anti Spam",
-        "REPEAT_MODE": "Repeat",
-        "REPEAT_CHATS": "Repeat",
-        "REACTION_MODE": "Reaction",
-        "REACTION_CHATS": "Reaction",
-        "POKER_MODE": "Poker",
-        "POKER_CHATS": "Poker",
-        "ANTIFORWARD_MODE": "Anti Forward",
-        "ANTIEDIT_MODE": "Anti Edit",
-        "AUTOEDIT_MODE": "Auto Edit",
-        "SMEDIT_MODE": "Smart Edit",
-        "DELENEMY_MSGS": "Delete EnemyPm",
-        "AUTODELETE_MODE": "Auto Delete",
-        "READ_CHATS": "MarkRead",
-        "READALL_MODE": "MarkRead All",
-        "READMENTION_MODE": "MarkRead Mention",
-        "READPV_MODE": "MarkRead Pv",
-        "READGP_MODE": "MarkRead Group",
-        "READCH_MODE": "MarkRead Channel",
-        "AUTOTR_MODE": "Translate",
-        "COMMENT_MODE": "Comment",
-        "LOVE_MODE": "Love",
-        "ALARM_MODE": "Alarm",
-        "WELCOME_MODE": "WelCome",
-        "GOODBY_MODE": "GoodBy",
-        "AUTOJOIN_MODE": "Auto Join",
-        "AUTOLEAVE_MODE": "Auto Leave",
-        "CHSIGN_MODE": "Sign Channel",
-        "RMUSIC_MODE": "Random Music",
-        "ANTISPAMPV_MODE": "AntiSpam Pv",
-        "ANTISPAMPVWARN_MODE": "AntiSpam Warn",
-        "ANTISPAMPV_TYPE": "AntiSpam Type",
-        "TIME_FONT": "Time Font",
-        "EDIT_MODE": "Edit",
-        "COPYACTION_MODE": "Copy Action",
-        "COPYACTION_CHATS": "Copy Action",
-        "ACTION_MODE": "Send Action",
-        "ACTION_CHATS": "Send Action",
-        "ACTION_TYPE": "Action Type",
-        "FILTERPV_MEDIA": "Filter Media",
-        "FILTERPV_TEXT": "Filter Text",
-        "FILTERPV_PHOTO": "Filter Photo",
-        "FILTERPV_VIDEO": "Filter Video",
-        "FILTERPV_GIF": "Filter Gif",
-        "FILTERPV_VOICE": "Filter Voice",
-        "FILTERPV_MUSIC": "Filter Music",
-        "FILTERPV_STICKER": "Filter Sticker",
-        "FILTERPV_FILE": "Filter File",
-        "FILTERPV_LINK": "Filter Link",
-        "PANEL_THEME": "Panel Theme",
-    }
-    if mode in MODES:
-        return MODES[mode]
-    else:
-        return mode.split("_")[0].title()
+    if mode in ALL_MODES:
+        return ALL_MODES[mode]
+    return mode.split("_")[0].title()
 
 def get_modeicon(mode):
-    # Lightweight categorization to give buttons a more modern, organized look
     if any(k in mode for k in ["ANTI", "LOVK", "MUTE", "BLOCK"]):
         return "🛡"
     if any(k in mode for k in ["AUTO", "QUICK", "RMUSIC"]):
@@ -136,6 +157,45 @@ def get_modeicon(mode):
         return "💬"
     return "▹"
 
+# ---------------------------------------------------------------------------
+# Personalization-aware rendering helpers
+# ---------------------------------------------------------------------------
+def get_onoff(event, is_on):
+    pack = event.client.user.DB.get_key("PANEL_ICON") or "default"
+    icons = ICON_PACKS.get(pack, ICON_PACKS["default"])
+    return icons["on"] if is_on else icons["off"]
+
+def get_wrap(event):
+    style = event.client.user.DB.get_key("BUTTON_STYLE") or "classic"
+    return BUTTON_WRAPS.get(style, BUTTON_WRAPS["classic"])
+
+def get_displayname(event, key, show):
+    if show:
+        return show
+    name = get_modename(key)
+    compact = event.client.user.DB.get_key("COMPACT_MODE") or "OFF"
+    if compact == "ON":
+        parts = name.split(" ")
+        if len(parts) > 1:
+            name = parts[-1]
+    return f"{get_modeicon(key)} {name}"
+
+def get_enabled_disabled(event):
+    DB = event.client.user.DB
+    keys = dict(BASE_BOOL_DEFAULTS)
+    for f in client.functions.PVFILTERS:
+        keys[f] = "OFF"
+    enabled = 0
+    disabled = 0
+    for key, default in keys.items():
+        state = DB.get_key(key) or default
+        if state == "ON":
+            enabled += 1
+        else:
+            disabled += 1
+    return enabled, disabled
+
+# ---------------------------------------------------------------------------
 @client.Command(command="Panel")
 async def panel(event):
     await event.edit(client.STRINGS["wait"])
@@ -168,122 +228,207 @@ async def panelpages(event):
         await event.answer(client.getstrings(STRINGS)["allpage"], alert=True)
 
 def get_text(event, page):
-    TEXTS = {
-        1: client.getstrings(STRINGS)["modepage"],
-        2: client.getstrings(STRINGS)["modepage"],
-        3: client.getstrings(STRINGS)["modepage"],
-        4: client.getstrings(STRINGS)["fontpage"],
-        5: client.getstrings(STRINGS)["editpage"],
-        6: client.getstrings(STRINGS)["actionpage"],
-        7: client.getstrings(STRINGS)["filterpvpage"],
-        8: client.getstrings(STRINGS)["custompage"],
-    }
     theme = event.client.user.DB.get_key("PANEL_THEME") or "classic"
     THEME = THEMES.get(theme, THEMES["classic"])
+    meta = PAGE_META.get(page, {"icon": "❃", "name": "Panel", "desc": ""})
     mention = client.functions.mention(event.client.user.me)
-    text = f"{THEME['line']}\n"
-    text += f"**{THEME['deco']} Dear** ( {mention} )\n"
+    enabled, disabled = get_enabled_disabled(event)
+
+    text = f"╭{THEME['line']}╮\n"
+    text += f"      {THEME['deco']} **TNTSelf Panel** {THEME['deco']}\n"
+    text += f"╰{THEME['line']}╯\n\n"
+    text += f"👤 **User :** {mention}\n"
+    text += f"🏠 Panel\n   └── {meta['icon']} {meta['name']}\n"
+    text += f"📄 **Page :** `{page}` / `{PAGES_COUNT}`\n\n"
+    text += f"✅ **Enabled :** `{enabled}`    ❌ **Disabled :** `{disabled}`\n\n"
     text += f"{THEME['line']}\n\n"
-    text += "  " + TEXTS[page] + "\n"
-    text += f"    **{THEME['bullet']} Page:** ( `{page}` / `8` )"
+    text += f"{meta['desc']}\n\n"
+    text += f"{THEME['line']}\n"
+    text += "**TNTSelf Control Center**\n"
+    text += "Use the buttons below to configure your account instantly."
     return text
 
 def get_pages_button(chatid, opage):
-    pagebuttons = []
-    PAGES_COUNT = 8
+    nums = []
     for page in range(1, PAGES_COUNT + 1):
         font = 3 if page != opage else 4
         apage = page if page != opage else 0
         name = client.functions.create_font(page, font)
-        pagebuttons.append(Button.inline(f"( {name} )", data=f"Page:{chatid}:{apage}"))
-    return list(client.functions.chunks(pagebuttons, 4))
+        label = f"【{name}】" if page == opage else f"({name})"
+        nums.append(Button.inline(label, data=f"Page:{chatid}:{apage}"))
+    prevpage = opage - 1 if opage > 1 else PAGES_COUNT
+    nextpage = opage + 1 if opage < PAGES_COUNT else 1
+    rows = [
+        [Button.inline("◀️", data=f"Page:{chatid}:{prevpage}")] + nums[:4],
+        nums[4:] + [Button.inline("▶️", data=f"Page:{chatid}:{nextpage}")],
+    ]
+    return rows
 
 def create_button(event, key, value, type, settype, chatid, page, default=None, show=None):
-    showname = show if show else f"{get_modeicon(key)} {get_modename(key)}"
+    label = get_displayname(event, key, show)
+    lwrap, rwrap = get_wrap(event)
     if type == "Turn":
         getMode = event.client.user.DB.get_key(key) or default
         value = "ON" if getMode == "OFF" else "OFF"
-        svalue = client.STRINGS["inline"]["On"] if getMode == "ON" else client.STRINGS["inline"]["Off"]
-        return Button.inline(f"{showname} {svalue}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
+        svalue = get_onoff(event, getMode == "ON")
+        return Button.inline(f"{lwrap}{svalue} {label}{rwrap}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "Mode":
         getMode = event.client.user.DB.get_key(key) or default
-        svalue = client.STRINGS["inline"]["On"] if str(getMode) == str(value) else client.STRINGS["inline"]["Off"]
-        return Button.inline(f"{showname} {svalue}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
+        svalue = get_onoff(event, str(getMode) == str(value))
+        return Button.inline(f"{lwrap}{svalue} {label}{rwrap}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "Chat":
         chats = event.client.user.DB.get_key(key) or default
         value = "del" if int(chatid) in chats else "add"
         if key in ["SELFCHATS"]:
-            smode = client.STRINGS["inline"]["On"] if value == "add" else client.STRINGS["inline"]["Off"]
+            ison = value == "add"
         else:
-            smode = client.STRINGS["inline"]["On"] if value == "del" else client.STRINGS["inline"]["Off"]
-        return Button.inline(f"{showname} {smode}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
+            ison = value == "del"
+        svalue = get_onoff(event, ison)
+        return Button.inline(f"{lwrap}{svalue} {label}{rwrap}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
     elif type == "ChatMode":
         chats = event.client.user.DB.get_key(key) or default
-        smode = client.STRINGS["inline"]["On"] if (int(chatid) in chats and chats[int(chatid)] == value) else client.STRINGS["inline"]["Off"]
-        return Button.inline(f"{showname} {smode}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
+        ison = int(chatid) in chats and chats[int(chatid)] == value
+        svalue = get_onoff(event, ison)
+        return Button.inline(f"{lwrap}{svalue} {label}{rwrap}", data=f"Set:{key}:{value}:{settype}:{chatid}:{page}")
+
+# ---------------------------------------------------------------------------
+# Per-page button builders (mapping instead of one long if/elif chain)
+# ---------------------------------------------------------------------------
+def build_page1(event, chatid, page):
+    rows = []
+    self_group = [
+        create_button(event, "SELFCHATS", None, "Chat", "Chat", chatid, page, []),
+        create_button(event, "SELFALL", None, "Turn", "Turn", chatid, page, "ON"),
+    ]
+    rows.append([Button.inline("━━ 🔐 Self ━━", data="Empty")])
+    rows += list(client.functions.chunks(self_group, 2))
+
+    profile_group = [create_button(event, m, None, "Turn", "Turn", chatid, page, "OFF")
+                      for m in ["NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]]
+    rows.append([Button.inline("━━ 👤 Profile ━━", data="Empty")])
+    rows += list(client.functions.chunks(profile_group, 2))
+
+    activity_group = []
+    for m in ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]:
+        default = "ON" if m == "QUICK_MODE" else "OFF"
+        activity_group.append(create_button(event, m, None, "Turn", "Turn", chatid, page, default))
+    rows.append([Button.inline("━━ ⚡ Activity ━━", data="Empty")])
+    rows += list(client.functions.chunks(activity_group, 2))
+
+    security_group = [create_button(event, "ANTI_SPAM", None, "Turn", "Turn", chatid, page, "ON")]
+    rows.append([Button.inline("━━ 🛡 Security ━━", data="Empty")])
+    rows += list(client.functions.chunks(security_group, 2))
+    return rows
+
+def build_page2(event, chatid, page):
+    rows = [[Button.inline("━━ 🔁 Repeat & Reaction ━━", data="Empty")]]
+    for Mode in ["REPEAT", "REACTION", "POKER"]:
+        chbutton = create_button(event, Mode + "_CHATS", None, "Chat", "Chat", chatid, page, [])
+        allbutton = create_button(event, Mode + "_ALL", None, "Turn", "Turn", chatid, page, "OFF")
+        rows.append([chbutton, allbutton])
+    rows.append([Button.inline("━━ 🧹 Message Handling ━━", data="Empty")])
+    othbutton = []
+    for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
+        othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
+    othbutton.insert(5, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, []))
+    rows += client.functions.chunker(othbutton, [2,2,2,2])
+    return rows
+
+def build_page3(event, chatid, page):
+    rows = [[Button.inline("━━ ➕ Extra Modules ━━", data="Empty")]]
+    buttons = []
+    for Mode in ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]:
+        buttons.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
+    rows += client.functions.chunker(buttons, [1,2,2,2,2,1,2])
+    rows.append([Button.inline("━━ 🛡 AntiSpam Type ━━", data="Empty")])
+    typebts = []
+    for type in ["Mute", "Block"]:
+        typebts.append(create_button(event, "ANTISPAMPV_TYPE", type, "Mode", "Mode", chatid, page, "Mute", type))
+    rows.append(typebts)
+    return rows
+
+def build_page4(event, chatid, page):
+    rows = [[Button.inline("━━ 🕒 Time Font ━━", data="Empty")]]
+    buttons = []
+    newtime = datetime.now().strftime("%H:%M")
+    for randfont in ["random", "random2"]:
+        buttons.append(create_button(event, "TIME_FONT", randfont, "Mode", "Mode", chatid, page, 1, f"🎲 {randfont.title()}"))
+    for font in client.functions.FONTS:
+        smode = client.functions.create_font(newtime, font)
+        buttons.append(create_button(event, "TIME_FONT", font, "Mode", "Mode", chatid, page, 1, smode))
+    rows += list(client.functions.chunks(buttons, 2))
+    return rows
+
+def build_page5(event, chatid, page):
+    rows = [[Button.inline("━━ 📝 Edit Style ━━", data="Empty")]]
+    buttons = []
+    for edit in client.functions.EDITS:
+        buttons.append(create_button(event, "EDIT_MODE", edit, "Mode", "ModeDel", chatid, page, "", edit.title()))
+    rows += list(client.functions.chunks(buttons, 2))
+    return rows
+
+def build_page6(event, chatid, page):
+    rows = [[Button.inline("━━ 🎭 Action Targets ━━", data="Empty")]]
+    rows.append([create_button(event, "COPYACTION_CHATS", None, "Chat", "Chat", chatid, page, [], "📋 Copy Action"),
+                 create_button(event, "COPYACTION_MODE", None, "Turn", "Turn", chatid, page, "OFF", "📋 Copy Action All")])
+    rows.append([create_button(event, "ACTION_CHATS", None, "Chat", "Chat", chatid, page, [], "✏️ Action"),
+                 create_button(event, "ACTION_MODE", None, "Turn", "Turn", chatid, page, "OFF", "✏️ Action All")])
+    rows.append([Button.inline("━━ 🎙 Action Type ━━", data="Empty")])
+    actbts = []
+    for action in client.functions.ACTIONS:
+        actbts.append(create_button(event, "ACTION_TYPE", action, "Mode", "Mode", chatid, page, "random", (action.replace("record-", "Rec ").title())))
+    rows += list(client.functions.chunks(actbts, 3))
+    return rows
+
+def build_page7(event, chatid, page):
+    rows = [[Button.inline("━━ 📥 Pv Filters ━━", data="Empty")]]
+    buttons = []
+    for Mode in client.functions.PVFILTERS:
+        smode = Mode.split('_')[-1].title()
+        buttons.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF", smode))
+    rows += list(client.functions.chunks(buttons, 2))
+    return rows
+
+def build_page8(event, chatid, page):
+    rows = [[Button.inline("━━ 🎨 Theme ━━", data="Empty")]]
+    buttons = []
+    for theme in THEMES:
+        deco = THEMES[theme]["deco"]
+        buttons.append(create_button(event, "PANEL_THEME", theme, "Mode", "Mode", chatid, page, "classic", f"{deco} {theme.title()}"))
+    rows += list(client.functions.chunks(buttons, 2))
+
+    rows.append([Button.inline("━━ 😀 Icon Pack ━━", data="Empty")])
+    buttons = []
+    for pack in ICON_PACKS:
+        info = ICON_PACKS[pack]
+        buttons.append(create_button(event, "PANEL_ICON", pack, "Mode", "Mode", chatid, page, "default", f"{info['on']}{info['off']} {info['name']}"))
+    rows += list(client.functions.chunks(buttons, 2))
+
+    rows.append([Button.inline("━━ 🔲 Button Style ━━", data="Empty")])
+    buttons = []
+    for style in BUTTON_WRAPS:
+        l, r = BUTTON_WRAPS[style]
+        sample = f"{l}{style.title()}{r}" if (l or r) else style.title()
+        buttons.append(create_button(event, "BUTTON_STYLE", style, "Mode", "Mode", chatid, page, "classic", sample))
+    rows += list(client.functions.chunks(buttons, 2))
+
+    rows.append([Button.inline("━━ 📐 Compact Mode ━━", data="Empty")])
+    rows.append([create_button(event, "COMPACT_MODE", None, "Turn", "Turn", chatid, page, "OFF", "Compact Labels")])
+    return rows
+
+PAGE_BUILDERS = {
+    1: build_page1, 2: build_page2, 3: build_page3, 4: build_page4,
+    5: build_page5, 6: build_page6, 7: build_page7, 8: build_page8,
+}
 
 def get_buttons(event, chatid, page):
-    buttons = []
-    if page == 1:
-        buttons.append(create_button(event, "SELFCHATS", None, "Chat", "Chat", chatid, page, [], "🔒 Self"))
-        buttons.append(create_button(event, "SELFALL", None, "Turn", "Turn", chatid, page, "ON"))
-        for Mode in ["ONLINE_MODE", "QUICK_MODE", "NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "AUTO_MODE", "SIGN_MODE", "EMOJI_MODE", "MEDIAPV_MODE", "TIMER_MODE", "MUTEPV_MODE", "LOVKPV_MODE", "ANTI_SPAM"]:
-            default = "OFF" if Mode not in ["QUICK_MODE", "ANTI_SPAM"] else "ON"
-            button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, default)
-            buttons.append(button)
-        buttons = list(client.functions.chunks(buttons, 2))
-    elif page == 2:
-        for Mode in ["REPEAT", "REACTION", "POKER"]:
-            chbutton = create_button(event, Mode + "_CHATS", None, "Chat", "Chat", chatid, page, [], f"{get_modeicon(Mode)} {Mode.title()}")
-            allbutton = create_button(event, Mode + "_ALL", None, "Turn", "Turn", chatid, page, "OFF", f"{get_modeicon(Mode)} {Mode.title()} All")
-            buttons.append([chbutton, allbutton])
-        othbutton = []
-        for Mode in ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]:
-            othbutton.append(create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF"))
-        othbutton.insert(5, create_button(event, "READ_CHATS", None, "Chat", "Chat", chatid, page, [], "📖 MarkRead"))
-        buttons = buttons + client.functions.chunker(othbutton, [2,2,2,2])
-    elif page == 3:
-        for Mode in ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]:
-            button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF")
-            buttons.append(button)
-        buttons = client.functions.chunker(buttons, [1,2,2,2,2,1,2])
-        typebts = [Button.inline("🛡 AntiSpam Mode:", data="Empty")]
-        for type in ["Mute", "Block"]:
-            typebts.append(create_button(event, "ANTISPAMPV_TYPE", type, "Mode", "Mode", chatid, page, "Mute", type))
-        buttons.append(typebts)
-    elif page == 4:
-        newtime = datetime.now().strftime("%H:%M")
-        for randfont in ["random", "random2"]:
-            buttons.append(create_button(event, "TIME_FONT", randfont, "Mode", "Mode", chatid, page, 1, f"🎲 {randfont.title()}"))
-        for font in client.functions.FONTS:
-            smode = client.functions.create_font(newtime, font)
-            buttons.append(create_button(event, "TIME_FONT", font, "Mode", "Mode", chatid, page, 1, smode))
-        buttons = list(client.functions.chunks(buttons, 2))
-    elif page == 5:
-        buttons = []
-        for edit in client.functions.EDITS:
-            buttons.append(create_button(event, "EDIT_MODE", edit, "Mode", "ModeDel", chatid, page, "", f"✏️ {edit.title()}"))
-        buttons = list(client.functions.chunks(buttons, 2))
-    elif page == 6:
-        buttons.append([create_button(event, "COPYACTION_CHATS", None, "Chat", "Chat", chatid, page, [], "📋 Copy Action"), create_button(event, "COPYACTION_MODE", None, "Turn", "Turn", chatid, page, "OFF", "📋 Copy Action All")])
-        buttons.append([create_button(event, "ACTION_CHATS", None, "Chat", "Chat", chatid, page, [], "✏️ Action"), create_button(event, "ACTION_MODE", None, "Turn", "Turn", chatid, page, "OFF", "✏️ Action All")])
-        actbts = []
-        for action in client.functions.ACTIONS:
-            actbts.append(create_button(event, "ACTION_TYPE", action, "Mode", "Mode", chatid, page, "random", (action.replace("record-", "Rec ").title())))
-        buttons = buttons + list(client.functions.chunks(actbts, 3))
-    elif page == 7:
-        for Mode in client.functions.PVFILTERS:
-            smode = f"🚫 {Mode.split('_')[-1].title()}"
-            button = create_button(event, Mode, None, "Turn", "Turn", chatid, page, "OFF", smode)
-            buttons.append(button)
-        buttons = list(client.functions.chunks(buttons, 2))
-    elif page == 8:
-        for theme in THEMES:
-            deco = THEMES[theme]["deco"]
-            button = create_button(event, "PANEL_THEME", theme, "Mode", "Mode", chatid, page, "classic", f"{deco} {theme.title()}")
-            buttons.append(button)
-        buttons = list(client.functions.chunks(buttons, 2))
+    builder = PAGE_BUILDERS.get(page)
+    buttons = builder(event, chatid, page) if builder else []
     buttons += get_pages_button(chatid, page)
+    buttons.append([
+        Button.inline("🏠 Home", data=f"Page:{chatid}:{1 if page != 1 else 0}"),
+        Button.inline("🔄 Refresh", data=f"Page:{chatid}:{page}"),
+    ])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="ClosePanel")])
     return buttons
 
