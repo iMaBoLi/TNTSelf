@@ -14,7 +14,7 @@ __INFO__ = {
         }
     }
 }
-client.HELP.update({__NAME__: __INFO__})
+client.HELP.update({__NAME__: __INFO__})قلیبل
 
 STRINGS = {
     "changeturn":  "**➜ The {} Has Been {}!**",
