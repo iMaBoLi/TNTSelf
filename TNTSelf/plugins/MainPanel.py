@@ -104,7 +104,7 @@ def get_modename(mode):
     else:
         return mode.split("_")[0].title()
 
-@client.Command(command="Panel")
+@client.Command(command="Panel1$")
 async def panel(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
@@ -112,7 +112,7 @@ async def panel(event):
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Command(command="PanelPv")
+@client.Command(command="PanelPv1$")
 async def panelpv(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
