@@ -22,7 +22,7 @@ class Config:
     MAX_SIZE = 1000 * 1048576
 
     @classmethod
-    def load_sessions(Dict[str, str]):
+    def load_sessions(cls) -> Dict[str, str]:
         if os.path.exists(SESSION_FILE):
             try:
                 with open(SESSION_FILE, "r", encoding="utf-8") as f:
