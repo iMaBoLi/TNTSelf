@@ -1,6 +1,5 @@
 from TNTSelf import client
 from telethon import types, Button
-from .Variebels import VARIEBELS
 import re
 
 __NAME__ = "Help"
@@ -158,24 +157,23 @@ CEMOJIS = {
 
 def search_category(plugin):
     for category in CATEGORYS:
-        for rowplugins in CATEGORYS[category]:
-            if plugin in rowplugins:
-                return category
+        if plugin in CATEGORYS[category]:
+            return category
     return None
 
 def gethelp(plugin):
     info = client.HELP[plugin]
-    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n"
+    text = f"**࿇ Plugin:** ( `{plugin}` )\n"
     category = search_category(plugin)
-    text += f"%%**࿇ Category:** ( `{category}` )%%\n"
-    text += f'%%**࿇ Help:** ( `{info["Help"]}` )%%\n'
+    text += f"**࿇ Category:** ( `{category}` )\n"
+    text += f'**࿇ Help:** ( `{info["Help"]}` )\n'
     text += "⊱┈───╌ ❈ ╌───┈⊰\n"
     for i, command in enumerate(info["Commands"]):
         cname = command.replace("{CMD}", client.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
-        text += f"\n[➜]({share}) : " + scname + "\n"
+        text += f"\n[➜]({share}) : " + scname
         if info["Commands"][command]:
             text += "\n"
             hcom = info["Commands"][command]
@@ -205,7 +203,7 @@ def gethelp(plugin):
     return text
     
 def search_cmd(query):
-    query = query.split(" ")[0].lower()
+    query = query.lower()
     for plugin in client.HELP:
         plname = plugin.replace(" ", "").lower()
         if query == plname:
@@ -234,55 +232,64 @@ async def help(event):
 
 @client.Inline(pattern="Help")
 async def inlinehelp(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
+    category = client.HELP
+    text = f"**{CATEGORYS['__NAME__']}:**\n"
     buttons = []
-    for category in CATEGORYS:
-        ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
+    for rowplugins in CATEGORYS[CATEGORYS['__NAME__']]:
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            buttons.append(Button.inline(pname, data=f"GetHelp:{pname}:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    text += "----------\n"
+    category = CATEGORYS[CATEGORYS['__NAME__']]
+    for i, row in enumerate(category):
+        text += f"{i+1}. {row}\n"
+        if (i + 1) % len(rowplugins) == 0:
+            buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+            text += "----------\n"
+    buttons = client.functions.chunker(buttons, [2,1])
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
 @client.Callback(data=r"Help")
 async def callhelp(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
+    category = str(event.data_match.group(1).decode('utf-8'))
+    if not CATEGORYS[category]:
+        return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
+    text = client.STRINGS["main"].format(client.functions.mention(event.client.user.me), category)
     buttons = []
-    for category in CATEGORYS:
-        ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
+    for rowplugins in CATEGORYS[category]:
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            buttons.append(Button.inline(pname, data=f"GetHelp:{pname}:{category}"))
     buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data=r"GetCategory\:(.*)")
 async def getcategory(event):
     category = str(event.data_match.group(1).decode('utf-8'))
-    buttons = []
     if not CATEGORYS[category]:
         return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
+    buttons = []
     for rowplugins in CATEGORYS[category]:
-        rowbuttons = []
         for plugin in rowplugins:
             pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}", color="blue"))
-        buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-    text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
+            buttons.append(Button.inline(pname, data=f"GetHelp:{pname}:{category}"))
+    buttons = client.functions.chunker(buttons, [2,1])
+    text = client.STRINGS["category"].format(client.functions.mention(event.client.user.me), category)
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data=r"GetHelp\:(.*)\:(.*)")
 async def getplugin(event):
-    plugin = event.data_match.group(1).decode('utf-8')
-    category = event.data_match.group(2).decode('utf-8')
+    plugin = str(event.data_match.group(1).decode('utf-8'))
+    category = str(event.data_match.group(2).decode('utf-8'))
     text = gethelp(plugin)
     buttons = [
         [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}", color="green"), Button.inline(client.STRINGS["inline"]["Home"], data="Help", color="green")],
-        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
+        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")]
     ]
     await event.edit(text=text, buttons=buttons)
-    
+
 @client.Callback(data=r"CloseHelp")
 async def closehelp(event):
     text = client.getstrings(STRINGS)["closehelp"]
