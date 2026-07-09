@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import types, Button
+from .Variebels import VARIEBELS
 import re
 
 __NAME__ = "Help"
