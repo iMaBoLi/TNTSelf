@@ -282,7 +282,7 @@ async def getplugin(event):
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
     ]
     await event.edit(text=text, buttons=buttons)
-    
+
 @client.Callback(data=r"CloseHelp")
 async def closehelp(event):
     text = client.getstrings(STRINGS)["closehelp"]
