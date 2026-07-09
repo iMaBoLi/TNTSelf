@@ -115,18 +115,18 @@ class MultiClients:
     def add_client_vars(self, client):
         nest_asyncio.apply()
         loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._add_coustom_vars(client))
+        loop.run_until_complete(self._add_custom_vars(client))
 
-    def add_coustom_vars(self, loop):
+    def add_custom_vars(self, loop):
         from TNTSelf.functions import add_vars
         add_vars()
         allclients = self.clients
         for userid in allclients:
             client = allclients[userid]
             if client.is_connected():
-                loop.run_until_complete(self._add_coustom_vars(client))
+                loop.run_until_complete(self._add_custom_vars(client))
 
-    async def _add_coustom_vars(self, client):
+    async def _add_custom_vars(self, client):
         
         from TNTSelf.functions import DATABASE
         
