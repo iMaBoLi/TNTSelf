@@ -2,6 +2,7 @@ from TNTSelf import client
 from telethon import types, Button
 from .Variebels import VARIEBELS
 import re
+import math
 
 __NAME__ = "Help"
 __INFO__ = {
@@ -13,26 +14,27 @@ __INFO__ = {
         "{CMD}Help <Name>": {
             "Help": "To Get Help Of Plugin",
             "Input": {
-                "<Name>" : "Name Of Plugin"
+                "<Name>": "Name Of Plugin"
             },
         },
     },
 }
-client.HELP.update({__NAME__: __INFO__})fydfgyh
+client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "notfound": "**✾ The Plugin With Name** ( `{}` ) **Is Not Available!**",
+    "notfound": "**😕 Plugin** ( `{}` ) **Not Found!**\n\n**✾ Did you mean one of these?**",
+    "notfound_none": "**😕 Plugin** ( `{}` ) **Not Found And No Similar Plugin Exists!**",
     "notplug": "✾ The Plugins In This Category Is Not Founded!",
-    "main": "**ᯓ Dear** ( {} )\n   **✾ Welcome To TNT Self Help!**\n      **✾ Please Select The Category You Want:**",
-    "category": "**ᯓ Dear** ( {} )\n   **✾ Welcome To** ( `{}` ) **Category Help!**\n      **✾ Please Choose Plugin To Get Info:**",
-    "closehelp": "**☻ The Help Panel Successfully Closed!**",
+    "main": "🌌 **TNT SELF ・ HELP CENTER**\n\n👤 {}\n📦 **{}** Plugins ・ 🗂 **{}** Categories ・ ⌨️ **{}** Commands\n\n✨ **Choose a category below to explore:**",
+    "category": "🗂 **{} {}**\n🏠 Home ▸ {}\n\n👤 {}\n📍 Page **{}/{}**\n\n**✾ Select a plugin:**",
+    "closehelp": "👋 **Help Panel Closed — See You Soon!**",
 }
 
 CATEGORYS = {
     "Setting": [
         ["Help", "Panel"],
         ["Self", "Bot"],
-        ["Ping"], 
+        ["Ping"],
         ["Lists", "Manage"],
         ["Realm", "BackUp"],
         ["Save", "Similar", "Privacy"],
@@ -40,7 +42,7 @@ CATEGORYS = {
     "Manage": [
         ["Quick"],
         ["Spector"],
-        ["Calculator"], 
+        ["Calculator"],
         ["White", "Black"],
         ["MarkRead"],
         ["Monshi", "Monshi Pv", "Offline Monshi"],
@@ -55,7 +57,7 @@ CATEGORYS = {
         ["Gold Price", "Coin Price"],
         ["PDF To Image", "QrCode", "Upload Site"],
         ["SpeechText", "RemoveBg", "Ocr"],
-        ["Logo"], 
+        ["Logo"],
         ["Image Slicer", "Screen Shot"],
         ["Ai Image"],
         ["Weather", "Country Info"],
@@ -67,7 +69,7 @@ CATEGORYS = {
         ["Edit Modes"],
         ["Anti Forward", "Anti Edit", "Auto Edit"],
         ["Smart Edit"],
-        ["Auto Delete", "Auto Translate"], 
+        ["Auto Delete", "Auto Translate"],
         ["Get Content"],
         ["Reaction", "Repeat", "Replace"],
         ["Emoji", "Poker"],
@@ -77,8 +79,8 @@ CATEGORYS = {
         ["Aparat", "iMDb"],
         ["SoundCloud", "Spotify"],
         ["Google Search", "Google Play"],
-        ["Football", "News"], 
-        ["Trim Video", "Trim Audio", "Video Shot"], 
+        ["Football", "News"],
+        ["Trim Video", "Trim Audio", "Video Shot"],
         ["Extract Audio"],
         ["Edit Duration", "Music Info"],
         ["Tron Checker", "Rotater", "Convert Date"],
@@ -86,7 +88,7 @@ CATEGORYS = {
     ],
     "Convert": [
         ["Convert Video", "Convert Photo"],
-        ["Filter Photo", "Filter Video"], 
+        ["Filter Photo", "Filter Video"],
         ["Collage Photo", "Combine Photo"],
         ["ReSize Photo"],
         ["Bw Photo", "Invert Photo", "Color Photo"],
@@ -112,17 +114,17 @@ CATEGORYS = {
         ["Left", "Chats Count"],
         ["Del Profiles", "Clean Profiles"],
         ["Add Contacts", "Del Contacts"],
-        ["Clean Gifs", "Clean Stickers"], 
+        ["Clean Gifs", "Clean Stickers"],
         ["Global Search", "Online"],
     ],
     "Groups": [
         ["Chat Info"],
         ["Ban", "Kick", "Mute"],
         ["Get Joins", "Get Lefts"],
-        ["Get Users"], 
+        ["Get Users"],
         ["Chat Stories", "Invite VC"],
         ["Stats", "Search"],
-        ["Delete Msg", "Clean Between"], 
+        ["Delete Msg", "Clean Between"],
         ["Welcome", "GoodBy", "Comment"],
         ["Slow Mode"],
         ["Auto Join", "Auto Leave"],
@@ -131,7 +133,7 @@ CATEGORYS = {
     "Pv": [
         ["MutePv", "LockPv"],
         ["Anti Spam"],
-        ["Media Save", "Timer Save"], 
+        ["Media Save", "Timer Save"],
         ["Clean Medias"],
         ["Filter Pv"],
         ["Pv Mute"],
@@ -156,6 +158,24 @@ CEMOJIS = {
     "Groups": "👥", "Pv": "💬", "Users": "🙋", "Games": "🎮", "Variebels": "📋"
 }
 
+PAGE_SIZE = 6
+
+def all_plugin_names():
+    names = []
+    for category in CATEGORYS:
+        for row in CATEGORYS[category]:
+            names.extend(row)
+    return names
+
+def total_plugins_count():
+    return len(all_plugin_names())
+
+def total_categories_count():
+    return len(CATEGORYS)
+
+def total_commands_count():
+    return sum(len(client.HELP[p]["Commands"]) for p in client.HELP if p in client.HELP)
+
 def search_category(plugin):
     for category in CATEGORYS:
         for rowplugins in CATEGORYS[category]:
@@ -163,70 +183,142 @@ def search_category(plugin):
                 return category
     return None
 
+def paginate_rows(rows, page):
+    total_pages = max(1, math.ceil(len(rows) / PAGE_SIZE))
+    page = max(1, min(page, total_pages))
+    start = (page - 1) * PAGE_SIZE
+    end = start + PAGE_SIZE
+    return rows[start:end], page, total_pages
+
 def gethelp(plugin):
     info = client.HELP[plugin]
-    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n"
     category = search_category(plugin)
-    text += f"%%**࿇ Category:** ( `{category}` )%%\n"
-    text += f'%%**࿇ Help:** ( `{info["Help"]}` )%%\n'
-    text += "⊱┈───╌ ❈ ╌───┈⊰\n"
-    for i, command in enumerate(info["Commands"]):
+    cemoji = CEMOJIS.get(category, "🔹")
+
+    text = f"{cemoji} **{plugin}**\n"
+    text += f"🏠 Home ▸ {category} ▸ {plugin}\n"
+    text += "⊱┈──────╌ ❈ ╌──────┈⊰\n"
+    text += f"💡 {info['Help']}\n"
+    text += "⊱┈──────╌ ❈ ╌──────┈⊰\n"
+
+    total = len(info["Commands"])
+    for i, command in enumerate(info["Commands"], start=1):
         cname = command.replace("{CMD}", client.CMD)
         ccname = cname.split(" ")[0]
         scname = "`" + cname.replace(" ", "` `") + "`"
         share = f"http://t.me/share/text?text={ccname}"
-        text += f"\n[➜]({share}) : " + scname + "\n"
-        if info["Commands"][command]:
-            text += "\n"
-            hcom = info["Commands"][command]
+
+        text += f"\n**{i}.** [📎]({share}) {scname}\n"
+
+        hcom = info["Commands"][command]
+        if hcom:
             if "Help" in hcom:
-                text += "    **💡 Help:** `" + hcom["Help"] + "`\n"
+                text += f"   ┗ 💬 {hcom['Help']}\n"
             if "Input" in hcom:
                 for inp in hcom["Input"]:
                     inpinf = hcom["Input"][inp]
-                    text += f"    **✏️** `{inp}` : __{inpinf}__\n"
+                    text += f"   ┗ ✏️ `{inp}` → __{inpinf}__\n"
             if "Getid" in hcom:
-                text += "    **🆔 GetID:** __" + hcom["Getid"] + "__\n"
+                text += f"   ┗ 🆔 __{hcom['Getid']}__\n"
             if "Reply" in hcom:
-                replyes = ""
-                for reply in hcom["Reply"]:
-                    replyes += f"__{reply}__ - "
-                replyes = replyes[:-3]
-                text += "    **↩️ Reply:** " + replyes + "\n"
+                replyes = " / ".join(f"__{r}__" for r in hcom["Reply"])
+                text += f"   ┗ ↩️ {replyes}\n"
             if "Vars" in hcom:
-                variebels = ""
-                for var in hcom["Vars"]:
-                    variebels += f"\n          `{var}`"
-                text += "    **📍 Variebels:** " + variebels + "\n"
+                variebels = "".join(f"\n        `{var}`" for var in hcom["Vars"])
+                text += f"   ┗ 📍 Variebels:{variebels}\n"
             if "Note" in hcom:
-                text += "    **📝 Note:** __" + hcom["Note"] + "__\n"
-        if len(info["Commands"]) != (i + 1):
-            text += "\n┈━━═ ☆ ═━━┈\n"
+                text += f"   ┗ 📝 __{hcom['Note']}__\n"
+
+        if i != total:
+            text += "┈┄─ · ─┄┈\n"
+
+    text += "\n⊱┈──────╌ ❈ ╌──────┈⊰"
     return text
-    
-def search_cmd(query):
+
+
+def find_exact(query):
     query = query.split(" ")[0].lower()
     for plugin in client.HELP:
-        plname = plugin.replace(" ", "").lower()
-        if query == plname:
+        if query == plugin.replace(" ", "").lower():
             return plugin
         for com in client.HELP[plugin]["Commands"]:
-            com = com.split(" ")[0].lower()
-            search = re.search(query, com)
-            if search:
+            comname = com.split(" ")[0].lower()
+            if re.search(query, comname):
                 return plugin
     return None
+
+def find_similar(query, limit=8):
+    query = query.split(" ")[0].lower()
+    matches = []
+    for plugin in client.HELP:
+        plainname = plugin.replace(" ", "").lower()
+        if query in plainname or plainname in query:
+            matches.append(plugin)
+    return matches[:limit]
+
+def main_menu_text():
+    return client.getstrings(STRINGS)["main"].format(
+        "{}", total_plugins_count(), total_categories_count(), total_commands_count()
+    )
+
+def main_menu_buttons():
+    buttons = []
+    for category in CATEGORYS:
+        ccount = sum(len(row) for row in CATEGORYS[category])
+        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
+        buttons.append(Button.inline(sname, data=f"GetCategory:{category}:1", color="blue"))
+    buttons = client.functions.chunker(buttons, [2, 1])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    return buttons
+
+def category_buttons(category, page):
+    rows, page, total_pages = paginate_rows(CATEGORYS[category], page)
+    buttons = []
+    if not rows:
+        return buttons, page, total_pages
+    for rowplugins in rows:
+        rowbuttons = []
+        for plugin in rowplugins:
+            pname = f"• {plugin} •"
+            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}:{page}", color="blue"))
+        buttons.append(rowbuttons)
+
+    nav_row = []
+    if total_pages > 1:
+        if page > 1:
+            nav_row.append(Button.inline("◀️ Prev", data=f"GetCategory:{category}:{page - 1}", color="blue"))
+        nav_row.append(Button.inline(f"📄 {page}/{total_pages}", data="Empty", color="grey"))
+        if page < total_pages:
+            nav_row.append(Button.inline("Next ▶️", data=f"GetCategory:{category}:{page + 1}", color="blue"))
+    if nav_row:
+        buttons.append(nav_row)
+
+    buttons.append([
+        Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"),
+        Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red"),
+    ])
+    return buttons, page, total_pages
 
 @client.Command(command="Help ?(.*)?")
 async def help(event):
     await event.edit(client.STRINGS["wait"])
     pname = event.pattern_match.group(1)
     if pname:
-        plugin = search_cmd(pname)
-        if not plugin:
-            return await event.edit(client.getstrings(STRINGS)["notfound"].format(pname))
-        text = gethelp(plugin)
-        return await event.edit(text)
+        plugin = find_exact(pname)
+        if plugin:
+            return await event.edit(gethelp(plugin))
+
+        similar = find_similar(pname)
+        if not similar:
+            return await event.edit(client.getstrings(STRINGS)["notfound_none"].format(pname))
+
+        text = client.getstrings(STRINGS)["notfound"].format(pname)
+        buttons = []
+        for plugin in similar:
+            category = search_category(plugin) or "Setting"
+            buttons.append([Button.inline(f"• {plugin} •", data=f"GetHelp:{plugin}:{category}:1", color="blue")])
+        buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+        return await event.edit(text, buttons=buttons)
     else:
         res = await event.client.inline_query(client.bot.me.username, "Help")
         await res[0].click(event.chat_id)
@@ -234,54 +326,44 @@ async def help(event):
 
 @client.Inline(pattern="Help")
 async def inlinehelp(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
-    buttons = []
-    for category in CATEGORYS:
-        ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    text = main_menu_text().format(client.functions.mention(event.client.user.me))
+    buttons = main_menu_buttons()
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
 
 @client.Callback(data=r"Help")
 async def callhelp(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
-    buttons = []
-    for category in CATEGORYS:
-        ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}", color="blue"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    text = main_menu_text().format(client.functions.mention(event.client.user.me))
+    buttons = main_menu_buttons()
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data=r"GetCategory\:(.*)")
+@client.Callback(data=r"GetCategory\:([^\:]+)\:(\d+)")
 async def getcategory(event):
     category = str(event.data_match.group(1).decode('utf-8'))
-    buttons = []
+    page = int(event.data_match.group(2).decode('utf-8'))
+
     if not CATEGORYS[category]:
         return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-    for rowplugins in CATEGORYS[category]:
-        rowbuttons = []
-        for plugin in rowplugins:
-            pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}", color="blue"))
-        buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"), Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-    text = client.getstrings(STRINGS)["category"].format(client.functions.mention(event.client.user.me), category)
+
+    buttons, page, total_pages = category_buttons(category, page)
+    text = client.getstrings(STRINGS)["category"].format(
+        CEMOJIS[category], category, category,
+        client.functions.mention(event.client.user.me), page, total_pages
+    )
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data=r"GetHelp\:(.*)\:(.*)")
+@client.Callback(data=r"GetHelp\:([^\:]+)\:([^\:]+)\:(\d+)")
 async def getplugin(event):
     plugin = event.data_match.group(1).decode('utf-8')
     category = event.data_match.group(2).decode('utf-8')
+    page = event.data_match.group(3).decode('utf-8')
     text = gethelp(plugin)
     buttons = [
-        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}", color="green"), Button.inline(client.STRINGS["inline"]["Home"], data="Help", color="green")],
+        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}:{page}", color="green"),
+         Button.inline(client.STRINGS["inline"]["Home"], data="Help", color="green")],
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
     ]
     await event.edit(text=text, buttons=buttons)
+
 
 @client.Callback(data=r"CloseHelp")
 async def closehelp(event):
