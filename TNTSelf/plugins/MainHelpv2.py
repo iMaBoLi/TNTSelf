@@ -161,12 +161,7 @@ CEMOJIS = {
     "Groups": "👥", "Pv": "💬", "Users": "🙋", "Games": "🎮", "Variebels": "📋"
 }
 
-PAGE_SIZE = 6  # rows per page inside a category
-
-
-# ---------------------------------------------------------------------------
-# Helper / calculation functions
-# ---------------------------------------------------------------------------
+PAGE_SIZE = 6
 
 def all_plugin_names():
     names = []
@@ -175,18 +170,14 @@ def all_plugin_names():
             names.extend(row)
     return names
 
-
 def total_plugins_count():
     return len(all_plugin_names())
-
 
 def total_categories_count():
     return len(CATEGORYS)
 
-
 def total_commands_count():
     return sum(len(client.HELP[p]["Commands"]) for p in client.HELP if p in client.HELP)
-
 
 def search_category(plugin):
     for category in CATEGORYS:
@@ -195,14 +186,12 @@ def search_category(plugin):
                 return category
     return None
 
-
 def paginate_rows(rows, page):
     total_pages = max(1, math.ceil(len(rows) / PAGE_SIZE))
     page = max(1, min(page, total_pages))
     start = (page - 1) * PAGE_SIZE
     end = start + PAGE_SIZE
     return rows[start:end], page, total_pages
-
 
 def gethelp(plugin):
     info = client.HELP[plugin]
@@ -261,7 +250,6 @@ def find_exact(query):
                 return plugin
     return None
 
-
 def find_similar(query, limit=8):
     query = query.split(" ")[0].lower()
     matches = []
@@ -271,16 +259,10 @@ def find_similar(query, limit=8):
             matches.append(plugin)
     return matches[:limit]
 
-
-# ---------------------------------------------------------------------------
-# Shared UI builders
-# ---------------------------------------------------------------------------
-
 def main_menu_text():
     return client.getstrings(STRINGS)["main"].format(
         "{}", total_plugins_count(), total_categories_count(), total_commands_count()
     )
-
 
 def main_menu_buttons():
     buttons = []
@@ -295,7 +277,6 @@ def main_menu_buttons():
     ])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     return buttons
-
 
 def category_buttons(category, page):
     rows, page, total_pages = paginate_rows(CATEGORYS[category], page)
@@ -325,11 +306,6 @@ def category_buttons(category, page):
     ])
     return buttons, page, total_pages
 
-
-# ---------------------------------------------------------------------------
-# Command handler
-# ---------------------------------------------------------------------------
-
 @client.Command(command="Help ?(.*)?")
 async def help(event):
     await event.edit(client.STRINGS["wait"])
@@ -355,21 +331,11 @@ async def help(event):
         await res[0].click(event.chat_id)
         await event.delete()
 
-
-# ---------------------------------------------------------------------------
-# Inline entry point
-# ---------------------------------------------------------------------------
-
 @client.Inline(pattern="Help")
 async def inlinehelp(event):
     text = main_menu_text().format(client.functions.mention(event.client.user.me))
     buttons = main_menu_buttons()
     await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
-
-
-# ---------------------------------------------------------------------------
-# Callbacks
-# ---------------------------------------------------------------------------
 
 @client.Callback(data=r"Help")
 async def callhelp(event):
@@ -377,11 +343,9 @@ async def callhelp(event):
     buttons = main_menu_buttons()
     await event.edit(text=text, buttons=buttons)
 
-
 @client.Callback(data=r"NoOp")
 async def noop(event):
     await event.answer()
-
 
 @client.Callback(data=r"HelpStats")
 async def helpstats(event):
@@ -393,7 +357,6 @@ async def helpstats(event):
          Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
     ]
     await event.edit(text=text, buttons=buttons)
-
 
 @client.Callback(data=r"HelpRandom")
 async def helprandom(event):
@@ -407,7 +370,6 @@ async def helprandom(event):
         [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
     ]
     await event.edit(text=text, buttons=buttons)
-
 
 @client.Callback(data=r"GetCategory\:([^\:]+)\:(\d+)")
 async def getcategory(event):
@@ -423,7 +385,6 @@ async def getcategory(event):
         client.functions.mention(event.client.user.me), page, total_pages
     )
     await event.edit(text=text, buttons=buttons)
-
 
 @client.Callback(data=r"GetHelp\:([^\:]+)\:([^\:]+)\:(\d+)")
 async def getplugin(event):
