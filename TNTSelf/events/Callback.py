@@ -1,6 +1,7 @@
 from TNTSelf import client
 from .BotCommand import checksub
 from telethon import events
+from telethon.errors import MessageNotModifiedError
 from traceback import format_exc
 import re
 
