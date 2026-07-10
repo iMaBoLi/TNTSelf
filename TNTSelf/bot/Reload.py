@@ -37,7 +37,7 @@ async def reload_plugins():
             client.LOGS.error(format_exc())
     for sinclient in client.clients:
         sinclient = client.clients[sinclient] 
-        await client._add_coustom_vars(sinclient)
+        await client._add_custom_vars(sinclient)
 
 @client.BotCommand(pattern="/reload", onlyadmins=True)
 async def reloadself(event):
