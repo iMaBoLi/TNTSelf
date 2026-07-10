@@ -18,7 +18,7 @@ __INFO__ = {
         },
     },
 }
-client.HELP.update({__NAME__: __INFO__})
+client.HELP.update({__NAME__: __INFO__})fydfgyh
 
 STRINGS = {
     "notfound": "**✾ The Plugin With Name** ( `{}` ) **Is Not Available!**",
