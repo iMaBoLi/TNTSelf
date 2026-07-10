@@ -42,6 +42,8 @@ def Callback(
                 if not onlysubs and not await checksub(event):
                     return
                 await func(event)
+            except MessageNotModifiedError:
+                await event.answer()
             except:
                 await event.answer(client.STRINGS["ErrorCallback"], alert=True)
                 newerror = str(format_exc())
