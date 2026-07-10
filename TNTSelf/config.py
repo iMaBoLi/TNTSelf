@@ -11,8 +11,8 @@ try:
 except (json.JSONDecodeError, OSError):
     SESSIONS = {}
 
-API_ID = 22881256
-API_HASH = "11c05c7c8eec71bb2c940571dca3cc95"
+APIID = 22881256
+APIHASH = "11c05c7c8eec71bb2c940571dca3cc95"
 
 BOT_SESSION =  "1BJWap1sBuz1CJeoursFEJxlXBWgriTkAQAkrmiCsPxdmVoRDtfTZbcKPGY7f-Z0hrfndbC_66SqlLXrIII3XoZJ_VUFhuvM3DDKCodhjodzvn3Rsk5AP53ma9zoRZkKxHvbotk0Qvg9G-wafJiUFp8Is1V6kruPSDhhItmrPJh9wlKkcvgq0cuJoW83S8UwKK_tW_hvqlO9Z28jLpzXwtMqd2qySifG1MW3gcLNsCWBNeFdPL4RCz3tKzwHWeQ7yb_-ydjtrfZDqcsmenCxl_NqgJphxaJzMnq_GVR4-Y6VXcZj1zCPIk6k1RnBD4VGAp7RSCPHqf6PKcZ6-bnVOOLhQr0dVTGQ="
 
