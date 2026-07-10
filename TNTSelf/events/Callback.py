@@ -18,7 +18,7 @@ async def checkSender(event):
             if int(userid) == getmsg.sender_id or getmsg.out:
                 return True
     return False
- 
+
 def Callback(
     data=None,
     onlysudo=True,
