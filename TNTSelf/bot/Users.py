@@ -41,15 +41,13 @@ async def adduexpire(event):
         response = await conv.get_response(send.id)
         count = eval(str(response.text))
     data = client.DB.get_key(userid)
-    if not data:
-        return await event.reply("User Not Found.")
     data["Expires"] += count
     client.DB.set_key(userid, data)
     text = client.getstrings(STRINGS)["addexpire"].format(userid, convert_expire(count), convert_expire(data["Expires"]))
     await event.reply(text)
     text = client.getstrings(STRINGS)["useraddexpire"].format(convert_expire(count), convert_expire(data["Expires"]))
     await client.bot.send_message(userid, text)
-
+    
 @client.Callback(data=r"DelExpire:(.*)", onlysubs=False)
 async def deluexpire(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
@@ -58,8 +56,6 @@ async def deluexpire(event):
         response = await conv.get_response(send.id)
         count = eval(str(response.text))
     data = client.DB.get_key(userid)
-    if not data:
-        return await event.reply("User Not Found.")
     data["Expires"] -= count
     if data["Expires"] < 0:
         data["Expires"] = 0
@@ -77,25 +73,19 @@ async def seffsinfo(event):
     text = client.getstrings(STRINGS)["selfinfo"].format(mention, info.id)
     buttons = selfinfo_menu(userid)
     await event.reply(text, buttons=buttons)
-
+    
 @client.Callback(data=r"GetSessionString:(.*)", onlysubs=False)
 async def getstringses(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     SESDIR = "../config.json"
-    try:
-        with open(SESDIR, "r") as f:
-            SESFILE = f.read()
-    except FileNotFoundError:
-        return await event.reply(f"File Not Found: {SESDIR}")
+    SESFILE = open(SESDIR, "r").read()
     SESSIONS = eval(SESFILE)
-    stringses = SESSIONS.get(f"User-{userid}", "")
-    if not stringses:
-        return await event.reply("No Session String Found.")
+    stringses = SESSIONS[f"User-{userid}"]
     text = client.getstrings(STRINGS)["stringses"].format(userid, stringses)
     await event.reply(text)
-
+    
 @client.Callback(data=r"GetBotSessionString:(.*)", onlysubs=False)
-async def getbotsessionstr(event):
+async def getstringses(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     cluser = client.clients[userid]
     botsession = cluser.DB.get_key("BOTSESSION")
@@ -103,7 +93,7 @@ async def getbotsessionstr(event):
         return await event.reply(client.getstrings(STRINGS)["notbotstringses"].format(userid))
     text = client.getstrings(STRINGS)["botstringses"].format(userid, botsession)
     await event.reply(text)
-
+    
 @client.Callback(data=r"GetFavCmds:(.*)", onlysubs=False)
 async def getfavcmds(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
@@ -120,9 +110,11 @@ async def getselfdb(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     cluser = client.clients[userid]
     data = cluser.DB.cache
-    file_path = cluser.PATH + f"DB-{userid}.json"
-    with open(file_path, "w") as f:
-        json.dump(data, f, indent=4)
+    data = deep_json_parse(data)
+    data = json.dumps(data, indent=4, ensure_ascii=False)
+    file = cluser.PATH + f"DB-{userid}.json"
+    with open(file, "w") as f:
+        f.write(str(data))
     text = client.getstrings(STRINGS)["selfdb"].format(userid)
-    await event.reply(text, file=file_path)
-    os.remove(file_path)
+    await event.reply(text, file=file)
+    os.remove(file)
