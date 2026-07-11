@@ -1,13 +1,13 @@
 import json
 from pathlib import Path
 
-CONFIG_FILE = Path("../config.json")
+SESDIR = Path("../config.json")
 
-if not CONFIG_FILE.exists():
-    CONFIG_FILE.write_text("{}", encoding="utf-8")
+if not SESDIR.exists():
+    SESDIR.write_text("{}", encoding="utf-8")
 
 try:
-    SESSIONS = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    SESSIONS = json.loads(SESDIR.read_text(encoding="utf-8"))
 except (json.JSONDecodeError, OSError):
     SESSIONS = {}
 
