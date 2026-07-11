@@ -1,68 +1,9 @@
-from redis import Redis
 from TNTSelf import config
 import sqlite3
 import json
 import os
 
-class REDISDB:
-    def __init__(self, userid):
-        self.userid = userid
-        self.db = Redis(
-                host=config.REDIS_URL,
-                password=config.REDIS_PASS,
-                port=int(config.REDIS_PORT),
-                decode_responses=True,
-            )
-        self.set = self.db.set
-        self.get = self.db.get
-        self.keys = self.db.keys
-        self.ping = self.db.ping
-        self.delete = self.db.delete
-        self.recache()
-
-    def recache(self):
-        self.cache = {}
-        if self.userid not in self.keys():
-            self.set(str(self.userid), str({}))
-        for key in self.keys():
-            value = self.get(str(key))
-            try:
-                key = eval(key)
-            except:
-                pass
-            try:
-                value = eval(value)
-            except:
-                pass
-            self.cache[key] = value
-
-    def set_key(self, key, value):
-        value = str(value)
-        try:
-            value = eval(value)
-        except:
-            pass
-        self.cache[self.userid][key] = value
-        return self.set(str(self.userid), str(self.cache[self.userid]))
-
-    def get_key(self, key):
-        if self.userid not in self.keys():
-            self.set(str(self.userid), str({}))
-            self.cache[self.userid] = {}
-        if key in self.cache[self.userid]:
-            return self.cache[self.userid][key]
-
-    def del_key(self, key):
-        if key in self.cache[self.userid]:
-            del self.cache[self.userid][key]
-            return self.set(str(self.userid), str(self.cache[self.userid]))
-        
-    def flushall(self):
-        self.db.flushall()
-        self.cache = {}
-        return True
-
-class SQLITEDB:
+class DATABASE:
     def __init__(self, userid):
         self.userid = userid
         self.dbname = "../TNTSELF.db"
@@ -150,5 +91,3 @@ class SQLITEDB:
             DELETE FROM TNTDB WHERE userid = ?
         """, (self.userid,))
         self.conn.commit()
-
-DATABASE = SQLITEDB
