@@ -36,13 +36,13 @@ class MultiClients:
                 except:
                     self.logger.error(f"• Error In Setup Self ( {clname} ) :")
                     self.logger.error(format_exc())
-                    with open(config.SESDIR, "r", encoding="utf-8") as f:
-                        SESSIONS = json.load(f)
+                    SESFILE = open(config.SESDIR, "r").read()
+                    SESSIONS = eval(SESFILE)
                     SESNAME = f"User-{clname}"
                     if SESNAME in SESSIONS:
                         del SESSIONS[SESNAME]
-                        with open(config.SESDIR, "w", encoding="utf-8") as f:
-                            json.dump(SESSIONS, f, indent=4)
+                        NEWSESSION = json.dumps(SESSIONS, indent=4)
+                        open(config.SESDIR, "w").write(str(SESSIONS))
                         config.SESSIONS = SESSIONS
             except:
                 self.logger.error(f"• Error In Setup Self ( {clname} ) :")
@@ -77,7 +77,7 @@ class MultiClients:
                 except:
                     newerror = str(format_exc())
                     self.logger.error(newerror)
-                    if hasattr(event, "sender_id"):
+                    if hasattr(event, "sender_id"): 
                         errortext = f"**• Error In On Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                     else:
                         errortext = f"**• Error In On Commands!**\n\n`{newerror}`"
@@ -89,7 +89,7 @@ class MultiClients:
 
     def run_all_clients(self, loop):
         loop.run_until_complete(self._run_all_clients())
-
+        
     async def _run_all_clients(self):
         await self.bot.start()
         tasks = [self.bot.run_until_disconnected()]
@@ -126,52 +126,52 @@ class MultiClients:
                 loop.run_until_complete(self._add_custom_vars(client))
 
     async def _add_custom_vars(self, client):
-
+        
         from TNTSelf.functions import DATABASE
-
+        
         info = await client.get_me()
         setattr(client, "me", info)
         setattr(client, "id", info.id)
-
+        
         DB = DATABASE(info.id)
         setattr(client, "DB", DB)
-
+        
         PATH = self.MAINPATH + str(info.id) + "/"
         if os.path.exists(PATH):
             shutil.rmtree(PATH)
         os.mkdir(PATH)
         setattr(client, "PATH", PATH)
-
+        
         MYBOT, _ = await self.create_bot(client)
         setattr(client, "bot", MYBOT)
-
+            
         REALM = DB.get_key("REALM_CHAT") or info.id
         setattr(client, "REALM", REALM)
         BACKUP = DB.get_key("BACKUP_CH") or info.id
         setattr(client, "BACKUP", BACKUP)
-
-        SELFINFO = DB.get_key(info.id)
+        
+        SELFINFO = self.DB.get_key(info.id)
         client.SELF = SELFINFO
-
+        
         setattr(client, "START_TIME", time.time())
 
         from TNTSelf.functions.fasttelethon import fast_updown
         setattr(client, "fast", fast_updown(client))
-
+        
         OTHERPATHS = ["youtube/"]
-
+        
         for opath in OTHERPATHS:
             fopath = PATH + opath
             if os.path.exists(fopath):
-                shutil.rmtree(fopath)
+                shutil.rmtree(fopath) 
             os.mkdir(fopath)
-
+            
         dkeys = ["DOZ_GAMES", "4IROW_GAMES", "CHESS_GAMES", "ADDING_LOGOS"]
         for dkey in dkeys:
             DB.del_key(dkey)
 
         self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
-
+        
     async def create_bot(self, client, token=None):
         try:
             if token:
