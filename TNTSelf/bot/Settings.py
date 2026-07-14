@@ -24,6 +24,7 @@ async def settingpanel(event):
 @client.Callback(data=r"SetRegion:(.*)", onlysubs=True)
 async def setregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
+    settings = event.client.DB.get_key(f"SETTING_{userid}") or {}
     text = client.getstrings(STRINGS)["setregion"]
     buttons = []
     for region in REGIONS:
@@ -35,6 +36,9 @@ async def setregion(event):
 async def setdefaultregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     region = event.data_match.group(2).decode("utf-8")
+    settings = event.client.DB.get_key(f"SETTING_{userid}") or {}
     reg = REGIONS[region]
+    settings["DEFAULT_REGION"] = reg
+    event.client.DB.set_key(f"SETTING_{userid}", settings)
     text = client.getstrings(STRINGS)["setdregion"].format(region, reg)
     await event.edit(text, buttons=None)
