@@ -76,63 +76,169 @@ async def setduration(event):
 
 @client.Command(command="SMInfo (.*)\\:(.*)")
 async def editaudio(event):
-    
+
     await event.edit(client.STRINGS["wait"])
-    
-    title = str(event.pattern_match.group(1))
-    performer = str(event.pattern_match.group(2))
-    
-    if reply:= event.checkReply(["Music", "Voice"]):
+
+    title = event.pattern_match.group(1).strip()
+    performer = event.pattern_match.group(2).strip()
+
+    if reply := event.checkReply(["Music", "Voice"]):
         return await event.edit(reply)
-        
+
     if event.reply_message.file.size > client.MAX_SIZE:
-        return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
-        
+        return await event.edit(
+            client.STRINGS["LargeSize"].format(
+                client.functions.convert_bytes(client.MAX_SIZE)
+            )
+        )
+
+    token = secrets.token_hex(8)
+
+    audio_file = event.client.PATH + f"MusicInfo-{token}.mp3"
+    output_file = event.client.PATH + f"Edited-{token}.mp3"
+
     callback = event.progress(download=True)
-    token = secrets.token_hex(nbytes=8)
-    file = event.client.PATH + f"MusicInfo-{token}"
-    audio = await event.reply_message.download_media(file, progress_callback=callback)
-    
-    try:
-        meta = MP3(audio, ID3=EasyID3)
-        metadata = dict(meta)
-    except Exception:
-        metadata = {}
 
-    newfile = event.client.PATH + "Edited-" + os.path.basename(audio)
-
-    ffmpeg_cmd = [
-        "ffmpeg", "-i", audio,
-        "-map", "0:a", "-c", "copy", "-id3v2_version", "3",
-        "-metadata", f"title={title}",
-        "-metadata", f"artist={performer}",
-    ]
-
-    for key, values in metadata.items():
-        if key not in ["title", "artist"]:
-            for value in values:
-                ffmpeg_cmd += ["-metadata", f"{key}={value}"]
+    audio = await event.reply_message.download_media(
+        audio_file,
+        progress_callback=callback
+    )
 
     thumb = None
-    if event.reply_message.document.thumbs:
-        thumb = await event.reply_message.download_media(thumb=-1)
-        ffmpeg_cmd += ["-i", thumb, "-map", "1", "-metadata:s:v", "title=Album cover", "-metadata:s:v", "comment=Cover (front)"]
 
-    ffmpeg_cmd.append(newfile)
-    subprocess.run(ffmpeg_cmd)
+    try:
 
-    attributes = [types.DocumentAttributeAudio(duration=event.reply_message.file.duration, voice=False, title=title, performer=performer)] 
+        ffmpeg_cmd = [
+            "ffmpeg",
+            "-y",
+            "-i",
+            audio,
 
-    caption = client.getstrings(STRINGS)["settilper"].format(performer, title)
-    
-    callback = event.progress(upload=True)
-    upfile = await event.client.upload_file(newfile, progress_callback=callback)
+            "-map",
+            "0:a",
 
-    await event.client.send_file(event.chat_id, upfile, caption=caption, thumb=thumb, attributes=attributes)  
-    
-    os.remove(audio)
-    os.remove(newfile)
-    if thumb:
-        os.remove(thumb)
-        
-    await event.delete()
+            "-c:a",
+            "copy",
+
+            "-id3v2_version",
+            "3",
+
+            "-metadata",
+            f"title={title}",
+
+            "-metadata",
+            f"artist={performer}",
+
+            output_file
+        ]
+
+
+        # اضافه کردن کاور موزیک
+        if hasattr(event.reply_message.document, "thumbs") and event.reply_message.document.thumbs:
+
+            thumb = await event.reply_message.download_media(
+                thumb=-1
+            )
+
+            ffmpeg_cmd = [
+                "ffmpeg",
+                "-y",
+
+                "-i",
+                audio,
+
+                "-i",
+                thumb,
+
+                "-map",
+                "0:a",
+
+                "-map",
+                "1:v",
+
+                "-c:a",
+                "copy",
+
+                "-c:v",
+                "mjpeg",
+
+                "-id3v2_version",
+                "3",
+
+                "-metadata",
+                f"title={title}",
+
+                "-metadata",
+                f"artist={performer}",
+
+                "-metadata:s:v",
+                "title=Album cover",
+
+                "-metadata:s:v",
+                "comment=Cover (front)",
+
+                output_file
+            ]
+
+
+        result = subprocess.run(
+            ffmpeg_cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE
+        )
+
+
+        if result.returncode != 0:
+            return await event.edit(
+                f"FFMPEG ERROR:\n{result.stderr.decode()[-1000:]}"
+            )
+
+
+        if not os.path.exists(output_file):
+            return await event.edit("Failed To Create File!")
+
+
+        # نوع فایل
+        is_voice = event.reply_message.mediatype() == "Voice"
+
+
+        attributes = [
+            types.DocumentAttributeAudio(
+                duration=event.reply_message.file.duration,
+                voice=is_voice,
+                title=title,
+                performer=performer
+            )
+        ]
+
+
+        caption = client.getstrings(STRINGS)["settilper"].format(
+            title,
+            performer
+        )
+
+
+        callback = event.progress(upload=True)
+
+        upfile = await event.client.upload_file(
+            output_file,
+            progress_callback=callback
+        )
+
+
+        await event.client.send_file(
+            event.chat_id,
+            upfile,
+            caption=caption,
+            thumb=thumb,
+            attributes=attributes
+        )
+
+
+    finally:
+
+        for f in [audio_file, output_file, thumb]:
+            if f and os.path.exists(f):
+                os.remove(f)
+
+        await event.delete()
