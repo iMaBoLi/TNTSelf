@@ -133,53 +133,48 @@ async def editaudio(event):
         ]
 
 
-        # اضافه کردن کاور موزیک
-        if hasattr(event.reply_message.document, "thumbs") and event.reply_message.document.thumbs:
+    if hasattr(event.reply_message.document, "thumbs") and event.reply_message.document.thumbs:
 
-            thumb = await event.reply_message.download_media(
-                thumb=-1
-            )
+        thumb = await event.reply_message.download_media(
+            thumb=-1
+        )
 
-            ffmpeg_cmd = [
-                "ffmpeg",
-                "-y",
+        ffmpeg_cmd = [
+        "ffmpeg",
+        "-y",
 
-                "-i",
-                audio,
+        "-i",
+        audio,
 
-                "-i",
-                thumb,
+        "-i",
+        thumb,
 
-                "-map",
-                "0:a",
+        "-map",
+        "0:a:0",
 
-                "-map",
-                "1:v",
+        "-map",
+        "1:v:0",
 
-                "-c:a",
-                "copy",
+        "-c:a",
+        "copy",
 
-                "-c:v",
-                "mjpeg",
+        "-c:v",
+        "mjpeg",
 
-                "-id3v2_version",
-                "3",
+        "-disposition:v",
+        "attached_pic",
 
-                "-metadata",
-                f"title={title}",
+        "-id3v2_version",
+        "3",
 
-                "-metadata",
-                f"artist={performer}",
+        "-metadata",
+        f"title={title}",
 
-                "-metadata:s:v",
-                "title=Album cover",
+        "-metadata",
+        f"artist={performer}",
 
-                "-metadata:s:v",
-                "comment=Cover (front)",
-
-                output_file
-            ]
-
+        output_file
+    ]
 
         result = subprocess.run(
             ffmpeg_cmd,
