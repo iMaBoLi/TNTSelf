@@ -13,7 +13,42 @@ STRINGS = {
 REGIONS = {
     "iRan 🇮🇷": "Asia/Tehran",
     "iNdia 🇮🇳": "Asia/Kolkata",
-    "iNdonesia 🇮🇩": "Asia/Jakarta",    
+    "iNdonesia 🇮🇩": "Asia/Jakarta",
+
+    "United States 🇺🇸 (New York)": "America/New_York",
+    "United States 🇺🇸 (Los Angeles)": "America/Los_Angeles",
+    "Canada 🇨🇦 (Toronto)": "America/Toronto",
+
+    "United Kingdom 🇬🇧": "Europe/London",
+    "Germany 🇩🇪": "Europe/Berlin",
+    "France 🇫🇷": "Europe/Paris",
+    "Italy 🇮🇹": "Europe/Rome",
+    "Spain 🇪🇸": "Europe/Madrid",
+    "Netherlands 🇳🇱": "Europe/Amsterdam",
+    "Switzerland 🇨🇭": "Europe/Zurich",
+    "Sweden 🇸🇪": "Europe/Stockholm",
+    "Norway 🇳🇴": "Europe/Oslo",
+    "Poland 🇵🇱": "Europe/Warsaw",
+    "Turkey 🇹🇷": "Europe/Istanbul",
+
+    "Russia 🇷🇺 (Moscow)": "Europe/Moscow",
+
+    "China 🇨🇳": "Asia/Shanghai",
+    "Japan 🇯🇵": "Asia/Tokyo",
+    "South Korea 🇰🇷": "Asia/Seoul",
+
+    "UAE 🇦🇪": "Asia/Dubai",
+    "Saudi Arabia 🇸🇦": "Asia/Riyadh",
+    "Qatar 🇶🇦": "Asia/Qatar",
+
+    "Australia 🇦🇺 (Sydney)": "Australia/Sydney",
+    "New Zealand 🇳🇿": "Pacific/Auckland",
+
+    "Brazil 🇧🇷": "America/Sao_Paulo",
+    "Mexico 🇲🇽": "America/Mexico_City",
+
+    "South Africa 🇿🇦": "Africa/Johannesburg",
+    "Egypt 🇪🇬": "Africa/Cairo",
 }
 
 @client.BotCommand(pattern="/setting", onlysubs=True)
@@ -31,7 +66,7 @@ async def setregion(event):
     buttons = []
     for region in REGIONS:
         buttons.append(Button.inline(f"• {region} •", data=f"SetDRegion:{userid}:{region}"))
-    buttons = list(client.functions.chunks(buttons, 2))
+    buttons = client.functions.chunker(buttons, [3,2])
     await event.edit(text, buttons=buttons)
 
 @client.Callback(data=r"SetDRegion:(.*):(.*)", onlysubs=True)
