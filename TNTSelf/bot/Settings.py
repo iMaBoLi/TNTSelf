@@ -6,7 +6,7 @@ import os
 
 STRINGS = {
     "setting": "**{STR} Hi {}!**\n\n**{STR} Welcome To Settings Panel For Your Self:**",
-    "setregion": "**{STR} Please Choose Your Region To Set For Default Region:**",
+    "setregion": "**{STR} Please Choose Your Region To Set For Default Region:**\n\n**{STR} Current Default Region Is:** ( `{}` )",
     "setdregion": "**{STR} The Default Region Has Been Set To:** ( `{}` - [`{}`] )",
 }
 
@@ -25,7 +25,7 @@ async def settingpanel(event):
 async def setregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
-    text = client.getstrings(STRINGS)["setregion"]
+    text = client.getstrings(STRINGS)["setregion"].format(settings.get("DEFAULT_REGION", "---"))
     buttons = []
     for region in REGIONS:
         buttons.append(Button.inline(f"• {region} •", data=f"SetDRegion:{userid}:{region}"))
