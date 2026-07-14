@@ -94,7 +94,7 @@ async def editaudio(event):
 
     token = secrets.token_hex(8)
 
-    audio_file = event.client.PATH + f"MusicInfo-{token}.mp3"
+    audio_file = event.client.PATH + f"MusicInfo-{token}"
     output_file = event.client.PATH + f"Edited-{token}.mp3"
 
     callback = event.progress(download=True)
@@ -106,19 +106,35 @@ async def editaudio(event):
 
     thumb = None
 
-    if event:
+
+    # گرفتن کاور
+    if (
+        hasattr(event.reply_message.document, "thumbs")
+        and event.reply_message.document.thumbs
+    ):
+        thumb = await event.reply_message.download_media(
+            thumb=-1
+        )
+
+
+    # بدون کاور
+    if thumb is None:
 
         ffmpeg_cmd = [
             "ffmpeg",
             "-y",
+
             "-i",
             audio,
 
             "-map",
-            "0:a",
+            "0:a:0",
 
-            "-c:a",
-            "copy",
+            "-codec:a",
+            "libmp3lame",
+
+            "-b:a",
+            "320k",
 
             "-id3v2_version",
             "3",
@@ -133,105 +149,110 @@ async def editaudio(event):
         ]
 
 
-    if hasattr(event.reply_message.document, "thumbs") and event.reply_message.document.thumbs:
-
-        thumb = await event.reply_message.download_media(
-            thumb=-1
-        )
+    # با کاور
+    else:
 
         ffmpeg_cmd = [
-        "ffmpeg",
-        "-y",
+            "ffmpeg",
+            "-y",
 
-        "-i",
-        audio,
+            "-i",
+            audio,
 
-        "-i",
-        thumb,
+            "-i",
+            thumb,
 
-        "-map",
-        "0:a:0",
+            "-map",
+            "0:a:0",
 
-        "-map",
-        "1:v:0",
+            "-map",
+            "1:v:0",
 
-        "-c:a",
-        "copy",
+            "-codec:a",
+            "libmp3lame",
 
-        "-c:v",
-        "mjpeg",
+            "-b:a",
+            "320k",
 
-        "-disposition:v",
-        "attached_pic",
+            "-codec:v",
+            "mjpeg",
 
-        "-id3v2_version",
-        "3",
+            "-disposition:v",
+            "attached_pic",
 
-        "-metadata",
-        f"title={title}",
+            "-id3v2_version",
+            "3",
 
-        "-metadata",
-        f"artist={performer}",
+            "-metadata",
+            f"title={title}",
 
-        output_file
-    ]
+            "-metadata",
+            f"artist={performer}",
 
-        result = subprocess.run(
-            ffmpeg_cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
-        )
-
-
-        if result.returncode != 0:
-            return await event.edit(
-                f"FFMPEG ERROR:\n{result.stderr.decode()[-1000:]}"
-            )
-
-
-        if not os.path.exists(output_file):
-            return await event.edit("Failed To Create File!")
-
-
-        # نوع فایل
-        is_voice = event.reply_message.mediatype() == "Voice"
-
-
-        attributes = [
-            types.DocumentAttributeAudio(
-                duration=event.reply_message.file.duration,
-                voice=is_voice,
-                title=title,
-                performer=performer
-            )
+            output_file
         ]
 
 
-        caption = client.getstrings(STRINGS)["settilper"].format(
-            title,
-            performer
+    result = subprocess.run(
+        ffmpeg_cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE
+    )
+
+
+    if result.returncode != 0:
+
+        error = result.stderr.decode(errors="ignore")
+
+        return await event.edit(
+            f"FFMPEG ERROR:\n{error[-2000:]}"
         )
 
 
-        callback = event.progress(upload=True)
-
-        upfile = await event.client.upload_file(
-            output_file,
-            progress_callback=callback
+    if not os.path.exists(output_file):
+        return await event.edit(
+            "Failed To Create File!"
         )
 
 
-        await event.client.send_file(
-            event.chat_id,
-            upfile,
-            caption=caption,
-            thumb=thumb,
-            attributes=attributes
+    attributes = [
+        types.DocumentAttributeAudio(
+            duration=event.reply_message.file.duration,
+            voice=False,
+            title=title,
+            performer=performer
         )
+    ]
 
 
-    for f in [audio_file, output_file, thumb]:
+    caption = client.getstrings(STRINGS)["settilper"].format(
+        title,
+        performer
+    )
+
+
+    callback = event.progress(upload=True)
+
+
+    upfile = await event.client.upload_file(
+        output_file,
+        progress_callback=callback
+    )
+
+
+    await event.client.send_file(
+        event.chat_id,
+        upfile,
+        caption=caption,
+        thumb=thumb,
+        attributes=attributes
+    )
+
+
+    # پاک کردن فایل ها
+    for f in [audio, output_file, thumb]:
         if f and os.path.exists(f):
             os.remove(f)
+
 
     await event.delete()
