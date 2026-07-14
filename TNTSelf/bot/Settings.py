@@ -76,4 +76,4 @@ async def setdefaultregion(event):
         fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion == region else nregion
         buttons.append(Button.inline(f"• {fregion}", data=f"SetDRegion:{userid}:{nregion}"))
     buttons = client.functions.chunker(buttons, [3,2])
-    await event.edit(text, buttons=None)
+    await event.edit(text, buttons=buttons)
