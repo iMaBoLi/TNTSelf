@@ -29,7 +29,6 @@ STRINGS = {
             "**{STR} Jalali Date:** ( `{}` )",
 }
 
-
 @client.Command(command="Time")
 async def time(event):
     await event.edit(client.STRINGS["wait"])
@@ -49,7 +48,6 @@ async def time(event):
     jalali = jdatetime.datetime.fromgregorian(
         datetime=local_now
     )
-
 
     text = client.getstrings(STRINGS)["time"].format(
         utc_now.strftime("%H:%M"),
