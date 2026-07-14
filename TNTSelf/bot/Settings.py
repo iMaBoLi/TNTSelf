@@ -32,7 +32,7 @@ async def setregion(event):
     buttons = list(client.functions.chunks(buttons, 2))
     await event.edit(text, buttons=buttons)
 
-@client.Callback(data=r"SetDRegion:(.*):(.*?)", onlysubs=True)
+@client.Callback(data=r"SetDRegion:(.*):(.*)", onlysubs=True)
 async def setdefaultregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     region = event.data_match.group(2).decode("utf-8")
