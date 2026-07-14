@@ -78,11 +78,8 @@ async def setduration(event):
     token = secrets.token_hex(8)
 
     input_file = event.client.PATH + f"Duration-{token}"
-    output_file = event.client.PATH + f"DurationEdited-{token}.mp4"
-
 
     callback = event.progress(download=True)
-
 
     file = await event.reply_message.download_media(
         input_file,
@@ -90,9 +87,12 @@ async def setduration(event):
     )
 
 
+    output_file = event.client.PATH + f"DurationEdited-{token}"
+
+
     if mtype in ["Music", "Voice"]:
 
-        output_file = event.client.PATH + f"DurationEdited-{token}.mp3"
+        output_file += ".mp3"
 
 
         ffmpeg_cmd = [
@@ -102,6 +102,9 @@ async def setduration(event):
             "-i",
             file,
 
+            "-t",
+            str(dur),
+
             "-map",
             "0:a:0",
 
@@ -110,9 +113,6 @@ async def setduration(event):
 
             "-b:a",
             "320k",
-
-            "-metadata",
-            f"duration={dur}",
 
             output_file
         ]
@@ -130,57 +130,56 @@ async def setduration(event):
 
     elif mtype == "Video":
 
-        output_file = event.client.PATH + f"DurationEdited-{token}.mp4"
+        output_file += ".mp4"
+
 
         ffmpeg_cmd = [
-        "ffmpeg",
-        "-y",
+            "ffmpeg",
+            "-y",
 
-        "-i",
-        file,
+            "-i",
+            file,
 
-        "-vf",
-        "setpts=PTS-STARTPTS",
+            "-t",
+            str(dur),
 
-        "-t",
-        str(dur),
+            "-map",
+            "0:v:0",
 
-        "-map",
-        "0:v:0",
+            "-map",
+            "0:a:0?",
 
-        "-map",
-        "0:a:0?",
+            "-c:v",
+            "libx264",
 
-        "-c:v",
-        "libx264",
+            "-preset",
+            "fast",
 
-        "-preset",
-        "veryfast",
+            "-crf",
+            "23",
 
-        "-crf",
-        "23",
+            "-c:a",
+            "aac",
 
-        "-c:a",
-        "aac",
+            "-b:a",
+            "128k",
 
-        "-b:a",
-        "128k",
+            "-movflags",
+            "+faststart",
 
-        "-movflags",
-        "+faststart",
-
-        output_file
-    ]
+            output_file
+        ]
 
 
         attributes = [
-        types.DocumentAttributeVideo(
-            duration=dur,
-            w=event.reply_message.file.width,
-            h=event.reply_message.file.height,
-            supports_streaming=True
-        )
-    ]
+            types.DocumentAttributeVideo(
+                duration=dur,
+                w=event.reply_message.file.width,
+                h=event.reply_message.file.height,
+                supports_streaming=True
+            )
+        ]
+
 
     result = subprocess.run(
         ffmpeg_cmd,
@@ -189,7 +188,7 @@ async def setduration(event):
     )
 
 
-    if result.returncode != 0:
+    if result.returncode != 0 or not os.path.exists(output_file):
 
         return await event.edit(
             f"FFMPEG ERROR:\n{result.stderr.decode(errors='ignore')[-2000:]}"
@@ -227,6 +226,7 @@ async def setduration(event):
 
 
     for f in [file, output_file]:
+
         if os.path.exists(f):
             os.remove(f)
 
