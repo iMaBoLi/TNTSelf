@@ -139,6 +139,9 @@ async def setduration(event):
         "-i",
         file,
 
+        "-vf",
+        "setpts=PTS-STARTPTS",
+
         "-t",
         str(dur),
 
@@ -152,7 +155,7 @@ async def setduration(event):
         "libx264",
 
         "-preset",
-        "fast",
+        "veryfast",
 
         "-crf",
         "23",
@@ -163,17 +166,21 @@ async def setduration(event):
         "-b:a",
         "128k",
 
+        "-movflags",
+        "+faststart",
+
         output_file
     ]
 
-        attributes = [
-            types.DocumentAttributeVideo(
-                duration=dur,
-                w=event.reply_message.file.width,
-                h=event.reply_message.file.height
-            )
-        ]
 
+        attributes = [
+        types.DocumentAttributeVideo(
+            duration=dur,
+            w=event.reply_message.file.width,
+            h=event.reply_message.file.height,
+            supports_streaming=True
+        )
+    ]
 
     result = subprocess.run(
         ffmpeg_cmd,
