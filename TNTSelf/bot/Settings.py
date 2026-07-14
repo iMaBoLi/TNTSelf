@@ -12,6 +12,8 @@ STRINGS = {
 
 REGIONS = {
     "iRan 🇮🇷": "Asia/Tehran",
+    "iNdia 🇮🇳": "Asia/Kolkata",
+    "iNdonesia 🇮🇩": "Asia/Jakarta",    
 }
 
 @client.BotCommand(pattern="/setting", onlysubs=True)
