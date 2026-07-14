@@ -84,7 +84,7 @@ async def setregion(event):
 async def setdefaultregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
 
-    region = event.data_match.group(2).decode("utf-8"))
+    region = event.data_match.group(2).decode("utf-8")
 
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
 
