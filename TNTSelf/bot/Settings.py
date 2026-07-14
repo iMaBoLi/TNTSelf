@@ -54,7 +54,8 @@ async def settingpanel(event):
 async def setregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
-    text = client.getstrings(STRINGS)["setregion"].format(settings.get("DEFAULT_REGION", "---"))
+    region = settings.get("DEFAULT_REGION", "---")
+    text = client.getstrings(STRINGS)["setregion"].format(region)
     buttons = []
     for nregion in REGIONS:
         fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion == region else nregion
