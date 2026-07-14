@@ -14,11 +14,9 @@ REGIONS = {
     "iRan 🇮🇷": "Asia/Tehran",
     "iNdia 🇮🇳": "Asia/Kolkata",
     "iNdonesia 🇮🇩": "Asia/Jakarta",
-
-    "United States 🇺🇸 (New York)": "America/New_York",
-    "United States 🇺🇸 (Los Angeles)": "America/Los_Angeles",
-    "Canada 🇨🇦 (Toronto)": "America/Toronto",
-
+    "United States 🇺🇸 (NY)": "America/New_York",
+    "United States 🇺🇸 (LA)": "America/Los_Angeles",
+    "Canada 🇨🇦": "America/Toronto",
     "United Kingdom 🇬🇧": "Europe/London",
     "Germany 🇩🇪": "Europe/Berlin",
     "France 🇫🇷": "Europe/Paris",
@@ -30,23 +28,17 @@ REGIONS = {
     "Norway 🇳🇴": "Europe/Oslo",
     "Poland 🇵🇱": "Europe/Warsaw",
     "Turkey 🇹🇷": "Europe/Istanbul",
-
-    "Russia 🇷🇺 (Moscow)": "Europe/Moscow",
-
+    "Russia 🇷🇺": "Europe/Moscow",
     "China 🇨🇳": "Asia/Shanghai",
     "Japan 🇯🇵": "Asia/Tokyo",
     "South Korea 🇰🇷": "Asia/Seoul",
-
     "UAE 🇦🇪": "Asia/Dubai",
     "Saudi Arabia 🇸🇦": "Asia/Riyadh",
     "Qatar 🇶🇦": "Asia/Qatar",
-
     "Australia 🇦🇺 (Sydney)": "Australia/Sydney",
     "New Zealand 🇳🇿": "Pacific/Auckland",
-
     "Brazil 🇧🇷": "America/Sao_Paulo",
     "Mexico 🇲🇽": "America/Mexico_City",
-
     "South Africa 🇿🇦": "Africa/Johannesburg",
     "Egypt 🇪🇬": "Africa/Cairo",
 }
@@ -64,8 +56,9 @@ async def setregion(event):
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
     text = client.getstrings(STRINGS)["setregion"].format(settings.get("DEFAULT_REGION", "---"))
     buttons = []
-    for region in REGIONS:
-        buttons.append(Button.inline(f"• {region} •", data=f"SetDRegion:{userid}:{region}"))
+    for nregion in REGIONS:
+        fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion = region else nregion
+        buttons.append(Button.inline(f"• {fregion}", data=f"SetDRegion:{userid}:{region}"))
     buttons = client.functions.chunker(buttons, [3,2])
     await event.edit(text, buttons=buttons)
 
@@ -78,4 +71,9 @@ async def setdefaultregion(event):
     settings["DEFAULT_REGION"] = reg
     client.DB.set_key(f"SETTING_{userid}", settings)
     text = client.getstrings(STRINGS)["setdregion"].format(region, reg)
+    buttons = []
+    for nregion in REGIONS:
+        fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion = region else nregion
+        buttons.append(Button.inline(f"• {fregion}", data=f"SetDRegion:{userid}:{nregion}"))
+    buttons = client.functions.chunker(buttons, [3,2])
     await event.edit(text, buttons=None)
