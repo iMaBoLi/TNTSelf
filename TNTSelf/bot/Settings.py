@@ -49,32 +49,74 @@ async def settingpanel(event):
     text = client.getstrings(STRINGS)["setting"].format(mention)
     buttons = setting_menu(event.sender_id)
     await event.reply(text, buttons=buttons)
-    
+
 @client.Callback(data=r"SetRegion:(.*)", onlysubs=True)
 async def setregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
+
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
+
     region = settings.get("DEFAULT_REGION", "---")
+
     text = client.getstrings(STRINGS)["setregion"].format(region)
+
     buttons = []
-    for nregion in REGIONS:
-        fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion == region else nregion
-        buttons.append(Button.inline(f"• {fregion}", data=f"SetDRegion:{userid}:{nregion}"))
-    buttons = client.functions.chunker(buttons, [3,2])
+
+    for nregion, timezone in REGIONS.items():
+        if timezone == region:
+            fregion = nregion + " " + client.STRINGS["inline"]["On"]
+        else:
+            fregion = nregion
+
+        buttons.append(
+            Button.inline(
+                f"• {fregion}",
+                data=f"SetDRegion:{userid}:{nregion}"
+            )
+        )
+
+    buttons = client.functions.chunker(buttons, [3, 2])
+
     await event.edit(text, buttons=buttons)
+
 
 @client.Callback(data=r"SetDRegion:(.*):(.*)", onlysubs=True)
 async def setdefaultregion(event):
     userid = int(event.data_match.group(1).decode("utf-8"))
-    region = event.data_match.group(2).decode("utf-8")
+
+    region = event.data_match.group(2).decode("utf-8"))
+
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
-    reg = REGIONS[region]
-    settings["DEFAULT_REGION"] = reg
-    client.DB.set_key(f"SETTING_{userid}", settings)
-    text = client.getstrings(STRINGS)["setdregion"].format(region, reg)
+
+    timezone = REGIONS[region]
+
+    settings["DEFAULT_REGION"] = timezone
+
+    client.DB.set_key(
+        f"SETTING_{userid}",
+        settings
+    )
+
+    text = client.getstrings(STRINGS)["setdregion"].format(
+        region,
+        timezone
+    )
+
     buttons = []
-    for nregion in REGIONS:
-        fregion = nregion + " " + client.STRINGS["inline"]["On"] if nregion == region else nregion
-        buttons.append(Button.inline(f"• {fregion}", data=f"SetDRegion:{userid}:{nregion}"))
-    buttons = client.functions.chunker(buttons, [3,2])
+
+    for nregion, tz in REGIONS.items():
+        if tz == timezone:
+            fregion = nregion + " " + client.STRINGS["inline"]["On"]
+        else:
+            fregion = nregion
+
+        buttons.append(
+            Button.inline(
+                f"• {fregion}",
+                data=f"SetDRegion:{userid}:{nregion}"
+            )
+        )
+
+    buttons = client.functions.chunker(buttons, [3, 2])
+
     await event.edit(text, buttons=buttons)
