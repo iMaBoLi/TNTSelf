@@ -130,26 +130,41 @@ async def setduration(event):
 
     elif mtype == "Video":
 
+        output_file = event.client.PATH + f"DurationEdited-{token}.mp4"
 
         ffmpeg_cmd = [
-            "ffmpeg",
-            "-y",
+        "ffmpeg",
+        "-y",
 
-            "-i",
-            file,
+        "-i",
+        file,
 
-            "-map",
-            "0",
+        "-t",
+        str(dur),
 
-            "-c",
-            "copy",
+        "-map",
+        "0:v:0",
 
-            "-t",
-            str(dur),
+        "-map",
+        "0:a:0?",
 
-            output_file
-        ]
+        "-c:v",
+        "libx264",
 
+        "-preset",
+        "fast",
+
+        "-crf",
+        "23",
+
+        "-c:a",
+        "aac",
+
+        "-b:a",
+        "128k",
+
+        output_file
+    ]
 
         attributes = [
             types.DocumentAttributeVideo(
