@@ -106,7 +106,7 @@ async def editaudio(event):
 
     thumb = None
 
-    try:
+    if event:
 
         ffmpeg_cmd = [
             "ffmpeg",
@@ -235,10 +235,8 @@ async def editaudio(event):
         )
 
 
-    finally:
+    for f in [audio_file, output_file, thumb]:
+        if f and os.path.exists(f):
+            os.remove(f)
 
-        for f in [audio_file, output_file, thumb]:
-            if f and os.path.exists(f):
-                os.remove(f)
-
-        await event.delete()
+    await event.delete()
