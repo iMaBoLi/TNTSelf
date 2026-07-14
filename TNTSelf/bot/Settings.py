@@ -10,39 +10,6 @@ STRINGS = {
     "setdregion": "**{STR} The Default Region Has Been Set To:** ( `{}` - [`{}`] )",
 }
 
-REGIONS = {
-    "iRan 🇮🇷": "Asia/Tehran",
-    "iNdia 🇮🇳": "Asia/Kolkata",
-    "iNdonesia 🇮🇩": "Asia/Jakarta",
-    "United States 🇺🇸 (NY)": "America/New_York",
-    "United States 🇺🇸 (LA)": "America/Los_Angeles",
-    "Canada 🇨🇦": "America/Toronto",
-    "United Kingdom 🇬🇧": "Europe/London",
-    "Germany 🇩🇪": "Europe/Berlin",
-    "France 🇫🇷": "Europe/Paris",
-    "Italy 🇮🇹": "Europe/Rome",
-    "Spain 🇪🇸": "Europe/Madrid",
-    "Netherlands 🇳🇱": "Europe/Amsterdam",
-    "Switzerland 🇨🇭": "Europe/Zurich",
-    "Sweden 🇸🇪": "Europe/Stockholm",
-    "Norway 🇳🇴": "Europe/Oslo",
-    "Poland 🇵🇱": "Europe/Warsaw",
-    "Turkey 🇹🇷": "Europe/Istanbul",
-    "Russia 🇷🇺": "Europe/Moscow",
-    "China 🇨🇳": "Asia/Shanghai",
-    "Japan 🇯🇵": "Asia/Tokyo",
-    "South Korea 🇰🇷": "Asia/Seoul",
-    "UAE 🇦🇪": "Asia/Dubai",
-    "Saudi Arabia 🇸🇦": "Asia/Riyadh",
-    "Qatar 🇶🇦": "Asia/Qatar",
-    "Australia 🇦🇺 (Sydney)": "Australia/Sydney",
-    "New Zealand 🇳🇿": "Pacific/Auckland",
-    "Brazil 🇧🇷": "America/Sao_Paulo",
-    "Mexico 🇲🇽": "America/Mexico_City",
-    "South Africa 🇿🇦": "Africa/Johannesburg",
-    "Egypt 🇪🇬": "Africa/Cairo",
-}
-
 @client.BotCommand(pattern="/setting", onlysubs=True)
 async def settingpanel(event):
     mention = client.functions.mention(event.sender)
@@ -62,7 +29,7 @@ async def setregion(event):
 
     buttons = []
 
-    for nregion, timezone in REGIONS.items():
+    for nregion, timezone in client.functions.REGIONS.items():
         if timezone == region:
             fregion = nregion + " " + client.STRINGS["inline"]["On"]
         else:
@@ -88,7 +55,7 @@ async def setdefaultregion(event):
 
     settings = client.DB.get_key(f"SETTING_{userid}") or {}
 
-    timezone = REGIONS[region]
+    timezone = client.functions.REGIONS[region]
 
     settings["DEFAULT_REGION"] = timezone
 
@@ -101,10 +68,8 @@ async def setdefaultregion(event):
         region,
         timezone
     )
-
     buttons = []
-
-    for nregion, tz in REGIONS.items():
+    for nregion, tz in client.functions.REGIONS.items():
         if tz == timezone:
             fregion = nregion + " " + client.STRINGS["inline"]["On"]
         else:
@@ -116,7 +81,5 @@ async def setdefaultregion(event):
                 data=f"SetDRegion:{userid}:{nregion}"
             )
         )
-
     buttons = client.functions.chunker(buttons, [3, 2])
-
     await event.edit(text, buttons=buttons)
