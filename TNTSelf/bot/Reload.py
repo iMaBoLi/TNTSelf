@@ -14,8 +14,6 @@ STRINGS = {
 
 async def reload_plugins():
 
-    # ---------------- Remove Events ---------------- #
-
     for _, cli in client.clients.items():
         try:
             for handler, _ in cli.list_event_handlers():
@@ -29,16 +27,8 @@ async def reload_plugins():
     except:
         pass
 
-    # ---------------- Clear Lists ---------------- #
-
     client.HELP.clear()
     client.COMMANDS.clear()
-
-    # اگر دیکشنری دیگری داری اینجا هم پاک کن
-    # client.CALLBACKS.clear()
-    # client.INLINE.clear()
-
-    # ---------------- Collect Modules ---------------- #
 
     modules = []
 
@@ -47,8 +37,6 @@ async def reload_plugins():
     modules += sorted(glob.glob("TNTSelf/plugins/*.py"))
     modules += sorted(glob.glob("TNTSelf/plugins/games/*.py"))
     modules += sorted(glob.glob("TNTSelf/bot/*.py"))
-
-    # ---------------- Remove Modules ---------------- #
 
     for name in list(sys.modules.keys()):
 
@@ -67,8 +55,6 @@ async def reload_plugins():
 
     gc.collect()
 
-    # ---------------- Import Again ---------------- #
-
     for file in modules:
 
         try:
@@ -84,15 +70,11 @@ async def reload_plugins():
         except Exception:
             client.LOGS.error(format_exc())
 
-    # ---------------- Restore Vars ---------------- #
-
     import TNTSelf.functions as functions
 
     client.functions = functions
 
     client.functions.add_vars()
-
-    # ---------------- Register Events Again ---------------- #
 
     for _, cli in client.clients.items():
         await client._add_custom_vars(cli)
