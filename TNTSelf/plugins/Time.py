@@ -1,5 +1,6 @@
 from TNTSelf import client
-import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 import jdatetime
 import requests
 import os
@@ -13,30 +14,53 @@ __INFO__ = {
         }
     }
 }
+
 client.HELP.update({__NAME__: __INFO__})
 
+
 STRINGS = {
-    "time": "**{STR} Time:** ( `{}` )\n**{STR} Date:** ( `{}` )\n**{STR} Day:** ( `{}` )\n**{STR} Month:** ( `{}` )\n\n**{STR} Local:**\n**{STR} Date:** ( `{}` )\n**{STR} Day:** ( `{}` )\n**{STR} Month:** ( `{}` )",
+    "time": "**{STR} UTC Time:** ( `{}` )\n"
+            "**{STR} UTC Date:** ( `{}` )\n\n"
+            "**{STR} Region:** ( `{}` )\n"
+            "**{STR} Local Time:** ( `{}` )\n"
+            "**{STR} Local Date:** ( `{}` )\n"
+            "**{STR} Day:** ( `{}` )\n"
+            "**{STR} Month:** ( `{}` )\n\n"
+            "**{STR} Jalali Date:** ( `{}` )",
 }
 
 @client.Command(command="Time")
 async def time(event):
     await event.edit(client.STRINGS["wait"])
-    link = "https://www.time.ir/Content/media/image/2025/03/270_orig.jpg"
-    taghvim = event.client.PATH + "TaghVim.jpg"
-    with open(taghvim, "wb") as f:
-        f.write(requests.get(link).content)
-    irtime = jdatetime.datetime.now()
-    localtime = datetime.datetime.now()
-    text = client.getstrings(STRINGS)["time"].format(
-        irtime.strftime("%H:%M"),
-        irtime.strftime("%Y") + "/" + irtime.strftime("%m") + "/" + irtime.strftime("%d"),
-        irtime.strftime("%A"),
-        irtime.strftime("%B"),
-        localtime.strftime("%Y") + "/" + localtime.strftime("%m") + "/" + localtime.strftime("%d"),
-        localtime.strftime("%A"),
-        localtime.strftime("%B"),
+    utc_now = datetime.now(timezone.utc)
+    userid = event.sender_id
+    settings = client.DB.get_key(
+        f"SETTING_{userid}"
+    ) or {}
+    region = settings.get(
+        "DEFAULT_REGION",
+        "Asia/Tehran"
     )
-    await event.respond(text, file=taghvim)
-    await event.delete()
-    os.remove(taghvim)
+
+    local_now = utc_now.astimezone(
+        ZoneInfo(region)
+    )
+    jalali = jdatetime.datetime.fromgregorian(
+        datetime=local_now
+    )
+
+    text = client.getstrings(STRINGS)["time"].format(
+        utc_now.strftime("%H:%M"),
+        utc_now.strftime("%Y/%m/%d"),
+
+        region,
+
+        local_now.strftime("%H:%M"),
+        local_now.strftime("%Y/%m/%d"),
+
+        local_now.strftime("%A"),
+        local_now.strftime("%B"),
+
+        jalali.strftime("%Y/%m/%d"),
+    )
+    await event.edit(text)
