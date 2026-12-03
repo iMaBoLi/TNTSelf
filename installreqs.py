@@ -8,7 +8,7 @@ with open("requirements.txt") as f:
             continue
         try:
             print(f"• Installing ( {package} ) Library ...")
-            subprocess.check_call(["pip3", "install", package])
+            subprocess.check_call(["pip", "install", package])
             print(f"• Library ( {package} ) Successfullly Installed!")
         except subprocess.CalledProcessError:
             print(f"• Failed To Install ( {package} ) Library!")
