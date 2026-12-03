@@ -4,7 +4,7 @@ import sqlite3
 import json
 import os
 
-class SQLDATABASE:
+class DATABASE:
     def __init__(self, userid):
         self.userid = userid
         self.dbname = "../TNTSELF.db"
@@ -150,5 +150,3 @@ class REDISDB:
         self.db.flushall()
         self.cache = {}
         return True
-
-DATABASE = REDISDB
