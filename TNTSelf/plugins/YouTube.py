@@ -1,375 +1,502 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from telethon import types, Button
 import os
-import asyncio
-import time
 import re
+import time
+import asyncio
 import secrets
+import shutil
+
+import yt_dlp
 
 __NAME__ = "Youtube"
 __INFO__ = {
-    "Help": "To Download And Search On Youtube!",
+    "Help": "To Download And Search On Youtube (No Cookie Needed)!",
     "Commands": {
-        "{CMD}SetYTCookie": {
-            "Help": "To Set Youtube Cookie File",
-            "Reply": [
-                "TXT File"
-            ]
-        },
-        "{CMD}YtSearch <Text>": {
-            "Help": "To Search On Youtube",
-            "Input": {
-                "<Text>": "Query For Search"
-            }
-        },
-        "{CMD}YtDown <Link>": {
-            "Help": "To Download Video Or Audio",
-            "Input": {
-                "<Link>": "Link Of Youtube"
-            }
-        },
-        "{CMD}YtInfo <Link>": {
-            "Help": "To Get Video Info",
-            "Input": {
-                "<Link>": "Link Of Youtube"
-            }
-        }
-    }
+        "{CMD}YtSearch <Text>": {"Help": "To Search On Youtube", "Input": {"<Text>": "Query For Search"}},
+        "{CMD}YtDown <Link>": {"Help": "To Download Video Or Audio With Quality Buttons", "Input": {"<Link>": "Link Of Youtube"}},
+        "{CMD}YtAudio <Link Or Text>": {"Help": "To Download Best Audio As MP3 Directly", "Input": {"<Link Or Text>": "Link Or Search Query"}},
+        "{CMD}YtVideo <Link Or Text>": {"Help": "To Download Best Video (Up To 720p) Directly", "Input": {"<Link Or Text>": "Link Or Search Query"}},
+        "{CMD}YtThumb <Link>": {"Help": "To Get Video Thumbnail", "Input": {"<Link>": "Link Of Youtube"}},
+        "{CMD}YtInfo <Link>": {"Help": "To Get Video, Playlist Or Live Info", "Input": {"<Link>": "Link Of Youtube"}},
+    },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "savecookie": "**{STR} The Youtube Cookie File Has Been Saved!**",
-    "notcookie": "**{STR} The Youtube Cookie File Is Not Saved!**",
-    "invcookie": "**{STR} The Youtube Cookie File Is Invalid!**",
     "notytlink": "**{STR} The Entered Link** ( `{}` ) **Is Not Youtube Link!**",
     "infoerror": "**{STR} Error In Getting Youtube Info:**\n\n`{}`",
-    "linkinv": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Invalid!**",
-    "notinfo": "**{STR} The Youtube Information For Link** ( `{}` ) **Is Not Founded!**",
-    "notsupport": "**{STR} The Entered Youtube {} Link** ( `{}` ) **Is Not Supported!**",
-    "notytlink": "**{STR} The Entered Youtube Link** ( `{}` ) **Is Not Formats For Download!**",
-    "notformat":  "**{STR} The Formats For VideoID** ( `{}` ) **Is Not Founded!**",
-    "plistlink": "**{STR} The Entered Youtube PlayList Link** ( `{}` ) **Is Not Supported!**",
-    "livelink": "**{STR} The Entered Youtube Live Link** ( `{}` ) **Is Not Supported!**",
-    "downvideo": "**{STR} Downloadig Video From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
-    "downaudio": "**{STR} Downloadig Audio From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
-    "mergtext": "**{STR} Download Youtube {}** ( `{}` ) **Completed!**\n\n`{STR} Merging ...`",
+    "notinfo": "**{STR} The Youtube Information For** ( `{}` ) **Is Not Founded!**",
+    "notsupport": "**{STR} The Entered Youtube {} Link** ( `{}` ) **Is Not Supported For Download!**",
+    "notformat": "**{STR} The Formats For VideoID** ( `{}` ) **Is Not Founded!**",
+    "toobig": "**{STR} The File Size** ( `{}` ) **Is Bigger Than Telegram Limit!**",
+    "downvideo": "**{STR} Downloading Video From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
+    "downaudio": "**{STR} Downloading Audio From Youtube ...**\n\n**{STR} VideoID:** ( `{}` )",
+    "progress": "\n\n`{}%` - `{}` / `{}`",
+    "mergtext": "**{STR} Download Youtube {}** ( `{}` ) **Completed!**\n\n`{STR} Processing ...`",
     "downcompleted": "**{STR} The Download And Send Youtube Content Successfully Completed!**",
-    "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )\n{}",
+    "notdownload": "**{STR} The Download Youtube Content Is Not Completed!**\n\n**{STR} VideoID:** ( `{}` )\n**{STR} Quality:** ( `{}` )\n`{}`",
     "downinfo": "\n\n**{STR} Quality:** ( `{}` )\n\n**{STR} Downloaded In:** ( `{}` )\n**{STR} Uploaded In:** ( `{}` )",
     "description": "**{STR} Video Description:** ( `{}` )",
-    "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Likes:** ( `{:,}` )\n**{STR} Comments:** ( `{:,}` )\n**{STR} Publish Time:** ( `{} Ago` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Type:** ( `{}` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
-    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` - `{:,} views` )\n**{STR} Is Live:** ( `YES` )\n**{STR} Likes:** ( `{:,}` )\n**{STR} Publish Time:** ( `{} Ago` )\n\n**{STR} Uploader:** ( {} )",
+    "videoinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Likes:** ( `{:,}` )\n**{STR} Comments:** ( `{:,}` )\n**{STR} Publish Date:** ( `{}` )\n**{STR} Duration:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "plistinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Type:** ( `PlayList` )\n**{STR} Videos:** ( `{}` )\n\n**{STR} Uploader:** ( {} )",
+    "liveinfo": "**{STR} Title:** ( {} )\n\n**{STR} ID:** ( `{}` )\n**{STR} Watching:** ( `{:,}` )\n**{STR} Is Live:** ( `YES` )\n\n**{STR} Uploader:** ( {} )",
     "plistlinks": "**{STR} The PlayList Video Links:**\n\n",
     "notsearch": "**{STR} The Youtube Results For Query** ( `{}` ) **Is Not Founded!**",
-    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Downlaod]({})**",
+    "searchinfo": "**{STR} Link:** ( {} )\n\n**{STR} Title:** ( `{}` )\n**{STR} Views:** ( `{:,} views` )\n**{STR} Duration:** ( `{}` )\n**{STR} Uploader:** ( `{}` )\n\n**[{STR} Get Full Info]({})  -  [{STR} Download]({})**",
     "searchs": "**__{STR} The Youtube Contents Search For Query**__ ( `{}` ) **__Is Sended!**__",
 }
 
 YTREGEX = re.compile(
-    r"""(?x)
-    (?:https?:\/\/)?
-    (?:www\.)?
-    (?:m\.)?
-    (?:youtube\.com|youtu\.be)\/
-    (?:
-        (?:watch\?v=|
-        embed\/|
-        v\/|
-        shorts\/|
-        live\/|
-        playlist\?list=|
-        @[\w\-]+\/live)
-    )?
-    ([\w\-]{11,})
-    """
+    r"(?:https?://)?(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be)/\S+", re.I
 )
+MAX_SIZE = 2000 * 1024 * 1024  # Telegram upload limit (non premium ~2GB)
+CACHE_TTL = 3600
+YTINFOS = {}  # videoid -> (timestamp, info)
 
-YTINFOS = {}
+# No cookies: rotate through player clients that work anonymously.
+BASE_OPTS = {
+    "quiet": True,
+    "no_warnings": True,
+    "noplaylist": True,
+    "geo_bypass": True,
+    "retries": 5,
+    "fragment_retries": 5,
+    "socket_timeout": 30,
+    "extractor_args": {"youtube": {"player_client": ["tv", "ios", "android", "web_safari"]}},
+}
 
-@client.Command(command="SetYTCookie")
-async def setytcookie(event):
-    await event.edit(client.STRINGS["wait"])
-    if reply:= event.checkReply(["TXT File"]):
-        return await event.edit(reply)
-    info = await event.reply_message.save()
-    event.client.DB.set_key("YOUTUBE_COOKIES", info)
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    await event.client.download_media(event.reply_message, COOKIES)
-    await event.edit(client.getstrings(STRINGS)["savecookie"])  
+
+def _tstr(sec):
+    sec = int(sec or 0)
+    h, r = divmod(sec, 3600)
+    m, s = divmod(r, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def _size(n):
+    n = float(n or 0)
+    for u in ("B", "KB", "MB", "GB"):
+        if n < 1024:
+            return f"{n:.1f} {u}"
+        n /= 1024
+    return f"{n:.1f} TB"
+
+
+def _date(d):
+    d = str(d or "")
+    return f"{d[:4]}-{d[4:6]}-{d[6:]}" if len(d) == 8 else "Unknown"
+
+
+def _cache_get(vid):
+    item = YTINFOS.get(vid)
+    if item and time.time() - item[0] < CACHE_TTL:
+        return item[1]
+    YTINFOS.pop(vid, None)
+    return None
+
+
+def _cache_put(info):
+    now = time.time()
+    for k in [k for k, v in YTINFOS.items() if now - v[0] > CACHE_TTL]:
+        YTINFOS.pop(k, None)
+    YTINFOS[info["id"]] = (now, info)
+
+
+def _extract(url, flat=False):
+    opts = dict(BASE_OPTS)
+    if flat:
+        opts["extract_flat"] = True
+        opts["noplaylist"] = False
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        return ydl.extract_info(url, download=False)
+
+
+async def get_info(url):
+    """Return (info, error). Info is normalized with type Solo / PlayList / Live."""
+    try:
+        is_list = "list=" in url and "watch?v=" not in url
+        data = await asyncio.to_thread(_extract, url, is_list)
+    except Exception as e:
+        return None, re.sub(r"\x1b\[[0-9;]*m", "", str(e))
+    if not data:
+        return None, None
+    if data.get("_type") == "playlist":
+        data["type"] = "PlayList"
+    elif data.get("is_live"):
+        data["type"] = "Live"
+    else:
+        data["type"] = "Solo"
+    if data["type"] == "Solo":
+        _cache_put(data)
+    return data, None
+
+
+def video_formats(info):
+    """height label -> best format dict (mp4 friendly, with size estimate)."""
+    res = {}
+    audio = [f for f in info.get("formats", []) if f.get("vcodec") == "none" and f.get("acodec") != "none"]
+    abest = max((f.get("filesize") or f.get("filesize_approx") or 0 for f in audio), default=0)
+    for f in info.get("formats", []):
+        h = f.get("height")
+        if not h or f.get("vcodec") in (None, "none"):
+            continue
+        size = (f.get("filesize") or f.get("filesize_approx") or 0)
+        if f.get("acodec") in (None, "none"):
+            size += abest
+        key = f"{h}p"
+        cur = res.get(key)
+        if not cur or (f.get("tbr") or 0) > (cur.get("tbr") or 0):
+            res[key] = {"height": h, "width": f.get("width") or 0, "filesize": size, "tbr": f.get("tbr")}
+    return dict(sorted(res.items(), key=lambda x: x[1]["height"]))
+
+
+def audio_qualities(info):
+    out = {}
+    for f in info.get("formats", []):
+        if f.get("vcodec") == "none" and f.get("acodec") not in (None, "none"):
+            abr = int(f.get("abr") or 0)
+            if abr:
+                key = f"{abr}kbps"
+                size = f.get("filesize") or f.get("filesize_approx") or 0
+                if key not in out or size > out[key]["filesize"]:
+                    out[key] = {"abr": abr, "filesize": size}
+    return dict(sorted(out.items(), key=lambda x: x[1]["abr"]))
+
+
+def build_caption(info):
+    title = f'[{info.get("title")}]({info.get("webpage_url") or info.get("original_url")})'
+    uploader = f'[{info.get("uploader") or "Unknown"}]({info.get("channel_url") or info.get("uploader_url") or "https://youtube.com"})'
+    s = client.getstrings(STRINGS)
+    return s["videoinfo"].format(
+        title, info["id"], info.get("view_count") or 0, info.get("like_count") or 0,
+        info.get("comment_count") or 0, _date(info.get("upload_date")), _tstr(info.get("duration")), uploader,
+    )
+
+
+async def fetch_thumb(videoid, info=None):
+    token = secrets.token_hex(5)
+    folder = client.PATH + "youtube/"
+    os.makedirs(folder, exist_ok=True)
+    path = f"{folder}YTTHUMB-{token}-{videoid}.jpg"
+    urls = []
+    if info and info.get("thumbnail"):
+        urls.append(info["thumbnail"])
+    urls += [f"https://img.youtube.com/vi/{videoid}/maxresdefault.jpg", f"https://img.youtube.com/vi/{videoid}/hqdefault.jpg"]
+    for u in urls:
+        try:
+            await client.functions.download_file(u, path)
+            if os.path.exists(path) and os.path.getsize(path) > 1500:
+                return path
+        except Exception:
+            continue
+    return None
+
+
+def _download(url, fmt, outtmpl, audio, hook):
+    opts = dict(BASE_OPTS)
+    opts.update({"format": fmt, "outtmpl": outtmpl, "progress_hooks": [hook], "concurrent_fragment_downloads": 4})
+    if audio:
+        opts["postprocessors"] = [{"type": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}]
+    else:
+        opts["merge_output_format"] = "mp4"
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        ydl.download([url])
+
+
+async def download(videoid, fmt, base, audio, event):
+    """Download to <base>.<ext>; edits event with progress. Returns (path, error)."""
+    loop = asyncio.get_running_loop()
+    state = {"t": 0}
+    head = client.getstrings(STRINGS)["downaudio" if audio else "downvideo"].format(videoid)
+
+    def hook(d):
+        if d["status"] == "downloading" and time.time() - state["t"] > 4:
+            state["t"] = time.time()
+            total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
+            done = d.get("downloaded_bytes") or 0
+            pct = round(done * 100 / total, 1) if total else 0
+            text = head + client.getstrings(STRINGS)["progress"].format(pct, _size(done), _size(total))
+            asyncio.run_coroutine_threadsafe(_safe_edit(event, text), loop)
+
+    try:
+        await asyncio.to_thread(_download, f"https://www.youtube.com/watch?v={videoid}", fmt, base + ".%(ext)s", audio, hook)
+    except Exception as e:
+        return None, re.sub(r"\x1b\[[0-9;]*m", "", str(e))[-500:]
+    path = base + (".mp3" if audio else ".mp4")
+    if os.path.exists(path):
+        return path, None
+    folder, prefix = os.path.split(base)
+    for n in os.listdir(folder):
+        if n.startswith(prefix):
+            return os.path.join(folder, n), None
+    return None, "Output file not found"
+
+
+async def _safe_edit(event, text):
+    try:
+        await event.edit(text)
+    except Exception:
+        pass
+
+
+def _cleanup(*paths):
+    for p in paths:
+        try:
+            if p and os.path.exists(p):
+                os.remove(p)
+        except Exception:
+            pass
+
+
+async def deliver(event, sender, chatid, info, downtype, quality, fmt, formatinfo):
+    """Download + upload. `event` is edited with status, `sender` is the user client."""
+    videoid = info["id"]
+    audio = downtype == "A"
+    os.makedirs(client.PATH + "youtube/", exist_ok=True)
+    token = secrets.token_hex(5)
+    base = client.PATH + "youtube/" + f"{token}-{videoid}-{quality}"
+    t0 = time.time()
+    thumb_task = asyncio.create_task(fetch_thumb(videoid, info))
+    await _safe_edit(event, client.getstrings(STRINGS)["downaudio" if audio else "downvideo"].format(videoid))
+    path, err = await download(videoid, fmt, base, audio, event)
+    thumb = await thumb_task
+    if not path:
+        _cleanup(thumb)
+        return await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality, err))
+    if os.path.getsize(path) > MAX_SIZE:
+        _cleanup(path, thumb)
+        return await event.edit(client.getstrings(STRINGS)["toobig"].format(_size(os.path.getsize(path))))
+    t1 = time.time()
+    await _safe_edit(event, client.getstrings(STRINGS)["mergtext"].format("Audio" if audio else "Video", info["title"]))
+    filename = f'{info["title"]}.{"mp3" if audio else "mp4"}'
+    if audio:
+        attrs = [types.DocumentAttributeAudio(duration=int(info.get("duration") or 0), voice=False, title=info["title"], performer=info.get("uploader") or ""),
+                 types.DocumentAttributeFilename(file_name=filename)]
+    else:
+        attrs = [types.DocumentAttributeVideo(duration=int(info.get("duration") or 0), w=formatinfo.get("width", 0), h=formatinfo.get("height", 0), supports_streaming=True),
+                 types.DocumentAttributeFilename(file_name=filename)]
+    try:
+        callback = client.progress(event, upload=True, filename=filename)
+        up = await sender.upload_file(path, progress_callback=callback)
+        t2 = time.time()
+        caption = build_caption(info) + client.getstrings(STRINGS)["downinfo"].format(
+            quality, client.functions.convert_time(t1 - t0), client.functions.convert_time(t2 - t1))
+        await sender.send_file(chatid, up, thumb=thumb, attributes=attrs, caption=caption, force_document=False)
+        await event.edit(client.getstrings(STRINGS)["downcompleted"])
+    except Exception as e:
+        await _safe_edit(event, client.getstrings(STRINGS)["infoerror"].format(str(e)[-500:]))
+    finally:
+        _cleanup(path, thumb)
+
+
+async def resolve(link):
+    """Link or free text -> info. Text is searched on Youtube."""
+    if YTREGEX.search(link):
+        return await get_info(link)
+    return await _from_search(link)
+
+
+async def _from_search(query):
+    try:
+        data = await asyncio.to_thread(_extract, f"ytsearch1:{query}")
+    except Exception as e:
+        return None, str(e)
+    entries = (data or {}).get("entries") or []
+    if not entries:
+        return None, None
+    e = entries[0]
+    e["type"] = "Solo"
+    _cache_put(e)
+    return e, None
+
+
+# ------------------------------------------------------------------ commands
 
 @client.Command(command="YtDown (.*)", limitCmd=300)
 async def ytdown(event):
     await event.edit(client.STRINGS["wait"])
-    link = event.pattern_match.group(1)
-    checklink = YTREGEX.search(link)
-    if not checklink:
+    link = event.pattern_match.group(1).strip()
+    if not YTREGEX.search(link):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    ytinfo, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie":
-        text = client.getstrings(STRINGS)["invcookie"]
-        return await event.edit(text)
-    elif error == "Link":
-        text = client.getstrings(STRINGS)["linkinv"].format(link)
-        return await event.edit(text)
-    elif error != "Empty":
-        text = client.getstrings(STRINGS)["infoerror"].format(error)
-        return await event.edit(text)
-    elif not ytinfo:
-        text = client.getstrings(STRINGS)["notinfo"].format(link)
-        return await event.edit(text)
-    if ytinfo["type"] in ["PlayList", "Live"]:
-        text = client.getstrings(STRINGS)["notsupport"].format(ytinfo["type"], link)
-        return await event.edit(text)
-        
-    videoid = ytinfo["id"]
-
-    YTINFOS[videoid] = ytinfo
-    
-    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{videoid}:{event.chat_id}")
+    info, err = await get_info(link)
+    if err:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err[-3500:]))
+    if not info:
+        return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
+    if info["type"] != "Solo":
+        return await event.edit(client.getstrings(STRINGS)["notsupport"].format(info["type"], link))
+    res = await event.client.inline_query(client.bot.me.username, f"YouTubeDownload:{info['id']}:{event.chat_id}")
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Inline(pattern=r"YouTubeDownload\:(.*)\:(.*)")
+
+@client.Inline(pattern=r"YouTubeDownload\:([^:]+)\:(.*)")
 async def youtubedowninline(event):
     videoid = event.pattern_match.group(1)
     chatid = event.pattern_match.group(2)
-    ytinfo = YTINFOS[videoid]
-    if not videoid:
+    info = _cache_get(videoid)
+    if not info:
+        info, _ = await get_info(f"https://www.youtube.com/watch?v={videoid}")
+    if not info:
         text = client.getstrings(STRINGS)["notinfo"].format(videoid)
-        answer = event.builder.article(
-            title="• Not Youtube Info! •",
-            text=text,
-        )
-        await event.answer([answer])
+        return await event.answer([event.builder.article(title="• Not Youtube Info! •", text=text)])
 
     buttons = []
-    
-    videobuttons = []
-    for vquality in ytinfo["video_formats"]:
-        if len(vquality) > 6:
-            continue
-        formatid = ytinfo["video_formats"][vquality]["format_id"]
-        filesize = client.functions.convert_bytes(ytinfo["video_formats"][vquality]["filesize"])
-        name = f"• {vquality} ( {filesize} ) •"
-        data = f"YTD:V:{videoid}:{chatid}:{vquality}"
-        videobuttons.append(Button.inline(name, data))
-    if videobuttons:
-        videobuttons = list(client.functions.chunks(videobuttons, 2))
-        buttons += videobuttons
-
-    audiobuttons = []
-    for aquality in ytinfo["audio_formats"]:
-        if len(aquality.split(",")) >= 2:
-            continue
-        formatid = ytinfo["audio_formats"][aquality]["format_id"]
-        filesize = client.functions.convert_bytes(ytinfo["audio_formats"][aquality]["filesize"])
-        name = f"• {aquality} ( {filesize} ) •"
-        data = f"YTD:A:{videoid}:{chatid}:{aquality}"
-        audiobuttons.append(Button.inline(name, data))
-    if audiobuttons:
-        SPACE = "┈━━══━━┈"
-        buttons.append([Button.inline(SPACE, "Empty")])
-        audiobuttons = list(client.functions.chunks(audiobuttons, 2))
-        buttons += audiobuttons
-
-    if buttons:
-        thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-
-        title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
-        uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-        published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-        caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
-    
-        answer = event.builder.article(
-            title="• Download Youtube Formats! •",
-            text=caption,
-            buttons=buttons,
-        )
-        await event.answer([answer])
-    else:
+    vf = video_formats(info)
+    vbtn = [Button.inline(f"• {q} ( {_size(v['filesize']) if v['filesize'] else '?'} ) •", f"YTD:V:{videoid}:{chatid}:{q}") for q, v in vf.items() if v["height"] >= 144]
+    for i in range(0, len(vbtn), 2):
+        buttons.append(vbtn[i:i + 2])
+    abtn = [Button.inline(f"• {q} ( {_size(a['filesize']) if a['filesize'] else '?'} ) •", f"YTD:A:{videoid}:{chatid}:{q}") for q, a in audio_qualities(info).items()]
+    if abtn:
+        buttons.append([Button.inline("┈━━══━━┈", "Empty")])
+        for i in range(0, len(abtn), 2):
+            buttons.append(abtn[i:i + 2])
+    if not buttons:
         text = client.getstrings(STRINGS)["notformat"].format(videoid)
-        answer = event.builder.article(
-            title="• Not Format For Download! •",
-            text=text,
-        )
-        await event.answer([answer])
-        
-@client.Callback(data=r"YTD\:(.*)\:(.*)\:(.*)\:(.*)")
+        return await event.answer([event.builder.article(title="• Not Format For Download! •", text=text)])
+    answer = event.builder.article(title="• Download Youtube Formats! •", text=build_caption(info), buttons=buttons)
+    await event.answer([answer])
+
+
+@client.Callback(data=r"YTD\:([^:]+)\:([^:]+)\:([^:]+)\:(.*)")
 async def ytdownbuttons(event):
-    downtype = event.data_match.group(1).decode('utf-8')
-    videoid = event.data_match.group(2).decode('utf-8')
-    chatid = int(event.data_match.group(3).decode('utf-8'))
-    quality = event.data_match.group(4).decode('utf-8')
-    
+    downtype = event.data_match.group(1).decode()
+    videoid = event.data_match.group(2).decode()
+    chatid = int(event.data_match.group(3).decode())
+    quality = event.data_match.group(4).decode()
     await event.edit(client.STRINGS["wait"])
-    
-    COOKIES = event.client.user.PATH + "youtube-cookies.txt"
-    ytinfo = YTINFOS[videoid]
-    if not ytinfo:
-        ytinfo, _ = client.functions.yt_info(videoid, COOKIES)
-        YTINFOS[videoid] = ytinfo
-    
+
+    info = _cache_get(videoid)
+    if not info:
+        info, err = await get_info(f"https://www.youtube.com/watch?v={videoid}")
+        if not info:
+            return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+
     if downtype == "V":
-        formatinfo = ytinfo["video_formats"][quality]
-        formatid = formatinfo["format_id"]
-    elif downtype == "A":
-        formatinfo = ytinfo["audio_formats"][quality]
-        formatid = formatinfo["format_id"]
-
-    token = secrets.token_hex(nbytes=5)
-
-    thumb = event.client.user.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
-    thumburl = f"https://img.youtube.com/vi/{videoid}/0.jpg"
-    await client.functions.download_file(thumburl, thumb)
-
-    title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
-    uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-    published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-    caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
-    
-    startdown = time.time()
-    
-    if downtype == "V":
-        await event.edit(client.getstrings(STRINGS)["downvideo"].format(videoid))
-        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Video", ytinfo["title"])
-        outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp4"
-        downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
-        filename = ytinfo["title"] + ".mp4"
-        attributes = [types.DocumentAttributeVideo(duration=ytinfo["duration"], w=formatinfo["width"], h=formatinfo["height"], supports_streaming=True), types.DocumentAttributeFilename(file_name=filename)]
-    elif downtype == "A":
-        await event.edit(client.getstrings(STRINGS)["downaudio"].format(videoid))
-        event.mergtext = client.getstrings(STRINGS)["mergtext"].format("Audio", ytinfo["title"])
-        outfile = event.client.user.PATH + "youtube/" + f"{token}-{videoid}-{quality}.mp3"
-        downfile = await client.functions.yt_download(videoid, formatid, outfile, COOKIES, event)
-        filename = ytinfo["title"] + ".mp3"
-        attributes = [types.DocumentAttributeAudio(duration=ytinfo["duration"], voice=False, title=ytinfo["title"], performer=ytinfo["uploader"]), types.DocumentAttributeFilename(file_name=filename)]
-    
-    enddown = time.time()
-    
-    downduration = client.functions.convert_time(enddown - startdown)
-        
-    if downfile:
-        callback = client.progress(event, upload=True, filename=filename)
-        uploadfile = await event.client.user.upload_file(downfile, progress_callback=callback)
-        
-        endupload = time.time()
-        upduration = client.functions.convert_time(endupload - enddown)
-        caption += client.getstrings(STRINGS)["downinfo"].format(quality, downduration, upduration)
-        
-        await event.client.user.send_file(chatid, uploadfile, thumb=thumb, attributes=attributes, caption=caption)
-        os.remove(downfile)
-        os.remove(thumb)
-        await event.edit(client.getstrings(STRINGS)["downcompleted"])
+        formatinfo = video_formats(info).get(quality)
+        if not formatinfo:
+            return await event.edit(client.getstrings(STRINGS)["notformat"].format(videoid))
+        h = formatinfo["height"]
+        fmt = f"bestvideo[height<={h}]+bestaudio/best[height<={h}]/best"
     else:
-        await event.edit(client.getstrings(STRINGS)["notdownload"].format(videoid, quality, downfile))
+        formatinfo = audio_qualities(info).get(quality)
+        if not formatinfo:
+            return await event.edit(client.getstrings(STRINGS)["notformat"].format(videoid))
+        fmt = "bestaudio/best"
+    await deliver(event, event.client.user, chatid, info, downtype, quality, fmt, formatinfo)
+
+
+async def _quick(event, downtype):
+    await event.edit(client.STRINGS["wait"])
+    text = event.pattern_match.group(1).strip()
+    info, err = await resolve(text)
+    if err:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err[-3500:]))
+    if not info:
+        return await event.edit(client.getstrings(STRINGS)["notinfo"].format(text))
+    if info["type"] != "Solo":
+        return await event.edit(client.getstrings(STRINGS)["notsupport"].format(info["type"], text))
+    if downtype == "A":
+        await deliver(event, event.client, event.chat_id, info, "A", "Best", "bestaudio/best", {})
+    else:
+        fmt = "bestvideo[height<=720]+bestaudio/best[height<=720]/best"
+        await deliver(event, event.client, event.chat_id, info, "V", "720p", fmt, {"width": 1280, "height": 720})
+    try:
+        await event.delete()
+    except Exception:
+        pass
+
+
+@client.Command(command="YtAudio (.*)", limitCmd=300)
+async def ytaudio(event):
+    await _quick(event, "A")
+
+
+@client.Command(command="YtVideo (.*)", limitCmd=300)
+async def ytvideo(event):
+    await _quick(event, "V")
+
+
+@client.Command(command="YtThumb (.*)", limitCmd=60)
+async def ytthumb(event):
+    await event.edit(client.STRINGS["wait"])
+    link = event.pattern_match.group(1).strip()
+    if not YTREGEX.search(link):
+        return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
+    info, err = await get_info(link)
+    if err or not info or info["type"] == "PlayList":
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+    thumb = await fetch_thumb(info["id"], info)
+    if not thumb:
+        return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
+    await event.client.send_file(event.chat_id, thumb, caption=f'**{info["title"]}**')
+    _cleanup(thumb)
+    await event.delete()
+
 
 @client.Command(command="YtInfo (.*)", limitCmd=180)
 async def ytinfo(event):
     await event.edit(client.STRINGS["wait"])
-    link = event.pattern_match.group(1)
-    checklink = YTREGEX.search(link)
-    if not checklink:
+    link = event.pattern_match.group(1).strip()
+    if not YTREGEX.search(link):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    ytinfo, error = client.functions.yt_info(link, COOKIES)
-    if error == "Cookie":
-        return await event.edit(client.getstrings(STRINGS)["invcookie"])
-    elif error != "Empty":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(error[-3800:]))
-    if not ytinfo:
-        return await event.edit(client.getstrings(STRINGS)["linkinv"].format(link))
-    YTINFOS[ytinfo["id"]] = ytinfo
-    token = secrets.token_hex(nbytes=5)
-    thumb = event.client.PATH + "youtube/" + f'YTTHUMB-{token}-{ytinfo["id"]}.jpg'
-    thumburl = ytinfo["thumbnail"] if ytinfo.get("thumbnail") else ytinfo["thumbnails"][-1]["url"]
-    await client.functions.download_file(thumburl, thumb)
-    title = f'[{ytinfo["title"]}]({ytinfo["original_url"]})'
-    uploader = f'[{ytinfo["uploader"]}]({ytinfo["channel_url"]})'
-    if ytinfo["type"] == "Solo":
-        published = client.functions.convert_time(time.time() - ytinfo["timestamp"])
-        caption = client.getstrings(STRINGS)["videoinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["like_count"], ytinfo["comment_count"], published, client.functions.convert_time(ytinfo["duration"]), uploader)
-    elif ytinfo["type"] == "PlayList":
-        caption = client.getstrings(STRINGS)["plistinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["type"], ytinfo["playlist_count"], uploader)
-    elif ytinfo["type"] == "Live":
-        published = client.functions.convert_time(time.time() - ytinfo["release_timestamp"])
-        caption = client.getstrings(STRINGS)["liveinfo"].format(title, ytinfo["id"], ytinfo["view_count"], ytinfo["concurrent_view_count"], ytinfo["like_count"], published, uploader)
-    send = await event.client.send_file(event.chat_id, thumb, caption=caption)
-    if ytinfo["description"]:
-        description = str(ytinfo["description"])[:3000]
-        desctext = client.getstrings(STRINGS)["description"].format(description)
-        await send.reply(desctext)
-    if ytinfo["type"] == "PlayList":
-        links = client.getstrings(STRINGS)["plistlinks"]
-        for row, video in enumerate(ytinfo["entries"]):
-            link = video["original_url"]
-            title = video["title"]
-            links += f"**{row + 1} -** ( [`{link}`] - `{title}` )\n\n"
-        await send.reply(links)
-    os.remove(thumb)
+    info, err = await get_info(link)
+    if err:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err[-3500:]))
+    if not info:
+        return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
+    s = client.getstrings(STRINGS)
+    title = f'[{info.get("title")}]({info.get("webpage_url") or link})'
+    uploader = f'[{info.get("uploader") or "Unknown"}]({info.get("channel_url") or info.get("uploader_url") or "https://youtube.com"})'
+    if info["type"] == "Solo":
+        caption = build_caption(info)
+    elif info["type"] == "PlayList":
+        caption = s["plistinfo"].format(title, info["id"], len(info.get("entries") or []), uploader)
+    else:
+        caption = s["liveinfo"].format(title, info["id"], info.get("concurrent_view_count") or 0, uploader)
+    thumb = await fetch_thumb(info["id"], info) if info["type"] != "PlayList" else None
+    send = await (event.client.send_file(event.chat_id, thumb, caption=caption) if thumb else event.client.send_message(event.chat_id, caption))
+    if info.get("description"):
+        await send.reply(s["description"].format(str(info["description"])[:3000]))
+    if info["type"] == "PlayList":
+        links = s["plistlinks"]
+        for row, v in enumerate((info.get("entries") or [])[:50]):
+            links += f"**{row + 1} -** ( `{v.get('url')}` - `{v.get('title')}` )\n\n"
+        await send.reply(links[:4000])
+    _cleanup(thumb)
     await event.delete()
+
 
 @client.Command(command="YtSearch (.*)", limitCmd=120)
 async def youtubesearch(event):
     await event.edit(client.STRINGS["wait"])
-    COOKIES = event.client.PATH + "youtube-cookies.txt"
-    if not os.path.exists(COOKIES):
-        info = event.client.DB.get_key("YOUTUBE_COOKIES") or {}
-        if not info:
-            return await event.edit(client.getstrings(STRINGS)["notcookie"])
-        get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        await get.download_media(COOKIES)
-    query = event.pattern_match.group(1)
-    searchs, error = client.functions.yt_search(query, 20, COOKIES)
-    if error == "Cookie":
-        text = client.getstrings(STRINGS)["invcookie"]
-        return await event.edit(text)
-    elif error != "Empty":
-        text = client.getstrings(STRINGS)["infoerror"].format(error)
-        return await event.edit(text)
-    elif not searchs:
-        text = client.getstrings(STRINGS)["notsearch"].format(query)
-        return await event.edit(text)
-    else:
-        medias = []
-        for search in searchs[:10]:
-            link = search["url"]
-            
+    query = event.pattern_match.group(1).strip()
+    try:
+        data = await asyncio.to_thread(_extract, f"ytsearch10:{query}", True)
+    except Exception as e:
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(str(e)[-3500:]))
+    results = [r for r in ((data or {}).get("entries") or []) if r and r.get("id")]
+    if not results:
+        return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+
+    thumbs = await asyncio.gather(*[fetch_thumb(r["id"], None) for r in results])
+    pairs = [(r, t) for r, t in zip(results, thumbs) if t]
+    try:
+        if not pairs:
+            return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+        messages = await event.client.send_file(event.chat_id, [t for _, t in pairs])
+        if not isinstance(messages, list):
+            messages = [messages]
+        for msg, (r, _) in zip(messages, pairs):
+            link = f"https://www.youtube.com/watch?v={r['id']}"
             infoshare = f"http://t.me/share/text?text={client.CMD}YtInfo+{link}"
             downshare = f"http://t.me/share/text?text={client.CMD}YtDown+{link}"
-            caption = client.getstrings(STRINGS)["searchinfo"].format(link, search["title"], search["view_count"], client.functions.convert_time(search["duration"]), search["uploader"], infoshare, downshare)
-
-            token = secrets.token_hex(nbytes=5)
-
-            thumb = event.client.PATH + "youtube/" + f'YTTHUMB-{token}-{search["id"]}.jpg'
-            thumburl = search["thumbnail"] if search.get("thumbnail") else search["thumbnails"][-1]["url"]
-            await client.functions.download_file(thumburl, thumb)
-    
-            medias.append({"image": thumb, "caption": caption})
-    
-        if medias:
-            photos = [img["image"] for img in medias]
-            messages = await event.client.send_file(event.chat_id, photos)
-            for i, msg in enumerate(messages):
-                caption = medias[i]["caption"]
-                await msg.edit(caption)
-                os.remove(medias[i]["image"])
-            await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
-            await event.delete()
-        else:
-            text = client.getstrings(STRINGS)["notsearch"].format(query)
-            await event.edit(text)
+            caption = client.getstrings(STRINGS)["searchinfo"].format(
+                link, r.get("title"), r.get("view_count") or 0, _tstr(r.get("duration")),
+                r.get("uploader") or r.get("channel") or "Unknown", infoshare, downshare)
+            await msg.edit(caption)
+        await messages[0].reply(client.getstrings(STRINGS)["searchs"].format(query))
+        await event.delete()
+    finally:
+        _cleanup(*[t for t in thumbs if t])
