@@ -63,8 +63,34 @@ BASE_OPTS = {
     "retries": 5,
     "fragment_retries": 5,
     "socket_timeout": 30,
-    "extractor_args": {"youtube": {"player_client": ["tv", "ios", "android", "web_safari"]}},
 }
+# Player client sets tried in order (None = yt-dlp defaults). Different clients expose different formats.
+CLIENT_SETS = [None, ["tv"], ["web_safari"], ["mweb"], ["ios"], ["android"]]
+
+
+COOKIE_FILE = None  # optional; set automatically when youtube-cookies.txt exists
+
+
+def _opts(clients=None):
+    o = dict(BASE_OPTS)
+    if COOKIE_FILE and os.path.exists(COOKIE_FILE):
+        o["cookiefile"] = COOKIE_FILE
+    if clients:
+        o["extractor_args"] = {"youtube": {"player_client": clients}}
+    return o
+
+
+def _path(event):
+    """Per-user working dir. Callback events use event.client.user, commands use event.client."""
+    c = event.client
+    base = getattr(c, "PATH", None) or getattr(getattr(c, "user", None), "PATH", None) or "/tmp/"
+    global COOKIE_FILE
+    ck = base.rstrip("/") + "/youtube-cookies.txt"
+    if os.path.exists(ck):
+        COOKIE_FILE = ck
+    folder = base.rstrip("/") + "/youtube/"
+    os.makedirs(folder, exist_ok=True)
+    return folder
 
 
 def _tstr(sec):
@@ -103,20 +129,43 @@ def _cache_put(info):
     YTINFOS[info["id"]] = (now, info)
 
 
-def _extract(url, flat=False):
-    opts = dict(BASE_OPTS)
-    if flat:
-        opts["extract_flat"] = True
-        opts["noplaylist"] = False
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        return ydl.extract_info(url, download=False)
+def _extract(url, flat=False, merge=False):
+    if not merge:
+        opts = _opts()
+        if flat:
+            opts["extract_flat"] = True
+            opts["noplaylist"] = False
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            return ydl.extract_info(url, download=False)
+    # Single video: merge formats from several player clients so all qualities show up.
+    main, seen, last = None, set(), None
+    for cs in CLIENT_SETS:
+        try:
+            with yt_dlp.YoutubeDL(_opts(cs)) as ydl:
+                d = ydl.extract_info(url, download=False)
+        except Exception as e:
+            last = e
+            continue
+        if main is None:
+            main = d
+            seen = {f.get("format_id") for f in d.get("formats", [])}
+            continue
+        for f in d.get("formats", []):
+            if f.get("format_id") not in seen:
+                seen.add(f.get("format_id"))
+                main["formats"].append(f)
+        if len({f.get("height") for f in main["formats"] if f.get("height")}) >= 5:
+            break
+    if main is None:
+        raise last or RuntimeError("No info")
+    return main
 
 
 async def get_info(url):
     """Return (info, error). Info is normalized with type Solo / PlayList / Live."""
     try:
         is_list = "list=" in url and "watch?v=" not in url
-        data = await asyncio.to_thread(_extract, url, is_list)
+        data = await asyncio.to_thread(_extract, url, is_list, not is_list)
     except Exception as e:
         return None, re.sub(r"\x1b\[[0-9;]*m", "", str(e))
     if not data:
@@ -174,10 +223,8 @@ def build_caption(info):
     )
 
 
-async def fetch_thumb(event, videoid, info=None):
+async def fetch_thumb(videoid, folder, info=None):
     token = secrets.token_hex(5)
-    folder = event.client.PATH + "youtube/"
-    os.makedirs(folder, exist_ok=True)
     path = f"{folder}YTTHUMB-{token}-{videoid}.jpg"
     urls = []
     if info and info.get("thumbnail"):
@@ -194,14 +241,21 @@ async def fetch_thumb(event, videoid, info=None):
 
 
 def _download(url, fmt, outtmpl, audio, hook):
-    opts = dict(BASE_OPTS)
-    opts.update({"format": fmt, "outtmpl": outtmpl, "progress_hooks": [hook], "concurrent_fragment_downloads": 4})
-    if audio:
-        opts["postprocessors"] = [{"type": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}]
-    else:
-        opts["merge_output_format"] = "mp4"
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        ydl.download([url])
+    last = None
+    for cs in CLIENT_SETS:
+        opts = _opts(cs)
+        opts.update({"format": fmt, "outtmpl": outtmpl, "progress_hooks": [hook], "concurrent_fragment_downloads": 4})
+        if audio:
+            opts["postprocessors"] = [{"type": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": "192"}]
+        else:
+            opts["merge_output_format"] = "mp4"
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                ydl.download([url])
+            return
+        except Exception as e:
+            last = e
+    raise last
 
 
 async def download(videoid, fmt, base, audio, event):
@@ -253,11 +307,11 @@ async def deliver(event, sender, chatid, info, downtype, quality, fmt, formatinf
     """Download + upload. `event` is edited with status, `sender` is the user client."""
     videoid = info["id"]
     audio = downtype == "A"
-    os.makedirs(event.client.PATH + "youtube/", exist_ok=True)
+    folder = _path(event)
     token = secrets.token_hex(5)
-    base = event.client.PATH + "youtube/" + f"{token}-{videoid}-{quality}"
+    base = folder + f"{token}-{videoid}-{quality}"
     t0 = time.time()
-    thumb_task = asyncio.create_task(fetch_thumb(event, videoid, info))
+    thumb_task = asyncio.create_task(fetch_thumb(videoid, folder, info))
     await _safe_edit(event, client.getstrings(STRINGS)["downaudio" if audio else "downvideo"].format(videoid))
     path, err = await download(videoid, fmt, base, audio, event)
     thumb = await thumb_task
@@ -313,9 +367,24 @@ async def _from_search(query):
 
 # ------------------------------------------------------------------ commands
 
+@client.Command(command="SetYTCookie")
+async def setytcookie(event):
+    """Optional: reply to a cookies.txt (Netscape format) to unlock all qualities on blocked IPs."""
+    await event.edit(client.STRINGS["wait"])
+    global COOKIE_FILE
+    if not event.reply_message or not event.reply_message.file:
+        return await event.edit("**• Reply To A TXT Cookie File!**")
+    _path(event)
+    ck = _path(event).rsplit("youtube/", 1)[0] + "youtube-cookies.txt"
+    await event.client.download_media(event.reply_message, ck)
+    COOKIE_FILE = ck
+    await event.edit("**• The Youtube Cookie File Has Been Saved!**")
+
+
 @client.Command(command="YtDown (.*)", limitCmd=300)
 async def ytdown(event):
     await event.edit(client.STRINGS["wait"])
+    _path(event)
     link = event.pattern_match.group(1).strip()
     if not YTREGEX.search(link):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
@@ -366,6 +435,7 @@ async def ytdownbuttons(event):
     chatid = int(event.data_match.group(3).decode())
     quality = event.data_match.group(4).decode()
     await event.edit(client.STRINGS["wait"])
+    _path(event)
 
     info = _cache_get(videoid)
     if not info:
@@ -389,6 +459,7 @@ async def ytdownbuttons(event):
 
 async def _quick(event, downtype):
     await event.edit(client.STRINGS["wait"])
+    _path(event)
     text = event.pattern_match.group(1).strip()
     info, err = await resolve(text)
     if err:
@@ -421,13 +492,14 @@ async def ytvideo(event):
 @client.Command(command="YtThumb (.*)", limitCmd=60)
 async def ytthumb(event):
     await event.edit(client.STRINGS["wait"])
+    _path(event)
     link = event.pattern_match.group(1).strip()
     if not YTREGEX.search(link):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
     info, err = await get_info(link)
     if err or not info or info["type"] == "PlayList":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
-    thumb = await fetch_thumb(event, info["id"], info)
+    thumb = await fetch_thumb(info["id"], _path(event), info)
     if not thumb:
         return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
     await event.client.send_file(event.chat_id, thumb, caption=f'**{info["title"]}**')
@@ -438,6 +510,7 @@ async def ytthumb(event):
 @client.Command(command="YtInfo (.*)", limitCmd=180)
 async def ytinfo(event):
     await event.edit(client.STRINGS["wait"])
+    _path(event)
     link = event.pattern_match.group(1).strip()
     if not YTREGEX.search(link):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
@@ -455,7 +528,7 @@ async def ytinfo(event):
         caption = s["plistinfo"].format(title, info["id"], len(info.get("entries") or []), uploader)
     else:
         caption = s["liveinfo"].format(title, info["id"], info.get("concurrent_view_count") or 0, uploader)
-    thumb = await fetch_thumb(event, info["id"], info) if info["type"] != "PlayList" else None
+    thumb = await fetch_thumb(info["id"], _path(event), info) if info["type"] != "PlayList" else None
     send = await (event.client.send_file(event.chat_id, thumb, caption=caption) if thumb else event.client.send_message(event.chat_id, caption))
     if info.get("description"):
         await send.reply(s["description"].format(str(info["description"])[:3000]))
@@ -471,6 +544,7 @@ async def ytinfo(event):
 @client.Command(command="YtSearch (.*)", limitCmd=120)
 async def youtubesearch(event):
     await event.edit(client.STRINGS["wait"])
+    _path(event)
     query = event.pattern_match.group(1).strip()
     try:
         data = await asyncio.to_thread(_extract, f"ytsearch10:{query}", True)
@@ -480,7 +554,7 @@ async def youtubesearch(event):
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
 
-    thumbs = await asyncio.gather(*[fetch_thumb(event, r["id"], None) for r in results])
+    thumbs = await asyncio.gather(*[fetch_thumb(r["id"], _path(event), None) for r in results])
     pairs = [(r, t) for r, t in zip(results, thumbs) if t]
     try:
         if not pairs:
