@@ -174,7 +174,7 @@ def build_caption(info):
     )
 
 
-async def fetch_thumb(videoid, info=None):
+async def fetch_thumb(event, videoid, info=None):
     token = secrets.token_hex(5)
     folder = event.client.PATH + "youtube/"
     os.makedirs(folder, exist_ok=True)
@@ -257,7 +257,7 @@ async def deliver(event, sender, chatid, info, downtype, quality, fmt, formatinf
     token = secrets.token_hex(5)
     base = event.client.PATH + "youtube/" + f"{token}-{videoid}-{quality}"
     t0 = time.time()
-    thumb_task = asyncio.create_task(fetch_thumb(videoid, info))
+    thumb_task = asyncio.create_task(fetch_thumb(event, videoid, info))
     await _safe_edit(event, client.getstrings(STRINGS)["downaudio" if audio else "downvideo"].format(videoid))
     path, err = await download(videoid, fmt, base, audio, event)
     thumb = await thumb_task
@@ -427,7 +427,7 @@ async def ytthumb(event):
     info, err = await get_info(link)
     if err or not info or info["type"] == "PlayList":
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
-    thumb = await fetch_thumb(info["id"], info)
+    thumb = await fetch_thumb(event, info["id"], info)
     if not thumb:
         return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
     await event.client.send_file(event.chat_id, thumb, caption=f'**{info["title"]}**')
@@ -455,7 +455,7 @@ async def ytinfo(event):
         caption = s["plistinfo"].format(title, info["id"], len(info.get("entries") or []), uploader)
     else:
         caption = s["liveinfo"].format(title, info["id"], info.get("concurrent_view_count") or 0, uploader)
-    thumb = await fetch_thumb(info["id"], info) if info["type"] != "PlayList" else None
+    thumb = await fetch_thumb(event, info["id"], info) if info["type"] != "PlayList" else None
     send = await (event.client.send_file(event.chat_id, thumb, caption=caption) if thumb else event.client.send_message(event.chat_id, caption))
     if info.get("description"):
         await send.reply(s["description"].format(str(info["description"])[:3000]))
@@ -480,7 +480,7 @@ async def youtubesearch(event):
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
 
-    thumbs = await asyncio.gather(*[fetch_thumb(r["id"], None) for r in results])
+    thumbs = await asyncio.gather(*[fetch_thumb(event, r["id"], None) for r in results])
     pairs = [(r, t) for r, t in zip(results, thumbs) if t]
     try:
         if not pairs:
