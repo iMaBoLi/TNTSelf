@@ -176,7 +176,7 @@ def build_caption(info):
 
 async def fetch_thumb(videoid, info=None):
     token = secrets.token_hex(5)
-    folder = client.PATH + "youtube/"
+    folder = event.client.PATH + "youtube/"
     os.makedirs(folder, exist_ok=True)
     path = f"{folder}YTTHUMB-{token}-{videoid}.jpg"
     urls = []
@@ -253,9 +253,9 @@ async def deliver(event, sender, chatid, info, downtype, quality, fmt, formatinf
     """Download + upload. `event` is edited with status, `sender` is the user client."""
     videoid = info["id"]
     audio = downtype == "A"
-    os.makedirs(client.PATH + "youtube/", exist_ok=True)
+    os.makedirs(event.client.PATH + "youtube/", exist_ok=True)
     token = secrets.token_hex(5)
-    base = client.PATH + "youtube/" + f"{token}-{videoid}-{quality}"
+    base = event.client.PATH + "youtube/" + f"{token}-{videoid}-{quality}"
     t0 = time.time()
     thumb_task = asyncio.create_task(fetch_thumb(videoid, info))
     await _safe_edit(event, client.getstrings(STRINGS)["downaudio" if audio else "downvideo"].format(videoid))
