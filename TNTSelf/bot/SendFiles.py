@@ -15,7 +15,7 @@ async def sendfiles():
     raw = redact_sensitive(raw)
 
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
-        json.dump(redact(raw), stream, ensure_ascii=False, indent=2)
+        json.dump(raw, stream, ensure_ascii=False, indent=2)
         path = Path(stream.name)
     try:
         await client.bot.send_file(
