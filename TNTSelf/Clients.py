@@ -46,8 +46,12 @@ class MultiClients:
 
     async def create_client(self, name, session_string):
         account_id = int(str(name).rsplit("-", 1)[-1])
-        if account_id in self.clients:
-            return self.clients[account_id]
+        existing = self.clients.get(account_id)
+        if existing and existing.is_connected():
+            return existing
+        if existing:
+            self.clients.pop(account_id, None)
+            await existing.disconnect()
         telegram_client = TelegramClient(
             StringSession(session_string), config.APIID, config.APIHASH, loop=self.loop
         )
