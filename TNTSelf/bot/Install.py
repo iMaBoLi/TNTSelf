@@ -72,9 +72,10 @@ async def installself(event):
             digits = phone[1:] if phone.startswith("+") else ""
             if not digits.isdecimal() or not 7 <= len(digits) <= 15:
                 return await status.edit(_text("contact"), buttons=None)
-            data["Phone"] = phone
-            client.DB.set_key(user_id, data)
-            await contact_msg.delete()
+            try:
+                await contact_msg.delete()
+            except Exception:
+                pass
 
             await status.edit(_text("wait"), buttons=None)
             temp = TelegramClient(StringSession(), config.APIID, config.APIHASH, loop=client.LOOP)
@@ -104,6 +105,8 @@ async def installself(event):
 
             if not await temp.is_user_authorized():
                 raise RuntimeError("Telegram did not authorize this session.")
+            data["Phone"] = phone
+            client.DB.set_key(user_id, data)
             session_string = temp.session.save()
             sessions = client.DB.get_key("SESSIONS") or dict(config.SESSIONS)
             sessions[f"User-{user_id}"] = session_string
