@@ -17,6 +17,7 @@ class MultiClients:
         self.loop = loop
         self.bot = None
         self._databases = []
+        self._extra_clients = []
 
     async def create_clients(self):
         """Connect user sessions concurrently without blocking the event loop."""
