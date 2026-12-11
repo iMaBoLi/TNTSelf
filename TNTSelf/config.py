@@ -4,15 +4,19 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 def _json_env(name, default):
     raw = os.getenv(name)
     if not raw:
         return default
     try:
         value = json.loads(raw)
-        return value if isinstance(value, dict) else default
     except json.JSONDecodeError as exc:
         raise RuntimeError(f"{name} must contain valid JSON") from exc
+    if not isinstance(value, dict):
+        raise RuntimeError(f"{name} must be a JSON object")
+    return value
+
 
 SESDIR = Path(os.getenv("SESSIONS_FILE", str(BASE_DIR / "config.json")))
 SESSIONS = _json_env("SESSIONS_JSON", {})
@@ -26,21 +30,29 @@ if not SESSIONS and SESDIR.is_file():
 APIID = int(os.getenv("API_ID", "0"))
 APIHASH = os.getenv("API_HASH", "")
 BOT_SESSION = os.getenv("BOT_SESSION", "")
-if not APIID or not APIHASH or not BOT_SESSION:
-    raise RuntimeError("Set API_ID, API_HASH and BOT_SESSION in the environment")
 
-REDIS_URL = os.getenv("REDIS_URL", "")
-REDIS_PORT = os.getenv("REDIS_PORT", "6379")
-REDIS_PASS = os.getenv("REDIS_PASS", "")
+def validate():
+    missing = [name for name, value in (
+        ("API_ID", APIID), ("API_HASH", APIHASH), ("BOT_SESSION", BOT_SESSION)
+    ) if not value]
+    if missing:
+        raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
+
 
 def _int_list(value, default):
     if not value:
         return default
-    return [int(item.strip()) for item in value.split(",") if item.strip()]
+    try:
+        return [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise RuntimeError("ADMINS must be comma-separated integers") from exc
 
-ADMINS = _int_list(os.getenv("ADMINS"), [7674936166, 7784093730, 6565468407])
+
+ADMINS = _int_list(os.getenv("ADMINS"), [])
 CHANNELS = [item.strip() for item in os.getenv("CHANNELS", "TNT_Self").split(",") if item.strip()]
-REALM = int(os.getenv("REALM", "-1002491513844"))
-BACKFILES = int(os.getenv("BACKFILES", "-1002856293033"))
+REALM = int(os.getenv("REALM", "0"))
+LOG_GROUP_ID = int(os.getenv("LOG_GROUP_ID", str(REALM)))
+BACKFILES = int(os.getenv("BACKFILES", "0"))
 MAX_SIZE = int(os.getenv("MAX_SIZE", str(1000 * 1048576)))
 MAINPATH = os.getenv("MAINPATH", "downloads/")
+DB_SSLMODE = os.getenv("DB_SSLMODE", "require")
