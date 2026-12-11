@@ -1,32 +1,31 @@
 # Changelog
 
-## 1.12.0 — Manager bot rewrite, English UI and diagnostics
+## 1.12.0 — Manager Bot, English UI and Diagnostics
 
-- Rebuild the helper/manager bot modules with consistent callback routing and safer user flows.
-- Rewrite self installation: validate the shared phone contact, request Telegram login code, support 2FA, handle Telegram flood/invalid-code errors, and always close temporary clients.
-- Persist newly installed user StringSessions in PostgreSQL so they survive Railway restarts; retain optional JSON-file persistence for local deployments.
-- Initialize the global database once before loading user sessions; avoid resetting the database during client initialization.
-- Restrict administrative callbacks and sensitive session/database exports to configured admins.
-- Remove unsafe eval-based parsing from user and admin input flows.
-- Improve user expiry accounting, session-disconnect handling, reconnect behavior, uninstall cleanup and manager menus.
+- Rebuild the manager bot interface with consistent menus, callback handling and safer user flows.
+- Rewrite Self installation with phone-contact validation, Telegram login codes, 2FA support and clearer error handling.
+- Persist newly installed StringSessions in PostgreSQL so they survive Railway restarts; retain optional JSON-file persistence for local deployments.
+- Improve account expiry tracking, session reconnection, uninstall cleanup and administrator tools.
+- Restrict administrative callbacks and sensitive session/database exports to configured administrators.
 - Redact session strings and credentials from database exports and scheduled backups.
-- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.\n- Redesign the Ping plugin with API response timing, uptime and a clear online status display.\n- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.\n- Remove the tests directory and simplify the CI workflow to Python compilation checks.\n- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.
-- Redesign the Ping plugin with API response timing, uptime and a clear online status display.
-- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.
-- Remove the tests directory and simplify the CI workflow to Python compilation checks.
-- Rewrite help, settings, panel, pricing, purchase and backup screens.
-- Update README and Railway deployment documentation.
+- Translate all manager-bot messages, prompts, buttons and status notifications into English.
+- Standardize message styling, icons, headings and separators across the manager bot.
+- Redesign the Ping plugin with Telegram API response timing, uptime and online status.
+- Rename `Usages.py` to `Usage.py` and rebuild it with server resource information, file utilities, network diagnostics and administrator-only execution tools.
+- Add Ping and Usage to the Help Center.
+- Remove the `tests` directory and update the CI workflow to compile Python modules without a test-suite step.
+- Update the README and Railway deployment documentation.
 
-## 1.9.0 — Railway preparation
+## 1.9.0 — Railway Preparation
 
 - Replace startup flow with asynchronous bot and user-session initialization.
 - Remove Redis configuration, adapter and runtime dependency; PostgreSQL is the Railway database.
-- Require DATABASE_URL on Railway to prevent accidental use of ephemeral SQLite.
-- Report plugin import failures, including the exception and traceback, to LOG_GROUP_ID.
+- Require `DATABASE_URL` on Railway to prevent accidental use of ephemeral SQLite.
+- Report plugin import failures, including the exception and traceback, to `LOG_GROUP_ID`.
 - Replace fragile private MTProto transfer code with Telethon's supported upload/download API and 512 KiB maximum chunks.
 - Harden helper, HTTP, YouTube, news scraper, collage and utility edge cases.
-- Add static syntax and repository regression checks.
+- Add a GitHub Actions workflow for Python syntax compilation.
 
-### Deployment notes
+### Deployment Notes
 
-Set API_ID, API_HASH, BOT_SESSION, DATABASE_URL and LOG_GROUP_ID in Railway. SESSIONS_JSON is optional for initial user sessions; newly installed sessions are stored in PostgreSQL. Attach a Volume at /data and set MAINPATH=/data/downloads/.
+Set `API_ID`, `API_HASH`, `BOT_SESSION`, `DATABASE_URL` and `LOG_GROUP_ID` in Railway. `SESSIONS_JSON` is optional for initial user sessions; newly installed sessions are stored in PostgreSQL. Attach a Volume at `/data` and set `MAINPATH=/data/downloads/`.
