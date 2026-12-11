@@ -16,11 +16,11 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "ping": (
         "⚡ **{STR} PING**\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n"
+        "⊱┈──────╌ ❈ ╌──────┈⊰\n"
         "📡 **{STR} RESPONSE:**  `{ping} ms`\n"
         "⏱ **{STR} UPTIME:**  `{uptime}`\n"
         "🟢 **{STR} STATUS:**  `Online`\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈"
+        "⊱┈──────╌ ❈ ╌──────┈⊰"
     ),
     "checking": "⏳ **{STR} Checking Telegram connection...**",
 }
