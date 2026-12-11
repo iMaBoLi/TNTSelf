@@ -1,63 +1,62 @@
 # Deploy TNTSelf on Railway
 
-## 1. Create the database
+## 1. Create PostgreSQL
 
 1. Open your Railway project.
 2. Select **New → Database → PostgreSQL**.
-3. Wait until PostgreSQL is provisioned.
-4. In the TNTSelf service, add a reference variable:
+3. In the TNTSelf service, add a reference variable:
    `DATABASE_URL=${{Postgres.DATABASE_URL}}`
    Replace `Postgres` with the exact name of your database service.
 
-The application creates the `TNTDB` table automatically on first startup.
+The application creates the `TNTDB` table automatically.
 
 ## 2. Configure the bot service
 
-Connect this repository to a Railway service and deploy from the `railway` branch. Railway detects the root `Dockerfile`.
+Connect this repository to a Railway service and deploy the `railway` branch. Railway detects the root Dockerfile.
 
-Set these variables in the TNTSelf service:
+Required variables:
 
-- `API_ID`: Telegram API ID
-- `API_HASH`: Telegram API hash
-- `BOT_SESSION`: bot Telethon StringSession
-- `SESSIONS_JSON`: JSON object containing user session strings
-- `DATABASE_URL`: reference to PostgreSQL's `DATABASE_URL`
-- `LOG_GROUP_ID`: Telegram group ID for plugin failure reports and runtime diagnostics
-- `TRANSFER_PART_SIZE_KB`: optional transfer chunk size (default `512` KiB)
-- `MAINPATH`: `/data/downloads/`
+- `API_ID`: Telegram API ID.
+- `API_HASH`: Telegram API hash.
+- `BOT_SESSION`: StringSession for the manager bot.
+- `DATABASE_URL`: Railway PostgreSQL reference.
+- `LOG_GROUP_ID`: Telegram group ID for plugin and runtime error reports.
 
-Do not put real credentials in Git or in the Docker image.
+Optional variables:
 
-Example `SESSIONS_JSON` shape (replace the placeholder with actual session strings):
+- `SESSIONS_JSON`: JSON object with pre-existing user sessions. New sessions created from the manager bot are saved in PostgreSQL and restored on restart.
+- `ADMINS`: comma-separated Telegram user IDs allowed to use admin tools.
+- `CHANNELS`: comma-separated subscription channel usernames.
+- `REALM`: main log/startup chat ID.
+- `BACKFILES`: private Telegram chat/channel for redacted database snapshots.
+- `MAINPATH`: download directory; use `/data/downloads/`.
+- `MAX_SIZE`: maximum media size in bytes.
+- `DB_SSLMODE`: PostgreSQL SSL mode; default `require`.
 
-```json
-{"User-123456789":"YOUR_TELETHON_SESSION"}
-```
+Do not commit credentials, StringSessions, or real environment files.
 
-## 3. Persist downloaded files
+## 3. Persistent files
 
-Add a Railway Volume to the TNTSelf service and mount it at:
+Attach a Railway Volume to the TNTSelf service and mount it at `/data`. Downloads are stored under `/data/downloads/`. PostgreSQL stores account settings, expiry information and installed user sessions.
 
-```
-/data
-```
+## 4. Install a user session
 
-The container stores downloads under `/data/downloads/`. PostgreSQL stores bot settings and user data; the Volume stores downloaded media.
+A user opens the manager bot, chooses **Install Self**, and shares their own Telegram phone contact using Telegram's contact button. The bot requests the login code and, when enabled, the account's 2FA password. The resulting session is stored in PostgreSQL.
 
-## 4. Deploy
+Never share login codes or 2FA passwords with anyone. Treat the manager bot and its configured administrators as trusted operators because session credentials provide account access.
 
-Deploy the `railway` branch. The Docker image starts the bot with:
+## 5. Start and health checks
+
+The container runs:
 
 ```bash
 python -m TNTSelf
 ```
 
-This is a background Telegram worker, so it does not need a public HTTP domain or a web health-check endpoint.
+TNTSelf is a background Telegram worker; it does not require a public HTTP domain. Startup plugin errors are written to the application log and forwarded to `LOG_GROUP_ID`.
 
-## Version 1.9.0
+## Version
 
-The `VERSION` file and `TNTSelf.__version__` identify this release. Review `CHANGELOG.md` before deploying. Redis is not used or required.
+The canonical version is stored in `VERSION` and mirrored by `TNTSelf.__version__` and the Docker image. See `CHANGELOG.md`.
 
-## Local development
-
-Without `DATABASE_URL`, the database adapter uses a local SQLite file named `TNTSELF.db`. For Railway, always set `DATABASE_URL` so PostgreSQL is selected.
+Redis is not used or required. Local development may use SQLite when `DATABASE_URL` is absent; Railway must always use PostgreSQL.
