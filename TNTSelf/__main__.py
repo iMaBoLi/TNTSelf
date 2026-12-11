@@ -49,7 +49,7 @@ async def main():
     if not client.clients:
         client.LOGS.warning("No user sessions connected; check SESSIONS_JSON")
 
-    await functions.add_vars()
+    functions.add_vars()
     await client.add_custom_vars()
 
     main_failures = await _load_and_report(client.PLUGINS, "User")
