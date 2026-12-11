@@ -15,16 +15,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Keep dependencies in a separate layer and cache downloaded wheels between builds.
 COPY requirements.txt .
-RUN --mount=type=cache,target=/root/.cache/pip \
+RUN --mount=type=cache,id=tntself-pip-cache,target=/root/.cache/pip \
     python -m pip install -r requirements.txt
 
 COPY . .
 
-# Fail during build instead of entering a crash/restart loop at runtime.
 RUN python -m compileall -q TNTSelf
-
 RUN mkdir -p /data/downloads
 
 CMD ["python", "-m", "TNTSelf"]
