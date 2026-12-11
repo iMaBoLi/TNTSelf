@@ -15,8 +15,7 @@ async def _load_and_report(files, label):
         for name, details in failures.items():
             client.LOGS.error("Plugin %s failed: %s", name, details["error"])
         await functions.report_plugin_failures(
-            client.bot,
-            {f"{label}/{name}": details for name, details in failures.items()},
+            client.bot, {f"{label}/{name}": item for name, item in failures.items()},
             config.LOG_GROUP_ID or config.REALM,
         )
     return failures
@@ -26,12 +25,11 @@ async def setup_selfs():
     try:
         info = await client.bot.get_me()
         client.bot.me = info
-        users = "".join(f"**•** `{userid}`\n" for userid in client.clients)
+        users = "".join(f"• `{user_id}`\n" for user_id in client.clients)
         message = client.STRINGS["setup"].format(
             client.functions.mention(info), users, client.__version__
         )
-        target = config.REALM or info.id
-        await client.bot.send_message(target, message)
+        await client.bot.send_message(config.REALM or info.id, message)
     except Exception:
         client.LOGS.exception("Could not send startup message")
 
@@ -41,27 +39,30 @@ async def main():
     client.LOGS.info("Starting TNTSelf %s", client.__version__)
     client.LOGS.info("Python %s | Telethon %s", platform.python_version(), telethon_version)
 
-    # Connect the main bot first: it is also the diagnostics transport.
     await client.bot.start()
     client.LOGS.info("Main bot connected")
 
+    functions.add_vars()
+    # Database-backed sessions survive Railway restarts and environment changes.
+    stored_sessions = client.DB.get_key("SESSIONS") or {}
+    if isinstance(stored_sessions, dict):
+        config.SESSIONS.update(stored_sessions)
+    client.sessions = config.SESSIONS
+
     await client.create_clients()
     if not client.clients:
-        client.LOGS.warning("No user sessions connected; check SESSIONS_JSON")
+        client.LOGS.warning("No user sessions connected; check SESSIONS_JSON or database")
 
-    functions.add_vars()
     await client.add_custom_vars()
-
     main_failures = await _load_and_report(client.PLUGINS, "User")
     bot_failures = await _load_and_report(client.bot.PLUGINS, "Bot")
 
     await setup_selfs()
     client.scheduler.start()
     client.LOGS.info(
-        "Startup complete | user plugins failed=%s | bot plugins failed=%s",
+        "Startup complete | user plugin failures=%s | bot plugin failures=%s",
         len(main_failures), len(bot_failures)
     )
-
     try:
         await client._run_all_clients()
     finally:
