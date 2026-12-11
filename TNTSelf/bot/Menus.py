@@ -2,7 +2,7 @@ from telethon import Button
 from TNTSelf import client
 from .common import user_data
 
-SEPARATOR = "┈━━══━━┈"
+SEPARATOR = "⊱┈──────╌ ❈ ╌──────┈⊰"
 
 
 def convert_expire(minutes):
