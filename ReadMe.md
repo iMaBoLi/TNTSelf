@@ -119,10 +119,23 @@ The application runs as a background Telegram worker and does not need a public 
 
 ## Administration
 
-- `/panel` — administrator panel.
+Manager bot commands:
+
+- `/panel` — open the administrator panel.
 - `/user` — open a user's management panel.
+- `/setting` — configure personal settings and time zone.
 - `/reload` — reload event handlers and plugins.
 - `/id` — show your Telegram user ID.
+
+Userbot diagnostics (administrator-only commands):
+
+- `.Ping` — show Telegram API response time and uptime.
+- `.Usage` — show server uptime, memory, disk and platform details.
+- `.Logs`, `.Ls`, `.File`, `.Cat` — inspect and export server files.
+- `.STest` — measure server network performance.
+- `.Run` and `.Sh` — execute Python or shell commands on the host. These commands grant remote code execution and must only be available to trusted administrators.
+
+The manager bot interface and its prompts are written in English.
 
 Sensitive admin actions and session/database exports are restricted to IDs in `ADMINS`.
 
