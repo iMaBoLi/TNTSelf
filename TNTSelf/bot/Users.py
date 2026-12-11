@@ -9,18 +9,18 @@ from .Menus import user_menu, selfinfo_menu, convert_expire
 from .common import is_admin, parse_positive_minutes, user_data, redact_sensitive
 
 STRINGS = {
-    "getid": "شناسهٔ عددی کاربر را ارسال کنید:",
-    "getadd": "چند دقیقه اعتبار به کاربر `{user_id}` اضافه شود؟",
-    "getdel": "چند دقیقه از اعتبار کاربر `{user_id}` کم شود؟",
-    "user": "👤 **مدیریت کاربر**\nشناسه: `{user_id}`",
-    "selfinfo": "📊 **اطلاعات حساب کاربر**\nشناسه: `{user_id}`",
-    "badnumber": "عدد نامعتبر است؛ فقط عدد صحیح مثبت ارسال کنید.",
-    "cancel": "عملیات لغو شد.",
-    "done": "عملیات انجام شد. اعتبار فعلی: `{expire}`",
-    "session": "🔐 **سشن حساب کاربر {user_id}:**\n\n`{session}`",
-    "no_session": "برای این کاربر سشنی ذخیره نشده است.",
-    "bot_session": "🤖 **سشن ربات اختصاصی کاربر {user_id}:**\n\n`{session}`",
-    "no_bot": "برای این حساب سشن ربات اختصاصی ثبت نشده است.",
+    "getid": "Send the user’s numeric Telegram ID:",
+    "getadd": "How many minutes should be added to user `{user_id}`?",
+    "getdel": "How many minutes should be deducted from user `{user_id}`?",
+    "user": "👤 **User Management**\nID: `{user_id}`",
+    "selfinfo": "📊 **User Account Details**\nID: `{user_id}`",
+    "badnumber": "Invalid amount. Send a positive whole number.",
+    "cancel": "Operation cancelled.",
+    "done": "Operation completed. Remaining time: `{expire}`",
+    "session": "🔐 **User Session {user_id}:**\n\n`{session}`",
+    "no_session": "No user session is stored for this account.",
+    "bot_session": "🤖 **Custom Bot Session {user_id}:**\n\n`{session}`",
+    "no_bot": "No custom bot session is stored for this account.",
 }
 
 
@@ -53,7 +53,7 @@ async def userpanel(event):
 
 async def _change_expiry(event, adding):
     if not is_admin(event.sender_id):
-        return await event.answer("دسترسی مدیر لازم است.", alert=True)
+        return await event.answer("Administrator access is required.", alert=True)
     user_id = int(event.data_match.group(1).decode("utf-8"))
     prompt_key = "getadd" if adding else "getdel"
     value = await _ask(event, client.getstrings(STRINGS)[prompt_key].format(user_id=user_id))
@@ -69,7 +69,7 @@ async def _change_expiry(event, adding):
     try:
         await client.bot.send_message(
             user_id,
-            f"اعتبار شما {'افزایش' if adding else 'کاهش'} یافت. اعتبار فعلی: {convert_expire(data['Expires'])}"
+            f"Your subscription time {'increased' if adding else 'decreased'}  . Remaining time: {convert_expire(data['Expires'])}"
         )
     except Exception:
         pass
@@ -101,7 +101,7 @@ async def get_session(event):
         return await event.answer(client.getstrings(STRINGS)["no_session"], alert=True)
     # Send the credential only in a private admin chat; never expose it in a group.
     if not event.is_private:
-        return await event.answer("برای حفظ امنیت، این اطلاعات را در گفت‌وگوی خصوصی با ربات دریافت کنید.", alert=True)
+        return await event.answer("For security, request this information in a private chat with the bot.", alert=True)
     await event.respond(client.getstrings(STRINGS)["session"].format(user_id=user_id, session=session))
 
 
@@ -113,7 +113,7 @@ async def get_bot_session(event):
     if not session:
         return await event.answer(client.getstrings(STRINGS)["no_bot"], alert=True)
     if not event.is_private:
-        return await event.answer("برای حفظ امنیت، این اطلاعات را در گفت‌وگوی خصوصی با ربات دریافت کنید.", alert=True)
+        return await event.answer("For security, request this information in a private chat with the bot.", alert=True)
     await event.respond(client.getstrings(STRINGS)["bot_session"].format(user_id=user_id, session=session))
 
 
@@ -123,8 +123,8 @@ async def get_favorites(event):
     telegram_client = client.clients.get(user_id)
     commands = getattr(telegram_client, "COMMANDS", client.COMMANDS) if telegram_client else client.COMMANDS
     top = sorted(commands.values(), key=lambda item: item.get("count", 0), reverse=True)[:10]
-    result = "\n".join(item.get("command", "") for item in top if item.get("command")) or "داده‌ای موجود نیست."
-    await event.respond(f"⭐ دستورات پرکاربرد کاربر `{user_id}`\n\n{result}")
+    result = "\n".join(item.get("command", "") for item in top if item.get("command")) or "No data available."
+    await event.respond(f"⭐ Top Commands for User `{user_id}`\n\n{result}")
 
 
 @client.Callback(data=r"GetSelfDB:(\d+)", onlysubs=False, onlyadmins=True)
@@ -132,12 +132,12 @@ async def get_self_db(event):
     user_id = int(event.data_match.group(1).decode("utf-8"))
     telegram_client = client.clients.get(user_id)
     if not telegram_client:
-        return await event.answer("سلف این کاربر فعال نیست.", alert=True)
+        return await event.answer("This user’s Self session is not active.", alert=True)
     payload = json.dumps(redact_sensitive(telegram_client.DB.cache), ensure_ascii=False, indent=2)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
         stream.write(payload)
         path = stream.name
     try:
-        await event.respond(f"🗂 دیتابیس سلف `{user_id}`", file=path)
+        await event.respond(f"🗂 Self Database `{user_id}`", file=path)
     finally:
         Path(path).unlink(missing_ok=True)
