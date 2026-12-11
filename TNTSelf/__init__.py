@@ -1,59 +1,51 @@
-from TNTSelf.Clients import MultiClients
-from TNTSelf.config import SESSIONS
+import asyncio
+import glob
+import logging
+import os
+from logging.handlers import RotatingFileHandler
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from telethon import TelegramClient
 from telethon.sessions import StringSession
+
 from TNTSelf import config
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
-import asyncio
-from logging import INFO, WARNING, getLogger, basicConfig, FileHandler, StreamHandler
-from traceback import format_exc
-import sys
-import glob
-import os
+from TNTSelf.Clients import MultiClients
 
-__version__ = "1.8.5"
+__version__ = (os.getenv("TNTSelf_VERSION") or "1.9.0").strip()
 
-if os.path.exists("TNT.log"):
-    os.remove("TNT.log")
-
-LOGS = getLogger("TNTSelf")
-basicConfig(
-    format="%(asctime)s | %(message)s",
-    level=INFO,
-    datefmt="%H:%M",
-    handlers=[FileHandler("TNT.log"), StreamHandler()],
-)
+LOGS = logging.getLogger("TNTSelf")
+LOGS.setLevel(logging.INFO)
+LOGS.propagate = False
+if not LOGS.handlers:
+    formatter = logging.Formatter("%(asctime)s | %(levelname)s | %(message)s")
+    file_handler = RotatingFileHandler("TNT.log", maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8")
+    stream_handler = logging.StreamHandler()
+    file_handler.setFormatter(formatter)
+    stream_handler.setFormatter(formatter)
+    LOGS.addHandler(file_handler)
+    LOGS.addHandler(stream_handler)
 
 loop = asyncio.new_event_loop()
 asyncio.set_event_loop(loop)
 
-LOGS.info("• Login To Accounts ...")
+config.validate()
 
-client = MultiClients(sessions=SESSIONS, logger=LOGS, loop=loop)
-
-if not client.clients:
-    LOGS.error("• Sorry, Nothing Account For Setup!")
-
-LOGS.info("• Logins To Accounts Was Completed!")
-
-LOGS.info("• Login To Bot ...")
-
+client = MultiClients(sessions=config.SESSIONS, logger=LOGS, loop=loop)
 client.bot = TelegramClient(
-    session=StringSession(config.BOT_SESSION),
-    api_id=config.APIID,
-    api_hash=config.APIHASH,
-    loop=loop
-).start()
-
-LOGS.info("• Logins To Bot Was Completed!")
+    StringSession(config.BOT_SESSION),
+    config.APIID,
+    config.APIHASH,
+    loop=loop,
+)
 
 client.LOOP = loop
-client.scheduler = AsyncIOScheduler(event_loop=loop)
-getLogger("apscheduler").setLevel(WARNING)
+client.scheduler = AsyncIOScheduler(event_loop=loop, timezone="Asia/Tehran")
+logging.getLogger("apscheduler").setLevel(logging.WARNING)
 client.ADMINS = config.ADMINS
 client.BACKFILES = config.BACKFILES
+client.REALM = config.REALM
 client.LOGS = LOGS
-client.PLUGINS = sorted(glob.glob(f"TNTSelf/plugins/*.py"))
-client.PLUGINS += sorted(glob.glob(f"TNTSelf/plugins/games/*.py"))
-client.bot.PLUGINS = sorted(glob.glob(f"TNTSelf/bot/*.py"))
+client.PLUGINS = sorted(glob.glob("TNTSelf/plugins/*.py"))
+client.PLUGINS += sorted(glob.glob("TNTSelf/plugins/games/*.py"))
+client.bot.PLUGINS = sorted(glob.glob("TNTSelf/bot/*.py"))
 client.__version__ = __version__
