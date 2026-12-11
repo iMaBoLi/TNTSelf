@@ -68,7 +68,7 @@ def safe_filename(name: str) -> str:
 
 
 def redact_sensitive(value: Any, key: str = "") -> Any:
-    sensitive = ("session", "token", "password", "api_hash", "secret", "auth_key")
+    sensitive = ("session", "token", "password", "api_hash", "secret", "auth_key", "phone")
     if any(item in str(key).lower() for item in sensitive):
         return "[REDACTED]"
     if isinstance(value, dict):
