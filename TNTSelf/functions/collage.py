@@ -149,7 +149,6 @@ class PhotoCollage:
             image_index += row_count
             aspect_ratios = [img.width / img.height for img in row_images]
             total_aspect = sum(aspect_ratios)
-            row_height = random.randint(self.min_row_height, self.max_row_height)
             scale = (self.canvas_width - (row_count - 1) * self.image_spacing - 2 * self.padding) / total_aspect
             row_heights = int(scale)
             all_row_heights.append(row_heights)
@@ -170,4 +169,4 @@ class PhotoCollage:
                 x_offset += new_w + self.image_spacing
             y_offset += row_height + self.image_spacing
 
-        background.save(self.output_path, format="PNG", quality=95)
+        background.save(self.output_path, format="PNG", optimize=True)
