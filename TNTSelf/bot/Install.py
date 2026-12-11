@@ -2,7 +2,7 @@ import asyncio
 import time
 from traceback import format_exc
 
-from telethon import Button, TelegramClient, types
+from telethon import TelegramClient
 from telethon.errors import (
     PhoneCodeEmptyError, PhoneCodeExpiredError, PhoneCodeInvalidError,
     PhoneNumberBannedError, PhoneNumberFloodError, PhoneNumberInvalidError,
@@ -46,38 +46,15 @@ async def installself(event):
     if int(data.get("Expires", 0)) <= 0 and user_id not in client.ADMINS:
         return await event.answer(_text("no_expire"), alert=True)
 
+    phone = str(data.get("Phone") or "").strip()
+    if not data.get("PhoneVerified") or not phone:
+        return await event.answer("First send /start and verify your phone number using Telegram's contact button.", alert=True)
+
     status = None
     temp = None
     try:
         async with client.bot.conversation(event.chat_id, timeout=240, exclusive=True) as conv:
-            # Conversation must send each prompt itself so get_response() can track it.
-            status = await conv.send_message(_text("phone"), buttons=[
-                [Button.request_phone("Share Phone Number", resize=True, single_use=True)],
-            ])
-            contact_msg = await conv.get_response()
-            if (contact_msg.raw_text or "").strip().lower() == "/cancel":
-                return await status.edit(_text("cancel"), buttons=None)
-            media = getattr(contact_msg, "media", None)
-            if isinstance(media, types.MessageMediaContact):
-                contact = media
-                if contact.user_id != user_id or contact_msg.sender_id != user_id:
-                    return await status.edit(_text("contact"), buttons=None)
-                phone = str(contact.phone_number or "").strip()
-            else:
-                phone = (contact_msg.raw_text or "").strip()
-                phone = phone.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
-                phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
-            if phone and not phone.startswith("+"):
-                phone = "+" + phone
-            digits = phone[1:] if phone.startswith("+") else ""
-            if not digits.isdecimal() or not 7 <= len(digits) <= 15:
-                return await status.edit(_text("contact"), buttons=None)
-            try:
-                await contact_msg.delete()
-            except Exception:
-                pass
-
-            await status.edit(_text("wait"), buttons=None)
+            status = await conv.send_message(_text("wait"), buttons=None)
             temp = TelegramClient(StringSession(), config.APIID, config.APIHASH, loop=client.LOOP)
             await temp.connect()
             sent_code = await temp.send_code_request(phone)
