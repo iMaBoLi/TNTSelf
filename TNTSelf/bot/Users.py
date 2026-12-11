@@ -27,7 +27,7 @@ STRINGS = {
 async def _ask(event, prompt):
     async with client.bot.conversation(event.chat_id, timeout=120, exclusive=True) as conv:
         message = await event.respond(prompt)
-        response = await conv.get_response(message)
+        response = await conv.get_response()
         value = (response.raw_text or "").strip()
         await response.delete()
         return value
