@@ -18,6 +18,9 @@ class MultiClients:
         self.bot = None
         self._databases = []
         self._extra_clients = []
+        self._command_handlers = {}
+        self._event_handlers = {}
+        self._runtime_started = False
 
     async def create_clients(self):
         async def connect_one(name, session_string):
@@ -65,6 +68,9 @@ class MultiClients:
                 raise RuntimeError("The new session is not authorized")
             self.clients[account_id] = telegram_client
             await self._add_custom_vars(telegram_client)
+            self._bind_registered_handlers(telegram_client)
+            if self._runtime_started:
+                asyncio.create_task(telegram_client.run_until_disconnected())
             return telegram_client
         except Exception:
             self.logger.error("Could not create session %s:\n%s", name, format_exc())
@@ -75,6 +81,15 @@ class MultiClients:
                 await custom_bot.disconnect()
             await telegram_client.disconnect()
             return None
+
+    def _bind_registered_handlers(self, telegram_client):
+        from telethon import events
+        for wrapper, pattern, kwargs, allowedits in self._command_handlers.values():
+            telegram_client.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
+            if allowedits:
+                telegram_client.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
+        for wrapper, event in self._event_handlers.values():
+            telegram_client.add_event_handler(wrapper, event)
 
     def on(self, event):
         def decorator(func):
@@ -92,12 +107,15 @@ class MultiClients:
                         )
                     except Exception:
                         self.logger.exception("Could not forward event error")
+            key = (func.__module__, func.__qualname__)
+            self._event_handlers[key] = (wrapper, event)
             for telegram_client in self.clients.values():
                 telegram_client.add_event_handler(wrapper, event)
             return wrapper
         return decorator
 
     async def _run_all_clients(self):
+        self._runtime_started = True
         active = [item for item in [self.bot, *self.clients.values()] if item]
         await asyncio.gather(*(item.run_until_disconnected() for item in active))
 
