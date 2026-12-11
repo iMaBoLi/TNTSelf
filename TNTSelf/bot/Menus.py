@@ -1,117 +1,89 @@
-from TNTSelf import client
 from telethon import Button
-import json
+from TNTSelf import client
+from .common import user_data
 
-ESPACE = "┈━━══━━┈"
+SEPARATOR = "┈━━══━━┈"
+
 
 def convert_expire(minutes):
+    minutes = max(0, int(minutes or 0))
     days, minutes = divmod(minutes, 1440)
     hours, minutes = divmod(minutes, 60)
     parts = []
-    if days: parts.append(f"{days} Day")
-    if hours: parts.append(f"{hours} Hour")
-    if minutes: parts.append(f"{minutes} Minute")
-    return " | ".join(parts) if parts else "0 Days"
+    if days:
+        parts.append(f"{days} روز")
+    if hours:
+        parts.append(f"{hours} ساعت")
+    if minutes:
+        parts.append(f"{minutes} دقیقه")
+    return " | ".join(parts) if parts else "۰ دقیقه"
 
-def main_menu(userid):
-    data = client.DB.get_key(userid)
-    expire = data["Expires"]
-    strexpire = convert_expire(expire)
-    runned = data["Runned"]
+
+def main_menu(user_id):
+    data = user_data(user_id)
+    expires = max(0, int(data.get("Expires", 0)))
+    running = bool(data.get("Runned")) and int(user_id) in client.clients
     menu = [
-        [Button.inline("🤨 WTF?!", data="WTF", color="blue")],
-        [Button.inline("📘 Self Help", data="UsersHelp", color="blue"), Button.inline("💎 Expire Pricing", data="ExpirePrice", color="blue")],
-        [Button.inline("🛒 Purchase Expire", data="BuyExpire", color="green")],
-        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:2", color="blue")],
+        [Button.inline("🤨 درباره TNT Self", data="WTF", color="blue")],
+        [Button.inline("📘 راهنمای سلف", data="UsersHelp", color="blue"),
+         Button.inline("💎 تعرفه‌ها", data="ExpirePrice", color="blue")],
+        [Button.inline("🛒 خرید اعتبار", data="BuyExpire", color="green")],
+        [Button.inline(f"🕒 اعتبار: {convert_expire(expires)}", data="BotEmpty:expire", color="blue")],
     ]
-    if runned and userid in client.clients:
-        runnedbts = [
-            [Button.inline(ESPACE, data="BotEmpty:3")],
-            [Button.inline("✅ Self is Active", data="BotEmpty:4", color="green"), Button.inline("❌ Uninstall Self", data="UninstallSelf", color="red")],
-        ]
-        for rnbts in runnedbts:
-            menu.append(rnbts)
-    elif expire:
-        expbts = [
-            [Button.inline(ESPACE, data="BotEmpty:5")],
-            [Button.inline("📦 Install Self", data="InstallSelf", color="green")],
-        ]
-        for exbt in expbts:
-            menu.append(exbt)
+    if running:
+        menu.extend([
+            [Button.inline(SEPARATOR, data="BotEmpty:separator")],
+            [Button.inline("✅ سلف فعال است", data="BotEmpty:active", color="green"),
+             Button.inline("❌ حذف سلف", data="UninstallSelf", color="red")],
+        ])
+    elif expires > 0:
+        menu.extend([
+            [Button.inline(SEPARATOR, data="BotEmpty:separator")],
+            [Button.inline("📦 نصب / راه‌اندازی سلف", data="InstallSelf", color="green")],
+        ])
     return menu
 
-def user_menu(userid):
-    data = client.DB.get_key(userid)
-    expire = data["Expires"]
-    strexpire = convert_expire(expire)
-    runned = "✔️" if data["Runned"] else "✖️"
-    rcolor = "green" if data["Runned"] else "red"
+
+def user_menu(user_id):
+    data = user_data(user_id)
+    running = bool(data.get("Runned"))
     menu = [
-        [Button.inline(f"🕒 Expire: ( {strexpire} )", data="BotEmpty:6", color="blue")],
-        [Button.inline(f"⚙️ Running: ( {runned} )", data="BotEmpty:7", color=rcolor)],
-        [Button.inline(ESPACE, data="BotEmpty:8")],
-        [Button.inline("➕ Add Expire", data=f"AddExpire:{userid}"), Button.inline("➖ Remove Expire", data=f"DelExpire:{userid}")],
+        [Button.inline(f"🕒 اعتبار: {convert_expire(data.get('Expires', 0))}", data="BotEmpty:expire")],
+        [Button.inline(f"⚙️ وضعیت اجرا: {'فعال' if running else 'غیرفعال'}", data="BotEmpty:running")],
+        [Button.inline(SEPARATOR, data="BotEmpty:separator")],
+        [Button.inline("➕ افزایش اعتبار", data=f"AddExpire:{user_id}"),
+         Button.inline("➖ کاهش اعتبار", data=f"DelExpire:{user_id}")],
+        [Button.inline("📊 اطلاعات حساب", data=f"SelfInfo:{user_id}")],
     ]
-    if data["Runned"]:
-        runnedbts = [
-            [Button.inline("📊 Self Info", data=f"SelfInfo:{userid}")],
-            [Button.inline(ESPACE, data="BotEmpty:9")],
-            [Button.inline("🚫 Uninstall Self", data=f"UninstallUserSelf:{userid}", color="red")],
-        ]
-        for rnbts in runnedbts:
-            menu.append(rnbts)
+    if running:
+        menu.append([Button.inline("🚫 حذف سلف", data=f"UninstallUserSelf:{user_id}", color="red")])
     return menu
 
-back_menu = [
-    [Button.inline("( 🔙 Back )", data="BackBotMenu", color="red")],
-]
 
-def selfinfo_menu(userid):
-    menu = [
-        [Button.inline("🔐 Session String", data=f"GetSessionString:{userid}")],
-        [Button.inline("🔐 Bot Session", data=f"GetBotSessionString:{userid}")],
-        [Button.inline("⭐ Favorite Commands", data=f"GetFavCmds:{userid}")],
-        [Button.inline("🗂 Self Database", data=f"GetSelfDB:{userid}")],
+back_menu = [[Button.inline("↩️ بازگشت", data="BackBotMenu", color="red")]]
+
+
+def selfinfo_menu(user_id):
+    return [
+        [Button.inline("🔐 سشن حساب", data=f"GetSessionString:{user_id}")],
+        [Button.inline("🤖 سشن ربات اختصاصی", data=f"GetBotSessionString:{user_id}")],
+        [Button.inline("⭐ دستورات پرکاربرد", data=f"GetFavCmds:{user_id}")],
+        [Button.inline("🗂 دیتابیس سلف", data=f"GetSelfDB:{user_id}")],
     ]
-    return menu
+
 
 def panel_menu():
-    menu = [
-        [Button.inline("👤 All Selfs", data="GetSELFS")],
-        [Button.inline("🧩 Full Database", data="GetDATABASE")],
-        [Button.inline("⭐ Favorites Commands", data="GetFAVCMDS")],
+    return [
+        [Button.inline("👤 کاربران و سلف‌ها", data="GetSELFS")],
+        [Button.inline("🧩 خروجی دیتابیس", data="GetDATABASE")],
+        [Button.inline("⭐ دستورات پرکاربرد", data="GetFAVCMDS")],
     ]
-    return menu
-    
-def setting_menu(userid):
-    menu = [
-        [Button.inline("🌐 Region", data=f"SetRegion:{userid}")],
-    ]
-    return menu
+
+
+def setting_menu(user_id):
+    return [[Button.inline("🌐 منطقه زمانی", data=f"SetRegion:{user_id}")]]
+
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
-    await event.answer(client.STRINGS["inline"]["Show"], alert=True)
-
-def deep_json_parse(data):
-    if isinstance(data, dict):
-        for key, value in list(data.items()):
-            if isinstance(value, str):
-                try:
-                    parsed_value = json.loads(value)
-                    data[key] = deep_json_parse(parsed_value)
-                except json.JSONDecodeError:
-                    continue
-            elif isinstance(value, (dict, list)):
-                data[key] = deep_json_parse(value)
-    elif isinstance(data, list):
-        for i in range(len(data)):
-            if isinstance(data[i], str):
-                try:
-                    parsed_value = json.loads(data[i])
-                    data[i] = deep_json_parse(parsed_value)
-                except json.JSONDecodeError:
-                    continue
-            elif isinstance(data[i], (dict, list)):
-                data[i] = deep_json_parse(data[i])
-    return data
+    await event.answer("این گزینه صرفاً برای نمایش وضعیت است.", alert=True)
