@@ -16,17 +16,17 @@ from .common import save_sessions, user_data
 
 
 STRINGS = {
-    "phone": "📱 **برای نصب سلف، شماره تلفن خود را با دکمهٔ زیر ارسال کنید.**\n\nشماره فقط برای ورود به تلگرام استفاده می‌شود.",
-    "contact": "❌ لطفاً شمارهٔ خودتان را با دکمهٔ اشتراک‌گذاری مخاطب ارسال کنید.",
-    "code": "🔐 **کد ورود تلگرام ارسال شد.**\n\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
-    "password": "🔒 **تأیید دومرحله‌ای فعال است.**\nرمز عبور 2FA را ارسال کنید. برای لغو /cancel را بفرستید.",
-    "cancel": "عملیات نصب لغو شد.",
-    "expired": "زمان انتظار تمام شد؛ دوباره از منوی نصب تلاش کنید.",
-    "already": "این حساب از قبل روی سرور فعال است.",
-    "no_expire": "برای نصب سلف ابتدا باید اعتبار حساب تهیه شود.",
-    "success": "✅ **نصب سلف با موفقیت انجام شد.**\n\nاکنون می‌توانید از حساب خود استفاده کنید.",
-    "failed": "❌ **نصب انجام نشد.**\n\n{reason}",
-    "wait": "⏳ در حال انجام عملیات؛ لطفاً کمی صبر کنید...",
+    "phone": "📱 **To install Self, share your phone number using the button below.**\n\nYour phone number is used only to sign in to Telegram.",
+    "contact": "❌ Please share your own phone number using Telegram’s contact button.",
+    "code": "🔐 **A Telegram login code has been sent.**\n\nSend the code with or without spaces. Send /cancel to stop.",
+    "password": "🔒 **Two-step verification is enabled.**\nSend your 2FA password. Send /cancel to stop.",
+    "cancel": "Installation cancelled.",
+    "expired": "The request timed out. Please start the installation again.",
+    "already": "This account is already active on the server.",
+    "no_expire": "You need an active subscription before installing Self.",
+    "success": "✅ **Self has been installed successfully.**\n\nYour account is now ready to use.",
+    "failed": "❌ **Installation failed.**\n\n{reason}",
+    "wait": "⏳ Processing your request. Please wait...",
 }
 
 
@@ -38,7 +38,7 @@ def _text(key, **values):
 async def installself(event):
     user_id = int(event.sender_id)
     if not event.is_private:
-        return await event.answer("نصب سلف فقط در گفت‌وگوی خصوصی با ربات امکان‌پذیر است.", alert=True)
+        return await event.answer("Self installation is available only in a private chat with the bot.", alert=True)
     data = user_data(user_id)
     if user_id in client.clients and client.clients[user_id].is_connected():
         return await event.answer(_text("already"), alert=True)
@@ -46,7 +46,7 @@ async def installself(event):
         return await event.answer(_text("no_expire"), alert=True)
 
     status = await event.respond(_text("phone"), buttons=[
-        [Button.request_phone("اشتراک‌گذاری شماره تلفن", resize=True, single_use=True)],
+        [Button.request_phone("Share Phone Number", resize=True, single_use=True)],
     ])
     temp = None
     try:
@@ -118,10 +118,10 @@ async def installself(event):
     except (PhoneNumberInvalidError, PhoneNumberBannedError, PhoneCodeInvalidError,
             PhoneCodeEmptyError, PhoneCodeExpiredError, PasswordHashInvalidError) as exc:
         client.LOGS.warning("Telegram login rejected for %s: %s", user_id, type(exc).__name__)
-        await status.edit(_text("failed", reason="شماره، کد یا رمز واردشده معتبر نیست."), buttons=main_menu(user_id))
+        await status.edit(_text("failed", reason="The phone number, login code, or password is invalid."), buttons=main_menu(user_id))
     except (PhoneNumberFloodError, FloodWaitError) as exc:
         wait = getattr(exc, "seconds", 0)
-        await status.edit(_text("failed", reason=f"تلگرام محدودیت موقت اعمال کرده است. {wait} ثانیه بعد دوباره تلاش کنید."), buttons=main_menu(user_id))
+        await status.edit(_text("failed", reason=f"Telegram has temporarily limited login attempts. {wait} seconds before trying again."), buttons=main_menu(user_id))
     except Exception as exc:
         client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
         try:
@@ -132,7 +132,7 @@ async def installself(event):
             )
         except Exception:
             client.LOGS.exception("Could not forward install error")
-        await status.edit(_text("failed", reason="خطای داخلی رخ داد؛ گزارش خطا برای مدیر ثبت شد."), buttons=main_menu(user_id))
+        await status.edit(_text("failed", reason="An internal error occurred. The administrator has been notified."), buttons=main_menu(user_id))
     finally:
         if temp is not None:
             await temp.disconnect()
