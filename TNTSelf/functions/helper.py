@@ -28,7 +28,7 @@ Button.inline = buttoninline
 
 
 def progress(event, download=False, upload=False, filename=None):
-    started = time.monotonic()
+    started = time.time()
     if download and not filename:
         media = getattr(event, "file", None)
         filename = getattr(media, "name", None)
@@ -55,7 +55,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
         client.STRINGS["progress"]["Up"] if upload else
         "Transferring"
     )
-    now = time.monotonic()
+    now = time.time()
     last_edit = getattr(event, "_tnt_progress_last_edit", 0.0)
     if current < total and now - last_edit < 2.5:
         return
