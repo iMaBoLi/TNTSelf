@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from telethon import Button, types
 from TNTSelf import client
@@ -68,7 +69,7 @@ async def startbot(event):
 
                     data["Phone"] = phone if phone.startswith("+") else "+" + phone
                     data["PhoneVerified"] = True
-                    data["PhoneVerifiedAt"] = int(__import__("time").time())
+                    data["PhoneVerifiedAt"] = int(time.time())
                     client.DB.set_key(user.id, data)
                     try:
                         await response.delete()
