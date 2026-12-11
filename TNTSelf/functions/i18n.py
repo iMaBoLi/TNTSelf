@@ -47,6 +47,7 @@ BOT_TRANSLATIONS = {
     "🗂 **Database export is ready.**": "🗂 **خروجی دیتابیس آماده است.**",
     "⭐ **Popular Commands:**\n\n{commands}": "⭐ **دستورات پرکاربرد:**\n\n{commands}",
     "📱 **To install Self, share your phone number using the button below.**\n\nYour phone number is used only to sign in to Telegram.": "📱 **برای نصب سلف‌بات، شماره تلفن خود را با دکمه زیر ارسال کنید.**\n\nشماره شما فقط برای ورود به تلگرام استفاده می‌شود.",
+    "📱 **Connect your Telegram account**\\n\\nShare your own number with the button below, or type it manually in international format (example: +989121234567).\\n\\n🔒 Your number is used only to request a Telegram login code.": "📱 **اتصال حساب تلگرام**\\n\\nشماره خود را با دکمه زیر ارسال کنید یا آن را با فرمت بین‌المللی وارد کنید.\\n\\n🔒 شماره فقط برای دریافت کد ورود تلگرام استفاده می‌شود.",
     "❌ Please share your own phone number using Telegram’s contact button.": "❌ لطفاً شماره تلفن خودتان را با دکمه ارسال مخاطب تلگرام به اشتراک بگذارید.",
     "🔐 **A Telegram login code has been sent.**\n\nSend the code with or without spaces. Send /cancel to stop.": "🔐 **کد ورود تلگرام ارسال شد.**\n\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
     "🔒 **Two-step verification is enabled.**\nSend your 2FA password. Send /cancel to stop.": "🔒 **تأیید دومرحله‌ای فعال است.**\nرمز دومرحله‌ای خود را ارسال کنید. برای لغو /cancel را بفرستید.",
