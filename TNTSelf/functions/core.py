@@ -9,10 +9,17 @@ import shutil
 
 
 def getstrings(STRINGS):
-    return {
-        key: value.replace("{STR}", client.STR) if isinstance(value, str) else value
-        for key, value in STRINGS.items()
-    }
+    from TNTSelf.functions.i18n import localize_structure
+    localized = localize_structure(STRINGS)
+    def replace_marker(value):
+        if isinstance(value, str):
+            return value.replace("{STR}", client.STR)
+        if isinstance(value, dict):
+            return {key: replace_marker(item) for key, item in value.items()}
+        if isinstance(value, list):
+            return [replace_marker(item) for item in value]
+        return value
+    return replace_marker(localized)
 
 
 def checkCmd(text):

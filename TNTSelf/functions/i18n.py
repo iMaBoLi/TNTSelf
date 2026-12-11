@@ -1,7 +1,7 @@
 """Centralized language preferences and translations for TNTSelf UI."""
 from __future__ import annotations
 
-LANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
+from contextvars import ContextVar\n\n_CURRENT_BOT_USER = ContextVar("tnt_current_bot_user", default=None)\n\nLANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
 DEFAULT_LANGUAGE = "en"
 
 TEXTS = {
@@ -34,6 +34,52 @@ TEXTS = {
 }
 
 
+
+BOT_TRANSLATIONS = {
+    "👋 **Hello, {name}!**\\n\\nWelcome to the **TNT Self** manager bot.\\n\\n🆔 ID: `{user_id}`": "👋 **سلام {name}!**\\n\\nبه ربات مدیریتی **TNT Self** خوش آمدید.\\n\\n🆔 شناسه: `{user_id}`",
+    "🆔 Your ID: `{user_id}`": "🆔 شناسه شما: `{user_id}`",
+    "🛠 **TNT Self Admin Panel**\\n\\nChoose an option below.": "🛠 **پنل مدیریت TNT Self**\\n\\nیکی از گزینه‌های زیر را انتخاب کنید.",
+    "👤 **User data export is ready.**": "👤 **خروجی اطلاعات کاربران آماده است.**",
+    "🗂 **Database export is ready.**": "🗂 **خروجی دیتابیس آماده است.**",
+    "⭐ **Popular Commands:**\\n\\n{commands}": "⭐ **دستورات پرکاربرد:**\\n\\n{commands}",
+    "📱 **To install Self, share your phone number using the button below.**\\n\\nYour phone number is used only to sign in to Telegram.": "📱 **برای نصب سلف‌بات، شماره تلفن خود را با دکمه زیر ارسال کنید.**\\n\\nشماره شما فقط برای ورود به تلگرام استفاده می‌شود.",
+    "❌ Please share your own phone number using Telegram’s contact button.": "❌ لطفاً شماره تلفن خودتان را با دکمه ارسال مخاطب تلگرام به اشتراک بگذارید.",
+    "🔐 **A Telegram login code has been sent.**\\n\\nSend the code with or without spaces. Send /cancel to stop.": "🔐 **کد ورود تلگرام ارسال شد.**\\n\\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
+    "🔒 **Two-step verification is enabled.**\\nSend your 2FA password. Send /cancel to stop.": "🔒 **تأیید دومرحله‌ای فعال است.**\\nرمز دومرحله‌ای خود را ارسال کنید. برای لغو /cancel را بفرستید.",
+    "Installation cancelled.": "نصب لغو شد.",
+    "The request timed out. Please start the installation again.": "مهلت درخواست به پایان رسید. لطفاً نصب را دوباره شروع کنید.",
+    "This account is already active on the server.": "این حساب هم‌اکنون روی سرور فعال است.",
+    "You need an active subscription before installing Self.": "برای نصب سلف‌بات ابتدا به اشتراک فعال نیاز دارید.",
+    "✅ **Self has been installed successfully.**\\n\\nYour account is now ready to use.": "✅ **سلف‌بات با موفقیت نصب شد.**\\n\\nحساب شما آماده استفاده است.",
+    "❌ **Installation failed.**\\n\\n{reason}": "❌ **نصب ناموفق بود.**\\n\\n{reason}",
+    "⏳ Processing your request. Please wait...": "⏳ درخواست شما در حال پردازش است. لطفاً صبر کنید...",
+    "Send the user’s numeric Telegram ID:": "شناسه عددی تلگرام کاربر را ارسال کنید:",
+    "How many minutes should be added to user `{user_id}`?": "چند دقیقه به کاربر `{user_id}` اضافه شود؟",
+    "How many minutes should be deducted from user `{user_id}`?": "چند دقیقه از کاربر `{user_id}` کم شود؟",
+    "👤 **User Management**\\nID: `{user_id}`": "👤 **مدیریت کاربر**\\nشناسه: `{user_id}`",
+    "📊 **User Account Details**\\nID: `{user_id}`": "📊 **جزئیات حساب کاربر**\\nشناسه: `{user_id}`",
+    "Invalid amount. Send a positive whole number.": "مقدار نامعتبر است. یک عدد صحیح مثبت ارسال کنید.",
+    "Operation cancelled.": "عملیات لغو شد.",
+    "Operation completed. Remaining time: `{expire}`": "عملیات انجام شد. زمان باقی‌مانده: `{expire}`",
+    "No user session is stored for this account.": "برای این حساب سشن کاربری ذخیره نشده است.",
+    "No custom bot session is stored for this account.": "برای این حساب سشن ربات اختصاصی ذخیره نشده است.",
+    "Administrator access is required.": "دسترسی مدیر لازم است.",
+    "For security, request this information in a private chat with the bot.": "برای حفظ امنیت، این اطلاعات را فقط در گفت‌وگوی خصوصی با ربات درخواست کنید.",
+    "No data available.": "اطلاعاتی موجود نیست.",
+    "This user’s Self session is not active.": "سشن سلف‌بات این کاربر فعال نیست.",
+    "⚠️ **Your subscription has expired. Your self account has been removed.**": "⚠️ **اشتراک شما به پایان رسیده و سلف‌بات از سرور حذف شده است.**",
+    "⏳ **Your subscription is running low:** `{expire}`": "⏳ **زمان اشتراک شما رو به پایان است:** `{expire}`",
+    "⚠️ The Telegram session was disconnected or revoked. Self has been stopped; reinstall it to reconnect.": "⚠️ سشن تلگرام قطع یا باطل شده است. سلف‌بات متوقف شد؛ برای اتصال دوباره آن را نصب کنید.",
+    "⏳ Reloading modules...": "⏳ در حال بارگذاری مجدد ماژول‌ها...",
+    "✅ Modules reloaded successfully.": "✅ ماژول‌ها با موفقیت بارگذاری شدند.",
+    "⚠️ Reload completed, but {count} module(s) failed. Details were sent to the log group.": "⚠️ بارگذاری مجدد انجام شد، اما {count} ماژول با خطا مواجه شدند. جزئیات به گروه گزارش ارسال شد.",
+    "This action is restricted to administrators.": "این عملیات فقط برای مدیران مجاز است.",
+    "🚫 You Are Not Access To The Bot!": "🚫 شما به این ربات دسترسی ندارید!",
+    "🚫 This Button Is Not Created For You!": "🚫 این دکمه برای شما ساخته نشده است!",
+    "🚫 This Is Not Working!": "🚫 این گزینه در دسترس نیست!",
+}
+
+
 def normalize_language(value):
     value = str(value or DEFAULT_LANGUAGE).lower().strip()
     return value if value in LANGUAGES else DEFAULT_LANGUAGE
@@ -61,3 +107,41 @@ def text(key, language="en", **values):
     language = normalize_language(language)
     template = TEXTS.get(language, TEXTS["en"]).get(key, TEXTS["en"].get(key, key))
     return template.format(**values)
+
+
+def current_bot_user():
+    return _CURRENT_BOT_USER.get()
+
+
+def set_current_bot_user(user_id):
+    return _CURRENT_BOT_USER.set(int(user_id or 0))
+
+
+def reset_current_bot_user(token):
+    _CURRENT_BOT_USER.reset(token)
+
+
+def localize_bot_text(value, user_id=None):
+    if not isinstance(value, str):
+        return value
+    user_id = user_id if user_id is not None else _CURRENT_BOT_USER.get()
+    if not user_id:
+        return value
+    from TNTSelf import client
+    language = get_language("bot", user_id=user_id, global_db=client.DB)
+    if language == "en":
+        return value
+    return BOT_TRANSLATIONS.get(value, value)
+
+
+def localize_structure(value, user_id=None):
+    if isinstance(value, dict):
+        if "en" in value or "fa" in value:
+            user_id = user_id if user_id is not None else _CURRENT_BOT_USER.get()
+            from TNTSelf import client
+            language = get_language("bot", user_id=user_id, global_db=client.DB) if user_id else "en"
+            return localize_structure(value.get(language, value.get("en")), user_id)
+        return {key: localize_structure(item, user_id) for key, item in value.items()}
+    if isinstance(value, list):
+        return [localize_structure(item, user_id) for item in value]
+    return localize_bot_text(value, user_id)

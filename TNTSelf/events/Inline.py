@@ -1,6 +1,6 @@
 from TNTSelf import client
 from telethon import events
-from traceback import format_exc
+from traceback import format_exc\nfrom TNTSelf.functions.i18n import localize_bot_text
 
 def Inline(
     pattern=None,
@@ -11,7 +11,7 @@ def Inline(
         async def wrapper(event):
             try:
                 if event.sender_id not in client.clients:
-                    text = client.STRINGS["OtherInline"]
+                    text = localize_bot_text(client.STRINGS["OtherInline"], event.sender_id)
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
                 event.client.user = client.clients[event.sender_id]
                 selfall = event.client.user.DB.get_key("SELFALL") or "ON"

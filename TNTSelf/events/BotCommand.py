@@ -1,7 +1,7 @@
 from TNTSelf import client
 from TNTSelf.config import CHANNELS
 from telethon import events, Button, errors
-from traceback import format_exc
+from traceback import format_exc\nfrom TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
 import asyncio
 import time
 
@@ -20,7 +20,7 @@ async def checksub(event):
             sname = "@" + sub
             surl = f"https://t.me/{sub}"
             buttons.append([Button.url(sname, surl)])
-        text = client.STRINGS["subscribe"].format(ssubs[:-1])
+        text = localize_bot_text(client.STRINGS["subscribe"]).format(ssubs[:-1])
         await client.bot.send_message(event.sender_id, text, buttons=buttons)
         return False
     return True
@@ -35,6 +35,7 @@ def BotCommand(
         pattern = f"(?i)^{pattern}$"
     def decorator(func):
         async def wrapper(event):
+            token = set_current_bot_user(event.sender_id)
             try:
                 if onlysubs and event.sender_id not in client.clients: return
                 if onlyadmins and event.sender_id not in client.ADMINS: return

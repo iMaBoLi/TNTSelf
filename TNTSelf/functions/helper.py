@@ -8,6 +8,8 @@ import os
 
 
 def buttoninline(text, data=None, color=""):
+    from TNTSelf.functions.i18n import localize_bot_text
+    text = localize_bot_text(text)
     if data is None:
         data = text.encode("utf-8")
     elif not isinstance(data, (bytes, bytearray, memoryview)):
