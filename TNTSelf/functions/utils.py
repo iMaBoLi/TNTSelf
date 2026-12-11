@@ -1,106 +1,134 @@
-import os
-import math
-import random
-import shlex
 import asyncio
 import importlib
-from typing import List, Any, Tuple, Generator
-from traceback import format_exc
+import math
+import os
+import random
+import shlex
+import traceback
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Generator, List, Tuple
+
 
 def load_plugins(files: List[str]) -> dict:
-    notplugs = {}
-    for file in files:
+    """Load plugins independently; one broken plugin never blocks the rest."""
+    failures = {}
+    for file in sorted(files):
+        path = Path(file)
+        if path.name.startswith("_") or path.name == "__init__.py":
+            continue
+        module_path = ".".join(path.with_suffix("").parts)
         try:
-            module_path = file.replace("/", ".").replace(".py", "").replace("\\", ".")
             importlib.import_module(module_path)
-        except Exception:
-            notplugs[os.path.basename(file)] = format_exc()
-    return notplugs
+        except Exception as exc:
+            failures[path.name] = {
+                "path": str(path),
+                "error": f"{type(exc).__name__}: {exc}",
+                "traceback": traceback.format_exc(),
+            }
+    return failures
+
+
+async def report_plugin_failures(bot, failures: dict, log_chat_id: int) -> bool:
+    """Send plugin load errors to the configured Telegram diagnostics group."""
+    if not failures:
+        return True
+    if not log_chat_id:
+        return False
+
+    sections = ["TNTSelf plugin startup report", f"Failed plugins: {len(failures)}"]
+    for name, details in failures.items():
+        error = details.get("error", "Unknown error")
+        trace = details.get("traceback", "")
+        sections.append(f"\n--- {name} ---\nReason: {error}\n{trace[-2200:]}")
+    report = "\n".join(sections)
+
+    # Keep a margin below Telegram's 4096-character message limit.
+    chunks_to_send = [report[i:i + 3800] for i in range(0, len(report), 3800)]
+    try:
+        for index, chunk in enumerate(chunks_to_send, 1):
+            prefix = f"Part {index}/{len(chunks_to_send)}\n" if len(chunks_to_send) > 1 else ""
+            await bot.send_message(log_chat_id, prefix + chunk, parse_mode=None, link_preview=False)
+        return True
+    except Exception:
+        import logging
+        logging.getLogger("TNTSelf").exception("Could not send plugin failure report")
+        return False
+
 
 def shuffle(items: List[Any], count: int = 5) -> List[Any]:
-    for _ in range(count):
+    for _ in range(max(0, count)):
         random.shuffle(items)
     return items
 
+
 async def runcmd(cmd: str) -> Tuple[str, str]:
     args = shlex.split(cmd)
+    if not args:
+        return "", "Empty command"
     process = await asyncio.create_subprocess_exec(
-        *args, 
-        stdout=asyncio.subprocess.PIPE, 
-        stderr=asyncio.subprocess.PIPE
+        *args,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
     )
     stdout, stderr = await process.communicate()
     return stdout.decode("utf-8", "replace").strip(), stderr.decode("utf-8", "replace").strip()
 
+
 async def run_background(func: callable, *args, **kwargs) -> Any:
-    loop = asyncio.get_running_loop()
-    with ThreadPoolExecutor() as executor:
-        return await loop.run_in_executor(executor, lambda: func(*args, **kwargs))
+    return await asyncio.to_thread(func, *args, **kwargs)
+
 
 def chunks(elements: List[Any], size: int) -> Generator[List[Any], None, None]:
-    n = max(1, size)
-    for i in range(0, len(elements), n):
-        yield elements[i : i + n]
+    size = max(1, int(size))
+    for index in range(0, len(elements), size):
+        yield elements[index:index + size]
+
 
 def chunker(elements: List[Any], sizes: List[int]) -> List[List[Any]]:
-    newlist = []
-    idx = 0
-    while elements:
-        current_size = sizes[idx % len(sizes)]
-        chunk = elements[:current_size]
-        newlist.append(chunk)
-        for _ in range(len(chunk)):
-            elements.pop(0)
-        idx += 1
-    return newlist
-
-def reversث(mylist: List[Any]) -> List[Any]:
-    result = []
-    for element in mylist:
-        if isinstance(element, list):
-            result.append(list(reversed(element)))
-        else:
-            result.append(element)
+    if not sizes or any(int(size) <= 0 for size in sizes):
+        raise ValueError("sizes must contain positive integers")
+    result, index, offset = [], 0, 0
+    while offset < len(elements):
+        size = int(sizes[index % len(sizes)])
+        result.append(elements[offset:offset + size])
+        offset += size
+        index += 1
     return result
 
+
+def reversث(mylist: List[Any]) -> List[Any]:
+    return [list(reversed(item)) if isinstance(item, list) else item for item in mylist]
+
+
 def convert_bytes(size_bytes: int) -> str:
+    size_bytes = max(0, float(size_bytes))
     if size_bytes == 0:
         return "0B"
-    units = ("B", "KB", "MB", "GB", "TB")
-    i = int(math.floor(math.log(size_bytes, 1024)))
-    p = math.pow(1024, i)
-    s = round(size_bytes / p, 2)
-    return f"{s}{units[i]}"
+    units = ("B", "KB", "MB", "GB", "TB", "PB")
+    index = min(int(math.log(size_bytes, 1024)), len(units) - 1)
+    value = size_bytes / (1024 ** index)
+    return f"{value:.2f}".rstrip("0").rstrip(".") + units[index]
+
 
 def convert_time(seconds: float, strings: bool = True, ms: bool = False) -> str:
-    if ms:
-        seconds = int(seconds) / 1000
-    
-    total_seconds = int(seconds)
+    total_seconds = max(0, int(seconds / 1000 if ms else seconds))
     if total_seconds == 0:
         return "0"
-
-    minutes, s = divmod(total_seconds, 60)
+    minutes, secs = divmod(total_seconds, 60)
     hours, minutes = divmod(minutes, 60)
     days, hours = divmod(hours, 24)
     years, days = divmod(days, 365)
-
     if strings:
         parts = []
-        if years: parts.append(f"{years}y:")
-        if days: parts.append(f"{days}d:")
-        if hours: parts.append(f"{hours}h:")
-        if minutes: parts.append(f"{minutes}m:")
-        parts.append(f"{s}s")
-        result = "".join(parts)
+        for value, suffix in ((years, "y"), (days, "d"), (hours, "h"), (minutes, "m")):
+            if value:
+                parts.append(f"{value}{suffix}:")
+        parts.append(f"{secs}s")
     else:
         parts = []
-        if years: parts.append(f"{years}:")
-        if days: parts.append(f"{days}:")
-        if hours: parts.append(f"{hours}:")
-        if minutes: parts.append(f"{minutes}:")
-        parts.append(str(s))
-        result = "".join(parts)
-
-    return result.rstrip(":") if result.endswith(":") else result
+        for value in (years, days, hours, minutes):
+            if value:
+                parts.append(f"{value}:")
+        parts.append(str(secs))
+    return "".join(parts).rstrip(":")
