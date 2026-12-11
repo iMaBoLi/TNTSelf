@@ -2,6 +2,7 @@ import asyncio
 import glob
 import logging
 import os
+from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -11,7 +12,11 @@ from telethon.sessions import StringSession
 from TNTSelf import config
 from TNTSelf.Clients import MultiClients
 
-__version__ = (os.getenv("TNTSELF_VERSION") or "1.13.0").strip()
+_VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
+try:
+    __version__ = _VERSION_FILE.read_text(encoding="utf-8").strip()
+except OSError:
+    __version__ = (os.getenv("TNTSELF_VERSION") or "1.13.1").strip()
 
 LOGS = logging.getLogger("TNTSelf")
 LOGS.setLevel(logging.INFO)

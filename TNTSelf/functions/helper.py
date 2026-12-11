@@ -7,7 +7,11 @@ import random
 import os
 
 
+_original_button_inline = Button.inline
+
+
 def buttoninline(text, data=None, color=""):
+    """Localize button labels while using Telethon's supported button factory."""
     from TNTSelf.functions.i18n import localize_bot_text
     text = localize_bot_text(text)
     if data is None:
@@ -18,12 +22,8 @@ def buttoninline(text, data=None, color=""):
         data = bytes(data)
     if len(data) > 64:
         raise ValueError("Callback data cannot exceed Telegram's 64-byte limit")
-    styles = {
-        "blue": types.KeyboardButtonStyle(bg_primary=True),
-        "red": types.KeyboardButtonStyle(bg_danger=True),
-        "green": types.KeyboardButtonStyle(bg_success=True),
-    }
-    return types.KeyboardButtonCallback(text, data, style=styles.get(color))
+    # Telethon 1.x exposes button construction through its public factory.
+    return _original_button_inline(text, data=data)
 
 
 Button.inline = buttoninline

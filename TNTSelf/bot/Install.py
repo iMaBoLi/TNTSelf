@@ -43,7 +43,7 @@ async def installself(event):
     data = user_data(user_id)
     if user_id in client.clients and client.clients[user_id].is_connected():
         return await event.answer(_text("already"), alert=True)
-    if int(data.get("Expires", 0)) <= 0:
+    if int(data.get("Expires", 0)) <= 0 and user_id not in client.ADMINS:
         return await event.answer(_text("no_expire"), alert=True)
 
     status = await event.respond(_text("phone"), buttons=[
