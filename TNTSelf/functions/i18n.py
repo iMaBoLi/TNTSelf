@@ -45,6 +45,7 @@ BOT_TRANSLATIONS = {
     "👋 **Hello, {name}!**\n\nWelcome to **TNT Self**.\n\n🆔 ID: `{user_id}`": "👋 **سلام {name}!**\n\nبه **TNT Self** خوش آمدید.\n\n🆔 شناسه: `{user_id}`",
     "🔐 **One quick step before you begin**": "🔐 **فقط یک مرحله تا شروع باقی مانده است**",
     "To unlock the manager, share your own Telegram phone number using the button below.\n\n🔒 Your number is stored securely in the bot database and is never accepted as typed text.": "برای فعال‌سازی ربات، شماره تلفن تلگرام خود را با دکمه زیر به اشتراک بگذارید.\n\n🔒 شماره در دیتابیس ربات ذخیره می‌شود و ارسال متنی آن پذیرفته نیست.",
+    "To unlock the manager, share your own Telegram phone number using the button below.\n\n🔒 Your number is stored in the bot database. Typed phone numbers are not accepted.": "برای فعال‌سازی ربات، شماره تلفن تلگرام خود را با دکمه زیر به اشتراک بگذارید.\n\n🔒 شماره در دیتابیس ربات ذخیره می‌شود و ارسال متنی آن پذیرفته نیست.",
     "📱 Share my phone number": "📱 اشتراک‌گذاری شماره من",
     "⚠️ Please use the **Share my phone number** button. Typed phone numbers are not accepted.": "⚠️ لطفاً از دکمه **اشتراک‌گذاری شماره من** استفاده کنید. شماره متنی پذیرفته نمی‌شود.",
     "❌ Please share your own contact using the button below.": "❌ لطفاً مخاطب متعلق به حساب خودتان را با دکمه زیر ارسال کنید.",
