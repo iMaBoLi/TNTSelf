@@ -45,9 +45,20 @@ async def checkexpires():
 
 async def checkself():
     for user_id, telegram_client in list(client.clients.items()):
-        if telegram_client.is_connected():
-            continue
         data = user_data(user_id)
+        connected = telegram_client.is_connected()
+        authorized = False
+        if connected:
+            try:
+                authorized = await telegram_client.is_user_authorized()
+            except Exception:
+                authorized = False
+        if authorized:
+            if not data.get("Runned") and int(data.get("Expires", 0)) > 0:
+                data["Runned"] = True
+                data["ExTime"] = time.time()
+                client.DB.set_key(user_id, data)
+            continue
         if data.get("Runned"):
             data["Runned"] = False
             client.DB.set_key(user_id, data)
