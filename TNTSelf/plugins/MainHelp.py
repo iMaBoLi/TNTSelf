@@ -3,6 +3,7 @@ from telethon import types, Button
 from .Variebels import VARIEBELS
 import re
 import math
+from difflib import get_close_matches
 
 __NAME__ = "Help"
 __INFO__ = {
@@ -34,7 +35,7 @@ CATEGORYS = {
     "Setting": [
         ["Help", "Panel"],
         ["Self", "Bot"],
-        ["Ping", "Usage"],
+        ["Ping", "Info", "Usage"],
         ["Lists", "Manage"],
         ["Realm", "BackUp"],
         ["Save", "Similar", "Privacy"],
@@ -168,7 +169,7 @@ def all_plugin_names():
     return names
 
 def total_plugins_count():
-    return len(all_plugin_names())
+    return sum(1 for name in all_plugin_names() if name in client.HELP)
 
 def total_categories_count():
     return len(CATEGORYS)
@@ -248,13 +249,44 @@ def find_exact(query):
     return None
 
 def find_similar(query, limit=8):
-    query = query.split(" ")[0].lower()
-    matches = []
-    for plugin in client.HELP:
-        plainname = plugin.replace(" ", "").lower()
-        if query in plainname or plainname in query:
-            matches.append(plugin)
+    query = query.strip().lower()
+    if not query:
+        return []
+    matches = [
+        name for name in client.HELP
+        if query in name.lower() or name.lower() in query
+        or any(query in command.lower() for command in client.HELP[name].get("Commands", {}))
+    ]
+    if not matches:
+        matches = get_close_matches(query, list(client.HELP), n=limit, cutoff=0.35)
     return matches[:limit]
+
+
+def category_summary():
+    rows = []
+    for category, groups in CATEGORYS.items():
+        count = sum(1 for group in groups for name in group if name in client.HELP)
+        if count:
+            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** `{count}`")
+    return "🗂 **HELP CATEGORIES**
+
+" + "
+".join(rows)
+
+
+def search_results(query):
+    matches = find_similar(query)
+    if not matches:
+        return None, []
+    buttons = []
+    for name in matches:
+        category = search_category(name) or "Setting"
+        buttons.append([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:1", color="blue")])
+    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    return f"🔎 **SEARCH RESULTS**
+
+Query: `{query}`
+Found: `{len(matches)}`", buttons
 
 def main_menu_text():
     return client.getstrings(STRINGS)["main"].format(
@@ -304,7 +336,15 @@ async def help(event):
     await event.edit(client.STRINGS["wait"])
     pname = event.pattern_match.group(1)
     if pname:
-        plugin = find_exact(pname)
+        query = pname.strip()
+        if query.lower() == "categories":
+            return await event.edit(category_summary())
+        if query.lower().startswith("search "):
+            result, buttons = search_results(query[7:].strip())
+            if result is None:
+                return await event.edit(client.getstrings(STRINGS)["notfound_none"].format(query[7:].strip()))
+            return await event.edit(result, buttons=buttons)
+        plugin = find_exact(query)
         if plugin:
             return await event.edit(gethelp(plugin))
 

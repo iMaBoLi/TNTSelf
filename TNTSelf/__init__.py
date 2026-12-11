@@ -11,7 +11,7 @@ from telethon.sessions import StringSession
 from TNTSelf import config
 from TNTSelf.Clients import MultiClients
 
-__version__ = (os.getenv("TNTSELF_VERSION") or "1.12.0").strip()
+__version__ = (os.getenv("TNTSELF_VERSION") or "1.13.0").strip()
 
 LOGS = logging.getLogger("TNTSelf")
 LOGS.setLevel(logging.INFO)

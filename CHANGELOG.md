@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.0 — Language Preferences and Help Center
+
+- Add separate language preferences for the manager bot and each Self account.
+- Add per-user manager-bot language selection and per-account Self language storage, with English as the fallback.
+- Add Persian and English language choices to the manager-bot settings menu.
+- Keep Ping focused on Telegram API response time and move runtime/account details into the new Info plugin.
+- Expand the Help Center with plugin search and category listing, and register Info in the Settings category.
+
 ## 1.12.0 — Manager Bot, English UI and Diagnostics
 
 - Rebuild the manager bot interface with consistent menus, callback handling and safer user flows.

@@ -7,7 +7,7 @@
 <p align="center">
   Telegram userbot and account manager with a plugin-based feature set.
   <br>
-  <strong>Version 1.12.0</strong>
+  <strong>Version 1.13.0</strong>
 </p>
 
 <p align="center">
@@ -129,7 +129,8 @@ Manager bot commands:
 
 Userbot commands:
 
-- `.Ping` — show Telegram API response time and uptime.
+- `.Ping` — show only Telegram API response time.
+- `.Info` — show Self account, uptime, platform and runtime information.
 
 Administrator-only diagnostics:
 
@@ -138,7 +139,7 @@ Administrator-only diagnostics:
 - `.STest` — measure server network performance.
 - `.Run` and `.Sh` — execute Python or shell commands on the host. These commands grant remote code execution and must only be available to trusted administrators.
 
-The manager bot interface and its prompts are written in English.
+The manager bot supports English and Persian language preferences. Manager-bot and Self-account languages are configured separately, with per-user and per-account selections.
 
 Sensitive admin actions and session/database exports are restricted to IDs in `ADMINS`.
 
