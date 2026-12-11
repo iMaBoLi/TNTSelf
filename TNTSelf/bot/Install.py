@@ -141,11 +141,11 @@ async def installself(event):
         else:
             await event.answer(message, alert=True)
     except Exception:
-        client.LOGS.error("Self installation failed for %s:\\n%s", user_id, format_exc())
+        client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
-                f"Self installation failed | user={user_id}\\n{format_exc()[-3000:]}",
+                f"Self installation failed | user={user_id}\n{format_exc()[-3000:]}",
                 parse_mode=None,
             )
         except Exception:
