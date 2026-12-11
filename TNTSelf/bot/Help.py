@@ -1,85 +1,41 @@
-from TNTSelf import client
 from telethon import Button
-from TNTSelf.plugins.MainHelp import STRINGS, CATEGORYS, CEMOJIS, VARIEBELS, search_category
+from TNTSelf import client
+from TNTSelf.plugins.MainHelp import (
+    CATEGORYS, CEMOJIS, gethelp, main_menu_text, main_menu_buttons,
+    category_buttons, search_category,
+)
 from .Menus import back_menu
 
+
 def usersgethelp(plugin):
-    info = client.HELP[plugin]
-    text = f"%%**࿇ Plugin:** ( `{plugin}` )%%\n"
-    category = search_category(plugin)
-    text += f"%%**࿇ Category:** ( `{category}` )%%\n"
-    text += f'%%**࿇ Help:** ( `{info["Help"]}` )%%\n'
-    text += "⊱┈───╌ ❈ ╌───┈⊰\n"
-    for i, command in enumerate(info["Commands"]):
-        cname = command.replace("{CMD}", ".")
-        ccname = cname.split(" ")[0]
-        scname = "`" + cname.replace(" ", "` `") + "`"
-        share = f"http://t.me/share/text?text={ccname}"
-        text += f"\n[➜]({share}) : " + scname + "\n"
-        if info["Commands"][command]:
-            text += "\n"
-            hcom = info["Commands"][command]
-            if "Help" in hcom:
-                text += "    **💡 Help:** `" + hcom["Help"] + "`\n"
-            if "Input" in hcom:
-                for inp in hcom["Input"]:
-                    inpinf = hcom["Input"][inp]
-                    text += f"    **✏️** `{inp}` : __{inpinf}__\n"
-            if "Getid" in hcom:
-                text += "    **🆔 GetID:** __" + hcom["Getid"] + "__\n"
-            if "Reply" in hcom:
-                replyes = ""
-                for reply in hcom["Reply"]:
-                    replyes += f"__{reply}__ - "
-                replyes = replyes[:-3]
-                text += "    **↩️ Reply:** " + replyes + "\n"
-            if "Vars" in hcom:
-                variebels = ""
-                for var in hcom["Vars"]:
-                    variebels += f"\n          `{var}`"
-                text += "    **📍 Variebels:** " + variebels + "\n"
-            if "Note" in hcom:
-                text += "    **📝 Note:** __" + hcom["Note"] + "__\n"
-        if len(info["Commands"]) != (i + 1):
-            text += "\n┈━━═ ☆ ═━━┈\n"
-    return text
+    return gethelp(plugin)
+
 
 @client.Callback(data="UsersHelp", onlysubs=False)
 async def userscallhelp(event):
-    menuser = client.functions.mention(event.sender)
-    text = client.getstrings(STRINGS)["main"].format(menuser)
-    buttons = []
-    for category in CATEGORYS:
-        sname = "• " + category + " " + CEMOJIS[category]
-        buttons.append(Button.inline(sname, data=f"UsersGetCategory:{category}"))
-    buttons = client.functions.chunker(buttons, [2,1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="BackBotMenu")])
-    await event.edit(text=text, buttons=buttons)
+    user = await event.get_sender()
+    text = main_menu_text().format(client.functions.mention(user))
+    await event.edit(text=text, buttons=main_menu_buttons())
 
-@client.Callback(data="UsersGetCategory\\:(.*)", onlysubs=False)
+
+@client.Callback(data=r"UsersGetCategory:(.+)", onlysubs=False)
 async def usersgetcategory(event):
-    category = str(event.data_match.group(1).decode('utf-8'))
-    buttons = []
-    if not CATEGORYS[category]:
-        return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-    for rowplugins in CATEGORYS[category]:
-        rowbuttons = []
-        for plugin in rowplugins:
-            pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"UsersGetHelp:{plugin}:{category}"))
-        buttons.append(rowbuttons)
-    buttons.append([Button.inline(client.STRINGS["inline"]["Back"], data="UsersHelp")])
-    menuser = client.functions.mention(event.sender)
-    text = client.getstrings(STRINGS)["category"].format(menuser, category)
+    category = event.data_match.group(1).decode("utf-8")
+    if category not in CATEGORYS:
+        return await event.answer("دسته‌بندی پیدا نشد.", alert=True)
+    buttons, page, total_pages = category_buttons(category, 1)
+    text = f"{CEMOJIS.get(category, '📁')} **{category}**\n\nصفحه {page} از {total_pages}"
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data="UsersGetHelp\\:(.*)\\:(.*)", onlysubs=False)
+
+@client.Callback(data=r"UsersGetHelp:([^:]+):(.+)", onlysubs=False)
 async def usersplugin(event):
-    plugin = event.data_match.group(1).decode('utf-8')
-    category = event.data_match.group(2).decode('utf-8')
-    text = usersgethelp(plugin)
-    buttons = [
-        [Button.inline(client.STRINGS["inline"]["Back"], data=f"UsersGetCategory:{category}"), Button.inline(client.STRINGS["inline"]["Home"], data="UsersHelp")],
-    ]
-    await event.edit(text=text, buttons=buttons)
-    
+    plugin = event.data_match.group(1).decode("utf-8")
+    category = event.data_match.group(2).decode("utf-8")
+    if plugin not in client.HELP:
+        return await event.answer("راهنمای این افزونه در دسترس نیست.", alert=True)
+    buttons = [[
+        Button.inline("↩️ بازگشت", data=f"UsersGetCategory:{category}"),
+        Button.inline("🏠 خانه", data="UsersHelp"),
+    ]]
+    await event.edit(text=usersgethelp(plugin), buttons=buttons)
