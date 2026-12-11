@@ -158,7 +158,13 @@ class PhotoCollage:
         return rows
 
     async def create_collage(self):
-        images = [Image.open(img).convert("RGB") for img in self.image_list]
+        if not self.image_list:
+            raise ValueError("At least one image is required to create a collage")
+
+        images = []
+        for image_path in self.image_list:
+            with Image.open(image_path) as source:
+                images.append(source.convert("RGB"))
         random.shuffle(images)
         num_images = len(images)
         rows_layout = self.calculate_random_rows(num_images)
