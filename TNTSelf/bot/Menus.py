@@ -29,7 +29,7 @@ def main_menu(user_id):
         "en": ["🚀 About TNT Self", "📘 Help Center", "💎 Plans & Pricing", "🛒 Buy / Renew",
                "🕒 Remaining: {}", "🟢 Self is Running", "🗑 Remove Self", "📦 Install / Start Self", "🔑 Install with Session"],
         "fa": ["🚀 درباره TNT Self", "📘 مرکز راهنما", "💎 پلن‌ها و قیمت‌ها", "🛒 خرید / تمدید",
-               "🕒 زمان باقی‌مانده: {}", "🟢 سلف‌بات فعال است", "🗑 حذف سلف‌بات", "📦 نصب / راه‌اندازی سلف‌بات"],
+               "🕒 زمان باقی‌مانده: {}", "🟢 سلف‌بات فعال است", "🗑 حذف سلف‌بات", "📦 نصب / راه‌اندازی سلف‌بات", "🔑 نصب با سشن"],
     }
     label = labels[lang]
     menu = [
