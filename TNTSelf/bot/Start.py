@@ -69,7 +69,7 @@ async def _verify_shared_contact(event):
     if contact.user_id != user_id:
         await event.reply(
             localize_bot_text(STRINGS["phone_wrong"], user_id),
-            buttons=_phone_keyboard(),
+            buttons=_phone_keyboard(user_id),
         )
         return
 
@@ -77,7 +77,7 @@ async def _verify_shared_contact(event):
     digits = phone.lstrip("+")
     if not digits.isdecimal() or not 7 <= len(digits) <= 15:
         await event.reply(
-            client.getstrings(STRINGS)["phone_wrong"],
+            localize_bot_text(STRINGS["phone_wrong"], user_id),
             buttons=_phone_keyboard(),
         )
         return
