@@ -18,7 +18,7 @@ async def userscallhelp(event):
         label = f"{CEMOJIS.get(category, '📁')} {category} ({count})"
         buttons.append(Button.inline(label, data=f"UsersGetCategory:{category}"))
     rows = client.functions.chunker(buttons, [2, 1])
-    rows.append([Button.inline("↩️ بازگشت", data="BackBotMenu")])
+    rows.append([Button.inline("↩️ Back", data="BackBotMenu")])
     await event.edit(text=text, buttons=rows)
 
 
@@ -26,7 +26,7 @@ async def userscallhelp(event):
 async def usersgetcategory(event):
     category = event.data_match.group(1).decode("utf-8")
     if category not in CATEGORYS:
-        return await event.answer("دسته‌بندی پیدا نشد.", alert=True)
+        return await event.answer("Category not found.", alert=True)
     buttons = []
     for row in CATEGORYS[category]:
         row_buttons = []
@@ -38,9 +38,9 @@ async def usersgetcategory(event):
                 ))
         if row_buttons:
             buttons.append(row_buttons)
-    buttons.append([Button.inline("↩️ بازگشت", data="UsersHelp")])
+    buttons.append([Button.inline("↩️ Back", data="UsersHelp")])
     await event.edit(
-        text=f"{CEMOJIS.get(category, '📁')} **{category}**\n\nافزونهٔ موردنظر را انتخاب کنید:",
+        text=f"{CEMOJIS.get(category, '📁')} **{category}**\n\nSelect a plugin:",
         buttons=buttons,
     )
 
@@ -50,9 +50,9 @@ async def usersplugin(event):
     plugin = event.data_match.group(1).decode("utf-8")
     category = event.data_match.group(2).decode("utf-8")
     if plugin not in client.HELP:
-        return await event.answer("راهنمای این افزونه در دسترس نیست.", alert=True)
+        return await event.answer("Help for this plugin is currently unavailable.", alert=True)
     buttons = [[
-        Button.inline("↩️ بازگشت", data=f"UsersGetCategory:{category}"),
-        Button.inline("🏠 خانه", data="UsersHelp"),
+        Button.inline("↩️ Back", data=f"UsersGetCategory:{category}"),
+        Button.inline("🏠 Home", data="UsersHelp"),
     ]]
     await event.edit(text=usersgethelp(plugin), buttons=buttons)
