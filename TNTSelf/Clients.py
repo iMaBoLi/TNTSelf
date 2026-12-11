@@ -139,6 +139,7 @@ class MultiClients:
                     StringSession(), config.APIID, config.APIHASH, loop=self.loop
                 )
                 await custom_bot.start(bot_token=token)
+                self._extra_clients.append(custom_bot)
                 return custom_bot, custom_bot.session.save()
 
             bot_session = telegram_client.DB.get_key("BOTSESSION")
@@ -149,6 +150,7 @@ class MultiClients:
                 StringSession(bot_session), config.APIID, config.APIHASH, loop=self.loop
             )
             await custom_bot.start()
+            self._extra_clients.append(custom_bot)
             return custom_bot, custom_bot.session.save()
         except Exception:
             self.logger.error("Could not start custom bot for %s:\n%s", telegram_client.id, format_exc())
@@ -158,6 +160,7 @@ class MultiClients:
         clients = [*self.clients.values()]
         if self.bot:
             clients.append(self.bot)
+        clients.extend(self._extra_clients)
         await asyncio.gather(
             *(item.disconnect() for item in clients if item and item.is_connected()),
             return_exceptions=True,
