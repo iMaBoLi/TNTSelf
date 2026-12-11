@@ -16,7 +16,7 @@ from .common import save_sessions, user_data
 
 
 STRINGS = {
-    "phone": "📱 **Connect your Telegram account**\\n\\nShare your own number with the button below, or type it manually in international format (example: +989121234567).\\n\\n🔒 Your number is used only to request a Telegram login code.",
+    "phone": "📱 **Connect your Telegram account**\n\nShare your own number with the button below, or type it manually in international format (example: +989121234567).\n\n🔒 Your number is used only to request a Telegram login code.",
     "contact": "❌ Please share your own phone number using Telegram’s contact button.",
     "code": "🔐 **A Telegram login code has been sent.**\n\nSend the code with or without spaces. Send /cancel to stop.",
     "password": "🔒 **Two-step verification is enabled.**\nSend your 2FA password. Send /cancel to stop.",
