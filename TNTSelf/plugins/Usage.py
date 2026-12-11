@@ -177,11 +177,16 @@ async def send_file(event):
     if not path.is_file():
         return await _edit(event, f"⚠️ **File not found:** `{name}`")
     try:
+        upload_options = {}
+        try:
+            upload_options["progress_callback"] = event.progress(upload=True)
+        except Exception:
+            pass
         await event.client.send_file(
             event.chat_id,
             str(path),
             caption=f"📎 **File:** `{html.escape(str(path))}`",
-            progress_callback=event.progress(upload=True),
+            **upload_options,
         )
         await event.delete()
     except Exception as exc:
