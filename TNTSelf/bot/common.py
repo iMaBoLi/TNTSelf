@@ -65,3 +65,14 @@ def parse_positive_minutes(value: Any) -> int:
 
 def safe_filename(name: str) -> str:
     return "".join(ch for ch in name if ch.isalnum() or ch in "._-") or "export.json"
+
+
+def redact_sensitive(value: Any, key: str = "") -> Any:
+    sensitive = ("session", "token", "password", "api_hash", "secret", "auth_key")
+    if any(item in str(key).lower() for item in sensitive):
+        return "[REDACTED]"
+    if isinstance(value, dict):
+        return {str(name): redact_sensitive(item, str(name)) for name, item in value.items()}
+    if isinstance(value, list):
+        return [redact_sensitive(item) for item in value]
+    return value
