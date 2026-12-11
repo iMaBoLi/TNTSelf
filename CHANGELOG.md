@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1 — Railway Startup Fixes
+
+- Fix Telethon inline-button construction using its supported public factory, preventing manager-bot plugin import failures.
+- Remove an invalid stray token that prevented the MainPanel user plugin from loading.
+- Keep the manager bot running when no Self account sessions are configured; account sessions can be added from the manager bot.
+- Allow configured administrators to install their first Self account without an existing subscription, and show the install action in their menu.
+- Read the application version from the repository VERSION file so stale Railway environment overrides do not mask the deployed version.
+
+
 ## 1.13.0 — Language Preferences and Help Center
 
 - Add separate language preferences for the manager bot and each Self account.
