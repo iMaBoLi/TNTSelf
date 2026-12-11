@@ -10,7 +10,7 @@ from typing import Any
 
 from TNTSelf import client, config
 
-DEFAULT_USER = {"Phone": "", "Expires": 0, "Runned": False, "ExTime": 0}
+DEFAULT_USER = {"Phone": "", "PhoneVerified": False, "PhoneVerifiedAt": 0, "Expires": 0, "Runned": False, "ExTime": 0}
 
 
 def user_data(user_id: int) -> dict:
