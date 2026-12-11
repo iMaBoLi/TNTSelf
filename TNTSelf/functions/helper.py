@@ -136,6 +136,8 @@ def mention(info, custom=None, userid=True):
         return f"[{custom}]({target})"
     if getattr(info, "username", None):
         return f"[{custom}](https://t.me/{info.username})"
+    if getattr(info, "id", None):
+        return f"[{custom}](https://t.me/c/{info.id}/-1)"
     return custom
 
 
