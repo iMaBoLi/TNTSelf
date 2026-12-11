@@ -1,5 +1,7 @@
 import asyncio
 import time
+import tempfile
+from pathlib import Path
 from traceback import format_exc
 
 from telethon import TelegramClient
@@ -27,12 +29,25 @@ STRINGS = {
     "success": "✅ **Self has been installed successfully.**\n\nYour account is now ready to use.",
     "failed": "❌ **Installation failed.**\n\n{reason}",
     "wait": "⏳ Processing your request. Please wait...",
+    "session_sent": "🔐 Your StringSession is attached as a private file. Keep it secret; anyone with it can access your Telegram account.",
 }
 
 
 def _text(key, **values):
     from TNTSelf.functions.i18n import localize_bot_text
     return localize_bot_text(STRINGS[key]).format(**values)
+
+
+async def _send_session_file(user_id, session_string):
+    path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", suffix=".txt", delete=False) as stream:
+            stream.write(session_string)
+            path = Path(stream.name)
+        await client.bot.send_file(user_id, str(path), caption=_text("session_sent"), force_document=True)
+    finally:
+        if path:
+            path.unlink(missing_ok=True)
 
 
 @client.Callback(data="InstallSelf", onlysubs=False)
@@ -104,6 +119,7 @@ async def installself(event):
         data["ExTime"] = time.time()
         client.DB.set_key(user_id, data)
         await status.edit(_text("success"), buttons=main_menu(user_id))
+        await _send_session_file(user_id, session_string)
     except asyncio.TimeoutError:
         if status:
             await status.edit(_text("expired"), buttons=main_menu(user_id))
