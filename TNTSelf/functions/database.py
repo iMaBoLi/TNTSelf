@@ -18,6 +18,8 @@ class DATABASE:
         self.userid = str(userid)
         self.database_url = os.getenv("DATABASE_URL")
         self.is_postgres = bool(self.database_url)
+        if not self.is_postgres and (os.getenv("RAILWAY_PROJECT_ID") or os.getenv("RAILWAY_ENVIRONMENT")):
+            raise RuntimeError("DATABASE_URL is required on Railway; attach a PostgreSQL service")
         if self.is_postgres:
             dsn = self.database_url.replace("postgres://", "postgresql://", 1)
             attempts = max(1, int(os.getenv("DB_CONNECT_ATTEMPTS", "10")))
