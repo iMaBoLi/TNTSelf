@@ -15,7 +15,7 @@ async def sendfiles():
     def redact(value):
         if isinstance(value, dict):
             return {
-                key: ("[REDACTED]" if any(word in key.lower() for word in sensitive) else redact(item))
+                key: ("[REDACTED]" if any(word in str(key).lower() for word in sensitive) else redact(item))
                 for key, item in value.items()
             }
         if isinstance(value, list):
