@@ -96,7 +96,10 @@ def setting_menu(user_id, language=None):
     ]
 
 
-back_menu = [[Button.inline("↩️ Back", data="BackBotMenu", color="red")]]
+def back_menu(user_id=None):
+    language = get_language("bot", user_id=user_id, global_db=client.DB)
+    label = "↩️ Back" if language == "en" else "↩️ بازگشت"
+    return [[Button.inline(label, data="BackBotMenu", color="red")]]
 
 
 def selfinfo_menu(user_id):

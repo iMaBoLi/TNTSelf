@@ -11,5 +11,5 @@ async def buyexpire(event):
     buttons = []
     if admin_id:
         buttons.append([Button.url("Contact Admin 👤", f"tg://user?id={admin_id}")])
-    buttons.extend(back_menu)
+    buttons.extend(back_menu(event.sender_id))
     await event.edit(text, buttons=buttons)
