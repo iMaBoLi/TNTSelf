@@ -46,12 +46,14 @@ async def installself(event):
     if int(data.get("Expires", 0)) <= 0 and user_id not in client.ADMINS:
         return await event.answer(_text("no_expire"), alert=True)
 
-    status = await event.respond(_text("phone"), buttons=[
-        [Button.request_phone("Share Phone Number", resize=True, single_use=True)],
-    ])
+    status = None
     temp = None
     try:
         async with client.bot.conversation(event.chat_id, timeout=240, exclusive=True) as conv:
+            # Conversation must send each prompt itself so get_response() can track it.
+            status = await conv.send_message(_text("phone"), buttons=[
+                [Button.request_phone("Share Phone Number", resize=True, single_use=True)],
+            ])
             contact_msg = await conv.get_response()
             if (contact_msg.raw_text or "").strip().lower() == "/cancel":
                 return await status.edit(_text("cancel"), buttons=None)
@@ -75,21 +77,25 @@ async def installself(event):
             await temp.connect()
             sent_code = await temp.send_code_request(phone)
 
-            await status.edit(_text("code"))
+            code_prompt = await conv.send_message(_text("code"))
             code_msg = await conv.get_response()
             code = (code_msg.raw_text or "").replace(" ", "").strip()
             if code.lower() == "/cancel":
+                await code_prompt.delete()
                 return await status.edit(_text("cancel"))
             await code_msg.delete()
+            await code_prompt.delete()
             try:
                 await temp.sign_in(phone=phone, code=code, phone_code_hash=sent_code.phone_code_hash)
             except SessionPasswordNeededError:
-                await status.edit(_text("password"))
+                password_prompt = await conv.send_message(_text("password"))
                 password_msg = await conv.get_response()
                 password = (password_msg.raw_text or "").strip()
                 if password.lower() == "/cancel":
+                    await password_prompt.delete()
                     return await status.edit(_text("cancel"))
                 await password_msg.delete()
+                await password_prompt.delete()
                 await temp.sign_in(password=password)
 
             if not await temp.is_user_authorized():
@@ -115,25 +121,40 @@ async def installself(event):
         client.DB.set_key(user_id, data)
         await status.edit(_text("success"), buttons=main_menu(user_id))
     except asyncio.TimeoutError:
-        await status.edit(_text("expired"), buttons=main_menu(user_id))
+        if status:
+            await status.edit(_text("expired"), buttons=main_menu(user_id))
+        else:
+            await event.answer(_text("expired"), alert=True)
     except (PhoneNumberInvalidError, PhoneNumberBannedError, PhoneCodeInvalidError,
             PhoneCodeEmptyError, PhoneCodeExpiredError, PasswordHashInvalidError) as exc:
         client.LOGS.warning("Telegram login rejected for %s: %s", user_id, type(exc).__name__)
-        await status.edit(_text("failed", reason="The phone number, login code, or password is invalid."), buttons=main_menu(user_id))
+        message = _text("failed", reason="The phone number, login code, or password is invalid.")
+        if status:
+            await status.edit(message, buttons=main_menu(user_id))
+        else:
+            await event.answer(message, alert=True)
     except (PhoneNumberFloodError, FloodWaitError) as exc:
         wait = getattr(exc, "seconds", 0)
-        await status.edit(_text("failed", reason=f"Telegram has temporarily limited login attempts. {wait} seconds before trying again."), buttons=main_menu(user_id))
-    except Exception as exc:
-        client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
+        message = _text("failed", reason=f"Telegram has temporarily limited login attempts. {wait} seconds before trying again.")
+        if status:
+            await status.edit(message, buttons=main_menu(user_id))
+        else:
+            await event.answer(message, alert=True)
+    except Exception:
+        client.LOGS.error("Self installation failed for %s:\\n%s", user_id, format_exc())
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
-                f"Self installation failed | user={user_id}\n{format_exc()[-3000:]}",
+                f"Self installation failed | user={user_id}\\n{format_exc()[-3000:]}",
                 parse_mode=None,
             )
         except Exception:
             client.LOGS.exception("Could not forward install error")
-        await status.edit(_text("failed", reason="An internal error occurred. The administrator has been notified."), buttons=main_menu(user_id))
+        message = _text("failed", reason="An internal error occurred. The administrator has been notified.")
+        if status:
+            await status.edit(message, buttons=main_menu(user_id))
+        else:
+            await event.answer(message, alert=True)
     finally:
         if temp is not None:
             await temp.disconnect()
