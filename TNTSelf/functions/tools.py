@@ -38,7 +38,7 @@ async def request(url, post=False, head=False, headers=None, evaluate=None,
 
 
 async def download_file(link, filename, event=None):
-    started = time.monotonic()
+    started = time.time()
     os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
     async with ClientSession(timeout=DEFAULT_TIMEOUT) as session:
         async with session.get(link) as response:
