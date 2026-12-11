@@ -1,10 +1,10 @@
 import json
 import os
 import sqlite3
+import time
 from pathlib import Path
 
 import psycopg2
-from psycopg2 import sql
 from redis import Redis
 from TNTSelf import config
 
@@ -21,11 +21,23 @@ class DATABASE:
         self.is_postgres = bool(self.database_url)
         if self.is_postgres:
             dsn = self.database_url.replace("postgres://", "postgresql://", 1)
-            self.conn = psycopg2.connect(
-                dsn,
-                connect_timeout=int(os.getenv("DB_CONNECT_TIMEOUT", "10")),
-                sslmode=os.getenv("DB_SSLMODE", "require"),
-            )
+            attempts = int(os.getenv("DB_CONNECT_ATTEMPTS", "10"))
+            last_error = None
+            for attempt in range(attempts):
+                try:
+                    self.conn = psycopg2.connect(
+                        dsn,
+                        connect_timeout=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
+                        sslmode=os.getenv("DB_SSLMODE", "require"),
+                    )
+                    last_error = None
+                    break
+                except psycopg2.OperationalError as exc:
+                    last_error = exc
+                    if attempt + 1 < attempts:
+                        time.sleep(int(os.getenv("DB_RETRY_INTERVAL", "3")))
+            if last_error:
+                raise last_error
             self.cursor = self.conn.cursor()
             self.placeholder = "%s"
         else:
