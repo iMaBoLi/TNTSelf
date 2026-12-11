@@ -1,59 +1,61 @@
-from TNTSelf import client
-from .Uninstall import uninstall_self
-from .Menus import convert_expire
-import datetime
 import time
-import asyncio
+
+from TNTSelf import client
+from .Menus import convert_expire
+from .Uninstall import uninstall_self
+from .common import user_data
 
 STRINGS = {
-    "ended": "**{STR} Your Expire Is Ended!**\n\n**⚠️ Self Has Been Removed From Server!**",
-    "ending": "**{STR} Your Expire Is Ending ... ♻️**\n\n**• Expire:** ( `{}` )",
-    "revoke": "**{STR} Your Session Has Been Revoked!**\n\n**⚠️ Self Has Been Removed From Server!**",
+    "ended": "⚠️ **اعتبار سلف شما تمام شد و سلف حذف شد.**",
+    "ending": "⏳ **اعتبار سلف شما رو به پایان است:** `{expire}`",
+    "revoked": "⚠️ نشست تلگرام قطع یا باطل شده است؛ سلف غیرفعال شد. برای راه‌اندازی مجدد نصب کنید.",
 }
 
 
 async def checkexpires():
-    allclients = client.clients
-    for userid in allclients:
-        data = client.DB.get_key(userid)
-        if data["Expires"] < 0:
-            data["Expires"] = 0
-            client.DB.set_key(userid, data)
-        if data["Expires"] > 0 and data["Runned"]:
-            if round(time.time() - data["ExTime"]) < 59:
-                continue
-            data["ExTime"] = time.time()
-            data["Expires"] -= 1
-            client.DB.set_key(userid, data)
-            expires = data["Expires"]
-            if expires == 0:
-                await uninstall_self(userid)
-                text = client.getstrings(STRINGS)["ended"]
-                await client.bot.send_message(userid, text)
-            elif expires in [5, 60, 120, 1440, 2880, 4320, 7200]:
-                text = client.getstrings(STRINGS)["ending"].format(convert_expire(expires))
-                await client.bot.send_message(userid, text)
-            await asyncio.sleep(0.1)
+    now = time.time()
+    for user_id in list(client.clients):
+        data = user_data(user_id)
+        expires = max(0, int(data.get("Expires", 0)))
+        if not data.get("Runned") or expires <= 0:
+            continue
+        last = float(data.get("ExTime") or now)
+        elapsed = int((now - last) // 60)
+        if elapsed <= 0:
+            continue
+        elapsed = min(elapsed, expires)
+        data["Expires"] = expires - elapsed
+        data["ExTime"] = last + elapsed * 60
+        client.DB.set_key(user_id, data)
         if data["Expires"] == 0:
-            await uninstall_self(userid)
+            await uninstall_self(user_id)
+            try:
+                await client.bot.send_message(user_id, client.getstrings(STRINGS)["ended"])
+            except Exception:
+                client.LOGS.warning("Could not notify user %s about expiry", user_id)
+        elif data["Expires"] in {5, 60, 120, 1440, 2880, 4320, 7200}:
+            try:
+                await client.bot.send_message(
+                    user_id,
+                    client.getstrings(STRINGS)["ending"].format(expire=convert_expire(data["Expires"]))
+                )
+            except Exception:
+                client.LOGS.warning("Could not send expiry reminder to %s", user_id)
+
 
 async def checkself():
-    allclients = client.clients
-    for userid in allclients:
-        sinclient = allclients[userid]
-        connect = sinclient.is_connected()
-        if not connect:
-            await uninstall_self(userid)
-            data = client.DB.get_key(userid)
+    for user_id, telegram_client in list(client.clients.items()):
+        if telegram_client.is_connected():
+            continue
+        data = user_data(user_id)
+        if data.get("Runned"):
             data["Runned"] = False
-            client.DB.set_key(userid, data)
-            text = client.getstrings(STRINGS)["revoke"]
-            await client.bot.send_message(userid, text)
-        else:
-            data = client.DB.get_key(userid)
-            if not data["Runned"]:
-                data["Runned"] = True
-                client.DB.set_key(userid, data)
+            client.DB.set_key(user_id, data)
+            try:
+                await client.bot.send_message(user_id, client.getstrings(STRINGS)["revoked"])
+            except Exception:
+                client.LOGS.warning("Could not notify user %s about disconnected session", user_id)
 
-client.scheduler.add_job(checkexpires, "cron", minute="*/1")
-client.scheduler.add_job(checkself, "cron", minute="*/1")
+
+client.scheduler.add_job(checkexpires, "interval", minutes=1, id="bot_check_expiry", replace_existing=True)
+client.scheduler.add_job(checkself, "interval", minutes=1, id="bot_check_sessions", replace_existing=True)
