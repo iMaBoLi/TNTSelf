@@ -56,9 +56,9 @@ EDITS = {
 }
 
 REGIONS = {
-    "iRan 🇮🇷": "Asia/Tehran",
-    "iNdia 🇮🇳": "Asia/Kolkata",
-    "iNdonesia 🇮🇩": "Asia/Jakarta",
+    "Iran 🇮🇷": "Asia/Tehran",
+    "India 🇮🇳": "Asia/Kolkata",
+    "Indonesia 🇮🇩": "Asia/Jakarta",
     "United States 🇺🇸 (NY)": "America/New_York",
     "United States 🇺🇸 (LA)": "America/Los_Angeles",
     "Canada 🇨🇦": "America/Toronto",
