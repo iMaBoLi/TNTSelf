@@ -72,7 +72,7 @@ def yt_info(link, COOKIES=None):
 
 
 async def yt_download(videoid, formatid, outfile, COOKIES=None, event=None):
-    started = time.monotonic()
+    started = time.time()
     loop = asyncio.get_running_loop()
     last_progress = 0.0
 
@@ -81,7 +81,7 @@ async def yt_download(videoid, formatid, outfile, COOKIES=None, event=None):
         try:
             if data.get("status") != "downloading" or event is None:
                 return
-            now = time.monotonic()
+            now = time.time()
             if now - last_progress < 2:
                 return
             last_progress = now
