@@ -4,6 +4,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from TNTSelf import client
+from .common import redact_sensitive
 
 
 async def sendfiles():
@@ -11,16 +12,7 @@ async def sendfiles():
         return
     # Export only the application database; credentials and sessions are redacted.
     raw = client.DB.export_db()
-    sensitive = ("session", "token", "password", "api_hash")
-    def redact(value):
-        if isinstance(value, dict):
-            return {
-                key: ("[REDACTED]" if any(word in str(key).lower() for word in sensitive) else redact(item))
-                for key, item in value.items()
-            }
-        if isinstance(value, list):
-            return [redact(item) for item in value]
-        return value
+    raw = redact_sensitive(raw)
 
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
         json.dump(redact(raw), stream, ensure_ascii=False, indent=2)
