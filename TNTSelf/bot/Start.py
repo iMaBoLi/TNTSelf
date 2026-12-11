@@ -4,8 +4,8 @@ from .Menus import main_menu
 from .common import user_data
 
 STRINGS = {
-    "start": "👋 **سلام {name}!**\n\nبه ربات مدیریت **TNT Self** خوش آمدید.\n\n🆔 شناسه: `{user_id}`",
-    "userid": "🆔 شناسهٔ شما: `{user_id}`",
+    "start": "👋 **Hello, {name}!**\n\nWelcome to the **TNT Self** manager bot.\n\n🆔 ID: `{user_id}`",
+    "userid": "🆔 Your ID: `{user_id}`",
 }
 
 
