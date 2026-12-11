@@ -52,11 +52,11 @@ async def reload_plugins():
 
 @client.BotCommand(pattern=r"/reload", onlyadmins=True)
 async def reloadself(event):
-    message = await event.reply("⏳ در حال بارگذاری مجدد ماژول‌ها...")
+    message = await event.reply("⏳ Reloading modules...")
     failures = await reload_plugins()
     if failures:
         await message.edit(
-            f"⚠️ بارگذاری انجام شد؛ {len(failures)} ماژول خطا داشتند. گزارش به گروه لاگ ارسال شد."
+            f"⚠️ Reload completed, but {len(failures)} module(s) failed. Details were sent to the log group."
         )
     else:
-        await message.edit("✅ ماژول‌ها با موفقیت بارگذاری مجدد شدند.")
+        await message.edit("✅ Modules reloaded successfully.")
