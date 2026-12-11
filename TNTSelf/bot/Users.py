@@ -69,7 +69,7 @@ async def _change_expiry(event, adding):
     try:
         await client.bot.send_message(
             user_id,
-            f"Your subscription time {'increased' if adding else 'decreased'}  . Remaining time: {convert_expire(data['Expires'])}"
+            f"✅ Your subscription time has been {'increased' if adding else 'decreased'}.\n🕒 **Remaining:** {convert_expire(data['Expires'])}"
         )
     except Exception:
         pass
