@@ -16,6 +16,8 @@ async def reload_plugins():
 
     client.HELP.clear()
     client.COMMANDS.clear()
+    client._command_handlers.clear()
+    client._event_handlers.clear()
 
     prefixes = ("TNTSelf.events", "TNTSelf.functions", "TNTSelf.plugins", "TNTSelf.bot")
     for module_name in list(sys.modules):
