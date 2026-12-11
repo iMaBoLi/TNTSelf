@@ -36,7 +36,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                     and user_record.get("PhoneVerified")
                     and user_record.get("Phone")
                 ):
-                    await event.answer("🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot.", alert=True)
+                    await event.answer(localize_bot_text("🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot."), alert=True)
                     return
                 if onlyadmins and sender_id not in client.ADMINS:
                     return await event.answer("This action is restricted to administrators.", alert=True)
