@@ -63,22 +63,38 @@ def BotCommand(
                 active_conversations = getattr(client.bot, "_conversations", {})
                 if event.chat_id in active_conversations and active_conversations[event.chat_id]:
                     return
-                if onlysubs and event.sender_id not in client.clients: return
-                if onlyadmins and event.sender_id not in client.ADMINS: return
                 if not event.is_private or event.out:
                     return
-                if not await checksub(event):
-                    return
-                event.reply_message = await event.get_reply_message()
+
+                raw_command = (event.raw_text or "").strip().split(maxsplit=1)
+                is_start = bool(raw_command) and raw_command[0].split("@", 1)[0].lower() == "/start"
+
                 SELFINFO = client.DB.get_key(event.sender_id)
-                if not SELFINFO:
+                if not isinstance(SELFINFO, dict):
                     SELFINFO = {
                         "Expires": 0,
                         "Runned": False,
-                        "Phone": 0,
-                        "ExTime": time.time()
+                        "Phone": "",
+                        "PhoneVerified": False,
+                        "PhoneVerifiedAt": 0,
+                        "ExTime": time.time(),
                     }
                     client.DB.set_key(event.sender_id, SELFINFO)
+
+                # The start command is the only entry point before contact verification.
+                if not is_start and not (
+                    SELFINFO.get("PhoneVerified") and SELFINFO.get("Phone")
+                ):
+                    await event.reply(
+                        "🔐 **Access is locked.**\\n\\nSend /start and share your phone number with Telegram's contact button to unlock the bot."
+                    )
+                    return
+
+                if onlysubs and event.sender_id not in client.clients: return
+                if onlyadmins and event.sender_id not in client.ADMINS: return
+                if not is_start and not await checksub(event):
+                    return
+                event.reply_message = await event.get_reply_message()
                 await func(event)
             except asyncio.exceptions.TimeoutError:
                 await event.reply("**❌ Your Last Request Has Been Canceled, Try Again!**")
