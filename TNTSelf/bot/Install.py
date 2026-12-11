@@ -113,8 +113,6 @@ async def installself(event):
         if new_client is None:
             raise RuntimeError("Session saved, but the account could not be initialized. Retry after checking server logs.")
 
-        from .Reload import reload_plugins
-        await reload_plugins()
         data = user_data(user_id)
         data["Phone"] = phone
         data["Runned"] = True
