@@ -22,6 +22,8 @@ Set these variables in the TNTSelf service:
 - `BOT_SESSION`: bot Telethon StringSession
 - `SESSIONS_JSON`: JSON object containing user session strings
 - `DATABASE_URL`: reference to PostgreSQL's `DATABASE_URL`
+- `LOG_GROUP_ID`: Telegram group ID for plugin failure reports and runtime diagnostics
+- `TRANSFER_PART_SIZE_KB`: optional transfer chunk size (default `512` KiB)
 - `MAINPATH`: `/data/downloads/`
 
 Do not put real credentials in Git or in the Docker image.
@@ -51,6 +53,10 @@ python -m TNTSelf
 ```
 
 This is a background Telegram worker, so it does not need a public HTTP domain or a web health-check endpoint.
+
+## Version 1.9.0
+
+The `VERSION` file and `TNTSelf.__version__` identify this release. Review `CHANGELOG.md` before deploying. Redis is not used or required.
 
 ## Local development
 
