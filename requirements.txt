@@ -16,7 +16,6 @@ opencv-python-headless
 moviepy
 pysondb
 aiohttp
-gunicorn
 aiofiles
 setuptools
 psutil
@@ -34,7 +33,6 @@ pilgram
 scikit-image
 qrcode
 pymupdf
-diffusers
 Wand
 chess
 reportlab
