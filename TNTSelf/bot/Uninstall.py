@@ -5,8 +5,8 @@ from .common import save_sessions, user_data
 from .Menus import main_menu
 
 STRINGS = {
-    "uninstall": "✅ **سلف با موفقیت از سرور حذف شد.**",
-    "uninstalluser": "✅ سلف کاربر `{user_id}` حذف شد.",
+    "uninstall": "✅ **Self has been successfully removed from the server.**",
+    "uninstalluser": "✅ Self for user `{user_id}` has been removed.",
 }
 
 
