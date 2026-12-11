@@ -5,14 +5,13 @@ import time
 from pathlib import Path
 
 import psycopg2
-from redis import Redis
-from TNTSelf import config
 
 
 class DATABASE:
-    """Small synchronous key/value store with PostgreSQL on Railway.
+    """Persistent per-user key/value storage.
 
-    SQLite remains available for local development when DATABASE_URL is absent.
+    PostgreSQL is selected when DATABASE_URL is configured (Railway).
+    SQLite is retained only as a lightweight local-development fallback.
     """
 
     def __init__(self, userid):
@@ -21,34 +20,39 @@ class DATABASE:
         self.is_postgres = bool(self.database_url)
         if self.is_postgres:
             dsn = self.database_url.replace("postgres://", "postgresql://", 1)
-            attempts = int(os.getenv("DB_CONNECT_ATTEMPTS", "10"))
+            attempts = max(1, int(os.getenv("DB_CONNECT_ATTEMPTS", "10")))
             last_error = None
             for attempt in range(attempts):
                 try:
                     self.conn = psycopg2.connect(
                         dsn,
-                        connect_timeout=int(os.getenv("DB_CONNECT_TIMEOUT", "5")),
+                        connect_timeout=max(1, int(os.getenv("DB_CONNECT_TIMEOUT", "5"))),
                         sslmode=os.getenv("DB_SSLMODE", "require"),
+                        application_name="TNTSelf",
                     )
                     last_error = None
                     break
                 except psycopg2.OperationalError as exc:
                     last_error = exc
                     if attempt + 1 < attempts:
-                        time.sleep(int(os.getenv("DB_RETRY_INTERVAL", "3")))
+                        time.sleep(max(1, int(os.getenv("DB_RETRY_INTERVAL", "3"))))
             if last_error:
                 raise last_error
-            self.cursor = self.conn.cursor()
             self.placeholder = "%s"
         else:
             db_path = Path(os.getenv("SQLITE_PATH", str(Path.cwd() / "TNTSELF.db")))
             db_path.parent.mkdir(parents=True, exist_ok=True)
             self.conn = sqlite3.connect(str(db_path), timeout=30)
-            self.cursor = self.conn.cursor()
+            self.conn.execute("PRAGMA journal_mode=WAL")
+            self.conn.execute("PRAGMA busy_timeout=30000")
             self.placeholder = "?"
+        self.cursor = self.conn.cursor()
         self.cache = {}
         self.create_table()
         self.load_cache()
+
+    def _execute(self, query, params=()):
+        self.cursor.execute(query.replace("?", self.placeholder), params)
 
     def create_table(self):
         self.cursor.execute("""
@@ -61,9 +65,6 @@ class DATABASE:
         """)
         self.conn.commit()
 
-    def _execute(self, query, params=()):
-        self.cursor.execute(query.replace("?", self.placeholder), params)
-
     def load_cache(self):
         self._execute("SELECT key, value FROM TNTDB WHERE userid = ?", (self.userid,))
         self.cache = {key: value for key, value in self.cursor.fetchall()}
@@ -71,7 +72,7 @@ class DATABASE:
     @staticmethod
     def _serialize(value):
         if isinstance(value, (dict, list, bool, int, float)):
-            return json.dumps(value, ensure_ascii=False)
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
         return "" if value is None else str(value)
 
     @staticmethod
@@ -82,9 +83,7 @@ class DATABASE:
             return value
 
     def set_key(self, key, value):
-        key = str(key)
-        value = self._serialize(value)
-        self.cache[key] = value
+        key, value = str(key), self._serialize(value)
         if self.is_postgres:
             self._execute("""
                 INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
@@ -92,9 +91,11 @@ class DATABASE:
             """, (self.userid, key, value))
         else:
             self._execute("""
-                INSERT OR REPLACE INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
+                INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
+                ON CONFLICT(userid, key) DO UPDATE SET value = excluded.value
             """, (self.userid, key, value))
         self.conn.commit()
+        self.cache[key] = value
         return True
 
     def get_key(self, key):
@@ -103,16 +104,16 @@ class DATABASE:
             return self._deserialize(self.cache[key])
         self._execute("SELECT value FROM TNTDB WHERE userid = ? AND key = ?", (self.userid, key))
         row = self.cursor.fetchone()
-        if row:
-            self.cache[key] = row[0]
-            return self._deserialize(row[0])
-        return None
+        if row is None:
+            return None
+        self.cache[key] = row[0]
+        return self._deserialize(row[0])
 
     def del_key(self, key):
         key = str(key)
-        self.cache.pop(key, None)
         self._execute("DELETE FROM TNTDB WHERE userid = ? AND key = ?", (self.userid, key))
         self.conn.commit()
+        self.cache.pop(key, None)
         return True
 
     def export_db(self):
@@ -123,44 +124,13 @@ class DATABASE:
         return result
 
     def flushall(self):
-        self.cache.clear()
         self._execute("DELETE FROM TNTDB WHERE userid = ?", (self.userid,))
         self.conn.commit()
+        self.cache.clear()
         return True
 
     def close(self):
-        self.cursor.close()
-        self.conn.close()
-
-
-class REDISDB:
-    """Legacy Redis adapter. DATABASE is the default persistent store."""
-
-    def __init__(self, userid):
-        if not config.REDIS_URL:
-            raise RuntimeError("REDIS_URL is not configured; use DATABASE_URL/PostgreSQL")
-        self.userid = str(userid)
-        self.db = Redis.from_url(config.REDIS_URL, decode_responses=True)
-        self.cache = {}
-        self.recache()
-
-    def recache(self):
-        raw = self.db.get(self.userid)
-        self.cache[self.userid] = json.loads(raw) if raw else {}
-        return self.cache
-
-    def set_key(self, key, value):
-        self.cache.setdefault(self.userid, {})[str(key)] = value
-        return self.db.set(self.userid, json.dumps(self.cache[self.userid], ensure_ascii=False))
-
-    def get_key(self, key):
-        return self.cache.setdefault(self.userid, {}).get(str(key))
-
-    def del_key(self, key):
-        self.cache.setdefault(self.userid, {}).pop(str(key), None)
-        return self.db.set(self.userid, json.dumps(self.cache[self.userid], ensure_ascii=False))
-
-    def flushall(self):
-        self.db.delete(self.userid)
-        self.cache[self.userid] = {}
-        return True
+        try:
+            self.cursor.close()
+        finally:
+            self.conn.close()
