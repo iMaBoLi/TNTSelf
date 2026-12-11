@@ -1,4 +1,4 @@
-from TNTSelf import client
+from TNTSelf import client, config
 from .BotCommand import checksub
 from telethon import events
 from telethon.errors import MessageNotModifiedError
@@ -51,7 +51,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                     pass
                 try:
                     await client.bot.send_message(
-                        client.LOGS_CHAT_ID if hasattr(client, "LOGS_CHAT_ID") else client.REALM,
+                        config.LOG_GROUP_ID or client.REALM,
                         f"TNTSelf callback error | user={getattr(event, 'sender_id', 'unknown')}\n{error[-3000:]}",
                         parse_mode=None,
                     )
