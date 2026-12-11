@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from contextvars import ContextVar
 
-_CURRENT_BOT_USER = ContextVar("tnt_current_bot_user", default=None)\n\nLANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
+_CURRENT_BOT_USER = ContextVar("tnt_current_bot_user", default=None)
+
+LANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
 DEFAULT_LANGUAGE = "en"
 
 TEXTS = {
@@ -79,6 +81,25 @@ BOT_TRANSLATIONS = {
     "🚫 You Are Not Access To The Bot!": "🚫 شما به این ربات دسترسی ندارید!",
     "🚫 This Button Is Not Created For You!": "🚫 این دکمه برای شما ساخته نشده است!",
     "🚫 This Is Not Working!": "🚫 این گزینه در دسترس نیست!",
+    "🔐 User Session": "🔐 سشن کاربر",
+    "🤖 Custom Bot Session": "🤖 سشن ربات اختصاصی",
+    "⭐ Top Commands": "⭐ دستورات برتر",
+    "🗂 User Database": "🗂 دیتابیس کاربر",
+    "👥 Users & Sessions": "👥 کاربران و سشن‌ها",
+    "🗂 Database Export": "🗂 خروجی دیتابیس",
+    "⭐ Popular Commands": "⭐ دستورات پرکاربرد",
+    "↩️ Back": "↩️ بازگشت",
+    "Contact Admin 👤": "ارتباط با مدیر 👤",
+    "Share Phone Number": "ارسال شماره تلفن",
+    "📘 Help Center": "📘 مرکز راهنما",
+    "💎 Plans & Pricing": "💎 پلن‌ها و قیمت‌ها",
+    "🛒 Buy / Renew": "🛒 خرید / تمدید",
+    "📊 Account Details": "📊 جزئیات حساب",
+    "➕ Add Time": "➕ افزودن زمان",
+    "➖ Remove Time": "➖ کاهش زمان",
+    "🗑 Remove Self": "🗑 حذف سلف‌بات",
+    "📦 Install / Start Self": "📦 نصب / راه‌اندازی سلف‌بات",
+    "🟢 Self is Running": "🟢 سلف‌بات فعال است",
 }
 
 

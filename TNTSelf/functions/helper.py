@@ -28,6 +28,23 @@ def buttoninline(text, data=None, color=""):
 
 Button.inline = buttoninline
 
+_original_button_url = Button.url
+_original_request_phone = Button.request_phone
+
+
+def buttonurl(text, *args, **kwargs):
+    from TNTSelf.functions.i18n import localize_bot_text
+    return _original_button_url(localize_bot_text(text), *args, **kwargs)
+
+
+def buttonrequestphone(text, *args, **kwargs):
+    from TNTSelf.functions.i18n import localize_bot_text
+    return _original_request_phone(localize_bot_text(text), *args, **kwargs)
+
+
+Button.url = buttonurl
+Button.request_phone = buttonrequestphone
+
 
 def progress(event, download=False, upload=False, filename=None):
     started = time.time()
