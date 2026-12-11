@@ -57,6 +57,12 @@ def BotCommand(
             token = set_current_bot_user(event.sender_id)
             localize_event(event, event.sender_id)
             try:
+                # Conversation replies (phone contacts, login codes, 2FA passwords,
+                # and admin prompts) belong exclusively to their active flow.
+                # Do not let generic command handlers consume them.
+                active_conversations = getattr(client.bot, "_conversations", {})
+                if event.chat_id in active_conversations and active_conversations[event.chat_id]:
+                    return
                 if onlysubs and event.sender_id not in client.clients: return
                 if onlyadmins and event.sender_id not in client.ADMINS: return
                 if not event.is_private or event.out:
