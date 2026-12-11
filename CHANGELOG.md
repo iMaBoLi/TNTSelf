@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.0 — Manager bot rewrite and Railway hardening
+## 1.12.0 — Manager bot rewrite, English UI and diagnostics
 
 - Rebuild the helper/manager bot modules with consistent callback routing and safer user flows.
 - Rewrite self installation: validate the shared phone contact, request Telegram login code, support 2FA, handle Telegram flood/invalid-code errors, and always close temporary clients.
@@ -10,7 +10,7 @@
 - Remove unsafe eval-based parsing from user and admin input flows.
 - Improve user expiry accounting, session-disconnect handling, reconnect behavior, uninstall cleanup and manager menus.
 - Redact session strings and credentials from database exports and scheduled backups.
-- Rewrite help, settings, panel, pricing, purchase and backup screens.
+- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.\n- Redesign the Ping plugin with API response timing, uptime and a clear online status display.\n- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.\n- Remove the tests directory and simplify the CI workflow to Python compilation checks.\n- Rewrite help, settings, panel, pricing, purchase and backup screens.
 - Update README and Railway deployment documentation.
 
 ## 1.9.0 — Railway preparation
