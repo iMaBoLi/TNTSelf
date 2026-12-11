@@ -12,7 +12,7 @@ instagrapi
 nest-asyncio
 ninja
 speechmatics-python
-opencv-python
+opencv-python-headless
 moviepy
 redis
 pysondb
@@ -46,6 +46,8 @@ google-play-scraper
 googlesearch-python
 google-genai
 mega.py
+Telethon>=1.40,<2
+psycopg2-binary>=2.9,<3
 
 git+https://github.com/yt-dlp/yt-dlp
 git+https://github.com/pytgcalls/pytgcalls
