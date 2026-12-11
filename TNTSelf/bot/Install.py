@@ -45,12 +45,11 @@ async def installself(event):
 
     status = await event.respond(_text("phone"), buttons=[
         [Button.request_phone("اشتراک‌گذاری شماره تلفن", resize=True, single_use=True)],
-        [Button.inline("لغو", data="CancelInstall")],
     ])
     temp = None
     try:
         async with client.bot.conversation(event.chat_id, timeout=240, exclusive=True) as conv:
-            contact_msg = await conv.get_response(status)
+            contact_msg = await conv.get_response()
             if (contact_msg.raw_text or "").strip().lower() == "/cancel":
                 return await status.edit(_text("cancel"), buttons=None)
             media = getattr(contact_msg, "media", None)
