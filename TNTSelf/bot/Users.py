@@ -10,13 +10,15 @@ from .common import is_admin, parse_positive_minutes, user_data, redact_sensitiv
 
 STRINGS = {
     "getid": "Send the user’s numeric Telegram ID:",
-    "getadd": "How many minutes should be added to user `{user_id}`?",
-    "getdel": "How many minutes should be deducted from user `{user_id}`?",
+    "getadd": "➕ **Add subscription time**\n\nUser ID: `{user_id}`\n\nSend the number of minutes. Multiplication is supported, e.g. `1440*5` = 5 days.\n\nSend /cancel to cancel.",
+    "getdel": "➖ **Reduce subscription time**\n\nUser ID: `{user_id}`\n\nSend the number of minutes. Multiplication is supported, e.g. `1440*5`.\n\nSend /cancel to cancel.",
     "user": "👤 **User Management**\nID: `{user_id}`",
     "selfinfo": "📊 **User Account Details**\nID: `{user_id}`",
-    "badnumber": "Invalid amount. Send a positive whole number.",
-    "cancel": "Operation cancelled.",
-    "done": "Operation completed. Remaining time: `{expire}`",
+    "badnumber": "⚠️ **Invalid time value**\n\nSend a positive number of minutes or a multiplication expression such as `1440*5`.\nExample: `60*24` = 1 day.",
+    "cancel": "↩️ **Operation cancelled.**",
+    "done": "✅ **Subscription updated successfully**\n\n━━━━━━━━━━━━━━━━\n👤 **User:** `{user_id}`\n🕒 **New remaining time:**\n`{expire}`\n━━━━━━━━━━━━━━━━", 
+    "notify_add": "🎉 **Your subscription has been extended!**\n\n━━━━━━━━━━━━━━━━\n🕒 **Time remaining:**\n`{expire}`\n━━━━━━━━━━━━━━━━",
+    "notify_del": "ℹ️ **Your subscription time has been adjusted.**\n\n━━━━━━━━━━━━━━━━\n🕒 **Time remaining:**\n`{expire}`\n━━━━━━━━━━━━━━━━",
     "session": "🔐 **User Session {user_id}:**\n\n`{session}`",
     "no_session": "No user session is stored for this account.",
     "bot_session": "🤖 **Custom Bot Session {user_id}:**\n\n`{session}`",
@@ -69,11 +71,14 @@ async def _change_expiry(event, adding):
     current = max(0, int(data.get("Expires", 0)))
     data["Expires"] = current + minutes if adding else max(0, current - minutes)
     client.DB.set_key(user_id, data)
-    await event.respond(client.getstrings(STRINGS)["done"].format(expire=convert_expire(data["Expires"])))
+    await event.respond(client.getstrings(STRINGS)["done"].format(
+        user_id=user_id, expire=convert_expire(data["Expires"])
+    ))
     try:
+        notice_key = "notify_add" if adding else "notify_del"
         await client.bot.send_message(
             user_id,
-            f"✅ Your subscription time has been {'increased' if adding else 'decreased'}.\n🕒 **Remaining:** {convert_expire(data['Expires'])}"
+            client.getstrings(STRINGS)[notice_key].format(expire=convert_expire(data["Expires"]))
         )
     except Exception:
         pass
