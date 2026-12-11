@@ -44,8 +44,9 @@ async def main():
 
     functions.add_vars()
     # Database-backed sessions survive Railway restarts and environment changes.
-    stored_sessions = client.DB.get_key("SESSIONS") or {}
+    stored_sessions = client.DB.get_key("SESSIONS")
     if isinstance(stored_sessions, dict):
+        config.SESSIONS.clear()
         config.SESSIONS.update(stored_sessions)
     client.sessions = config.SESSIONS
 
