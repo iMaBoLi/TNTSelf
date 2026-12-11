@@ -1,52 +1,67 @@
-from TNTSelf import client
-from telethon import types, Button
-from .Menus import panel_menu, deep_json_parse, convert_expire
 import json
-import os
+import tempfile
+from pathlib import Path
+
+from TNTSelf import client
+from .Menus import panel_menu
+from .common import safe_filename
+
 
 STRINGS = {
-    "panel": "**{STR} Welcome To TNTSelf Manager Panel!**",
-    "selfs": "**{STR} The Selfs Information File!**",
-    "db": "**{STR} The Database File!**",
-    "favcmds": "**{STR} The Favorite Commands In TNTSelf:**\n\n`{}`",
+    "panel": "🛠 **پنل مدیریت TNT Self**\n\nاز بخش موردنظر استفاده کنید.",
+    "selfs": "👤 **خروجی اطلاعات کاربران آماده شد.**",
+    "db": "🗂 **خروجی دیتابیس آماده شد.**",
+    "favcmds": "⭐ **دستورات پرکاربرد:**\n\n{commands}",
 }
 
-@client.BotCommand(pattern="/panel", onlyadmins=True)
+
+def _redact(value, key=""):
+    sensitive = ("session", "token", "password", "api_hash", "bot_token")
+    if any(item in str(key).lower() for item in sensitive):
+        return "[REDACTED]"
+    if isinstance(value, dict):
+        return {k: _redact(v, k) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact(item) for item in value]
+    return value
+
+
+async def _send_json(event, filename, data, caption):
+    content = json.dumps(_redact(data), ensure_ascii=False, indent=2)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
+        stream.write(content)
+        path = Path(stream.name)
+    try:
+        await event.respond(caption, file=str(path))
+    finally:
+        path.unlink(missing_ok=True)
+
+
+@client.BotCommand(pattern=r"/panel", onlyadmins=True)
 async def botpanel(event):
-    text = client.getstrings(STRINGS)["panel"]
-    buttons = panel_menu()
-    await event.reply(text, buttons=buttons)
+    await event.reply(client.getstrings(STRINGS)["panel"], buttons=panel_menu())
 
-@client.Callback(data=r"GetSELFS", onlysubs=False)
+
+@client.Callback(data="GetSELFS", onlysubs=False, onlyadmins=True)
 async def getselfs(event):
-    data = client.DB.cache
-    data = deep_json_parse(data)
-    data = json.dumps(data, indent=4, ensure_ascii=False)
-    file = client.MAINPATH + "SELFS.json"
-    with open(file, "w") as f:
-        f.write(str(data))
-    text = client.getstrings(STRINGS)["selfs"]
-    await event.reply(text, file=file)
-    os.remove(file)
-    
-@client.Callback(data=r"GetDATABASE", onlysubs=False)
-async def getselfdb(event):
     data = client.DB.export_db()
-    data = json.dumps(data, indent=4, ensure_ascii=False)
-    file = client.MAINPATH + "DATABASE.json"
-    with open(file, "w") as f:
-        f.write(str(data))
-    text = client.getstrings(STRINGS)["db"]
-    await event.reply(text, file=file)
-    os.remove(file)
+    await _send_json(event, "users.json", data, client.getstrings(STRINGS)["selfs"])
 
-@client.Callback(data=r"GetFAVCMDS", onlysubs=False)
+
+@client.Callback(data="GetDATABASE", onlysubs=False, onlyadmins=True)
+async def getdatabase(event):
+    data = client.DB.export_db()
+    await _send_json(event, "database.json", data, client.getstrings(STRINGS)["db"])
+
+
+@client.Callback(data="GetFAVCMDS", onlysubs=False, onlyadmins=True)
 async def getfavcmds(event):
-    data = client.COMMANDS
-    topcmds = "\n".join(
-        item[1]["command"]
-        for item in sorted(data.items(), key=lambda x: x[1]["count"], reverse=True)[:20]
-    )
-    text = client.getstrings(STRINGS)["favcmds"].format(topcmds)
-    await event.reply(text)
-    
+    commands = sorted(
+        client.COMMANDS.values(),
+        key=lambda item: int(item.get("count", 0)),
+        reverse=True,
+    )[:20]
+    text = "\n".join(item.get("command", "") for item in commands if item.get("command"))
+    await event.respond(client.getstrings(STRINGS)["favcmds"].format(
+        commands=text or "هنوز دستوری ثبت نشده است."
+    ))
