@@ -22,7 +22,7 @@ async def checkexpires():
         if expires <= 0:
             await uninstall_self(user_id)
             try:
-                await client.bot.send_message(user_id, client.getstrings(STRINGS)["ended"])
+                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"])
             except Exception:
                 client.LOGS.warning("Could not notify user %s about expiry", user_id)
             continue
@@ -44,7 +44,7 @@ async def checkexpires():
             try:
                 await client.bot.send_message(
                     user_id,
-                    client.getstrings(STRINGS)["ending"].format(expire=convert_expire(data["Expires"]))
+                    client.getstrings(STRINGS, user_id=user_id)["ending"].format(expire=convert_expire(data["Expires"]))
                 )
             except Exception:
                 client.LOGS.warning("Could not send expiry reminder to %s", user_id)
@@ -70,7 +70,7 @@ async def checkself():
             data["Runned"] = False
             client.DB.set_key(user_id, data)
             try:
-                await client.bot.send_message(user_id, client.getstrings(STRINGS)["revoked"])
+                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["revoked"])
             except Exception:
                 client.LOGS.warning("Could not notify user %s about disconnected session", user_id)
 

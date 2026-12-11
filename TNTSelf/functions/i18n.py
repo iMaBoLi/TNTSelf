@@ -100,6 +100,15 @@ BOT_TRANSLATIONS = {
     "🗑 Remove Self": "🗑 حذف سلف‌بات",
     "📦 Install / Start Self": "📦 نصب / راه‌اندازی سلف‌بات",
     "🟢 Self is Running": "🟢 سلف‌بات فعال است",
+    "🛒 **Buy or Renew Subscription**\\n\\nContact the administrator to purchase or renew your subscription.": "🛒 **خرید یا تمدید اشتراک**\\n\\nبرای خرید یا تمدید اشتراک با مدیر تماس بگیرید.",
+    "💎 **TNT Self Subscription Plans**\\n\\nPrices and subscription periods may change. For the latest plans and to place an order, contact the administrator through the “Buy / Renew” section.": "💎 **پلن‌های اشتراک TNT Self**\\n\\nقیمت‌ها و مدت اشتراک ممکن است تغییر کنند. برای اطلاع از آخرین پلن‌ها و ثبت سفارش، از بخش «خرید / تمدید» با مدیر تماس بگیرید.",
+    "🚀 **TNT Self**\\n\\nA Telegram account manager with a collection of useful plugins, tools, and settings.\\n\\nOpen the Help Center to explore available features and commands.": "🚀 **TNT Self**\\n\\nابزار مدیریت حساب تلگرام همراه با مجموعه‌ای از پلاگین‌ها، ابزارها و تنظیمات کاربردی.\\n\\nبرای مشاهده قابلیت‌ها و دستورها، مرکز راهنما را باز کنید.",
+    "Self installation is available only in a private chat with the bot.": "نصب سلف‌بات فقط در گفت‌وگوی خصوصی با ربات امکان‌پذیر است.",
+    "The phone number, login code, or password is invalid.": "شماره تلفن، کد ورود یا رمز عبور نامعتبر است.",
+    "An internal error occurred. The administrator has been notified.": "خطای داخلی رخ داد. مدیر از این موضوع مطلع شده است.",
+    "⏳ Reloading modules...": "⏳ در حال بارگذاری مجدد ماژول‌ها...",
+    "⚠️ Reload completed, but {count} module(s) failed. Details were sent to the log group.": "⚠️ بارگذاری مجدد انجام شد، اما {count} ماژول با خطا مواجه شدند. جزئیات به گروه گزارش ارسال شد."
+
 }
 
 
