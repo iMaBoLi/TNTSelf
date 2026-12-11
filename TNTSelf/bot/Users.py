@@ -25,11 +25,15 @@ STRINGS = {
 
 
 async def _ask(event, prompt):
+    """Ask the current user for one reply, tracked by Telethon's conversation."""
     async with client.bot.conversation(event.chat_id, timeout=120, exclusive=True) as conv:
-        message = await event.respond(prompt)
+        await conv.send_message(prompt)
         response = await conv.get_response()
         value = (response.raw_text or "").strip()
-        await response.delete()
+        try:
+            await response.delete()
+        except Exception:
+            client.LOGS.debug("Could not delete a bot conversation reply", exc_info=True)
         return value
 
 
