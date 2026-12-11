@@ -4,7 +4,6 @@ from pathlib import Path
 
 from TNTSelf import client
 from .Menus import panel_menu
-from .common import safe_filename
 
 
 STRINGS = {
