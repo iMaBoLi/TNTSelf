@@ -1,128 +1,142 @@
-from TNTSelf import client
-from TNTSelf import config
-from .Reload import reload_plugins
-from .Menus import main_menu
-from telethon.sync import TelegramClient
-from telethon.sessions import StringSession
-from telethon.errors import (
-    PhoneNumberInvalidError,
-    PhoneNumberFloodError,
-    PhoneNumberBannedError,
-    PhoneCodeInvalidError,
-    PhoneCodeExpiredError,
-    SessionPasswordNeededError,
-    PasswordHashInvalidError,
-)
+import asyncio
+import time
 from traceback import format_exc
-import os
-import json
+
+from telethon import Button, TelegramClient, types
+from telethon.errors import (
+    PhoneCodeEmptyError, PhoneCodeExpiredError, PhoneCodeInvalidError,
+    PhoneNumberBannedError, PhoneNumberFloodError, PhoneNumberInvalidError,
+    SessionPasswordNeededError, PasswordHashInvalidError, FloodWaitError,
+)
+from telethon.sessions import StringSession
+
+from TNTSelf import client, config
+from .Menus import main_menu
+from .common import save_sessions, user_data
+
 
 STRINGS = {
-    "shareph": "**⚠️ You Must Save Your Phone Number In The Bot!**\n\n**{STR} Please Share Your Phone Number Using The Option Below!**",
-    "notshare": "**⚠️ Please Share Your Phone Number Using The Option Below!**\n\n**{STR} Start Again Bot: /start**",
-    "savenum": "**✅ Your Phone Number Was Saved!**\n\n**{STR} Phone Number:** ( `{}` )",
-    "sendcode": "**{STR} Please Enter The 5-digit Code Received From Telegram:** ( `{}` )\n\n**⚠️ Send Code With Space:**\n__Ex:__ ( `1 2 3 4 5` )",
-    "sendpass": "**⚠️ Your Account 2-Fa Password Is Enabel!**\n\n**{STR} Please Enter The 2-Fa Password For Your Account:** ( `{}` )",
-    "error": "**🚫 Error 🚫**\n\n**{STR}** `{}`",
-    "pherror": "**🚫 Error 🚫**\n\n**{STR} Sorry, Your Phone Number** ( `{}` ) **Is {}!**",
-    "codeerror": "**🚫 Error 🚫**\n\n**{STR} Sorry, Your Entered Phone Number Code** ( `{}` ) **Is {}!**",
-    "paserror": "**🚫 Error 🚫**\n\n**{STR} Sorry, Your Entered Phone Number Password** ( `{}` ) **Is Invalid!**",
-    "setuping": "**{STR} Setup Self Started Now!**\n\n`{STR} Please Wait . . .`",
-    "setuped": "**🎉 Setup Self Is Completed Now!**\n\n**{STR} You Can Use From Your Self Now!**",
-    "notsetup": "**🚫 Setup Self Is Not Completed!**\n\n**{STR} Please Try Again!**",
+    "phone": "📱 **برای نصب سلف، شماره تلفن خود را با دکمهٔ زیر ارسال کنید.**\n\nشماره فقط برای ورود به تلگرام استفاده می‌شود.",
+    "contact": "❌ لطفاً شمارهٔ خودتان را با دکمهٔ اشتراک‌گذاری مخاطب ارسال کنید.",
+    "code": "🔐 **کد ورود تلگرام ارسال شد.**\n\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
+    "password": "🔒 **تأیید دومرحله‌ای فعال است.**\nرمز عبور 2FA را ارسال کنید. برای لغو /cancel را بفرستید.",
+    "cancel": "عملیات نصب لغو شد.",
+    "expired": "زمان انتظار تمام شد؛ دوباره از منوی نصب تلاش کنید.",
+    "already": "این حساب از قبل روی سرور فعال است.",
+    "no_expire": "برای نصب سلف ابتدا باید اعتبار حساب تهیه شود.",
+    "success": "✅ **نصب سلف با موفقیت انجام شد.**\n\nاکنون می‌توانید از حساب خود استفاده کنید.",
+    "failed": "❌ **نصب انجام نشد.**\n\n{reason}",
+    "wait": "⏳ در حال انجام عملیات؛ لطفاً کمی صبر کنید...",
 }
+
+
+def _text(key, **values):
+    return STRINGS[key].format(**values)
+
 
 @client.Callback(data="InstallSelf", onlysubs=False)
 async def installself(event):
-    global client
-    edit = await event.respond(client.STRINGS["wait"])
-    SELFINFO = client.DB.get_key(event.sender_id)
-    if not SELFINFO["Phone"]:
-        async with client.bot.conversation(event.chat_id) as conv:
-            buttons = [[Button.request_phone(text="Share Phone 📱", resize=True)]]
-            text = client.getstrings(STRINGS)["shareph"]
-            send = await event.respond(text, buttons=buttons)
-            response = await conv.get_response(send.id)
-            if not response.media or not isinstance(response.media, types.MessageMediaContact):
-                text = client.getstrings(STRINGS)["notshare"]
-                return await send.edit(text, buttons=None)
-            phnumber = "+" + str(response.media.phone_number)
-            SELFINFO["Phone"] = phnumber
-            client.DB.set_key(info.id, SELFINFO)
-            await response.delete()
-            await send.delete()
-            text = client.getstrings(STRINGS)["savenum"].format(phnumber)
-            await event.respond(text, buttons=None)
-    phone = SELFINFO["Phone"]
-    TLClient = TelegramClient(
-        session=StringSession(),
-        api_id=config.APIID,
-        api_hash=config.APIHASH,
-    )
-    await TLClient.connect()
+    user_id = int(event.sender_id)
+    data = user_data(user_id)
+    if user_id in client.clients and client.clients[user_id].is_connected():
+        return await event.answer(_text("already"), alert=True)
+    if int(data.get("Expires", 0)) <= 0:
+        return await event.answer(_text("no_expire"), alert=True)
+
+    status = await event.respond(_text("phone"), buttons=[
+        [Button.request_phone("اشتراک‌گذاری شماره تلفن", resize=True, single_use=True)],
+        [Button.inline("لغو", data="CancelInstall")],
+    ])
+    temp = None
     try:
-        scode = await TLClient.send_code_request(phone, force_sms=False)
-        async with client.bot.conversation(event.chat_id) as conv:
-            text = client.getstrings(STRINGS)["sendcode"].format(phone)
-            send = await edit.edit(text)
-            response = await conv.get_response(send.id)
-            phone_code = response.text
-    except (PhoneNumberInvalidError, TypeError):
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Invalid"))
-    except PhoneNumberFloodError:
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Flooded"))
-    except PhoneNumberBannedError:
-        return await edit.edit(client.getstrings(STRINGS)["pherror"].format(phone, "Banned"))
-    except:
-        return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
-    edit = await event.respond(client.STRINGS["wait"])
-    phone_code = phone_code.replace(" ", "")
-    try:
-        await TLClient.sign_in(phone=phone, code=phone_code, password=None)
-        stringsession = TLClient.session.save()
-    except (PhoneCodeInvalidError, TypeError):
-        return await edit.edit(client.getstrings(STRINGS)["codeerror"].format(phone_code, "Invalid"))
-    except PhoneCodeExpiredError:
-        return await edit.edit(client.getstrings(STRINGS)["codeerror"].format(phone_code, "Expired"))
-    except SessionPasswordNeededError:
-        async with client.bot.conversation(event.chat_id) as conv:
-            send = await edit.edit(client.getstrings(STRINGS)["sendpass"].format(phone))
-            response = await conv.get_response(send.id)
-            password = response.text
-        edit = await event.respond(client.STRINGS["wait"])
-        try:
-            await TLClient.sign_in(password=password)
-            stringsession = TLClient.session.save()
-        except PasswordHashInvalidError:
-            return await edit.edit(client.getstrings(STRINGS)["paserror"].format(password))
-        except:
-            return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
-    except:
-        return await edit.edit(client.getstrings(STRINGS)["error"].format(format_exc()))
-    await edit.delete()
-    SESFILE = open(config.SESDIR, "r").read()
-    SESSIONS = eval(SESFILE)
-    SESNAME = f"User-{event.sender_id}"
-    SESSIONS.update({SESNAME: stringsession})
-    NEWSESSIONS = json.dumps(SESSIONS, indent=4)
-    open(config.SESDIR, "w").write(str(NEWSESSIONS))
-    config.SESSIONS = NEWSESSIONS
-    edit = await event.respond(client.getstrings(STRINGS)["setuping"])
-    _client = await client.create_client(SESNAME, stringsession)
-    await _client.connect()
-    client.add_client_vars(_client)
-    try:
+        async with client.bot.conversation(event.chat_id, timeout=240, exclusive=True) as conv:
+            contact_msg = await conv.get_response(status)
+            if (contact_msg.raw_text or "").strip().lower() == "/cancel":
+                return await status.edit(_text("cancel"), buttons=None)
+            media = getattr(contact_msg, "media", None)
+            if not isinstance(media, types.MessageMediaContact):
+                return await status.edit(_text("contact"), buttons=None)
+            contact = media
+            if contact.user_id not in (None, 0, user_id):
+                return await status.edit(_text("contact"), buttons=None)
+            phone = str(contact.phone_number or "").strip()
+            if not phone:
+                return await status.edit(_text("contact"), buttons=None)
+            if not phone.startswith("+"):
+                phone = "+" + phone
+            data["Phone"] = phone
+            client.DB.set_key(user_id, data)
+            await contact_msg.delete()
+
+            await status.edit(_text("wait"), buttons=None)
+            temp = TelegramClient(StringSession(), config.APIID, config.APIHASH, loop=client.LOOP)
+            await temp.connect()
+            sent_code = await temp.send_code_request(phone)
+
+            await status.edit(_text("code"))
+            code_msg = await conv.get_response(status)
+            code = (code_msg.raw_text or "").replace(" ", "").strip()
+            if code.lower() == "/cancel":
+                return await status.edit(_text("cancel"))
+            await code_msg.delete()
+            try:
+                await temp.sign_in(phone=phone, code=code, phone_code_hash=sent_code.phone_code_hash)
+            except SessionPasswordNeededError:
+                await status.edit(_text("password"))
+                password_msg = await conv.get_response(status)
+                password = (password_msg.raw_text or "").strip()
+                if password.lower() == "/cancel":
+                    return await status.edit(_text("cancel"))
+                await password_msg.delete()
+                await temp.sign_in(password=password)
+
+            if not await temp.is_user_authorized():
+                raise RuntimeError("Telegram did not authorize this session.")
+            session_string = temp.session.save()
+            sessions = client.DB.get_key("SESSIONS") or dict(config.SESSIONS)
+            sessions[f"User-{user_id}"] = session_string
+            save_sessions(sessions)
+
+        # The temporary login client is no longer needed; the saved StringSession is used below.
+        await temp.disconnect()
+        temp = None
+        new_client = await client.create_client(f"User-{user_id}", session_string)
+        if new_client is None:
+            raise RuntimeError("Session saved, but the account could not be initialized. Retry after checking server logs.")
+
+        from .Reload import reload_plugins
         await reload_plugins()
-    except:
-        pass
-    await client.setup_selfs()
-    if event.sender_id in client.clients:
-        data = client.DB.get_key(event.sender_id)
+        data = user_data(user_id)
+        data["Phone"] = phone
         data["Runned"] = True
-        client.DB.set_key(event.sender_id, data)
-        buttons = main_menu(event.sender_id)
-        await event.respond(client.getstrings(STRINGS)["setuped"], buttons=buttons)
-    else:
-        buttons = main_menu(event.sender_id)
-        await event.respond(client.getstrings(STRINGS)["notsetup"], buttons=buttons)
-    await edit.delete()
+        data["ExTime"] = time.time()
+        client.DB.set_key(user_id, data)
+        await status.edit(_text("success"), buttons=main_menu(user_id))
+    except asyncio.TimeoutError:
+        await status.edit(_text("expired"), buttons=main_menu(user_id))
+    except (PhoneNumberInvalidError, PhoneNumberBannedError, PhoneCodeInvalidError,
+            PhoneCodeEmptyError, PhoneCodeExpiredError, PasswordHashInvalidError) as exc:
+        client.LOGS.warning("Telegram login rejected for %s: %s", user_id, type(exc).__name__)
+        await status.edit(_text("failed", reason="شماره، کد یا رمز واردشده معتبر نیست."), buttons=main_menu(user_id))
+    except (PhoneNumberFloodError, FloodWaitError) as exc:
+        wait = getattr(exc, "seconds", 0)
+        await status.edit(_text("failed", reason=f"تلگرام محدودیت موقت اعمال کرده است. {wait} ثانیه بعد دوباره تلاش کنید."), buttons=main_menu(user_id))
+    except Exception as exc:
+        client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
+        try:
+            await client.bot.send_message(
+                config.LOG_GROUP_ID or config.REALM,
+                f"Self installation failed | user={user_id}\n{format_exc()[-3000:]}",
+                parse_mode=None,
+            )
+        except Exception:
+            client.LOGS.exception("Could not forward install error")
+        await status.edit(_text("failed", reason="خطای داخلی رخ داد؛ گزارش خطا برای مدیر ثبت شد."), buttons=main_menu(user_id))
+    finally:
+        if temp is not None:
+            await temp.disconnect()
+
+
+@client.Callback(data="CancelInstall", onlysubs=False)
+async def cancel_install(event):
+    await event.answer("برای لغو، پیام /cancel را در گفت‌وگو ارسال کنید.", alert=True)
