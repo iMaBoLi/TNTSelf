@@ -27,7 +27,7 @@ def main_menu(user_id):
     lang = get_language("bot", user_id=user_id, global_db=client.DB)
     labels = {
         "en": ["🚀 About TNT Self", "📘 Help Center", "💎 Plans & Pricing", "🛒 Buy / Renew",
-               "🕒 Remaining: {}", "🟢 Self is Running", "🗑 Remove Self", "📦 Install / Start Self"],
+               "🕒 Remaining: {}", "🟢 Self is Running", "🗑 Remove Self", "📦 Install / Start Self", "🔑 Install with Session"],
         "fa": ["🚀 درباره TNT Self", "📘 مرکز راهنما", "💎 پلن‌ها و قیمت‌ها", "🛒 خرید / تمدید",
                "🕒 زمان باقی‌مانده: {}", "🟢 سلف‌بات فعال است", "🗑 حذف سلف‌بات", "📦 نصب / راه‌اندازی سلف‌بات"],
     }
@@ -53,6 +53,7 @@ def main_menu(user_id):
         menu.extend([
             [Button.inline(SEPARATOR, data="BotEmpty:separator")],
             [Button.inline(label[7], data="InstallSelf", color="green")],
+            [Button.inline(label[8], data="InstallWithSession", color="blue")],
         ])
     return menu
 
