@@ -6,9 +6,9 @@ from .Menus import back_menu
 @client.Callback(data="BuyExpire", onlysubs=False)
 async def buyexpire(event):
     admin_id = client.ADMINS[0] if client.ADMINS else None
-    text = "🛒 **خرید یا تمدید اعتبار**\n\nبرای خرید اعتبار با مدیر ربات در ارتباط باشید."
+    text = "🛒 **Buy or Renew Subscription**\n\nContact the administrator to purchase or renew your subscription."
     buttons = []
     if admin_id:
-        buttons.append([Button.url("ارتباط با مدیر 👤", f"tg://user?id={admin_id}")])
+        buttons.append([Button.url("Contact Admin 👤", f"tg://user?id={admin_id}")])
     buttons.extend(back_menu)
     await event.edit(text, buttons=buttons)
