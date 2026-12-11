@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -54,12 +55,16 @@ def is_admin(user_id: int) -> bool:
 
 
 def parse_positive_minutes(value: Any) -> int:
-    text = str(value).strip().replace(",", "")
-    if not text.isdecimal():
-        raise ValueError("Enter a positive whole number of minutes.")
-    result = int(text)
-    if not 1 <= result <= 10_000_000:
-        raise ValueError("The value must be between 1 and 10,000,000 minutes.")
+    """Parse minutes or a multiplication expression such as 1440*5."""
+    raw = str(value or "").strip().replace(",", "").replace(" ", "")
+    match = re.fullmatch(r"(\d+)(?:\*(\d+))?", raw)
+    if not match:
+        raise ValueError("Enter minutes as a positive integer or multiplication, e.g. 1440*5.")
+    left = int(match.group(1))
+    right = int(match.group(2) or 1)
+    result = left * right
+    if left < 1 or right < 1 or result < 1:
+        raise ValueError("The result must be greater than zero.")
     return result
 
 
