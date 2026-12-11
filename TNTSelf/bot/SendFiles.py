@@ -1,33 +1,40 @@
-from TNTSelf import client
+import json
+import tempfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import time
-import os
 
-STRINGS = {
-    "cfile": "**{STR} The Self Config File!**",
-    "dfile": "**{STR} The Self Database File!**",
-}
+from TNTSelf import client
+
 
 async def sendfiles():
-    ltime = client.DB.get_key("SEND_FILES") or 0
-    ntime = time.time()
+    if not client.BACKFILES:
+        return
+    # Export only the application database; credentials and sessions are redacted.
+    raw = client.DB.export_db()
+    sensitive = ("session", "token", "password", "api_hash")
+    def redact(value):
+        if isinstance(value, dict):
+            return {
+                key: ("[REDACTED]" if any(word in key.lower() for word in sensitive) else redact(item))
+                for key, item in value.items()
+            }
+        if isinstance(value, list):
+            return [redact(item) for item in value]
+        return value
 
-    if (ntime - ltime) > 30:
-        client.DB.set_key("SEND_FILES", ntime)
-
-        files = ["../config.json", "../TNTSELF.db"]
-
-        caption = client.getstrings(STRINGS)["cfile"]
-        await client.bot.send_file(client.BACKFILES, files[0], caption=caption)
-
-        caption = client.getstrings(STRINGS)["dfile"]
-        await client.bot.send_file(client.BACKFILES, files[1], caption=caption)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
+        json.dump(redact(raw), stream, ensure_ascii=False, indent=2)
+        path = Path(stream.name)
+    try:
+        await client.bot.send_file(
+            client.BACKFILES, str(path),
+            caption="🗂 TNTSelf database snapshot (credentials redacted)",
+        )
+    finally:
+        path.unlink(missing_ok=True)
 
 
 client.scheduler.add_job(
-    sendfiles,
-    "cron",
-    hour="*/6",
-    timezone=ZoneInfo("Asia/Tehran")
+    sendfiles, "cron", hour="*/6", timezone=ZoneInfo("Asia/Tehran"),
+    id="bot_database_backup", replace_existing=True,
 )
