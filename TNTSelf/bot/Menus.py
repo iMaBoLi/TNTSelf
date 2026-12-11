@@ -75,7 +75,6 @@ def selfinfo_menu(user_id):
         [Button.inline("🤖 Custom Bot Session", data=f"GetBotSessionString:{user_id}")],
         [Button.inline("⭐ Top Commands", data=f"GetFavCmds:{user_id}")],
         [Button.inline("🗂 User Database", data=f"GetSelfDB:{user_id}")],
-        [Button.inline("↩️ Back", data=f"SelfInfo:{user_id}", color="red")],
     ]
 
 
