@@ -4,6 +4,7 @@ from pathlib import Path
 
 from TNTSelf import client
 from .Menus import panel_menu
+from .common import redact_sensitive
 
 
 STRINGS = {
@@ -15,14 +16,7 @@ STRINGS = {
 
 
 def _redact(value, key=""):
-    sensitive = ("session", "token", "password", "api_hash", "bot_token")
-    if any(item in str(key).lower() for item in sensitive):
-        return "[REDACTED]"
-    if isinstance(value, dict):
-        return {k: _redact(v, k) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_redact(item) for item in value]
-    return value
+    return redact_sensitive(value, key)
 
 
 async def _send_json(event, filename, data, caption):
