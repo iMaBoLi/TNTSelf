@@ -100,6 +100,21 @@ BOT_TRANSLATIONS = {
     "🗑 Remove Self": "🗑 حذف سلف‌بات",
     "📦 Install / Start Self": "📦 نصب / راه‌اندازی سلف‌بات",
     "🟢 Self is Running": "🟢 سلف‌بات فعال است",
+    "Self installation is available only in a private chat with the bot.": "نصب سلف‌بات فقط در گفت‌وگوی خصوصی با ربات امکان‌پذیر است.",
+    "The phone number, login code, or password is invalid.": "شماره تلفن، کد ورود یا رمز عبور نامعتبر است.",
+    "An internal error occurred. The administrator has been notified.": "خطای داخلی رخ داد. مدیر از این موضوع مطلع شده است.",
+    "Category not found.": "دسته‌بندی پیدا نشد.",
+    "Select a plugin:": "یک پلاگین را انتخاب کنید:",
+    "Help for this plugin is currently unavailable.": "راهنمای این پلاگین در حال حاضر در دسترس نیست.",
+    "No commands have been recorded yet.": "هنوز دستوری ثبت نشده است.",
+    "This user’s Self session is not active.": "سشن سلف‌بات این کاربر فعال نیست.",
+    "🗂 Self Database `{user_id}`": "🗂 دیتابیس سلف‌بات `{user_id}`",
+    "⭐ Top Commands for User `{user_id}`": "⭐ دستورات برتر کاربر `{user_id}`",
+    "Your subscription time has been increased.\n🕒 **Remaining:** {expire}": "زمان اشتراک شما افزایش یافت.\n🕒 **زمان باقی‌مانده:** {expire}",
+    "Your subscription time has been decreased.\n🕒 **Remaining:** {expire}": "زمان اشتراک شما کاهش یافت.\n🕒 **زمان باقی‌مانده:** {expire}",
+    "These settings belong to another user.": "این تنظیمات متعلق به کاربر دیگری است.",
+    "Invalid time zone.": "منطقه زمانی نامعتبر است.",
+
     "🛒 **Buy or Renew Subscription**\\n\\nContact the administrator to purchase or renew your subscription.": "🛒 **خرید یا تمدید اشتراک**\\n\\nبرای خرید یا تمدید اشتراک با مدیر تماس بگیرید.",
     "💎 **TNT Self Subscription Plans**\\n\\nPrices and subscription periods may change. For the latest plans and to place an order, contact the administrator through the “Buy / Renew” section.": "💎 **پلن‌های اشتراک TNT Self**\\n\\nقیمت‌ها و مدت اشتراک ممکن است تغییر کنند. برای اطلاع از آخرین پلن‌ها و ثبت سفارش، از بخش «خرید / تمدید» با مدیر تماس بگیرید.",
     "🚀 **TNT Self**\\n\\nA Telegram account manager with a collection of useful plugins, tools, and settings.\\n\\nOpen the Help Center to explore available features and commands.": "🚀 **TNT Self**\\n\\nابزار مدیریت حساب تلگرام همراه با مجموعه‌ای از پلاگین‌ها، ابزارها و تنظیمات کاربردی.\\n\\nبرای مشاهده قابلیت‌ها و دستورها، مرکز راهنما را باز کنید.",
@@ -177,3 +192,26 @@ def localize_structure(value, user_id=None):
     if isinstance(value, list):
         return [localize_structure(item, user_id) for item in value]
     return localize_bot_text(value, user_id)
+
+
+def localize_event(event, user_id=None):
+    """Translate text sent through manager-bot event methods when a catalog entry exists."""
+    user_id = int(user_id or getattr(event, "sender_id", 0) or 0)
+    for method_name in ("reply", "respond", "edit", "answer"):
+        original = getattr(event, method_name, None)
+        if not callable(original):
+            continue
+
+        async def wrapped(*args, _original=original, **kwargs):
+            if args and isinstance(args[0], str):
+                args = (localize_bot_text(args[0], user_id),) + args[1:]
+            for key in ("message", "text"):
+                if isinstance(kwargs.get(key), str):
+                    kwargs[key] = localize_bot_text(kwargs[key], user_id)
+            return await _original(*args, **kwargs)
+
+        try:
+            setattr(event, method_name, wrapped)
+        except (AttributeError, TypeError):
+            pass
+    return event

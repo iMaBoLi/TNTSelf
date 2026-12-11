@@ -4,7 +4,7 @@ from telethon import events
 from telethon.errors import MessageNotModifiedError
 from traceback import format_exc
 import re
-from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
+from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text, localize_event
 
 
 async def checkSender(event):
@@ -27,6 +27,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
     def decorator(func):
         async def wrapper(event):
             token = set_current_bot_user(event.sender_id)
+            localize_event(event, event.sender_id)
             try:
                 sender_id = int(event.sender_id or 0)
                 if onlyadmins and sender_id not in client.ADMINS:
