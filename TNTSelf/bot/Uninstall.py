@@ -31,10 +31,23 @@ async def uninstall_self(user_id):
         custom_bot = getattr(telegram_client, "bot", None)
         if custom_bot and custom_bot in client._extra_clients:
             client._extra_clients.remove(custom_bot)
-            await custom_bot.disconnect()
-        await telegram_client.log_out()
+            try:
+                await custom_bot.disconnect()
+            except Exception:
+                client.LOGS.exception("Could not disconnect custom bot for %s", user_id)
+        try:
+            if telegram_client.is_connected():
+                await telegram_client.log_out()
+        except Exception:
+            client.LOGS.warning("Could not revoke Telegram session for %s:\n%s", user_id, format_exc())
+            try:
+                await telegram_client.disconnect()
+            except Exception:
+                pass
 
-    sessions = client.DB.get_key("SESSIONS") or dict(config.SESSIONS)
+    sessions = client.DB.get_key("SESSIONS")
+    if not isinstance(sessions, dict):
+        sessions = dict(config.SESSIONS)
     sessions.pop(f"User-{user_id}", None)
     save_sessions(sessions)
 
