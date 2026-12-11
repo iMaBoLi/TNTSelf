@@ -6,9 +6,9 @@ from .Uninstall import uninstall_self
 from .common import user_data
 
 STRINGS = {
-    "ended": "⚠️ **اعتبار سلف شما تمام شد و سلف حذف شد.**",
-    "ending": "⏳ **اعتبار سلف شما رو به پایان است:** `{expire}`",
-    "revoked": "⚠️ نشست تلگرام قطع یا باطل شده است؛ سلف غیرفعال شد. برای راه‌اندازی مجدد نصب کنید.",
+    "ended": "⚠️ **Your subscription has expired. Your self account has been removed.**",
+    "ending": "⏳ **Your subscription is running low:** `{expire}`",
+    "revoked": "⚠️ The Telegram session was disconnected or revoked. Self has been stopped; reinstall it to reconnect.",
 }
 
 
