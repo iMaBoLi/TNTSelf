@@ -6,7 +6,7 @@ from .Menus import setting_menu
 STRINGS = {
     "setting": "⚙️ **TNT Self Settings**\n\nHello, {name}",
     "setregion": "🌐 **Default Time Zone**\n\nCurrent time zone: `{region}`",
-    "setdregion": "✅ **Time Zone Updated**\\n\\n🌐 **Region:** `{region}`\\n🕒 **Time Zone:** `{timezone}`",
+    "setdregion": "✅ **Time Zone Updated**\n\n🌐 **Region:** `{region}`\n🕒 **Time Zone:** `{timezone}`",
 }
 
 
