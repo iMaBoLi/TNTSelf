@@ -8,10 +8,10 @@ from .common import safe_filename
 
 
 STRINGS = {
-    "panel": "🛠 **پنل مدیریت TNT Self**\n\nاز بخش موردنظر استفاده کنید.",
-    "selfs": "👤 **خروجی اطلاعات کاربران آماده شد.**",
-    "db": "🗂 **خروجی دیتابیس آماده شد.**",
-    "favcmds": "⭐ **دستورات پرکاربرد:**\n\n{commands}",
+    "panel": "🛠 **TNT Self Admin Panel**\n\nChoose an option below.",
+    "selfs": "👤 **User data export is ready.**",
+    "db": "🗂 **Database export is ready.**",
+    "favcmds": "⭐ **Popular Commands:**\n\n{commands}",
 }
 
 
@@ -63,5 +63,5 @@ async def getfavcmds(event):
     )[:20]
     text = "\n".join(item.get("command", "") for item in commands if item.get("command"))
     await event.respond(client.getstrings(STRINGS)["favcmds"].format(
-        commands=text or "هنوز دستوری ثبت نشده است."
+        commands=text or "No commands have been recorded yet."
     ))
