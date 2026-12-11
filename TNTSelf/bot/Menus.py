@@ -49,7 +49,7 @@ def main_menu(user_id):
                 Button.inline(label[6], data="UninstallSelf", color="red"),
             ],
         ])
-    elif expires > 0:
+    elif expires > 0 or int(user_id) in client.ADMINS:
         menu.extend([
             [Button.inline(SEPARATOR, data="BotEmpty:separator")],
             [Button.inline(label[7], data="InstallSelf", color="green")],
