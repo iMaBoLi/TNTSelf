@@ -127,9 +127,12 @@ Manager bot commands:
 - `/reload` — reload event handlers and plugins.
 - `/id` — show your Telegram user ID.
 
-Userbot diagnostics (administrator-only commands):
+Userbot commands:
 
 - `.Ping` — show Telegram API response time and uptime.
+
+Administrator-only diagnostics:
+
 - `.Usage` — show server uptime, memory, disk and platform details.
 - `.Logs`, `.Ls`, `.File`, `.Cat` — inspect and export server files.
 - `.STest` — measure server network performance.
