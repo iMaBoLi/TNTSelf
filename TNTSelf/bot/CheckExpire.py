@@ -1,3 +1,4 @@
+import asyncio
 import time
 
 from TNTSelf import client
@@ -37,7 +38,7 @@ async def checkexpires():
         if data["Expires"] == 0:
             await uninstall_self(user_id)
             try:
-                await client.bot.send_message(user_id, client.getstrings(STRINGS)["ended"])
+                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"])
             except Exception:
                 client.LOGS.warning("Could not notify user %s about expiry", user_id)
         elif data["Expires"] in {5, 60, 120, 1440, 2880, 4320, 7200}:
@@ -51,28 +52,42 @@ async def checkexpires():
 
 
 async def checkself():
-    for user_id, telegram_client in list(client.clients.items()):
-        data = user_data(user_id)
-        connected = telegram_client.is_connected()
-        authorized = False
-        if connected:
-            try:
-                authorized = await telegram_client.is_user_authorized()
-            except Exception:
-                authorized = False
-        if authorized:
-            if not data.get("Runned") and int(data.get("Expires", 0)) > 0:
-                data["Runned"] = True
-                data["ExTime"] = time.time()
+    semaphore = asyncio.Semaphore(5)
+
+    async def inspect_session(user_id, telegram_client):
+        async with semaphore:
+            data = user_data(user_id)
+            authorized = False
+            if telegram_client.is_connected():
+                try:
+                    authorized = await telegram_client.is_user_authorized()
+                except Exception:
+                    authorized = False
+
+            if authorized:
+                if not data.get("Runned") and int(data.get("Expires", 0)) > 0:
+                    data["Runned"] = True
+                    data["ExTime"] = time.time()
+                    client.DB.set_key(user_id, data)
+                return
+
+            if data.get("Runned"):
+                data["Runned"] = False
                 client.DB.set_key(user_id, data)
-            continue
-        if data.get("Runned"):
-            data["Runned"] = False
-            client.DB.set_key(user_id, data)
-            try:
-                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["revoked"])
-            except Exception:
-                client.LOGS.warning("Could not notify user %s about disconnected session", user_id)
+                try:
+                    await client.bot.send_message(
+                        user_id,
+                        client.getstrings(STRINGS, user_id=user_id)["revoked"],
+                    )
+                except Exception:
+                    client.LOGS.warning(
+                        "Could not notify user %s about disconnected session", user_id
+                    )
+
+    await asyncio.gather(*(
+        inspect_session(user_id, telegram_client)
+        for user_id, telegram_client in list(client.clients.items())
+    ))
 
 
 client.scheduler.add_job(checkexpires, "interval", minutes=1, id="bot_check_expiry", replace_existing=True)
