@@ -272,7 +272,7 @@ def category_summary():
     for category, groups in CATEGORYS.items():
         count = sum(1 for group in groups for name in group if name in client.HELP)
         if count:
-            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** \`{count}\`")
+            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** `{count}`")
     return "🗂 **HELP CATEGORIES**\n\n" + "\n".join(rows)
 
 
@@ -285,7 +285,7 @@ def search_results(query):
         category = search_category(name) or "Setting"
         buttons.append([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:1", color="blue")])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-    return f"🔎 **SEARCH RESULTS**\n\nQuery: \`{query}\`\nFound: \`{len(matches)}\`", buttons
+    return f"🔎 **SEARCH RESULTS**\n\nQuery: `{query}`\nFound: `{len(matches)}`", buttons
 
 
 def main_menu_text():
