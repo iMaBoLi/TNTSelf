@@ -58,7 +58,7 @@ async def installself(event):
             if not isinstance(media, types.MessageMediaContact):
                 return await status.edit(_text("contact"), buttons=None)
             contact = media
-            if contact.user_id not in (None, 0, user_id):
+            if contact.user_id != user_id or contact_msg.sender_id != user_id:
                 return await status.edit(_text("contact"), buttons=None)
             phone = str(contact.phone_number or "").strip()
             if not phone:
