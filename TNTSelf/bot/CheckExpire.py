@@ -17,7 +17,14 @@ async def checkexpires():
     for user_id in list(client.clients):
         data = user_data(user_id)
         expires = max(0, int(data.get("Expires", 0)))
-        if not data.get("Runned") or expires <= 0:
+        if not data.get("Runned"):
+            continue
+        if expires <= 0:
+            await uninstall_self(user_id)
+            try:
+                await client.bot.send_message(user_id, client.getstrings(STRINGS)["ended"])
+            except Exception:
+                client.LOGS.warning("Could not notify user %s about expiry", user_id)
             continue
         last = float(data.get("ExTime") or now)
         elapsed = int((now - last) // 60)
