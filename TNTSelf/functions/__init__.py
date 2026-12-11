@@ -1,5 +1,4 @@
-from TNTSelf import client
-from TNTSelf import config
+from TNTSelf import client, config
 from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
@@ -17,38 +16,47 @@ import os
 import time
 import jdatetime
 import random
+from pathlib import Path
 from telethon.extensions.markdown import DEFAULT_DELIMITERS
-from telethon.tl.types import MessageEntityUnderline
-from telethon.tl.types import MessageEntityBlockquote
-from telethon.tl.types import MessageEntitySpoiler
+from telethon.tl.types import MessageEntityUnderline, MessageEntityBlockquote, MessageEntitySpoiler
+
+
+_USER_AGENTS = None
 
 
 def add_vars():
-    setattr(client, "DB", DATABASE(0))
-    setattr(client, "REALM", config.REALM)
-    setattr(client, "STRINGS", STRINGS)
-    setattr(client, "getstrings", getstrings)
-    setattr(client, "HELP", {})
-    setattr(client, "COMMANDS", {})
-    setattr(client, "MAX_SIZE", config.MAX_SIZE)
-    setattr(client, "START_TIME", time.time())
+    global _USER_AGENTS
+    client.DB = DATABASE(0)
+    client.REALM = config.REALM
+    client.STRINGS = STRINGS
+    client.getstrings = getstrings
+    client.HELP = {}
+    client.COMMANDS = {}
+    client.MAX_SIZE = config.MAX_SIZE
+    client.START_TIME = time.time()
+    client.MAINPATH = config.MAINPATH
+    Path(config.MAINPATH).mkdir(parents=True, exist_ok=True)
 
-    setattr(client, "MAINPATH", config.MAINPATH)
-    os.makedirs(config.MAINPATH, exist_ok=True)
+    client.CMD = "."
+    client.STR = "֍"
+    client.Command = Command
+    client.Callback = Callback
+    client.Inline = Inline
+    client.BotCommand = BotCommand
 
-    setattr(client, "CMD", ".")
-    setattr(client, "STR", "֍")
-
-    setattr(client, "Command", Command)
-    setattr(client, "Callback", Callback)
-    setattr(client, "Inline", Inline)
-    setattr(client, "BotCommand", BotCommand)
+    agents_path = Path(__file__).with_name("UserAgents.txt")
+    try:
+        _USER_AGENTS = [
+            line.strip() for line in agents_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+    except OSError:
+        _USER_AGENTS = []
 
     def UAGS():
-        with open("TNTSelf/functions/UserAgents.txt", "r", encoding="utf-8") as file:
-            agents = [line.strip() for line in file if line.strip()]
-        return random.choice(agents) if agents else "Mozilla/5.0"
-    setattr(client, "UAGS", UAGS)
+        return random.choice(_USER_AGENTS) if _USER_AGENTS else "Mozilla/5.0"
+
+    client.UAGS = UAGS
 
     os.environ["TZ"] = "Asia/Tehran"
     if hasattr(time, "tzset"):
