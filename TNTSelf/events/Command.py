@@ -1,10 +1,11 @@
 from TNTSelf import client
 from telethon import events, types
 from traceback import format_exc
+from collections import OrderedDict
 import time
 import re
 
-MCIDS = []
+MCIDS = OrderedDict()
 
 def Command(
     command=None,
@@ -55,7 +56,9 @@ def Command(
                     mcid = str(event.chat_id) + "|" + str(event.id) + getCmd
                     if mcid not in MCIDS:
                         client.COMMANDS[getCmd]["count"] += 1
-                        MCIDS.append(mcid)
+                        MCIDS[mcid] = None
+                        if len(MCIDS) > 10000:
+                            MCIDS.popitem(last=False)
                 if getCmd and limitCmd and event.sender_id not in client.ADMINS:
                     last = client.COMMANDS[getCmd]["last"]
                     nowtime = time.time()
@@ -77,8 +80,9 @@ def Command(
                 client.LOGS.error(newerror)
                 errortext = f"**• Error In Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                 await client.bot.send_message(client.REALM, errortext)
-        for sinclient in client.clients:
-            sinclient = client.clients[sinclient]
+        key = (func.__module__, func.__qualname__)
+        client._command_handlers[key] = (wrapper, pattern, kwargs, allowedits)
+        for sinclient in client.clients.values():
             sinclient.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
             if allowedits:
                 sinclient.add_event_handler(wrapper, events.MessageEdited(pattern=pattern, **kwargs))
