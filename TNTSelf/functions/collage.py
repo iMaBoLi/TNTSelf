@@ -108,53 +108,24 @@ class PhotoCollage:
         return background
 
     def calculate_random_rows(self, num_images):
-        rows = []
-        remaining = num_images
-        min_rows = max(2, (num_images + 5) // 6)
-        
+        if num_images <= 0:
+            return []
         if num_images <= 6:
-            if num_images in [1,2,3]:
-                return [num_images]
-            elif num_images == 4:
-                return [2, 2]
-            elif num_images == 5:
-                return random.choice([[3, 2], [3, 2]])
-            elif num_images == 6:
-                return random.choice([[3, 3], [4, 2], [2, 4]])
-                
-        while remaining > 0:
-            if remaining <= 6 and len(rows) >= min_rows - 1:
-                if remaining >= 2:
-                    rows.append(remaining)
-                break
-            max_possible = min(6, remaining)
-            min_possible = 3 if remaining > 6 else max(2, remaining)
-            count = random.randint(min_possible, max_possible)
-            
-            rows.append(count)
-            remaining -= count
+            layouts = {
+                1: [1],
+                2: [2],
+                3: [3],
+                4: [2, 2],
+                5: [3, 2],
+                6: random.choice([[3, 3], [4, 2], [2, 4]]),
+            }
+            return layouts[num_images]
 
-        if rows and rows[-1] == 1 and len(rows) > 1:
-            rows[-2] -= 1
-            rows[-1] += 1
-
-        rows = [r for r in rows if r > 0]
-
-        total = sum(rows)
-        if total < num_images and rows:
-            rows[-1] += num_images - total
-            while rows[-1] > 6:
-                new_row = min(6, rows[-1] - 3)
-                rows.append(new_row)
-                rows[-2] -= (rows[-1] - (rows[-1] - 3))
-                rows[-1] = rows[-1] - new_row
-
-        if rows and rows[-1] < 2 and len(rows) > 1:
-            rows[-2] -= 1
-            rows[-1] += 1
-
-        rows = [r for r in rows if r > 0]
-
+        # Balanced rows prevent orphan images and keep each row within 2..6.
+        row_count = math.ceil(num_images / 4)
+        base, remainder = divmod(num_images, row_count)
+        rows = [base + 1] * remainder + [base] * (row_count - remainder)
+        random.shuffle(rows)
         return rows
 
     async def create_collage(self):
