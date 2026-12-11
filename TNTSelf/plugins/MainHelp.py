@@ -13,10 +13,15 @@ __INFO__ = {
             "Help": "To Get Help Panel",
         },
         "{CMD}Help <Name>": {
-            "Help": "To Get Help Of Plugin",
-            "Input": {
-                "<Name>": "Name Of Plugin"
-            },
+            "Help": "Show commands, arguments and usage notes for a plugin.",
+            "Input": {"<Name>": "Plugin name."},
+        },
+        "{CMD}Help search <Query>": {
+            "Help": "Search installed plugins by name or command.",
+            "Input": {"<Query>": "A plugin or command keyword."},
+        },
+        "{CMD}Help categories": {
+            "Help": "List all Help Center categories.",
         },
     },
 }
@@ -267,11 +272,8 @@ def category_summary():
     for category, groups in CATEGORYS.items():
         count = sum(1 for group in groups for name in group if name in client.HELP)
         if count:
-            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** `{count}`")
-    return "🗂 **HELP CATEGORIES**
-
-" + "
-".join(rows)
+            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** \`{count}\`")
+    return "🗂 **HELP CATEGORIES**\n\n" + "\n".join(rows)
 
 
 def search_results(query):
@@ -283,10 +285,8 @@ def search_results(query):
         category = search_category(name) or "Setting"
         buttons.append([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:1", color="blue")])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-    return f"🔎 **SEARCH RESULTS**
+    return f"🔎 **SEARCH RESULTS**\n\nQuery: \`{query}\`\nFound: \`{len(matches)}\`", buttons
 
-Query: `{query}`
-Found: `{len(matches)}`", buttons
 
 def main_menu_text():
     return client.getstrings(STRINGS)["main"].format(
