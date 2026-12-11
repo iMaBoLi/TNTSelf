@@ -4,9 +4,9 @@ from .Menus import setting_menu
 
 
 STRINGS = {
-    "setting": "⚙️ **تنظیمات TNT Self**\n\nسلام {name}",
-    "setregion": "🌐 **منطقه زمانی پیش‌فرض**\n\nمنطقه فعلی: `{region}`",
-    "setdregion": "✅ منطقه زمانی روی `{region}` (`{timezone}`) تنظیم شد.",
+    "setting": "⚙️ **TNT Self Settings**\n\nHello, {name}",
+    "setregion": "🌐 **Default Time Zone**\n\nCurrent time zone: `{region}`",
+    "setdregion": "✅ Time zone set to `{region}` (`{timezone}`) تنظیم شد.",
 }
 
 
@@ -25,7 +25,7 @@ async def settingpanel(event):
 async def setregion(event):
     user_id = int(event.data_match.group(1).decode("utf-8"))
     if not _allowed(event, user_id):
-        return await event.answer("این تنظیمات متعلق به کاربر دیگری است.", alert=True)
+        return await event.answer("These settings belong to another user.", alert=True)
     settings = client.DB.get_key(f"SETTING_{user_id}") or {}
     current = settings.get("DEFAULT_REGION", "---")
     buttons = []
@@ -33,7 +33,7 @@ async def setregion(event):
         label = f"{'✓ ' if timezone == current else ''}{name}"
         buttons.append(Button.inline(label, data=f"SetDRegion:{user_id}:{name}"))
     buttons = client.functions.chunker(buttons, [2, 2])
-    buttons.append([Button.inline("↩️ بازگشت", data="BackBotMenu")])
+    buttons.append([Button.inline("↩️ Back", data="BackBotMenu")])
     await event.edit(client.getstrings(STRINGS)["setregion"].format(region=current), buttons=buttons)
 
 
@@ -42,10 +42,10 @@ async def setdefaultregion(event):
     user_id = int(event.data_match.group(1).decode("utf-8"))
     region = event.data_match.group(2).decode("utf-8")
     if not _allowed(event, user_id):
-        return await event.answer("این تنظیمات متعلق به کاربر دیگری است.", alert=True)
+        return await event.answer("These settings belong to another user.", alert=True)
     timezone = client.functions.REGIONS.get(region)
     if not timezone:
-        return await event.answer("منطقه زمانی نامعتبر است.", alert=True)
+        return await event.answer("Invalid time zone.", alert=True)
     settings = client.DB.get_key(f"SETTING_{user_id}") or {}
     settings["DEFAULT_REGION"] = timezone
     client.DB.set_key(f"SETTING_{user_id}", settings)
