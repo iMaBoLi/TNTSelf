@@ -45,6 +45,8 @@ async def _send_session_file(user_id, session_string):
             stream.write(session_string)
             path = Path(stream.name)
         await client.bot.send_file(user_id, str(path), caption=_text("session_sent"), force_document=True)
+    except Exception:
+        client.LOGS.exception("Could not deliver the session file to user %s", user_id)
     finally:
         if path:
             path.unlink(missing_ok=True)
