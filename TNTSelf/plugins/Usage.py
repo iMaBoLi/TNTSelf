@@ -12,9 +12,7 @@ import html
 import io
 import os
 import platform
-import pprint
 import shutil
-import subprocess
 import tempfile
 import time
 import traceback
@@ -138,14 +136,14 @@ def _server_usage() -> str:
         pass
     return (
         "🖥 **SERVER OVERVIEW**\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n"
+        "⊱┈──────╌ ❈ ╌──────┈⊰\n"
         f"⏱ **Uptime:**  `{_uptime()}`\n"
         f"💻 **Platform:**  `{platform.system()} {platform.release()}`\n"
         f"🐍 **Python:**  `{platform.python_version()}`\n"
         f"🧠 **Memory:**  `{memory_used} / {memory_total}`\n"
         f"💾 **Disk Used:**  `{_size(disk.used)} / {_size(disk.total)}`\n"
         f"📊 **Load Average:**  `{load}`\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈"
+        "⊱┈──────╌ ❈ ╌──────┈⊰"
     )
 
 
@@ -245,7 +243,7 @@ async def list_path(event):
             stat = path.stat()
             output = (
                 "📄 **FILE DETAILS**\n"
-                "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n"
+                "⊱┈──────╌ ❈ ╌──────┈⊰\n"
                 f"📍 **Path:**  `{path}`\n"
                 f"💾 **Size:**  `{_size(stat.st_size)}`\n"
                 f"🕒 **Modified:**  `{_duration(time.time() - stat.st_mtime)} ago`"
@@ -300,11 +298,11 @@ async def speed_test(event):
     await _edit(
         event,
         "🚀 **NETWORK PERFORMANCE**\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈\n"
+        "⊱┈──────╌ ❈ ╌──────┈⊰\n"
         f"📡 **Latency:**  `{ping:.2f} ms`\n"
         f"⬇️ **Download:**  `{download:.2f} Mbps`\n"
         f"⬆️ **Upload:**  `{upload:.2f} Mbps`\n"
-        "┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈"
+        "⊱┈──────╌ ❈ ╌──────┈⊰"
     )
 
 
