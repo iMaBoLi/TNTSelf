@@ -122,7 +122,7 @@ async def get_favorites(event):
     user_id = int(event.data_match.group(1).decode("utf-8"))
     telegram_client = client.clients.get(user_id)
     commands = getattr(telegram_client, "COMMANDS", client.COMMANDS) if telegram_client else client.COMMANDS
-    top = sorted(commands.values(), key=lambda item: item.get("count", 0), reverse=True)[:10]
+    top = sorted(commands.values(), key=lambda item: int(item.get("count", 0) or 0), reverse=True)[:10]
     result = "\n".join(item.get("command", "") for item in top if item.get("command")) or "No data available."
     await event.respond(f"⭐ Top Commands for User `{user_id}`\n\n{result}")
 
