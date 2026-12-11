@@ -6,14 +6,12 @@ keeps the project's fast_updown API while using large transfer parts and proper
 file/progress cleanup.
 """
 import asyncio
-import hashlib
 import logging
 import os
 from pathlib import Path
 from typing import BinaryIO, Optional, Tuple
 
-from telethon import TelegramClient, helpers, utils
-from telethon.helpers import _maybe_await
+from telethon import TelegramClient, utils
 from telethon.tl.types import TypeInputFile
 
 log = logging.getLogger("TNTSelf.transfer")
