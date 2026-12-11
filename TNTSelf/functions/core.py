@@ -7,126 +7,138 @@ import time
 import os
 import shutil
 
+
 def getstrings(STRINGS):
-    NEWSTR = {}
-    for element in STRINGS:
-        text = STRINGS[element]
-        text = text.replace("{STR}", client.STR)
-        NEWSTR.update({element: text})
-    return NEWSTR
+    return {
+        key: value.replace("{STR}", client.STR) if isinstance(value, str) else value
+        for key, value in STRINGS.items()
+    }
+
 
 def checkCmd(text):
+    if not text:
+        return None
     for command in client.COMMANDS:
-        if text:
-            search = re.search(command, text)
-            if search:
+        try:
+            if re.search(command, text):
                 return command
+        except re.error:
+            client.LOGS.warning("Invalid command regex configured: %r", command)
     return None
+
 
 def create_font(newtime, timefont):
     newtime = str(newtime)
+    fonts_map = client.functions.FONTS
     if str(timefont) == "random2":
-        for par in newtime:
-            fonts = [1,3,4,5,6,7,8,9,10,11,12]
-            rfont = random.choice(fonts)
-            if par.isdigit():
-                nfont = client.functions.FONTS[int(rfont)].split(",")[int(par)]
-                newtime = newtime.replace(par, nfont)
-            fonts.remove(rfont)
-    else:
-        if str(timefont) == "random":
-            fonts = list(range(1, len(client.functions.FONTS)+2))
-            timefont = random.choice(fonts)
-        for par in newtime:
-            if par.isdigit():
-                nfont = client.functions.FONTS[int(timefont)].split(",")[int(par)]
-                newtime = newtime.replace(par, nfont)
-    return newtime
+        available = [key for key in fonts_map if key not in (0,)]
+        output = []
+        for char in newtime:
+            if char.isdigit() and available:
+                selected = random.choice(available)
+                available.remove(selected)
+                output.append(fonts_map[selected].split(",")[int(char)])
+            else:
+                output.append(char)
+        return "".join(output)
+    if str(timefont) == "random":
+        timefont = random.choice(list(fonts_map))
+    try:
+        digits = fonts_map[int(timefont)].split(",")
+    except (KeyError, ValueError, TypeError):
+        return newtime
+    return "".join(digits[int(char)] if char.isdigit() else char for char in newtime)
+
 
 SPAMS = {}
+
+
 def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
-    antimode = event.client.DB.get_key("ANTI_SPAM") or "ON"
-    if antimode == "OFF":
+    mode = event.client.DB.get_key("ANTI_SPAM") or "ON"
+    if mode == "OFF" or not getattr(event, "sender_id", None):
         return False
-    if event.sender_id not in SPAMS:
-        SPAMS[event.sender_id] = {"next_time": int(time.time()) + maxtime, "messages": 0, "banned": 0, "bancount": 0}
-        uspam = SPAMS[event.sender_id]
-    else:
-        uspam = SPAMS[event.sender_id]
-        uspam["messages"] += 1
-    if uspam["banned"] >= int(time.time()):
+
+    now = int(time.time())
+    user_id = event.sender_id
+    state = SPAMS.setdefault(user_id, {
+        "window_start": now, "messages": 0, "banned_until": 0, "bancount": 0
+    })
+    if state["banned_until"] > now:
         return True
-    else:
-        if uspam["next_time"] >= int(time.time()):
-            if uspam["messages"] >= maxmsg:
-                SPAMS[event.sender_id]["banned"] = int(time.time()) + bantime
-                SPAMS[event.sender_id]["bancount"] += 1
-                if SPAMS[event.sender_id]["bancount"] >= maxbans:
-                    if block:
-                        event.client.loop.create_task(event.client(functions.contacts.BlockRequest(event.sender_id)))
-                    else:
-                        blacks = event.client.DB.get_key("BLACK_LIST") or []
-                        blacks.append(event.sender_id)
-                        event.client.DB.set_key("BLACK_LIST", blacks)
-                    SPAMS[event.sender_id]["bancount"] = 0
-                return True
+    if now - state["window_start"] >= maxtime:
+        state["window_start"] = now
+        state["messages"] = 0
+
+    state["messages"] += 1
+    if state["messages"] < maxmsg:
+        return False
+
+    state["banned_until"] = now + bantime
+    state["messages"] = 0
+    state["bancount"] += 1
+    if state["bancount"] >= maxbans:
+        if block:
+            event.client.loop.create_task(
+                event.client(functions.contacts.BlockRequest(user_id))
+            )
         else:
-            SPAMS[event.sender_id]["messages"] = 0
-            SPAMS[event.sender_id]["next_time"] = int(time.time()) + maxtime
-            return False
+            blacklist = event.client.DB.get_key("BLACK_LIST") or []
+            if user_id not in blacklist:
+                blacklist.append(user_id)
+                event.client.DB.set_key("BLACK_LIST", blacklist)
+        state["bancount"] = 0
+    return True
+
 
 setattr(Message, "checkSpam", checkSpam)
 
-def checkReply(event, medias=[]):
-    message = None
-    mediatype = client.functions.mediatype(event.reply_message)
-    if event.is_reply:
-        if not medias:
-            return message
-        if mediatype not in medias:
-            if "File" in medias and mediatype and mediatype.endswith("File"):
-                return message
-            elif "Photo" in medias and mediatype and mediatype.endswith("Photo"):
-                return message
-            elif "Video" in medias and mediatype and mediatype.endswith("Video"):
-                return message
-            message = ""
-            for media in medias:
-                message += media + " Or "
-            message = message[:-4]
-            message = client.STRINGS["reply"].format(message)
-    else:
-        message = "A Message"
-        message = client.STRINGS["reply"].format(message)
-    return message
+
+def checkReply(event, medias=None):
+    medias = medias or []
+    if not getattr(event, "is_reply", False):
+        return client.STRINGS["reply"].format("A Message")
+    if not medias:
+        return None
+
+    reply = getattr(event, "reply_message", None)
+    mediatype = client.functions.mediatype(reply)
+    if mediatype in medias:
+        return None
+    if mediatype:
+        for expected in medias:
+            if expected in ("File", "Photo", "Video") and mediatype.endswith(expected):
+                return None
+    return client.STRINGS["reply"].format(" Or ".join(medias))
+
 
 setattr(Message, "checkReply", checkReply)
 
-async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False, invite_users=False, add_admins=False, pin_messages=False, delete_messages=False, edit_messages=False):
-    if not chat_id:
-        chat_id = event.chat_id
+
+async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False,
+                     invite_users=False, add_admins=False, pin_messages=False,
+                     delete_messages=False, edit_messages=False):
+    chat_id = chat_id or event.chat_id
     try:
         permissions = await event.client.get_permissions(chat_id, "me")
-    except:
+    except Exception:
         return False
     if permissions.is_creator:
         return True
-    if permissions.is_admin:
-        if change_info:
-            return permissions.change_info
-        if ban_users:
-            return permissions.ban_users
-        if invite_users:
-            return permissions.invite_users
-        if add_admins:
-            return permissions.add_admins
-        if pin_messages:
-            return permissions.pin_messages
-        if delete_messages:
-            return permissions.delete_messages
-        if edit_messages:
-            return permissions.edit_messages
-        return True
-    return False
+    if not permissions.is_admin:
+        return False
+    requested = {
+        "change_info": change_info,
+        "ban_users": ban_users,
+        "invite_users": invite_users,
+        "add_admins": add_admins,
+        "pin_messages": pin_messages,
+        "delete_messages": delete_messages,
+        "edit_messages": edit_messages,
+    }
+    for permission, required in requested.items():
+        if required and not getattr(permissions, permission, False):
+            return False
+    return True
+
 
 setattr(Message, "checkAdmin", checkAdmin)
