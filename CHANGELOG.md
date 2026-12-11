@@ -10,7 +10,11 @@
 - Remove unsafe eval-based parsing from user and admin input flows.
 - Improve user expiry accounting, session-disconnect handling, reconnect behavior, uninstall cleanup and manager menus.
 - Redact session strings and credentials from database exports and scheduled backups.
-- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.\n- Redesign the Ping plugin with API response timing, uptime and a clear online status display.\n- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.\n- Remove the tests directory and simplify the CI workflow to Python compilation checks.\n- Rewrite help, settings, panel, pricing, purchase and backup screens.
+- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.\n- Redesign the Ping plugin with API response timing, uptime and a clear online status display.\n- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.\n- Remove the tests directory and simplify the CI workflow to Python compilation checks.\n- Translate every manager-bot message, prompt, button and status notification into English, with consistent icons and separators.
+- Redesign the Ping plugin with API response timing, uptime and a clear online status display.
+- Rename and rewrite the Usage plugin with server resource overview, safer temporary-file handling, bounded command execution and network diagnostics.
+- Remove the tests directory and simplify the CI workflow to Python compilation checks.
+- Rewrite help, settings, panel, pricing, purchase and backup screens.
 - Update README and Railway deployment documentation.
 
 ## 1.9.0 — Railway preparation
