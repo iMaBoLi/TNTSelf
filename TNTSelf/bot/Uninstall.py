@@ -1,44 +1,44 @@
-from TNTSelf import client
-from TNTSelf import config
-import json
+from traceback import format_exc
+
+from TNTSelf import client, config
+from .common import save_sessions, user_data
+from .Menus import main_menu
 
 STRINGS = {
-    "uninstall": "**{STR} The UnInstall Self Was Completed ✔️!**",
-    "uninstalluser": "**{STR} The UnInstall Self Of User** ( `{}` ) **Was Completed ✔️!**",
+    "uninstall": "✅ **سلف با موفقیت از سرور حذف شد.**",
+    "uninstalluser": "✅ سلف کاربر `{user_id}` حذف شد.",
 }
 
-@client.Callback(data="UninstallSelf", onlysubs=False)
-async def uninsself(event):
-    await uninstall_self(event.sender_id)
-    
-@client.Callback(data="UninstallUserSelf\\:(.*)", onlysubs=False)
-async def uninsself(event):
-    userid = int(event.data_match.group(1).decode('utf-8'))
-    send = await event.reply(client.STRINGS["wait"])
-    await uninstall_self(userid)
-    await send.edit(client.getstrings(STRINGS)["uninstalluser"].format(userid))
 
-async def uninstall_self(userid):
-    try:
-        send = await client.bot.send_message(userid, client.STRINGS["wait"])
-    except:
-        pass
-    if userid in client.clients:
-        sinclient = client.clients[userid]
-        await sinclient.log_out()
-        del client.clients[userid]
-    SESFILE = open(config.SESDIR, "r").read()
-    SESSIONS = eval(SESFILE)
-    SESNAME = f"User-{userid}"
-    if SESNAME in SESSIONS:
-        del SESSIONS[SESNAME]
-        NEWSESSION = json.dumps(SESSIONS, indent=4)
-        open(config.SESDIR, "w").write(str(SESSIONS))
-        config.SESSIONS = SESSIONS
-    data = client.DB.get_key(userid)
+@client.Callback(data="UninstallSelf", onlysubs=False)
+async def uninstall_own(event):
+    user_id = int(event.sender_id)
+    await uninstall_self(user_id)
+    await event.edit(client.getstrings(STRINGS)["uninstall"], buttons=main_menu(user_id))
+
+
+@client.Callback(data=r"UninstallUserSelf:(\d+)", onlysubs=False, onlyadmins=True)
+async def uninstall_user(event):
+    user_id = int(event.data_match.group(1).decode("utf-8"))
+    await uninstall_self(user_id)
+    await event.edit(client.getstrings(STRINGS)["uninstalluser"].format(user_id=user_id))
+
+
+async def uninstall_self(user_id):
+    user_id = int(user_id)
+    telegram_client = client.clients.pop(user_id, None)
+    if telegram_client:
+        custom_bot = getattr(telegram_client, "bot", None)
+        if custom_bot and custom_bot in client._extra_clients:
+            client._extra_clients.remove(custom_bot)
+            await custom_bot.disconnect()
+        await telegram_client.log_out()
+
+    sessions = client.DB.get_key("SESSIONS") or dict(config.SESSIONS)
+    sessions.pop(f"User-{user_id}", None)
+    save_sessions(sessions)
+
+    data = user_data(user_id)
     data["Runned"] = False
-    client.DB.set_key(userid, data)
-    try:
-        await send.edit(client.getstrings(STRINGS)["uninstall"])
-    except:
-        pass
+    data["ExTime"] = 0
+    client.DB.set_key(user_id, data)
