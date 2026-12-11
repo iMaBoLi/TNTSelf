@@ -6,25 +6,43 @@ from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user,
 import asyncio
 import time
 
+_SUBSCRIPTION_CACHE = {}
+_SUBSCRIPTION_CACHE_TTL = 60
+
+
 async def checksub(event):
-    notsubs = []
-    for channel in CHANNELS:
+    user_id = int(event.sender_id or 0)
+    if not CHANNELS:
+        return True
+
+    now = time.monotonic()
+    cached = _SUBSCRIPTION_CACHE.get(user_id)
+    if cached and cached[0] > now:
+        return True
+
+    async def is_member(channel):
         try:
-            await client.bot.get_permissions(channel, event.sender_id)
-        except:
-            notsubs.append(channel)
-    if notsubs:
-        ssubs = ""
-        buttons = []
-        for sub in notsubs:
-            ssubs += f"**• @{sub}**\n"
-            sname = "@" + sub
-            surl = f"https://t.me/{sub}"
-            buttons.append([Button.url(sname, surl)])
-        text = localize_bot_text(client.STRINGS["subscribe"]).format(ssubs[:-1])
-        await client.bot.send_message(event.sender_id, text, buttons=buttons)
-        return False
-    return True
+            await client.bot.get_permissions(channel, user_id)
+            return True
+        except Exception:
+            return False
+
+    # Check channels concurrently instead of waiting for each Telegram request in turn.
+    results = await asyncio.gather(*(is_member(channel) for channel in CHANNELS))
+    notsubs = [channel for channel, member in zip(CHANNELS, results) if not member]
+    if not notsubs:
+        _SUBSCRIPTION_CACHE[user_id] = (now + _SUBSCRIPTION_CACHE_TTL, True)
+        return True
+
+    _SUBSCRIPTION_CACHE.pop(user_id, None)
+    buttons = [
+        [Button.url("@" + channel, f"https://t.me/{channel}")]
+        for channel in notsubs
+    ]
+    channel_list = "".join(f"**• @{channel}**\n" for channel in notsubs).rstrip()
+    message = localize_bot_text(client.STRINGS["subscribe"]).format(channel_list)
+    await client.bot.send_message(user_id, message, buttons=buttons)
+    return False
 
 def BotCommand(
     pattern=None,
