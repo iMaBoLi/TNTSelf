@@ -25,16 +25,16 @@ from TNTSelf.functions import convert_bytes, convert_time
 
 __NAME__ = "Usage"
 __INFO__ = {
-    "Help": "Inspect server resources, logs, files, network speed and run trusted admin diagnostics.",
+    "Help": "Administrator-only diagnostics for server resources, logs, files, network speed and trusted maintenance commands.",
     "Commands": {
-        "{CMD}Usage": {"Help": "Show server uptime, memory, disk and system information."},
-        "{CMD}Logs": {"Help": "Export the latest application log file."},
-        "{CMD}File <Path>": {"Help": "Send a file from the server.", "Input": {"<Path>": "Path to the file."}},
-        "{CMD}Run <Code>": {"Help": "Run an asynchronous Python snippet as an administrator."},
-        "{CMD}Ls <Path>": {"Help": "List a directory or inspect a file.", "Input": {"<Path>": "Optional path."}},
-        "{CMD}STest": {"Help": "Measure server network latency, download and upload speed."},
-        "{CMD}Cat <Path>": {"Help": "Read a text file from the server.", "Input": {"<Path>": "Path to the text file."}},
-        "{CMD}Sh <Command>": {"Help": "Run a shell command as an administrator.", "Input": {"<Command>": "Shell command."}},
+        "{CMD}Usage": {"Help": "Show server uptime, memory, disk and system information. (Admins only)"},
+        "{CMD}Logs": {"Help": "Export the latest application log file. (Admins only)"},
+        "{CMD}File <Path>": {"Help": "Send a file from the server. (Admins only)", "Input": {"<Path>": "Path to the file."}},
+        "{CMD}Run <Code>": {"Help": "Run an asynchronous Python snippet on the host. (Admins only; trusted operators only)"},
+        "{CMD}Ls <Path>": {"Help": "List a directory or inspect a file. (Admins only)", "Input": {"<Path>": "Optional path."}},
+        "{CMD}STest": {"Help": "Measure server network latency, download and upload speed. (Admins only)"},
+        "{CMD}Cat <Path>": {"Help": "Read a text file from the server. (Admins only)", "Input": {"<Path>": "Path to the text file."}},
+        "{CMD}Sh <Command>": {"Help": "Run a shell command on the host. (Admins only; trusted operators only)", "Input": {"<Command>": "Shell command."}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
