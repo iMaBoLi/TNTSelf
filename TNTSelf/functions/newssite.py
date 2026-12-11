@@ -101,8 +101,8 @@ def tasnim_news(serviceid):
             "title": title_tag.get_text(strip=True) if title_tag else "",
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": f"https://www.tasnimnews.com{link_tag['href']}" if link_tag else "",
-            "image": img_tag["src"] if img_tag else ""
+            "link": urljoin(url, link_tag["href"]) if link_tag else "",
+            "image": urljoin(url, img_tag.get("src", "")) if img_tag and img_tag.get("src") else ""
         }
 
         news_list.append(news)
@@ -122,13 +122,13 @@ def khabaronline_news(service):
     
     for item in news_items:
         img_tag = item.find("img")
-        image = img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
+        image = urljoin(url, img_tag["src"]) if img_tag and img_tag.get("src") else ""
 
         title_tag = item.find("h3").find("a") if item.find("h3") else None
         title = title_tag.get_text(strip=True) if title_tag else ""
         
         link_tag = title_tag if title_tag else item.find("a", href=True)
-        link = f"https://www.khabaronline.ir{link_tag['href']}" if link_tag else ""
+        link = urljoin(url, link_tag["href"]) if link_tag else ""
         
         time_tag = item.find("a", title=True)
         time = time_tag["title"] if time_tag and "title" in time_tag.attrs else ""
@@ -171,7 +171,7 @@ def washingtonpost_news(service):
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
             "link": urljoin(url, link_tag["href"]) if link_tag else "",
-            "image": img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
+            "image": urljoin(url, img_tag["src"]) if img_tag and img_tag.get("src") else ""
         }
         
         news_list.append(news)
@@ -200,7 +200,7 @@ def nytimes_news(service):
             "title": title_tag.get_text(strip=True) if title_tag else "",
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": f"https://www.nytimes.com{link_tag['href']}" if link_tag and not link_tag["href"].startswith("http") else link_tag["href"] if link_tag else "",
+            "link": urljoin(url, link_tag["href"]) if link_tag else "",
             "image": img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
         }
         
@@ -230,7 +230,7 @@ def bbc_news(service):
             "title": title_tag.get_text(strip=True) if title_tag else "",
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": link_tag["href"] if link_tag else "",
+            "link": urljoin(url, link_tag["href"]) if link_tag else "",
             "image": img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
         }
         
@@ -260,7 +260,7 @@ def yjc_news(serviceid):
             "title": title_tag.get_text(strip=True) if title_tag else "",
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": f"https://www.yjc.ir{link_tag['href']}" if link_tag else "",
+            "link": urljoin(url, link_tag["href"]) if link_tag else "",
             "image": img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
         }
         
