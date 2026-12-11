@@ -27,7 +27,17 @@ if not SESSIONS and SESDIR.is_file():
     except (json.JSONDecodeError, OSError):
         SESSIONS = {}
 
-APIID = int(os.getenv("API_ID", "0"))
+def _int_env(name, default):
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        return int(raw)
+    except ValueError as exc:
+        raise RuntimeError(f"{name} must be an integer") from exc
+
+
+APIID = _int_env("API_ID", 0)
 APIHASH = os.getenv("API_HASH", "")
 BOT_SESSION = os.getenv("BOT_SESSION", "")
 
@@ -50,9 +60,9 @@ def _int_list(value, default):
 
 ADMINS = _int_list(os.getenv("ADMINS"), [7674936166, 7784093730, 6565468407])
 CHANNELS = [item.strip() for item in os.getenv("CHANNELS", "TNT_Self").split(",") if item.strip()]
-REALM = int(os.getenv("REALM", "-1002491513844"))
-LOG_GROUP_ID = int(os.getenv("LOG_GROUP_ID", str(REALM)))
-BACKFILES = int(os.getenv("BACKFILES", "-1002856293033"))
-MAX_SIZE = int(os.getenv("MAX_SIZE", str(1000 * 1048576)))
+REALM = _int_env("REALM", -1002491513844)
+LOG_GROUP_ID = _int_env("LOG_GROUP_ID", REALM)
+BACKFILES = _int_env("BACKFILES", -1002856293033)
+MAX_SIZE = _int_env("MAX_SIZE", 1000 * 1048576)
 MAINPATH = os.getenv("MAINPATH", "downloads/")
 DB_SSLMODE = os.getenv("DB_SSLMODE", "require")
