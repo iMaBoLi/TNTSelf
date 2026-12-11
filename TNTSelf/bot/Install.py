@@ -37,6 +37,8 @@ def _text(key, **values):
 @client.Callback(data="InstallSelf", onlysubs=False)
 async def installself(event):
     user_id = int(event.sender_id)
+    if not event.is_private:
+        return await event.answer("نصب سلف فقط در گفت‌وگوی خصوصی با ربات امکان‌پذیر است.", alert=True)
     data = user_data(user_id)
     if user_id in client.clients and client.clients[user_id].is_connected():
         return await event.answer(_text("already"), alert=True)
@@ -73,7 +75,7 @@ async def installself(event):
             sent_code = await temp.send_code_request(phone)
 
             await status.edit(_text("code"))
-            code_msg = await conv.get_response(status)
+            code_msg = await conv.get_response()
             code = (code_msg.raw_text or "").replace(" ", "").strip()
             if code.lower() == "/cancel":
                 return await status.edit(_text("cancel"))
@@ -82,7 +84,7 @@ async def installself(event):
                 await temp.sign_in(phone=phone, code=code, phone_code_hash=sent_code.phone_code_hash)
             except SessionPasswordNeededError:
                 await status.edit(_text("password"))
-                password_msg = await conv.get_response(status)
+                password_msg = await conv.get_response()
                 password = (password_msg.raw_text or "").strip()
                 if password.lower() == "/cancel":
                     return await status.edit(_text("cancel"))
@@ -134,8 +136,3 @@ async def installself(event):
     finally:
         if temp is not None:
             await temp.disconnect()
-
-
-@client.Callback(data="CancelInstall", onlysubs=False)
-async def cancel_install(event):
-    await event.answer("برای لغو، پیام /cancel را در گفت‌وگو ارسال کنید.", alert=True)
