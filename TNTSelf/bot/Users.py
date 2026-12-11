@@ -64,12 +64,12 @@ async def _change_expiry(event, adding):
     try:
         minutes = parse_positive_minutes(value)
     except ValueError:
-        return await event.reply(client.getstrings(STRINGS)["badnumber"])
+        return await event.respond(client.getstrings(STRINGS)["badnumber"])
     data = user_data(user_id)
     current = max(0, int(data.get("Expires", 0)))
     data["Expires"] = current + minutes if adding else max(0, current - minutes)
     client.DB.set_key(user_id, data)
-    await event.reply(client.getstrings(STRINGS)["done"].format(expire=convert_expire(data["Expires"])))
+    await event.respond(client.getstrings(STRINGS)["done"].format(expire=convert_expire(data["Expires"])))
     try:
         await client.bot.send_message(
             user_id,
