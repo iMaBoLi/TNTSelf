@@ -34,7 +34,7 @@ CATEGORYS = {
     "Setting": [
         ["Help", "Panel"],
         ["Self", "Bot"],
-        ["Ping"],
+        ["Ping", "Usage"],
         ["Lists", "Manage"],
         ["Realm", "BackUp"],
         ["Save", "Similar", "Privacy"],
