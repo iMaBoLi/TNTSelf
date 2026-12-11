@@ -6,7 +6,7 @@ from traceback import format_exc
 from telethon import Button
 from TNTSelf import client
 from .Menus import user_menu, selfinfo_menu, convert_expire
-from .common import is_admin, parse_positive_minutes, user_data
+from .common import is_admin, parse_positive_minutes, user_data, redact_sensitive
 
 STRINGS = {
     "getid": "شناسهٔ عددی کاربر را ارسال کنید:",
@@ -133,7 +133,7 @@ async def get_self_db(event):
     telegram_client = client.clients.get(user_id)
     if not telegram_client:
         return await event.answer("سلف این کاربر فعال نیست.", alert=True)
-    payload = json.dumps(telegram_client.DB.cache, ensure_ascii=False, indent=2)
+    payload = json.dumps(redact_sensitive(telegram_client.DB.cache), ensure_ascii=False, indent=2)
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".json", delete=False) as stream:
         stream.write(payload)
         path = stream.name
