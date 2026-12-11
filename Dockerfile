@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1.7
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,8 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN --mount=type=cache,id=tntself-pip-cache,target=/root/.cache/pip \
-    python -m pip install -r requirements.txt
+RUN python -m pip install -r requirements.txt
 
 COPY . .
 
