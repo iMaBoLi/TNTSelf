@@ -9,196 +9,180 @@ import time
 import re
 import os
 
-def yt_info(link, COOKIES):
+
+def yt_info(link, COOKIES=None):
     try:
-        ydl_opts = {
-            "cookiefile": COOKIES,
+        options = {
             "quiet": True,
             "no_warnings": True,
             "extract_flat": False,
             "ignore_no_formats_error": True,
             "geo_bypass": True,
-            "no_check_certificates": True,
-            "force_generic_extractor": True,
         }
-        ydl = yt_dlp.YoutubeDL(ydl_opts)
-        result = ydl.extract_info(link, download=False)
+        if COOKIES and os.path.isfile(COOKIES):
+            options["cookiefile"] = COOKIES
+        with yt_dlp.YoutubeDL(options) as ydl:
+            result = ydl.extract_info(link, download=False)
+        if not result:
+            return None, "NoResults"
 
-        if result.get("entries"):
-            type = "PlayList"
-        elif result.get("is_live"):
-            type = "Live"
-        else:
-            type = "Solo"
-        result["type"] = type
-
+        result["type"] = (
+            "PlayList" if result.get("entries") else
+            "Live" if result.get("is_live") else "Solo"
+        )
         result["video_formats"] = {}
         result["audio_formats"] = {}
 
-        for fmt in result.get("formats", []):
+        for fmt in result.get("formats") or []:
             filesize = fmt.get("filesize") or fmt.get("filesize_approx")
-            if not filesize or not fmt.get("format_id") or not fmt.get("format_note"):
+            format_id = fmt.get("format_id")
+            if not format_id:
                 continue
-            has_audio = fmt.get("acodec") not in [None, "none", ""]
-            has_video = fmt.get("vcodec") not in [None, "none", ""]
-            quality = fmt.get("format_note").title()
-            format_data = {
-                "format_id": fmt["format_id"],
+            has_audio = fmt.get("acodec") not in (None, "none", "")
+            has_video = fmt.get("vcodec") not in (None, "none", "")
+            quality = str(fmt.get("format_note") or fmt.get("height") or fmt.get("ext") or format_id)
+            data = {
+                "format_id": format_id,
                 "ext": fmt.get("ext"),
-                "filesize": filesize,
-                "height": fmt.get("height"),
-                "width": fmt.get("width"),
-                "tbr": fmt.get("tbr"),
+                "filesize": filesize or 0,
+                "height": fmt.get("height") or 0,
+                "width": fmt.get("width") or 0,
+                "tbr": fmt.get("tbr") or 0,
                 "has_video": has_video,
                 "has_audio": has_audio,
             }
             if has_audio and not has_video:
-                result["audio_formats"][quality] = format_data
+                result["audio_formats"][quality] = data
             elif has_video:
-                result["video_formats"][quality] = format_data
-        result["video_formats"] = dict(sorted(result["video_formats"].items(), key=lambda x: (x[1]["tbr"], x[1]["height"]), reverse=True))
-        result["audio_formats"] = dict(sorted(result["audio_formats"].items(), key=lambda x: x[1]["tbr"], reverse=True))
+                result["video_formats"][quality] = data
+
+        result["video_formats"] = dict(sorted(
+            result["video_formats"].items(),
+            key=lambda item: (item[1]["tbr"], item[1]["height"]), reverse=True
+        ))
+        result["audio_formats"] = dict(sorted(
+            result["audio_formats"].items(),
+            key=lambda item: item[1]["tbr"], reverse=True
+        ))
         return result, "Empty"
     except Exception as error:
-        if "Sign in to confirm you’re not a bot" in str(error):
+        if "Sign in to confirm" in str(error):
             return None, "Cookie"
         return None, str(format_exc())
 
-async def yt_download(videoid, formatid, outfile, COOKIES, event):
-    
-    starttime = time.time()
+
+async def yt_download(videoid, formatid, outfile, COOKIES=None, event=None):
+    started = time.monotonic()
     loop = asyncio.get_running_loop()
+    last_progress = 0.0
 
-    def progress_hook(d):
+    def progress_hook(data):
+        nonlocal last_progress
         try:
-            if d["status"] == "finished":
-                loop.call_soon_threadsafe(
-                    lambda: loop.create_task(
-                        event.edit(
-                            event.mergtext
-                            )
-                        )
-                    )
+            if data.get("status") != "downloading" or event is None:
                 return
-        
-            downloaded = d.get("downloaded_bytes", 0)
-            total = d.get("total_bytes") or d.get("total_bytes_estimate", 1)
-            if downloaded and total:
-                filename = os.path.basename(outfile)
-                loop.call_soon_threadsafe(
-                    lambda: loop.create_task(
-                        client.create_progress(
-                            event,
-                            downloaded,
-                            total,
-                            starttime,
-                            download=True,
-                            filename=filename
-                        )
-                    )
+            now = time.monotonic()
+            if now - last_progress < 2:
+                return
+            last_progress = now
+            downloaded = data.get("downloaded_bytes", 0)
+            total = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
+            if total:
+                asyncio.run_coroutine_threadsafe(
+                    client.create_progress(
+                        event, downloaded, total, started, download=True,
+                        filename=os.path.basename(outfile)
+                    ),
+                    loop,
                 )
-        except:
-            pass
+        except Exception:
+            client.LOGS.debug("YouTube progress update failed", exc_info=True)
 
-    ydl_opts = {
-        "cookiefile": COOKIES,
+    options = {
         "outtmpl": outfile,
-        "format": f"{formatid}+bestaudio",
+        "format": f"{formatid}+bestaudio/best",
         "logger": client.LOGS,
         "quiet": True,
         "no_warnings": True,
         "merge_output_format": "mp4",
-        "postprocessors": [
-            {
-                "key": "FFmpegMerger",
-            }
-        ],
-        "postprocessor_args": [
-            "-movflags", "faststart"
-        ],
         "noplaylist": True,
-        "ignoreerrors": True,
         "retries": 3,
+        "fragment_retries": 3,
         "overwrites": True,
-        "concurrent_fragment_downloads": 3,
+        "concurrent_fragment_downloads": 4,
+        "progress_hooks": [progress_hook],
     }
-    
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-        await asyncio.to_thread(ydl.download, [videoid])
+    if COOKIES and os.path.isfile(COOKIES):
+        options["cookiefile"] = COOKIES
 
-    if os.path.exists(outfile):
-        return outfile
-    return None
+    def download():
+        with yt_dlp.YoutubeDL(options) as ydl:
+            return ydl.download([videoid])
 
-def yt_search(query, limit, COOKIES):
+    await asyncio.to_thread(download)
+    return outfile if os.path.isfile(outfile) else None
+
+
+def yt_search(query, limit=10, COOKIES=None):
     try:
-        ydl_opts = {
-            "cookiefile": COOKIES,
+        options = {
             "quiet": True,
             "extract_flat": "in_playlist",
             "default_search": "ytsearch",
             "noplaylist": True,
         }
-        ydl = yt_dlp.YoutubeDL(ydl_opts)
-        search_url = f"ytsearch{limit}:{query}"
-        result = ydl.extract_info(search_url, download=False)
-
-        if not result or not result.get("entries"):
-            return None, "NoResults"
-            
-        videos = [entry for entry in result["entries"] if entry.get("_type") != "playlist" and entry.get("ie_key") == "Youtube"]
-
-        return videos, "Empty"
-
+        if COOKIES and os.path.isfile(COOKIES):
+            options["cookiefile"] = COOKIES
+        with yt_dlp.YoutubeDL(options) as ydl:
+            result = ydl.extract_info(f"ytsearch{max(1, int(limit))}:{query}", download=False)
+        entries = (result or {}).get("entries") or []
+        videos = [
+            entry for entry in entries
+            if entry and entry.get("_type") != "playlist"
+            and entry.get("id")
+        ]
+        return (videos, "Empty") if videos else (None, "NoResults")
     except Exception as error:
-        if "Sign in to confirm you’re not a bot" in str(error):
+        if "Sign in to confirm" in str(error):
             return None, "Cookie"
         return None, str(format_exc())
 
-def search_youtube(query, max_results=50):
-    search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    response = requests.get(search_url, headers=headers)
-    if response.status_code != 200:
-        return []
-    match = re.search(r"var ytInitialData = ({.*?});</script>", response.text)
-    if not match:
-        return []
-    data = json.loads(match.group(1))
-    try:
-        videos = []
-        contents = data["contents"]["twoColumnSearchResultsRenderer"]["primaryContents"]["sectionListRenderer"]["contents"]
-        for section in contents:
-            items = section.get("itemSectionRenderer", {}).get("contents", [])
-            for item in items:
-                video_data = item.get("videoRenderer")
-                if not video_data:
-                    continue
-                video_id = video_data.get("videoId")
-                title = video_data.get("title", {}).get("runs", [{}])[0].get("text", "")
-                url = f"https://www.youtube.com/watch?v={video_id}"
-                thumbnail = video_data.get("thumbnail", {}).get("thumbnails", [{}])[-1].get("url", "")
-                channel = video_data.get("ownerText", {}).get("runs", [{}])[0].get("text", "")
-                channel_url = "https://www.youtube.com" + video_data.get("ownerText", {}).get("runs", [{}])[0].get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
-                views = video_data.get("viewCountText", {}).get("simpleText", "0")
-                published = video_data.get("publishedTimeText", {}).get("simpleText", "0")
-                length = video_data.get("lengthText", {}).get("simpleText", "0")
-                videos.append({
-                    "title": title,
-                    "url": url,
-                    "video_id": video_id,
-                    "thumbnail": thumbnail,
-                    "channel": channel,
-                    "channel_url": channel_url,
-                    "views": views,
-                    "published": published,
-                    "duration": length
-                })
 
-                if len(videos) >= max_results:
+def search_youtube(query, max_results=50):
+    try:
+        search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
+        response = requests.get(
+            search_url, headers={"User-Agent": client.UAGS()}, timeout=(10, 25)
+        )
+        response.raise_for_status()
+        match = re.search(r"var ytInitialData = ({.*?});</script>", response.text, re.S)
+        if not match:
+            return []
+        data = json.loads(match.group(1))
+        sections = data["contents"]["twoColumnSearchResultsRenderer"]["primaryContents"]["sectionListRenderer"]["contents"]
+        videos = []
+        for section in sections:
+            for item in section.get("itemSectionRenderer", {}).get("contents", []):
+                video = item.get("videoRenderer")
+                if not video or not video.get("videoId"):
+                    continue
+                owner = (video.get("ownerText") or {}).get("runs") or [{}]
+                thumbnails = (video.get("thumbnail") or {}).get("thumbnails") or [{}]
+                endpoint = owner[0].get("navigationEndpoint", {}).get("commandMetadata", {}).get("webCommandMetadata", {}).get("url", "")
+                videos.append({
+                    "title": (video.get("title", {}).get("runs") or [{}])[0].get("text", ""),
+                    "url": f"https://www.youtube.com/watch?v={video['videoId']}",
+                    "video_id": video["videoId"],
+                    "thumbnail": thumbnails[-1].get("url", ""),
+                    "channel": owner[0].get("text", ""),
+                    "channel_url": f"https://www.youtube.com{endpoint}" if endpoint.startswith("/") else endpoint,
+                    "views": video.get("viewCountText", {}).get("simpleText", "0"),
+                    "published": video.get("publishedTimeText", {}).get("simpleText", "0"),
+                    "duration": video.get("lengthText", {}).get("simpleText", "0"),
+                })
+                if len(videos) >= max(1, int(max_results)):
                     return videos
         return videos
-    except:
+    except Exception:
+        client.LOGS.debug("YouTube web search failed", exc_info=True)
         return []
