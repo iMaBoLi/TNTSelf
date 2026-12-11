@@ -165,7 +165,11 @@ class MultiClients:
             *(item.disconnect() for item in clients if item and item.is_connected()),
             return_exceptions=True,
         )
-        for database in self._databases:
+        databases = list(self._databases)
+        global_database = getattr(self, "DB", None)
+        if global_database and global_database not in databases:
+            databases.append(global_database)
+        for database in databases:
             try:
                 database.close()
             except Exception:
