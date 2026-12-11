@@ -6,8 +6,8 @@ from .Menus import back_menu
 @client.Callback(data="ExpirePrice", onlysubs=False)
 async def expireprices(event):
     text = (
-        "💎 **تعرفه‌های اعتبار TNT Self**\n\n"
-        "قیمت و مدت اعتبار ممکن است تغییر کند. برای دریافت تعرفهٔ به‌روز و ثبت سفارش، "
-        "از بخش «خرید اعتبار» با مدیر در ارتباط باشید."
+        "💎 **TNT Self Subscription Plans**\n\n"
+        "Prices and subscription periods may change. For the latest plans and to place an order, "
+        "contact the administrator through the “Buy / Renew” section."
     )
     await event.edit(text, buttons=back_menu)
