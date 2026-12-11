@@ -4,11 +4,9 @@ from telethon.sessions import StringSession
 from traceback import format_exc
 import asyncio
 import nest_asyncio
-import logging
 import os
-import json
-import shutil
 import time
+
 
 class MultiClients:
     def __init__(self, sessions, logger, loop):
@@ -19,182 +17,141 @@ class MultiClients:
         self.create_clients()
 
     def create_clients(self):
-        for session in self.sessions:
-            sessionstring = self.sessions[session]
-            clname = int(session.split("-")[-1])
-            self.logger.info(f"• Setup Self ( {clname} ) ...")
+        for session_name, session_string in self.sessions.items():
             try:
-                _client = TelegramClient(
-                    session=StringSession(sessionstring),
-                    api_id=int(config.APIID),
+                clname = int(session_name.split("-")[-1])
+                self.logger.info(f"• Setup Self ( {clname} ) ...")
+                telegram_client = TelegramClient(
+                    session=StringSession(session_string),
+                    api_id=config.APIID,
                     api_hash=config.APIHASH,
-                    loop=self.loop
+                    loop=self.loop,
                 )
-                _client.start(phone="+989120000000")
-                try:
-                    self.clients.update({clname: _client})
-                except:
-                    self.logger.error(f"• Error In Setup Self ( {clname} ) :")
-                    self.logger.error(format_exc())
-                    SESFILE = open(config.SESDIR, "r").read()
-                    SESSIONS = eval(SESFILE)
-                    SESNAME = f"User-{clname}"
-                    if SESNAME in SESSIONS:
-                        del SESSIONS[SESNAME]
-                        NEWSESSION = json.dumps(SESSIONS, indent=4)
-                        open(config.SESDIR, "w").write(str(SESSIONS))
-                        config.SESSIONS = SESSIONS
-            except:
-                self.logger.error(f"• Error In Setup Self ( {clname} ) :")
+                telegram_client.start()
+                self.clients[clname] = telegram_client
+                self.logger.info(f"• Setup Self ( {clname} ) Completed!")
+            except Exception:
+                self.logger.error(f"• Error In Setup Self ( {session_name} ):")
                 self.logger.error(format_exc())
-            self.logger.info(f"• Setup Self ( {clname} ) Completed!")
         self.logger.info(f"• Setup ( {len(self.clients)} ) Self Ended!")
 
-    async def create_client(self, name, ssession):
+    async def create_client(self, name, session_string):
         self.logger.info(f"• Setup Self ( {name} ) ...")
-        _client = None
+        telegram_client = None
         try:
-            _client = TelegramClient(
-                session=StringSession(ssession),
-                api_id=int(config.APIID),
+            telegram_client = TelegramClient(
+                session=StringSession(session_string),
+                api_id=config.APIID,
                 api_hash=config.APIHASH,
-                loop=self.loop
+                loop=self.loop,
             )
-            await _client.start()
+            await telegram_client.start()
             clname = int(name.split("-")[-1])
-            self.clients.update({clname: _client})
-        except:
-            self.logger.error(f"• Error In Setup Self ( {name} ) :")
+            self.clients[clname] = telegram_client
+        except Exception:
+            self.logger.error(f"• Error In Setup Self ( {name} ):")
             self.logger.error(format_exc())
         self.logger.info(f"• Setup Self ( {name} ) Ended!")
-        return _client
+        return telegram_client
 
     def on(self, event):
         def decorator(func):
             async def wrapper(event):
                 try:
                     await func(event)
-                except:
-                    newerror = str(format_exc())
+                except Exception:
+                    newerror = format_exc()
                     self.logger.error(newerror)
-                    if hasattr(event, "sender_id"): 
+                    if hasattr(event, "sender_id"):
                         errortext = f"**• Error In On Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                     else:
                         errortext = f"**• Error In On Commands!**\n\n`{newerror}`"
                     await self.bot.send_message(self.REALM, errortext)
-            for cli in self.clients:
-                self.clients[cli].add_event_handler(wrapper, event)
+            for cli in self.clients.values():
+                cli.add_event_handler(wrapper, event)
             return wrapper
         return decorator
 
     def run_all_clients(self, loop):
         loop.run_until_complete(self._run_all_clients())
-        
+
     async def _run_all_clients(self):
         await self.bot.start()
+        clients = list(self.clients.values())
+        if clients:
+            await asyncio.gather(*(cli.start() for cli in clients))
         tasks = [self.bot.run_until_disconnected()]
+        tasks.extend(cli.run_until_disconnected() for cli in clients)
         await asyncio.gather(*tasks)
-        for client in self.clients:
-            tasks = list()
-            cli = self.clients[client]
-            await cli.start()
-            tasks.append(cli.run_until_disconnected())
-            try:
-                await asyncio.gather(*tasks)
-            except:
-                tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
-                for task in tasks:
-                    task.cancel()
 
     async def run_client(self, client):
         await client.start()
-        tasks = [client.run_until_disconnected()]
-        await asyncio.gather(*tasks)
+        await client.run_until_disconnected()
 
     def add_client_vars(self, client):
         nest_asyncio.apply()
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(self._add_custom_vars(client))
+        asyncio.get_event_loop().run_until_complete(self._add_custom_vars(client))
 
     def add_custom_vars(self, loop):
         from TNTSelf.functions import add_vars
         add_vars()
-        allclients = self.clients
-        for userid in allclients:
-            client = allclients[userid]
-            if client.is_connected():
-                loop.run_until_complete(self._add_custom_vars(client))
+        for telegram_client in self.clients.values():
+            if telegram_client.is_connected():
+                loop.run_until_complete(self._add_custom_vars(telegram_client))
 
     async def _add_custom_vars(self, client):
-        
         from TNTSelf.functions import DATABASE
-        
+
         info = await client.get_me()
-        setattr(client, "me", info)
-        setattr(client, "id", info.id)
-        
-        DB = DATABASE(info.id)
-        setattr(client, "DB", DB)
-        
-        PATH = self.MAINPATH + str(info.id) + "/"
-        if os.path.exists(PATH):
-            shutil.rmtree(PATH)
-        os.mkdir(PATH)
-        setattr(client, "PATH", PATH)
-        
-        MYBOT, _ = await self.create_bot(client)
-        setattr(client, "bot", MYBOT)
-            
-        REALM = DB.get_key("REALM_CHAT") or info.id
-        setattr(client, "REALM", REALM)
-        BACKUP = DB.get_key("BACKUP_CH") or info.id
-        setattr(client, "BACKUP", BACKUP)
-        
-        SELFINFO = self.DB.get_key(info.id)
-        client.SELF = SELFINFO
-        
-        setattr(client, "START_TIME", time.time())
+        client.me = info
+        client.id = info.id
+
+        db = DATABASE(info.id)
+        client.DB = db
+
+        path = os.path.join(config.MAINPATH, str(info.id))
+        os.makedirs(path, exist_ok=True)
+        client.PATH = path + os.sep
+
+        mybot, _ = await self.create_bot(client)
+        client.bot = mybot
+
+        client.REALM = db.get_key("REALM_CHAT") or info.id
+        client.BACKUP = db.get_key("BACKUP_CH") or info.id
+        client.SELF = db.get_key(info.id)
+        client.START_TIME = time.time()
 
         from TNTSelf.functions.fasttelethon import fast_updown
-        setattr(client, "fast", fast_updown(client))
-        
-        OTHERPATHS = ["youtube/"]
-        
-        for opath in OTHERPATHS:
-            fopath = PATH + opath
-            if os.path.exists(fopath):
-                shutil.rmtree(fopath) 
-            os.mkdir(fopath)
-            
-        dkeys = ["DOZ_GAMES", "4IROW_GAMES", "CHESS_GAMES", "ADDING_LOGOS"]
-        for dkey in dkeys:
-            DB.del_key(dkey)
+        client.fast = fast_updown(client)
 
-        self.logger.info(f"• Self Vars For ( {info.id} ) Successfuly Added!")
-        
+        for subdir in ("youtube",):
+            os.makedirs(os.path.join(path, subdir), exist_ok=True)
+
+        self.logger.info(f"• Self Vars For ( {info.id} ) Successfully Added!")
+
     async def create_bot(self, client, token=None):
         try:
             if token:
-                MYBOT = TelegramClient(
+                mybot = TelegramClient(
                     session=StringSession(),
                     api_id=config.APIID,
                     api_hash=config.APIHASH,
+                    loop=self.loop,
                 )
-                await MYBOT.start(bot_token=token)
-                strsession = MYBOT.session.save()
-                return MYBOT, strsession
-            else:
-                botsession = client.DB.get_key("BOTSESSION")
-                if botsession:
-                    MYBOT = TelegramClient(
-                        session=StringSession(botsession),
-                        api_id=config.APIID,
-                        api_hash=config.APIHASH,
-                    )
-                    await MYBOT.start()
-                    strsession = MYBOT.session.save()
-                    return MYBOT, strsession
+                await mybot.start(bot_token=token)
+                return mybot, mybot.session.save()
+
+            bot_session = client.DB.get_key("BOTSESSION")
+            if bot_session:
+                mybot = TelegramClient(
+                    session=StringSession(bot_session),
+                    api_id=config.APIID,
+                    api_hash=config.APIHASH,
+                    loop=self.loop,
+                )
+                await mybot.start()
+                return mybot, mybot.session.save()
             return None, None
-        except:
+        except Exception:
             self.logger.error(format_exc())
             return None, None
