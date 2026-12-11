@@ -1,6 +1,13 @@
 from TNTSelf import client
 import requests
 from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+
+
+def _fetch_soup(url):
+    response = requests.get(url, headers={"User-Agent": client.UAGS()}, timeout=(10, 25))
+    response.raise_for_status()
+    return BeautifulSoup(response.text, "html.parser")
 
 TASNIMSERVICES = {
     "All": "0",
@@ -78,13 +85,7 @@ def tasnim_news(serviceid):
     else:
         url = "https://www.tasnimnews.com/fa"
         
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     articles = soup.select("article.list-item")
 
     news_list = []
@@ -114,13 +115,7 @@ def khabaronline_news(service):
     else:
         url = "https://www.khabaronline.ir/"
     
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     news_items = soup.find_all("li", class_="News")
     
     news_list = []
@@ -159,13 +154,7 @@ def washingtonpost_news(service):
     else:
         url = "https://www.washingtonpost.com/"
     
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     articles = soup.select("article")
     
     news_list = []
@@ -181,7 +170,7 @@ def washingtonpost_news(service):
             "title": title_tag.get_text(strip=True) if title_tag else "",
             "summary": summary_tag.get_text(strip=True) if summary_tag else "",
             "time": time_tag.get_text(strip=True) if time_tag else "",
-            "link": link_tag["href"] if link_tag else "",
+            "link": urljoin(url, link_tag["href"]) if link_tag else "",
             "image": img_tag["src"] if img_tag and "src" in img_tag.attrs else ""
         }
         
@@ -195,13 +184,7 @@ def nytimes_news(service):
     else:
         url = "https://www.nytimes.com/"
     
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     articles = soup.select("article")
     
     news_list = []
@@ -231,13 +214,7 @@ def bbc_news(service):
     else:
         url = "https://www.bbc.com/"
     
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     articles = soup.select("article")
     
     news_list = []
@@ -267,13 +244,7 @@ def yjc_news(serviceid):
     else:
         url = "https://www.yjc.ir/fa"
     
-    headers = {
-        "User-Agent": client.UAGS(),
-    }
-    
-    response = requests.get(url, headers=headers)
-    
-    soup = BeautifulSoup(response.text, "html.parser")
+    soup = _fetch_soup(url)
     articles = soup.select("article.list-item")
     
     news_list = []
