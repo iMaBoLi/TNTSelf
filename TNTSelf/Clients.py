@@ -51,6 +51,10 @@ class MultiClients:
             return existing
         if existing:
             self.clients.pop(account_id, None)
+            old_bot = getattr(existing, "bot", None)
+            if old_bot and old_bot in self._extra_clients:
+                self._extra_clients.remove(old_bot)
+                await old_bot.disconnect()
             await existing.disconnect()
         telegram_client = TelegramClient(
             StringSession(session_string), config.APIID, config.APIHASH, loop=self.loop
@@ -65,6 +69,10 @@ class MultiClients:
         except Exception:
             self.logger.error("Could not create session %s:\n%s", name, format_exc())
             self.clients.pop(account_id, None)
+            custom_bot = getattr(telegram_client, "bot", None)
+            if custom_bot and custom_bot in self._extra_clients:
+                self._extra_clients.remove(custom_bot)
+                await custom_bot.disconnect()
             await telegram_client.disconnect()
             return None
 
