@@ -58,16 +58,20 @@ async def installself(event):
             if (contact_msg.raw_text or "").strip().lower() == "/cancel":
                 return await status.edit(_text("cancel"), buttons=None)
             media = getattr(contact_msg, "media", None)
-            if not isinstance(media, types.MessageMediaContact):
-                return await status.edit(_text("contact"), buttons=None)
-            contact = media
-            if contact.user_id != user_id or contact_msg.sender_id != user_id:
-                return await status.edit(_text("contact"), buttons=None)
-            phone = str(contact.phone_number or "").strip()
-            if not phone:
-                return await status.edit(_text("contact"), buttons=None)
-            if not phone.startswith("+"):
+            if isinstance(media, types.MessageMediaContact):
+                contact = media
+                if contact.user_id != user_id or contact_msg.sender_id != user_id:
+                    return await status.edit(_text("contact"), buttons=None)
+                phone = str(contact.phone_number or "").strip()
+            else:
+                phone = (contact_msg.raw_text or "").strip()
+                phone = phone.translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789"))
+                phone = phone.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+            if phone and not phone.startswith("+"):
                 phone = "+" + phone
+            digits = phone[1:] if phone.startswith("+") else ""
+            if not digits.isdecimal() or not 7 <= len(digits) <= 15:
+                return await status.edit(_text("contact"), buttons=None)
             data["Phone"] = phone
             client.DB.set_key(user_id, data)
             await contact_msg.delete()
