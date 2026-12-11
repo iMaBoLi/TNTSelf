@@ -3,7 +3,8 @@ from .BotCommand import checksub
 from telethon import events
 from telethon.errors import MessageNotModifiedError
 from traceback import format_exc
-import re\nfrom TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
+import re
+from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
 
 
 async def checkSender(event):

@@ -1,7 +1,9 @@
 """Centralized language preferences and translations for TNTSelf UI."""
 from __future__ import annotations
 
-from contextvars import ContextVar\n\n_CURRENT_BOT_USER = ContextVar("tnt_current_bot_user", default=None)\n\nLANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
+from contextvars import ContextVar
+
+_CURRENT_BOT_USER = ContextVar("tnt_current_bot_user", default=None)\n\nLANGUAGES = {"en": "🇬🇧 English", "fa": "🇮🇷 فارسی"}
 DEFAULT_LANGUAGE = "en"
 
 TEXTS = {
@@ -36,28 +38,28 @@ TEXTS = {
 
 
 BOT_TRANSLATIONS = {
-    "👋 **Hello, {name}!**\\n\\nWelcome to the **TNT Self** manager bot.\\n\\n🆔 ID: `{user_id}`": "👋 **سلام {name}!**\\n\\nبه ربات مدیریتی **TNT Self** خوش آمدید.\\n\\n🆔 شناسه: `{user_id}`",
+    "👋 **Hello, {name}!**\n\nWelcome to the **TNT Self** manager bot.\n\n🆔 ID: `{user_id}`": "👋 **سلام {name}!**\n\nبه ربات مدیریتی **TNT Self** خوش آمدید.\n\n🆔 شناسه: `{user_id}`",
     "🆔 Your ID: `{user_id}`": "🆔 شناسه شما: `{user_id}`",
-    "🛠 **TNT Self Admin Panel**\\n\\nChoose an option below.": "🛠 **پنل مدیریت TNT Self**\\n\\nیکی از گزینه‌های زیر را انتخاب کنید.",
+    "🛠 **TNT Self Admin Panel**\n\nChoose an option below.": "🛠 **پنل مدیریت TNT Self**\n\nیکی از گزینه‌های زیر را انتخاب کنید.",
     "👤 **User data export is ready.**": "👤 **خروجی اطلاعات کاربران آماده است.**",
     "🗂 **Database export is ready.**": "🗂 **خروجی دیتابیس آماده است.**",
-    "⭐ **Popular Commands:**\\n\\n{commands}": "⭐ **دستورات پرکاربرد:**\\n\\n{commands}",
-    "📱 **To install Self, share your phone number using the button below.**\\n\\nYour phone number is used only to sign in to Telegram.": "📱 **برای نصب سلف‌بات، شماره تلفن خود را با دکمه زیر ارسال کنید.**\\n\\nشماره شما فقط برای ورود به تلگرام استفاده می‌شود.",
+    "⭐ **Popular Commands:**\n\n{commands}": "⭐ **دستورات پرکاربرد:**\n\n{commands}",
+    "📱 **To install Self, share your phone number using the button below.**\n\nYour phone number is used only to sign in to Telegram.": "📱 **برای نصب سلف‌بات، شماره تلفن خود را با دکمه زیر ارسال کنید.**\n\nشماره شما فقط برای ورود به تلگرام استفاده می‌شود.",
     "❌ Please share your own phone number using Telegram’s contact button.": "❌ لطفاً شماره تلفن خودتان را با دکمه ارسال مخاطب تلگرام به اشتراک بگذارید.",
-    "🔐 **A Telegram login code has been sent.**\\n\\nSend the code with or without spaces. Send /cancel to stop.": "🔐 **کد ورود تلگرام ارسال شد.**\\n\\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
-    "🔒 **Two-step verification is enabled.**\\nSend your 2FA password. Send /cancel to stop.": "🔒 **تأیید دومرحله‌ای فعال است.**\\nرمز دومرحله‌ای خود را ارسال کنید. برای لغو /cancel را بفرستید.",
+    "🔐 **A Telegram login code has been sent.**\n\nSend the code with or without spaces. Send /cancel to stop.": "🔐 **کد ورود تلگرام ارسال شد.**\n\nکد را با فاصله یا بدون فاصله بفرستید. برای لغو /cancel را ارسال کنید.",
+    "🔒 **Two-step verification is enabled.**\nSend your 2FA password. Send /cancel to stop.": "🔒 **تأیید دومرحله‌ای فعال است.**\nرمز دومرحله‌ای خود را ارسال کنید. برای لغو /cancel را بفرستید.",
     "Installation cancelled.": "نصب لغو شد.",
     "The request timed out. Please start the installation again.": "مهلت درخواست به پایان رسید. لطفاً نصب را دوباره شروع کنید.",
     "This account is already active on the server.": "این حساب هم‌اکنون روی سرور فعال است.",
     "You need an active subscription before installing Self.": "برای نصب سلف‌بات ابتدا به اشتراک فعال نیاز دارید.",
-    "✅ **Self has been installed successfully.**\\n\\nYour account is now ready to use.": "✅ **سلف‌بات با موفقیت نصب شد.**\\n\\nحساب شما آماده استفاده است.",
-    "❌ **Installation failed.**\\n\\n{reason}": "❌ **نصب ناموفق بود.**\\n\\n{reason}",
+    "✅ **Self has been installed successfully.**\n\nYour account is now ready to use.": "✅ **سلف‌بات با موفقیت نصب شد.**\n\nحساب شما آماده استفاده است.",
+    "❌ **Installation failed.**\n\n{reason}": "❌ **نصب ناموفق بود.**\n\n{reason}",
     "⏳ Processing your request. Please wait...": "⏳ درخواست شما در حال پردازش است. لطفاً صبر کنید...",
     "Send the user’s numeric Telegram ID:": "شناسه عددی تلگرام کاربر را ارسال کنید:",
     "How many minutes should be added to user `{user_id}`?": "چند دقیقه به کاربر `{user_id}` اضافه شود؟",
     "How many minutes should be deducted from user `{user_id}`?": "چند دقیقه از کاربر `{user_id}` کم شود؟",
-    "👤 **User Management**\\nID: `{user_id}`": "👤 **مدیریت کاربر**\\nشناسه: `{user_id}`",
-    "📊 **User Account Details**\\nID: `{user_id}`": "📊 **جزئیات حساب کاربر**\\nشناسه: `{user_id}`",
+    "👤 **User Management**\nID: `{user_id}`": "👤 **مدیریت کاربر**\nشناسه: `{user_id}`",
+    "📊 **User Account Details**\nID: `{user_id}`": "📊 **جزئیات حساب کاربر**\nشناسه: `{user_id}`",
     "Invalid amount. Send a positive whole number.": "مقدار نامعتبر است. یک عدد صحیح مثبت ارسال کنید.",
     "Operation cancelled.": "عملیات لغو شد.",
     "Operation completed. Remaining time: `{expire}`": "عملیات انجام شد. زمان باقی‌مانده: `{expire}`",

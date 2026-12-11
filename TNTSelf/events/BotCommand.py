@@ -1,7 +1,8 @@
 from TNTSelf import client
 from TNTSelf.config import CHANNELS
 from telethon import events, Button, errors
-from traceback import format_exc\nfrom TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
+from traceback import format_exc
+from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text
 import asyncio
 import time
 
@@ -63,6 +64,8 @@ def BotCommand(
                 client.LOGS.error(newerror)
                 errortext = f"**• Error In Bot Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                 await client.bot.send_message(client.REALM, errortext)
+            finally:
+                reset_current_bot_user(token)
         client.bot.add_event_handler(wrapper, events.NewMessage(pattern=pattern, **kwargs))
         return wrapper
     return decorator
