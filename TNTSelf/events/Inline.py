@@ -1,6 +1,8 @@
 from TNTSelf import client
 from telethon import events
-from traceback import format_exc\nfrom TNTSelf.functions.i18n import localize_bot_text
+from traceback import format_exc
+from TNTSelf.functions.i18n import localize_bot_text
+
 
 def Inline(
     pattern=None,
@@ -15,9 +17,10 @@ def Inline(
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
                 event.client.user = client.clients[event.sender_id]
                 selfall = event.client.user.DB.get_key("SELFALL") or "ON"
-                if selfall == "OFF": return
+                if selfall == "OFF":
+                    return
                 await func(event)
-            except:
+            except Exception:
                 newerror = str(format_exc())
                 client.LOGS.error(newerror)
                 errortext = f"**• Error In Inline Requests!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
