@@ -86,7 +86,7 @@ def BotCommand(
                     SELFINFO.get("PhoneVerified") and SELFINFO.get("Phone")
                 ):
                     await event.reply(
-                        "🔐 **Access is locked.**\n\nSend /start and share your phone number with Telegram's contact button to unlock the bot."
+                        localize_bot_text("🔐 **Access is locked.**\n\nSend /start and share your phone number with Telegram's contact button to unlock the bot.")
                     )
                     return
 
