@@ -60,8 +60,7 @@ async def getfavcmds(event):
     ))
 
 
-@client.Callback(data="BotCommands", onlysubs=False)
-async def bot_commands(event):
+async def _command_center(event, edit=False):
     from TNTSelf.functions.i18n import get_language
     user_id = int(event.sender_id or 0)
     language = get_language("bot", user_id=user_id, global_db=client.DB)
@@ -73,6 +72,7 @@ async def bot_commands(event):
             "│  🚀 /start  — شروع و ورود به ربات",
             "│  🆔 /id  — نمایش شناسه تلگرام",
             "│  ⚙️ /setting  — تنظیمات زبان و منطقه زمانی",
+            "│  ⌘ /commands  — نمایش این پنل",
         ]
         if admin:
             lines.append("│  🛡 /panel  — پنل مدیریت و خروجی دیتابیس")
@@ -85,6 +85,7 @@ async def bot_commands(event):
             "│  🚀 /start  — Start and unlock the manager",
             "│  🆔 /id  — Show your Telegram ID",
             "│  ⚙️ /setting  — Language and time-zone settings",
+            "│  ⌘ /commands  — Open this command panel",
         ]
         if admin:
             lines.append("│  🛡 /panel  — Admin panel and database exports")
@@ -95,7 +96,21 @@ async def bot_commands(event):
         buttons.append([Button.inline(admin_label, data="OpenAdminPanel", color="red")])
     buttons.append([Button.inline("📘 Help Center" if language == "en" else "📘 مرکز راهنما", data="UsersHelp")])
     buttons.append([Button.inline(back, data="BackBotMenu")])
-    await event.edit("\n".join(lines), buttons=buttons)
+    text = "\\n".join(lines)
+    if edit:
+        await event.edit(text, buttons=buttons)
+    else:
+        await event.reply(text, buttons=buttons)
+
+
+@client.BotCommand(pattern=r"/commands")
+async def bot_commands_command(event):
+    await _command_center(event, edit=False)
+
+
+@client.Callback(data="BotCommands", onlysubs=False)
+async def bot_commands(event):
+    await _command_center(event, edit=True)
 
 
 @client.Callback(data="OpenAdminPanel", onlysubs=False, onlyadmins=True)
