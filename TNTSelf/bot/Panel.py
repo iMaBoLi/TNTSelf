@@ -96,7 +96,7 @@ async def _command_center(event, edit=False):
         buttons.append([Button.inline(admin_label, data="OpenAdminPanel", color="red")])
     buttons.append([Button.inline("📘 Help Center" if language == "en" else "📘 مرکز راهنما", data="UsersHelp")])
     buttons.append([Button.inline(back, data="BackBotMenu")])
-    text = "\\n".join(lines)
+    text = "\n".join(lines)
     if edit:
         await event.edit(text, buttons=buttons)
     else:
@@ -118,5 +118,5 @@ async def open_admin_panel(event):
     from .Menus import panel_menu
     from TNTSelf.functions.i18n import get_language
     language = get_language("bot", user_id=event.sender_id, global_db=client.DB)
-    title = "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nدسترسی مدیریتی تأیید شد." if language == "fa" else "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nAdministrator access verified."
+    title = "🛡 **TNT SELF ・ ADMIN CONSOLE**\n\nدسترسی مدیریتی تأیید شد." if language == "fa" else "🛡 **TNT SELF ・ ADMIN CONSOLE**\n\nAdministrator access verified."
     await event.edit(title, buttons=panel_menu(event.sender_id) + [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="BackBotMenu")]])
