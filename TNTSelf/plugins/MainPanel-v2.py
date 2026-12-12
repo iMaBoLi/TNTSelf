@@ -259,7 +259,7 @@ def _grp(event, *idx):
     return vals[0] if len(vals) == 1 else vals
 
 # ---------------------------------------------------------------------------
-@client.Command(command="Panel2")
+@client.Command(command="Panel")
 async def panel(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
@@ -267,7 +267,7 @@ async def panel(event):
     await res[0].click(event.chat_id)
     await event.delete()
 
-@client.Command(command="PanelPv2")
+@client.Command(command="PanelPv")
 async def panelpv(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
@@ -293,50 +293,52 @@ async def panelpages(event):
 def get_text(event, page):
     ctx = get_render_ctx(event)
     THEME = THEMES.get(ctx["theme"], THEMES["classic"])
-    meta = PAGE_META.get(page, {"icon": "❃", "name": "Panel", "desc": ""})
     mention = client.functions.mention(event.client.user.me)
     enabled, disabled = get_enabled_disabled(event)
     total = enabled + disabled
     percent = round((enabled / total) * 100) if total else 0
     bar = get_progressbar(enabled, total)
 
-    text = f"╭{THEME['line']}╮\n"
-    text += f"      {THEME['deco']} **TNTSelf Panel** {THEME['deco']}\n"
-    text += f"╰{THEME['line']}╯\n\n"
-    text += f"👤 **User :** {mention}\n"
-    text += f"🏠 Panel\n   └── {meta['icon']} {meta['name']}\n"
-    text += f"📄 **Page :** `{page}` / `{PAGES_COUNT}`\n\n"
-    text += f"✅ **Enabled :** `{enabled}`    ❌ **Disabled :** `{disabled}`\n"
-    text += f"{bar}  `{percent}%`\n\n"
-    text += f"{THEME['line']}\n\n"
-    text += f"{meta['desc']}\n\n"
+    if page == 0:
+        text = f"╭{THEME['line']}╮\\n"
+        text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\\n"
+        text += f"╰{THEME['line']}╯\\n\\n"
+        text += f"👤 **Account:** {mention}\\n"
+        text += f"⚙️ **Settings:** {enabled} enabled · {disabled} disabled\\n"
+        text += f"{bar}  `{percent}%`\\n\\n"
+        text += "Select a category to open its controls. Changes are applied instantly.\\n\\n"
+        text += f"{THEME['line']}\\n"
+        text += "**Your personal Telegram control center**"
+        return text
+
+    meta = PAGE_META.get(page, {"icon": "❃", "name": "Panel", "desc": ""})
+    text = f"╭{THEME['line']}╮\\n"
+    text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\\n"
+    text += f"╰{THEME['line']}╯\\n\\n"
+    text += f"👤 **Account:** {mention}\\n"
+    text += f"🧭 **{meta['icon']} {meta['name']}**\\n"
+    text += f"✅ **Enabled:** `{enabled}`    ⚪ **Disabled:** `{disabled}`\\n"
+    text += f"{bar}  `{percent}%`\\n\\n"
+    text += f"{THEME['line']}\\n\\n"
+    text += f"{meta['desc']}\\n\\n"
 
     if page == 9:
         for label, e, t in get_category_stats(event):
-            text += f"{label}  {get_progressbar(e, t, 8)}  `{e}/{t}`\n"
-        text += "\n"
+            text += f"{label}  {get_progressbar(e, t, 8)}  `{e}/{t}`\\n"
+        text += "\\n"
 
-    text += f"{THEME['line']}\n"
-    text += "**TNTSelf Control Center**\n"
-    text += "Use the buttons below to configure your account instantly."
+    text += f"{THEME['line']}\\n"
+    text += "**TNT SELF · CONTROL CENTER**\\n"
+    text += "Tap a setting to switch it. Use the arrows to browse sections."
     return text
 
 def get_pages_button(chatid, opage):
-    nums = []
-    for page in range(1, PAGES_COUNT + 1):
-        font = 3 if page != opage else 4
-        apage = page if page != opage else 0
-        name = client.functions.create_font(page, font)
-        label = f"【{name}】" if page == opage else f"({name})"
-        nums.append(Button.inline(label, data=f"Page:{chatid}:{apage}"))
     prevpage = opage - 1 if opage > 1 else PAGES_COUNT
     nextpage = opage + 1 if opage < PAGES_COUNT else 1
-    half = (PAGES_COUNT + 1) // 2
-    rows = [
-        [Button.inline("◀️", data=f"Page:{chatid}:{prevpage}")] + nums[:half],
-        nums[half:] + [Button.inline("▶️", data=f"Page:{chatid}:{nextpage}")],
-    ]
-    return rows
+    return [[
+        Button.inline("‹ Previous", data=f"Page:{chatid}:{prevpage}"),
+        Button.inline("Next ›", data=f"Page:{chatid}:{nextpage}"),
+    ]]
 
 def create_button(event, key, value, type, settype, chatid, page, default=None, show=None):
     label = get_displayname(event, key, show)
@@ -513,14 +515,28 @@ PAGE_BUILDERS = {
     9: build_page9, 10: build_page10,
 }
 
+def build_home(chatid):
+    sections = [
+        ("🔐 Account & Profile", 1), ("🔁 Automation", 2),
+        ("✨ Extra Modules", 3), ("🕒 Time & Fonts", 4),
+        ("✏️ Edit Style", 5), ("🎭 Actions", 6),
+        ("🛡 Filters & Security", 7), ("🎨 Appearance", 8),
+        ("📊 Dashboard", 9), ("💾 Backup & Reset", 10),
+    ]
+    return [
+        [Button.inline(label, data=f"Page:{chatid}:{target}")
+         for label, target in sections[index:index + 2]]
+        for index in range(0, len(sections), 2)
+    ]
+
 def get_buttons(event, chatid, page):
-    builder = PAGE_BUILDERS.get(page)
-    buttons = builder(event, chatid, page) if builder else []
-    buttons += get_pages_button(chatid, page)
-    buttons.append([
-        Button.inline("🏠 Home", data=f"Page:{chatid}:{1 if page != 1 else 0}"),
-        Button.inline("🔄 Refresh", data=f"Page:{chatid}:{page}"),
-    ])
+    if page == 0:
+        buttons = build_home(chatid)
+    else:
+        builder = PAGE_BUILDERS.get(page)
+        buttons = builder(event, chatid, page) if builder else []
+        buttons += get_pages_button(chatid, page)
+        buttons.append([Button.inline("⌂ Main menu", data=f"Page:{chatid}:0")])
     buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="ClosePanel")])
     return buttons
 
