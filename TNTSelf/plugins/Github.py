@@ -61,7 +61,7 @@ async def gitsearch(event):
     await event.edit(client.STRINGS["wait"])
     q=event.pattern_match.group(1).strip()
     try:
-        d=await _get(f"{API}/search/repositories?q={aiohttp.helpers.quote(q)}&sort=stars&order=desc&per_page=8")
+        d=await _get(f"{API}/search/repositories?q={quote(q)}&sort=stars&order=desc&per_page=8")
         items=d.get("items",[]) if d else []
         if not items:return await event.edit("مخزنی برای این جستجو پیدا نشد.")
         lines=[f"🔎 **GitHub · {q}**",""]

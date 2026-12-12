@@ -1,6 +1,10 @@
 from TNTSelf import client
 from mega import Mega
+import asyncio
 import os
+import re
+import shutil
+import tempfile
 
 __NAME__ = "Mega"
 __INFO__ = {
@@ -26,12 +30,10 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "logincom": "**{STR} The Mega Account Details Has Been Saved!**\n\n**{STR} Email:** ( `{}` )\n**{STR} Password:** ( `{}` )",
     "loginerror": "**{STR} The Mega Account Is Not Valid!**\n**Error:** ( `{}` )",
-    "notsave": "**{STR} The Ocr ApiKey Is Not Saved!**",
-    "notlang": "**{STR} The Entered Language Is Not Found!**",
-    "notcom": "**{STR} The Extract Text Not Completed!**\n**Error:** ( `{}` )",
-    "notresult": "**{STR} The Extract Text Completed And Not Text Finded!**",
-    "result": "**{STR} The Extract Text Completed!**\n**Language:** ( `{}` )\n\n**Result:** ( `{}` )",
-    "langs": "**{STR} The Available OcrApi Languages:**\n\n"
+    "dlstart": "**{STR} Downloading The Mega File . . .**",
+    "dlerror": "**{STR} The Mega Download Failed!**\n**Error:** ( `{}` )",
+    "dldone": "**{STR} The Mega File Has Been Downloaded!**",
+    "invalidlink": "**{STR} The Entered Mega Link Is Not Valid!**",
 }
 
 MEGAACCS = {}
@@ -48,34 +50,43 @@ async def setmegaacc(event):
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["loginerror"].format(error))
     event.client.DB.set_key("MEGA_ACCOUNT", {"email": email, "password": password})
-    await event.edit(client.getstrings(STRINGS)["logincom"].format(email, password))
+    await event.edit(client.getstrings(STRINGS)["logincom"].format(email, "•" * 8))
 
-@client.Command(command="Ocr (.*)", limitCmd=60)
-async def ocrapi(event):
-    await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(getocrtext(event))
-    
-async def getocrtext(event):
-    lang = event.pattern_match.group(1)
-    if reply:= event.checkReply(["Photo"]):
-        return await event.edit(reply)
-    if not event.client.DB.get_key("OCR_APIKEY"):
-        return await event.edit(client.getstrings(STRINGS)["notsave"])
-    if not lang in client.functions.OCRLANGS:
-        return await event.edit(client.getstrings(STRINGS)["notlang"])
-    photo = await event.reply_message.download_media(event.client.PATH)
-    stat, res = ocr_file(event, photo, lang)
-    if not stat:
-        return await event.edit(client.getstrings(STRINGS)["notcom"].format(res))
-    elif stat and not res:
-        return await event.edit(client.getstrings(STRINGS)["notresult"].format(res))
-    await event.edit(client.getstrings(STRINGS)["result"].format(client.functions.OCRLANGS[lang], res))   
-    os.remove(photo)
 
-@client.Command(command="OcrLangs")
-async def ocrlangs(event):
-    await event.edit(client.STRINGS["wait"])
-    text = client.getstrings(STRINGS)["langs"]
-    for lang in client.functions.OCRLANGS:
-        text += f"• `{lang}` - **{client.functions.OCRLANGS[lang]}**\n"
-    await event.edit(text)
+MEGA_LINK = re.compile(r"^https?://mega\.(?:nz|io|co\.nz)/\S+$", re.I)
+
+
+def _download_mega(account, link, folder):
+    """Blocking download executed in a worker thread; returns the file path."""
+    mega = account or Mega().login()  # anonymous login when no account is saved
+    return str(mega.download_url(link, dest_path=folder))
+
+
+@client.Command(command="DLMega (.*)", limitCmd=30)
+async def dlmega(event):
+    link = event.pattern_match.group(1).strip()
+    if not MEGA_LINK.match(link):
+        return await event.edit(client.getstrings(STRINGS)["invalidlink"])
+    await event.edit(client.getstrings(STRINGS)["dlstart"])
+    account = MEGAACCS.get(event.sender_id)
+    if account is None:
+        saved = event.client.DB.get_key("MEGA_ACCOUNT")
+        if isinstance(saved, dict) and saved.get("email"):
+            try:
+                account = await asyncio.to_thread(Mega().login, saved["email"], saved.get("password", ""))
+                MEGAACCS[event.sender_id] = account
+            except Exception:
+                account = None
+    folder = tempfile.mkdtemp(prefix="mega_", dir=event.client.PATH)
+    try:
+        path = await asyncio.to_thread(_download_mega, account, link, folder)
+        if os.path.getsize(path) > client.MAX_SIZE:
+            raise ValueError("File is larger than MAX_SIZE")
+        await event.client.send_file(event.chat_id, path, caption=client.getstrings(STRINGS)["dldone"],
+                                     reply_to=event.reply_to_msg_id or None)
+        await event.delete()
+    except Exception as error:
+        client.LOGS.warning("DLMega failed: %s", type(error).__name__)
+        await event.edit(client.getstrings(STRINGS)["dlerror"].format(str(error)[:200]))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)

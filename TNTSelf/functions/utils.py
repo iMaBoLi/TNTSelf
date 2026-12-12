@@ -4,10 +4,13 @@ import math
 import os
 import random
 import shlex
+import time
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Generator, List, Tuple
+
+from TNTSelf.functions.registry import REGISTRY
 
 
 def load_plugins(files: List[str]) -> dict:
@@ -18,9 +21,12 @@ def load_plugins(files: List[str]) -> dict:
         if path.name.startswith("_") or path.name == "__init__.py":
             continue
         module_path = ".".join(path.with_suffix("").parts)
+        started = time.perf_counter()
         try:
             importlib.import_module(module_path)
+            REGISTRY.record_load(path.stem, path, True, started=started)
         except Exception as exc:
+            REGISTRY.record_load(path.stem, path, False, f"{type(exc).__name__}: {exc}", started=started)
             failures[path.name] = {
                 "path": str(path),
                 "error": f"{type(exc).__name__}: {exc}",

@@ -4,6 +4,14 @@ import asyncio
 import random
 import secrets
 
+
+def _sleep_seconds(value):
+    """Safe replacement for eval(): stored values are numeric button choices."""
+    try:
+        return min(max(float(value), 0.0), 60.0)
+    except (TypeError, ValueError):
+        return 0.0
+
 __NAME__ = "Quick"
 __INFO__ = {
     "Help": "To Setting Your Quicks Answers!",
@@ -116,7 +124,7 @@ async def quicksupdate(event):
                     await event.respond(answer)
                 else:
                     await event.reply(answer)
-                await asyncio.sleep(eval(info["Sleep"]))
+                await asyncio.sleep(_sleep_seconds(info["Sleep"]))
             continue
         elif info["Type"] == "Edit":
             SplitAnswers = MainAnswers.split(",")
@@ -124,10 +132,10 @@ async def quicksupdate(event):
                 event = await event.reply(SplitAnswers[0])
                 SplitAnswers = SplitAnswers[1:]
                 if not SplitAnswers: continue
-                await asyncio.sleep(eval(info["Sleep"]))
+                await asyncio.sleep(_sleep_seconds(info["Sleep"]))
             for answer in SplitAnswers:
                 await event.edit(answer)
-                await asyncio.sleep(eval(info["Sleep"]))
+                await asyncio.sleep(_sleep_seconds(info["Sleep"]))
             continue
         elif info["Type"] == "Media":
             if info["Person"] == "Sudo":

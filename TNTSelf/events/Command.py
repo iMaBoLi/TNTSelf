@@ -1,5 +1,6 @@
 from TNTSelf import client
 from telethon import events, types
+from TNTSelf.functions.registry import REGISTRY
 from traceback import format_exc
 from collections import OrderedDict
 import time
@@ -37,6 +38,8 @@ def Command(
             }
         client.COMMANDS.update(newcmd)
     def decorator(func):
+        plugin_name = func.__module__.rsplit(".", 1)[-1]
+        REGISTRY.register_command(plugin_name, pattern)
         async def wrapper(event):
             try:
                 if onlyadmins and event.sender_id not in client.ADMINS: return
@@ -78,6 +81,7 @@ def Command(
             except:
                 newerror = str(format_exc())
                 client.LOGS.error(newerror)
+                REGISTRY.record_runtime_error(plugin_name, newerror)
                 errortext = f"**• Error In Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{newerror}`"
                 await client.bot.send_message(client.REALM, errortext)
         key = (func.__module__, func.__qualname__)

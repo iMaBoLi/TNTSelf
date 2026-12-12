@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.18.0 — Foundation upgrade (i18n manager, DB migrations/backup, plugin registry)
+
+**Added**
+- `TNTSelf/locales/{en,fa}.json` + `legacy_bot_fa.json`: all manager-bot/Settings texts moved out of code. `TranslationManager` (in `functions/i18n.py`) with fallback language, `{placeholder}` formatting, missing-key tracking, en/fa key + placeholder parity validation, `DEFAULT_LANGUAGE` env, `set_language()` persistence helper. Public API (`text`, `get_language`, `localize_*`) unchanged.
+- Database: `TNT_MIGRATIONS` table + versioned, additive migrations (v1 baseline, v2 index on `key`), `schema_version()`, atomic JSON `backup()`, transactional non-destructive `restore()`, path-traversal-safe backup directory (`BACKUP_DIR`).
+- `functions/registry.py` plugin registry: per-plugin load status/time/error, duplicate-command detection, runtime error counters (hooked into `load_plugins` and `Command`).
+- New plugin `Health` (admins only): `.Health`, `.Health <Plugin>`, `.DBBackup`, `.DBBackups`, `.DBRestore <Name>` — fully bilingual, listed in Help → Setting.
+- `tools/inventory.py` + `tools/baseline_inventory.json` (inventory of the original 1.17.0), `tools/smoke_load.py` (imports every plugin offline), `tests/` (15 tests).
+
+**Fixed**
+- `Mega.py`: contained a broken verbatim copy of the OcrApi handlers (duplicated `.Ocr`/`.OcrLangs`, referencing an undefined `ocr_file`) while the documented `.DLMega` command was missing. Duplicate removed (the OCR commands still live in `OcrApi.py`), `.DLMega` implemented (link validation, non-blocking download, size limit, temp-dir cleanup). `.SetMega` no longer echoes the password.
+- `Quicks.py`: `eval()` on stored/callback-supplied "Sleep" value (code-execution risk) replaced with a bounded numeric parser.
+
+# Changelog
+
 ## 1.13.1 — Railway Startup Fixes
 
 - Fix Telethon inline-button construction using its supported public factory, preventing manager-bot plugin import failures.

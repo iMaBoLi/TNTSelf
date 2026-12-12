@@ -20,7 +20,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 CATEGORYS = {
-    "Setting": [["Help", "Panel"], ["Self", "Bot"], ["Ping", "Info", "Usage"], ["Lists", "Manage"], ["Realm", "BackUp"], ["Save", "Similar", "Privacy"]],
+    "Setting": [["Help", "Panel"], ["Self", "Bot"], ["Ping", "Info", "Usage"], ["Lists", "Manage"], ["Realm", "BackUp"], ["Save", "Similar", "Privacy"], ["Health"]],
     "Manage": [["Quick"], ["Spector"], ["Calculator"], ["White", "Black"], ["MarkRead"], ["Monshi", "Monshi Pv", "Offline Monshi"], ["Enemy", "Foshs"], ["Auto", "Love", "Echo"], ["Timer", "Until"]],
     "Tools": [["Text Studio", "File Digest", "Link Preview"], ["Unzip", "Translate", "Time"], ["Gemini", "Shazam"], ["Currency Price", "Crypto Price"], ["Gold Price", "Coin Price"], ["PDF To Image", "QrCode", "Upload Site", "UrlUpload"], ["SpeechText", "RemoveBg", "Ocr"], ["Logo"], ["Image Slicer", "Screen Shot"], ["Ai Image"], ["Weather", "Country Info"], ["Digikala"], ["Pinterest", "Unsplash", "Pixabay"]],
     "Practical": [["Action", "Copy Action"], ["Edit Modes"], ["Anti Forward", "Anti Edit", "Auto Edit"], ["Smart Edit"], ["Auto Delete", "Auto Translate"], ["Get Content"], ["Reaction", "Repeat", "Replace"], ["Emoji", "Poker"]],
