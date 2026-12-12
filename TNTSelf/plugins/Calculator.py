@@ -1,146 +1,94 @@
+import ast
+import math
+import operator
+from telethon import Button
 from TNTSelf import client
-from telethon import functions, Button
 
 __NAME__ = "Calculator"
-__INFO__ = {
-    "Help": "To Get Calculator Menu For Operations!",
-    "Commands": {
-        "{CMD}Calc": {
-            "Help": "To Get Calculator"
-        }
-    }
-}
+__INFO__ = {"Help": "Interactive calculator with safe expression evaluation.", "Help_fa": "ماشین‌حساب تعاملی با محاسبه امن عبارت‌ها.", "Commands": {"{CMD}Calc": {"Help": "Open the interactive calculator.", "Help_fa": "بازکردن ماشین‌حساب تعاملی."}}}
 client.HELP.update({__NAME__: __INFO__})
-
-STRINGS = {
-    "calc": "**{STR} Use Following Options For The Calculator:**\n\n**{STR} Operation:** ( `{}` )",
-    "uncalc": "• This Operation Is InValid!",
-    "notcalc": "• The Calculator Operation Is Empty!",
-    "invcalc": "• The Calculator Operation Is InValid!",
-    "longcalc": "• The Calculator Operation Is Too Long!",
-    "rescalc": "**{STR} Operation:** ( `{}` )\n**{STR} Result:** ( `{}` )\n\n**{STR} Use Following Options For The Calculator:**",
-}
-
 NUMS = ["𝟭", "𝟮", "𝟯", "𝟰", "𝟱", "𝟲", "𝟳", "𝟴", "𝟵", "𝟬"]
 OPERS = ["➕", "➖", "✖️", "➗"]
-POPERS = ["π"]
-BUTTONS = {
-    "𝟭": "1",
-    "𝟮": "2",
-    "𝟯": "3",
-    "𝟰": "4",
-    "𝟱": "5",
-    "𝟲": "6",
-    "𝟳": "7",
-    "𝟴": "8",
-    "𝟵": "9",
-    "𝟬": "0",
-    "➕": "+",
-    "➖": "-",
-    "✖️": "*",
-    "➗": "/",
-    "π": "3.141592653589793238",
-}
-    
-def get_calc_buttons():
-    buttons = [[Button.inline("©", data=f"ClearCalc"), Button.inline("⌫", data=f"DelCalc")]]
-    otherbuttons = []
-    for othbts in OPERS:
-        otherbuttons.append(Button.inline(othbts, data=f"AddCalc:{othbts}"))
-    otherbuttons = list(client.functions.chunks(otherbuttons, 4))
-    majbuttons = []
-    for majbts in ["π", "(", ")"]:
-        majbuttons.append(Button.inline(majbts, data=f"AddCalc:{majbts}"))
-    majbuttons = list(client.functions.chunks(majbuttons, 4))
-    numbuttons = []
-    for num in NUMS:
-        numbuttons.append(Button.inline(num, data=f"AddCalc:{num}"))
-    numbuttons = list(client.functions.chunks(numbuttons, 3))
-    resbutton = [[Button.inline("🟰", data=f"CalcRes")]]
-    buttons += otherbuttons + majbuttons + numbuttons + resbutton
-    return buttons
+BUTTONS = {"𝟭":"1","𝟮":"2","𝟯":"3","𝟰":"4","𝟱":"5","𝟲":"6","𝟳":"7","𝟴":"8","𝟵":"9","𝟬":"0","➕":"+","➖":"-","✖️":"*","➗":"/","π":str(math.pi)}
+
+def _buttons():
+    rows = [[Button.inline("🧹", data="ClearCalc"), Button.inline("⌫", data="DelCalc")]]
+    rows += [[Button.inline(op, data=f"AddCalc:{op}") for op in OPERS]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "(", ")"]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[i:i+3]] for i in range(0, len(NUMS), 3)]
+    rows += [[Button.inline("🟰 Calculate", data="CalcRes")]]
+    return rows
+
+def _evaluate(expression):
+    tree = ast.parse(expression, mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 80:
+        raise ValueError("Expression is too complex")
+    ops = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod, ast.Pow: operator.pow, ast.UAdd: operator.pos, ast.USub: operator.neg}
+    def visit(node):
+        if isinstance(node, ast.Expression): return visit(node.body)
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float): return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in ops:
+            left, right = visit(node.left), visit(node.right)
+            if isinstance(node.op, ast.Pow) and abs(right) > 8: raise ValueError("Exponent too large")
+            result = ops[type(node.op)](left, right)
+            if not math.isfinite(result) or abs(result) > 10**100: raise ValueError("Result out of range")
+            return result
+        if isinstance(node, ast.UnaryOp) and type(node.op) in ops: return ops[type(node.op)](visit(node.operand))
+        raise ValueError("Unsupported expression")
+    return visit(tree)
+
+async def _show(event, value):
+    event.client.user.DB.set_key("CALCULATOR", value or "Empty")
+    title = "🧮 **TNT Calculator**" if value == "Empty" else "🧮 **Calculator**\n\nExpression: " + value
+    await event.edit(title, buttons=_buttons())
 
 @client.Command(command="Calc")
 async def calculator(event):
     await event.edit(client.STRINGS["wait"])
-    res = await event.client.inline_query(client.bot.me.username, "Calc")
-    await res[0].click(event.chat_id)
+    result = await event.client.inline_query(client.bot.me.username, "Calc")
+    await result[0].click(event.chat_id)
     await event.delete()
 
 @client.Inline(pattern="Calc")
-async def inlinecalculator(event):
+async def inline_calculator(event):
     data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    text = client.getstrings(STRINGS)["calc"].format(data)
-    buttons = get_calc_buttons()
-    await event.answer([event.builder.article("TNTSelf - Calculator", text=text, buttons=buttons)])
+    text = "🧮 **TNT SELF CALCULATOR**\n\n" + ("Build an expression using the buttons." if data == "Empty" else "Expression: " + str(data))
+    await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons())])
 
-@client.Callback(data="AddCalc\\:(.*)")
-async def addcalculator(event):
-    string = str(event.data_match.group(1).decode('utf-8'))
-    getdata = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if getdata == "Empty":
-        if string in OPERS or string == "𝟬":
-            text = client.getstrings(STRINGS)["uncalc"]
-            return await event.answer(text, alert=True)
-        data = string
-    else:
-        if len(getdata) > 500:
-            text = client.getstrings(STRINGS)["longcalc"]
-            return await event.answer(text, alert=True)
-        if str(getdata)[-1] in OPERS and string in OPERS:
-            text = client.getstrings(STRINGS)["uncalc"]
-            return await event.answer(text, alert=True)
-        if str(getdata)[-1] in POPERS and (string in NUMS or string in POPERS):
-            text = client.getstrings(STRINGS)["uncalc"]
-            return await event.answer(text, alert=True)
-        if str(getdata)[-1] in OPERS and string == "𝟬":
-            text = client.getstrings(STRINGS)["uncalc"]
-            return await event.answer(text, alert=True)
-        data = str(getdata) + string
-    event.client.user.DB.set_key("CALCULATOR", data)
-    text = client.getstrings(STRINGS)["calc"].format(data)
-    buttons = get_calc_buttons()
-    await event.edit(text=text, buttons=buttons)
+@client.Callback(data=r"AddCalc:(.*)")
+async def add_calculator(event):
+    value = event.data_match.group(1).decode("utf-8")
+    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    if len(str(current)) > 100: return await event.answer("Expression is too long.", alert=True)
+    if current == "Empty" and value in OPERS + [")"]: return await event.answer("Invalid expression.", alert=True)
+    if current != "Empty" and current[-1] in OPERS and value in OPERS + [")"]: return await event.answer("Invalid operator.", alert=True)
+    if value == "(" and current != "Empty" and (current[-1].isdigit() or current[-1] == ")"): return await event.answer("Insert an operator first.", alert=True)
+    if value == ")" and (current == "Empty" or current.count("(") <= current.count(")")): return await event.answer("Unmatched bracket.", alert=True)
+    await _show(event, ("" if current == "Empty" else str(current)) + value)
 
 @client.Callback(data="DelCalc")
-async def delcalculator(event):
-    getdata = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if getdata == "Empty":
-        text = client.getstrings(STRINGS)["notcalc"]
-        return await event.answer(text, alert=True)
-    data = str(getdata)[:-1]
-    data = data if data else "Empty"
-    event.client.user.DB.set_key("CALCULATOR", data)
-    text = client.getstrings(STRINGS)["calc"].format(data)
-    buttons = get_calc_buttons()
-    await event.edit(text=text, buttons=buttons)
-
-@client.Callback(data="CalcRes")
-async def rescalculator(event):
-    data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if data == "Empty":
-        text = client.getstrings(STRINGS)["notcalc"]
-        return await event.answer(text, alert=True)
-    newdata = data[:-1] if data[-1] in OPERS else data
-    for element in BUTTONS:
-        newdata = newdata.replace(element, BUTTONS[element])
-    try:
-        result = eval(newdata)
-    except:
-        text = client.getstrings(STRINGS)["invcalc"]
-        return await event.answer(text, alert=True)
-    event.client.user.DB.set_key("CALCULATOR", "Empty")
-    text = client.getstrings(STRINGS)["rescalc"].format(data, result)
-    buttons = get_calc_buttons()
-    await event.edit(text=text, buttons=buttons)
+async def del_calculator(event):
+    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    if current == "Empty": return await event.answer("Nothing to delete.", alert=True)
+    await _show(event, str(current)[:-1])
 
 @client.Callback(data="ClearCalc")
-async def clearcalculator(event):
-    data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if data == "Empty":
-        text = client.getstrings(STRINGS)["notcalc"]
-        return await event.answer(text, alert=True)
-    event.client.user.DB.set_key("CALCULATOR", "Empty")
-    text = client.getstrings(STRINGS)["calc"].format("Empty")
-    buttons = get_calc_buttons()
-    await event.edit(text=text, buttons=buttons)
+async def clear_calculator(event):
+    event.client.user.DB.set_key("CALCULATOR_RESULT", "")
+    await _show(event, "Empty")
+
+@client.Callback(data="CalcRes")
+async def calculate(event):
+    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    if current == "Empty": return await event.answer("Expression is empty.", alert=True)
+    expression = str(current)
+    for symbol, replacement in BUTTONS.items(): expression = expression.replace(symbol, replacement)
+    try:
+        if expression.count("(") != expression.count(")"): raise ValueError("Unmatched brackets")
+        result = _evaluate(expression)
+        rendered = f"{result:.12g}" if isinstance(result, float) else str(result)
+        event.client.user.DB.set_key("CALCULATOR_RESULT", rendered)
+        event.client.user.DB.set_key("CALCULATOR", "Empty")
+        await event.edit("🧮 **Result**\n\nExpression: " + current + "\nResult: " + rendered, buttons=_buttons())
+    except Exception:
+        await event.answer("Invalid or unsafe expression.", alert=True)
