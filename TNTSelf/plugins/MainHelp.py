@@ -91,6 +91,18 @@ def _meta(info, key, language):
         return "🇮🇷 " + fa + ("\n🇬🇧 " + en if en and fa != en else "")
     return en
 
+
+def _bilingual(value, language):
+    if isinstance(value, dict):
+        en = str(value.get("en") or "")
+        fa = str(value.get("fa") or _fa_sentence(en))
+    else:
+        en = str(value or "")
+        fa = _fa_sentence(en)
+    if language == "fa":
+        return "🇮🇷 " + fa + ("\\n🇬🇧 " + en if en and fa != en else "")
+    return en
+
 def all_plugin_names():
     return [name for groups in CATEGORYS.values() for row in groups for name in row]
 
@@ -135,9 +147,9 @@ def gethelp(plugin, language="en"):
         if description:
             lines.append("   ┗ 💬 " + description)
         for name, desc in (details.get("Input") or {}).items():
-            lines.append("   ┗ ✏️ " + name + " → " + str(desc))
+            lines.append("   ┗ ✏️ " + name + " → " + _bilingual(desc, language))
         if details.get("Getid"):
-            lines.append("   ┗ 🆔 " + str(details["Getid"]))
+            lines.append("   ┗ 🆔 " + _bilingual(details.get("Getid_fa") or details["Getid"], language))
         if details.get("Reply"):
             label = "پاسخ به" if language == "fa" else "Reply to"
             lines.append("   ┗ ↩️ " + label + ": " + " / ".join(str(x) for x in details["Reply"]))
@@ -145,7 +157,7 @@ def gethelp(plugin, language="en"):
             label = "متغیرها" if language == "fa" else "Variables"
             lines.append("   ┗ 📍 " + label + ": " + " · ".join(str(x) for x in details["Vars"]))
         if details.get("Note"):
-            lines.append("   ┗ 📝 " + str(details["Note"]))
+            lines.append("   ┗ 📝 " + _bilingual(details.get("Note_fa") or details["Note"], language))
         if i < len(commands):
             lines.append("┈┄─ · ─┄┈")
     lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
