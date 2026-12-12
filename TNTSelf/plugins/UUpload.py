@@ -185,6 +185,8 @@ async def urlupload(event):
     strings = client.getstrings(STRINGS)
     raw = event.pattern_match.group(1).strip()
     parts = raw.split(None, 1)
+    if not parts:
+        return await event.edit(strings["invlink"].format("No URL was provided"))
     url = parts[0].strip("<>")
     custom_name = parts[1].strip() if len(parts) > 1 else ""
     if not url.startswith(("http://", "https://")):
