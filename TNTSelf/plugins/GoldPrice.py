@@ -1,57 +1,24 @@
-from TNTSelf import client
-import requests
+import asyncio,requests
 from bs4 import BeautifulSoup
-
-__NAME__ = "Gold Price"
-__INFO__ = {
-    "Help": "To Get Gold Prices!",
-    "Commands": {
-        "{CMD}SGold": {
-            "Help": "To Get Prices"
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
-
-STRINGS = {
-    "gold": "**{STR} The Gold Prices:**\n\n",
-}
-
-def get_gold():
-    LINK = "https://www.tgju.org/gold-chart"
-    response = requests.get(LINK)
-    html_code = response.text
-    soup = BeautifulSoup(html_code, "html.parser")
-    gold_data = {}
-    table_rows = soup.find_all("tr")
-    count = 0
-    for row in table_rows:
-        if "data-market-nameslug" in row.attrs:
-            market_slug = row["data-market-nameslug"].replace("price_", "")
-            gold_info = {}
-            gold_name_element = row.find("th")
-            if gold_name_element:
-                gold_name_with_flag = gold_name_element.text.strip()
-                gold_name_fa = gold_name_with_flag.split("</span>")[-1].strip()
-                gold_info["name_fa"] = gold_name_fa
-                gold_info["name_en"] = market_slug.upper().replace("_", " ")
-            price_element = row.find("td", class_="nf")
-            if price_element:
-                gold_info["price"] = price_element.text.strip().replace(",", "")
-            gold_data[market_slug] = gold_info
-            count += 1
-            if count >= 100:
-                return gold_data
-    return gold_data
-
-@client.Command(command="SGold")
-async def getgold(event):
-    await event.edit(client.STRINGS["wait"])
-    allgold = get_gold()
-    text = client.getstrings(STRINGS)["gold"]
-    sourcetext = "**• {} :** [ **﷼** `{:,}` ]\n"
-    for gold in allgold:
-        name = allgold[gold]["name_fa"]
-        price = allgold[gold]["price"]
-        text += sourcetext.format(name, int(price))
-    await event.edit(text)
+from TNTSelf import client
+__NAME__="Gold Price"
+__INFO__={"Help":"Fetch gold and coin market prices from TGJU.","Help_fa":"دریافت قیمت طلا و سکه از TGJU.","Commands":{"{CMD}SGold":{"Help":"Show current market quotes.","Help_fa":"نمایش نرخ‌های بازار."}}}
+client.HELP.update({__NAME__:__INFO__})
+def _fetch():
+ r=requests.get("https://www.tgju.org/gold-chart",headers={"User-Agent":"Mozilla/5.0"},timeout=18);r.raise_for_status()
+ soup=BeautifulSoup(r.text,"html.parser");out=[]
+ for tr in soup.select("tr[data-market-nameslug]"):
+  n=tr.find("th");p=tr.select_one("td.nf")
+  if not n or not p:continue
+  digits="".join(c for c in p.get_text(strip=True) if c.isdigit())
+  if digits:out.append((n.get_text(" ",strip=True),int(digits)))
+ return out
+@client.Command(command="SGold",limitCmd=5)
+async def gold(event):
+ await event.edit(client.STRINGS["wait"])
+ try:
+  rows=await asyncio.to_thread(_fetch)
+  if not rows:return await event.edit("قیمت‌ها از منبع دریافت نشدند.")
+  text="🪙 **قیمت طلا و سکه · TGJU**\nواحد: ریال\n\n"+"\n".join(f"• **{n}**: `{v:,}`" for n,v in rows[:20])
+  await event.edit(text+"\n\n[منبع و جزئیات](https://www.tgju.org/gold-chart)",link_preview=False)
+ except Exception as e:await event.edit("دریافت قیمت ناموفق بود: "+str(e)[:180])
