@@ -13,18 +13,24 @@ STRINGS = {
 @client.Callback(data="UninstallSelf", onlysubs=False)
 async def uninstall_own(event):
     user_id = int(event.sender_id)
-    await uninstall_self(user_id)
+    await uninstall_self(user_id, revoke_session=True)
     await event.edit(client.getstrings(STRINGS)["uninstall"], buttons=main_menu(user_id))
 
 
 @client.Callback(data=r"UninstallUserSelf:(\d+)", onlysubs=False, onlyadmins=True)
 async def uninstall_user(event):
     user_id = int(event.data_match.group(1).decode("utf-8"))
-    await uninstall_self(user_id)
+    await uninstall_self(user_id, revoke_session=True)
     await event.edit(client.getstrings(STRINGS)["uninstalluser"].format(user_id=user_id))
 
 
-async def uninstall_self(user_id):
+async def uninstall_self(user_id, revoke_session=False):
+    """Stop a Self runtime and remove its server-side session reference.
+
+    Expiry cleanup uses revoke_session=False: disconnecting preserves the Telegram
+    authorization, so the owner can import their previously exported StringSession.
+    A deliberate manual uninstall may revoke it when explicitly requested.
+    """
     user_id = int(user_id)
     telegram_client = client.clients.pop(user_id, None)
     if telegram_client:
@@ -37,9 +43,12 @@ async def uninstall_self(user_id):
                 client.LOGS.exception("Could not disconnect custom bot for %s", user_id)
         try:
             if telegram_client.is_connected():
-                await telegram_client.log_out()
+                if revoke_session:
+                    await telegram_client.log_out()
+                else:
+                    await telegram_client.disconnect()
         except Exception:
-            client.LOGS.warning("Could not revoke Telegram session for %s:\n%s", user_id, format_exc())
+            client.LOGS.warning("Could not stop Telegram session for %s:\n%s", user_id, format_exc())
             try:
                 await telegram_client.disconnect()
             except Exception:
