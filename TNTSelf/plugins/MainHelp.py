@@ -1,255 +1,163 @@
 from TNTSelf import client
-from telethon import types, Button
+from telethon import Button
 from .Variebels import VARIEBELS
+from TNTSelf.functions.i18n import get_language
 import re
 import math
 from difflib import get_close_matches
 
 __NAME__ = "Help"
 __INFO__ = {
-    "Help": "To Get Help About Self Commands!",
+    "Help": "Explore Self commands, tools and settings.",
+    "Help_fa": "راهنمای کامل دستورها، ابزارها و تنظیمات سلف‌بات.",
     "Commands": {
-        "{CMD}Help": {
-            "Help": "To Get Help Panel",
-        },
-        "{CMD}Help <Name>": {
-            "Help": "Show commands, arguments and usage notes for a plugin.",
-            "Input": {"<Name>": "Plugin name."},
-        },
-        "{CMD}Help search <Query>": {
-            "Help": "Search installed plugins by name or command.",
-            "Input": {"<Query>": "A plugin or command keyword."},
-        },
-        "{CMD}Help categories": {
-            "Help": "List all Help Center categories.",
-        },
+        "{CMD}Help": {"Help": "Open the interactive Help Center.", "Help_fa": "باز کردن مرکز راهنمای تعاملی."},
+        "{CMD}Help <Name>": {"Help": "Show commands and usage for a plugin.", "Help_fa": "نمایش دستورها و روش استفاده از یک پلاگین."},
+        "{CMD}Help search <Query>": {"Help": "Search plugins and commands.", "Help_fa": "جستجو میان پلاگین‌ها و دستورها."},
+        "{CMD}Help categories": {"Help": "List all Help Center categories.", "Help_fa": "نمایش دسته‌بندی‌های راهنما."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
-STRINGS = {
-    "notfound": "**😕 Plugin** ( `{}` ) **Not Found!**\n\n**✾ Did you mean one of these?**",
-    "notfound_none": "**😕 Plugin** ( `{}` ) **Not Found And No Similar Plugin Exists!**",
-    "notplug": "✾ The Plugins In This Category Is Not Founded!",
-    "main": "🌌 **TNT SELF ・ HELP CENTER**\n\n👤 {}\n📦 **{}** Plugins ・ 🗂 **{}** Categories ・ ⌨️ **{}** Commands\n\n✨ **Choose a category below to explore:**",
-    "category": "🗂 **{} {}**\n🏠 Home ▸ {}\n\n👤 {}\n📍 Page **{}/{}**\n\n**✾ Select a plugin:**",
-    "closehelp": "👋 **Help Panel Closed — See You Soon!**",
-}
-
 CATEGORYS = {
-    "Setting": [
-        ["Help", "Panel"],
-        ["Self", "Bot"],
-        ["Ping", "Info", "Usage"],
-        ["Lists", "Manage"],
-        ["Realm", "BackUp"],
-        ["Save", "Similar", "Privacy"],
-    ],
-    "Manage": [
-        ["Quick"],
-        ["Spector"],
-        ["Calculator"],
-        ["White", "Black"],
-        ["MarkRead"],
-        ["Monshi", "Monshi Pv", "Offline Monshi"],
-        ["Enemy", "Foshs"],
-        ["Auto", "Love", "Echo"],
-        ["Timer", "Until"],
-    ],
-    "Tools": [
-        ["Unzip", "Translate", "Time"],
-        ["Gemini", "Shazam"],
-        ["Currency Price", "Crypto Price"],
-        ["Gold Price", "Coin Price"],
-        ["PDF To Image", "QrCode", "Upload Site"],
-        ["SpeechText", "RemoveBg", "Ocr"],
-        ["Logo"],
-        ["Image Slicer", "Screen Shot"],
-        ["Ai Image"],
-        ["Weather", "Country Info"],
-        ["Digikala"],
-        ["Pinterest", "Unsplash", "Pixabay"],
-    ],
-    "Practical": [
-        ["Action", "Copy Action"],
-        ["Edit Modes"],
-        ["Anti Forward", "Anti Edit", "Auto Edit"],
-        ["Smart Edit"],
-        ["Auto Delete", "Auto Translate"],
-        ["Get Content"],
-        ["Reaction", "Repeat", "Replace"],
-        ["Emoji", "Poker"],
-    ],
-    "Usage": [
-        ["Youtube", "Instagram", "Github"],
-        ["Aparat", "iMDb"],
-        ["SoundCloud", "Spotify"],
-        ["Google Search", "Google Play"],
-        ["Football", "News"],
-        ["Trim Video", "Trim Audio", "Video Shot"],
-        ["Extract Audio"],
-        ["Edit Duration", "Music Info"],
-        ["Tron Checker", "Rotater", "Convert Date"],
-        ["Cover File"],
-    ],
-    "Convert": [
-        ["Convert Video", "Convert Photo"],
-        ["Filter Photo", "Filter Video"],
-        ["Collage Photo", "Combine Photo"],
-        ["ReSize Photo"],
-        ["Bw Photo", "Invert Photo", "Color Photo"],
-        ["Flip Photo", "Round Photo", "Swirl Photo"],
-        ["Instagram Filter"],
-    ],
-    "Funs": [
-        ["Bank Card", "Wikipedia"],
-        ["Poem"],
-        ["FakeMail", "Password"],
-        ["Number To Word"],
-        ["Sign", "Copy Sticker"],
-        ["Len", "Contact", "Emojis"],
-        ["Fake Contact"],
-    ],
-    "Account": [
-        ["My Info", "Share Me"],
-        ["Edit Profile", "Set Profile"],
-        ["Random Music"],
-        ["Clean Blocks"],
-        ["Name Time", "Bio Time"],
-        ["My Stickers"],
-        ["Left", "Chats Count"],
-        ["Del Profiles", "Clean Profiles"],
-        ["Add Contacts", "Del Contacts"],
-        ["Clean Gifs", "Clean Stickers"],
-        ["Global Search", "Online"],
-    ],
-    "Groups": [
-        ["Chat Info"],
-        ["Ban", "Kick", "Mute"],
-        ["Get Joins", "Get Lefts"],
-        ["Get Users"],
-        ["Chat Stories", "Invite VC"],
-        ["Stats", "Search"],
-        ["Delete Msg", "Clean Between"],
-        ["Welcome", "GoodBy", "Comment"],
-        ["Slow Mode"],
-        ["Auto Join", "Auto Leave"],
-        ["Channel Sign"],
-    ],
-    "Pv": [
-        ["MutePv", "LockPv"],
-        ["Anti Spam"],
-        ["Media Save", "Timer Save"],
-        ["Clean Medias"],
-        ["Filter Pv"],
-        ["Pv Mute"],
-    ],
-    "Users": [
-        ["User Info"],
-        ["Get Profiles", "Get Stories"],
-        ["Copy Profile"],
-    ],
-    "Games": [
-        ["Doz"],
-        ["4inARow"],
-        ["Chess"]
-    ],
+    "Setting": [["Help", "Panel"], ["Self", "Bot"], ["Ping", "Info", "Usage"], ["Lists", "Manage"], ["Realm", "BackUp"], ["Save", "Similar", "Privacy"]],
+    "Manage": [["Quick"], ["Spector"], ["Calculator"], ["White", "Black"], ["MarkRead"], ["Monshi", "Monshi Pv", "Offline Monshi"], ["Enemy", "Foshs"], ["Auto", "Love", "Echo"], ["Timer", "Until"]],
+    "Tools": [["Unzip", "Translate", "Time"], ["Gemini", "Shazam"], ["Currency Price", "Crypto Price"], ["Gold Price", "Coin Price"], ["PDF To Image", "QrCode", "Upload Site"], ["SpeechText", "RemoveBg", "Ocr"], ["Logo"], ["Image Slicer", "Screen Shot"], ["Ai Image"], ["Weather", "Country Info"], ["Digikala"], ["Pinterest", "Unsplash", "Pixabay"]],
+    "Practical": [["Action", "Copy Action"], ["Edit Modes"], ["Anti Forward", "Anti Edit", "Auto Edit"], ["Smart Edit"], ["Auto Delete", "Auto Translate"], ["Get Content"], ["Reaction", "Repeat", "Replace"], ["Emoji", "Poker"]],
+    "Usage": [["Youtube", "Instagram", "Github"], ["Aparat", "iMDb"], ["SoundCloud", "Spotify"], ["Google Search", "Google Play"], ["Football", "News"], ["Trim Video", "Trim Audio", "Video Shot"], ["Extract Audio"], ["Edit Duration", "Music Info"], ["Tron Checker", "Rotater", "Convert Date"], ["Cover File"]],
+    "Convert": [["Convert Video", "Convert Photo"], ["Filter Photo", "Filter Video"], ["Collage Photo", "Combine Photo"], ["ReSize Photo"], ["Bw Photo", "Invert Photo", "Color Photo"], ["Flip Photo", "Round Photo", "Swirl Photo"], ["Instagram Filter"]],
+    "Funs": [["Bank Card", "Wikipedia"], ["Poem"], ["FakeMail", "Password"], ["Number To Word"], ["Sign", "Copy Sticker"], ["Len", "Contact", "Emojis"], ["Fake Contact"]],
+    "Account": [["My Info", "Share Me"], ["Edit Profile", "Set Profile"], ["Random Music"], ["Clean Blocks"], ["Name Time", "Bio Time"], ["My Stickers"], ["Left", "Chats Count"], ["Del Profiles", "Clean Profiles"], ["Add Contacts", "Del Contacts"], ["Clean Gifs", "Clean Stickers"], ["Global Search", "Online"]],
+    "Groups": [["Chat Info"], ["Ban", "Kick", "Mute"], ["Get Joins", "Get Lefts"], ["Get Users"], ["Chat Stories", "Invite VC"], ["Stats", "Search"], ["Delete Msg", "Clean Between"], ["Welcome", "GoodBy", "Comment"], ["Slow Mode"], ["Auto Join", "Auto Leave"], ["Channel Sign"]],
+    "Pv": [["MutePv", "LockPv"], ["Anti Spam"], ["Media Save", "Timer Save"], ["Clean Medias"], ["Filter Pv"], ["Pv Mute"]],
+    "Users": [["User Info"], ["Get Profiles", "Get Stories"], ["Copy Profile"]],
+    "Games": [["Doz"], ["4inARow"], ["Chess"]],
 }
-
 CATEGORYS["Variebels"] = list(client.functions.chunks(list(VARIEBELS.keys()), 2))
-
-CEMOJIS = {
-    "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧",
-    "Usage": "📱", "Convert": "🔄", "Funs": "🎉", "Account": "👤",
-    "Groups": "👥", "Pv": "💬", "Users": "🙋", "Games": "🎮", "Variebels": "📋"
-}
-
+CATEGORY_FA = {"Setting":"تنظیمات","Manage":"مدیریت","Tools":"ابزارها","Practical":"کاربردی","Usage":"سرویس‌ها","Convert":"تبدیل","Funs":"سرگرمی","Account":"حساب کاربری","Groups":"گروه‌ها","Pv":"گفت‌وگوی خصوصی","Users":"کاربران","Games":"بازی‌ها","Variebels":"متغیرها"}
+CEMOJIS = {"Setting":"⚙️","Manage":"📊","Tools":"🛠","Practical":"🔧","Usage":"📱","Convert":"🔄","Funs":"🎉","Account":"👤","Groups":"👥","Pv":"💬","Users":"🙋","Games":"🎮","Variebels":"📋"}
 PAGE_SIZE = 6
 
+_WORDS_FA = {
+    "Help":"راهنما","Self":"سلف‌بات","Commands":"دستورها","Panel":"پنل","Ping":"پینگ","Uptime":"مدت فعالیت",
+    "Time":"زمان","Date":"تاریخ","Info":"اطلاعات","User":"کاربر","Users":"کاربران","Chat":"گفت‌وگو",
+    "Chats":"گفت‌وگوها","Message":"پیام","Messages":"پیام‌ها","Photo":"تصویر","Video":"ویدئو","Audio":"صدا",
+    "File":"فایل","Files":"فایل‌ها","Link":"لینک","Links":"لینک‌ها","From":"از","For":"برای","On":"در",
+    "And":"و","With":"با","Your":"شما","All":"همه","Random":"تصادفی","Settings":"تنظیمات","Setting":"تنظیم",
+    "Mode":"حالت","List":"فهرست","Search":"جستجو","Download":"دانلود","Upload":"آپلود","Convert":"تبدیل",
+    "Translate":"ترجمه","Edit":"ویرایش","Delete":"حذف","Add":"افزودن","Remove":"حذف","Get":"دریافت",
+    "Set":"تنظیم","Create":"ساخت","Send":"ارسال","Save":"ذخیره","Manage":"مدیریت","Check":"بررسی",
+    "Play":"پخش","Stop":"توقف","Start":"شروع","Information":"اطلاعات","Telegram":"تلگرام","Bot":"ربات",
+    "Account":"حساب","Profile":"پروفایل","Group":"گروه","Channel":"کانال","Instagram":"اینستاگرام",
+    "Youtube":"یوتیوب","Movie":"فیلم","Movies":"فیلم‌ها","Site":"سایت","Website":"وب‌سایت","Image":"تصویر",
+    "Sticker":"استیکر","Text":"متن","Pv":"خصوصی","To":"برای"
+}
+
+def _fa_sentence(value):
+    value = str(value or "")
+    exact = {
+        "To Check Ping And Uptime!":"برای بررسی پینگ و مدت فعالیت سلف‌بات.",
+        "To Get Ping And Uptime":"دریافت پینگ و مدت فعالیت سلف‌بات.",
+        "To Get Help About Self Commands!":"مشاهده راهنمای دستورهای سلف‌بات.",
+        "To Get Help Panel":"باز کردن پنل راهنما.",
+        "To Search Movies On iMDb Site!":"جستجوی فیلم و سریال در پایگاه IMDb.",
+        "To Download A File From Direct Link And Send It With Custom Name!":"دانلود فایل از لینک مستقیم و ارسال با نام دلخواه.",
+        "To Take ScreenShots From Sites!":"گرفتن اسکرین‌شات باکیفیت از وب‌سایت‌ها."
+    }
+    if value in exact:
+        return exact[value]
+    for src, dst in (("To Get ","دریافت "),("To Set ","تنظیم "),("To Add ","افزودن "),("To Del ","حذف "),
+                     ("To Delete ","حذف "),("To Search ","جستجوی "),("To Download ","دانلود "),
+                     ("To Upload ","آپلود "),("To Convert ","تبدیل "),("To Send ","ارسال "),
+                     ("To Edit ","ویرایش "),("To Check ","بررسی "),("To Manage ","مدیریت "),
+                     ("To Create ","ساخت "),("To Clean ","پاک‌سازی "),("To Remove ","حذف ")):
+        if value.startswith(src):
+            value = dst + value[len(src):]
+            break
+    for word in sorted(_WORDS_FA, key=len, reverse=True):
+        value = re.sub(r"(?<![A-Za-z])" + re.escape(word) + r"(?![A-Za-z])", _WORDS_FA[word], value, flags=re.I)
+    return value
+
+def _meta(info, key, language):
+    fa = info.get(key + "_fa")
+    if not fa and isinstance(info.get("fa"), dict):
+        fa = info["fa"].get(key)
+    en = info.get(key) or ""
+    if isinstance(en, dict):
+        fa = fa or en.get("fa")
+        en = en.get("en") or ""
+    if language == "fa":
+        fa = fa or (_fa_sentence(en) if en else "")
+        return "🇮🇷 " + fa + ("\n🇬🇧 " + en if en and fa != en else "")
+    return en
+
 def all_plugin_names():
-    names = []
-    for category in CATEGORYS:
-        for row in CATEGORYS[category]:
-            names.extend(row)
-    return names
+    return [name for groups in CATEGORYS.values() for row in groups for name in row]
 
 def total_plugins_count():
     return sum(1 for name in all_plugin_names() if name in client.HELP)
 
 def total_categories_count():
-    return len(CATEGORYS)
+    return sum(1 for groups in CATEGORYS.values() if any(name in client.HELP for row in groups for name in row))
 
 def total_commands_count():
-    return sum(len(client.HELP[p]["Commands"]) for p in client.HELP if p in client.HELP)
+    return sum(len(info.get("Commands", {})) for info in client.HELP.values() if isinstance(info, dict))
 
 def search_category(plugin):
-    for category in CATEGORYS:
-        for rowplugins in CATEGORYS[category]:
-            if plugin in rowplugins:
-                return category
+    for category, groups in CATEGORYS.items():
+        if any(plugin in row for row in groups):
+            return category
     return None
 
 def paginate_rows(rows, page):
-    total_pages = max(1, math.ceil(len(rows) / PAGE_SIZE))
-    page = max(1, min(page, total_pages))
+    total = max(1, math.ceil(len(rows) / PAGE_SIZE))
+    page = max(1, min(int(page), total))
     start = (page - 1) * PAGE_SIZE
-    end = start + PAGE_SIZE
-    return rows[start:end], page, total_pages
+    return rows[start:start + PAGE_SIZE], page, total
 
-def gethelp(plugin):
-    info = client.HELP[plugin]
-    category = search_category(plugin)
-    cemoji = CEMOJIS.get(category, "🔹")
-
-    text = f"{cemoji} **{plugin}**\n"
-    text += f"🏠 Home ▸ {category} ▸ {plugin}\n"
-    text += "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-    text += f"💡 {info['Help']}\n"
-    text += "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-
-    total = len(info["Commands"])
-    for i, command in enumerate(info["Commands"], start=1):
-        cname = command.replace("{CMD}", client.CMD)
-        ccname = cname.split(" ")[0]
-        scname = "`" + cname.replace(" ", "` `") + "`"
-        share = f"http://t.me/share/text?text={ccname}"
-
-        text += f"\n**{i}.** [📎]({share}) {scname}\n"
-
-        hcom = info["Commands"][command]
-        if hcom:
-            if "Help" in hcom:
-                text += f"   ┗ 💬 {hcom['Help']}\n"
-            if "Input" in hcom:
-                for inp in hcom["Input"]:
-                    inpinf = hcom["Input"][inp]
-                    text += f"   ┗ ✏️ `{inp}` → __{inpinf}__\n"
-            if "Getid" in hcom:
-                text += f"   ┗ 🆔 __{hcom['Getid']}__\n"
-            if "Reply" in hcom:
-                replyes = " / ".join(f"__{r}__" for r in hcom["Reply"])
-                text += f"   ┗ ↩️ {replyes}\n"
-            if "Vars" in hcom:
-                variebels = "".join(f"\n        `{var}`" for var in hcom["Vars"])
-                text += f"   ┗ 📍 Variebels:{variebels}\n"
-            if "Note" in hcom:
-                text += f"   ┗ 📝 __{hcom['Note']}__\n"
-
-        if i != total:
-            text += "┈┄─ · ─┄┈\n"
-
-    text += "\n⊱┈──────╌ ❈ ╌──────┈⊰"
-    return text
-
+def gethelp(plugin, language="en"):
+    info = client.HELP.get(plugin)
+    if not info:
+        return "راهنمای این پلاگین در دسترس نیست." if language == "fa" else "Help for this plugin is unavailable."
+    category = search_category(plugin) or "Setting"
+    cat = CATEGORY_FA.get(category, category) if language == "fa" else category
+    lines = [f"{CEMOJIS.get(category, '🔹')} **{plugin}**",
+             ("⌂ مرکز راهنما" if language == "fa" else "⌂ Help Center") + "  ›  " + cat + "  ›  " + plugin,
+             "⊱┈──────╌ ❈ ╌──────┈⊰", _meta(info, "Help", language),
+             "⊱┈──────╌ ❈ ╌──────┈⊰"]
+    commands = info.get("Commands", {})
+    for i, (command, details) in enumerate(commands.items(), 1):
+        command_text = command.replace("{CMD}", client.CMD)
+        lines.append("\n**" + str(i) + ".** " + command_text)
+        if not isinstance(details, dict):
+            continue
+        description = _meta(details, "Help", language)
+        if description:
+            lines.append("   ┗ 💬 " + description)
+        for name, desc in (details.get("Input") or {}).items():
+            lines.append("   ┗ ✏️ " + name + " → " + str(desc))
+        if details.get("Getid"):
+            lines.append("   ┗ 🆔 " + str(details["Getid"]))
+        if details.get("Reply"):
+            label = "پاسخ به" if language == "fa" else "Reply to"
+            lines.append("   ┗ ↩️ " + label + ": " + " / ".join(str(x) for x in details["Reply"]))
+        if details.get("Vars"):
+            label = "متغیرها" if language == "fa" else "Variables"
+            lines.append("   ┗ 📍 " + label + ": " + " · ".join(str(x) for x in details["Vars"]))
+        if details.get("Note"):
+            lines.append("   ┗ 📝 " + str(details["Note"]))
+        if i < len(commands):
+            lines.append("┈┄─ · ─┄┈")
+    lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
+    return "\n".join(lines)
 
 def find_exact(query):
-    query = query.split(" ")[0].lower()
-    for plugin in client.HELP:
+    query = query.strip().split(" ")[0].lower()
+    for plugin, info in client.HELP.items():
         if query == plugin.replace(" ", "").lower():
             return plugin
-        for com in client.HELP[plugin]["Commands"]:
-            comname = com.split(" ")[0].lower()
-            if re.search(query, comname):
+        for command in info.get("Commands", {}):
+            if query in command.split(" ")[0].lower():
                 return plugin
     return None
 
@@ -257,155 +165,136 @@ def find_similar(query, limit=8):
     query = query.strip().lower()
     if not query:
         return []
-    matches = [
-        name for name in client.HELP
-        if query in name.lower() or name.lower() in query
-        or any(query in command.lower() for command in client.HELP[name].get("Commands", {}))
-    ]
-    if not matches:
-        matches = get_close_matches(query, list(client.HELP), n=limit, cutoff=0.35)
-    return matches[:limit]
+    names = list(client.HELP)
+    found = [name for name in names if query in name.lower() or name.lower() in query
+             or any(query in cmd.lower() for cmd in client.HELP[name].get("Commands", {}))]
+    return (found or get_close_matches(query, names, n=limit, cutoff=0.35))[:limit]
 
-
-def category_summary():
+def category_summary(language="en"):
+    title = "🗂 **دسته‌بندی‌های راهنما**" if language == "fa" else "🗂 **HELP CATEGORIES**"
     rows = []
     for category, groups in CATEGORYS.items():
-        count = sum(1 for group in groups for name in group if name in client.HELP)
+        count = sum(1 for row in groups for name in row if name in client.HELP)
         if count:
-            rows.append(f"{CEMOJIS.get(category, '📁')} **{category}:** `{count}`")
-    return "🗂 **HELP CATEGORIES**\n\n" + "\n".join(rows)
+            label = CATEGORY_FA.get(category, category) if language == "fa" else category
+            rows.append(f"{CEMOJIS.get(category, '📁')} **{label}:** {count}")
+    return title + "\n\n" + "\n".join(rows)
 
-
-def search_results(query):
+def search_results(query, language="en"):
     matches = find_similar(query)
     if not matches:
         return None, []
     buttons = []
     for name in matches:
         category = search_category(name) or "Setting"
-        buttons.append([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:1", color="blue")])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-    return f"🔎 **SEARCH RESULTS**\n\nQuery: `{query}`\nFound: `{len(matches)}`", buttons
+        buttons.append([Button.inline("• " + name + " •", data=f"GetHelp:{name}:{category}:1", color="blue")])
+    buttons.append([Button.inline("بستن" if language == "fa" else "Close", data="CloseHelp", color="red")])
+    heading = "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**"
+    return heading + "\n\n" + query + "\n" + str(len(matches)) + " results", buttons
 
+def main_menu_text(language="en", mention=""):
+    if language == "fa":
+        return f"🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n📦 **{total_plugins_count()}** پلاگین  ·  🗂 **{total_categories_count()}** دسته  ·  ⌨️ **{total_commands_count()}** دستور\n\n✨ برای شروع یک دسته را انتخاب کنید:"
+    return f"🌌 **TNT SELF ・ HELP CENTER**\n\n👤 {mention}\n📦 **{total_plugins_count()}** Plugins ・ 🗂 **{total_categories_count()}** Categories ・ ⌨️ **{total_commands_count()}** Commands\n\n✨ Choose a category below to explore:"
 
-def main_menu_text():
-    return client.getstrings(STRINGS)["main"].format(
-        "{}", total_plugins_count(), total_categories_count(), total_commands_count()
-    )
-
-def main_menu_buttons():
+def main_menu_buttons(language="en"):
     buttons = []
-    for category in CATEGORYS:
-        ccount = sum(len(row) for row in CATEGORYS[category])
-        sname = CEMOJIS[category] + " " + category + f" ({ccount})"
-        buttons.append(Button.inline(sname, data=f"GetCategory:{category}:1", color="blue"))
+    for category, groups in CATEGORYS.items():
+        count = sum(1 for row in groups for name in row if name in client.HELP)
+        if not count:
+            continue
+        label = CATEGORY_FA.get(category, category) if language == "fa" else category
+        buttons.append(Button.inline(f"{CEMOJIS[category]} {label} ({count})", data=f"GetCategory:{category}:1", color="blue"))
     buttons = client.functions.chunker(buttons, [2, 1])
-    buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
+    buttons.append([Button.inline("بستن" if language == "fa" else client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     return buttons
 
-def category_buttons(category, page):
-    rows, page, total_pages = paginate_rows(CATEGORYS[category], page)
+def category_buttons(category, page, language="en", prefix="GetHelp"):
+    rows, page, total = paginate_rows(CATEGORYS.get(category, []), page)
     buttons = []
-    if not rows:
-        return buttons, page, total_pages
-    for rowplugins in rows:
-        rowbuttons = []
-        for plugin in rowplugins:
-            pname = f"• {plugin} •"
-            rowbuttons.append(Button.inline(pname, data=f"GetHelp:{plugin}:{category}:{page}", color="blue"))
-        buttons.append(rowbuttons)
-
-    nav_row = []
-    if total_pages > 1:
+    for row in rows:
+        current = [Button.inline("• " + name + " •", data=f"{prefix}:{name}:{category}:{page}" if prefix == "GetHelp" else f"{prefix}:{name}:{category}", color="blue") for name in row if name in client.HELP]
+        if current:
+            buttons.append(current)
+    nav = []
+    if total > 1:
         if page > 1:
-            nav_row.append(Button.inline("◀️ Prev", data=f"GetCategory:{category}:{page - 1}", color="blue"))
-        nav_row.append(Button.inline(f"📄 {page}/{total_pages}", data="Empty", color="grey"))
-        if page < total_pages:
-            nav_row.append(Button.inline("Next ▶️", data=f"GetCategory:{category}:{page + 1}", color="blue"))
-    if nav_row:
-        buttons.append(nav_row)
+            nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=f"GetCategory:{category}:{page-1}"))
+        nav.append(Button.inline(f"📄 {page}/{total}", data="Empty"))
+        if page < total:
+            nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=f"GetCategory:{category}:{page+1}"))
+    if nav:
+        buttons.append(nav)
+    return buttons, page, total
 
-    buttons.append([
-        Button.inline(client.STRINGS["inline"]["Back"], data="Help", color="green"),
-        Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red"),
-    ])
-    return buttons, page, total_pages
+def _self_language(event):
+    return get_language("self", account_db=getattr(event.client, "DB", None), global_db=client.DB)
 
 @client.Command(command="Help ?(.*)?")
 async def help(event):
+    language = _self_language(event)
     await event.edit(client.STRINGS["wait"])
-    pname = event.pattern_match.group(1)
-    if pname:
-        query = pname.strip()
+    query = (event.pattern_match.group(1) or "").strip()
+    if query:
         if query.lower() == "categories":
-            return await event.edit(category_summary())
+            return await event.edit(category_summary(language))
         if query.lower().startswith("search "):
-            result, buttons = search_results(query[7:].strip())
-            if result is None:
-                return await event.edit(client.getstrings(STRINGS)["notfound_none"].format(query[7:].strip()))
-            return await event.edit(result, buttons=buttons)
+            result, buttons = search_results(query[7:].strip(), language)
+            return await event.edit(result or ("چیزی پیدا نشد." if language == "fa" else "No results found."), buttons=buttons or None)
         plugin = find_exact(query)
         if plugin:
-            return await event.edit(gethelp(plugin))
-
-        similar = find_similar(pname)
-        if not similar:
-            return await event.edit(client.getstrings(STRINGS)["notfound_none"].format(pname))
-
-        text = client.getstrings(STRINGS)["notfound"].format(pname)
+            return await event.edit(gethelp(plugin, language))
+        matches = find_similar(query)
+        if not matches:
+            return await event.edit(("پلاگین پیدا نشد: " if language == "fa" else "Plugin not found: ") + query)
         buttons = []
-        for plugin in similar:
-            category = search_category(plugin) or "Setting"
-            buttons.append([Button.inline(f"• {plugin} •", data=f"GetHelp:{plugin}:{category}:1", color="blue")])
-        buttons.append([Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
-        return await event.edit(text, buttons=buttons)
-    else:
-        res = await event.client.inline_query(client.bot.me.username, "Help")
-        await res[0].click(event.chat_id)
-        await event.delete()
+        for name in matches:
+            category = search_category(name) or "Setting"
+            buttons.append([Button.inline("• " + name + " •", data=f"GetHelp:{name}:{category}:1")])
+        return await event.edit(("موارد مشابه:" if language == "fa" else "Similar plugins:") + "\n" + query, buttons=buttons)
+    result = await event.client.inline_query(client.bot.me.username, "Help")
+    await result[0].click(event.chat_id)
+    await event.delete()
 
 @client.Inline(pattern="Help")
 async def inlinehelp(event):
-    text = main_menu_text().format(client.functions.mention(event.client.user.me))
-    buttons = main_menu_buttons()
-    await event.answer([event.builder.article("TNTSelf - Help", text=text, buttons=buttons)])
+    language = _self_language(event)
+    text = main_menu_text(language, client.functions.mention(event.client.user.me))
+    await event.answer([event.builder.article("TNT Self · Help Center", text=text, buttons=main_menu_buttons(language))])
 
 @client.Callback(data=r"Help")
 async def callhelp(event):
-    text = main_menu_text().format(client.functions.mention(event.client.user.me))
-    buttons = main_menu_buttons()
-    await event.edit(text=text, buttons=buttons)
+    language = _self_language(event)
+    text = main_menu_text(language, client.functions.mention(event.client.user.me))
+    await event.edit(text=text, buttons=main_menu_buttons(language))
 
 @client.Callback(data=r"GetCategory\:([^\:]+)\:(\d+)")
 async def getcategory(event):
-    category = str(event.data_match.group(1).decode('utf-8'))
-    page = int(event.data_match.group(2).decode('utf-8'))
-
-    if not CATEGORYS[category]:
-        return await event.answer(client.getstrings(STRINGS)["notplug"], alert=True)
-
-    buttons, page, total_pages = category_buttons(category, page)
-    text = client.getstrings(STRINGS)["category"].format(
-        CEMOJIS[category], category, category,
-        client.functions.mention(event.client.user.me), page, total_pages
-    )
+    language = _self_language(event)
+    category = event.data_match.group(1).decode("utf-8")
+    page = int(event.data_match.group(2).decode("utf-8"))
+    if category not in CATEGORYS:
+        return await event.answer("دسته‌بندی پیدا نشد." if language == "fa" else "Category not found.", alert=True)
+    buttons, page, total = category_buttons(category, page, language)
+    label = CATEGORY_FA.get(category, category) if language == "fa" else category
+    text = f"📚 **{label}**\n\n📍 {page}/{total}\n\n" + ("یک پلاگین را انتخاب کنید:" if language == "fa" else "Select a plugin:")
+    buttons.append([Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="Help"),
+                    Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")])
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data=r"GetHelp\:([^\:]+)\:([^\:]+)\:(\d+)")
 async def getplugin(event):
-    plugin = event.data_match.group(1).decode('utf-8')
-    category = event.data_match.group(2).decode('utf-8')
-    page = event.data_match.group(3).decode('utf-8')
-    text = gethelp(plugin)
-    buttons = [
-        [Button.inline(client.STRINGS["inline"]["Back"], data=f"GetCategory:{category}:{page}", color="green"),
-         Button.inline(client.STRINGS["inline"]["Home"], data="Help", color="green")],
-        [Button.inline(client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")],
-    ]
-    await event.edit(text=text, buttons=buttons)
-
+    language = _self_language(event)
+    plugin = event.data_match.group(1).decode("utf-8")
+    category = event.data_match.group(2).decode("utf-8")
+    if plugin not in client.HELP:
+        return await event.answer("راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found.", alert=True)
+    buttons = [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"GetCategory:{category}:1"),
+                Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="Help")],
+               [Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")]]
+    await event.edit(text=gethelp(plugin, language), buttons=buttons)
 
 @client.Callback(data=r"CloseHelp")
 async def closehelp(event):
-    text = client.getstrings(STRINGS)["closehelp"]
-    await event.edit(text=text)
+    language = _self_language(event)
+    await event.edit("👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**" if language == "fa" else "👋 **Help Center closed — see you soon!**")
