@@ -13,8 +13,8 @@ BUTTONS = {"𝟭":"1","𝟮":"2","𝟯":"3","𝟰":"4","𝟱":"5","𝟲":"6","�
 
 def _buttons():
     rows = [[Button.inline("🧹", data="ClearCalc"), Button.inline("⌫", data="DelCalc")]]
-    rows += [[Button.inline(op, data=f"AddCalc:{op}") for op in OPERS]
-    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "(", ")"]]
+    rows += [[Button.inline(op, data=f"AddCalc:{op}") for op in OPERS]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "(", ")"]]]
     rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[i:i+3]] for i in range(0, len(NUMS), 3)]
     rows += [[Button.inline("🟰 Calculate", data="CalcRes")]]
     return rows
