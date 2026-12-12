@@ -1,27 +1,29 @@
-import time
-
 from TNTSelf import client
+import time
 
 __NAME__ = "Ping"
 __INFO__ = {
-    "Help": "Measure the Telegram API response time.",
+    "Help": "To Check Ping And Uptime!",
+    "Help_fa": "برای بررسی پینگ و مدت فعالیت سلف‌بات.",
     "Commands": {
         "{CMD}Ping": {
-            "Help": "Show only the Telegram API response time in milliseconds."
+            "Help": "To Get Ping And Uptime",
+            "Help_fa": "دریافت پینگ و مدت فعالیت سلف‌بات."
         }
     }
 }
 client.HELP.update({__NAME__: __INFO__})
 
+STRINGS = {
+    "ping": "**{STR} PiNG:** ( `{}` )\n**{STR} UPTiMe :** ( `{}` )",
+}
 
 @client.Command(command="Ping")
-async def ping(event):
-    started = time.perf_counter()
-    message = await event.edit("⏳ **Checking Telegram response time...**")
-    latency = (time.perf_counter() - started) * 1000
-    await message.edit(
-        "⚡ **PONG**\n"
-        "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-        f"📡 **Response:** `{latency:.2f} ms`\n"
-        "⊱┈──────╌ ❈ ╌──────┈⊰"
-    )
+async def pingandup(event):
+    start = time.time()
+    await event.edit("`• P o n g . . .`")
+    end = time.time()
+    ping = round((end - start) * 1000, 2)
+    uptime = time.time() - event.client.START_TIME
+    uptime = client.functions.convert_time(uptime)
+    await event.edit(client.getstrings(STRINGS)["ping"].format(ping, uptime))
