@@ -11,7 +11,7 @@ client.HELP.update({__NAME__: __INFO__})
 @client.Command(command="Time")
 async def show_time(event):
     db = event.client.DB
-    settings = db.get_key("TIME_SETTINGS") or {}
+    settings = client.DB.get_key(f"SETTING_{event.sender_id}") or {}
     region = settings.get("DEFAULT_REGION") or db.get_key("DEFAULT_REGION") or "Asia/Tehran"
     try: local = datetime.now(timezone.utc).astimezone(ZoneInfo(region))
     except ZoneInfoNotFoundError:
