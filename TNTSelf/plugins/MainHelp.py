@@ -192,7 +192,7 @@ def category_summary(language="en"):
             rows.append(f"{CEMOJIS.get(category, '📁')} **{label}:** {count}")
     return title + "\n\n" + "\n".join(rows)
 
-def search_results(query, language="en"):
+def search_results(query, language="en", close_callback="CloseHelp"):
     matches = find_similar(query)
     if not matches:
         return None, []
@@ -232,7 +232,7 @@ def category_buttons(category, page, language="en", prefix="GetHelp"):
     if total > 1:
         if page > 1:
             nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=(f"GetCategory:{category}:{page-1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page-1}")))
-        nav.append(Button.inline(f"📄 {page}/{total}", data=("Empty" if prefix == "GetHelp" else "UsersHelpEmpty"))
+        nav.append(Button.inline(f"📄 {page}/{total}", data=("Empty" if prefix == "GetHelp" else "UsersHelpEmpty")))
         if page < total:
             nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=(f"GetCategory:{category}:{page+1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page+1}")))
     if nav:
