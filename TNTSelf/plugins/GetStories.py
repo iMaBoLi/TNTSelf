@@ -1,75 +1,53 @@
-from TNTSelf import client
-from telethon import functions
 import os
+from telethon import functions
+from TNTSelf import client
 
-__NAME__ = "Get Stories"
-__INFO__ = {
-    "Help": "To Get Stories Of Users!",
-    "Commands": {
-        "{CMD}GetStories": {
-            "Help": "To Get Stories",
-            "Getid": "You Must Reply To User Or Input UserID/UserName"
-        },
-        "{CMD}GetPinStories": {
-            "Help": "To Get Pinned Stories",
-            "Getid": "You Must Reply To User Or Input UserID/UserName"
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
+__NAME__="Get Stories"
+__INFO__={"Help":"Fetch accessible active or pinned stories for a user.","Help_fa":"دریافت استوری‌های فعال یا سنجاق‌شدهٔ قابل دسترس.","Commands":{"{CMD}GetStories":{"Help":"Fetch active stories.","Help_fa":"دریافت استوری‌های فعال.","Getid":"Reply to a user or provide user ID/username."},"{CMD}GetPinStories":{"Help":"Fetch pinned stories.","Help_fa":"دریافت استوری‌های سنجاق‌شده.","Getid":"Reply to a user or provide user ID/username."}}}
+client.HELP.update({__NAME__:__INFO__})
 
-STRINGS = {
-    "not": "**{STR} The Stories For** ( {} ) **Is Not Found!**",
-    "sending": "**{STR} The Stories For** ( {} ) **Is Sending ...**",
-    "caption": "**{STR} Story:** ( `{}` )",
-    "sended": "**{STR} The Stories For** ( {} ) **Is Sended!**",
-    "notpin": "**{STR} The Pinned Stories For** ( {} ) **Is Not Found!**",
-    "sendingpin": "**{STR} The Pinned Stories For** ( {} ) **Is Sending ...**",
-    "captionpin": "**{STR} Pinned Story:** ( `{}` )",
-    "sendedpin": "**{STR} The Pinned Stories For** ( {} ) **Is Sended!**",
-}
+async def _send_stories(event,peer,story_ids=None,pinned=False):
+    files=[]
+    try:
+        if pinned:
+            result=await event.client(functions.stories.GetPinnedStoriesRequest(peer=peer,offset_id=0,limit=100))
+            ids=getattr(result,"pinned_to_top",[]) or []
+            if not ids: return 0
+            result=await event.client(functions.stories.GetStoriesByIDRequest(peer=peer,id=ids))
+            stories=result.stories
+        else:
+            result=await event.client(functions.stories.GetPeerStoriesRequest(peer=peer))
+            stories=getattr(getattr(result,"stories",None),"stories",[]) or []
+        sent=0
+        for story in stories[:30]:
+            if not getattr(story,"media",None): continue
+            path=await event.client.download_media(story.media,file=event.client.PATH)
+            if not path: continue
+            files.append(path)
+            await event.client.send_file(event.chat_id,path,caption=f"📖 Story {sent+1}")
+            sent+=1
+        return sent
+    finally:
+        for path in files:
+            if os.path.isfile(path):
+                try: os.remove(path)
+                except OSError: pass
 
-@client.Command(command="GetStories", userid=True)
-async def getStories(event):
+@client.Command(command="GetStories",userid=True)
+async def getstories(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.userid:
-        return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client.get_entity(event.userid)
-    mention = client.functions.mention(info)
-    stories = await event.client(functions.stories.GetPeerStoriesRequest(peer=event.userid))
-    stories = stories.stories.stories
-    if not stories:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(mention))
-    await event.edit(client.getstrings(STRINGS)["sending"].format(mention))
-    numstory = 1
-    for story in stories:
-        sfile = await event.client.download_media(story.media, event.client.PATH)
-        caption = client.getstrings(STRINGS)["caption"].format(str(numstory))
-        upfile = await event.client.fast.upload(sfile)
-        await event.client.send_file(event.chat_id, upfile, caption=caption)        
-        os.remove(sfile)
-        numstory += 1
-    await event.edit(client.getstrings(STRINGS)["sended"].format(mention))
+    if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
+    try:
+        user=await event.client.get_entity(event.userid)
+        count=await _send_stories(event,event.userid)
+        await event.edit(f"استوری قابل دریافت: **{count}**")
+    except Exception as exc: await event.edit("دریافت استوری ناموفق بود: "+str(exc)[:200])
 
-@client.Command(command="GetPinStories", userid=True)
-async def getpinStories(event):
+@client.Command(command="GetPinStories",userid=True)
+async def getpinstories(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.userid:
-        return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client.get_entity(event.userid)
-    mention = client.functions.mention(info)
-    pinstories = await event.client(functions.stories.GetPinnedStoriesRequest(peer=event.userid, offset_id=0, limit=100))
-    if not pinstories:
-        return await event.edit(client.getstrings(STRINGS)["notpin"].format(mention))
-    stories = await event.client(functions.stories.GetStoriesByIDRequest(peer=event.userid, id=pinstories.pinned_to_top))
-    stories = stories.stories
-    await event.edit(client.getstrings(STRINGS)["sendingpin"].format(mention))
-    numstory = 1
-    for story in stories:
-        sfile = await event.client.download_media(story.media, event.client.PATH)
-        caption = client.getstrings(STRINGS)["captionpin"].format(str(numstory))
-        upfile = await event.client.fast.upload(sfile)
-        await event.client.send_file(event.chat_id, upfile, caption=caption)
-        os.remove(sfile)
-        numstory += 1
-    await event.edit(client.getstrings(STRINGS)["sendedpin"].format(mention))
+    if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
+    try:
+        count=await _send_stories(event,event.userid,pinned=True)
+        await event.edit(f"استوری سنجاق‌شدهٔ قابل دریافت: **{count}**")
+    except Exception as exc: await event.edit("دریافت استوری‌های سنجاق‌شده ناموفق بود: "+str(exc)[:200])
