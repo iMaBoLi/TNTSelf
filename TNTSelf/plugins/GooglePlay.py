@@ -1,75 +1,31 @@
+import asyncio
+from google_play_scraper import app,search,exceptions
 from TNTSelf import client
-from google_play_scraper import app, exceptions, search
-import requests
-import os
-
-__NAME__ = "Google Play"
-__INFO__ = {
-    "Help": "To Get Information Of Google Play Apps!",
-    "Commands": {
-        "{CMD}GPInfo <App-ID>": {
-            "Help": "To Get App Info",
-            "Input": {
-                "<App-Name>": "ID Of App"
-            }
-        },
-        "{CMD}GPSearch <App-Name>": {
-            "Help": "To Search For App",
-            "Input": {
-                "<App-Name>": "Name Of App"
-            }
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
-
-STRINGS = {
-    "notapp": "**{STR} The Google Play App With ID** ( `{}` ) **Is Not Founded!**",
-    "appinfo": "**{STR} App Name:** ( `{}` - `{}` )\n\n**{STR} Genre:** ( `{}` )\n**{STR} Score:** ( `{}` )\n**{STR} Downloads:** ( `{}` )\n**{STR} Rating:** ( `{}` )\n**{STR} Reviews:** ( `{}` )\n**{STR} Free:** ( `{}` )\n**{STR} Developer:** ( `{}` )\n\n**{STR} Description:** ( `{}` )\n\n\n**{STR} More Photos:**",
-    "notsearch": "**{STR} The Google Play App With Name** ( `{}` ) **Is Not Founded!**",
-    "appsearch": "**{STR} Google Play Apps With Name:** ( `{}` )\n\n",
-}
-
-@client.Command(command="GPInfo (.*)")
-async def googlepinfo(event):
-    await event.edit(client.STRINGS["wait"])
-    appID = event.pattern_match.group(1)
-    try:
-        result = app(appID)
-    except exceptions.NotFoundError:
-        return await event.edit(client.getstrings(STRINGS)["notapp"].format(appID))
-    free = "✅" if result["free"] else "❌ - " + str(result["price"]) 
-    description = result["description"][:500] + "...."
-    caption = client.getstrings(STRINGS)["appinfo"].format(result["title"], result["appId"], result["genre"], (str(round(result["score"], 1)) + " ★"), result["installs"], result["ratings"], result["reviews"], free, result["developer"], description)
-    icon = event.client.PATH + appID + ".jpg"
-    with open(icon, "wb") as f:
-        f.write(requests.get(result["icon"]).content)
-    info = await event.client.send_file(event.chat_id, icon, caption=caption)
-    shots = []
-    for i, shot in enumerate(result["screenshots"]):
-        shname = event.client.PATH + appID + str(i) + ".jpg"
-        with open(shname, "wb") as f:
-            f.write(requests.get(shot).content)
-        shots.append(shname)
-    await info.reply(file=shots)
-    await event.delete()
-    os.remove(icon)
-    for shot in shots:
-        os.remove(shot)
-        
-@client.Command(command="GPSearch (.*)")
-async def googlepsearch(event):
-    await event.edit(client.STRINGS["wait"])
-    appname = event.pattern_match.group(1)
-    try:
-        result = search(appname, n_hits=20)
-    except TypeError:
-        return await event.edit(client.getstrings(STRINGS)["notsearch"].format(appname))
-    sres = client.getstrings(STRINGS)["appsearch"].format(appname)
-    count = 1
-    for app in result:
-        title = app["title"]
-        appid = app["appId"]
-        sres += f"**{count} -** `{title}` ( `{appid}` )\n"
-        count += 1
-    await event.edit(sres)
+__NAME__="Google Play"
+__INFO__={"Help":"Search Play Store apps and inspect app metadata, ratings, installs and screenshots.","Help_fa":"جستجو و بررسی اطلاعات، امتیاز، نصب و تصاویر برنامه‌های پلی‌استور.","Commands":{"{CMD}GPSearch <Name>":{"Help":"Search Google Play."},"{CMD}GPInfo <App-ID>":{"Help":"Show app details and screenshots."}}}
+client.HELP.update({__NAME__:__INFO__})
+@client.Command(command=r"GPSearch\s+(.+)")
+async def searchapps(e):
+ await e.edit(client.STRINGS["wait"]);q=e.pattern_match.group(1).strip()
+ try:
+  items=await asyncio.to_thread(search,q,n_hits=10)
+  if not items:return await e.edit("برنامه‌ای پیدا نشد.")
+  lines=[f"📱 **Google Play · {q}**",""]
+  for i,x in enumerate(items,1):lines.append(f"{i}. **{x.get('title','—')}**\n`{x.get('appId','')}` · ⭐ {x.get('score','—')} · {x.get('installs','—')} نصب")
+  await e.edit("\n".join(lines))
+ except Exception as ex:await e.edit("جستجو ناموفق بود: "+str(ex)[:160])
+@client.Command(command=r"GPInfo\s+([A-Za-z0-9_.]+)")
+async def appinfo(e):
+ await e.edit(client.STRINGS["wait"]);appid=e.pattern_match.group(1)
+ try:
+  d=await asyncio.to_thread(app,appid)
+  desc=(d.get("description") or "")[:850];free="رایگان" if d.get("free") else f"{d.get('price','—')} {d.get('currency','')}"
+  cap=(f"📱 **{d.get('title','—')}**\n`{appid}`\n\n⭐ {d.get('score','—')} · {d.get('ratings',0):,} امتیاز · {d.get('reviews',0):,} نظر\n"
+       f"⬇️ {d.get('installs','—')} نصب · 💳 {free}\n🏷 {d.get('genre','—')} · 👨‍💻 {d.get('developer','—')}\n\n{desc}\n\n[صفحه برنامه]({d.get('url','https://play.google.com/store/apps/details?id='+appid)})")
+  if d.get("icon"):await e.client.send_file(e.chat_id,d["icon"],caption=cap)
+  else:await e.edit(cap)
+  shots=d.get("screenshots") or []
+  if shots:await e.client.send_file(e.chat_id,shots[:8],caption="🖼 تصاویر برنامه")
+  await e.delete()
+ except exceptions.NotFoundError:await e.edit("برنامه با این شناسه پیدا نشد.")
+ except Exception as ex:await e.edit("دریافت اطلاعات ناموفق بود: "+str(ex)[:180])
