@@ -33,6 +33,9 @@ async def file_info(event):
     reply = event.reply_message
     if not reply or not getattr(reply, "media", None):
         return await event.edit("لطفاً روی یک فایل ریپلای کن." if _lang(event) == "fa" else "Reply to a document or media file.")
+    declared_size = getattr(getattr(reply, "file", None), "size", None)
+    if declared_size and declared_size > 100 * 1024 * 1024:
+        return await event.edit("حداکثر حجم ۱۰۰ مگابایت است." if _lang(event) == "fa" else "Maximum supported file size is 100 MB.")
     await event.edit(client.STRINGS["wait"])
     path = None
     try:
