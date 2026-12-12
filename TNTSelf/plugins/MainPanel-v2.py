@@ -300,35 +300,35 @@ def get_text(event, page):
     bar = get_progressbar(enabled, total)
 
     if page == 0:
-        text = f"╭{THEME['line']}╮\\n"
-        text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\\n"
-        text += f"╰{THEME['line']}╯\\n\\n"
-        text += f"👤 **Account:** {mention}\\n"
-        text += f"⚙️ **Settings:** {enabled} enabled · {disabled} disabled\\n"
-        text += f"{bar}  `{percent}%`\\n\\n"
-        text += "Select a category to open its controls. Changes are applied instantly.\\n\\n"
-        text += f"{THEME['line']}\\n"
+        text = f"╭{THEME['line']}╮\n"
+        text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\n"
+        text += f"╰{THEME['line']}╯\n\n"
+        text += f"👤 **Account:** {mention}\n"
+        text += f"⚙️ **Settings:** {enabled} enabled · {disabled} disabled\n"
+        text += f"{bar}  `{percent}%`\n\n"
+        text += "Select a category to open its controls. Changes are applied instantly.\n\n"
+        text += f"{THEME['line']}\n"
         text += "**Your personal Telegram control center**"
         return text
 
     meta = PAGE_META.get(page, {"icon": "❃", "name": "Panel", "desc": ""})
-    text = f"╭{THEME['line']}╮\\n"
-    text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\\n"
-    text += f"╰{THEME['line']}╯\\n\\n"
-    text += f"👤 **Account:** {mention}\\n"
-    text += f"🧭 **{meta['icon']} {meta['name']}**\\n"
-    text += f"✅ **Enabled:** `{enabled}`    ⚪ **Disabled:** `{disabled}`\\n"
-    text += f"{bar}  `{percent}%`\\n\\n"
-    text += f"{THEME['line']}\\n\\n"
-    text += f"{meta['desc']}\\n\\n"
+    text = f"╭{THEME['line']}╮\n"
+    text += f"      {THEME['deco']} **TNT SELF · CONTROL CENTER** {THEME['deco']}\n"
+    text += f"╰{THEME['line']}╯\n\n"
+    text += f"👤 **Account:** {mention}\n"
+    text += f"🧭 **{meta['icon']} {meta['name']}**\n"
+    text += f"✅ **Enabled:** `{enabled}`    ⚪ **Disabled:** `{disabled}`\n"
+    text += f"{bar}  `{percent}%`\n\n"
+    text += f"{THEME['line']}\n\n"
+    text += f"{meta['desc']}\n\n"
 
     if page == 9:
         for label, e, t in get_category_stats(event):
-            text += f"{label}  {get_progressbar(e, t, 8)}  `{e}/{t}`\\n"
-        text += "\\n"
+            text += f"{label}  {get_progressbar(e, t, 8)}  `{e}/{t}`\n"
+        text += "\n"
 
-    text += f"{THEME['line']}\\n"
-    text += "**TNT SELF · CONTROL CENTER**\\n"
+    text += f"{THEME['line']}\n"
+    text += "**TNT SELF · CONTROL CENTER**\n"
     text += "Tap a setting to switch it. Use the arrows to browse sections."
     return text
 
