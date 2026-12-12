@@ -1,0 +1,3050 @@
+{
+ "files": [
+  ".dockerignore",
+  ".env.example",
+  ".github/workflows/railway-check.yml",
+  ".gitignore",
+  "CHANGELOG.md",
+  "Dockerfile",
+  "RAILWAY.md",
+  "ReadMe.md",
+  "TNTSelf/Clients.py",
+  "TNTSelf/__init__.py",
+  "TNTSelf/__main__.py",
+  "TNTSelf/bot/BuyExpire.py",
+  "TNTSelf/bot/CheckExpire.py",
+  "TNTSelf/bot/ExpirePrice.py",
+  "TNTSelf/bot/Help.py",
+  "TNTSelf/bot/Install.py",
+  "TNTSelf/bot/Menus.py",
+  "TNTSelf/bot/Panel.py",
+  "TNTSelf/bot/Reload.py",
+  "TNTSelf/bot/SendFiles.py",
+  "TNTSelf/bot/Settings.py",
+  "TNTSelf/bot/Start.py",
+  "TNTSelf/bot/Uninstall.py",
+  "TNTSelf/bot/Users.py",
+  "TNTSelf/bot/Wtf.py",
+  "TNTSelf/bot/__init__.py",
+  "TNTSelf/bot/common.py",
+  "TNTSelf/config.py",
+  "TNTSelf/events/BotCommand.py",
+  "TNTSelf/events/Callback.py",
+  "TNTSelf/events/Command.py",
+  "TNTSelf/events/Inline.py",
+  "TNTSelf/functions/UserAgents.txt",
+  "TNTSelf/functions/__init__.py",
+  "TNTSelf/functions/collage.py",
+  "TNTSelf/functions/core.py",
+  "TNTSelf/functions/data.py",
+  "TNTSelf/functions/database.py",
+  "TNTSelf/functions/fasttelethon.py",
+  "TNTSelf/functions/helper.py",
+  "TNTSelf/functions/i18n.py",
+  "TNTSelf/functions/newssite.py",
+  "TNTSelf/functions/strings.py",
+  "TNTSelf/functions/tools.py",
+  "TNTSelf/functions/utils.py",
+  "TNTSelf/functions/youtube.py",
+  "TNTSelf/plugins/Action.py",
+  "TNTSelf/plugins/AiImage.py",
+  "TNTSelf/plugins/AntiEdit.py",
+  "TNTSelf/plugins/AntiForward.py",
+  "TNTSelf/plugins/AntiSpamPv.py",
+  "TNTSelf/plugins/Aparat.py",
+  "TNTSelf/plugins/Auto.py",
+  "TNTSelf/plugins/AutoDelete.py",
+  "TNTSelf/plugins/AutoEdit.py",
+  "TNTSelf/plugins/AutoJoin.py",
+  "TNTSelf/plugins/AutoLeave.py",
+  "TNTSelf/plugins/AutoTranslate.py",
+  "TNTSelf/plugins/BanUsers.py",
+  "TNTSelf/plugins/BankCard.py",
+  "TNTSelf/plugins/BioTime.py",
+  "TNTSelf/plugins/Blacks.py",
+  "TNTSelf/plugins/BlockBots.py",
+  "TNTSelf/plugins/Calculator.py",
+  "TNTSelf/plugins/ChannelSign.py",
+  "TNTSelf/plugins/ChatInfo.py",
+  "TNTSelf/plugins/ChatStats.py",
+  "TNTSelf/plugins/ChatStories.py",
+  "TNTSelf/plugins/ChatsCount.py",
+  "TNTSelf/plugins/CleanBetween.py",
+  "TNTSelf/plugins/CleanBlocks.py",
+  "TNTSelf/plugins/CleanGifs.py",
+  "TNTSelf/plugins/CleanMedias.py",
+  "TNTSelf/plugins/CleanStickers.py",
+  "TNTSelf/plugins/CoinPrice.py",
+  "TNTSelf/plugins/CollagePhoto.py",
+  "TNTSelf/plugins/ColorPhoto.py",
+  "TNTSelf/plugins/CombinePhoto.py",
+  "TNTSelf/plugins/Comment.py",
+  "TNTSelf/plugins/ConvertDate.py",
+  "TNTSelf/plugins/ConvertPhoto.py",
+  "TNTSelf/plugins/ConvertVideo.py",
+  "TNTSelf/plugins/CopyProfile.py",
+  "TNTSelf/plugins/CopySticker.py",
+  "TNTSelf/plugins/CountryInfo.py",
+  "TNTSelf/plugins/CoverFile.py",
+  "TNTSelf/plugins/CreateContact.py",
+  "TNTSelf/plugins/CryptoPrice.py",
+  "TNTSelf/plugins/CurrencyPrice.py",
+  "TNTSelf/plugins/CustomBot.py",
+  "TNTSelf/plugins/DelContacts.py",
+  "TNTSelf/plugins/DelProfiles.py",
+  "TNTSelf/plugins/DeleteMsg.py",
+  "TNTSelf/plugins/Digikala.py",
+  "TNTSelf/plugins/Echo.py",
+  "TNTSelf/plugins/EditInfo.py",
+  "TNTSelf/plugins/EditModes.py",
+  "TNTSelf/plugins/EditProfile.py",
+  "TNTSelf/plugins/EmojiEdit.py",
+  "TNTSelf/plugins/EmojiGame.py",
+  "TNTSelf/plugins/Enemy.py",
+  "TNTSelf/plugins/ExtractAudio.py",
+  "TNTSelf/plugins/FakeContact.py",
+  "TNTSelf/plugins/FakeMail.py",
+  "TNTSelf/plugins/FileDigest.py",
+  "TNTSelf/plugins/FilterMediaPv.py",
+  "TNTSelf/plugins/FilterPhoto.py",
+  "TNTSelf/plugins/FilterPv.py",
+  "TNTSelf/plugins/FilterVideo.py",
+  "TNTSelf/plugins/FlipPhoto.py",
+  "TNTSelf/plugins/Football.py",
+  "TNTSelf/plugins/Foshs.py",
+  "TNTSelf/plugins/Gemini.py",
+  "TNTSelf/plugins/GenPassword.py",
+  "TNTSelf/plugins/GetContent.py",
+  "TNTSelf/plugins/GetJoins.py",
+  "TNTSelf/plugins/GetLefts.py",
+  "TNTSelf/plugins/GetLists.py",
+  "TNTSelf/plugins/GetProfiles.py",
+  "TNTSelf/plugins/GetStories.py",
+  "TNTSelf/plugins/GetUsers.py",
+  "TNTSelf/plugins/Github.py",
+  "TNTSelf/plugins/GlobalSearcher.py",
+  "TNTSelf/plugins/GoldPrice.py",
+  "TNTSelf/plugins/GoodBy.py",
+  "TNTSelf/plugins/GooglePlay.py",
+  "TNTSelf/plugins/GoogleSearch.py",
+  "TNTSelf/plugins/ImageSlicer.py",
+  "TNTSelf/plugins/Info.py",
+  "TNTSelf/plugins/Instagram.py",
+  "TNTSelf/plugins/InstagramFilter.py",
+  "TNTSelf/plugins/InvertPhoto.py",
+  "TNTSelf/plugins/KickUsers.py",
+  "TNTSelf/plugins/LeftAll.py",
+  "TNTSelf/plugins/Len.py",
+  "TNTSelf/plugins/LinkPreview.py",
+  "TNTSelf/plugins/Lists.py",
+  "TNTSelf/plugins/LockPv.py",
+  "TNTSelf/plugins/LogoMark.py",
+  "TNTSelf/plugins/Love.py",
+  "TNTSelf/plugins/MainHelp.py",
+  "TNTSelf/plugins/MainManage.py",
+  "TNTSelf/plugins/MainPanel.py",
+  "TNTSelf/plugins/ManageTime.py",
+  "TNTSelf/plugins/MarkRead.py",
+  "TNTSelf/plugins/MediaSave.py",
+  "TNTSelf/plugins/Mega.py",
+  "TNTSelf/plugins/MutePv.py",
+  "TNTSelf/plugins/MuteUsers.py",
+  "TNTSelf/plugins/MyInfo.py",
+  "TNTSelf/plugins/MyStickers.py",
+  "TNTSelf/plugins/NameTime.py",
+  "TNTSelf/plugins/News.py",
+  "TNTSelf/plugins/NumberToWord.py",
+  "TNTSelf/plugins/OcrApi.py",
+  "TNTSelf/plugins/OfflineMonshi.py",
+  "TNTSelf/plugins/Online.py",
+  "TNTSelf/plugins/PdfToImage.py",
+  "TNTSelf/plugins/Ping.py",
+  "TNTSelf/plugins/Pinterest.py",
+  "TNTSelf/plugins/Pixabay.py",
+  "TNTSelf/plugins/Poem.py",
+  "TNTSelf/plugins/Poker.py",
+  "TNTSelf/plugins/Privacy.py",
+  "TNTSelf/plugins/PvMonshi.py",
+  "TNTSelf/plugins/PvMuter.py",
+  "TNTSelf/plugins/QrCode.py",
+  "TNTSelf/plugins/Quicks.py",
+  "TNTSelf/plugins/RandomMusic.py",
+  "TNTSelf/plugins/ReSizePhoto.py",
+  "TNTSelf/plugins/Reaction.py",
+  "TNTSelf/plugins/RemoveBg.py",
+  "TNTSelf/plugins/Repeat.py",
+  "TNTSelf/plugins/Replacer.py",
+  "TNTSelf/plugins/Rotater.py",
+  "TNTSelf/plugins/RoundPhoto.py",
+  "TNTSelf/plugins/Save.py",
+  "TNTSelf/plugins/ScreenShot.py",
+  "TNTSelf/plugins/Searcher.py",
+  "TNTSelf/plugins/SelfMode.py",
+  "TNTSelf/plugins/SetChats.py",
+  "TNTSelf/plugins/ShareMe.py",
+  "TNTSelf/plugins/Shazam.py",
+  "TNTSelf/plugins/Sign.py",
+  "TNTSelf/plugins/Similar.py",
+  "TNTSelf/plugins/SlowChat.py",
+  "TNTSelf/plugins/SmartEdit.py",
+  "TNTSelf/plugins/SoundCloud.py",
+  "TNTSelf/plugins/Spector.py",
+  "TNTSelf/plugins/SpeechText.py",
+  "TNTSelf/plugins/Spotify.py",
+  "TNTSelf/plugins/SwirlPhoto.py",
+  "TNTSelf/plugins/TextStudio.py",
+  "TNTSelf/plugins/Time.py",
+  "TNTSelf/plugins/Timer.py",
+  "TNTSelf/plugins/TimerSave.py",
+  "TNTSelf/plugins/Torob.py",
+  "TNTSelf/plugins/Translate.py",
+  "TNTSelf/plugins/TrimMedia.py",
+  "TNTSelf/plugins/TronCheck.py",
+  "TNTSelf/plugins/UUpload.py",
+  "TNTSelf/plugins/Unsplash.py",
+  "TNTSelf/plugins/UntilTime.py",
+  "TNTSelf/plugins/Unzip.py",
+  "TNTSelf/plugins/UploadSite.py",
+  "TNTSelf/plugins/Usage.py",
+  "TNTSelf/plugins/Userinfo.py",
+  "TNTSelf/plugins/Variebels.py",
+  "TNTSelf/plugins/Vcinvite.py",
+  "TNTSelf/plugins/VideoShot.py",
+  "TNTSelf/plugins/Weather.py",
+  "TNTSelf/plugins/WelCome.py",
+  "TNTSelf/plugins/Whites.py",
+  "TNTSelf/plugins/Wikipedia.py",
+  "TNTSelf/plugins/YouTube.py",
+  "TNTSelf/plugins/games/4inARow.py",
+  "TNTSelf/plugins/games/Chess.py",
+  "TNTSelf/plugins/games/Doz.py",
+  "TNTSelf/plugins/iMDb.py",
+  "VERSION",
+  "installreqs.py",
+  "requirements.txt"
+ ],
+ "plugins": {
+  "TNTSelf/bot/BuyExpire.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/CheckExpire.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/ExpirePrice.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Help.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Install.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Menus.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Panel.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Reload.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/SendFiles.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Settings.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Start.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Uninstall.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Users.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/Wtf.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/__init__.py": {
+   "has_info": false
+  },
+  "TNTSelf/bot/common.py": {
+   "has_info": false
+  },
+  "TNTSelf/plugins/Action.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AiImage.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AntiEdit.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AntiForward.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AntiSpamPv.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Aparat.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Auto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AutoDelete.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AutoEdit.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AutoJoin.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AutoLeave.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/AutoTranslate.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/BanUsers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/BankCard.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/BioTime.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Blacks.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/BlockBots.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Calculator.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ChannelSign.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ChatInfo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ChatStats.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ChatStories.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ChatsCount.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CleanBetween.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CleanBlocks.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CleanGifs.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CleanMedias.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CleanStickers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CoinPrice.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CollagePhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ColorPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CombinePhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Comment.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ConvertDate.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ConvertPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ConvertVideo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CopyProfile.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CopySticker.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CountryInfo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CoverFile.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CreateContact.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CryptoPrice.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CurrencyPrice.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/CustomBot.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/DelContacts.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/DelProfiles.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/DeleteMsg.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Digikala.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Echo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/EditInfo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/EditModes.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/EditProfile.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/EmojiEdit.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/EmojiGame.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Enemy.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ExtractAudio.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FakeContact.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FakeMail.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FileDigest.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FilterMediaPv.py": {
+   "has_info": false
+  },
+  "TNTSelf/plugins/FilterPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FilterPv.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FilterVideo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/FlipPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Football.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Foshs.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Gemini.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GenPassword.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetContent.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetJoins.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetLefts.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetLists.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetProfiles.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetStories.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GetUsers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Github.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GlobalSearcher.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GoldPrice.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GoodBy.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GooglePlay.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/GoogleSearch.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ImageSlicer.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Info.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Instagram.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/InstagramFilter.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/InvertPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/KickUsers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/LeftAll.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Len.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/LinkPreview.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Lists.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/LockPv.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/LogoMark.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Love.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MainHelp.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MainManage.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MainPanel.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ManageTime.py": {
+   "has_info": false
+  },
+  "TNTSelf/plugins/MarkRead.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MediaSave.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Mega.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MutePv.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MuteUsers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MyInfo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/MyStickers.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/NameTime.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/News.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/NumberToWord.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/OcrApi.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/OfflineMonshi.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Online.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/PdfToImage.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Ping.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Pinterest.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Pixabay.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Poem.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Poker.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Privacy.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/PvMonshi.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/PvMuter.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/QrCode.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Quicks.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/RandomMusic.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ReSizePhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Reaction.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/RemoveBg.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Repeat.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Replacer.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Rotater.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/RoundPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Save.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ScreenShot.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Searcher.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SelfMode.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SetChats.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/ShareMe.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Shazam.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Sign.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Similar.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SlowChat.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SmartEdit.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SoundCloud.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Spector.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SpeechText.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Spotify.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/SwirlPhoto.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/TextStudio.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Time.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Timer.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/TimerSave.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Torob.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Translate.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/TrimMedia.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/TronCheck.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/UUpload.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Unsplash.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/UntilTime.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Unzip.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/UploadSite.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Usage.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Userinfo.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Variebels.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Vcinvite.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/VideoShot.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Weather.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/WelCome.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Whites.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/Wikipedia.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/YouTube.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/games/4inARow.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/games/Chess.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/games/Doz.py": {
+   "has_info": true
+  },
+  "TNTSelf/plugins/iMDb.py": {
+   "has_info": true
+  }
+ },
+ "commands": {
+  "TNTSelf/plugins/Action.py": [
+   "Action (On|Off)",
+   "ActionAll (On|Off)",
+   "SetAction (.*)",
+   "CAction (On|Off)",
+   "CActionAll (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/AiImage.py": [
+   "SStyle (.*)",
+   "GenPhoto (.*)"
+  ],
+  "TNTSelf/plugins/AntiEdit.py": [
+   "AntiEdit (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/AntiForward.py": [
+   "AntiForward (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/AntiSpamPv.py": [
+   "AntiSpamPv (On|Off)",
+   "AntiSpamWarn (On|Off)",
+   "SetSpamPvLimit (\\d*)",
+   "SetAntiSpam",
+   "SetAntiSpamWarn",
+   null
+  ],
+  "TNTSelf/plugins/Aparat.py": [
+   "DAparat (.+)",
+   "GAparat (.+)",
+   "SAparat (.+)"
+  ],
+  "TNTSelf/plugins/Auto.py": [
+   "Auto (On|Off)",
+   "AddAuto",
+   "DelAuto",
+   "AutoList",
+   "CleanAutoList",
+   "SetAuto",
+   "GetAuto",
+   "SetAutoSleep (\\d*)"
+  ],
+  "TNTSelf/plugins/AutoDelete.py": [
+   "AutoDelete (On|Off)",
+   "SetDeleteSleep (\\d*)",
+   null
+  ],
+  "TNTSelf/plugins/AutoEdit.py": [
+   "AutoEdit (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/AutoJoin.py": [
+   "AutoJoin (On|Off)"
+  ],
+  "TNTSelf/plugins/AutoLeave.py": [
+   "AutoLeave (On|Off)"
+  ],
+  "TNTSelf/plugins/AutoTranslate.py": [
+   "AutoTr (On|Off)",
+   "SetTrLang (.*)",
+   null
+  ],
+  "TNTSelf/plugins/BanUsers.py": [
+   "Ban",
+   "TBan (\\d*)",
+   "UnBan"
+  ],
+  "TNTSelf/plugins/BankCard.py": [
+   "SetCard\\s+'(\\d{16})'\\s+(.+)",
+   "Card",
+   "CardFull",
+   "DelCard"
+  ],
+  "TNTSelf/plugins/BioTime.py": [
+   "Bio (On|Off)",
+   "NewBio (.*)",
+   "DelBio (.*)",
+   "BioList",
+   "CleanBioList"
+  ],
+  "TNTSelf/plugins/Blacks.py": [
+   "AddBlack",
+   "DelBlack",
+   "BlackList",
+   "CleanBlackList"
+  ],
+  "TNTSelf/plugins/BlockBots.py": [
+   "BlockBots"
+  ],
+  "TNTSelf/plugins/Calculator.py": [
+   "Calc"
+  ],
+  "TNTSelf/plugins/ChannelSign.py": [
+   "ChSign (On|Off)",
+   "SetChSign",
+   "DelChSign",
+   "ChSignList",
+   "CleanChSignList",
+   null
+  ],
+  "TNTSelf/plugins/ChatInfo.py": [
+   "CH(iNfo|iD|Profile)"
+  ],
+  "TNTSelf/plugins/ChatStats.py": [
+   "CStats"
+  ],
+  "TNTSelf/plugins/ChatStories.py": [
+   "ChStories",
+   "ChPinStories"
+  ],
+  "TNTSelf/plugins/ChatsCount.py": [
+   "CCount"
+  ],
+  "TNTSelf/plugins/CleanBetween.py": [
+   "CleanB (https://t\\.me/(?:c/\\d+/|[\\w]+/)(\\d+)) (https://t\\.me/(?:c/\\d+/|[\\w]+/)(\\d+))"
+  ],
+  "TNTSelf/plugins/CleanBlocks.py": [
+   "CleanBlocks"
+  ],
+  "TNTSelf/plugins/CleanGifs.py": [
+   "CGifs"
+  ],
+  "TNTSelf/plugins/CleanMedias.py": [
+   "Clean(Photo|Video|Gif|Voice|Music|File|Contact|Url)s"
+  ],
+  "TNTSelf/plugins/CleanStickers.py": [
+   "CStickers"
+  ],
+  "TNTSelf/plugins/CoinPrice.py": [
+   "SCoin"
+  ],
+  "TNTSelf/plugins/CollagePhoto.py": [
+   "SCollage (\\d*)"
+  ],
+  "TNTSelf/plugins/ColorPhoto.py": [
+   "SColor (Red|Blue|Green|Yellow|Purple|Orange|Pink|Gray|Gold)",
+   "SColor2 (Red|Blue|Green|Yellow|Purple|Orange|Pink|Gray|Gold)"
+  ],
+  "TNTSelf/plugins/CombinePhoto.py": [
+   "SCVer (\\d*)",
+   "SCHor (\\d*)"
+  ],
+  "TNTSelf/plugins/Comment.py": [
+   "Comment (On|Off)",
+   "SetComment",
+   "DelComment",
+   "GetComment",
+   "CommentList",
+   "CleanCommentList",
+   null
+  ],
+  "TNTSelf/plugins/ConvertDate.py": [
+   "ConvertDate\\s+(\\d{4}/\\d{1,2}/\\d{1,2})",
+   "ConvertEnDate\\s+(\\d{4}/\\d{1,2}/\\d{1,2})"
+  ],
+  "TNTSelf/plugins/ConvertPhoto.py": [
+   "ToPhoto",
+   "ToSticker",
+   "ToJPG",
+   "ToPNG"
+  ],
+  "TNTSelf/plugins/ConvertVideo.py": [
+   "ToVideo",
+   "ToVNote",
+   "ToGif"
+  ],
+  "TNTSelf/plugins/CopyProfile.py": [
+   "CopyProfile"
+  ],
+  "TNTSelf/plugins/CopySticker.py": [
+   "CopySticker (.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/CountryInfo.py": [
+   "SCountry (.*)"
+  ],
+  "TNTSelf/plugins/CoverFile.py": [
+   "SetCover",
+   "AddCover",
+   "GetCover"
+  ],
+  "TNTSelf/plugins/CreateContact.py": [
+   "SContact (.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/CryptoPrice.py": [
+   "SCrypto ?(.*)?"
+  ],
+  "TNTSelf/plugins/CurrencyPrice.py": [
+   "S(Currency|OCurrency)"
+  ],
+  "TNTSelf/plugins/CustomBot.py": [
+   "SetBot (.*)"
+  ],
+  "TNTSelf/plugins/DelContacts.py": [
+   "DelContacts",
+   "DelContacts (.*)"
+  ],
+  "TNTSelf/plugins/DelProfiles.py": [
+   "DelProfile ?((\\-)?\\d*)?",
+   "CleanProfiles"
+  ],
+  "TNTSelf/plugins/DeleteMsg.py": [
+   "Del ?(\\d*)?"
+  ],
+  "TNTSelf/plugins/Digikala.py": [
+   "SDigi (.+)"
+  ],
+  "TNTSelf/plugins/Echo.py": [
+   "AddEcho",
+   "DelEcho",
+   "EchoList",
+   "CleanEchoList",
+   "SetEchoSleep (\\d*)",
+   null
+  ],
+  "TNTSelf/plugins/EditInfo.py": [
+   "SDuration (\\d*)",
+   "SMInfo (.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/EditModes.py": [
+   null,
+   null
+  ],
+  "TNTSelf/plugins/EditProfile.py": [
+   "Set(Name|LName|Bio) ?(.*)?",
+   "SetProfile"
+  ],
+  "TNTSelf/plugins/EmojiEdit.py": [
+   "Emoji (On|Off)",
+   "SetEmoji (.*)\\-(.*)",
+   null
+  ],
+  "TNTSelf/plugins/EmojiGame.py": [
+   "SE(Dice|Dart|Basket|Foot|Boll|Slot)"
+  ],
+  "TNTSelf/plugins/Enemy.py": [
+   "AddEnemy",
+   "DelEnemy",
+   "EnemyList",
+   "CleanEnemyList",
+   "SetEnemySleep (\\d*)",
+   "DelEnemyPms (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/ExtractAudio.py": [
+   "ExAudio"
+  ],
+  "TNTSelf/plugins/FakeContact.py": [
+   "FContact\\s+(\\d{1,4}):\\+(\\d{7,14})"
+  ],
+  "TNTSelf/plugins/FakeMail.py": [
+   "FakeMail(?:\\s+(1sec|guerrilla|10min))?",
+   "Mailboxes",
+   "GetMail\\s+(.+)",
+   "MailHistory\\s+(.+)",
+   "DelMail\\s+(.+)"
+  ],
+  "TNTSelf/plugins/FileDigest.py": [
+   "FileInfo"
+  ],
+  "TNTSelf/plugins/FilterMediaPv.py": [
+   null
+  ],
+  "TNTSelf/plugins/FilterPhoto.py": [
+   "SPBw",
+   "SP(Blur|Contour|Detail|Emboss|Edge|Smooth|Sharpen)"
+  ],
+  "TNTSelf/plugins/FilterPv.py": [
+   "AddFilterPv (.*)",
+   "DelFilterPv (.*)",
+   "FilterPvList",
+   "CleanFilterPvList",
+   null
+  ],
+  "TNTSelf/plugins/FilterVideo.py": [
+   "SV(Bw|Negative|Blur|Invert|Contrast|Gray|Mirror)"
+  ],
+  "TNTSelf/plugins/FlipPhoto.py": [
+   "S(H|V)Flip"
+  ],
+  "TNTSelf/plugins/Football.py": [
+   "SFoot"
+  ],
+  "TNTSelf/plugins/Foshs.py": [
+   "AddFosh (.*)",
+   "FoshList",
+   "CleanFoshList"
+  ],
+  "TNTSelf/plugins/Gemini.py": [
+   "SetGeminiKey\\s+(\\S+)",
+   "Gemini\\s+([\\s\\S]+)",
+   "ClearGemini",
+   "ExportGemini"
+  ],
+  "TNTSelf/plugins/GenPassword.py": [
+   "GenPass(?:\\s+(\\d{1,2}))?(?:\\s+(\\d{1,3}))?(?:\\s+(.*))?"
+  ],
+  "TNTSelf/plugins/GetContent.py": [
+   "GetContent\\s+(https?://\\S+)"
+  ],
+  "TNTSelf/plugins/GetJoins.py": [
+   "GetJoins"
+  ],
+  "TNTSelf/plugins/GetLefts.py": [
+   "GetLefts"
+  ],
+  "TNTSelf/plugins/GetLists.py": [
+   null
+  ],
+  "TNTSelf/plugins/GetProfiles.py": [
+   "GProfiles"
+  ],
+  "TNTSelf/plugins/GetStories.py": [
+   "GetStories",
+   "GetPinStories"
+  ],
+  "TNTSelf/plugins/GetUsers.py": [
+   "Get(Admins|Recents|Bots|Bans|Kicks)"
+  ],
+  "TNTSelf/plugins/Github.py": [
+   "GitRepo\\s+(.+)",
+   "GitUser\\s+(.+)",
+   "GitSearch\\s+(.+)",
+   "GitDown\\s+(.+)"
+  ],
+  "TNTSelf/plugins/GlobalSearcher.py": [
+   "SG(All|Photo|Video|Gif|Voice|Music|File|Url)\\s*(.*)"
+  ],
+  "TNTSelf/plugins/GoldPrice.py": [
+   "SGold"
+  ],
+  "TNTSelf/plugins/GoodBy.py": [
+   "Goodby\\s+(On|Off)",
+   "SetGoodby",
+   "DelGoodby",
+   "GetGoodby",
+   "GoodByList",
+   "CleanGoodbyList"
+  ],
+  "TNTSelf/plugins/GooglePlay.py": [
+   "GPSearch\\s+(.+)",
+   "GPInfo\\s+([A-Za-z0-9_.]+)"
+  ],
+  "TNTSelf/plugins/GoogleSearch.py": [
+   "SGoogle\\s+(.+)"
+  ],
+  "TNTSelf/plugins/ImageSlicer.py": [
+   "SSlice (\\d*)"
+  ],
+  "TNTSelf/plugins/Info.py": [
+   "Info"
+  ],
+  "TNTSelf/plugins/Instagram.py": [
+   "INLogin (.*)",
+   "INPost (.*)",
+   "INStory (.*)",
+   "INUser (.*)",
+   "INRead"
+  ],
+  "TNTSelf/plugins/InstagramFilter.py": [
+   null
+  ],
+  "TNTSelf/plugins/InvertPhoto.py": [
+   "SInvert"
+  ],
+  "TNTSelf/plugins/KickUsers.py": [
+   "Kick"
+  ],
+  "TNTSelf/plugins/LeftAll.py": [
+   "Left(Chs|Gps)"
+  ],
+  "TNTSelf/plugins/Len.py": [
+   "GetLen"
+  ],
+  "TNTSelf/plugins/LinkPreview.py": [
+   "LinkInfo\\s+(.+)"
+  ],
+  "TNTSelf/plugins/Lists.py": [
+   "Lists"
+  ],
+  "TNTSelf/plugins/LockPv.py": [
+   "LockPv (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/LogoMark.py": [
+   "SetLogo",
+   "GetLogo",
+   "AddLogo"
+  ],
+  "TNTSelf/plugins/Love.py": [
+   "Love (On|Off)",
+   "AddLove",
+   "DelLove",
+   "LoveList",
+   "CleanLoveList",
+   "SetLove",
+   "DeleteLove",
+   "GetLove",
+   "AddLoveTime (.*)",
+   "DelLoveTime (.*)",
+   "LoveTimeList",
+   "CleanLoveTimeList"
+  ],
+  "TNTSelf/plugins/MainHelp.py": [
+   "Help ?(.*)?"
+  ],
+  "TNTSelf/plugins/MainManage.py": [
+   "Manage"
+  ],
+  "TNTSelf/plugins/MainPanel.py": [
+   "Panel",
+   "PanelPv"
+  ],
+  "TNTSelf/plugins/MarkRead.py": [
+   "Read (On|Off)",
+   "Read(Mention|All|Pv|Gp|Ch) (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/MediaSave.py": [
+   "MSave (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/Mega.py": [
+   "SetMega (.*)\\:(.*)",
+   "Ocr (.*)",
+   "OcrLangs"
+  ],
+  "TNTSelf/plugins/MutePv.py": [
+   "MutePv (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/MuteUsers.py": [
+   "Mute",
+   "TMute (\\d*)",
+   "UnMute"
+  ],
+  "TNTSelf/plugins/MyInfo.py": [
+   "My(iNfo|iD|Name|Bio|Username|Phone|Profile)"
+  ],
+  "TNTSelf/plugins/MyStickers.py": [
+   "MyStickers"
+  ],
+  "TNTSelf/plugins/NameTime.py": [
+   "Name (On|Off)",
+   "NewName (.*)",
+   "DelName (.*)",
+   "NameList",
+   "CleanNameList"
+  ],
+  "TNTSelf/plugins/News.py": [
+   "GNews"
+  ],
+  "TNTSelf/plugins/NumberToWord.py": [
+   "ToWord (\\d*)"
+  ],
+  "TNTSelf/plugins/OcrApi.py": [
+   "SetOcrKey (.*)",
+   "Ocr (.*)",
+   "OcrLangs"
+  ],
+  "TNTSelf/plugins/OfflineMonshi.py": [
+   "OfflineMonshi (On|Off)",
+   "SetOfflineMonshi",
+   "GetOfflineMonshi",
+   null
+  ],
+  "TNTSelf/plugins/Online.py": [
+   "Online (On|Off)"
+  ],
+  "TNTSelf/plugins/PdfToImage.py": [
+   "PDFToImage",
+   "PDFToText (\\d*)"
+  ],
+  "TNTSelf/plugins/Ping.py": [
+   "Ping"
+  ],
+  "TNTSelf/plugins/Pinterest.py": [
+   "SPin(Png | )(.*)"
+  ],
+  "TNTSelf/plugins/Pixabay.py": [
+   "SetPixabayKey (.*)",
+   "SPix(Png | )(.*)",
+   "SVPix (.*)"
+  ],
+  "TNTSelf/plugins/Poem.py": [
+   "SPoem"
+  ],
+  "TNTSelf/plugins/Poker.py": [
+   "Poker (On|Off)",
+   "PokerAll (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/Privacy.py": [
+   "Privacy"
+  ],
+  "TNTSelf/plugins/PvMonshi.py": [
+   "MonshiPv (On|Off)",
+   "SetMonshiPv",
+   "GetMonshiPv",
+   null
+  ],
+  "TNTSelf/plugins/PvMuter.py": [
+   "AddMutePv",
+   "DelMutePv",
+   "MutePvList",
+   "CleanMutePvList",
+   null
+  ],
+  "TNTSelf/plugins/QrCode.py": [
+   "SQrCode",
+   "RQrCode"
+  ],
+  "TNTSelf/plugins/Quicks.py": [
+   "Quick (On|Off)",
+   null,
+   "AddQuick '([\\s\\S]*)' ([\\s\\S]*)",
+   "AddQuick ([\\s\\S]*)",
+   "DelQuick ([\\s\\S]*)",
+   "GetQuick (.*)",
+   "QuickList",
+   "CleanQuickList"
+  ],
+  "TNTSelf/plugins/RandomMusic.py": [
+   "RMusic (On|Off)"
+  ],
+  "TNTSelf/plugins/ReSizePhoto.py": [
+   "SSize (\\d*)\\-(\\d*)"
+  ],
+  "TNTSelf/plugins/Reaction.py": [
+   "Reaction (On|Off)",
+   "ReactionAll (On|Off)",
+   "SetReaction (.*)",
+   null
+  ],
+  "TNTSelf/plugins/RemoveBg.py": [
+   "SetRmBgKey (.*)",
+   "RmBg"
+  ],
+  "TNTSelf/plugins/Repeat.py": [
+   "Repeat (On|Off)",
+   "RepeatAll (On|Off)",
+   "NewRepeat (.*)",
+   "DelRepeat (.*)",
+   "RepeatList",
+   "CleanRepeatList",
+   null
+  ],
+  "TNTSelf/plugins/Replacer.py": [
+   "SReplace (.*)\\,(.*)"
+  ],
+  "TNTSelf/plugins/Rotater.py": [
+   "SRotate (\\d*)"
+  ],
+  "TNTSelf/plugins/RoundPhoto.py": [
+   "RPhoto"
+  ],
+  "TNTSelf/plugins/Save.py": [
+   "Save (.*)",
+   "Delete (.*)$",
+   "Get (.*)$",
+   "SaveList",
+   "CleanSaveList"
+  ],
+  "TNTSelf/plugins/ScreenShot.py": [
+   "SSite(Full | )(.*)"
+  ],
+  "TNTSelf/plugins/Searcher.py": [
+   "SR(All|Photo|Video|Gif|Voice|Music|File|Url) ?(.*)?"
+  ],
+  "TNTSelf/plugins/SelfMode.py": [
+   "SelfAll (On|Off)",
+   "Self (On|Off)",
+   "Status"
+  ],
+  "TNTSelf/plugins/SetChats.py": [
+   "SetRealm",
+   "SetBackUp"
+  ],
+  "TNTSelf/plugins/ShareMe.py": [
+   "ShareMe"
+  ],
+  "TNTSelf/plugins/Shazam.py": [
+   "SShazam"
+  ],
+  "TNTSelf/plugins/Sign.py": [
+   "Sign (On|Off)",
+   "SetSign ([\\s\\S]*)",
+   null
+  ],
+  "TNTSelf/plugins/Similar.py": [
+   "Similar (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/SlowChat.py": [
+   "SetSlow (10s|30s|1m|5m|15m|1h)",
+   "UnSlow"
+  ],
+  "TNTSelf/plugins/SmartEdit.py": [
+   "SmartEdit (On|Off)",
+   "AddSmartEdit",
+   "DelSmartEdit",
+   "SmartEditList",
+   "CleanSmartEditList"
+  ],
+  "TNTSelf/plugins/SoundCloud.py": [
+   "SetSCKey (.*)",
+   "SCSearch (.*)",
+   "SCTrack (.*)",
+   "SCUser (.*)"
+  ],
+  "TNTSelf/plugins/Spector.py": [
+   "Spector"
+  ],
+  "TNTSelf/plugins/SpeechText.py": [
+   "SetSpeechKey (.*)",
+   "SSpeech (.*)"
+  ],
+  "TNTSelf/plugins/Spotify.py": [
+   "SetSpotifyKey (.*)\\|(.*)",
+   "SPSearch (.*)",
+   "SPTrack (.*)",
+   "SPUser (.*)"
+  ],
+  "TNTSelf/plugins/SwirlPhoto.py": [
+   "Swirl (\\-?\\d*)"
+  ],
+  "TNTSelf/plugins/TextStudio.py": [
+   "TextInfo(?:\\s+(.+))?",
+   "TextClean",
+   "TextReverse",
+   "TextSort"
+  ],
+  "TNTSelf/plugins/Time.py": [
+   "Time"
+  ],
+  "TNTSelf/plugins/Timer.py": [
+   "NewTimer (.*)",
+   "DelTimer (.*)",
+   "GetTimer (.*)",
+   "TimerList",
+   "CleanTimerList"
+  ],
+  "TNTSelf/plugins/TimerSave.py": [
+   "TSave (On|Off)",
+   null
+  ],
+  "TNTSelf/plugins/Torob.py": [
+   "STorob (.*)"
+  ],
+  "TNTSelf/plugins/Translate.py": [
+   "TR(?:\\s+(\\w+))?",
+   "TRLangs"
+  ],
+  "TNTSelf/plugins/TrimMedia.py": [
+   "VTrim (\\d*)\\-(\\d*)",
+   "ATrim (\\d*)\\-(\\d*)"
+  ],
+  "TNTSelf/plugins/TronCheck.py": [
+   "CTron (.*)",
+   "TronAddr (.*)"
+  ],
+  "TNTSelf/plugins/UUpload.py": [
+   "Upload (.*)"
+  ],
+  "TNTSelf/plugins/Unsplash.py": [
+   "SetUnsplashKey (.*)",
+   "SUnsplash(Png | )(.*)"
+  ],
+  "TNTSelf/plugins/UntilTime.py": [
+   "NewUntil (.*)\\:(.*)\\-(.*)\\-(.*)",
+   "DelUntil (.*)",
+   "GetUntil (.*)",
+   "UntilList",
+   "CleanUntilList"
+  ],
+  "TNTSelf/plugins/Unzip.py": [
+   "Unzip"
+  ],
+  "TNTSelf/plugins/UploadSite.py": [
+   "UP(Fileio|X0at|Mega|AnonFiles|Transfer|GoogleDrive|Dropbox|OneDrive|WeTransfer)"
+  ],
+  "TNTSelf/plugins/Usage.py": [
+   "Usage",
+   "Logs",
+   "File (.+)",
+   "Run(?:\\s|$)([\\s\\S]*)",
+   "Ls ?(.*)?",
+   "STest",
+   "Cat (.+)",
+   "Sh(?:\\s|$)([\\s\\S]*)"
+  ],
+  "TNTSelf/plugins/Userinfo.py": [
+   "U(iNfo|iD|Profile)"
+  ],
+  "TNTSelf/plugins/Vcinvite.py": [
+   "InviteVc"
+  ],
+  "TNTSelf/plugins/VideoShot.py": [
+   "VShot ((\\-)?\\d*)"
+  ],
+  "TNTSelf/plugins/Weather.py": [
+   "SWeather\\s+(.+)"
+  ],
+  "TNTSelf/plugins/WelCome.py": [
+   "Welcome (On|Off)",
+   "SetWelcome",
+   "DelWelcome",
+   "GetWelcome",
+   "WelcomeList",
+   "CleanWelcomeList"
+  ],
+  "TNTSelf/plugins/Whites.py": [
+   "AddWhite",
+   "DelWhite",
+   "WhiteList",
+   "CleanWhiteList"
+  ],
+  "TNTSelf/plugins/Wikipedia.py": [
+   "SWiki (.+)"
+  ],
+  "TNTSelf/plugins/YouTube.py": [
+   "SetYTCookie",
+   "YtDown (.*)",
+   "YtAudio (.*)",
+   "YtVideo (.*)",
+   "YtThumb (.*)",
+   "YtInfo (.*)",
+   "YtSearch (.*)"
+  ],
+  "TNTSelf/plugins/games/4inARow.py": [
+   "GM4inARow"
+  ],
+  "TNTSelf/plugins/games/Chess.py": [
+   "GMChess"
+  ],
+  "TNTSelf/plugins/games/Doz.py": [
+   "GMDoz"
+  ],
+  "TNTSelf/plugins/iMDb.py": [
+   "SiMDb (.+)",
+   "iMDb (tt\\d+)"
+  ]
+ },
+ "callbacks": {
+  "TNTSelf/bot/BuyExpire.py": [
+   "BuyExpire"
+  ],
+  "TNTSelf/bot/ExpirePrice.py": [
+   "ExpirePrice"
+  ],
+  "TNTSelf/bot/Help.py": [
+   "UsersHelp",
+   "UsersGetCategory:([^:]+)(?::(\\d+))?",
+   "UsersGetHelp:([^:]+):(.+)",
+   "UsersHelpEmpty",
+   "UsersCloseHelp"
+  ],
+  "TNTSelf/bot/Install.py": [
+   "InstallSelf",
+   "InstallByPhone",
+   "InstallBySession"
+  ],
+  "TNTSelf/bot/Menus.py": [
+   "BotEmpty:(.*)"
+  ],
+  "TNTSelf/bot/Panel.py": [
+   "GetSELFS",
+   "GetDATABASE",
+   "GetFAVCMDS",
+   "BotCommands",
+   "OpenAdminPanel"
+  ],
+  "TNTSelf/bot/Settings.py": [
+   "SetLanguage:(bot|self):(\\d+)",
+   "SetLanguageValue:(bot|self):(\\d+):(en|fa)",
+   "SetRegion:(\\d+)",
+   "SetDRegion:(\\d+):(.+)"
+  ],
+  "TNTSelf/bot/Start.py": [
+   "BackBotMenu"
+  ],
+  "TNTSelf/bot/Uninstall.py": [
+   "UninstallSelf",
+   "UninstallUserSelf:(\\d+)"
+  ],
+  "TNTSelf/bot/Users.py": [
+   "AddExpire:(\\d+)",
+   "DelExpire:(\\d+)",
+   "SelfInfo:(\\d+)",
+   "GetSessionString:(\\d+)",
+   "GetBotSessionString:(\\d+)",
+   "GetFavCmds:(\\d+)",
+   "GetSelfDB:(\\d+)"
+  ],
+  "TNTSelf/bot/Wtf.py": [
+   "WTF"
+  ],
+  "TNTSelf/plugins/Aparat.py": [
+   "GetAparat:(-?\\d+):([A-Za-z0-9_-]+)",
+   "DownAparat:(-?\\d+):([A-Za-z0-9_-]+):([A-Za-z0-9]+)"
+  ],
+  "TNTSelf/plugins/Calculator.py": [
+   "Calc",
+   "AddCalc:(.*)",
+   "DelCalc",
+   "ClearCalc",
+   "CalcRes"
+  ],
+  "TNTSelf/plugins/Echo.py": [
+   "addecho\\:(.*)\\:(.*)",
+   "addecho\\:(.*)\\:(.*)\\:(.*)",
+   "delecho\\:(.*)",
+   "delechodel\\:(.*)\\:(.*)",
+   "closeecho"
+  ],
+  "TNTSelf/plugins/Enemy.py": [
+   "addenemy\\:(.*)\\:(.*)",
+   "addenemy\\:(.*)\\:(.*)\\:(.*)",
+   "delenemy\\:(.*)",
+   "delenemydel\\:(.*)\\:(.*)",
+   "closeenemy"
+  ],
+  "TNTSelf/plugins/Football.py": [
+   "Football",
+   "GetFootball",
+   "GetLeague\\:(.*)",
+   "GetPart\\:(.*)\\:(.*)",
+   "CloseFoot"
+  ],
+  "TNTSelf/plugins/Lists.py": [
+   "Lists",
+   "Lists",
+   "GetList\\:(.*)",
+   "CleanList\\:(.*)",
+   "CloseLists"
+  ],
+  "TNTSelf/plugins/LogoMark.py": [
+   "AddLogo\\:(.*)",
+   "WAddLogo\\:(.*)\\:(.*)",
+   "FAddLogo\\:(.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/MainHelp.py": [
+   "Help",
+   "Help",
+   "GetCategory\\:([^\\:]+)\\:(\\d+)",
+   "GetHelp\\:([^\\:]+)\\:([^\\:]+)\\:(\\d+)",
+   "CloseHelp",
+   "Empty"
+  ],
+  "TNTSelf/plugins/MainManage.py": [
+   "Manage\\:(.*)\\:(.*)",
+   "SetUser\\:(.*)\\:(.*)\\:(.*)\\:(.*)",
+   "GetUserInfo\\:(.*)\\:(.*)",
+   "CloseManage"
+  ],
+  "TNTSelf/plugins/MainPanel.py": [
+   "Panel:(.*):(.*)",
+   "Page:(.*):(.*)",
+   "Set:(.*):(.*):(.*):(.*):(.*)",
+   "Bulk:(.*):(.*):(.*):(.*)",
+   "ViewConfig:(.*):(.*)",
+   "ResetAsk:(.*):(.*)",
+   "ResetConfirm:(.*):(.*)",
+   "ClosePanel"
+  ],
+  "TNTSelf/plugins/News.py": [
+   "GetNewsSites\\:(.*)",
+   "GetServices\\:(.*)\\:(.*)",
+   "GetNews\\:(.*)\\:(.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/Privacy.py": [
+   "Privacy",
+   "b'SetPrivacy:(.*):(.*)'",
+   "ClosePrivacy"
+  ],
+  "TNTSelf/plugins/Quicks.py": [
+   "QuickPage\\:(.*)",
+   "SetQuick\\:(.*)\\:(.*)\\:(.*)",
+   "SaveQuick\\:(.*)",
+   "QuickDel\\:(.*)",
+   "DelQuick\\:(.*)",
+   "QuickList",
+   "QuickListPage\\:(.*)",
+   "ViweQuick\\:(.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/Spector.py": [
+   "Spector\\:(.*)\\:(.*)",
+   "Spector\\:(.*)\\:(.*)",
+   "SetSpector\\:(.*)\\:(.*)\\:(.*)\\:(.*)",
+   "CloseSpector"
+  ],
+  "TNTSelf/plugins/YouTube.py": [
+   "YouTubeDownload\\:([^:]+)\\:(.*)",
+   "YTD\\:([^:]+)\\:([^:]+)\\:([^:]+)\\:(.*)"
+  ],
+  "TNTSelf/plugins/games/4inARow.py": [
+   "4inarowGAME",
+   "Join4inarowGame\\:(.*)",
+   "Drop4inarow\\:(.*)\\:(.*)"
+  ],
+  "TNTSelf/plugins/games/Chess.py": [
+   "chessGAME",
+   "JoinChess:(.*?)",
+   "SelectChess:(.*?):(\\d+)",
+   "MoveChess:(.*?):(\\d+):(\\d+)"
+  ],
+  "TNTSelf/plugins/games/Doz.py": [
+   "DozGAME",
+   "JoinDozGame\\:(.*)",
+   "MoveDozGame\\:(.*)\\:(.*)\\:(.*)",
+   "FillCell",
+   "NotMove"
+  ]
+ },
+ "bot_commands": {
+  "TNTSelf/bot/Panel.py": [
+   "/panel",
+   "/commands"
+  ],
+  "TNTSelf/bot/Reload.py": [
+   "/reload"
+  ],
+  "TNTSelf/bot/Settings.py": [
+   "/setting"
+  ],
+  "TNTSelf/bot/Start.py": [
+   "/start(?:\\s+.*)?",
+   "/id"
+  ],
+  "TNTSelf/bot/Users.py": [
+   "/user"
+  ]
+ },
+ "functions": {
+  "TNTSelf/Clients.py": [
+   "MultiClients",
+   "__init__",
+   "_add_custom_vars",
+   "_bind_registered_handlers",
+   "_run_all_clients",
+   "add_client_vars",
+   "add_custom_vars",
+   "close",
+   "connect_one",
+   "create_bot",
+   "create_client",
+   "create_clients",
+   "decorator",
+   "on",
+   "run_all_clients",
+   "run_client",
+   "wrapper"
+  ],
+  "TNTSelf/__init__.py": [],
+  "TNTSelf/__main__.py": [
+   "_load_and_report",
+   "main",
+   "setup_selfs"
+  ],
+  "TNTSelf/bot/BuyExpire.py": [
+   "buyexpire"
+  ],
+  "TNTSelf/bot/CheckExpire.py": [
+   "checkexpires",
+   "checkself",
+   "inspect_session"
+  ],
+  "TNTSelf/bot/ExpirePrice.py": [
+   "expireprices"
+  ],
+  "TNTSelf/bot/Help.py": [
+   "_language",
+   "help_empty",
+   "userscallhelp",
+   "usersclosehelp",
+   "usersgetcategory",
+   "usersplugin"
+  ],
+  "TNTSelf/bot/Install.py": [
+   "_activate_session",
+   "_check_request",
+   "_eligible",
+   "_phone_digits",
+   "_send_session_file",
+   "_text",
+   "install_by_phone",
+   "install_by_session",
+   "installself"
+  ],
+  "TNTSelf/bot/Menus.py": [
+   "back_menu",
+   "convert_expire",
+   "empty",
+   "main_menu",
+   "panel_menu",
+   "selfinfo_menu",
+   "setting_menu",
+   "user_menu"
+  ],
+  "TNTSelf/bot/Panel.py": [
+   "_command_center",
+   "_redact",
+   "_send_json",
+   "bot_commands",
+   "bot_commands_command",
+   "botpanel",
+   "getdatabase",
+   "getfavcmds",
+   "getselfs",
+   "open_admin_panel"
+  ],
+  "TNTSelf/bot/Reload.py": [
+   "reload_plugins",
+   "reloadself"
+  ],
+  "TNTSelf/bot/SendFiles.py": [
+   "sendfiles"
+  ],
+  "TNTSelf/bot/Settings.py": [
+   "_allowed",
+   "_lang",
+   "_translated",
+   "save_language",
+   "set_language_menu",
+   "setdefaultregion",
+   "setregion",
+   "settingpanel"
+  ],
+  "TNTSelf/bot/Start.py": [
+   "_phone_keyboard",
+   "_verify_shared_contact",
+   "_welcome",
+   "backmenubot",
+   "getuserid",
+   "startbot"
+  ],
+  "TNTSelf/bot/Uninstall.py": [
+   "uninstall_own",
+   "uninstall_self",
+   "uninstall_user"
+  ],
+  "TNTSelf/bot/Users.py": [
+   "_ask",
+   "_change_expiry",
+   "add_expire",
+   "delete_expire",
+   "get_bot_session",
+   "get_favorites",
+   "get_self_db",
+   "get_session",
+   "self_info",
+   "userpanel"
+  ],
+  "TNTSelf/bot/Wtf.py": [
+   "about"
+  ],
+  "TNTSelf/bot/__init__.py": [],
+  "TNTSelf/bot/common.py": [
+   "is_admin",
+   "parse_positive_minutes",
+   "redact_sensitive",
+   "safe_filename",
+   "save_sessions",
+   "user_data"
+  ],
+  "TNTSelf/config.py": [
+   "_int_env",
+   "_int_list",
+   "_json_env",
+   "validate"
+  ],
+  "TNTSelf/events/BotCommand.py": [
+   "BotCommand",
+   "checksub",
+   "decorator",
+   "is_member",
+   "wrapper"
+  ],
+  "TNTSelf/events/Callback.py": [
+   "Callback",
+   "checkSender",
+   "decorator",
+   "wrapper"
+  ],
+  "TNTSelf/events/Command.py": [
+   "Command",
+   "decorator",
+   "wrapper"
+  ],
+  "TNTSelf/events/Inline.py": [
+   "Inline",
+   "decorator",
+   "wrapper"
+  ],
+  "TNTSelf/functions/__init__.py": [
+   "UAGS",
+   "add_vars"
+  ],
+  "TNTSelf/functions/collage.py": [
+   "PhotoCollage",
+   "__init__",
+   "calculate_random_rows",
+   "create_collage",
+   "create_gradient_background",
+   "get_random_color"
+  ],
+  "TNTSelf/functions/core.py": [
+   "checkAdmin",
+   "checkCmd",
+   "checkReply",
+   "checkSpam",
+   "create_font",
+   "getstrings",
+   "replace_marker"
+  ],
+  "TNTSelf/functions/data.py": [],
+  "TNTSelf/functions/database.py": [
+   "DATABASE",
+   "__init__",
+   "_deserialize",
+   "_execute",
+   "_serialize",
+   "close",
+   "create_table",
+   "del_key",
+   "export_db",
+   "flushall",
+   "get_key",
+   "load_cache",
+   "set_key"
+  ],
+  "TNTSelf/functions/fasttelethon.py": [
+   "TransferTel",
+   "__init__",
+   "_safe_filename",
+   "download",
+   "fast_updown",
+   "upload"
+  ],
+  "TNTSelf/functions/helper.py": [
+   "buttoninline",
+   "buttonrequestphone",
+   "buttonurl",
+   "callback",
+   "create_progress",
+   "getchatid",
+   "getuserid",
+   "mediatype",
+   "mention",
+   "progress",
+   "save"
+  ],
+  "TNTSelf/functions/i18n.py": [
+   "current_bot_user",
+   "get_language",
+   "localize_bot_text",
+   "localize_event",
+   "localize_structure",
+   "normalize_language",
+   "reset_current_bot_user",
+   "set_current_bot_user",
+   "text",
+   "wrapped"
+  ],
+  "TNTSelf/functions/newssite.py": [
+   "_fetch_soup",
+   "bbc_news",
+   "khabaronline_news",
+   "nytimes_news",
+   "tasnim_news",
+   "washingtonpost_news",
+   "yjc_news"
+  ],
+  "TNTSelf/functions/strings.py": [],
+  "TNTSelf/functions/tools.py": [
+   "FakeEmail",
+   "Mail",
+   "__init__",
+   "download_file",
+   "get_file_size",
+   "inbox",
+   "request"
+  ],
+  "TNTSelf/functions/utils.py": [
+   "chunker",
+   "chunks",
+   "convert_bytes",
+   "convert_time",
+   "load_plugins",
+   "report_plugin_failures",
+   "reversث",
+   "run_background",
+   "runcmd",
+   "shuffle"
+  ],
+  "TNTSelf/functions/youtube.py": [
+   "download",
+   "progress_hook",
+   "search_youtube",
+   "yt_download",
+   "yt_info",
+   "yt_search"
+  ],
+  "TNTSelf/plugins/Action.py": [
+   "action",
+   "actionall",
+   "actionchat",
+   "copyaction",
+   "copyactionall",
+   "copyactionchat",
+   "sendaction",
+   "sendbandariaction",
+   "setaction"
+  ],
+  "TNTSelf/plugins/AiImage.py": [
+   "generate",
+   "generatephoto",
+   "setstyle"
+  ],
+  "TNTSelf/plugins/AntiEdit.py": [
+   "antiedit",
+   "setantiedit"
+  ],
+  "TNTSelf/plugins/AntiForward.py": [
+   "antiforward",
+   "setantiforward"
+  ],
+  "TNTSelf/plugins/AntiSpamPv.py": [
+   "antipvmode",
+   "antipvwarn",
+   "antispam",
+   "setanti",
+   "setantiwarn",
+   "setspamlimit"
+  ],
+  "TNTSelf/plugins/Aparat.py": [
+   "_caption",
+   "_download",
+   "_fmt_count",
+   "_info",
+   "_open_picker",
+   "_qualities",
+   "_request",
+   "_search",
+   "_video_id",
+   "aparat_download",
+   "aparat_picker",
+   "aparatdownloader",
+   "aparatinfo",
+   "aparatsearch"
+  ],
+  "TNTSelf/plugins/Auto.py": [
+   "addauto",
+   "autolist",
+   "automode",
+   "autosender",
+   "cleanautolist",
+   "delauto",
+   "getauto",
+   "setauto",
+   "setautosleep"
+  ],
+  "TNTSelf/plugins/AutoDelete.py": [
+   "autodelete",
+   "autodeleter",
+   "delautomode",
+   "setautodeletesleep"
+  ],
+  "TNTSelf/plugins/AutoEdit.py": [
+   "autoedit",
+   "setautoedit"
+  ],
+  "TNTSelf/plugins/AutoJoin.py": [
+   "autojoin",
+   "autojoinmode"
+  ],
+  "TNTSelf/plugins/AutoLeave.py": [
+   "autoleave",
+   "autoleavemode"
+  ],
+  "TNTSelf/plugins/AutoTranslate.py": [
+   "autotr",
+   "settrauto",
+   "settrlang"
+  ],
+  "TNTSelf/plugins/BanUsers.py": [
+   "banuser",
+   "timerbanuser",
+   "unbanuser"
+  ],
+  "TNTSelf/plugins/BankCard.py": [
+   "_fa",
+   "_luhn",
+   "del_card",
+   "get_card",
+   "get_card_full",
+   "set_card"
+  ],
+  "TNTSelf/plugins/BioTime.py": [
+   "addbio",
+   "biolist",
+   "biomode",
+   "cleanbios",
+   "delbio"
+  ],
+  "TNTSelf/plugins/Blacks.py": [
+   "addblack",
+   "blacklist",
+   "cleanblacklist",
+   "delblack"
+  ],
+  "TNTSelf/plugins/BlockBots.py": [
+   "blockbots"
+  ],
+  "TNTSelf/plugins/Calculator.py": [
+   "_buttons",
+   "_evaluate",
+   "_fa",
+   "_show",
+   "add_calculator",
+   "calculate",
+   "calculator",
+   "clear_calculator",
+   "del_calculator",
+   "inline_calculator",
+   "visit"
+  ],
+  "TNTSelf/plugins/ChannelSign.py": [
+   "autochsign",
+   "chsignlist",
+   "chsignmode",
+   "cleanchsignlist",
+   "delchsign",
+   "setchsign"
+  ],
+  "TNTSelf/plugins/ChatInfo.py": [
+   "chatinfo"
+  ],
+  "TNTSelf/plugins/ChatStats.py": [
+   "chatstats"
+  ],
+  "TNTSelf/plugins/ChatStories.py": [
+   "getchStories",
+   "getpinchStories"
+  ],
+  "TNTSelf/plugins/ChatsCount.py": [
+   "chatcounts"
+  ],
+  "TNTSelf/plugins/CleanBetween.py": [
+   "cleanbetween"
+  ],
+  "TNTSelf/plugins/CleanBlocks.py": [
+   "cleanblocks"
+  ],
+  "TNTSelf/plugins/CleanGifs.py": [
+   "cleangifs"
+  ],
+  "TNTSelf/plugins/CleanMedias.py": [
+   "cleanmedias"
+  ],
+  "TNTSelf/plugins/CleanStickers.py": [
+   "cleanstickers"
+  ],
+  "TNTSelf/plugins/CoinPrice.py": [
+   "get_coin",
+   "getcoin"
+  ],
+  "TNTSelf/plugins/CollagePhoto.py": [
+   "collagephoto",
+   "createcollage"
+  ],
+  "TNTSelf/plugins/ColorPhoto.py": [
+   "colorphoto",
+   "colorphoto2"
+  ],
+  "TNTSelf/plugins/CombinePhoto.py": [
+   "horizontalcombine",
+   "verticalcombine"
+  ],
+  "TNTSelf/plugins/Comment.py": [
+   "autocomment",
+   "cleancommentlist",
+   "commentlist",
+   "commentmode",
+   "delcomment",
+   "getcomment",
+   "setcomment"
+  ],
+  "TNTSelf/plugins/ConvertDate.py": [
+   "_error",
+   "_fa",
+   "to_gregorian",
+   "to_persian"
+  ],
+  "TNTSelf/plugins/ConvertPhoto.py": [
+   "tojpg",
+   "tophoto",
+   "topng",
+   "tosticker"
+  ],
+  "TNTSelf/plugins/ConvertVideo.py": [
+   "togif",
+   "tovideo",
+   "tovnote"
+  ],
+  "TNTSelf/plugins/CopyProfile.py": [
+   "copyprofile"
+  ],
+  "TNTSelf/plugins/CopySticker.py": [
+   "copysticker"
+  ],
+  "TNTSelf/plugins/CountryInfo.py": [
+   "countryinfo"
+  ],
+  "TNTSelf/plugins/CoverFile.py": [
+   "addcover",
+   "getcover",
+   "setcover"
+  ],
+  "TNTSelf/plugins/CreateContact.py": [
+   "createcontact"
+  ],
+  "TNTSelf/plugins/CryptoPrice.py": [
+   "cryptoprice"
+  ],
+  "TNTSelf/plugins/CurrencyPrice.py": [
+   "get_currency",
+   "getcurrency"
+  ],
+  "TNTSelf/plugins/CustomBot.py": [
+   "setcustombot"
+  ],
+  "TNTSelf/plugins/DelContacts.py": [
+   "delallcontacts",
+   "delcontacts"
+  ],
+  "TNTSelf/plugins/DelProfiles.py": [
+   "cleanprofiles",
+   "delprofiles"
+  ],
+  "TNTSelf/plugins/DeleteMsg.py": [
+   "deletemsg"
+  ],
+  "TNTSelf/plugins/Digikala.py": [
+   "_caption",
+   "_image",
+   "_price",
+   "_save_image",
+   "_search",
+   "_url",
+   "digikalasearch"
+  ],
+  "TNTSelf/plugins/Echo.py": [
+   "addecho",
+   "addechos",
+   "cleanechos",
+   "closeecho",
+   "delecho",
+   "delechoinline",
+   "delechos",
+   "echofosh",
+   "echolist",
+   "inlineecho",
+   "setechosleep"
+  ],
+  "TNTSelf/plugins/EditInfo.py": [
+   "editaudio",
+   "setduration"
+  ],
+  "TNTSelf/plugins/EditModes.py": [
+   "editmodechanger",
+   "editmodes"
+  ],
+  "TNTSelf/plugins/EditProfile.py": [
+   "setinfos",
+   "setprofile"
+  ],
+  "TNTSelf/plugins/EmojiEdit.py": [
+   "emoji",
+   "emojimode",
+   "setemoji"
+  ],
+  "TNTSelf/plugins/EmojiGame.py": [
+   "gameemojis"
+  ],
+  "TNTSelf/plugins/Enemy.py": [
+   "addenemies",
+   "addenemy",
+   "cleanenemies",
+   "closeenemy",
+   "delenemies",
+   "delenemy",
+   "delenemyinline",
+   "delpms",
+   "enemyfosh",
+   "enemylist",
+   "inlineenemy",
+   "setenemysleep"
+  ],
+  "TNTSelf/plugins/ExtractAudio.py": [
+   "exaudio"
+  ],
+  "TNTSelf/plugins/FakeContact.py": [
+   "_escape",
+   "fake_contact"
+  ],
+  "TNTSelf/plugins/FakeMail.py": [
+   "_boxes",
+   "_create_10min",
+   "_create_1sec",
+   "_create_guerrilla",
+   "_fetch",
+   "_fetch_10min",
+   "_fetch_1sec",
+   "_fetch_guerrilla",
+   "_find_box",
+   "_history",
+   "_lang",
+   "_msg",
+   "_save_boxes",
+   "create_mail",
+   "delete_mailbox",
+   "list_mailboxes",
+   "mail_history",
+   "refresh_mail"
+  ],
+  "TNTSelf/plugins/FileDigest.py": [
+   "_hash_file",
+   "_lang",
+   "_size",
+   "file_info"
+  ],
+  "TNTSelf/plugins/FilterMediaPv.py": [
+   "mediafilterpv"
+  ],
+  "TNTSelf/plugins/FilterPhoto.py": [
+   "blackwhite",
+   "filterphoto"
+  ],
+  "TNTSelf/plugins/FilterPv.py": [
+   "addfilterpv",
+   "cleanfilterpv",
+   "delfilterpv",
+   "filterpv",
+   "filterpvlist"
+  ],
+  "TNTSelf/plugins/FilterVideo.py": [
+   "editvideo"
+  ],
+  "TNTSelf/plugins/FlipPhoto.py": [
+   "flipphoto"
+  ],
+  "TNTSelf/plugins/Football.py": [
+   "closefoot",
+   "get_league_data",
+   "getfootballpanel",
+   "getleaguespanel",
+   "leaguedetails",
+   "leagueparts",
+   "leaguespanel"
+  ],
+  "TNTSelf/plugins/Foshs.py": [
+   "addfosh",
+   "cleanfoshs",
+   "foshlist"
+  ],
+  "TNTSelf/plugins/Gemini.py": [
+   "_state",
+   "ask",
+   "chat",
+   "clear",
+   "export",
+   "setkey"
+  ],
+  "TNTSelf/plugins/GenPassword.py": [
+   "genpass"
+  ],
+  "TNTSelf/plugins/GetContent.py": [
+   "getcontent"
+  ],
+  "TNTSelf/plugins/GetJoins.py": [
+   "getjoins"
+  ],
+  "TNTSelf/plugins/GetLefts.py": [
+   "getlefts"
+  ],
+  "TNTSelf/plugins/GetLists.py": [
+   "getlists"
+  ],
+  "TNTSelf/plugins/GetProfiles.py": [
+   "getprofiles"
+  ],
+  "TNTSelf/plugins/GetStories.py": [
+   "_send_stories",
+   "getpinstories",
+   "getstories"
+  ],
+  "TNTSelf/plugins/GetUsers.py": [
+   "getusers"
+  ],
+  "TNTSelf/plugins/Github.py": [
+   "_get",
+   "_repo",
+   "gitdown",
+   "gitrepo",
+   "gitsearch",
+   "gituser"
+  ],
+  "TNTSelf/plugins/GlobalSearcher.py": [
+   "globalsearch"
+  ],
+  "TNTSelf/plugins/GoldPrice.py": [
+   "_fetch",
+   "gold"
+  ],
+  "TNTSelf/plugins/GoodBy.py": [
+   "auto",
+   "clean",
+   "delete",
+   "listing",
+   "mode",
+   "preview",
+   "setmsg"
+  ],
+  "TNTSelf/plugins/GooglePlay.py": [
+   "appinfo",
+   "searchapps"
+  ],
+  "TNTSelf/plugins/GoogleSearch.py": [
+   "_search",
+   "google"
+  ],
+  "TNTSelf/plugins/ImageSlicer.py": [
+   "sliceimage"
+  ],
+  "TNTSelf/plugins/Info.py": [
+   "info"
+  ],
+  "TNTSelf/plugins/Instagram.py": [
+   "instalogin",
+   "instapostdl",
+   "instareadstory",
+   "instastorydl",
+   "instauserinfo",
+   "postdl",
+   "readstory",
+   "storydl"
+  ],
+  "TNTSelf/plugins/InstagramFilter.py": [
+   "filterinphoto"
+  ],
+  "TNTSelf/plugins/InvertPhoto.py": [
+   "invertphoto"
+  ],
+  "TNTSelf/plugins/KickUsers.py": [
+   "kickuser"
+  ],
+  "TNTSelf/plugins/LeftAll.py": [
+   "leftall"
+  ],
+  "TNTSelf/plugins/Len.py": [
+   "getlen"
+  ],
+  "TNTSelf/plugins/LinkPreview.py": [
+   "_fetch",
+   "_lang",
+   "_validate",
+   "link_info",
+   "meta"
+  ],
+  "TNTSelf/plugins/Lists.py": [
+   "calllists",
+   "cleanlist",
+   "closelists",
+   "getlistitems",
+   "inlinelists",
+   "lists"
+  ],
+  "TNTSelf/plugins/LockPv.py": [
+   "lockepv",
+   "lockpvmode"
+  ],
+  "TNTSelf/plugins/LogoMark.py": [
+   "addlogo",
+   "addlogo_inline",
+   "faddlogo",
+   "getlogo",
+   "setlogo",
+   "waddlogo"
+  ],
+  "TNTSelf/plugins/Love.py": [
+   "addlove",
+   "addlovetime",
+   "autolove",
+   "cleanlovelist",
+   "cleanlovetimes",
+   "deletelove",
+   "dellove",
+   "dellovetime",
+   "getlove",
+   "lovelist",
+   "lovemode",
+   "lovetimelist",
+   "savelove"
+  ],
+  "TNTSelf/plugins/MainHelp.py": [
+   "_bilingual",
+   "_fa_sentence",
+   "_meta",
+   "_self_language",
+   "all_plugin_names",
+   "callhelp",
+   "category_buttons",
+   "category_summary",
+   "closehelp",
+   "find_exact",
+   "find_similar",
+   "getcategory",
+   "gethelp",
+   "getplugin",
+   "help",
+   "help_empty",
+   "inlinehelp",
+   "main_menu_buttons",
+   "main_menu_text",
+   "paginate_rows",
+   "search_category",
+   "search_results",
+   "total_categories_count",
+   "total_commands_count",
+   "total_plugins_count"
+  ],
+  "TNTSelf/plugins/MainManage.py": [
+   "Manage",
+   "SetUsermanage",
+   "closemanage",
+   "get_manage_buttons",
+   "getuserinfo",
+   "inlinemanage"
+  ],
+  "TNTSelf/plugins/MainPanel.py": [
+   "_grp",
+   "build_home",
+   "build_page1",
+   "build_page10",
+   "build_page2",
+   "build_page3",
+   "build_page4",
+   "build_page5",
+   "build_page6",
+   "build_page7",
+   "build_page8",
+   "build_page9",
+   "bulkaction",
+   "closepanel",
+   "create_button",
+   "get_buttons",
+   "get_category_stats",
+   "get_displayname",
+   "get_enabled_disabled",
+   "get_modeicon",
+   "get_modename",
+   "get_onoff",
+   "get_pages_button",
+   "get_progressbar",
+   "get_render_ctx",
+   "get_text",
+   "get_wrap",
+   "inlinepanel",
+   "panel",
+   "panelpages",
+   "panelpv",
+   "resetask",
+   "resetconfirm",
+   "setpanel",
+   "viewconfig"
+  ],
+  "TNTSelf/plugins/ManageTime.py": [
+   "biochanger",
+   "namechanger"
+  ],
+  "TNTSelf/plugins/MarkRead.py": [
+   "mark",
+   "readchat",
+   "readmode"
+  ],
+  "TNTSelf/plugins/MediaSave.py": [
+   "msave",
+   "savemedias"
+  ],
+  "TNTSelf/plugins/Mega.py": [
+   "getocrtext",
+   "ocrapi",
+   "ocrlangs",
+   "setmegaacc"
+  ],
+  "TNTSelf/plugins/MutePv.py": [
+   "mutepv",
+   "mutepvmode"
+  ],
+  "TNTSelf/plugins/MuteUsers.py": [
+   "muteuser",
+   "timermuteuser",
+   "unmuteuser"
+  ],
+  "TNTSelf/plugins/MyInfo.py": [
+   "myinfo"
+  ],
+  "TNTSelf/plugins/MyStickers.py": [
+   "mystickers"
+  ],
+  "TNTSelf/plugins/NameTime.py": [
+   "addname",
+   "cleannames",
+   "delname",
+   "namelist",
+   "namemode"
+  ],
+  "TNTSelf/plugins/News.py": [
+   "getnews",
+   "getservices",
+   "getservices",
+   "newssitesinline"
+  ],
+  "TNTSelf/plugins/NumberToWord.py": [
+   "number_to_word",
+   "numbertoword",
+   "tahezar"
+  ],
+  "TNTSelf/plugins/OcrApi.py": [
+   "getocrtext",
+   "ocr_file",
+   "ocrapi",
+   "ocrlangs",
+   "saveocrapi"
+  ],
+  "TNTSelf/plugins/OfflineMonshi.py": [
+   "getoffmonshi",
+   "offmonshimode",
+   "offmonshisender",
+   "setoffmonshi"
+  ],
+  "TNTSelf/plugins/Online.py": [
+   "autoonliner",
+   "onlinemode"
+  ],
+  "TNTSelf/plugins/PdfToImage.py": [
+   "pdftoimage",
+   "pdftoimage_convert",
+   "pdftotext",
+   "pdftotext_convert"
+  ],
+  "TNTSelf/plugins/Ping.py": [
+   "pingandup"
+  ],
+  "TNTSelf/plugins/Pinterest.py": [
+   "pinterestsearch",
+   "search_pinterest"
+  ],
+  "TNTSelf/plugins/Pixabay.py": [
+   "pixabay_photo",
+   "pixabay_video",
+   "pixabayphotosearch",
+   "pixabayvideosearch",
+   "setpixapi"
+  ],
+  "TNTSelf/plugins/Poem.py": [
+   "getpoem"
+  ],
+  "TNTSelf/plugins/Poker.py": [
+   "poker",
+   "pokerall",
+   "pokerchat"
+  ],
+  "TNTSelf/plugins/Privacy.py": [
+   "closeprivacy",
+   "get_privacy_buttons",
+   "get_privacy_settings",
+   "inlineprivacy",
+   "privacy_menu",
+   "setprivacy"
+  ],
+  "TNTSelf/plugins/PvMonshi.py": [
+   "getmonshipv",
+   "monshipvmode",
+   "monshipvsender",
+   "setmonshipv"
+  ],
+  "TNTSelf/plugins/PvMuter.py": [
+   "addmutepv",
+   "cleanmutepvlist",
+   "delmutepv",
+   "mutepvlist",
+   "pvmuter"
+  ],
+  "TNTSelf/plugins/QrCode.py": [
+   "createqrcode",
+   "readqrcode"
+  ],
+  "TNTSelf/plugins/Quicks.py": [
+   "addmediaquick",
+   "addquick",
+   "cleanquicklist",
+   "delqucik",
+   "delquick",
+   "get_buttons",
+   "getquick",
+   "inlinedelquick",
+   "inlinequicklist",
+   "listquickspage",
+   "quicklist",
+   "quickmode",
+   "quickpage",
+   "quicksupdate",
+   "savequcik",
+   "setqucik",
+   "viewquicks"
+  ],
+  "TNTSelf/plugins/RandomMusic.py": [
+   "autormusic",
+   "rmusicmode"
+  ],
+  "TNTSelf/plugins/ReSizePhoto.py": [
+   "resize_image",
+   "resizephoto"
+  ],
+  "TNTSelf/plugins/Reaction.py": [
+   "getemojis",
+   "reaction",
+   "reactionall",
+   "reactionchat",
+   "setreaction"
+  ],
+  "TNTSelf/plugins/RemoveBg.py": [
+   "removebg",
+   "rmbg",
+   "savebgapi"
+  ],
+  "TNTSelf/plugins/Repeat.py": [
+   "addrepeat",
+   "cleanrepeats",
+   "delrepeat",
+   "repeat",
+   "repeatall",
+   "repeatchat",
+   "repeatlist"
+  ],
+  "TNTSelf/plugins/Replacer.py": [
+   "replacer"
+  ],
+  "TNTSelf/plugins/Rotater.py": [
+   "rotatefiles"
+  ],
+  "TNTSelf/plugins/RoundPhoto.py": [
+   "roundphoto"
+  ],
+  "TNTSelf/plugins/Save.py": [
+   "cleansaves",
+   "delsaves",
+   "getsaves",
+   "savelist",
+   "savesaves"
+  ],
+  "TNTSelf/plugins/ScreenShot.py": [
+   "_capture",
+   "_create_driver",
+   "_validate_public_url",
+   "_wait_for_page",
+   "takeshot"
+  ],
+  "TNTSelf/plugins/Searcher.py": [
+   "searcher"
+  ],
+  "TNTSelf/plugins/SelfMode.py": [
+   "selfallmode",
+   "selfmode",
+   "selfstatus"
+  ],
+  "TNTSelf/plugins/SetChats.py": [
+   "backup",
+   "realm"
+  ],
+  "TNTSelf/plugins/ShareMe.py": [
+   "shareme"
+  ],
+  "TNTSelf/plugins/Shazam.py": [
+   "searchshazam"
+  ],
+  "TNTSelf/plugins/Sign.py": [
+   "autosign",
+   "setsign",
+   "signmode"
+  ],
+  "TNTSelf/plugins/Similar.py": [
+   "search_Cmd",
+   "sendsimilar",
+   "similarmode"
+  ],
+  "TNTSelf/plugins/SlowChat.py": [
+   "setslowmode",
+   "unslowmode"
+  ],
+  "TNTSelf/plugins/SmartEdit.py": [
+   "addsmedit",
+   "cleansmeditlist",
+   "delsmedit",
+   "smarteditor",
+   "smeditlist",
+   "smeditmode"
+  ],
+  "TNTSelf/plugins/SoundCloud.py": [
+   "getscuser",
+   "getsound",
+   "searchsound",
+   "soundcloudkey"
+  ],
+  "TNTSelf/plugins/Spector.py": [
+   "Spector",
+   "actionspec",
+   "callspector",
+   "closespector",
+   "editmessagespec",
+   "get_spector_buttons",
+   "inlinespector",
+   "joingroupspec",
+   "leavegroupspec",
+   "readpvspec",
+   "sendmessagespec",
+   "setspector",
+   "statusspec"
+  ],
+  "TNTSelf/plugins/SpeechText.py": [
+   "setspeechkey",
+   "speechtext",
+   "speechtotext"
+  ],
+  "TNTSelf/plugins/Spotify.py": [
+   "setspotifykey",
+   "spotifysearch",
+   "spotifytrack",
+   "spotifyuser"
+  ],
+  "TNTSelf/plugins/SwirlPhoto.py": [
+   "swirlphoto"
+  ],
+  "TNTSelf/plugins/TextStudio.py": [
+   "_lang",
+   "_out",
+   "_text",
+   "text_clean",
+   "text_info",
+   "text_reverse",
+   "text_sort"
+  ],
+  "TNTSelf/plugins/Time.py": [
+   "show_time"
+  ],
+  "TNTSelf/plugins/Timer.py": [
+   "addtimer",
+   "cleantimerlist",
+   "convert_time",
+   "deltimer",
+   "gettimer",
+   "timerlist"
+  ],
+  "TNTSelf/plugins/TimerSave.py": [
+   "timermedias",
+   "tsave"
+  ],
+  "TNTSelf/plugins/Torob.py": [
+   "search_torob",
+   "torobsearch"
+  ],
+  "TNTSelf/plugins/Translate.py": [
+   "_translate",
+   "translate_languages",
+   "translate_text"
+  ],
+  "TNTSelf/plugins/TrimMedia.py": [
+   "trimaudio",
+   "trimvideo"
+  ],
+  "TNTSelf/plugins/TronCheck.py": [
+   "check_tron_address",
+   "checktrontransaction"
+  ],
+  "TNTSelf/plugins/UUpload.py": [
+   "_duration",
+   "_extract_download_target",
+   "_filename_from_response",
+   "_folder",
+   "_open_file",
+   "_safe_edit",
+   "_safe_name",
+   "_size",
+   "_validate_url",
+   "urlupload"
+  ],
+  "TNTSelf/plugins/Unsplash.py": [
+   "save_unsplash_api",
+   "unsplash_search",
+   "unsplash_search_cmd"
+  ],
+  "TNTSelf/plugins/UntilTime.py": [
+   "adduntil",
+   "cleanuntillist",
+   "convert_time",
+   "deluntil",
+   "getuntil",
+   "untillist"
+  ],
+  "TNTSelf/plugins/Unzip.py": [
+   "unzip",
+   "unzipfile"
+  ],
+  "TNTSelf/plugins/UploadSite.py": [
+   "uploadsites"
+  ],
+  "TNTSelf/plugins/Usage.py": [
+   "_duration",
+   "_edit",
+   "_memory_info",
+   "_run_python",
+   "_send_text_file",
+   "_server_usage",
+   "_show_output",
+   "_size",
+   "_speed_test",
+   "_uptime",
+   "list_path",
+   "logs",
+   "read_file",
+   "run_code",
+   "send_file",
+   "shell_command",
+   "speed_test",
+   "usage"
+  ],
+  "TNTSelf/plugins/Userinfo.py": [
+   "userinfo"
+  ],
+  "TNTSelf/plugins/Variebels.py": [
+   "add_items",
+   "get_day_part"
+  ],
+  "TNTSelf/plugins/Vcinvite.py": [
+   "invitevc"
+  ],
+  "TNTSelf/plugins/VideoShot.py": [
+   "save_frame_ffmpeg",
+   "videoshot"
+  ],
+  "TNTSelf/plugins/Weather.py": [
+   "_fetch",
+   "weather"
+  ],
+  "TNTSelf/plugins/WelCome.py": [
+   "autowelcome",
+   "cleanwelcomelist",
+   "delwelcome",
+   "getwelcome",
+   "setwelcome",
+   "welcomelist",
+   "welcomemode"
+  ],
+  "TNTSelf/plugins/Whites.py": [
+   "addwhite",
+   "cleanwhitelist",
+   "delwhite",
+   "whitelist"
+  ],
+  "TNTSelf/plugins/Wikipedia.py": [
+   "wikisearch"
+  ],
+  "TNTSelf/plugins/YouTube.py": [
+   "_cache_get",
+   "_cache_put",
+   "_cleanup",
+   "_date",
+   "_download",
+   "_extract",
+   "_from_search",
+   "_opts",
+   "_path",
+   "_quick",
+   "_safe_edit",
+   "_size",
+   "_tstr",
+   "audio_qualities",
+   "build_caption",
+   "deliver",
+   "download",
+   "fetch_thumb",
+   "get_info",
+   "hook",
+   "resolve",
+   "setytcookie",
+   "video_formats",
+   "youtubedowninline",
+   "youtubesearch",
+   "ytaudio",
+   "ytdown",
+   "ytdownbuttons",
+   "ytinfo",
+   "ytthumb",
+   "ytvideo"
+  ],
+  "TNTSelf/plugins/games/4inARow.py": [
+   "check_winner",
+   "create_board_buttons",
+   "create_empty_board",
+   "display_board",
+   "drop4inarow",
+   "get4inarowgame",
+   "inpine4inarow",
+   "join4inarowgame"
+  ],
+  "TNTSelf/plugins/games/Chess.py": [
+   "generate_chess_buttons",
+   "inlinechessgame",
+   "joinchessgame",
+   "move_piece",
+   "selectpiecegame",
+   "startchessgame"
+  ],
+  "TNTSelf/plugins/games/Doz.py": [
+   "check_winner",
+   "create_board_buttons",
+   "dozgame",
+   "fillcelldoz",
+   "inpinedozgame",
+   "joindozgame",
+   "movedozgame",
+   "notmovedoz"
+  ],
+  "TNTSelf/plugins/iMDb.py": [
+   "_cached",
+   "_details",
+   "_duration",
+   "_format",
+   "_json",
+   "_meta",
+   "_objects",
+   "_people",
+   "_search",
+   "_store",
+   "fetch",
+   "imdbdetail",
+   "imdbsearch"
+  ]
+ },
+ "db_tables": [
+  "TNTDB"
+ ]
+}
