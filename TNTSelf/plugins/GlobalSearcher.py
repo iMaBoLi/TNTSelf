@@ -1,65 +1,32 @@
+from telethon import functions,types
 from TNTSelf import client
-from telethon import functions, types
 
-__NAME__ = "Global Search"
-__INFO__ = {
-    "Help": "To Search On Messages In All Chats!",
-    "Commands": {
-        "{CMD}SG<Type> <Text>": {
-            "Help": "Search On Messages",
-            "Input": {
-                "<Type>": "Message Type For Search",
-                "<Text>": "Text For Search Or Empty"
-            },
-            "Vars": [
-                "All",
-                "Photo",
-                "Video",
-                "Gif",
-                "Voice",
-                "Music",
-                "File",
-                "Url"
-            ]
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
+__NAME__="Global Search"
+__INFO__={"Help":"Search Telegram messages across accessible chats with media filters.","Help_fa":"جستجوی پیام‌ها در گفتگوهای قابل دسترس با فیلتر رسانه.","Commands":{"{CMD}SG<Type> [Text]":{"Help":"Types: All, Photo, Video, Gif, Voice, Music, File, Url.","Help_fa":"نوع‌ها: All، Photo، Video، Gif، Voice، Music، File و Url.","Input":{"<Text>":"Optional search phrase"}}}}
+client.HELP.update({__NAME__:__INFO__})
+FILTERS={"All":None,"Photo":types.InputMessagesFilterPhotos,"Video":types.InputMessagesFilterVideo,"Gif":types.InputMessagesFilterGif,"Voice":types.InputMessagesFilterVoice,"Music":types.InputMessagesFilterMusic,"File":types.InputMessagesFilterDocument,"Url":types.InputMessagesFilterUrl}
 
-STRINGS = {
-    "result": "**{STR} Global Search Result Messages For Text:** ( `{}` )\n{STR} **Filter:** ( `{}` )\n\n",
-    "click": "{STR} Click Here!",
-    "notres": "**{STR} No Results Found For Text:** ( `{}` )\n**{STR} Filter:** ( `{}` )"
-}
-
-@client.Command(command="SG(All|Photo|Video|Gif|Voice|Music|File|Url) ?(.*)?")
-async def globalsearcher(event):
+@client.Command(command=r"SG(All|Photo|Video|Gif|Voice|Music|File|Url)\s*(.*)")
+async def globalsearch(event):
     await event.edit(client.STRINGS["wait"])
-    query = str(event.pattern_match.group(2) or "")
-    filters = {
-        "All": None,
-        "Photo": types.InputMessagesFilterPhotos,
-        "Video": types.InputMessagesFilterVideo,
-        "Gif": types.InputMessagesFilterGif,
-        "Voice": types.InputMessagesFilterVoice,
-        "Music": types.InputMessagesFilterMusic,
-        "File": types.InputMessagesFilterDocument,
-        "Url": types.InputMessagesFilterUrl,
-    }
-    filter = event.pattern_match.group(1).title()
-    addfilter = filters[filter]
-    text = client.getstrings(STRINGS)["result"].format((query or "---"), filter)
-    count = 1
-    async for message in event.client.iter_messages(entity=None, search=query, filter=addfilter, limit=40):
-        if message.is_private:
-            link = client.functions.mention(message.chat)
-        else:
-            link = await event.client(functions.channels.ExportMessageLinkRequest(channel=message.chat_id, id=message.id, thread=True))
-            click = client.getstrings(STRINGS)["click"]
-            link = f"[{click}]({link.link})"
-        text += f"**{count} -** {link}\n"
-        count += 1
-    if count < 2:
-        text = client.getstrings(STRINGS)["notres"].format((query or "---"), filter)
-    await event.edit(text)
-    
+    kind=event.pattern_match.group(1)
+    query=(event.pattern_match.group(2) or "").strip()
+    rows=[]
+    try:
+        async for msg in event.client.iter_messages(None,search=query or None,filter=FILTERS[kind],limit=50):
+            chat=msg.chat
+            if not chat: continue
+            title=getattr(chat,"title",None) or getattr(chat,"first_name",None) or "Private chat"
+            if getattr(chat,"username",None): link=f"https://t.me/{chat.username}/{msg.id}"
+            elif getattr(chat,"broadcast",False) or getattr(chat,"megagroup",False):
+                try:
+                    exported=await event.client(functions.channels.ExportMessageLinkRequest(channel=chat,id=msg.id))
+                    link=exported.link
+                except Exception: link=None
+            else: link=None
+            label=f"[{title}]({link})" if link else title
+            preview=(msg.message or "").replace("\n"," ")[:100]
+            rows.append(f"{len(rows)+1}. {label} · `{msg.id}`"+(f"\n   {preview}" if preview else ""))
+        if not rows:return await event.edit(f"نتیجه‌ای پیدا نشد.\nفیلتر: **{kind}**")
+        await event.edit(f"🔎 **جستجوی سراسری تلگرام**\nفیلتر: **{kind}** · عبارت: `{query or '—'}`\n\n"+"\n".join(rows))
+    except Exception as exc: await event.edit("جستجوی سراسری ناموفق بود: "+str(exc)[:180])
