@@ -100,7 +100,7 @@ def _bilingual(value, language):
         en = str(value or "")
         fa = _fa_sentence(en)
     if language == "fa":
-        return "🇮🇷 " + fa + ("\\n🇬🇧 " + en if en and fa != en else "")
+        return "🇮🇷 " + fa + ("\n🇬🇧 " + en if en and fa != en else "")
     return en
 
 def all_plugin_names():
