@@ -135,6 +135,7 @@ async def digikalasearch(event):
             return await event.edit(client.getstrings(STRINGS)["empty"].format(query))
         captions = []
         media = []
+        media_captions = []
         for product in products:
             caption = _caption(product)
             image = _image(product)
@@ -144,22 +145,18 @@ async def digikalasearch(event):
                     await _save_image(image, path)
                     files.append(path)
                     media.append(path)
-                    captions.append(caption)
+                    media_captions.append(caption)
                     continue
                 except Exception:
                     if os.path.exists(path):
                         os.remove(path)
             captions.append(caption)
-        # Send all product cards as one Telegram album where images exist.
         if media:
-            album_captions = captions[:len(media)]
-            await event.client.send_file(event.chat_id, media, caption=album_captions, force_document=False)
-            # Products without images remain in the same result message when practical.
-            text_only = [captions[i] for i, product in enumerate(products) if not _image(product)]
-            if text_only:
-                await event.client.send_message(event.chat_id, "\n\n━━━━━━━━━━━━━━\n\n".join(text_only)[:3500], link_preview=False)
-        else:
+            await event.client.send_file(event.chat_id, media, caption=media_captions, force_document=False)
+        if captions:
             await event.client.send_message(event.chat_id, "\n\n━━━━━━━━━━━━━━\n\n".join(captions)[:3900], link_preview=False)
+        if not media and not captions:
+            return await event.edit(client.getstrings(STRINGS)["empty"].format(query))
         await event.delete()
     except Exception as exc:
         client.LOGS.warning("Digikala search failed: %s", type(exc).__name__)
