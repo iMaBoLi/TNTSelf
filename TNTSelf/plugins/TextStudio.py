@@ -17,7 +17,10 @@ def _lang(event):
     return get_language("self", account_db=event.client.DB, global_db=client.DB)
 
 def _text(event):
-    argument = (event.pattern_match.group(1) or "").strip()
+    try:
+        argument = (event.pattern_match.group(1) or "").strip()
+    except (IndexError, AttributeError):
+        argument = ""
     if argument:
         return argument
     reply = getattr(event, "reply_message", None)
