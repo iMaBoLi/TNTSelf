@@ -75,7 +75,8 @@ async def link_info(event):
             text = f"🌐 **پیش‌نمایش وب‌سایت**\n\n📰 عنوان: {data['title'] or '—'}\n📝 توضیحات: {data['description'] or '—'}\n🔗 آدرس: {data['canonical']}"
         else:
             text = f"🌐 **WEB PAGE PREVIEW**\n\n📰 Title: {data['title'] or '—'}\n📝 Description: {data['description'] or '—'}\n🔗 Canonical: {data['canonical']}"
-        buttons = [[Button.url("🖼 Open Preview Image", data["image"])] ] if data["image"] else []
+        image_url = data["image"]
+        buttons = [[Button.url("🖼 Open Preview Image", image_url)]] if image_url and urlparse(image_url).scheme in ("http", "https") else []
         buttons.append([Button.url("🌍 Open Website", data["url"])])
         await event.edit(text[:3900], buttons=buttons)
     except Exception as exc:
