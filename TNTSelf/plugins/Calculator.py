@@ -43,7 +43,7 @@ def _evaluate(expression):
 
 async def _show(event, value):
     event.client.user.DB.set_key("CALCULATOR", value or "Empty")
-    title = "🧮 **TNT Calculator**" if value == "Empty" else "🧮 **Calculator**\n\nExpression: " + value
+    title = ("🧮 **ماشین‌حساب TNT**" if _fa(event) else "🧮 **TNT Calculator**") if value == "Empty" else (("🧮 **ماشین‌حساب**\n\nعبارت: ") if _fa(event) else ("🧮 **Calculator**\n\nExpression: ")) + value
     await event.edit(title, buttons=_buttons())
 
 @client.Command(command="Calc")
@@ -56,7 +56,7 @@ async def calculator(event):
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
     data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    text = "🧮 **TNT SELF CALCULATOR**\n\n" + ("Build an expression using the buttons." if data == "Empty" else "Expression: " + str(data))
+    fa = _fa(event)\n    text = ("🧮 **ماشین‌حساب TNT**\n\nبا دکمه‌ها عبارت بساز." if fa else "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("عبارت: " if fa else "Expression: ") + str(data))
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons())])
 
 @client.Callback(data=r"AddCalc:(.*)")
@@ -93,6 +93,6 @@ async def calculate(event):
         rendered = f"{result:.12g}" if isinstance(result, float) else str(result)
         event.client.user.DB.set_key("CALCULATOR_RESULT", rendered)
         event.client.user.DB.set_key("CALCULATOR", "Empty")
-        await event.edit("🧮 **Result**\n\nExpression: " + current + "\nResult: " + rendered, buttons=_buttons())
+        await event.edit(("🧮 **نتیجه محاسبه**\n\nعبارت: " if _fa(event) else "🧮 **CALCULATION RESULT**\n\nExpression: ") + current + ("\nنتیجه: " if _fa(event) else "\nResult: ") + rendered, buttons=_buttons())
     except Exception:
         await event.answer("عبارت نامعتبر یا ناامن است." if _fa(event) else "Invalid or unsafe expression.", alert=True)
