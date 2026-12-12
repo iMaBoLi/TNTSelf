@@ -45,3 +45,17 @@ async def usersplugin(event):
         Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="UsersHelp"),
     ]]
     await event.edit(text=gethelp(plugin, language), buttons=buttons)
+
+
+@client.Callback(data="Empty", onlysubs=False)
+async def help_empty(event):
+    await event.answer()
+
+
+@client.Callback(data="CloseHelp", onlysubs=False)
+async def usersclosehelp(event):
+    language = _language(event)
+    await event.edit(
+        "👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**"
+        if language == "fa" else "👋 **Help Center closed — see you soon!**"
+    )
