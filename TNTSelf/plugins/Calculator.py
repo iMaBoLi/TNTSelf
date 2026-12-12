@@ -95,6 +95,6 @@ async def calculate(event):
         rendered = f"{result:.12g}" if isinstance(result, float) else str(result)
         event.client.user.DB.set_key("CALCULATOR_RESULT", rendered)
         event.client.user.DB.set_key("CALCULATOR", "Empty")
-        await event.edit(("🧮 **نتیجه محاسبه**\n\nعبارت: " if _fa(event) else "🧮 **CALCULATION RESULT**\n\nExpression: ") + current + ("\nنتیجه: " if _fa(event) else "\nResult: ") + rendered, buttons=_buttons())
+        await event.edit(("🧮 **نتیجه محاسبه**\n\nعبارت: " if _fa(event) else "🧮 **CALCULATION RESULT**\n\nExpression: ") + current + ("\nنتیجه: " if _fa(event) else "\nResult: ") + rendered, buttons=_buttons(event))
     except Exception:
         await event.answer("عبارت نامعتبر یا ناامن است." if _fa(event) else "Invalid or unsafe expression.", alert=True)
