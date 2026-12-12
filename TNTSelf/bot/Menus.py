@@ -33,7 +33,7 @@ def main_menu(user_id):
     }
     label = labels[lang]
     menu = [
-        [Button.inline(label[0], data="WTF", color="blue")],
+        [Button.inline(label[0], data="WTF", color="blue")],\n        [Button.inline("⌘ مرکز دستورات" if lang == "fa" else "⌘ Command Center", data="BotCommands", color="blue")],
         [
             Button.inline(label[1], data="UsersHelp", color="blue"),
             Button.inline(label[2], data="ExpirePrice", color="blue"),
