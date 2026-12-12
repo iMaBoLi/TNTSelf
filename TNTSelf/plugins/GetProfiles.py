@@ -1,47 +1,31 @@
-from TNTSelf import client
-from telethon import functions, types
 import os
+from TNTSelf import client
 
-__NAME__ = "Get Profiles"
-__INFO__ = {
-    "Help": "To Get Profile Photos Of Users!",
-    "Commands": {
-        "{CMD}GProfiles": {
-            "Help": "To Get Profiles",
-            "Getid": "You Must Reply To User Or Input UserID/UserName"
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
+__NAME__="Get Profiles"
+__INFO__={"Help":"Retrieve profile photos and profile videos in manageable albums.","Help_fa":"دریافت تصاویر و ویدئوهای پروفایل در آلبوم‌های مرتب.","Commands":{"{CMD}GProfiles":{"Help":"Get profile media for a user.","Help_fa":"دریافت رسانه‌های پروفایل کاربر.","Getid":"Reply to a user or provide a user ID/username."}}}
+client.HELP.update({__NAME__:__INFO__})
 
-STRINGS = {
-    "not": "**{STR} The Profile Photos For** ( {} ) **Is Not Found!**",
-    "caption": "**{STR} The Profiles For** ( {} ) **Is Sended!**"
-}
-
-@client.Command(command="GProfiles", userid=True)
+@client.Command(command="GProfiles",userid=True)
 async def getprofiles(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.userid:
-        return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client.get_entity(event.userid)
-    mention = client.functions.mention(info)
-    photos = await event.client.get_profile_photos(event.userid)
-    if not photos:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(mention))
-    caption = client.getstrings(STRINGS)["caption"].format(mention)
-    pphs = []
-    videos = []
-    for ph in photos:
-        if ph.video_sizes:
-            vname = event.client.PATH + str(ph.id) + ".mp4"
-            await event.client.download_media(ph, vname)
-            pphs.append(vname)
-            videos.append(vname)
-        else:
-            pphs.append(ph)
-    for phs in client.functions.chunks(pphs, 9):
-        await event.respond(caption, file=phs)
-    for vid in videos:
-        os.remove(vid)
-    await event.delete()
+    if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
+    paths=[]
+    try:
+        user=await event.client.get_entity(event.userid)
+        photos=await event.client.get_profile_photos(user,limit=60)
+        if not photos: return await event.edit(f"برای {client.functions.mention(user)} تصویری پیدا نشد.")
+        caption=f"🖼 **رسانه‌های پروفایل {client.functions.mention(user)}**"
+        for photo in photos:
+            if getattr(photo,"video_sizes",None):
+                path=await event.client.download_media(photo,file=event.client.PATH)
+                if path: paths.append(path)
+            else: paths.append(photo)
+        for start in range(0,len(paths),9):
+            await event.client.send_file(event.chat_id,paths[start:start+9],caption=caption if start==0 else None)
+        await event.delete()
+    except Exception as exc: await event.edit("دریافت پروفایل ناموفق بود: "+str(exc)[:200])
+    finally:
+        for path in paths:
+            if isinstance(path,str) and os.path.isfile(path):
+                try: os.remove(path)
+                except OSError: pass
