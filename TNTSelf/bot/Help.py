@@ -1,58 +1,46 @@
 from telethon import Button
 from TNTSelf import client
-from TNTSelf.plugins.MainHelp import CATEGORYS, CEMOJIS, gethelp, main_menu_text
-from .Menus import back_menu
+from TNTSelf.plugins.MainHelp import (
+    CATEGORYS, CATEGORY_FA, CEMOJIS, gethelp, main_menu_text,
+    main_menu_buttons, category_buttons,
+)
+from TNTSelf.functions.i18n import get_language
 
 
-def usersgethelp(plugin):
-    return gethelp(plugin)
+def _language(event):
+    return get_language("bot", user_id=event.sender_id, global_db=client.DB)
 
 
 @client.Callback(data="UsersHelp", onlysubs=False)
 async def userscallhelp(event):
+    language = _language(event)
     user = await event.get_sender()
-    text = main_menu_text().format(client.functions.mention(user))
-    buttons = []
-    for category in CATEGORYS:
-        count = sum(len(row) for row in CATEGORYS[category])
-        label = f"{CEMOJIS.get(category, '📁')} {category} ({count})"
-        buttons.append(Button.inline(label, data=f"UsersGetCategory:{category}"))
-    rows = client.functions.chunker(buttons, [2, 1])
-    rows.append([Button.inline("↩️ Back", data="BackBotMenu")])
-    await event.edit(text=text, buttons=rows)
+    text = main_menu_text(language, client.functions.mention(user))
+    await event.edit(text=text, buttons=main_menu_buttons(language))
 
 
 @client.Callback(data=r"UsersGetCategory:(.+)", onlysubs=False)
 async def usersgetcategory(event):
+    language = _language(event)
     category = event.data_match.group(1).decode("utf-8")
     if category not in CATEGORYS:
-        return await event.answer("Category not found.", alert=True)
-    buttons = []
-    for row in CATEGORYS[category]:
-        row_buttons = []
-        for plugin in row:
-            if plugin in client.HELP:
-                row_buttons.append(Button.inline(
-                    f"• {plugin} •",
-                    data=f"UsersGetHelp:{plugin}:{category}",
-                ))
-        if row_buttons:
-            buttons.append(row_buttons)
-    buttons.append([Button.inline("↩️ Back", data="UsersHelp")])
-    await event.edit(
-        text=f"{CEMOJIS.get(category, '📁')} **{category}**\n\nSelect a plugin:",
-        buttons=buttons,
-    )
+        return await event.answer("دسته‌بندی پیدا نشد." if language == "fa" else "Category not found.", alert=True)
+    buttons, page, total = category_buttons(category, 1, language, prefix="UsersGetHelp")
+    label = CATEGORY_FA.get(category, category) if language == "fa" else category
+    text = f"📚 **{label}**\n\n📍 {page}/{total}\n\n" + ("یک پلاگین را انتخاب کنید:" if language == "fa" else "Select a plugin:")
+    buttons.append([Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="UsersHelp")])
+    await event.edit(text=text, buttons=buttons)
 
 
 @client.Callback(data=r"UsersGetHelp:([^:]+):(.+)", onlysubs=False)
 async def usersplugin(event):
+    language = _language(event)
     plugin = event.data_match.group(1).decode("utf-8")
     category = event.data_match.group(2).decode("utf-8")
     if plugin not in client.HELP:
-        return await event.answer("Help for this plugin is currently unavailable.", alert=True)
+        return await event.answer("راهنمای این پلاگین در دسترس نیست." if language == "fa" else "Plugin help is unavailable.", alert=True)
     buttons = [[
-        Button.inline("↩️ Back", data=f"UsersGetCategory:{category}"),
-        Button.inline("🏠 Home", data="UsersHelp"),
+        Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"UsersGetCategory:{category}"),
+        Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="UsersHelp"),
     ]]
-    await event.edit(text=usersgethelp(plugin), buttons=buttons)
+    await event.edit(text=gethelp(plugin, language), buttons=buttons)
