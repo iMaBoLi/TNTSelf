@@ -76,7 +76,7 @@ async def _command_center(event, edit=False):
             "│  ⌘ /commands  — نمایش این پنل",
         ]
         if admin:
-            lines.append("│  🛡 /panel  — پنل مدیریت و خروجی دیتابیس")
+            lines += ["│  🛡 /panel  — پنل مدیریت و خروجی دیتابیس", "│  ♻️ /reload  — بارگذاری مجدد پلاگین‌ها", "│  👤 /user  — مدیریت کاربران"]
         lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 دستورات مدیریتی فقط برای مدیران نمایش داده می‌شوند."]
         back, admin_label = "↩️ بازگشت", "🛠 باز کردن پنل مدیریت"
     else:
@@ -89,7 +89,7 @@ async def _command_center(event, edit=False):
             "│  ⌘ /commands  — Open this command panel",
         ]
         if admin:
-            lines.append("│  🛡 /panel  — Admin panel and database exports")
+            lines += ["│  🛡 /panel  — Admin panel and database exports", "│  ♻️ /reload  — Reload bot modules", "│  👤 /user  — User management"]
         lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 Administrative commands are visible to admins only."]
         back, admin_label = "↩️ Back", "🛠 Open Admin Console"
     buttons = []
