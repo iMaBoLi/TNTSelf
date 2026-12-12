@@ -142,6 +142,14 @@ BOT_TRANSLATIONS = {
     "⏳ Reloading modules...": "⏳ در حال بارگذاری مجدد ماژول‌ها...",
     "⚠️ Reload completed, but {count} module(s) failed. Details were sent to the log group.": "⚠️ بارگذاری مجدد انجام شد، اما {count} ماژول با خطا مواجه شدند. جزئیات به گروه گزارش ارسال شد."
 
+
+    "📦 **Install Self**\\n\\nChoose how you want to connect your Telegram account.": "📦 **نصب سلف‌بات**\\n\\nروش اتصال حساب تلگرام را انتخاب کنید.",
+    "📱 Login with phone number": "📱 ورود با شماره تلفن",
+    "🔐 Import an existing StringSession": "🔐 واردکردن سشن قبلی",
+    "📎 Send your existing StringSession as a text file or paste it here.\\n\\nThe session must belong to the verified phone number on this account. Send /cancel to stop.": "📎 فایل متنی StringSession را ارسال کنید یا متن آن را اینجا بفرستید.\\n\\nسشن باید متعلق به شماره تلفن تأییدشده همین حساب باشد. برای لغو /cancel را ارسال کنید.",
+    "❌ The session is invalid, unauthorized, or does not match your verified phone number.": "❌ سشن نامعتبر است، مجوز فعال ندارد یا با شماره تلفن تأییدشده شما مطابقت ندارد.",
+    "❌ Send a text session file or paste a valid StringSession.": "❌ فایل متنی سشن را ارسال کنید یا یک StringSession معتبر وارد کنید.",
+    "⚠️ **Your subscription has expired. Self has been stopped and removed from the server. Your Telegram session remains valid.**": "⚠️ **اشتراک شما به پایان رسید و سلف‌بات از سرور متوقف و حذف شد. نشست تلگرام شما همچنان معتبر است.**",
 }
 
 
