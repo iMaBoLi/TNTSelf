@@ -58,3 +58,50 @@ async def getfavcmds(event):
     await event.respond(client.getstrings(STRINGS)["favcmds"].format(
         commands=text or "No commands have been recorded yet."
     ))
+
+
+@client.Callback(data="BotCommands", onlysubs=False)
+async def bot_commands(event):
+    from TNTSelf.functions.i18n import get_language
+    user_id = int(event.sender_id or 0)
+    language = get_language("bot", user_id=user_id, global_db=client.DB)
+    admin = user_id in client.ADMINS
+    if language == "fa":
+        lines = [
+            "╭━━━〔 ✦ TNT SELF ・ COMMAND CENTER 〕━━━╮",
+            "│",
+            "│  🚀 /start  — شروع و ورود به ربات",
+            "│  🆔 /id  — نمایش شناسه تلگرام",
+            "│  ⚙️ /setting  — تنظیمات زبان و منطقه زمانی",
+        ]
+        if admin:
+            lines.append("│  🛡 /panel  — پنل مدیریت و خروجی دیتابیس")
+        lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 دستورات مدیریتی فقط برای مدیران نمایش داده می‌شوند."]
+        back, admin_label = "↩️ بازگشت", "🛠 باز کردن پنل مدیریت"
+    else:
+        lines = [
+            "╭━━━〔 ✦ TNT SELF ・ COMMAND CENTER 〕━━━╮",
+            "│",
+            "│  🚀 /start  — Start and unlock the manager",
+            "│  🆔 /id  — Show your Telegram ID",
+            "│  ⚙️ /setting  — Language and time-zone settings",
+        ]
+        if admin:
+            lines.append("│  🛡 /panel  — Admin panel and database exports")
+        lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 Administrative commands are visible to admins only."]
+        back, admin_label = "↩️ Back", "🛠 Open Admin Console"
+    buttons = []
+    if admin:
+        buttons.append([Button.inline(admin_label, data="OpenAdminPanel", color="red")])
+    buttons.append([Button.inline("📘 Help Center" if language == "en" else "📘 مرکز راهنما", data="UsersHelp")])
+    buttons.append([Button.inline(back, data="BackBotMenu")])
+    await event.edit("\n".join(lines), buttons=buttons)
+
+
+@client.Callback(data="OpenAdminPanel", onlysubs=False, onlyadmins=True)
+async def open_admin_panel(event):
+    from .Menus import panel_menu
+    from TNTSelf.functions.i18n import get_language
+    language = get_language("bot", user_id=event.sender_id, global_db=client.DB)
+    title = "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nدسترسی مدیریتی تأیید شد." if language == "fa" else "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nAdministrator access verified."
+    await event.edit(title, buttons=panel_menu() + [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="BackBotMenu")]])
