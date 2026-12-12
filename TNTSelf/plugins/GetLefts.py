@@ -1,50 +1,25 @@
+from datetime import datetime, timedelta, timezone
 from TNTSelf import client
-from telethon import functions, types
-from datetime import datetime
 
-__NAME__ = "Get Lefts"
-__INFO__ = {
-    "Help": "To Get Last Lefted Users!",
-    "Commands": {
-        "{CMD}GetLefts": {
-            "Help": "Get Last Lefts",
-            "Getid": "You Must Send In Chat Or Input ChatID/UserName"
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
+__NAME__="Get Lefts"
+__INFO__={"Help":"List recent leave and kick actions from a chat admin log.","Help_fa":"نمایش خروج‌ها و اخراج‌های اخیر از گزارش مدیریتی.","Commands":{"{CMD}GetLefts":{"Help":"Get up to 30 recent leave events.","Help_fa":"نمایش حداکثر ۳۰ خروج اخیر.","Getid":"Run in a group or provide a chat ID/username."}}}
+client.HELP.update({__NAME__:__INFO__})
 
-STRINGS = {
-    "notacs": "**{STR} You Do Not Have Access To Get Recent Actions!**",
-    "notusers": "**{STR} The Last Lefted Users In {}** ( {} ) **Is Not Founded!**",
-    "users": "**{STR} Last Lefted Users:**\n\n**{STR} {}:** ( {} )\n\n",
-}
-
-@client.Command(command="GetLefts", chatid=True)
-async def chatstats(event):
+@client.Command(command="GetLefts",chatid=True)
+async def getlefts(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.chatid:
-        return await event.edit(client.STRINGS["chat"]["all"])
-    cinfo = await event.client.get_entity(event.chatid)
-    if not event.checkAdmin(chat=cinfo):
-        return await event.edit(client.getstrings(STRINGS)["notacs"])
-    ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
-    cmention = client.functions.mention(cinfo, custom=cinfo.title)
-    leftusers = []
-    nowday = datetime.now().day
-    async for log in event.client.iter_admin_log(event.chatid, leave=True):
-        logday = log.date.day
-        if logday < (nowday - 2): break
-        sender = await event.client.get_entity(log.user_id)
-        sender.lefttime = client.functions.convert_time(datetime.now().timestamp() - log.date.timestamp())
-        leftusers.append(sender)
-        if len(leftusers) == 20: break
-    if not leftusers:
-        return await event.edit(client.getstrings(STRINGS)["notusers"].format(ctype, cmention))
-    text = client.getstrings(STRINGS)["users"].format(ctype, cmention)
-    row = 1
-    for juser in leftusers:
-        mention = client.functions.mention(juser)
-        text += f"**{row}:** ( {mention} - `{juser.id}` ) [ `{juser.lefttime} Ago` ]\n"
-        row += 1
-    await event.edit(text)
+    if not event.chatid: return await event.edit(client.STRINGS["chat"]["all"])
+    try:
+        chat=await event.client.get_entity(event.chatid)
+        if not event.checkAdmin(chat=chat): return await event.edit("برای مشاهده گزارش خروج‌ها باید مدیر این گفتگو باشی.")
+        cutoff=datetime.now(timezone.utc)-timedelta(days=7)
+        rows=[]
+        async for log in event.client.iter_admin_log(event.chatid,leave=True):
+            if log.date and log.date.replace(tzinfo=timezone.utc)<cutoff: break
+            try: user=await event.client.get_entity(log.user_id)
+            except Exception: continue
+            age=client.functions.convert_time((datetime.now(timezone.utc)-log.date.replace(tzinfo=timezone.utc)).total_seconds()) if log.date else "?"
+            rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} قبل")
+            if len(rows)>=30: break
+        await event.edit(f"🚪 **خروج‌های اخیر · {getattr(chat,'title','Chat')}**\n\n"+("\n".join(rows) if rows else "در بازهٔ اخیر موردی ثبت نشده است."))
+    except Exception as exc: await event.edit("خطا در دریافت گزارش: "+str(exc)[:180])
