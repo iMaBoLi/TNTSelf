@@ -115,7 +115,7 @@ def _qualities(info):
 
 
 async def _download(url, path, event):
-    await asyncio.to_thread(client.functions.download_file, url, path, event=event)
+    await client.functions.download_file(url, path, event=event)
 
 
 async def _open_picker(event, video_id):
@@ -144,7 +144,7 @@ async def aparat_picker(event):
     chat_id, video_id = event.pattern_match.group(1), event.pattern_match.group(2)
     info = await asyncio.to_thread(_info, video_id)
     if not info:
-        return await event.answer([], switch_pm="Video unavailable", switch_pm_param="start")
+        return await event.answer([event.builder.article("Aparat", text=client.getstrings(STRINGS)["invalid"])])
     token = secrets.token_hex(5)
     thumb = os.path.join(event.client.user.PATH, f"aparat-{token}.jpg")
     try:
@@ -156,7 +156,7 @@ async def aparat_picker(event):
             label = quality.upper()
             buttons.append(Button.inline(f"⬇️ {label}", data=f"DownAparat:{chat_id}:{video_id}:{quality}"))
         rows = list(client.functions.chunks(buttons, 2)) if buttons else []
-        rows.append([Button.inline("↗️ Open Aparat", url=f"https://www.aparat.com/v/{video_id}")])
+        rows.append([Button.url("↗️ Open Aparat", f"https://www.aparat.com/v/{video_id}")])
         if thumb and os.path.exists(thumb):
             result = event.builder.photo(thumb, text=_caption(info), buttons=rows)
         else:
