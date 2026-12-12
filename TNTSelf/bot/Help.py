@@ -16,7 +16,7 @@ async def userscallhelp(event):
     language = _language(event)
     user = await event.get_sender()
     text = main_menu_text(language, client.functions.mention(user))
-    await event.edit(text=text, buttons=main_menu_buttons(language, category_prefix="UsersGetCategory"))
+    await event.edit(text=text, buttons=main_menu_buttons(language, category_prefix="UsersGetCategory", close_callback="UsersCloseHelp"))
 
 
 @client.Callback(data=r"UsersGetCategory:([^:]+)(?::(\d+))?", onlysubs=False)
@@ -47,12 +47,12 @@ async def usersplugin(event):
     await event.edit(text=gethelp(plugin, language), buttons=buttons)
 
 
-@client.Callback(data="Empty", onlysubs=False)
+@client.Callback(data="UsersHelpEmpty", onlysubs=False)
 async def help_empty(event):
     await event.answer()
 
 
-@client.Callback(data="CloseHelp", onlysubs=False)
+@client.Callback(data="UsersCloseHelp", onlysubs=False)
 async def usersclosehelp(event):
     language = _language(event)
     await event.edit(
