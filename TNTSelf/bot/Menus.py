@@ -41,6 +41,8 @@ def main_menu(user_id):
         [Button.inline(label[3], data="BuyExpire", color="green")],
         [Button.inline(label[4].format(convert_expire(expires)), data="BotEmpty:expire", color="blue")],
     ]
+    if int(user_id) in client.ADMINS:
+        menu.append([Button.inline("🛡 پنل مدیریت" if lang == "fa" else "🛡 Admin Console", data="OpenAdminPanel", color="red")])
     if running:
         menu.extend([
             [Button.inline(SEPARATOR, data="BotEmpty:separator")],
@@ -103,19 +105,26 @@ def back_menu(user_id=None):
 
 
 def selfinfo_menu(user_id):
+    language = get_language("bot", user_id=user_id, global_db=client.DB)
+    labels = ["🔐 سشن کاربر", "🤖 سشن ربات اختصاصی", "⭐ دستورهای برتر", "🗂 دیتابیس کاربر"] if language == "fa" else ["🔐 User Session", "🤖 Custom Bot Session", "⭐ Top Commands", "🗂 User Database"]
     return [
-        [Button.inline("🔐 User Session", data=f"GetSessionString:{user_id}")],
-        [Button.inline("🤖 Custom Bot Session", data=f"GetBotSessionString:{user_id}")],
-        [Button.inline("⭐ Top Commands", data=f"GetFavCmds:{user_id}")],
-        [Button.inline("🗂 User Database", data=f"GetSelfDB:{user_id}")],
+        [Button.inline(labels[0], data=f"GetSessionString:{user_id}")],
+        [Button.inline(labels[1], data=f"GetBotSessionString:{user_id}")],
+        [Button.inline(labels[2], data=f"GetFavCmds:{user_id}")],
+        [Button.inline(labels[3], data=f"GetSelfDB:{user_id}")],
     ]
 
 
-def panel_menu():
+def panel_menu(user_id=None):
+    language = get_language("bot", user_id=user_id, global_db=client.DB)
+    if language == "fa":
+        labels = ["👥 کاربران و نشست‌ها", "🗂 خروجی دیتابیس", "⭐ دستورهای پرکاربرد"]
+    else:
+        labels = ["👥 Users & Sessions", "🗂 Database Export", "⭐ Popular Commands"]
     return [
-        [Button.inline("👥 Users & Sessions", data="GetSELFS")],
-        [Button.inline("🗂 Database Export", data="GetDATABASE")],
-        [Button.inline("⭐ Popular Commands", data="GetFAVCMDS")],
+        [Button.inline(labels[0], data="GetSELFS")],
+        [Button.inline(labels[1], data="GetDATABASE")],
+        [Button.inline(labels[2], data="GetFAVCMDS")],
     ]
 
 
