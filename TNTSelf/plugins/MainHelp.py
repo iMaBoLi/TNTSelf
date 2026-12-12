@@ -200,7 +200,7 @@ def search_results(query, language="en"):
     for name in matches:
         category = search_category(name) or "Setting"
         buttons.append([Button.inline("• " + name + " •", data=f"GetHelp:{name}:{category}:1", color="blue")])
-    buttons.append([Button.inline("بستن" if language == "fa" else "Close", data="CloseHelp", color="red")])
+    buttons.append([Button.inline("بستن" if language == "fa" else "Close", data=close_callback, color="red")])
     heading = "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**"
     return heading + "\n\n" + query + "\n" + str(len(matches)) + " results", buttons
 
@@ -209,7 +209,7 @@ def main_menu_text(language="en", mention=""):
         return f"🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n📦 **{total_plugins_count()}** پلاگین  ·  🗂 **{total_categories_count()}** دسته  ·  ⌨️ **{total_commands_count()}** دستور\n\n✨ برای شروع یک دسته را انتخاب کنید:"
     return f"🌌 **TNT SELF ・ HELP CENTER**\n\n👤 {mention}\n📦 **{total_plugins_count()}** Plugins ・ 🗂 **{total_categories_count()}** Categories ・ ⌨️ **{total_commands_count()}** Commands\n\n✨ Choose a category below to explore:"
 
-def main_menu_buttons(language="en", category_prefix="GetCategory"):
+def main_menu_buttons(language="en", category_prefix="GetCategory", close_callback="CloseHelp"):
     buttons = []
     for category, groups in CATEGORYS.items():
         count = sum(1 for row in groups for name in row if name in client.HELP)
@@ -232,7 +232,7 @@ def category_buttons(category, page, language="en", prefix="GetHelp"):
     if total > 1:
         if page > 1:
             nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=(f"GetCategory:{category}:{page-1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page-1}")))
-        nav.append(Button.inline(f"📄 {page}/{total}", data="Empty"))
+        nav.append(Button.inline(f"📄 {page}/{total}", data=("Empty" if prefix == "GetHelp" else "UsersHelpEmpty"))
         if page < total:
             nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=(f"GetCategory:{category}:{page+1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page+1}")))
     if nav:
@@ -310,3 +310,8 @@ async def getplugin(event):
 async def closehelp(event):
     language = _self_language(event)
     await event.edit("👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**" if language == "fa" else "👋 **Help Center closed — see you soon!**")
+
+
+@client.Callback(data="Empty")
+async def help_empty(event):
+    await event.answer()
