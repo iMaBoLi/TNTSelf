@@ -15,12 +15,13 @@ BUTTONS = {"𝟭":"1","𝟮":"2","𝟯":"3","𝟰":"4","𝟱":"5","𝟲":"6","�
 def _fa(event):
     return get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
 
-def _buttons():
+def _buttons(event=None):
+    fa = _fa(event) if event is not None else False
     rows = [[Button.inline("🧹", data="ClearCalc"), Button.inline("⌫", data="DelCalc")]]
     rows += [[Button.inline(op, data=f"AddCalc:{op}") for op in OPERS]]
     rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "(", ")"]]]
     rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[i:i+3]] for i in range(0, len(NUMS), 3)]
-    rows += [[Button.inline("🟰 Calculate", data="CalcRes")]]
+    rows += [[Button.inline("🟰 محاسبه" if fa else "🟰 Calculate", data="CalcRes")]]
     return rows
 
 def _evaluate(expression):
@@ -44,7 +45,7 @@ def _evaluate(expression):
 async def _show(event, value):
     event.client.user.DB.set_key("CALCULATOR", value or "Empty")
     title = ("🧮 **ماشین‌حساب TNT**" if _fa(event) else "🧮 **TNT Calculator**") if value == "Empty" else (("🧮 **ماشین‌حساب**\n\nعبارت: ") if _fa(event) else ("🧮 **Calculator**\n\nExpression: ")) + value
-    await event.edit(title, buttons=_buttons())
+    await event.edit(title, buttons=_buttons(event))
 
 @client.Command(command="Calc")
 async def calculator(event):
@@ -58,7 +59,7 @@ async def inline_calculator(event):
     data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
     fa = _fa(event)
     text = ("🧮 **ماشین‌حساب TNT**\n\nبا دکمه‌ها عبارت بساز." if fa else "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("عبارت: " if fa else "Expression: ") + str(data))
-    await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons())])
+    await event.answer([event.builder.article("ماشین‌حساب TNT" if fa else "TNT Self · Calculator", text=text, buttons=_buttons(event))])
 
 @client.Callback(data=r"AddCalc:(.*)")
 async def add_calculator(event):
