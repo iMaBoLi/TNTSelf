@@ -81,10 +81,10 @@ def _caption(product):
     lines = [
         f"🛍 **{title[:180]}**",
         f"🆔 **کد کالا:** `{product_id}`",
-        f"💰 **قیمت:** {selling:,} تومان" if selling else "💰 **قیمت:** ناموجود/اعلام‌نشده",
+        f"💰 **قیمت:** {selling:,} ریال" if selling else "💰 **قیمت:** ناموجود/اعلام‌نشده",
     ]
     if original > selling > 0:
-        lines.append(f"🏷 **قیمت قبل:** {original:,} تومان · 🔻 **تخفیف:** {discount}%")
+        lines.append(f"🏷 **قیمت قبل:** {original:,} ریال · 🔻 **تخفیف:** {discount}%")
     lines.extend([
         f"⭐ **امتیاز:** {rate} · **تعداد نظر:** {count}",
         f"🏪 **فروشنده:** {seller_name}",
