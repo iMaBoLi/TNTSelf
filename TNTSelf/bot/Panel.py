@@ -32,7 +32,7 @@ async def _send_json(event, filename, data, caption):
 
 @client.BotCommand(pattern=r"/panel", onlyadmins=True)
 async def botpanel(event):
-    await event.reply(client.getstrings(STRINGS)["panel"], buttons=panel_menu())
+    await event.reply(client.getstrings(STRINGS)["panel"], buttons=panel_menu(event.sender_id))
 
 
 @client.Callback(data="GetSELFS", onlysubs=False, onlyadmins=True)
@@ -104,4 +104,4 @@ async def open_admin_panel(event):
     from TNTSelf.functions.i18n import get_language
     language = get_language("bot", user_id=event.sender_id, global_db=client.DB)
     title = "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nدسترسی مدیریتی تأیید شد." if language == "fa" else "🛡 **TNT SELF ・ ADMIN CONSOLE**\\n\\nAdministrator access verified."
-    await event.edit(title, buttons=panel_menu() + [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="BackBotMenu")]])
+    await event.edit(title, buttons=panel_menu(event.sender_id) + [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="BackBotMenu")]])
