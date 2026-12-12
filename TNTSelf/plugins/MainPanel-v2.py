@@ -9,9 +9,6 @@ __INFO__ = {
         "{CMD}Panel": {
             "Help": "To Get Panel"
         },
-        "{CMD}PanelPv": {
-            "Help": "To Get Panel In Your Saved Message"
-        }
     }
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -263,16 +260,8 @@ def _grp(event, *idx):
 async def panel(event):
     await event.edit(client.STRINGS["wait"])
     chatid = event.chat_id
-    res = await event.client.inline_query(client.bot.me.username, f"Panel:{chatid}:1")
+    res = await event.client.inline_query(client.bot.me.username, f"Panel:{chatid}:0")
     await res[0].click(event.chat_id)
-    await event.delete()
-
-@client.Command(command="PanelPv")
-async def panelpv(event):
-    await event.edit(client.STRINGS["wait"])
-    chatid = event.chat_id
-    res = await event.client.inline_query(client.bot.me.username, f"Panel:{chatid}:1")
-    await res[0].click(event.client.me.id)
     await event.delete()
 
 @client.Inline(pattern=r"Panel:(.*):(.*)")
