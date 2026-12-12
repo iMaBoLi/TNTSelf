@@ -1,37 +1,29 @@
-from TNTSelf import client
+import asyncio
 from googlesearch import search as GSearch
+from TNTSelf import client
+from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Google Search"
-__INFO__ = {
-    "Help": "To Search Your Text On Google!",
-    "Commands": {
-        "{CMD}SGoogle <Text>": {
-            "Help": "Search On Google!",
-            "Input": {
-                "<Text>": "Text For Search"
-            }
-        }
-    }
-}
+__INFO__ = {"Help": "Search the web and return concise, clickable results.", "Help_fa": "جستجوی وب و نمایش نتایج کوتاه و قابل کلیک.", "Commands": {"{CMD}SGoogle <Text>": {"Help": "Search Google for a query.", "Help_fa": "جستجوی عبارت در گوگل."}}}
 client.HELP.update({__NAME__: __INFO__})
 
-STRINGS = {
-    "notsearch": "**{STR} The Google Search For** ( `{}` ) **Is Not Founded!**",
-    "getsearch": "**{STR} Google Search For:** ( `{}` )\n\n",
-}
+def _search(query):
+    return [{"title": item.title or item.url, "url": item.url, "description": item.description or ""} for item in GSearch(query, advanced=True, num_results=8)]
 
-@client.Command(command="SGoogle (.*)")
-async def googlesearch(event):
+@client.Command(command=r"SGoogle\s+(.+)", limitCmd=8)
+async def google_search(event):
+    query = event.pattern_match.group(1).strip()
     await event.edit(client.STRINGS["wait"])
-    query = str(event.pattern_match.group(1))
-    Gsearch = GSearch(query, advanced=True, num_results=10)
-    text = client.getstrings(STRINGS)["getsearch"].format(query)
-    row = 1
-    for result in Gsearch:
-        title = f"[{result.title}]({result.url})"
-        description = result.description if len(result.description) <= 200 else result.description[:200] + " ..."
-        text += f"**{row} -** {title}\n( `{description}` )\n\n"
-        row += 1
-    if row == 1:
-        return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
-    await event.edit(text)
+    try:
+        results = await asyncio.to_thread(_search, query)
+        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
+        if not results: return await event.edit("نتیجه‌ای پیدا نشد." if fa else "No results found.")
+        lines = ["🔎 **نتایج جستجو**" if fa else "🔎 **WEB SEARCH RESULTS**", ""]
+        for index, item in enumerate(results, 1):
+            lines.append(f"{index}. [{item['title']}]({item['url']})")
+            if item["description"]: lines.append(item["description"].replace("\n", " ")[:220])
+            lines.append("")
+        await event.edit("\n".join(lines)[:3900], link_preview=False)
+    except Exception as exc:
+        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
+        await event.edit(("خطا در جستجو: " if fa else "Search failed: ") + str(exc)[:180])
