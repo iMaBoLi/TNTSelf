@@ -69,6 +69,8 @@ async def _send_session_file(user_id, session_string):
 
 async def _activate_session(user_id, session_string, verified_phone):
     """Validate ownership, persist the session and start its Self runtime."""
+    if not _eligible(user_id):
+        raise PermissionError("An active subscription is required to install Self.")
     temp = TelegramClient(StringSession(session_string), config.APIID, config.APIHASH, loop=client.LOOP)
     try:
         await temp.connect()
