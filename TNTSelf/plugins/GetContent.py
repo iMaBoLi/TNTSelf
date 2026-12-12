@@ -1,56 +1,33 @@
+import re
 from TNTSelf import client
-import os
 
-__NAME__ = "Get Content"
-__INFO__ = {
-    "Help": "To Get Content With Telegram Link!",
-    "Commands": {
-        "{CMD}GetContent <Link>": {
-            "Help": "To Get Content",
-            "Input": {
-                "<Name>": "Telegram Post Link"
-            }
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
+__NAME__="Get Content"
+__INFO__={"Help":"Fetch a Telegram post by public or private message link, including media.","Help_fa":"دریافت پیام و رسانه از لینک عمومی یا خصوصی تلگرام.","Commands":{"{CMD}GetContent <Link>":{"Help":"Fetch a Telegram post.","Help_fa":"دریافت پست تلگرام.","Input":{"<Link>":"t.me/channel/123 or t.me/c/123/456"}}}}
+client.HELP.update({__NAME__:__INFO__})
 
-STRINGS = {
-    "notcon": "**{STR} The Telegram Content In Link** ( `{}` ) **Is Not Founded!**",
-}
-
-@client.Command(command="GetContent (.*)")
+@client.Command(command=r"GetContent\s+(https?://\S+)")
 async def getcontent(event):
     await event.edit(client.STRINGS["wait"])
-    link = event.pattern_match.group(1)
-    chatid = str(link.split("/")[-2])
-    msgid = link.split("/")[-1]
-    if chatid.isdigit():
-        if "-100" not in chatid:
-            chatid = f"-100{chatid}"
-        chatid = int(chatid)
+    url=event.pattern_match.group(1).rstrip(").,]")
+    m=re.search(r"(?:t\.me|telegram\.me)/(?:c/)?([^/?]+)/([0-9]+)",url)
+    if not m: return await event.edit("لینک پیام تلگرام معتبر نیست.")
+    peer,msgid=m.group(1),int(m.group(2))
+    if peer.isdigit(): peer=int("-100"+peer) if not str(peer).startswith("-100") else int(peer)
     try:
-        getmsg = await event.client.get_messages(chatid, ids=int(msgid))
-    except:
-        return await event.edit(client.getstrings(STRINGS)["notcon"].format(link))
-    if not getmsg:
-        return await event.edit(client.getstrings(STRINGS)["notcon"].format(link))
-    try:
-        await event.respond(getmsg)
-        await event.delete()
-    except:
-        if getmsg.media:
-            if getmsg.file.size > client.MAX_SIZE:
+        msg=await event.client.get_messages(peer,ids=msgid)
+        if not msg: return await event.edit("پیام پیدا نشد یا به آن دسترسی ندارم.")
+        try:
+            await event.client.send_message(event.chat_id,msg)
+        except Exception:
+            if not msg.media: raise
+            if msg.file and msg.file.size and msg.file.size>client.MAX_SIZE:
                 return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
-            callback = event.progress(download=True)
-            file = await getmsg.download_media(event.client.PATH, progress_callback=callback)
-            attributes = None
-            if hasattr(getmsg.media, "document") and hasattr(getmsg.media.document, "attributes"):
-                attributes = attributes
-            callback = event.progress(upload=True)
-            upfile = await event.client.upload_file(file, progress_callback=callback)
-            await event.client.send_file(event.chat_id, upfile, caption=getmsg.text, attributes=attributes)
-            os.remove(file)
-        else:
-            await event.respond(getmsg.text)
+            path=await msg.download_media(file=event.client.PATH,progress_callback=event.progress(download=True))
+            try:
+                await event.client.send_file(event.chat_id,path,caption=(msg.message or "")[:1024],supports_streaming=True,progress_callback=event.progress(upload=True))
+            finally:
+                import os
+                if path and os.path.exists(path): os.remove(path)
         await event.delete()
+    except Exception as exc:
+        await event.edit("دریافت پیام ناموفق بود: "+str(exc)[:220])
