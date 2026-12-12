@@ -1,136 +1,46 @@
+from telethon import events
 from TNTSelf import client
-from telethon import events, functions
 from .Variebels import add_items
-import random
-
-__NAME__ = "GoodBy"
-__INFO__ = {
-    "Help": "To Manage Auto GoodBy In The Chats!",
-    "Commands": {
-        "{CMD}Goodby <On-Off>": {
-            "Help": "To Turn On-Off Goodby Message"
-        },
-        "{CMD}SetGoodby": {
-            "Help": "To Set Goodby Message",
-            "Reply": [
-                "Message",
-                "Media"
-            ],
-            "Vars": [
-                "TIME",
-                "DATE",
-                "HEART",
-                "NAME",
-                "MENTION",
-                "USERNAME",
-                "TITLE",
-                "CHATUSERNAME",
-                "COUNT"
-            ]
-        },
-        "{CMD}DelGoodby": {
-            "Help": "To Delete Goodby Message"
-        },
-        "{CMD}GetGoodby": {
-            "Help": "To Getting Goodby Message"
-        },
-        "{CMD}GoodbyList": {
-            "Help": "To Getting Goodby List"
-        },
-        "{CMD}CleanGoodbyList": {
-            "Help": "To Cleaning Goodby List"
-        }
-    }
-}
-client.HELP.update({__NAME__: __INFO__})
-
-STRINGS = {
-    "change": "**{STR} The GoodBy Mode Has Been {}!**",
-    "setgoodby": "**{STR} The GoodBy Message For This Chat Has Been Saved!**",
-    "notsave": "**{STR} The GoodBy Message For This Chat Is Not Saved!**",
-    "delgoodby": "**{STR} The GoodBy Message For This Chat Has Been Removed!**",
-    "empty": "**{STR} The GoodBy List Is Empty!**",
-    "list": "**{STR} The GoodBy List:**\n\n",
-    "aempty": "**{STR} The GoodBy List Is Already Empty**",
-    "clean": "**{STR} The GoodBy List Has Been Cleaned!**"
-}
-
-@client.Command(command="GoodBy (On|Off)")
-async def goodbymode(event):
-    await event.edit(client.STRINGS["wait"])
-    change = event.pattern_match.group(1).upper()
-    event.client.DB.set_key("GOODBY_MODE", change)
-    showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
-    await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
-
-@client.Command(command="SetGoodBy")
-async def setgoodby(event):
-    await event.edit(client.STRINGS["wait"])
-    if not event.is_group:
-        return await event.edit(client.STRINGS["only"]["Group"])
-    if reply:= event.checkReply():
-        return await event.edit(reply)
-    goodbys = event.client.DB.get_key("GOODBY_CHATS") or {}
-    info = await event.reply_message.save()
-    goodbys.update({event.chat_id: info})
-    event.client.DB.set_key("GOODBY_CHATS", goodbys)
-    await event.edit(client.getstrings(STRINGS)["setgoodby"])
-    
-@client.Command(command="DelGoodBy")
-async def delgoodby(event):
-    await event.edit(client.STRINGS["wait"])
-    if not event.is_group:
-        return await event.edit(client.STRINGS["only"]["Group"])
-    goodbys = event.client.DB.get_key("GOODBY_CHATS") or {}
-    if event.chat_id not in goodbys:
-        return await event.edit(client.getstrings(STRINGS)["notsave"])  
-    del goodbys[event.chat_id]
-    event.client.DB.set_key("GOODBY_CHATS", goodbys)
-    await event.edit(client.getstrings(STRINGS)["delgoodby"])
- 
+__NAME__="GoodBy"
+__INFO__={"Help":"Configure per-chat goodbye templates with dynamic placeholders.","Help_fa":"تنظیم پیام خداحافظی گروه با متغیرهای پویا.","Commands":{"{CMD}Goodby <On-Off>":{"Help":"Enable or disable automatic goodbye."},"{CMD}SetGoodby":{"Help":"Save replied message or media as template.","Reply":["Message","Media"]},"{CMD}DelGoodby":{"Help":"Remove this chat template."},"{CMD}GetGoodby":{"Help":"Preview saved template."},"{CMD}GoodByList":{"Help":"List configured chats."},"{CMD}CleanGoodbyList":{"Help":"Remove all templates."}}}
+client.HELP.update({__NAME__:__INFO__})
+@client.Command(command=r"Goodby\s+(On|Off)")
+async def mode(e):
+ v=e.pattern_match.group(1).upper();e.client.DB.set_key("GOODBY_MODE",v);await e.edit("👋 خداحافظی خودکار: **"+("فعال" if v=="ON" else "غیرفعال")+"**")
+@client.Command(command="SetGoodby")
+async def setmsg(e):
+ if not e.is_group:return await e.edit(client.STRINGS["only"]["Group"])
+ if not e.reply_message:return await e.edit("روی پیام یا رسانه موردنظر ریپلای کن.")
+ saved=await e.reply_message.save();d=e.client.DB.get_key("GOODBY_CHATS") or {};d[str(e.chat_id)]=saved;e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("✅ قالب خداحافظی ذخیره شد.")
+@client.Command(command="DelGoodby")
+async def delete(e):
+ d=e.client.DB.get_key("GOODBY_CHATS") or {};old=d.pop(str(e.chat_id),d.pop(e.chat_id,None))
+ if old is None:return await e.edit("قالبی ذخیره نشده است.")
+ e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("🗑 قالب حذف شد.")
 @client.Command(command="GetGoodby")
-async def getgoodby(event):
-    await event.edit(client.STRINGS["wait"])
-    if not event.is_group:
-        return await event.edit(client.STRINGS["only"]["Group"])
-    comments = event.client.DB.get_key("GOODBY_CHATS") or {}
-    if event.chat_id not in comments:
-        return await event.edit(client.getstrings(STRINGS)["notsave"])
-    info = comments[event.chat_id]
-    getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
-    await event.delete()
-    
+async def preview(e):
+ d=e.client.DB.get_key("GOODBY_CHATS") or {};x=d.get(str(e.chat_id),d.get(e.chat_id))
+ if not x:return await e.edit("قالبی ذخیره نشده است.")
+ try:
+  m=await e.client.get_messages(int(x["chat_id"]),ids=int(x["msg_id"]))
+  if not m:return await e.edit("پیام قالب دیگر در دسترس نیست.")
+  await e.client.send_message(e.chat_id,m);await e.delete()
+ except Exception as ex:await e.edit("پیش‌نمایش ناموفق: "+str(ex)[:140])
 @client.Command(command="GoodByList")
-async def goodbylist(event):
-    await event.edit(client.STRINGS["wait"])
-    goodbys = event.client.DB.get_key("GOODBY_CHATS") or {}
-    if not goodbys:
-        return await event.edit(client.getstrings(STRINGS)["empty"])
-    text = client.getstrings(STRINGS)["list"]
-    for row, goodby in enumerate(goodbys):
-        text += f"**{row + 1} -** `{goodby}`\n"
-    await event.edit(text)
-
-@client.Command(command="CleanGoodByList")
-async def cleangoodbylist(event):
-    await event.edit(client.STRINGS["wait"])
-    goodbys = event.client.DB.get_key("GOODBY_CHATS") or {}
-    if not goodbys:
-        return await event.edit(client.getstrings(STRINGS)["aempty"])
-    event.client.DB.del_key("GOODBY_CHATS")
-    await event.edit(client.getstrings(STRINGS)["clean"])
-    
+async def listing(e):
+ d=e.client.DB.get_key("GOODBY_CHATS") or {}
+ await e.edit("👋 **گروه‌های دارای قالب**\n\n"+("\n".join(f"{i}. `{k}`" for i,k in enumerate(d,1)) if d else "فهرست خالی است."))
+@client.Command(command="CleanGoodbyList")
+async def clean(e):
+ e.client.DB.del_key("GOODBY_CHATS");await e.edit("🧹 همه قالب‌ها حذف شدند.")
 @client.on(events.ChatAction())
-async def autogoodby(event):
-    if event.user_left or event.user_kicked:
-        goodbymode = event.client.DB.get_key("GOODBY_MODE") or "OFF"
-        chats = event.client.DB.get_key("GOODBY_CHATS") or {}
-        if event.chat_id not in chats: return
-        if goodbymode == "ON":
-            info = chats[event.chat_id]
-            getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-            chat = await event.get_chat()
-            user = await event.get_user()
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=user, chat=chat)
-            await event.reply(getmsg)
+async def auto(e):
+ try:
+  if not(e.user_left or e.user_kicked) or (e.client.DB.get_key("GOODBY_MODE") or "OFF")!="ON":return
+  d=e.client.DB.get_key("GOODBY_CHATS") or {};x=d.get(str(e.chat_id),d.get(e.chat_id))
+  if not x:return
+  m=await e.client.get_messages(int(x["chat_id"]),ids=int(x["msg_id"]))
+  if not m:return
+  u=await e.get_user();c=await e.get_chat();txt=await add_items(m.text or "",time=True,event=e,user=u,chat=c)
+  await e.client.send_message(e.chat_id,txt,file=m.media)
+ except Exception as ex:client.LOGS.warning("GoodBy event failed: %s",ex)
