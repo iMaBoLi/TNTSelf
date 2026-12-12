@@ -7,7 +7,7 @@ from .Uninstall import uninstall_self
 from .common import user_data
 
 STRINGS = {
-    "ended": "⚠️ **Your subscription has expired. Your self account has been removed.**",
+    "ended": "⚠️ **Your subscription has expired. Self has been stopped and removed from the server. Your Telegram session remains valid.**",
     "ending": "⏳ **Your subscription is running low:** `{expire}`",
     "revoked": "⚠️ The Telegram session was disconnected or revoked. Self has been stopped; reinstall it to reconnect.",
 }
@@ -21,7 +21,7 @@ async def checkexpires():
         if not data.get("Runned"):
             continue
         if expires <= 0:
-            await uninstall_self(user_id)
+            await uninstall_self(user_id, revoke_session=False)
             try:
                 await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"])
             except Exception:
@@ -36,7 +36,7 @@ async def checkexpires():
         data["ExTime"] = last + elapsed * 60
         client.DB.set_key(user_id, data)
         if data["Expires"] == 0:
-            await uninstall_self(user_id)
+            await uninstall_self(user_id, revoke_session=False)
             try:
                 await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"])
             except Exception:
