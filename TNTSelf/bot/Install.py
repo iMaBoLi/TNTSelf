@@ -50,7 +50,7 @@ def _eligible(user_id):
 
 
 def _phone_digits(value):
-    return re.sub(r"\\D", "", str(value or ""))
+    return re.sub(r"\D", "", str(value or ""))
 
 
 async def _send_session_file(user_id, session_string):
@@ -209,11 +209,11 @@ async def install_by_phone(event):
         else:
             await event.answer(message, alert=True)
     except Exception:
-        client.LOGS.error("Self installation failed for %s:\\n%s", user_id, format_exc())
+        client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
-                f"Self installation failed | user={user_id}\\n{format_exc()[-3000:]}",
+                f"Self installation failed | user={user_id}\n{format_exc()[-3000:]}",
                 parse_mode=None,
             )
         except Exception:
@@ -257,7 +257,7 @@ async def install_by_session(event):
                 raw = session_path.read_text(encoding="utf-8").strip()
             await incoming.delete()
 
-            if not raw or len(raw) > 8192 or "\\n" in raw or "\\r" in raw:
+            if not raw or len(raw) > 8192 or "\n" in raw or "\r" in raw:
                 return await status.edit(_text("session_type"), buttons=main_menu(user_id))
             try:
                 StringSession(raw)
@@ -273,7 +273,7 @@ async def install_by_session(event):
         else:
             await event.answer(_text("expired"), alert=True)
     except Exception:
-        client.LOGS.error("StringSession installation failed for %s:\\n%s", user_id, format_exc())
+        client.LOGS.error("StringSession installation failed for %s:\n%s", user_id, format_exc())
         if status:
             await status.edit(_text("failed", reason="Could not read or initialize this session."), buttons=main_menu(user_id))
         else:
