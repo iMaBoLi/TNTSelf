@@ -197,14 +197,14 @@ def main_menu_text(language="en", mention=""):
         return f"🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n📦 **{total_plugins_count()}** پلاگین  ·  🗂 **{total_categories_count()}** دسته  ·  ⌨️ **{total_commands_count()}** دستور\n\n✨ برای شروع یک دسته را انتخاب کنید:"
     return f"🌌 **TNT SELF ・ HELP CENTER**\n\n👤 {mention}\n📦 **{total_plugins_count()}** Plugins ・ 🗂 **{total_categories_count()}** Categories ・ ⌨️ **{total_commands_count()}** Commands\n\n✨ Choose a category below to explore:"
 
-def main_menu_buttons(language="en"):
+def main_menu_buttons(language="en", category_prefix="GetCategory"):
     buttons = []
     for category, groups in CATEGORYS.items():
         count = sum(1 for row in groups for name in row if name in client.HELP)
         if not count:
             continue
         label = CATEGORY_FA.get(category, category) if language == "fa" else category
-        buttons.append(Button.inline(f"{CEMOJIS[category]} {label} ({count})", data=f"GetCategory:{category}:1", color="blue"))
+        buttons.append(Button.inline(f"{CEMOJIS[category]} {label} ({count})", data=f"{category_prefix}:{category}:1", color="blue"))
     buttons = client.functions.chunker(buttons, [2, 1])
     buttons.append([Button.inline("بستن" if language == "fa" else client.STRINGS["inline"]["Close"], data="CloseHelp", color="red")])
     return buttons
@@ -219,10 +219,10 @@ def category_buttons(category, page, language="en", prefix="GetHelp"):
     nav = []
     if total > 1:
         if page > 1:
-            nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=f"GetCategory:{category}:{page-1}"))
+            nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=(f"GetCategory:{category}:{page-1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page-1}")))
         nav.append(Button.inline(f"📄 {page}/{total}", data="Empty"))
         if page < total:
-            nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=f"GetCategory:{category}:{page+1}"))
+            nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=(f"GetCategory:{category}:{page+1}" if prefix == "GetHelp" else f"UsersGetCategory:{category}:{page+1}")))
     if nav:
         buttons.append(nav)
     return buttons, page, total
