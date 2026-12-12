@@ -14,6 +14,8 @@ def _escape(value):
 async def fake_contact(event):
     count = min(max(int(event.pattern_match.group(1)), 1), 500)
     prefix = event.pattern_match.group(2)
+    if len(str(int(prefix) + count - 1)) > 15:
+        return await event.edit("محدوده شماره نامعتبر است." if get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa" else "Phone range exceeds the international length limit.")
     path = event.client.PATH + "contacts-" + secrets.token_hex(5) + ".vcf"
     try:
         with open(path, "w", encoding="utf-8", newline="\n") as output:
