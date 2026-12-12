@@ -81,7 +81,7 @@ async def _search(session, query):
             "kind": item.get("q") or item.get("qid") or "Title",
             "poster": image.get("imageUrl") or "",
         })
-        if len(results) >= 5:
+        if len(results) >= 4:
             break
     _store(key, results)
     return results
@@ -207,8 +207,8 @@ def _format(item, index=None):
         genres = [genres]
     genres = ", ".join(str(x) for x in genres[:6]) or "-"
     plot = re.sub(r"\s+", " ", str(item.get("plot") or "Not available.")).strip()
-    if len(plot) > 240:
-        plot = plot[:237] + "..."
+    if len(plot) > 180:
+        plot = plot[:177] + "..."
     prefix = f"**{index}. **" if index is not None else ""
     return (
         f"{prefix}🎬 **{item.get('title', 'Unknown')}** ({item.get('year', '-')})\n"
