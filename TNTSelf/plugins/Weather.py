@@ -1,58 +1,41 @@
-from TNTSelf import client
+import asyncio
 import requests
+from urllib.parse import quote
+from TNTSelf import client
+from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Weather"
-__INFO__ = {
-    "Help": "To Get Weather Status In Country And Cities!",
-    "Commands": {
-        "{CMD}SWeather <Country/City>": {
-            "Help": "To Get Weather Status",
-            "Input": {
-                "<Country/City>": "Country/City Name"
-            }
-        }
-    }
-}
+__INFO__ = {"Help": "Show current weather and a three-day forecast for a city.", "Help_fa": "نمایش وضعیت فعلی هوا و پیش‌بینی سه‌روزه شهر.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get current conditions and forecast.", "Help_fa": "دریافت وضعیت فعلی و پیش‌بینی هوا."}}}
 client.HELP.update({__NAME__: __INFO__})
 
-STRINGS = {
-    "notcity": "**{STR} The City With Name** ( `{}` ) **Is Not Founded!**",
-    "weather": "**{STR} City:** ( `{}` )\n**{STR} Location:** ( `{}` )\n\n**{STR} Temperature:** ( `{}` )\n**{STR} Max Temp:** ( `{}` )\n**{STR} Min Temp:** ( `{}` )\n**{STR} Status:** ( `{}` - `{}` )\n**{STR} Wind:** ( `{}` - `{}` )",
-}
+def _fetch(city):
+    response = requests.get("https://wttr.in/" + quote(city) + "?format=j1", headers={"User-Agent": "TNTSelf/1.15"}, timeout=(8, 20))
+    response.raise_for_status()
+    data = response.json()
+    current = data["current_condition"][0]
+    area = data.get("nearest_area", [{}])[0]
+    name = area.get("areaName", [{}])[0].get("value", city)
+    days = []
+    for day in data.get("weather", [])[:3]:
+        hourly = day.get("hourly") or [{}]
+        desc = hourly[min(4, len(hourly)-1)].get("weatherDesc", [{}])[0].get("value", "—")
+        days.append((day.get("date", ""), day.get("maxtempC", "?"), day.get("mintempC", "?"), desc))
+    return {"name": name, "temp": current.get("temp_C"), "feels": current.get("FeelsLikeC"), "desc": current.get("weatherDesc", [{}])[0].get("value", "—"), "humidity": current.get("humidity"), "wind": current.get("windspeedKmph"), "days": days}
 
-def get_weather(city):
-    tresult = requests.get(f"https://wttr.in/{city}")
-    if "404 UNKNOWN LOCATION" in tresult.text:
-        return {}
-    r = requests.get(f"https://wttr.in/{city}?format=j1").json()
-    desc = r["current_condition"][0]["weatherDesc"][0]["value"]
-    emoji_map = {
-        "Sunny": "☀️", "Clear": "🌙", "Partly cloudy": "⛅", "Cloudy": "☁️",
-        "Overcast": "☁️", "Mist": "🌫️", "Patchy rain possible": "🌦️",
-        "Light rain": "🌧️", "Heavy rain": "🌧️", "Thunderstorm": "⛈️",
-        "Snow": "❄️", "Fog": "🌁"
-    }
-    result = {
-        "location": r.get("nearest_area", [{}])[0].get("areaName", [{}])[0].get("value", ""),
-        "latitude": r.get("nearest_area", [{}])[0].get("latitude", ""),
-        "longitude": r.get("nearest_area", [{}])[0].get("longitude", ""),
-        "current_temp": f'{r["current_condition"][0]["temp_C"]}°C',
-        "max_temp": f'{r["weather"][0]["maxtempC"]}°C',
-        "min_temp": f'{r["weather"][0]["mintempC"]}°C',
-        "weather_desc": desc,
-        "weather_emoji": emoji_map.get(desc, "🌈"),
-        "wind_speed_kph": f'{r["current_condition"][0]["windspeedKmph"]} km/h',
-        "wind_dir": r["current_condition"][0]["winddir16Point"],
-    }
-    return result
-
-@client.Command(command="SWeather (.*)")
-async def getweatherstatus(event):
+@client.Command(command=r"SWeather\s+(.+)", limitCmd=20)
+async def weather(event):
+    city = event.pattern_match.group(1).strip()
     await event.edit(client.STRINGS["wait"])
-    city = event.pattern_match.group(1)
-    result = get_weather(city)
-    if not result:
-        return await event.edit(client.getstrings(STRINGS)["notcity"].format(city))
-    location = f'{result["longitude"]},{result["latitude"]}' if result["longitude"] and result["latitude"] else '-'
-    text = client.getstrings(STRINGS)["weather"].format(result["location"], location, result["current_temp"], result["max_temp"], result["min_temp"], result["weather_desc"], result["weather_emoji"], result["wind_speed_kph"], result["wind_dir"])
-    await event.edit(text=text)
+    try:
+        data = await asyncio.to_thread(_fetch, city)
+        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
+        lines = [f"🌤 **آب‌وهوای {data['name']}**" if fa else f"🌤 **WEATHER · {data['name']}**", "",
+                 f"🌡 دما: {data['temp']}°C · احساس: {data['feels']}°C" if fa else f"🌡 Temperature: {data['temp']}°C · Feels like: {data['feels']}°C",
+                 f"☁️ وضعیت: {data['desc']}" if fa else f"☁️ Conditions: {data['desc']}",
+                 f"💧 رطوبت: {data['humidity']}% · باد: {data['wind']} km/h" if fa else f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
+                 "", "📅 **پیش‌بینی سه‌روزه**" if fa else "📅 **3-DAY FORECAST**"]
+        for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
+        await event.edit("\n".join(lines))
+    except Exception as exc:
+        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
+        await event.edit(("❌ شهر پیدا نشد یا سرویس هواشناسی در دسترس نیست: " if fa else "❌ City not found or weather service unavailable: ") + str(exc)[:150])
