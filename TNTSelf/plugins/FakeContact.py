@@ -1,46 +1,28 @@
-from TNTSelf import client
-import secrets
 import os
+import secrets
+from TNTSelf import client
+from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Fake Contact"
-__INFO__ = {
-    "Help": "To Create Fake Contacts With Pattern Numbers!",
-    "Commands": {
-        "{CMD}FContact <Count>:<Phone>": {
-            "Help": "To Create Fake Contact",
-            "Input": {
-                "<Count>": "Count Of Contact",
-                "<Phone>": "Number Of Pattern Contact"
-            }
-        }
-    }
-}
+__INFO__ = {"Help": "Generate a standards-compliant VCF contact file from a phone-number sequence.", "Help_fa": "ساخت فایل مخاطبین VCF از یک بازه شماره تلفن.", "Commands": {"{CMD}FContact <Count>:<Phone>": {"Help": "Create up to 500 contacts, e.g. FContact 50:+989120000000.", "Help_fa": "ساخت حداکثر ۵۰۰ مخاطب؛ نمونه: FContact 50:+989120000000."}}}
 client.HELP.update({__NAME__: __INFO__})
 
-STRINGS = {
-    "created": "**{STR} The Fake Contacts With Pattern Phone** ( `{}` ) **Has Been Created!**\n**{STR} Count:** ( `{}` )",
-}
+def _escape(value):
+    return str(value).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
-@client.Command(command=r"FContact (\d*)\:(\+\d{10,15})")
-async def fakecontact(event):
-    await event.edit(client.STRINGS["wait"])
-    count = int(event.pattern_match.group(1))
-    patphone = str(event.pattern_match.group(2))
-    count = min(max(count, 5), 5000)
-    condata = ""
-    for i in range(count):
-        intphone = int(patphone.replace("+", ""))
-        newphone = "+" + str(intphone + i)
-        newname = f"~ Unknown ( {i} )"
-        condata += f"""BEGIN:VCARD
-FN:{newname}
-TEL;CELL;PREF:{newphone}
-END:VCARD
-"""
-    token = secrets.token_hex(nbytes=5)
-    confile = event.client.PATH + f"FAKE-{token}-{count}.vcf"
-    open(confile, "w").write(condata)
-    caption = client.getstrings(STRINGS)["created"].format(patphone, count)
-    await event.client.send_file(event.chat_id, confile, caption=caption)
-    await event.delete()
-    os.remove(confile)
+@client.Command(command=r"FContact\s+(\d{1,4}):\+(\d{7,14})")
+async def fake_contact(event):
+    count = min(max(int(event.pattern_match.group(1)), 1), 500)
+    prefix = event.pattern_match.group(2)
+    path = event.client.PATH + "contacts-" + secrets.token_hex(5) + ".vcf"
+    try:
+        with open(path, "w", encoding="utf-8", newline="\n") as output:
+            for index in range(count):
+                phone = "+" + str(int(prefix) + index)
+                name = "TNT Contact " + str(index + 1)
+                output.write("BEGIN:VCARD\nVERSION:3.0\nFN:" + _escape(name) + "\nTEL;TYPE=CELL:" + phone + "\nEND:VCARD\n")
+        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
+        await event.client.send_file(event.chat_id, path, caption=(f"✅ {count} مخاطب ساخته شد." if fa else f"✅ Created {count} contacts."), force_document=True)
+        await event.delete()
+    finally:
+        if os.path.isfile(path): os.remove(path)
