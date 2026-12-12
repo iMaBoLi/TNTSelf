@@ -3,6 +3,7 @@ import math
 import operator
 from telethon import Button
 from TNTSelf import client
+from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Calculator"
 __INFO__ = {"Help": "Interactive calculator with safe expression evaluation.", "Help_fa": "ماشین‌حساب تعاملی با محاسبه امن عبارت‌ها.", "Commands": {"{CMD}Calc": {"Help": "Open the interactive calculator.", "Help_fa": "بازکردن ماشین‌حساب تعاملی."}}}
@@ -10,6 +11,9 @@ client.HELP.update({__NAME__: __INFO__})
 NUMS = ["𝟭", "𝟮", "𝟯", "𝟰", "𝟱", "𝟲", "𝟳", "𝟴", "𝟵", "𝟬"]
 OPERS = ["➕", "➖", "✖️", "➗"]
 BUTTONS = {"𝟭":"1","𝟮":"2","𝟯":"3","𝟰":"4","𝟱":"5","𝟲":"6","𝟳":"7","𝟴":"8","𝟵":"9","𝟬":"0","➕":"+","➖":"-","✖️":"*","➗":"/","π":str(math.pi)}
+
+def _fa(event):
+    return get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
 
 def _buttons():
     rows = [[Button.inline("🧹", data="ClearCalc"), Button.inline("⌫", data="DelCalc")]]
@@ -59,17 +63,17 @@ async def inline_calculator(event):
 async def add_calculator(event):
     value = event.data_match.group(1).decode("utf-8")
     current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if len(str(current)) > 100: return await event.answer("Expression is too long.", alert=True)
-    if current == "Empty" and value in OPERS + [")"]: return await event.answer("Invalid expression.", alert=True)
-    if current != "Empty" and current[-1] in OPERS and value in OPERS + [")"]: return await event.answer("Invalid operator.", alert=True)
-    if value == "(" and current != "Empty" and (current[-1].isdigit() or current[-1] == ")"): return await event.answer("Insert an operator first.", alert=True)
-    if value == ")" and (current == "Empty" or current.count("(") <= current.count(")")): return await event.answer("Unmatched bracket.", alert=True)
+    if len(str(current)) > 100: return await event.answer("عبارت بیش از حد طولانی است." if _fa(event) else "Expression is too long.", alert=True)
+    if current == "Empty" and value in OPERS + [")"]: return await event.answer("عبارت نامعتبر است." if _fa(event) else "Invalid expression.", alert=True)
+    if current != "Empty" and current[-1] in OPERS and value in OPERS + [")"]: return await event.answer("عملگر نامعتبر است." if _fa(event) else "Invalid operator.", alert=True)
+    if value == "(" and current != "Empty" and (current[-1].isdigit() or current[-1] == ")"): return await event.answer("ابتدا یک عملگر وارد کن." if _fa(event) else "Insert an operator first.", alert=True)
+    if value == ")" and (current == "Empty" or current.count("(") <= current.count(")")): return await event.answer("پرانتزها جفت نیستند." if _fa(event) else "Unmatched bracket.", alert=True)
     await _show(event, ("" if current == "Empty" else str(current)) + value)
 
 @client.Callback(data="DelCalc")
 async def del_calculator(event):
     current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if current == "Empty": return await event.answer("Nothing to delete.", alert=True)
+    if current == "Empty": return await event.answer("چیزی برای حذف وجود ندارد." if _fa(event) else "Nothing to delete.", alert=True)
     await _show(event, str(current)[:-1])
 
 @client.Callback(data="ClearCalc")
@@ -80,7 +84,7 @@ async def clear_calculator(event):
 @client.Callback(data="CalcRes")
 async def calculate(event):
     current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    if current == "Empty": return await event.answer("Expression is empty.", alert=True)
+    if current == "Empty": return await event.answer("عبارت خالی است." if _fa(event) else "Expression is empty.", alert=True)
     expression = str(current)
     for symbol, replacement in BUTTONS.items(): expression = expression.replace(symbol, replacement)
     try:
@@ -91,4 +95,4 @@ async def calculate(event):
         event.client.user.DB.set_key("CALCULATOR", "Empty")
         await event.edit("🧮 **Result**\n\nExpression: " + current + "\nResult: " + rendered, buttons=_buttons())
     except Exception:
-        await event.answer("Invalid or unsafe expression.", alert=True)
+        await event.answer("عبارت نامعتبر یا ناامن است." if _fa(event) else "Invalid or unsafe expression.", alert=True)
