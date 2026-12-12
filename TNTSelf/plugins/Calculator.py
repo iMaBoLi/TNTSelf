@@ -56,7 +56,8 @@ async def calculator(event):
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
     data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
-    fa = _fa(event)\n    text = ("🧮 **ماشین‌حساب TNT**\n\nبا دکمه‌ها عبارت بساز." if fa else "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("عبارت: " if fa else "Expression: ") + str(data))
+    fa = _fa(event)
+    text = ("🧮 **ماشین‌حساب TNT**\n\nبا دکمه‌ها عبارت بساز." if fa else "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("عبارت: " if fa else "Expression: ") + str(data))
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons())])
 
 @client.Callback(data=r"AddCalc:(.*)")
