@@ -4,7 +4,7 @@ from TNTSelf import client
 __NAME__="Get Users"
 __INFO__={"Help":"List administrators, recent members, bots, banned and kicked users.","Help_fa":"فهرست مدیران، اعضای اخیر، ربات‌ها، مسدودها و اخراج‌شده‌ها.","Commands":{f"{{CMD}}Get{x}":{"Help":f"List {x.lower()} in a chat.","Help_fa":"نمایش فهرست کاربران گفتگو.","Getid":"Run in a group or provide a chat ID/username."} for x in ("Admins","Recents","Bots","Bans","Kicks")}}
 client.HELP.update({__NAME__:__INFO__})
-FILTERS={"Admins":types.ChannelParticipantsAdmins,"Recents":types.ChannelParticipantsRecent,"Bots":types.ChannelParticipantsBots,"Bans":types.ChannelParticipantsKicked,"Kicks":types.ChannelParticipantsKicked}
+FILTERS={"Admins":types.ChannelParticipantsAdmins,"Recents":types.ChannelParticipantsRecent,"Bots":types.ChannelParticipantsBots,"Bans":types.ChannelParticipantsBanned,"Kicks":types.ChannelParticipantsKicked}
 
 @client.Command(command=r"Get(Admins|Recents|Bots|Bans|Kicks)",chatid=True)
 async def getusers(event):
