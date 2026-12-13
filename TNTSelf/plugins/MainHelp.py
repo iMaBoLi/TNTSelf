@@ -10,8 +10,8 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 
 __NAME__ = "Help"
 __INFO__ = {
-    "Help": "Browse every installed plugin, search commands and open detailed usage guides.",
-    "Help_fa": "مرور همه پلاگین‌های نصب‌شده، جستجوی دستورها و مشاهده راهنمای کامل استفاده.",
+    "Help": plugin_text("mainhelp", "meta_help", "en"),
+    "Help_fa": plugin_text("mainhelp", "meta_help", "fa"),
     "Commands": {
         "{CMD}Help": {"Help": plugin_text("mainhelp", "meta_command", "en"), "Help_fa": plugin_text("mainhelp", "meta_command", "fa")},
         "{CMD}Help <Name>": {"Help": plugin_text("mainhelp", "meta_plugin", "en"), "Help_fa": plugin_text("mainhelp", "meta_plugin", "fa")},
@@ -118,7 +118,7 @@ def _localized(value, language):
         en = value.get("en") or ""
         fa = value.get("fa")
         if language == "fa":
-            return str(fa or "توضیح فارسی ثبت نشده است.")
+            return str(fa or _t(language, "missing_fa_short"))
         return str(en or fa)
     if language == "fa" and isinstance(value, str) and value and not any("\u0600" <= char <= "\u06FF" for char in value):
         return _t(language, "missing_fa_short")
