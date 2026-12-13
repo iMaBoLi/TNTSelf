@@ -67,7 +67,8 @@ BUTTON_WRAPS = {
     "classic": ("« ", " »"), "circle": ("( ", " )"), "square": ("[ ", " ]"),
     "minimal": ("", ""), "arrow": ("➜ ", ""),
 }
-MODE_NAMES = {}\nMODE_ICONS = {
+MODE_NAMES = {}
+MODE_ICONS = {
     "ANTI": "🛡", "MUTE": "🔇", "LOCK": "🔒", "READ": "📖", "AUTO": "🤖",
     "QUICK": "⚡", "TIME": "🕒", "TIMER": "🕒", "LOVE": "❤️", "REACTION": "❤️",
     "EDIT": "✏️", "REPEAT": "🔁", "POKER": "🎮", "FILTER": "🚫", "WELCOME": "👋",
