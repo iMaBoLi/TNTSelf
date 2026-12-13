@@ -158,7 +158,9 @@
     "button_circle": "دایره‌ای",
     "button_square": "مربعی",
     "button_minimal": "مینیمال",
-    "button_arrow": "پیکانی"
+    "button_arrow": "پیکانی",
+    "inline_unavailable": "پنل اینلاین در دسترس نیست؛ دستور PanelPv را در پیام‌های ذخیره‌شده اجرا کن.",
+    "inline_unavailable_short": "پنل اینلاین در دسترس نیست."
   },
   "mainmanage": {
     "wait": "⏳ لطفاً صبر کن...",
@@ -190,7 +192,8 @@
     "label_black": "لیست سیاه",
     "label_love": "علاقه‌مندان",
     "label_echo": "اکو",
-    "label_mutepv": "بی‌صدا در خصوصی"
+    "label_mutepv": "بی‌صدا در خصوصی",
+    "no_inline_result": "ربات کمکی نتیجه‌ای برنگرداند."
   },
   "mainhelp": {
     "home_title_fa": "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}",
