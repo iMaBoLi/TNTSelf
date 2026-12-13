@@ -207,7 +207,19 @@
     "no_inline_result": "The helper bot returned no inline result.",
     "meta_help": "Open the user management panel and inspect account information.",
     "meta_command": "Manage a user by replying to their message or entering their ID/username.",
-    "meta_getid": "Reply to a user or enter a user ID/username."
+    "meta_getid": "Reply to a user or enter a user ID/username.",
+    "copy_id": "🆔 Show ID",
+    "refresh": "🔄 Refresh",
+    "open_profile": "↗️ Open profile",
+    "premium": "Premium",
+    "bot": "Bot account",
+    "verified": "Verified",
+    "scam": "Scam flagged",
+    "fake": "Fake flagged",
+    "restricted": "Restricted",
+    "dc_id": "Data center",
+    "back_to_user": "↩️ Back to user",
+    "refreshed": "User panel refreshed."
   },
   "mainhelp": {
     "close": "✖️ Close",
