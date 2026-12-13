@@ -14,7 +14,17 @@ __INFO__ = {
             "Help_fa": plugin_text("mainmanage", "meta_command", "fa"),
             "Getid": plugin_text("mainmanage", "meta_getid", "en"),
             "Getid_fa": plugin_text("mainmanage", "meta_getid", "fa"),
-        }
+        },
+        "{CMD}MNote <Text>": {
+            "Help": "Save a private note about a user (reply / ID / @username). Use without text to read it, '-' to delete.",
+            "Help_fa": "ذخیره یادداشت خصوصی درباره کاربر (ریپلای / آیدی / یوزرنیم). بدون متن برای نمایش و '-' برای حذف.",
+            "Getid": "Reply, user ID or @username.", "Getid_fa": "ریپلای، آیدی عددی یا یوزرنیم.",
+        },
+        "{CMD}MStatus": {
+            "Help": "Show which of your lists (white, black, love, echo, mute) a user belongs to, plus the note.",
+            "Help_fa": "نمایش اینکه کاربر در کدام لیست‌ها (سفید، سیاه، عشق، اکو، سکوت) است، به‌همراه یادداشت.",
+            "Getid": "Reply, user ID or @username.", "Getid_fa": "ریپلای، آیدی عددی یا یوزرنیم.",
+        },
     }
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -41,8 +51,43 @@ def _language(event):
     return get_language("self", account_db=_db(event), global_db=client.DB)
 
 
+EXTRA = {
+    "block": ("⛔ Block", "⛔ بلاک"), "unblock": ("✅ Unblock", "✅ آنبلاک"), "blocked": ("User blocked.", "کاربر بلاک شد."),
+    "unblocked": ("User unblocked.", "کاربر آنبلاک شد."), "stats": ("📊 Quick stats", "📊 آمار سریع"),
+    "note": ("📝 Note", "📝 یادداشت"), "no_note": ("No note saved. Use .MNote <text> on this user.", "یادداشتی ذخیره نشده. از .MNote <متن> روی این کاربر استفاده کنید."),
+    "note_saved": ("📝 Note saved.", "📝 یادداشت ذخیره شد."), "note_deleted": ("🗑 Note deleted.", "🗑 یادداشت حذف شد."),
+    "note_title": ("📝 **Note**", "📝 **یادداشت**"), "stats_title": ("📊 **Quick stats**", "📊 **آمار سریع**"),
+    "photos": ("Profile photos", "عکس‌های پروفایل"), "lists": ("Lists", "لیست‌ها"), "none": ("none", "هیچ‌کدام"),
+    "status_title": ("🧭 **User status**", "🧭 **وضعیت کاربر**"), "more": ("➕ More", "➕ بیشتر"),
+    "badges": ("Active:", "فعال:"),
+}
+
 def _t(event, key, **values):
+    if key in EXTRA:
+        language = _language(event)
+        text = EXTRA[key][1 if language == "fa" else 0]
+        return text.format(**values) if values else text
     return plugin_text("mainmanage", key, _language(event), default=key, **values)
+
+
+def _note(event, userid):
+    notes = _db(event).get_key("USER_NOTES") or {}
+    return notes.get(str(userid)) if isinstance(notes, dict) else None
+
+
+def _set_note(event, userid, text):
+    db = _db(event)
+    notes = db.get_key("USER_NOTES")
+    notes = dict(notes) if isinstance(notes, dict) else {}
+    if text:
+        notes[str(userid)] = text[:500]
+    else:
+        notes.pop(str(userid), None)
+    db.set_key("USER_NOTES", notes)
+
+
+def _memberships(event, userid):
+    return [_t(event, "label_" + label) for key, label in MANAGES.items() if int(userid) in _manage_list(event, key)]
 
 
 def _manage_list(event, key):
@@ -74,6 +119,13 @@ async def get_manage_buttons(event, userid, chatid):
             buttons.append([Button.url(_t(event, "open_profile"), f"https://t.me/{entity.username}")])
     except Exception:
         pass
+    try:
+        blocked = userid in await _blocked_ids(event)
+    except Exception:
+        blocked = False
+    buttons.append([Button.inline(_t(event, "stats"), data=f"MStats:{chatid}:{userid}"),
+                    Button.inline(_t(event, "note"), data=f"MNoteView:{chatid}:{userid}"),
+                    Button.inline(_t(event, "unblock" if blocked else "block"), data=f"MBlock:{chatid}:{userid}:{'off' if blocked else 'on'}")])
     options = []
     for key, label_key in MANAGES.items():
         active = userid in _manage_list(event, key)
@@ -85,6 +137,11 @@ async def get_manage_buttons(event, userid, chatid):
         buttons.append(options[index:index + 2])
     buttons.append([Button.inline(_t(event, "close"), data="CloseManage")])
     return buttons
+
+
+async def _blocked_ids(event):
+    result = await event.client.user(functions.contacts.GetBlockedRequest(offset=0, limit=100))
+    return {getattr(getattr(item, "peer_id", None), "user_id", 0) for item in result.blocked}
 
 
 @client.Command(command="Manage", userid=True)
@@ -211,3 +268,88 @@ async def show_user_id(event):
 @client.Callback(data=r"^CloseManage$")
 async def close_manage(event):
     await event.edit(_t(event, "closed"))
+
+
+def _back(event, chatid, userid):
+    return [[Button.inline(_t(event, "back_to_user"), data=f"RefreshManage:{chatid}:{userid}")],
+            [Button.inline(_t(event, "close"), data="CloseManage")]]
+
+
+@client.Callback(data=r"^MBlock:(-?\d+):(\d+):(on|off)$")
+async def block_user(event):
+    chatid, userid, mode = int(event.data_match.group(1)), int(event.data_match.group(2)), event.data_match.group(3).decode()
+    try:
+        request = functions.contacts.BlockRequest if mode == "on" else functions.contacts.UnblockRequest
+        await event.client.user(request(id=userid))
+        await event.answer(_t(event, "blocked" if mode == "on" else "unblocked"))
+        await event.edit(buttons=await get_manage_buttons(event, userid, chatid))
+    except Exception as exc:
+        await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
+
+
+@client.Callback(data=r"^MStats:(-?\d+):(\d+)$")
+async def user_stats(event):
+    chatid, userid = int(event.data_match.group(1)), int(event.data_match.group(2))
+    try:
+        result = await event.client.user(functions.users.GetFullUserRequest(userid))
+        photos = await event.client.user.get_profile_photos(userid, limit=0)
+        lists = _memberships(event, userid)
+        lines = [_t(event, "stats_title"), "",
+                 f"🆔 `{userid}`", f"👥 {_t(event, 'common')}: **{getattr(result.full_user, 'common_chats_count', 0)}**",
+                 f"🖼 {_t(event, 'photos')}: **{getattr(photos, 'total', 0)}**",
+                 f"🗂 {_t(event, 'lists')}: " + (" · ".join(lists) if lists else _t(event, "none"))]
+        await event.edit("\n".join(lines), buttons=_back(event, chatid, userid))
+    except Exception as exc:
+        await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
+
+
+@client.Callback(data=r"^MNoteView:(-?\d+):(\d+)$")
+async def note_view(event):
+    chatid, userid = int(event.data_match.group(1)), int(event.data_match.group(2))
+    note = _note(event, userid)
+    await event.edit(_t(event, "note_title") + "\n\n" + (note or _t(event, "no_note")), buttons=_back(event, chatid, userid))
+
+
+async def _note_target(event, text):
+    """Reply / private chat target; an optional leading numeric ID or @username overrides it."""
+    first, _, rest = text.partition(" ")
+    if first and (first.lstrip("-").isdigit() or first.startswith("@")):
+        try:
+            entity = await event.client.get_entity(int(first) if first.lstrip("-").isdigit() else first)
+            return int(entity.id), rest.strip()
+        except Exception:
+            return 0, text
+    reply = getattr(event, "reply_message", None)
+    if reply and reply.sender_id:
+        return int(reply.sender_id), text
+    if getattr(event, "is_private", False):
+        return int(event.chat_id or 0), text
+    return 0, text
+
+
+@client.Command(command=r"MNote(?:\s+(.+))?")
+async def manage_note(event):
+    userid, text = await _note_target(event, (event.pattern_match.group(1) or "").strip())
+    if not userid:
+        return await event.edit(_t(event, "usage"))
+    if not text:
+        note = _note(event, userid)
+        return await event.edit(_t(event, "note_title") + "\n\n" + (note or _t(event, "no_note")))
+    if text == "-":
+        _set_note(event, userid, None)
+        return await event.edit(_t(event, "note_deleted"))
+    _set_note(event, userid, text)
+    await event.edit(_t(event, "note_saved"))
+
+
+@client.Command(command=r"MStatus", userid=True)
+async def manage_status(event):
+    if not getattr(event, "userid", None):
+        return await event.edit(_t(event, "usage"))
+    userid = int(event.userid)
+    lists = _memberships(event, userid)
+    note = _note(event, userid)
+    lines = [_t(event, "status_title"), "", f"🆔 `{userid}`", f"🗂 {_t(event, 'lists')}: " + (" · ".join(lists) if lists else _t(event, "none"))]
+    if note:
+        lines += ["", _t(event, "note_title"), note]
+    await event.edit("\n".join(lines))

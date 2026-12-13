@@ -16,6 +16,9 @@ __INFO__ = {
         "{CMD}Help": {"Help": plugin_text("mainhelp", "meta_command", "en"), "Help_fa": plugin_text("mainhelp", "meta_command", "fa")},
         "{CMD}Help <Name>": {"Help": plugin_text("mainhelp", "meta_plugin", "en"), "Help_fa": plugin_text("mainhelp", "meta_plugin", "fa")},
         "{CMD}Help search <Query>": {"Help": plugin_text("mainhelp", "meta_search", "en"), "Help_fa": plugin_text("mainhelp", "meta_search", "fa")},
+        "{CMD}Help stats": {"Help": "Show plugin/command statistics and a tip.", "Help_fa": "نمایش آمار پلاگین‌ها و دستورات به‌همراه یک نکته."},
+        "{CMD}Help new": {"Help": "List recently upgraded plugins.", "Help_fa": "فهرست پلاگین‌های ارتقایافته اخیر."},
+        "{CMD}Help favs": {"Help": "Show your favorite plugins (⭐ inside plugin pages).", "Help_fa": "نمایش پلاگین‌های علاقه‌مندی (⭐ داخل صفحه پلاگین)."},
         "{CMD}Help categories": {"Help": plugin_text("mainhelp", "meta_categories", "en"), "Help_fa": plugin_text("mainhelp", "meta_categories", "fa")},
     },
 }
@@ -65,6 +68,66 @@ def _t(language, key, default=None, **values):
 
 def _category_label(language, category):
     return _t(language, "category_" + str(category))
+
+
+EXTRA = {
+    "search": ("🔍 Search", "🔍 جستجو"), "favorites": ("⭐ Favorites", "⭐ علاقه‌مندی‌ها"), "stats": ("📈 Statistics", "📈 آمار"),
+    "new": ("🆕 Newly upgraded", "🆕 به‌روزرسانی‌های اخیر"), "fav_add": ("⭐ Add to favorites", "⭐ افزودن به علاقه‌مندی‌ها"),
+    "fav_del": ("💔 Remove favorite", "💔 حذف از علاقه‌مندی‌ها"), "fav_empty": ("No favorites yet. Open a plugin and tap ⭐.", "هنوز علاقه‌مندی‌ای ندارید. یک پلاگین را باز کنید و ⭐ را بزنید."),
+    "fav_title": ("⭐ **Your favorites**", "⭐ **علاقه‌مندی‌های شما**"), "stats_title": ("📈 **Help statistics**", "📈 **آمار راهنما**"),
+    "new_title": ("🆕 **Recently upgraded plugins**", "🆕 **پلاگین‌های ارتقایافته اخیر**"), "tip": ("💡 Tip:", "💡 نکته:"),
+    "fav_added": ("Added to favorites", "به علاقه‌مندی‌ها اضافه شد"), "fav_removed": ("Removed from favorites", "از علاقه‌مندی‌ها حذف شد"),
+    "search_hint": ("Type a plugin or command name after the inline prompt.", "بعد از پرامپت اینلاین، نام پلاگین یا دستور را بنویسید."),
+    "total_plugins": ("Plugins", "پلاگین‌ها"), "total_commands": ("Commands", "دستورات"), "total_categories": ("Categories", "دسته‌ها"),
+    "biggest": ("Largest categories", "بزرگ‌ترین دسته‌ها"), "inline_none": ("No results", "نتیجه‌ای یافت نشد"),
+}
+RECENT = ["Football", "Market Prices", "Photo Lab", "Filter Video", "Image Slicer", "Help", "Panel", "Manage"]
+TIPS_EN = ["Use .Help search <word> to find any command quickly.", "Tap ⭐ inside a plugin page to pin it to your favorites.",
+           "Use .SPPreview on a photo to see every filter at once.", "Use .SFoot PL to open a league directly.",
+           "Use .SGoldCalc 10 18 to value 10 grams of 18K gold."]
+TIPS_FA = ["با .Help search <کلمه> هر دستوری را سریع پیدا کنید.", "داخل صفحه هر پلاگین ⭐ را بزنید تا در علاقه‌مندی‌ها بماند.",
+           "با .SPPreview روی عکس، همه فیلترها را یکجا ببینید.", "با .SFoot PL مستقیم لیگ برتر را باز کنید.",
+           "با .SGoldCalc 10 18 ارزش ۱۰ گرم طلای ۱۸ را حساب کنید."]
+
+def _x(language, key, **values):
+    pair = EXTRA[key]
+    text = pair[1] if language == "fa" else pair[0]
+    return text.format(**values) if values else text
+
+def _favdb(event):
+    account = getattr(event.client, "user", None) or event.client
+    return getattr(account, "DB", None) or getattr(event.client, "DB", None)
+
+def _favorites(event):
+    db = _favdb(event)
+    try:
+        values = db.get_key("HELP_FAVORITES") if db else []
+    except Exception:
+        values = []
+    return [v for v in (values or []) if isinstance(v, str) and v in client.HELP]
+
+def _set_favorites(event, values):
+    db = _favdb(event)
+    if db:
+        db.set_key("HELP_FAVORITES", list(dict.fromkeys(values))[:30])
+
+def _stats_text(language, categories):
+    commands = _command_count()
+    lines = [_x(language, "stats_title"), "",
+             f"🧩 {_x(language, 'total_plugins')}: **{_plugin_count(categories)}**",
+             f"⌨️ {_x(language, 'total_commands')}: **{commands}**",
+             f"🗂 {_x(language, 'total_categories')}: **{len(categories)}**", "", f"**{_x(language, 'biggest')}**"]
+    for category, plugins in sorted(categories.items(), key=lambda item: -len(item[1]))[:6]:
+        lines.append(f"{CATEGORY_ICONS.get(category, '📁')} {_category_label(language, category)}: {len(plugins)}")
+    tips = TIPS_FA if language == "fa" else TIPS_EN
+    lines += ["", _x(language, "tip") + " " + tips[commands % len(tips)]]
+    return "\n".join(lines)
+
+def _list_buttons(language, plugins, categories, back="Help"):
+    rows = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in plugins[i:i + 2]]
+            for i in range(0, len(plugins), 2)]
+    rows.append([Button.inline(_t(language, "home_button"), data="Help"), Button.inline(_t(language, "close"), data="CloseHelp")])
+    return rows
 
 def _category_data():
     names = sorted((name for name, info in client.HELP.items() if isinstance(info, dict)), key=str.casefold)
@@ -165,6 +228,9 @@ def _home_buttons(event, categories):
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     close = _t(language, "close")
     rows.append([Button.inline(_t(language, "all_commands"), data="GetCommands:1")])
+    rows.append([Button.switch_inline(_x(language, "search"), query="HelpSearch ", same_peer=True),
+                 Button.inline(_x(language, "favorites"), data="HelpFavs")])
+    rows.append([Button.inline(_x(language, "new"), data="HelpNew"), Button.inline(_x(language, "stats"), data="HelpStats")])
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
@@ -261,6 +327,14 @@ async def help(event):
     language = _language(event)
     query = (event.pattern_match.group(1) or "").strip()
     if query:
+        if query.casefold() in ("stats", "statistics"):
+            return await event.edit(_stats_text(language, _category_data()))
+        if query.casefold() in ("new", "recent"):
+            names = [n for n in RECENT if n in client.HELP]
+            return await event.edit(_x(language, "new_title") + "\n\n" + "\n".join(f"• **{n}** — {_meta(client.HELP[n], 'Help', language)[:90]}" for n in names))
+        if query.casefold() in ("favs", "favorites", "fav"):
+            favs = _favorites(event)
+            return await event.edit(_x(language, "fav_title") + "\n\n" + ("\n".join(f"• **{n}**" for n in favs) if favs else _x(language, "fav_empty")))
         if query.casefold() == "categories":
             categories = _category_data()
             rows = [_t(language, "categories_title"), ""]
@@ -300,7 +374,7 @@ async def help(event):
     except Exception as exc:
         await event.edit(_t(language, "open_error") + str(exc)[:160])
 
-@client.Inline(pattern="Help")
+@client.Inline(pattern=r"^Help$")
 async def inlinehelp(event):
     language = _language(event)
     categories = _category_data()
@@ -348,7 +422,9 @@ async def getplugin(event):
     if plugin not in client.HELP:
         return await event.answer(_t(language, "plugin_help_missing"), alert=True)
     text = _plugin_text(plugin, language, categories)
-    buttons = [[Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{return_page}"),
+    is_fav = plugin in _favorites(event)
+    buttons = [[Button.inline(_x(language, "fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{return_page}")],
+               [Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{return_page}"),
                 Button.inline(_t(language, "home_button"), data="Help")],
                [Button.inline(_t(language, "close"), data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
@@ -393,3 +469,60 @@ async def help_empty(event):
 async def closehelp(event):
     language = _language(event)
     await event.edit(_t(language, "closed"))
+
+
+@client.Inline(pattern=r"HelpSearch(?:\s+(.*))?")
+async def inline_help_search(event):
+    language = _language(event)
+    query = (event.pattern_match.group(1) or "").strip()
+    categories = _category_data()
+    matches = _search(query, 20) if query else sorted(client.HELP, key=str.casefold)[:20]
+    results = []
+    for index, plugin in enumerate(matches):
+        info = client.HELP.get(plugin) or {}
+        text = _plugin_text(plugin, language, categories)
+        results.append(event.builder.article(plugin, description=_meta(info, "Help", language)[:90], text=text,
+                                             buttons=[[Button.inline(_t(language, "home_button"), data="Help")]]))
+    if not results:
+        results.append(event.builder.article(_x(language, "inline_none"), text=_x(language, "inline_none")))
+    await event.answer(results, cache_time=0)
+
+@client.Callback(data=r"^HelpFavs$")
+async def help_favorites(event):
+    language = _language(event)
+    favs = _favorites(event)
+    text = _x(language, "fav_title") + ("" if favs else "\n\n" + _x(language, "fav_empty"))
+    await event.edit(text=text, buttons=_list_buttons(language, favs, _category_data()))
+
+@client.Callback(data=r"^HelpNew$")
+async def help_new(event):
+    language = _language(event)
+    names = [n for n in RECENT if n in client.HELP]
+    await event.edit(text=_x(language, "new_title"), buttons=_list_buttons(language, names, _category_data()))
+
+@client.Callback(data=r"^HelpStats$")
+async def help_stats(event):
+    language = _language(event)
+    await event.edit(text=_stats_text(language, _category_data()), buttons=[[Button.inline(_t(language, "home_button"), data="Help"),
+                                                                           Button.inline(_t(language, "close"), data="CloseHelp")]])
+
+@client.Callback(data=r"^HelpFav:([^:]+):([^:]+):(\d+)$")
+async def help_toggle_favorite(event):
+    language = _language(event)
+    plugin = event.data_match.group(1).decode("utf-8")
+    favs = _favorites(event)
+    if plugin in favs:
+        favs.remove(plugin)
+        note = _x(language, "fav_removed")
+    else:
+        favs.append(plugin)
+        note = _x(language, "fav_added")
+    _set_favorites(event, favs)
+    await event.answer(note)
+    category = event.data_match.group(2).decode("utf-8")
+    page = event.data_match.group(3).decode("utf-8")
+    is_fav = plugin in favs
+    await event.edit(buttons=[[Button.inline(_x(language, "fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{page}")],
+                              [Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{page}"),
+                               Button.inline(_t(language, "home_button"), data="Help")],
+                              [Button.inline(_t(language, "close"), data="CloseHelp")]])

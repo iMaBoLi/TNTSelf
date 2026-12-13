@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
+import math
 import os
+import random
 import re
 import secrets
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 import pilgram
 
 from TNTSelf import client
@@ -69,6 +72,165 @@ def _vignette(image):
     dark = ImageEnhance.Brightness(image).enhance(.58)
     return Image.composite(dark, image, mask)
 
+def _tint(dark, light):
+    return lambda im: ImageOps.colorize(ImageOps.grayscale(im), dark, light)
+
+def _channel_shift(im, dx=6):
+    r, g, b = im.split()
+    r = ImageChops.offset(r, dx, 0)
+    b = ImageChops.offset(b, -dx, 0)
+    return Image.merge("RGB", (r, g, b))
+
+def _glitch(im):
+    rng = random.Random(len(im.tobytes()[:2048]))
+    out = _channel_shift(im, max(4, im.width // 120))
+    for _ in range(9):
+        y = rng.randrange(0, max(1, im.height - 4))
+        h = rng.randrange(3, max(4, im.height // 18))
+        shift = rng.randrange(-im.width // 12, im.width // 12)
+        strip = out.crop((0, y, im.width, min(im.height, y + h)))
+        out.paste(ImageChops.offset(strip, shift, 0), (0, y))
+    return out
+
+def _pixelate(im, blocks=64):
+    w, h = im.size
+    scale = max(1, max(w, h) // blocks)
+    small = im.resize((max(1, w // scale), max(1, h // scale)), Image.BILINEAR)
+    return small.resize((w, h), Image.NEAREST)
+
+def _grain(im, amount=26):
+    rng = random.Random(7)
+    noise = Image.effect_noise(im.size, amount).convert("RGB")
+    return ImageChops.add(ImageChops.multiply(im, Image.new("RGB", im.size, (235, 235, 235))), noise.point(lambda v: max(0, v - 110)))
+
+def _pencil(im):
+    import numpy as np
+    gray = ImageOps.grayscale(im)
+    blur = ImageOps.invert(gray).filter(ImageFilter.GaussianBlur(max(2, min(im.size) // 90)))
+    g = np.asarray(gray, dtype="float32")
+    b = np.asarray(blur, dtype="float32")
+    dodge = np.clip(g * 255.0 / np.maximum(255.0 - b, 1.0), 0, 255).astype("uint8")
+    return Image.fromarray(dodge).convert("RGB")
+
+def _cartoon(im):
+    flat = ImageOps.posterize(im.filter(ImageFilter.MedianFilter(7)), 3)
+    edges = ImageOps.invert(ImageOps.grayscale(im).filter(ImageFilter.FIND_EDGES)).point(lambda v: 0 if v < 235 else 255).convert("RGB")
+    return ImageChops.multiply(ImageEnhance.Color(flat).enhance(1.35), edges)
+
+def _oil(im):
+    return im.filter(ImageFilter.ModeFilter(5)).filter(ImageFilter.MedianFilter(5))
+
+def _neon(im):
+    edges = ImageOps.autocontrast(ImageOps.grayscale(im).filter(ImageFilter.FIND_EDGES), cutoff=1)
+    glow = edges.filter(ImageFilter.GaussianBlur(3))
+    return ImageChops.add(ImageOps.colorize(edges, "#000010", "#00f0ff"), ImageOps.colorize(glow, "#000000", "#ff00c8"))
+
+def _bloom(im):
+    bright = im.point(lambda v: v if v > 170 else 0).filter(ImageFilter.GaussianBlur(max(4, min(im.size) // 40)))
+    return ImageChops.screen(im, bright)
+
+def _dreamy(im):
+    return Image.blend(im, im.filter(ImageFilter.GaussianBlur(max(3, min(im.size) // 60))), .45).point(lambda v: min(255, int(v * 1.08 + 6)))
+
+def _teal_orange(im):
+    r, g, b = im.split()
+    r = r.point(lambda v: min(255, int(v * 1.12 + (12 if v > 128 else -6))))
+    g = g.point(lambda v: int(v * 0.98))
+    b = b.point(lambda v: min(255, int(v * (1.14 if v < 128 else .9) + 5)))
+    return ImageEnhance.Contrast(Image.merge("RGB", (r, g, b))).enhance(1.12)
+
+def _golden(im):
+    r, g, b = im.split()
+    return ImageEnhance.Brightness(Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.15 + 10))), g.point(lambda v: min(255, int(v * 1.04))), b.point(lambda v: int(v * .78))))).enhance(1.05)
+
+def _cyberpunk(im):
+    r, g, b = ImageEnhance.Contrast(im).enhance(1.3).split()
+    return Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.1 + 20))), g.point(lambda v: int(v * .78)), b.point(lambda v: min(255, int(v * 1.3 + 15)))))
+
+def _matte(im):
+    return ImageEnhance.Color(im.point(lambda v: int(25 + v * 0.88))).enhance(.9)
+
+def _pastel(im):
+    return ImageEnhance.Color(im.point(lambda v: int(60 + v * .76))).enhance(.9)
+
+def _lomo(im):
+    r, g, b = ImageEnhance.Contrast(im).enhance(1.35).split()
+    return _vignette(Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.06))), g, b.point(lambda v: int(v * .92)))))
+
+def _noir(im):
+    return _vignette(ImageEnhance.Contrast(ImageOps.grayscale(im).convert("RGB")).enhance(1.6))
+
+def _polaroid(im):
+    pad = max(12, min(im.size) // 24)
+    framed = ImageOps.expand(ImageEnhance.Color(_fade(im)).enhance(1.1), border=(pad, pad, pad, pad * 4), fill="#f6f2ea")
+    return framed
+
+def _tiltshift(im):
+    blurred = im.filter(ImageFilter.GaussianBlur(max(3, min(im.size) // 70)))
+    mask = Image.linear_gradient("L").resize(im.size).point(lambda v: int(255 * abs(v - 127) / 127))
+    return Image.composite(blurred, im, mask)
+
+def _vhs(im):
+    out = _channel_shift(im, max(3, im.width // 150))
+    scan = Image.new("L", im.size, 255)
+    d = ImageDraw.Draw(scan)
+    for y in range(0, im.height, 3):
+        d.line((0, y, im.width, y), fill=205)
+    return ImageChops.multiply(ImageEnhance.Color(out).enhance(1.25), Image.merge("RGB", (scan, scan, scan)))
+
+def _halftone(im):
+    gray = ImageOps.grayscale(im)
+    step = max(6, min(im.size) // 90)
+    out = Image.new("L", im.size, 255)
+    d = ImageDraw.Draw(out)
+    for y in range(0, im.height, step):
+        for x in range(0, im.width, step):
+            v = gray.getpixel((min(x + step // 2, im.width - 1), min(y + step // 2, im.height - 1)))
+            rad = (1 - v / 255) * step * .72
+            if rad > .6:
+                d.ellipse((x + step / 2 - rad, y + step / 2 - rad, x + step / 2 + rad, y + step / 2 + rad), fill=0)
+    return out.convert("RGB")
+
+def _mirror_split(im):
+    half = im.crop((0, 0, im.width // 2, im.height))
+    out = im.copy()
+    out.paste(ImageOps.mirror(half), (im.width - half.width, 0))
+    return out
+
+def _frost(im):
+    rng = random.Random(3)
+    px = im.load()
+    out = im.copy()
+    po = out.load()
+    spread = max(2, min(im.size) // 150)
+    for y in range(im.height):
+        for x in range(im.width):
+            po[x, y] = px[min(im.width - 1, max(0, x + rng.randint(-spread, spread))), min(im.height - 1, max(0, y + rng.randint(-spread, spread)))]
+    return out.filter(ImageFilter.GaussianBlur(.8))
+
+def _sharp_pro(im):
+    return ImageEnhance.Contrast(im.filter(ImageFilter.UnsharpMask(max(2, min(im.size) // 300), 220, 2))).enhance(1.06)
+
+def _rotate_square(im):
+    side = min(im.size)
+    return ImageOps.fit(im, (side, side), Image.LANCZOS)
+
+EXTRA_FILTERS = {
+    "glitch": _glitch, "rgbsplit": lambda im: _channel_shift(im, max(5, im.width // 90)), "pixel": _pixelate, "mosaic": lambda im: _pixelate(im, 28),
+    "grain": _grain, "pencil": _pencil, "cartoon": _cartoon, "oil": _oil, "neon": _neon, "bloom": _bloom, "dreamy": _dreamy,
+    "tealorange": _teal_orange, "golden": _golden, "cyberpunk": _cyberpunk, "matte": _matte, "pastel": _pastel, "lomo": _lomo,
+    "noir": _noir, "polaroid": _polaroid, "tiltshift": _tiltshift, "vhs": _vhs, "halftone": _halftone, "mirrorsplit": _mirror_split,
+    "frost": _frost, "sharppro": _sharp_pro, "square": _rotate_square,
+    "blue": _tint("#02061f", "#9fd0ff"), "green": _tint("#031a0a", "#b4ffc0"), "red": _tint("#1f0202", "#ffb4b4"),
+    "purple": _tint("#14031f", "#e2b8ff"), "pink": _tint("#2a0518", "#ffc2e0"), "amber": _tint("#1f1002", "#ffd38a"),
+    "duotone": _tint("#1b1464", "#ff6a88"), "sunset": _tint("#2b0a3d", "#ffb36b"), "ocean": _tint("#012a4a", "#a9f0ff"),
+    "autocontrast": lambda im: ImageOps.autocontrast(im, cutoff=1), "equalize": ImageOps.equalize,
+    "bright": lambda im: ImageEnhance.Brightness(im).enhance(1.25), "dark": lambda im: ImageEnhance.Brightness(im).enhance(.75),
+    "vivid": lambda im: ImageEnhance.Color(im).enhance(1.6), "muted": lambda im: ImageEnhance.Color(im).enhance(.5),
+    "contrast": lambda im: ImageEnhance.Contrast(im).enhance(1.45), "rotate90": lambda im: im.rotate(-90, expand=True),
+    "rotate180": lambda im: im.rotate(180), "upscale": lambda im: im.resize((im.width * 2, im.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 110, 2)) if im.width * im.height < 4_000_000 else im,
+}
+
 CUSTOM_FILTERS = {
     "sepia": _sepia, "warm": _warm, "cool": _cool, "vintage": _vintage,
     "cinematic": _cinematic, "dramatic": _dramatic, "fade": _fade,
@@ -84,21 +246,27 @@ CUSTOM_FILTERS = {
     "smooth": lambda im: im.filter(ImageFilter.SMOOTH_MORE),
     "poster": lambda im: ImageOps.posterize(im, 4),
     "solar": lambda im: ImageOps.solarize(im, 128),
+    **EXTRA_FILTERS,
 }
 FILTERS = {**PILGRAM_FILTERS, **CUSTOM_FILTERS}
 ALIASES = {"blackwhite": "bw", "black-white": "bw", "gray": "grayscale", "grey": "grayscale"}
 FILTER_NAMES = "|".join(sorted((re.escape(k) for k in FILTERS), key=len, reverse=True))
 
+CREATIVE = sorted(set(CUSTOM_FILTERS))
 __INFO__ = {
-    "Help": "Unified photo editor with Instagram presets and classic effects.",
-    "Help_fa": "ویرایشگر یکپارچه عکس با فیلترهای اینستاگرامی و افکت‌های کلاسیک.",
+    "Help": "Unified photo lab: Instagram presets, classic and creative effects with adjustable strength, preview sheet and random mode.",
+    "Help_fa": "آزمایشگاه عکس: فیلترهای اینستاگرامی، افکت‌های کلاسیک و خلاقانه با شدت قابل تنظیم، شیت پیش‌نمایش و حالت تصادفی.",
     "Commands": {
-        "{CMD}SP<Filter>": {"Help": "Apply a Photo Lab filter to a replied photo.", "Help_fa": "اعمال فیلتر روی عکس ریپلای‌شده.", "Reply": ["Photo"], "Vars": sorted(FILTERS)},
-        "{CMD}SF<Filter>": {"Help": "Instagram preset shortcut (legacy compatible).", "Help_fa": "میانبر فیلترهای اینستاگرامی؛ سازگار با دستور قدیمی.", "Reply": ["Photo"], "Vars": sorted(PILGRAM_FILTERS)},
+        "{CMD}SP<Filter> [Strength]": {"Help": "Apply a filter to a replied photo. Optional strength 1-100 (default 100).", "Help_fa": "اعمال فیلتر روی عکس ریپلای‌شده؛ شدت اختیاری ۱ تا ۱۰۰.", "Reply": ["Photo"], "Vars": sorted(FILTERS)},
+        "{CMD}SF<Filter> [Strength]": {"Help": "Instagram preset shortcut (legacy compatible).", "Help_fa": "میانبر فیلترهای اینستاگرامی؛ سازگار با دستور قدیمی.", "Reply": ["Photo"], "Vars": sorted(PILGRAM_FILTERS)},
         "{CMD}SPFilters": {"Help": "Show all available photo filters.", "Help_fa": "نمایش فهرست فیلترهای عکس."},
+        "{CMD}SPPreview [Group]": {"Help": "Contact sheet of filters on your photo. Group: insta, creative (default insta).", "Help_fa": "شیت پیش‌نمایش فیلترها روی عکس شما؛ گروه: insta یا creative.", "Reply": ["Photo"]},
+        "{CMD}SPRandom": {"Help": "Apply a random filter.", "Help_fa": "اعمال یک فیلتر تصادفی.", "Reply": ["Photo"]},
+        "{CMD}SPChain <A>+<B>+<C>": {"Help": "Chain several filters, e.g. SPChain vivid+grain+vignette.", "Help_fa": "ترکیب چند فیلتر پشت‌سرهم، مثلاً SPChain vivid+grain+vignette.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
+MAX_PIXELS = 40_000_000
 
 def _fa(event):
     try:
@@ -113,63 +281,170 @@ def _normalise(name):
     name = str(name or "").strip().lower().replace("_", "").replace("-", "")
     return ALIASES.get(name, name)
 
-def _apply(image, name):
+def _apply(image, name, strength=100):
     name = _normalise(name)
     if name not in FILTERS:
         raise ValueError("Unknown filter")
     image = ImageOps.exif_transpose(image).convert("RGB")
+    if image.width * image.height > MAX_PIXELS:
+        raise ValueError("Image is too large")
     result = FILTERS[name](image)
     if not isinstance(result, Image.Image):
         raise ValueError("Filter returned an invalid image")
-    return result.convert("RGB")
+    result = result.convert("RGB")
+    if strength < 100 and result.size == image.size:
+        result = Image.blend(image, result, max(0, strength) / 100)
+    return result
 
-async def _run_filter(event, requested):
+def _is_image(message):
+    if not message:
+        return False
+    if getattr(message, "photo", None):
+        return True
+    mime = (getattr(getattr(message, "file", None), "mime_type", "") or "")
+    return mime.startswith("image/")
+
+def _cleanup(*paths):
+    for path in paths:
+        if path and os.path.isfile(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+async def _fetch_image(event):
     reply = getattr(event, "reply_message", None)
-    if not reply or not getattr(reply, "photo", None):
-        return await event.edit("⚠️ به یک عکس ریپلای کن." if _fa(event) else "⚠️ Reply to a photo first.")
+    if not _is_image(reply):
+        await event.edit("⚠️ به یک عکس ریپلای کن." if _fa(event) else "⚠️ Reply to a photo first.")
+        return None
+    return await reply.download_media(file=event.client.PATH)
+
+async def _send(event, output, caption):
+    await event.client.send_file(event.chat_id, output, caption=caption,
+                                 reply_to=event.reply_message.id if getattr(event, "reply_message", None) else None)
+    await event.delete()
+
+async def _run_filter(event, requested, strength=100):
     name = _normalise(requested)
     if name not in FILTERS:
         return await event.edit("❌ فیلتر پیدا نشد. دستور SPFilters را بزن." if _fa(event) else "❌ Filter not found. Use SPFilters.")
-    token = secrets.token_hex(5)
     source = output = None
-    await event.edit("🎨 در حال پردازش عکس..." if _fa(event) else "🎨 Processing photo...")
+    fa = _fa(event)
     try:
-        source = await reply.download_media(file=event.client.PATH)
+        await event.edit("🎨 در حال پردازش عکس..." if fa else "🎨 Processing photo...")
+        source = await _fetch_image(event)
         if not source:
-            raise RuntimeError("Download failed")
-        output = str(Path(event.client.PATH) / f"photolab-{token}.jpg")
-        with Image.open(source) as image:
-            _apply(image, name).save(output, "JPEG", quality=94, optimize=True)
-        label = name.replace("_", " ").title()
-        caption = (f"✨ فیلتر {label} اعمال شد.\n🧪 Photo Lab · {len(FILTERS)} فیلتر رایگان"
-                   if _fa(event) else f"✨ {label} filter applied.\n🧪 Photo Lab · {len(FILTERS)} free filters")
-        await event.client.send_file(event.chat_id, output, caption=caption)
-        await event.delete()
+            return
+        output = str(Path(event.client.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
+        def work():
+            with Image.open(source) as image:
+                _apply(image, name, strength).save(output, "JPEG", quality=94, optimize=True)
+        await asyncio.to_thread(work)
+        label = name.title() + (f" · {strength}%" if strength < 100 else "")
+        await _send(event, output, (f"✨ فیلتر {label} اعمال شد.\n🧪 Photo Lab · {len(FILTERS)} فیلتر رایگان" if fa
+                                    else f"✨ {label} filter applied.\n🧪 Photo Lab · {len(FILTERS)} free filters"))
     except Exception as exc:
         client.LOGS.exception("Photo Lab failed")
-        await event.edit(("❌ پردازش عکس ناموفق بود: " if _fa(event) else "❌ Photo processing failed: ") + str(exc)[:180])
+        await event.edit(("❌ پردازش عکس ناموفق بود: " if fa else "❌ Photo processing failed: ") + str(exc)[:180])
     finally:
-        for path in (source, output):
-            if path and os.path.isfile(path):
-                try:
-                    os.remove(path)
-                except OSError:
-                    pass
+        _cleanup(source, output)
 
-@client.Command(command=r"SP(" + FILTER_NAMES + r")")
+def _strength(match, index=2):
+    try:
+        value = int(match.group(index)) if match.group(index) else 100
+    except (IndexError, TypeError, ValueError):
+        value = 100
+    return max(1, min(100, value))
+
+@client.Command(command=r"SP(" + FILTER_NAMES + r")(?:\s+(\d{1,3}))?")
 async def photolab_filter(event):
-    await _run_filter(event, event.pattern_match.group(1))
+    await _run_filter(event, event.pattern_match.group(1), _strength(event.pattern_match))
 
-@client.Command(command=r"SF(" + "|".join(sorted((re.escape(k) for k in PILGRAM_FILTERS), key=len, reverse=True)) + r")")
+@client.Command(command=r"SF(" + "|".join(sorted((re.escape(k) for k in PILGRAM_FILTERS), key=len, reverse=True)) + r")(?:\s+(\d{1,3}))?")
 async def instagram_filter_compat(event):
-    await _run_filter(event, event.pattern_match.group(1))
+    await _run_filter(event, event.pattern_match.group(1), _strength(event.pattern_match))
+
+@client.Command(command=r"SPRandom")
+async def photolab_random(event):
+    await _run_filter(event, random.choice(sorted(FILTERS)))
+
+@client.Command(command=r"SPChain\s+([A-Za-z0-9_\-+ ]+)")
+async def photolab_chain(event):
+    fa = _fa(event)
+    names = [_normalise(n) for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
+    bad = [n for n in names if n not in FILTERS]
+    if not names or bad or len(names) > 6:
+        return await event.edit(("❌ فیلتر نامعتبر: " if fa else "❌ Invalid filter: ") + (", ".join(bad) or "1-6 filters"))
+    source = output = None
+    try:
+        await event.edit("🎨 در حال پردازش..." if fa else "🎨 Processing...")
+        source = await _fetch_image(event)
+        if not source:
+            return
+        output = str(Path(event.client.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
+        def work():
+            with Image.open(source) as image:
+                current = ImageOps.exif_transpose(image).convert("RGB")
+                for n in names:
+                    current = _apply(current, n)
+                current.save(output, "JPEG", quality=94, optimize=True)
+        await asyncio.to_thread(work)
+        await _send(event, output, "🔗 " + " → ".join(names))
+    except Exception as exc:
+        client.LOGS.exception("Photo Lab chain failed")
+        await event.edit(("❌ پردازش ناموفق بود: " if fa else "❌ Processing failed: ") + str(exc)[:180])
+    finally:
+        _cleanup(source, output)
+
+def _sheet(image, names, path):
+    thumb = ImageOps.fit(ImageOps.exif_transpose(image).convert("RGB"), (240, 240), Image.LANCZOS)
+    cols = 5
+    rows = math.ceil(len(names) / cols)
+    gap, label = 10, 26
+    canvas = Image.new("RGB", (cols * (240 + gap) + gap, rows * (240 + label + gap) + gap), "#16181d")
+    draw = ImageDraw.Draw(canvas)
+    for i, name in enumerate(names):
+        x = gap + (i % cols) * (240 + gap)
+        y = gap + (i // cols) * (240 + label + gap)
+        try:
+            tile = ImageOps.contain(_apply(thumb, name), (240, 240))
+        except Exception:
+            tile = thumb
+        canvas.paste(tile, (x, y))
+        draw.text((x + 4, y + 244), name, fill="white")
+    canvas.save(path, "JPEG", quality=86, optimize=True)
+
+@client.Command(command=r"SPPreview(?:\s+(insta|creative|all))?")
+async def photolab_preview(event):
+    fa = _fa(event)
+    group = (event.pattern_match.group(1) or "insta").lower()
+    names = sorted(PILGRAM_FILTERS) if group == "insta" else CREATIVE if group == "creative" else sorted(FILTERS)
+    names = [n for n in names if n not in ("gray", "grey")][:60]
+    source = output = None
+    try:
+        await event.edit("🖼 در حال ساخت شیت پیش‌نمایش..." if fa else "🖼 Building preview sheet...")
+        source = await _fetch_image(event)
+        if not source:
+            return
+        output = str(Path(event.client.PATH) / f"photolab-sheet-{secrets.token_hex(5)}.jpg")
+        def work():
+            with Image.open(source) as image:
+                _sheet(image, names, output)
+        await asyncio.to_thread(work)
+        await _send(event, output, ("🎞 پیش‌نمایش فیلترها؛ با SP<نام> اعمال کن." if fa else "🎞 Filter preview; apply with SP<name>."))
+    except Exception as exc:
+        client.LOGS.exception("Photo Lab preview failed")
+        await event.edit(("❌ ساخت پیش‌نمایش ناموفق بود: " if fa else "❌ Preview failed: ") + str(exc)[:180])
+    finally:
+        _cleanup(source, output)
 
 @client.Command(command=r"SPFilters")
 async def photolab_list(event):
-    sections = [("📸 Instagram", sorted(PILGRAM_FILTERS)), ("🧪 Creative", sorted(CUSTOM_FILTERS))]
-    lines = ["🎨 " + ("فیلترهای Photo Lab" if _fa(event) else "Photo Lab filters"), "",
-             f"{len(FILTERS)} " + ("فیلتر رایگان" if _fa(event) else "free filters"), ""]
-    for label, values in sections:
-        lines.extend([label, " · ".join(values), ""])
-    lines.append("نمونه: SPClarendon یا SPVintage" if _fa(event) else "Example: SPClarendon or SPVintage")
+    fa = _fa(event)
+    lines = ["🎨 " + ("فیلترهای Photo Lab" if fa else "Photo Lab filters"), "",
+             f"{len(set(FILTERS))} " + ("فیلتر رایگان" if fa else "free filters"), "",
+             f"📸 Instagram ({len(PILGRAM_FILTERS)})", " · ".join(sorted(PILGRAM_FILTERS)), "",
+             f"🧪 Creative ({len(CUSTOM_FILTERS)})", " · ".join(CREATIVE), "",
+             "نمونه: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative" if fa
+             else "Example: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative"]
     await event.edit("\n".join(lines)[:3900])

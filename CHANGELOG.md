@@ -1,5 +1,16 @@
 ## 1.21.0 — Plugin suite rebuild
 
+## Upgrade round 2
+- Football: rewritten on ESPN's public API (FotMob now returns 401). 20 competitions, live scores, standings, last/next 7 days, top scorers/assists, teams, news, match details, owner-guarded buttons, caching and host fallback. New `.SFoot <Code>` and `.SLive`.
+- Market Prices (GoldPrice + CoinPrice): full rewrite with daily change %, coin bubbles, world ounce, currency/Bitcoin dashboard, gold funds, `.SGoldCalc`, `.SCoinCalc`, stale-cache fallback.
+- Photo Lab (InstagramFilter + FilterPhoto): 97 free filters (+40 new), strength parameter (`.SPVintage 60`), `.SPChain`, `.SPPreview`, `.SPRandom`, image-document support.
+- Filter Video: 62 effects, `.SVChain`, `.SVSpeed`, `.SVReverse`, `.SVMute`, `.SVBoost`, `.SVGif`, GIF/round-video input, even-dimension safety.
+- Image Slicer: `.SSliceInsta`, `.SSliceSize`, `.SSliceAlbum`, JPEG tiles for huge images, threaded processing.
+- Help: favorites, statistics, recent upgrades, inline search (`HelpSearch`).
+- Panel: new Presets & Snapshots page (focus/privacy/social/minimal, save/restore/undo), `.PanelStatus`, `.PanelPreset`.
+- Manage: block/unblock, quick stats, private user notes (`.MNote`), `.MStatus`.
+
+
 - Rebuilt MainHelp with a paginated command directory, richer search navigation and bilingual labels.
 - Expanded MainPanel with an eleventh Quick Tools page, account status summary and configuration export while preserving existing settings pages.
 - Expanded MainManage with profile links, ID display, refresh controls and additional Telegram account metadata.

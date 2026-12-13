@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import time
 from datetime import datetime
 from telethon import Button
 from TNTSelf import client
@@ -12,15 +13,18 @@ __INFO__ = {
     "Commands": {
         "{CMD}Panel": {"Help": plugin_text("mainpanel", "meta_panel", "en"), "Help_fa": plugin_text("mainpanel", "meta_panel", "fa")},
         "{CMD}PanelPv": {"Help": plugin_text("mainpanel", "meta_panelpv", "en"), "Help_fa": plugin_text("mainpanel", "meta_panelpv", "fa")},
+        "{CMD}PanelStatus": {"Help": "Text summary of every enabled mode, grouped by category.", "Help_fa": "خلاصه متنی همه حالت‌های فعال، دسته‌بندی‌شده."},
+        "{CMD}PanelPreset <Name>": {"Help": "Apply a preset: focus, privacy, social, minimal (undo from the panel).", "Help_fa": "اعمال پریست: focus، privacy، social، minimal (بازگشت از داخل پنل).",
+                                    "Input": {"<Name>": {"en": "Preset name", "fa": "نام پریست"}}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 11
+PAGES_COUNT = 12
 
 PAGE_META = {
     1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝",
-    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰",
+    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰", 12: "🎛",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -75,6 +79,33 @@ MODE_ICONS = {
     "GOODBY": "👋", "ACTION": "🎭", "SIGN": "✍️", "BIO": "👤", "NAME": "👤",
 }
 
+EXTRA = {
+    "page_12_name": ("Presets & Snapshots", "پریست‌ها و اسنپ‌شات"),
+    "page_12_desc": ("Apply a ready-made profile in one tap, save a snapshot of your settings and roll back at any time.",
+                     "با یک ضربه یک پروفایل آماده اعمال کنید، از تنظیمات اسنپ‌شات بگیرید و هر زمان برگردید."),
+    "presets": ("Quick presets", "پریست‌های سریع"), "snapshots": ("Snapshots", "اسنپ‌شات‌ها"),
+    "preset_focus": ("🎯 Focus", "🎯 تمرکز"), "preset_privacy": ("🛡 Max privacy", "🛡 حداکثر حریم خصوصی"),
+    "preset_social": ("🎉 Social", "🎉 اجتماعی"), "preset_minimal": ("🧼 Minimal", "🧼 حداقلی"),
+    "snap_save": ("💾 Save snapshot", "💾 ذخیره اسنپ‌شات"), "snap_restore": ("♻️ Restore snapshot", "♻️ بازیابی اسنپ‌شات"),
+    "snap_undo": ("↩️ Undo last change", "↩️ بازگشت از آخرین تغییر"),
+    "preset_applied": ("✅ Preset applied: {name}", "✅ پریست اعمال شد: {name}"),
+    "snap_saved": ("💾 Snapshot saved ({time})", "💾 اسنپ‌شات ذخیره شد ({time})"),
+    "snap_restored": ("♻️ Snapshot restored", "♻️ اسنپ‌شات بازیابی شد"),
+    "snap_undone": ("↩️ Previous settings restored", "↩️ تنظیمات قبلی بازگردانده شد"),
+    "snap_none": ("No snapshot found.", "اسنپ‌شاتی پیدا نشد."),
+    "snap_info": ("Last snapshot: {time}", "آخرین اسنپ‌شات: {time}"), "snap_empty": ("No snapshot saved yet.", "هنوز اسنپ‌شاتی ذخیره نشده."),
+    "search_settings": ("Active now", "فعال در حال حاضر"),
+}
+PRESETS = {
+    "focus": {"SELFALL": "ON", "ANTI_SPAM": "ON", "READMENTION_MODE": "ON", "ONLINE_MODE": "OFF", "WELCOME_MODE": "OFF", "REPEAT_ALL": "OFF",
+              "REACTION_ALL": "OFF", "POKER_ALL": "OFF", "RMUSIC_MODE": "OFF", "ALARM_MODE": "OFF", "QUICK_MODE": "ON"},
+    "privacy": {"SELFALL": "ON", "ANTI_SPAM": "ON", "ANTIFORWARD_MODE": "ON", "ANTIEDIT_MODE": "ON", "ANTISPAMPV_MODE": "ON",
+                "ANTISPAMPVWARN_MODE": "ON", "DELENEMY_MSGS": "ON", "MUTEPV_MODE": "ON", "ONLINE_MODE": "OFF", "READALL_MODE": "OFF"},
+    "social": {"SELFALL": "ON", "QUICK_MODE": "ON", "REACTION_ALL": "ON", "WELCOME_MODE": "ON", "GOODBY_MODE": "ON", "LOVE_MODE": "ON",
+               "RMUSIC_MODE": "ON", "ONLINE_MODE": "ON", "ANTI_SPAM": "ON"},
+    "minimal": {key: ("ON" if key in ("SELFALL", "QUICK_MODE", "ANTI_SPAM") else "OFF") for key in BASE_BOOL_DEFAULTS},
+}
+
 def _account(event):
     return getattr(event.client, "user", None) or event.client
 
@@ -85,8 +116,29 @@ def _db(event):
 def _language(event):
     return get_language("self", account_db=_db(event), global_db=client.DB)
 
-def _tx(event, key):
-    return plugin_text("mainpanel", key, _language(event), default=key)
+def _tx(event, key, default=None, **values):
+    language = _language(event)
+    if key in EXTRA:
+        text = EXTRA[key][1 if language == "fa" else 0]
+        return text.format(**values) if values else text
+    return plugin_text("mainpanel", key, language, default=default or key)
+
+def _snapshot(event):
+    db = _db(event)
+    data = {key: db.get_key(key) for key in list(_defaults(event)) + list(EXTRA_DEFAULTS) + list(LIST_DEFAULTS)
+            + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"]}
+    return {k: v for k, v in data.items() if v is not None}
+
+def _restore(event, data):
+    db = _db(event)
+    defaults = {**_defaults(event), **EXTRA_DEFAULTS, **{k: list(v) for k, v in LIST_DEFAULTS.items()}}
+    for key in list(defaults) + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"]:
+        if key in data:
+            db.set_key(key, data[key])
+        elif key in defaults:
+            db.set_key(key, defaults[key])
+        else:
+            db.set_key(key, None)
 
 def _name(event, key):
     value = _tx(event, "mode_" + key)
@@ -314,6 +366,13 @@ def _build_page(event, chatid, page):
         rows += _section(event, "account_health")
         enabled, disabled = _counts(event)
         rows.append([_button(event, f"📊 {enabled} {_tx(event, 'enabled')} · {disabled} {_tx(event, 'disabled')}", "Empty")])
+    elif page == 12:
+        rows += _section(event, "presets")
+        rows += _chunks([_button(event, _tx(event, "preset_" + name), f"Preset:{name}:{chatid}:12") for name in PRESETS], 2)
+        rows += _section(event, "snapshots")
+        rows.append([_button(event, _tx(event, "snap_save"), f"Snap:save:{chatid}:12"),
+                     _button(event, _tx(event, "snap_restore"), f"Snap:restore:{chatid}:12")])
+        rows.append([_button(event, _tx(event, "snap_undo"), f"Snap:undo:{chatid}:12")])
     return rows
 
 def _home_buttons(event, chatid):
@@ -322,7 +381,8 @@ def _home_buttons(event, chatid):
                 (f"📝 {_tx(event, 'page_5_name')}", 5), (f"🎭 {_tx(event, 'page_6_name')}", 6),
                 (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
                 (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10),
-                (f"🧰 {_tx(event, 'page_11_name')}", 11)]
+                (f"🧰 {_tx(event, 'page_11_name')}", 11),
+                (f"🎛 {_tx(event, 'page_12_name')}", 12)]
     return _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
 
 
@@ -361,6 +421,9 @@ def _buttons(event, chatid, page):
 
 def _render(event, page):
     rendered = _header(event, page)
+    if page == 12:
+        snap = (_db(event).get_key("PANEL_SNAPSHOT") or {}).get("_time")
+        rendered += "\n\n" + (_tx(event, "snap_info", time=snap) if snap else _tx(event, "snap_empty"))
     if page == 9:
         lines = []
         for key, enabled, total in _category_stats(event):
@@ -538,3 +601,62 @@ async def resetconfirm(event):
 @client.Callback(data=r"^TP:(\d+):ClosePanel$")
 async def closepanel(event):
     await event.edit(text=_tx(event, "closed"))
+
+
+@client.Callback(data=r"^TP:(\d+):Preset:([a-z]+):(-?\d+):(\d+)$")
+async def apply_preset(event):
+    name, chatid, page = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3)), int(event.data_match.group(4))
+    if name not in PRESETS:
+        return await event.answer(_tx(event, "invalid"), alert=True)
+    db = _db(event)
+    db.set_key("PANEL_UNDO", _snapshot(event))
+    for key, value in PRESETS[name].items():
+        db.set_key(key, value)
+    notice = _tx(event, "preset_applied", name=_tx(event, "preset_" + name))
+    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+
+@client.Callback(data=r"^TP:(\d+):Snap:(save|restore|undo):(-?\d+):(\d+)$")
+async def snapshots(event):
+    action, chatid, page = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3)), int(event.data_match.group(4))
+    db = _db(event)
+    if action == "save":
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+        data = _snapshot(event)
+        data["_time"] = stamp
+        db.set_key("PANEL_SNAPSHOT", data)
+        notice = _tx(event, "snap_saved", time=stamp)
+    else:
+        source = db.get_key("PANEL_SNAPSHOT" if action == "restore" else "PANEL_UNDO")
+        if not isinstance(source, dict) or not source:
+            return await event.answer(_tx(event, "snap_none"), alert=True)
+        if action == "restore":
+            db.set_key("PANEL_UNDO", _snapshot(event))
+        _restore(event, {k: v for k, v in source.items() if not k.startswith("_")})
+        notice = _tx(event, "snap_restored" if action == "restore" else "snap_undone")
+    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+
+
+@client.Command(command="PanelStatus")
+async def panel_status(event):
+    db = _db(event)
+    lines = ["📋 **" + _tx(event, "search_settings") + "**", ""]
+    total = 0
+    for key, (_, keys) in CATEGORY_KEYS.items():
+        active = [_name(event, item) for item in keys if ((db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF")) == "ON"]
+        total += len(active)
+        if active:
+            lines.append(f"**{_tx(event, 'category_' + key)}**\n   " + " · ".join(active))
+    lines.append("")
+    lines.append(f"{_progress(total, sum(len(k) for _, k in CATEGORY_KEYS.values()))}  **{total}**")
+    await event.edit("\n".join(lines)[:3900])
+
+@client.Command(command=r"PanelPreset\s+([A-Za-z]+)")
+async def panel_preset_cmd(event):
+    name = event.pattern_match.group(1).lower()
+    if name not in PRESETS:
+        return await event.edit(_tx(event, "invalid") + ": " + " / ".join(PRESETS))
+    db = _db(event)
+    db.set_key("PANEL_UNDO", _snapshot(event))
+    for key, value in PRESETS[name].items():
+        db.set_key(key, value)
+    await event.edit(_tx(event, "preset_applied", name=_tx(event, "preset_" + name)))
