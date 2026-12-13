@@ -252,6 +252,7 @@
     "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
     "reply_message": "Message",
     "reply_media": "Media",
-    "reply_text": "Text"
+    "reply_text": "Text",
+    "search_no_result_fa": "No results found for “{query}”."
   }
 }
