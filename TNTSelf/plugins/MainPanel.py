@@ -19,28 +19,8 @@ client.HELP.update({__NAME__: __INFO__})
 PAGES_COUNT = 10
 
 PAGE_META = {
-    1: ("⚙️", "General", "تنظیمات پایه سلف، پروفایل و فعالیت"),
-    2: ("🔁", "Automation", "تکرار، واکنش، مدیریت پیام و خواندن پیام‌ها"),
-    3: ("✨", "Extra", "امکانات تکمیلی و تنظیمات ضداسپم"),
-    4: ("🕒", "Time & Fonts", "انتخاب فونت و پیش‌نمایش ساعت"),
-    5: ("📝", "Edit Style", "انتخاب سبک قالب‌بندی پیام‌های ویرایش‌شده"),
-    6: ("🎭", "Actions", "مدیریت اکشن‌ها و مقصد اجرای آن‌ها"),
-    7: ("📥", "Filters", "مدیریت فیلتر رسانه و پیام خصوصی"),
-    8: ("🎨", "Appearance", "شخصی‌سازی پوسته، آیکون و دکمه‌ها"),
-    9: ("📊", "Dashboard", "نمای کلی و فعال‌سازی گروهی تنظیمات"),
-    10: ("💾", "Backup", "مشاهده پیکربندی و بازنشانی تنظیمات"),
-}
-PAGE_META_FA = {
-    1: "تنظیمات پایه سلف، پروفایل و فعالیت",
-    2: "تکرار، واکنش، مدیریت پیام و خواندن پیام‌ها",
-    3: "امکانات تکمیلی و تنظیمات ضداسپم",
-    4: "انتخاب فونت و پیش‌نمایش ساعت",
-    5: "انتخاب سبک قالب‌بندی پیام‌های ویرایش‌شده",
-    6: "مدیریت اکشن‌ها و مقصد اجرای آن‌ها",
-    7: "مدیریت فیلتر رسانه و پیام خصوصی",
-    8: "شخصی‌سازی پوسته، آیکون و دکمه‌ها",
-    9: "نمای کلی و فعال‌سازی گروهی تنظیمات",
-    10: "مشاهده پیکربندی و بازنشانی تنظیمات",
+    1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝",
+    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -91,39 +71,7 @@ BUTTON_WRAPS = {
     "classic": ("« ", " »"), "circle": ("( ", " )"), "square": ("[ ", " ]"),
     "minimal": ("", ""), "arrow": ("➜ ", ""),
 }
-MODE_NAMES = {
-    "SELFCHATS": ("Self in this chat", "سلف در این گفتگو"),
-    "SELFALL": ("Self in all chats", "سلف در همه گفتگوها"),
-    "NAME_MODE": ("Name", "نام"), "BIO_MODE": ("Bio", "بیو"),
-    "SIMILAR_MODE": ("Similar", "مشابه‌سازی"), "SIGN_MODE": ("Sign", "امضا"),
-    "EMOJI_MODE": ("Emoji", "ایموجی"), "ONLINE_MODE": ("Online", "آنلاین"),
-    "QUICK_MODE": ("Quick replies", "پاسخ سریع"), "AUTO_MODE": ("Auto", "خودکار"),
-    "TIMER_MODE": ("Timer save", "ذخیره زمان‌دار"), "MEDIAPV_MODE": ("Media save", "ذخیره رسانه"),
-    "MUTEPV_MODE": ("Mute private", "بی‌صداکردن خصوصی"), "LOVKPV_MODE": ("Lock private", "قفل خصوصی"),
-    "ANTI_SPAM": ("Anti spam", "ضداسپم"), "REPEAT_ALL": ("Repeat", "تکرار"),
-    "REACTION_ALL": ("Reaction", "واکنش"), "POKER_ALL": ("Poker", "پوکر"),
-    "ANTIFORWARD_MODE": ("Anti forward", "ضد فوروارد"), "ANTIEDIT_MODE": ("Anti edit", "ضد ویرایش"),
-    "AUTODELETE_MODE": ("Auto delete", "حذف خودکار"), "AUTOEDIT_MODE": ("Auto edit", "ویرایش خودکار"),
-    "SMEDIT_MODE": ("Smart edit", "ویرایش هوشمند"), "DELENEMY_MSGS": ("Delete enemy messages", "حذف پیام دشمن"),
-    "READALL_MODE": ("Mark all read", "خواندن همه"), "READMENTION_MODE": ("Mark mentions read", "خواندن منشن‌ها"),
-    "READPV_MODE": ("Mark private read", "خواندن خصوصی"), "READGP_MODE": ("Mark groups read", "خواندن گروه‌ها"),
-    "READCH_MODE": ("Mark channels read", "خواندن کانال‌ها"), "RMUSIC_MODE": ("Random music", "موسیقی تصادفی"),
-    "AUTOTR_MODE": ("Auto translate", "ترجمه خودکار"), "COMMENT_MODE": ("Comment", "نظر"),
-    "LOVE_MODE": ("Love", "علاقه"), "ALARM_MODE": ("Alarm", "هشدار"),
-    "WELCOME_MODE": ("Welcome", "خوشامدگویی"), "GOODBY_MODE": ("Goodbye", "خداحافظی"),
-    "AUTOJOIN_MODE": ("Auto join", "عضویت خودکار"), "AUTOLEAVE_MODE": ("Auto leave", "خروج خودکار"),
-    "CHSIGN_MODE": ("Channel sign", "امضای کانال"), "ANTISPAMPV_MODE": ("Anti-spam private", "ضداسپم خصوصی"),
-    "ANTISPAMPVWARN_MODE": ("Anti-spam warning", "هشدار ضداسپم"), "COPYACTION_MODE": ("Copy action all", "کپی اکشن همه"),
-    "ACTION_MODE": ("Send action all", "ارسال اکشن همه"), "COMPACT_MODE": ("Compact labels", "عنوان فشرده"),
-    "READ_CHATS": ("Read in this chat", "خواندن در این گفتگو"),
-    "COPYACTION_CHATS": ("Copy action in this chat", "کپی اکشن در این گفتگو"),
-    "ACTION_CHATS": ("Send action in this chat", "ارسال اکشن در این گفتگو"),
-    "TIME_FONT": ("Time font", "فونت ساعت"), "EDIT_MODE": ("Edit style", "سبک ویرایش"),
-    "ANTISPAMPV_TYPE": ("Anti-spam type", "نوع ضداسپم"),
-    "PANEL_THEME": ("Panel theme", "پوسته پنل"), "PANEL_ICON": ("Icon pack", "مجموعه آیکون"),
-    "BUTTON_STYLE": ("Button style", "سبک دکمه"),
-}
-MODE_ICONS = {
+MODE_NAMES = {}\nMODE_ICONS = {
     "ANTI": "🛡", "MUTE": "🔇", "LOCK": "🔒", "READ": "📖", "AUTO": "🤖",
     "QUICK": "⚡", "TIME": "🕒", "TIMER": "🕒", "LOVE": "❤️", "REACTION": "❤️",
     "EDIT": "✏️", "REPEAT": "🔁", "POKER": "🎮", "FILTER": "🚫", "WELCOME": "👋",
@@ -144,12 +92,11 @@ def _tx(event, key):
     return plugin_text("mainpanel", key, _language(event), default=key)
 
 def _name(event, key):
-    en, fa = MODE_NAMES.get(key, (key.replace("_", " ").title(), key.replace("_", " ")))
+    value = _tx(event, "mode_" + key)
     db = _db(event)
     if db and db.get_key("COMPACT_MODE") == "ON":
-        en = en.split()[-1]
-        fa = fa.split()[-1]
-    return fa if _language(event) == "fa" else en
+        value = value.split()[-1]
+    return value
 
 def _icon(key):
     for token, icon in MODE_ICONS.items():
@@ -217,12 +164,13 @@ def _header(event, page):
                 f"👤 **{_tx(event, 'account')}:** {_mention(event)}\n"
                 f"⚙️ **{_tx(event, 'settings')}:** {enabled} {_tx(event, 'enabled')} · {disabled} {_tx(event, 'disabled')}\n"
                 f"{_progress(enabled, total)}  **{percent}%**\n\n{intro}\n\n{line}\n**{personal}**")
-    icon, name, desc = PAGE_META.get(page, ("❈", "Panel", ""))
+    icon = PAGE_META.get(page, "❈")
+    name = _tx(event, f"page_{page}_name")
+    description = _tx(event, f"page_{page}_desc")
     title = _tx(event, "home_title")
-    description = PAGE_META_FA.get(page, desc) if lang == "fa" else desc
     return (f"╭{line}╮\n      {deco} **{title}** {deco}\n╰{line}╯\n\n"
             f"👤 **{_tx(event, 'account')}:** {_mention(event)}\n"
-            f"🧭 **{icon} {name if lang == 'en' else {1:'عمومی',2:'خودکارسازی',3:'امکانات بیشتر',4:'زمان و فونت',5:'سبک ویرایش',6:'اکشن‌ها',7:'فیلترها',8:'ظاهر',9:'داشبورد',10:'پشتیبان'}[page]}**\n"
+            f"🧭 **{icon} {name}**\n"
             f"✅ {_tx(event, 'enabled')}: **{enabled}**   ⚪ {_tx(event, 'disabled')}: **{disabled}**\n"
             f"{_progress(enabled, total)}  **{percent}%**\n\n{line}\n{description}\n\n{line}\n"
             f"**{_tx(event, 'tap')}**")
@@ -350,7 +298,7 @@ def _build_page(event, chatid, page):
     elif page == 9:
         rows += _section(event, "dashboard")
         for key, (label, _) in CATEGORY_KEYS.items():
-            title = CATEGORY_FA[key] if _language(event) == "fa" else label
+            title = _tx(event, "category_" + key)
             on = "فعال‌سازی همه" if _language(event) == "fa" else "Enable all"
             off = "غیرفعال‌سازی همه" if _language(event) == "fa" else "Disable all"
             rows.append([_button(event, f"✅ {on} {title}", f"Bulk:{key}:ON:{chatid}:9"),
@@ -362,19 +310,36 @@ def _build_page(event, chatid, page):
     return rows
 
 def _home_buttons(event, chatid):
-    sections = [
-        ("🔐 Account & Profile", "🔐 حساب و پروفایل", 1),
-        ("🔁 Automation", "🔁 خودکارسازی", 2),
-        ("✨ Extra Modules", "✨ امکانات بیشتر", 3),
-        ("🕒 Time & Fonts", "🕒 زمان و فونت", 4),
-        ("📝 Edit Style", "📝 سبک ویرایش", 5),
-        ("🎭 Actions", "🎭 اکشن‌ها", 6),
-        ("🛡 Filters & Security", "🛡 فیلتر و امنیت", 7),
-        ("🎨 Appearance", "🎨 ظاهر پنل", 8),
-        ("📊 Dashboard", "📊 داشبورد", 9),
-        ("💾 Backup & Reset", "💾 پشتیبان و بازنشانی", 10),
-    ]
-    fa = _language(event) == "fa"
+    sections = [(f"🔐 {_tx(event, 'page_1_name')}", 1), (f"🔁 {_tx(event, 'page_2_name')}", 2),
+                (f"✨ {_tx(event, 'page_3_name')}", 3), (f"🕒 {_tx(event, 'page_4_name')}", 4),
+                (f"📝 {_tx(event, 'page_5_name')}", 5), (f"🎭 {_tx(event, 'page_6_name')}", 6),
+                (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
+                (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10)]
+    buttons = [Button.inline(label, data=f"Page:{chatid}:{page}") for label, page in sections]
+    return _chunks(buttons, 2)
+
+def _nav(event, chatid, page):
+    prev_page = page - 1 if page > 1 else PAGES_COUNT
+    next_page = page + 1 if page < PAGES_COUNT else 1
+    return [[_button(event, _tx(event, "previous"), f"Page:{chatid}:{prev_page}"),
+             _button(event, _tx(event, "next"), f"Page:{chatid}:{next_page}")],
+            [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
+
+def _buttons(event, chatid, page):
+    rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
+    rows.append([_button(event, _tx(event, "close"), "ClosePanel")])
+    return _inline_only(rows)
+
+def _render(event, page):
+    text = _header(event, page)
+    if page == 9:
+        lines = []
+        for key, enabled, total in _category_stats(event):
+            label = _tx(event, "category_" + key)
+            lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
+        if lines:
+            text += "\n\n" + "\n".join(lines)
+    return text
     buttons = [Button.inline(fa_label if fa else en_label, data=f"Page:{chatid}:{page}") for en_label, fa_label, page in sections]
     return _chunks(buttons, 2)
 
@@ -520,7 +485,7 @@ async def bulkaction(event):
     db = _db(event)
     for key in CATEGORY_KEYS[category][1]:
         db.set_key(key, state)
-    label = CATEGORY_FA[category] if _language(event) == "fa" else CATEGORY_KEYS[category][0]
+    label = _tx(event, "category_" + category)
     notice = f"{_tx(event, 'enabled_all' if state == 'ON' else 'disabled_all')} {label}"
     await event.edit(text=notice + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
