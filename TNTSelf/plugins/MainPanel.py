@@ -173,7 +173,9 @@ def _header(event, page):
             f"**{_tx(event, 'tap')}**")
 
 def _button(event, label, data):
-    return Button.inline(label, data=data)
+    # Inline messages are sent by the helper bot; bind actions to their creator.
+    owner_id = int(getattr(event, "sender_id", 0) or 0)
+    return Button.inline(label, data=f"TP:{owner_id}:{data}")
 
 def _section(event, key):
     return [_button(event, _tx(event, key), "Empty")]
@@ -312,7 +314,7 @@ def _home_buttons(event, chatid):
                 (f"📝 {_tx(event, 'page_5_name')}", 5), (f"🎭 {_tx(event, 'page_6_name')}", 6),
                 (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
                 (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10)]
-    return _chunks([Button.inline(label, data=f"Page:{chatid}:{page}") for label, page in sections], 2)
+    return _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
 
 
 def _nav(event, chatid, page):
@@ -390,19 +392,19 @@ async def inlinepanel(event):
     chatid = int(event.pattern_match.group(1))
     await event.answer([event.builder.article("TNT SELF · Control Center", text=_render(event, page), buttons=_buttons(event, chatid, page))])
 
-@client.Callback(data=r"^Page:(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):Page:(-?\d+):(\d+)$")
 async def panelpages(event):
-    chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
     page = max(0, min(PAGES_COUNT, page))
     await event.edit(text=_render(event, page), buttons=_buttons(event, chatid, page))
 
-@client.Callback(data=r"^Empty$")
+@client.Callback(data=r"^TP:(\d+):Empty$")
 async def panel_empty(event):
     await event.answer()
 
-@client.Callback(data=r"^Set:([^:]+):([^:]*):([^:]+):(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):Set:([^:]+):([^:]*):([^:]+):(-?\d+):(\d+)$")
 async def setpanel(event):
-    key, value, action, panel_chatid, panel_page = [event.data_match.group(i).decode("utf-8") for i in (1, 2, 3, 4, 5)]
+    key, value, action, panel_chatid, panel_page = [event.data_match.group(i).decode("utf-8") for i in (2, 3, 4, 5, 6)]
     panel_chatid, panel_page = int(panel_chatid), max(0, min(PAGES_COUNT, int(panel_page)))
     allowed = set(_defaults(event)) | set(EXTRA_DEFAULTS) | {
         "SELFCHATS", "REPEAT_CHATS", "REACTION_CHATS", "POKER_CHATS", "READ_CHATS",
@@ -449,10 +451,10 @@ async def setpanel(event):
     page = panel_page
     await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, panel_chatid, page))
 
-@client.Callback(data=r"^Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
 async def bulkaction(event):
-    category, state = event.data_match.group(1).decode("utf-8"), event.data_match.group(2).decode("utf-8")
-    panel_chatid, panel_page = int(event.data_match.group(3)), int(event.data_match.group(4))
+    category, state = event.data_match.group(2).decode("utf-8"), event.data_match.group(3).decode("utf-8")
+    panel_chatid, panel_page = int(event.data_match.group(4)), int(event.data_match.group(5))
     if category not in CATEGORY_KEYS:
         return await event.answer(_tx(event, "invalid"), alert=True)
     db = _db(event)
@@ -462,9 +464,9 @@ async def bulkaction(event):
     notice = f"{_tx(event, 'enabled_all' if state == 'ON' else 'disabled_all')} {label}"
     await event.edit(text=notice + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
-@client.Callback(data=r"^ViewConfig:(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):ViewConfig:(-?\d+):(\d+)$")
 async def viewconfig(event):
-    chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
     db = _db(event)
     lines = [_tx(event, "config_title"), ""]
     for key, default in _defaults(event).items():
@@ -480,16 +482,16 @@ async def viewconfig(event):
     buttons = [[_button(event, _tx(event, "back"), f"Page:{chatid}:{page}")]]
     await event.edit(text="\n".join(lines)[:3900], buttons=buttons)
 
-@client.Callback(data=r"^ResetAsk:(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
 async def resetask(event):
-    chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
     buttons = [[_button(event, _tx(event, "yes_reset"), f"ResetConfirm:{chatid}:{page}"),
                 _button(event, _tx(event, "cancel"), f"Page:{chatid}:{page}")]]
     await event.edit(text=_tx(event, "reset_warn"), buttons=buttons)
 
-@client.Callback(data=r"^ResetConfirm:(-?\d+):(\d+)$")
+@client.Callback(data=r"^TP:(\d+):ResetConfirm:(-?\d+):(\d+)$")
 async def resetconfirm(event):
-    chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
     db = _db(event)
     for key, default in _defaults(event).items():
         db.set_key(key, default)
@@ -501,6 +503,6 @@ async def resetconfirm(event):
         db.set_key(key, None)
     await event.edit(text=_tx(event, "reset_done") + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
-@client.Callback(data=r"^ClosePanel$")
+@client.Callback(data=r"^TP:(\d+):ClosePanel$")
 async def closepanel(event):
     await event.edit(text=_tx(event, "closed"))
