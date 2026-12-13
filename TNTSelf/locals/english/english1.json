@@ -160,7 +160,10 @@
     "button_minimal": "Minimal",
     "button_arrow": "Arrow",
     "inline_unavailable": "Inline panel is unavailable. Try PanelPv in Saved Messages.",
-    "inline_unavailable_short": "Inline panel is unavailable."
+    "inline_unavailable_short": "Inline panel is unavailable.",
+    "meta_help": "Interactive control center for Self settings, automation, filters and appearance.",
+    "meta_panel": "Open the control panel in the current chat.",
+    "meta_panelpv": "Open the control panel in Saved Messages if inline mode is unavailable."
   },
   "mainmanage": {
     "wait": "⏳ Please wait...",
@@ -193,7 +196,10 @@
     "label_love": "Love",
     "label_echo": "Echo",
     "label_mutepv": "Mute private",
-    "no_inline_result": "The helper bot returned no inline result."
+    "no_inline_result": "The helper bot returned no inline result.",
+    "meta_help": "Open the user management panel and inspect account information.",
+    "meta_command": "Manage a user by replying to their message or entering their ID/username.",
+    "meta_getid": "Reply to a user or enter a user ID/username."
   },
   "mainhelp": {
     "home_title_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}",
@@ -237,6 +243,11 @@
     "category_Media": "Media",
     "category_Other": "Other Plugins",
     "category_Variables": "Variables",
-    "match_count": "**{count}** matches"
+    "match_count": "**{count}** matches",
+    "meta_help": "Browse installed plugins, search commands and read usage guides.",
+    "meta_command": "Open the interactive Help Center.",
+    "meta_plugin": "Show commands and usage for a plugin.",
+    "meta_search": "Search installed plugins and their commands.",
+    "meta_categories": "List Help Center categories."
   }
 }
