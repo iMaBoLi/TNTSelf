@@ -177,3 +177,41 @@ def localize_event(event, user_id=None):
         except (AttributeError, TypeError):
             pass
     return event
+
+
+# Plugin-owned catalogs: locals/farsi/farsi1.json and locals/english/english1.json.
+_PLUGIN_CATALOG_CACHE = {}
+
+def plugin_text(namespace, key, language=None, default=None, **values):
+    """Resolve plugin UI text from numbered language catalogs with safe fallback."""
+    language = normalize_language(language)
+    language_dir = "farsi" if language == "fa" else "english"
+    fallback_dir = "english"
+    def lookup(folder):
+        directory = LOCALES_DIR.parent / "locals" / folder
+        if not directory.is_dir():
+            return None
+        import glob
+        pattern = "farsi*.json" if folder == "farsi" else "english*.json"
+        for filename in sorted(glob.glob(str(directory / pattern))):
+            cache_key = (filename, os.path.getmtime(filename))
+            catalog = _PLUGIN_CATALOG_CACHE.get(cache_key)
+            if catalog is None:
+                try:
+                    catalog = json.loads(Path(filename).read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                _PLUGIN_CATALOG_CACHE[cache_key] = catalog
+            section = catalog.get(namespace, {})
+            if key in section:
+                return section[key]
+        return None
+    template = lookup(language_dir)
+    if template is None and language != "en":
+        template = lookup(fallback_dir)
+    if template is None:
+        template = default if default is not None else key
+    try:
+        return str(template).format(**values)
+    except (KeyError, IndexError, ValueError):
+        return str(template)
