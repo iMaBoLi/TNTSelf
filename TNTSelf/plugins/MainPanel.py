@@ -24,6 +24,8 @@ TEXT = {
     "settings": ("Settings", "تنظیمات"),
     "enabled": ("Enabled", "فعال"),
     "disabled": ("Disabled", "غیرفعال"),
+    "on": ("ON", "روشن"),
+    "off": ("OFF", "خاموش"),
     "intro": ("Choose a category to manage your account. Changes are saved instantly.", "برای مدیریت حساب یک بخش را انتخاب کن. تغییرات بلافاصله ذخیره می‌شوند."),
     "personal": ("Your personal Telegram control center", "مرکز مدیریت شخصی تلگرام"),
     "tap": ("Tap a setting to change it. Use the arrows to browse sections.", "برای تغییر تنظیمات روی آن بزن. برای جابه‌جایی بین بخش‌ها از فلش‌ها استفاده کن."),
@@ -485,7 +487,7 @@ async def inlinepanel(event):
     chatid = int(event.pattern_match.group(1))
     await event.answer([event.builder.article("TNT SELF · Control Center", text=_render(event, page), buttons=_buttons(event, chatid, page))])
 
-@client.Callback(data=r"Page:(-?\d+):(\d+)")
+@client.Callback(data=r"^Page:(-?\d+):(\d+)$")
 async def panelpages(event):
     chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
     page = max(0, min(PAGES_COUNT, page))
@@ -510,7 +512,7 @@ async def setpanel(event):
         if value not in ("ON", "OFF"):
             return await event.answer(_tx(event, "invalid"), alert=True)
         db.set_key(key, value)
-        notice = f"{_name(event, key)} · {value}"
+        notice = f"{_name(event, key)} · {_tx(event, 'on' if value == 'ON' else 'off')}"
     elif action in ("Mode", "ModeDel"):
         current = db.get_key(key)
         new_value = None if action == "ModeDel" and str(current) == value else value
@@ -557,7 +559,7 @@ async def bulkaction(event):
     notice = f"{_tx(event, 'enabled_all' if state == 'ON' else 'disabled_all')} {label}"
     await event.edit(text=notice + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
-@client.Callback(data=r"ViewConfig:(-?\d+):(\d+)")
+@client.Callback(data=r"^ViewConfig:(-?\d+):(\d+)$")
 async def viewconfig(event):
     chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
     db = _db(event)
@@ -575,14 +577,14 @@ async def viewconfig(event):
     buttons = [[_button(event, _tx(event, "back"), f"Page:{chatid}:{page}")]]
     await event.edit(text="\n".join(lines)[:3900], buttons=buttons)
 
-@client.Callback(data=r"ResetAsk:(-?\d+):(\d+)")
+@client.Callback(data=r"^ResetAsk:(-?\d+):(\d+)$")
 async def resetask(event):
     chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
     buttons = [[_button(event, _tx(event, "yes_reset"), f"ResetConfirm:{chatid}:{page}"),
                 _button(event, _tx(event, "cancel"), f"Page:{chatid}:{page}")]]
     await event.edit(text=_tx(event, "reset_warn"), buttons=buttons)
 
-@client.Callback(data=r"ResetConfirm:(-?\d+):(\d+)")
+@client.Callback(data=r"^ResetConfirm:(-?\d+):(\d+)$")
 async def resetconfirm(event):
     chatid, page = int(event.data_match.group(1)), int(event.data_match.group(2))
     db = _db(event)
