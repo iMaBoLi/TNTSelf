@@ -368,7 +368,7 @@ async def get_all_commands(event):
     buttons = []
     for plugin, command, details in current:
         description = _meta(details, "Help", language) if isinstance(details, dict) else ""
-        lines.append("• " + command)
+        lines.append("• `" + command + "`")
         if description:
             lines.append("  └ " + description[:100])
         category = _category_for(plugin)
@@ -383,7 +383,7 @@ async def get_all_commands(event):
     rows.append(nav)
     rows.append([Button.inline(_t(language, "home_button"), data="Help"),
                  Button.inline(_t(language, "close"), data="CloseHelp")])
-    await event.edit(text="\\n".join(lines)[:3900], buttons=rows)
+    await event.edit(text="\n".join(lines)[:3900], buttons=rows)
 
 @client.Callback(data=r"^HelpEmpty$")
 async def help_empty(event):
