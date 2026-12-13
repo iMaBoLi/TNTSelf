@@ -185,11 +185,14 @@ def _plugin_text(plugin, language, categories):
             lines.append("   ┗ ✏️ " + str(name) + " → " + _localized(desc, language))
         getid = details.get("Getid")
         if getid:
-            lines.append("   ┗ 🆔 " + _localized(details.get("Getid_fa") or getid, language))
+            getid_text = details.get("Getid_fa") if language == "fa" else getid
+            lines.append("   ┗ 🆔 " + str(getid_text or getid))
         reply = details.get("Reply")
         if reply:
             prefix = "پاسخ به: " if language == "fa" else "Reply to: "
-            lines.append("   ┗ ↩️ " + prefix + " / ".join(map(str, reply)))
+            translated = {"Message": "پیام", "Media": "رسانه", "Text": "متن"}
+            values = [translated.get(str(item), str(item)) if language == "fa" else str(item) for item in reply]
+            lines.append("   ┗ ↩️ " + prefix + " / ".join(values))
         variables = details.get("Vars")
         if variables:
             prefix = "متغیرها: " if language == "fa" else "Variables: "
@@ -238,6 +241,7 @@ def _search(query, limit=10):
     return [plugin for _, plugin in scored[:limit]]
 
 def _search_text(query, matches, language):
+    query = query[:240]
     title = "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**"
     prompt = "نتیجه‌ای پیدا نشد." if language == "fa" else "No matching plugins or commands were found."
     return f"{title}\n\n{query}\n\n" + (f"**{len(matches)}** مورد" if language == "fa" else f"**{len(matches)}** matches") if matches else f"{title}\n\n{prompt}"
