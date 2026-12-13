@@ -16,11 +16,11 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 10
+PAGES_COUNT = 11
 
 PAGE_META = {
     1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝",
-    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾",
+    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -306,6 +306,14 @@ def _build_page(event, chatid, page):
         rows += _section(event, "backup")
         rows.append([_button(event, _tx(event, "view_config"), f"ViewConfig:{chatid}:10")])
         rows.append([_button(event, _tx(event, "reset_all"), f"ResetAsk:{chatid}:10")])
+    elif page == 11:
+        rows += _section(event, "quick_tools")
+        rows.append([_button(event, _tx(event, "export_config"), f"ExportConfig:{chatid}:11"),
+                     _button(event, _tx(event, "view_config"), f"ViewConfig:{chatid}:11")])
+        rows += _chunks([_mode_button(event, key) for key in ("ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE", "ANTIFORWARD_MODE", "ANTIEDIT_MODE")], 2)
+        rows += _section(event, "account_health")
+        enabled, disabled = _counts(event)
+        rows.append([_button(event, f"📊 {enabled} {_tx(event, 'enabled')} · {disabled} {_tx(event, 'disabled')}", "Empty")])
     return rows
 
 def _home_buttons(event, chatid):
@@ -313,7 +321,8 @@ def _home_buttons(event, chatid):
                 (f"✨ {_tx(event, 'page_3_name')}", 3), (f"🕒 {_tx(event, 'page_4_name')}", 4),
                 (f"📝 {_tx(event, 'page_5_name')}", 5), (f"🎭 {_tx(event, 'page_6_name')}", 6),
                 (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
-                (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10)]
+                (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10),
+                (f"🧰 {_tx(event, 'page_11_name')}", 11)]
     return _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
 
 
@@ -481,6 +490,29 @@ async def viewconfig(event):
             lines.append(f"• {key}: {value}")
     buttons = [[_button(event, _tx(event, "back"), f"Page:{chatid}:{page}")]]
     await event.edit(text="\n".join(lines)[:3900], buttons=buttons)
+
+
+
+@client.Callback(data=r"^TP:(\d+):ExportConfig:(-?\d+):(\d+)$")
+async def export_config(event):
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
+    db = _db(event)
+    lines = [_tx(event, "config_title"), ""]
+    for key, default in _defaults(event).items():
+        value = db.get_key(key)
+        lines.append(f"{key} = {value if value is not None else default}")
+    for key, default in EXTRA_DEFAULTS.items():
+        value = db.get_key(key)
+        lines.append(f"{key} = {value if value is not None else default}")
+    for key in LIST_DEFAULTS:
+        value = db.get_key(key)
+        lines.append(f"{key} = {value if value is not None else []}")
+    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
+        value = db.get_key(key)
+        if value is not None:
+            lines.append(f"{key} = {value}")
+    await event.edit(text="📦 CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
+                     buttons=[[_button(event, _tx(event, "back"), f"Page:{chatid}:{page}")]])
 
 @client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
 async def resetask(event):
