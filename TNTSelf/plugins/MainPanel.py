@@ -199,6 +199,10 @@ def _tx(event, key):
 
 def _name(event, key):
     en, fa = MODE_NAMES.get(key, (key.replace("_", " ").title(), key.replace("_", " ")))
+    db = _db(event)
+    if db and db.get_key("COMPACT_MODE") == "ON":
+        en = en.split()[-1]
+        fa = fa.split()[-1]
     return fa if _language(event) == "fa" else en
 
 def _icon(key):
