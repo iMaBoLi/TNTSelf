@@ -1,3 +1,14 @@
+## 1.21.0 — Plugin suite rebuild
+
+- Rebuilt MainHelp with a paginated command directory, richer search navigation and bilingual labels.
+- Expanded MainPanel with an eleventh Quick Tools page, account status summary and configuration export while preserving existing settings pages.
+- Expanded MainManage with profile links, ID display, refresh controls and additional Telegram account metadata.
+- Merged InstagramFilter and FilterPhoto into the new PhotoLab plugin, retaining SF and SP command compatibility and adding free creative effects.
+- Rebuilt FilterVideo with a safer asynchronous FFmpeg pipeline and additional effects.
+- Rebuilt Football around structured FotMob JSON endpoints with league tables, fixtures, daily matches and player leaders.
+- Combined GoldPrice and CoinPrice into MarketPrices while preserving SGold and SCoin commands.
+- Upgraded ImageSlicer with exact tile counts, grid mode, preview sheets and ZIP export.
+
 ## 1.20.2 — Torob cards and inline panel callback fix
 
 - Fixed inline panel callbacks by binding each button to the account that opened the panel; category navigation and setting actions now pass an owner check.
