@@ -543,7 +543,7 @@ async def bulkaction(event):
         db.set_key(key, state)
     label = CATEGORY_FA[category] if _language(event) == "fa" else CATEGORY_KEYS[category][0]
     notice = f"{_tx(event, 'enabled_all' if state == 'ON' else 'disabled_all')} {label}"
-    await event.edit(text=notice + "\n\n" + _render(event, 9), buttons=_buttons(event, panel_chatid, panel_page))
+    await event.edit(text=notice + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
 @client.Callback(data=r"ViewConfig:(-?\d+):(\d+)")
 async def viewconfig(event):
