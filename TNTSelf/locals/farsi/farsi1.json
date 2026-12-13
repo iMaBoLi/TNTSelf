@@ -219,6 +219,21 @@
     "reply_prefix": "پاسخ به: ",
     "variables_prefix": "متغیرها: ",
     "getid_fallback": "برای دریافت شناسه، به پیام یا کاربر موردنظر پاسخ بده.",
-    "note_fallback": "یادداشتی برای این دستور ثبت نشده است."
+    "note_fallback": "یادداشتی برای این دستور ثبت نشده است.",
+    "category_Setting": "تنظیمات",
+    "category_Manage": "مدیریت",
+    "category_Tools": "ابزارها",
+    "category_Practical": "کاربردی",
+    "category_Usage": "سرویس‌ها",
+    "category_Convert": "تبدیل و ویرایش",
+    "category_Fun": "سرگرمی",
+    "category_Account": "حساب کاربری",
+    "category_Groups": "گروه‌ها و کانال‌ها",
+    "category_Private": "گفتگوهای خصوصی",
+    "category_Users": "کاربران",
+    "category_Media": "رسانه",
+    "category_Other": "سایر پلاگین‌ها",
+    "category_Variables": "متغیرها",
+    "match_count": "**{count}** مورد"
   }
 }
