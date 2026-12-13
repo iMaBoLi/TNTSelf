@@ -43,7 +43,7 @@ CATEGORY_ICONS = {
 }
 ALIASES = {
     "UrlUpload": "UUpload", "URL Upload": "UUpload", "Ocr": "OcrApi",
-    "Logo": "LogoMark", "Bw Photo": "FilterPhoto", "Trim Video": "TrimMedia",
+    "Logo": "LogoMark", "Bw Photo": "Photo Lab", "Instagram Filter": "Photo Lab", "Filter Photo": "Photo Lab", "Gold Price": "Market Prices", "Coin Price": "Market Prices", "Trim Video": "TrimMedia",
     "Trim Audio": "TrimMedia", "Edit Duration": "TrimMedia", "Music Info": "iMDb",
     "FakeMail": "FakeMail", "Password": "GenPassword", "Emojis": "EmojiEdit",
     "Contact": "CreateContact", "Add Contacts": "CreateContact", "Set Profile": "EditProfile",
