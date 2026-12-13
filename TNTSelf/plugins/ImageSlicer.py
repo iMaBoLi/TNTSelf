@@ -31,11 +31,11 @@ def _fa(event):
         return False
 
 def _grid_for_count(count):
-    columns = max(1, math.ceil(math.sqrt(count)))
-    rows = max(1, math.ceil(count / columns))
-    while rows * columns > count and rows > 1:
-        rows -= 1
-    return rows, columns
+    # Use exact factor pairs so the requested tile count is never exceeded.
+    for rows in range(max(1, math.isqrt(count)), 0, -1):
+        if count % rows == 0:
+            return rows, count // rows
+    return 1, count
 
 def _make_tiles(image, rows, columns, directory, token):
     width, height = image.size
