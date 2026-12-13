@@ -448,7 +448,7 @@ def _render(event, page):
             label = CATEGORY_FA[key] if _language(event) == "fa" else CATEGORY_KEYS[key][0]
             lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
         if lines:
-            text += "\\n\\n" + "\\n".join(lines)
+            text += "\n\n" + "\n".join(lines)
     return text
 
 @client.Command(command="Panel")
