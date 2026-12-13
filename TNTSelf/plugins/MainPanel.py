@@ -479,7 +479,7 @@ async def panelpages(event):
 async def panel_empty(event):
     await event.answer()
 
-@client.Callback(data=r"^Set:([^:]+):([^:]*):([^:]+):(-?\\d+):(\\d+)$")
+@client.Callback(data=r"^Set:([^:]+):([^:]*):([^:]+):(-?\d+):(\d+)$")
 async def setpanel(event):
     key, value, action, panel_chatid, panel_page = [event.data_match.group(i).decode("utf-8") for i in (1, 2, 3, 4, 5)]
     panel_chatid, panel_page = int(panel_chatid), max(0, min(PAGES_COUNT, int(panel_page)))
@@ -520,7 +520,7 @@ async def setpanel(event):
         chats = db.get_key(key) or {}
         if not isinstance(chats, dict):
             chats = {}
-        chats[int(event.chat_id)] = value
+        chats[panel_chatid] = value
         db.set_key(key, chats)
         notice = f"{_name(event, key)} · {value}"
     else:
@@ -532,7 +532,7 @@ async def setpanel(event):
         pass
     await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, int(event.chat_id), page))
 
-@client.Callback(data=r"^Bulk:([a-z]+):(ON|OFF):(-?\\d+):(\\d+)$")
+@client.Callback(data=r"^Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
 async def bulkaction(event):
     category, state = event.data_match.group(1).decode("utf-8"), event.data_match.group(2).decode("utf-8")
     panel_chatid, panel_page = int(event.data_match.group(3)), int(event.data_match.group(4))
