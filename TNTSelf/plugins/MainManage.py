@@ -114,7 +114,7 @@ async def manage(event):
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Manage:{int(event.chat_id)}:{int(event.userid)}")
         if not result:
-            reason = "No inline result." if _language(event) == "en" else "ربات کمکی نتیجه‌ای برنگرداند."
+            reason = _t(event, "no_inline_result")
             return await event.edit(_t(event, "error", reason=reason))
         if event.is_reply:
             await result[0].click(event.chat_id, reply_to=event.reply_message.id)
