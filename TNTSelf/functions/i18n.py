@@ -217,3 +217,47 @@ def plugin_text(namespace, key, language=None, default=None, **values):
         return str(template).format(**values)
     except (KeyError, IndexError, ValueError):
         return str(template)
+
+
+def store_plugin_text(namespace, key, language, value, max_bytes=48 * 1024):
+    """Store a translation in the current numbered chunk, creating the next chunk when full."""
+    language = normalize_language(language)
+    folder = "farsi" if language == "fa" else "english"
+    prefix = folder
+    directory = LOCALES_DIR.parent / "locals" / folder
+    directory.mkdir(parents=True, exist_ok=True)
+    files = list(directory.glob(f"{prefix}*.json"))
+    files.sort(key=lambda item: int(item.stem.replace(prefix, "") or 0))
+    target = None
+    catalogs = {}
+    for file in files:
+        try:
+            catalog = json.loads(file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if key in catalog.get(namespace, {}):
+            target, catalogs = file, catalog
+            break
+    if target is None:
+        catalogs = {}
+        if files:
+            candidate = files[-1]
+            try:
+                current = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                current = {}
+            projected = dict(current)
+            projected.setdefault(namespace, {})[key] = value
+            if len(json.dumps(projected, ensure_ascii=False).encode("utf-8")) <= max_bytes:
+                target, catalogs = candidate, current
+        if target is None:
+            next_number = int(files[-1].stem.replace(prefix, "")) + 1 if files else 1
+            target = directory / f"{prefix}{next_number}.json"
+            catalogs = {}
+    catalogs.setdefault(namespace, {})[key] = value
+    payload = json.dumps(catalogs, ensure_ascii=False, indent=2)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(payload + "\\n", encoding="utf-8")
+    temporary.replace(target)
+    _PLUGIN_CATALOG_CACHE.clear()
+    return str(target)
