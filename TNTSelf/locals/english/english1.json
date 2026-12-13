@@ -202,8 +202,6 @@
     "meta_getid": "Reply to a user or enter a user ID/username."
   },
   "mainhelp": {
-    "home_title_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}",
-    "home_hint_en": "⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
     "close": "✖️ Close",
     "plugin_missing": "Plugin help is unavailable.",
     "no_commands": "No commands are documented for this plugin.",
@@ -249,10 +247,10 @@
     "meta_plugin": "Show commands and usage for a plugin.",
     "meta_search": "Search installed plugins and their commands.",
     "meta_categories": "List Help Center categories.",
-    "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
     "reply_message": "Message",
     "reply_media": "Media",
     "reply_text": "Text",
-    "search_no_result_fa": "No results found for “{query}”."
+    "search_no_result_fa": "No results found for “{query}”.",
+    "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search."
   }
 }
