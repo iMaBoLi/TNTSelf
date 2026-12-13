@@ -404,9 +404,14 @@ async def _open_panel(event, code=None):
         await event.edit(("خطا در باز کردن فوتبال: " if _fa(event) else "Could not open football: ") + str(exc)[:160])
 
 
-@client.Command(command=r"SFoot(?:\s+([A-Za-z0-9]+))?")
+@client.Command(command="SFoot")
 async def getfootballpanel(event):
-    code = (event.pattern_match.group(1) or "").upper()
+    await _open_panel(event, None)
+
+
+@client.Command(command=r"SFoot\s+([A-Za-z0-9]+)")
+async def getfootballleague(event):
+    code = event.pattern_match.group(1).upper()
     await _open_panel(event, code if code in LEAGUES else None)
 
 

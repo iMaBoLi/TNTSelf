@@ -60,6 +60,14 @@ EXTRA = {
     "photos": ("Profile photos", "عکس‌های پروفایل"), "lists": ("Lists", "لیست‌ها"), "none": ("none", "هیچ‌کدام"),
     "status_title": ("🧭 **User status**", "🧭 **وضعیت کاربر**"), "more": ("➕ More", "➕ بیشتر"),
     "badges": ("Active:", "فعال:"),
+    "card_title": ("TNT SELF · USER MANAGER", "TNT SELF · مدیریت کاربر"), "tab_lists": ("🗂 Lists", "🗂 لیست‌ها"),
+    "tab_tools": ("🧰 Tools", "🧰 ابزارها"), "tab_lists_on": ("• 🗂 Lists •", "• 🗂 لیست‌ها •"),
+    "tab_tools_on": ("• 🧰 Tools •", "• 🧰 ابزارها •"), "section_lists": ("Lists — tap to toggle", "لیست‌ها — برای تغییر لمس کنید"),
+    "section_tools": ("Tools & actions", "ابزارها و اقدامات"), "last_seen": ("Last seen", "آخرین بازدید"),
+    "badge_premium": ("💎 Premium", "💎 پریمیوم"), "badge_bot": ("🤖 Bot", "🤖 ربات"), "badge_verified": ("✔️ Verified", "✔️ تأییدشده"),
+    "badge_scam": ("⚠️ Scam", "⚠️ کلاهبرداری"), "badge_fake": ("⚠️ Fake", "⚠️ جعلی"), "badge_contact": ("📇 Contact", "📇 مخاطب"),
+    "badge_blocked": ("⛔ Blocked", "⛔ مسدود"), "no_bio": ("—", "—"), "name": ("Name", "نام"), "memberships": ("Memberships", "عضویت در لیست‌ها"),
+    "common_chats": ("Common chats", "گروه‌های مشترک"), "note_line": ("Note", "یادداشت"), "hint": ("Tap a button below to manage this user.", "برای مدیریت این کاربر یکی از دکمه‌های زیر را لمس کنید."),
 }
 
 def _t(event, key, **values):
@@ -105,38 +113,106 @@ def _manage_list(event, key):
     return result
 
 
-async def get_manage_buttons(event, userid, chatid):
+_STATUS_NAMES = {"Online": ("🟢 Online", "🟢 آنلاین"), "Offline": ("⚪ Offline", "⚪ آفلاین"), "Recently": ("🟡 Recently", "🟡 به‌تازگی"),
+                 "LastWeek": ("🟠 Last week", "🟠 هفته گذشته"), "LastMonth": ("🔴 Last month", "🔴 ماه گذشته"), "Empty": ("❔ Hidden", "❔ مخفی")}
+
+
+def _status_text(event, user):
+    status = getattr(user, "status", None)
+    if not status:
+        return _t(event, "unknown")
+    name = status.to_dict().get("_", "").replace("UserStatus", "")
+    pair = _STATUS_NAMES.get(name)
+    return pair[1 if _language(event) == "fa" else 0] if pair else (name or _t(event, "unknown"))
+
+
+async def _user_card(event, userid, blocked=False):
+    """Professional header card for the managed user."""
     userid = int(userid)
-    buttons = [
-        [Button.inline(_t(event, "user_info"), data=f"GetUserInfo:{chatid}:{userid}"),
-         Button.inline(_t(event, "copy_id"), data=f"ShowUserID:{chatid}:{userid}")],
-        [Button.inline(_t(event, "spector"), data=f"Spector:{chatid}:{userid}"),
-         Button.inline(_t(event, "refresh"), data=f"RefreshManage:{chatid}:{userid}")],
-    ]
+    user = full = None
     try:
-        entity = await event.client.user.get_entity(userid)
-        if getattr(entity, "username", None):
-            buttons.append([Button.url(_t(event, "open_profile"), f"https://t.me/{entity.username}")])
+        result = await event.client.user(functions.users.GetFullUserRequest(userid))
+        user, full = result.users[0], result.full_user
     except Exception:
-        pass
-    try:
-        blocked = userid in await _blocked_ids(event)
-    except Exception:
-        blocked = False
-    buttons.append([Button.inline(_t(event, "stats"), data=f"MStats:{chatid}:{userid}"),
-                    Button.inline(_t(event, "note"), data=f"MNoteView:{chatid}:{userid}"),
-                    Button.inline(_t(event, "unblock" if blocked else "block"), data=f"MBlock:{chatid}:{userid}:{'off' if blocked else 'on'}")])
-    options = []
-    for key, label_key in MANAGES.items():
-        active = userid in _manage_list(event, key)
-        state = _t(event, "on" if active else "off")
-        label = _t(event, "label_" + label_key)
-        action = "del" if active else "add"
-        options.append(Button.inline(f"{label} · {state}", data=f"SetUser:{chatid}:{userid}:{key}:{action}"))
-    for index in range(0, len(options), 2):
-        buttons.append(options[index:index + 2])
-    buttons.append([Button.inline(_t(event, "close"), data="CloseManage")])
+        try:
+            user = await event.client.user.get_entity(userid)
+        except Exception:
+            user = None
+    lines = [f"╭{'▭' * 16}╮", f"      ᯓ **{_t(event, 'card_title')}** ᯓ", f"╰{'▭' * 16}╯", ""]
+    if user is None:
+        lines.append(f"🆔 `{userid}`")
+    else:
+        mention = client.functions.mention(user)
+        lines.append(f"👤 **{_t(event, 'name')}:** {mention}")
+        lines.append(f"🆔 `{userid}`" + (f"  ·  @{user.username}" if getattr(user, "username", None) else ""))
+        lines.append(f"📡 {_status_text(event, user)}")
+        badges = []
+        for attr, key in (("premium", "badge_premium"), ("bot", "badge_bot"), ("verified", "badge_verified"),
+                          ("scam", "badge_scam"), ("fake", "badge_fake"), ("contact", "badge_contact")):
+            if getattr(user, attr, False):
+                badges.append(_t(event, key))
+        if blocked:
+            badges.append(_t(event, "badge_blocked"))
+        if badges:
+            lines.append(" · ".join(badges))
+        about = getattr(full, "about", None) if full else None
+        if about:
+            lines.append(f"💬 {about[:120]}")
+        if full is not None:
+            lines.append(f"👥 {_t(event, 'common_chats')}: **{getattr(full, 'common_chats_count', 0)}**")
+    lists = _memberships(event, userid)
+    lines.append(f"🗂 {_t(event, 'memberships')}: " + (" · ".join(lists) if lists else _t(event, "none")))
+    note = _note(event, userid)
+    if note:
+        lines.append(f"📝 {_t(event, 'note_line')}: {note[:100]}")
+    lines += ["", "▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭", _t(event, "hint")]
+    return "\n".join(lines)
+
+
+async def get_manage_buttons(event, userid, chatid, page=1):
+    userid = int(userid)
+    page = 2 if int(page) == 2 else 1
+    tabs = [Button.inline(_t(event, "tab_lists_on" if page == 1 else "tab_lists"), data=f"MPage:{chatid}:{userid}:1"),
+            Button.inline(_t(event, "tab_tools_on" if page == 2 else "tab_tools"), data=f"MPage:{chatid}:{userid}:2")]
+    buttons = [tabs]
+    if page == 1:
+        options = []
+        for key, label_key in MANAGES.items():
+            active = userid in _manage_list(event, key)
+            state = "🟢" if active else "⚪"
+            label = _t(event, "label_" + label_key)
+            options.append(Button.inline(f"{state} {label}", data=f"SetUser:{chatid}:{userid}:{key}:{'del' if active else 'add'}"))
+        for index in range(0, len(options), 2):
+            buttons.append(options[index:index + 2])
+    else:
+        buttons += [
+            [Button.inline(_t(event, "user_info"), data=f"GetUserInfo:{chatid}:{userid}"),
+             Button.inline(_t(event, "copy_id"), data=f"ShowUserID:{chatid}:{userid}")],
+            [Button.inline(_t(event, "spector"), data=f"Spector:{chatid}:{userid}")],
+        ]
+        try:
+            entity = await event.client.user.get_entity(userid)
+            if getattr(entity, "username", None):
+                buttons[-1].append(Button.url(_t(event, "open_profile"), f"https://t.me/{entity.username}"))
+        except Exception:
+            pass
+        try:
+            blocked = userid in await _blocked_ids(event)
+        except Exception:
+            blocked = False
+        buttons.append([Button.inline(_t(event, "stats"), data=f"MStats:{chatid}:{userid}"),
+                        Button.inline(_t(event, "note"), data=f"MNoteView:{chatid}:{userid}")])
+        buttons.append([Button.inline(_t(event, "unblock" if blocked else "block"), data=f"MBlock:{chatid}:{userid}:{'off' if blocked else 'on'}")])
+    buttons.append([Button.inline(_t(event, "refresh"), data=f"RefreshManage:{chatid}:{userid}"),
+                    Button.inline(_t(event, "close"), data="CloseManage")])
     return buttons
+
+
+@client.Callback(data=r"^MPage:(-?\d+):(\d+):(1|2)$")
+async def manage_page(event):
+    chatid, userid, page = int(event.data_match.group(1)), int(event.data_match.group(2)), int(event.data_match.group(3))
+    await event.edit(buttons=await get_manage_buttons(event, userid, chatid, page))
+    await event.answer()
 
 
 async def _blocked_ids(event):
@@ -168,9 +244,7 @@ async def inline_manage(event):
     chatid = int(event.pattern_match.group(1))
     userid = int(event.pattern_match.group(2))
     try:
-        info = await event.client.user.get_entity(userid)
-        mention = client.functions.mention(info)
-        text = _t(event, "menu", mention=mention)
+        text = await _user_card(event, userid)
         buttons = await get_manage_buttons(event, userid, chatid)
         await event.answer([event.builder.article("TNTSelf · Manage", text=text, buttons=buttons)])
     except Exception as exc:
@@ -192,7 +266,7 @@ async def set_user_manage(event):
         values = [value for value in values if value != userid]
     _db(event).set_key(key, values)
     chatid = int(event.data_match.group(1).decode("utf-8"))
-    await event.edit(buttons=await get_manage_buttons(event, userid, chatid))
+    await event.edit(await _user_card(event, userid), buttons=await get_manage_buttons(event, userid, chatid, 1))
     await event.answer()
 
 
@@ -248,10 +322,11 @@ async def refresh_manage(event):
     chatid = int(event.data_match.group(1).decode("utf-8"))
     userid = int(event.data_match.group(2).decode("utf-8"))
     try:
-        entity = await event.client.user.get_entity(userid)
-        mention = client.functions.mention(entity)
-        await event.edit(_t(event, "menu", mention=mention),
-                         buttons=await get_manage_buttons(event, userid, chatid))
+        try:
+            blocked = userid in await _blocked_ids(event)
+        except Exception:
+            blocked = False
+        await event.edit(await _user_card(event, userid, blocked), buttons=await get_manage_buttons(event, userid, chatid))
         await event.answer(_t(event, "refreshed"))
     except Exception as exc:
         await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
@@ -282,7 +357,7 @@ async def block_user(event):
         request = functions.contacts.BlockRequest if mode == "on" else functions.contacts.UnblockRequest
         await event.client.user(request(id=userid))
         await event.answer(_t(event, "blocked" if mode == "on" else "unblocked"))
-        await event.edit(buttons=await get_manage_buttons(event, userid, chatid))
+        await event.edit(await _user_card(event, userid, mode == "on"), buttons=await get_manage_buttons(event, userid, chatid, 2))
     except Exception as exc:
         await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
 

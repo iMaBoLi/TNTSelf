@@ -1,5 +1,12 @@
 ## 1.21.0 — Plugin suite rebuild
 
+## Upgrade round 3
+- Removed the merged stub files InstagramFilter, FilterPhoto, GoldPrice and CoinPrice (replaced by PhotoLab / MarketPrices).
+- Help Center: themed home dashboard with recents, paginated plugin pages with breadcrumbs, category pages with one-line descriptions, exact command lookup.
+- Control Center: quick-toggle row and category overview on the home page, new "System status" page (uptime, version, plugin registry health), page indicator.
+- User Manager: user card (status, badges, bio, common chats, list memberships, note), two tabs (Lists / Tools), card refresh after every action.
+- Ping shows a 🟢/🟡/🔴 latency indicator.
+
 ## Upgrade round 2
 - Football: rewritten on ESPN's public API (FotMob now returns 401). 20 competitions, live scores, standings, last/next 7 days, top scorers/assists, teams, news, match details, owner-guarded buttons, caching and host fallback. New `.SFoot <Code>` and `.SLive`.
 - Market Prices (GoldPrice + CoinPrice): full rewrite with daily change %, coin bubbles, world ounce, currency/Bitcoin dashboard, gold funds, `.SGoldCalc`, `.SCoinCalc`, stale-cache fallback.

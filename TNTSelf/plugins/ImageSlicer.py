@@ -187,8 +187,10 @@ async def slice_insta(event):
 async def slice_size(event):
     await _slice(event, "size", int(event.pattern_match.group(1)), int(event.pattern_match.group(2)))
 
-@client.Command(command=r"SSlice\s+(\d+)")
+@client.Command(command=r"SSlice (\d*)")
 async def slice_count(event):
+    if not event.pattern_match.group(1):
+        return await event.edit("ℹ️ مثال: SSlice 9" if _fa(event) else "ℹ️ Example: SSlice 9")
     count = int(event.pattern_match.group(1))
     if count < 1 or count > MAX_TILES:
         return await event.edit("❌ تعداد باید بین ۱ تا ۱۰۰ باشد." if _fa(event) else "❌ Count must be between 1 and 100.")

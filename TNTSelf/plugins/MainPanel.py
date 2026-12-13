@@ -20,11 +20,11 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 12
+PAGES_COUNT = 13
 
 PAGE_META = {
     1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝",
-    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰", 12: "🎛",
+    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰", 12: "🎛", 13: "🩺",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -95,6 +95,16 @@ EXTRA = {
     "snap_none": ("No snapshot found.", "اسنپ‌شاتی پیدا نشد."),
     "snap_info": ("Last snapshot: {time}", "آخرین اسنپ‌شات: {time}"), "snap_empty": ("No snapshot saved yet.", "هنوز اسنپ‌شاتی ذخیره نشده."),
     "search_settings": ("Active now", "فعال در حال حاضر"),
+    "page_13_name": ("System status", "وضعیت سیستم"),
+    "page_13_desc": ("Live health of your self-bot: uptime, version, plugin registry and active modes.",
+                     "سلامت لحظه‌ای سلف‌بات: آپتایم، نسخه، رجیستری پلاگین‌ها و حالت‌های فعال."),
+    "status_block": ("System", "سیستم"), "uptime": ("Uptime", "آپتایم"), "version": ("Version", "نسخه"),
+    "plugins_loaded": ("Plugins loaded", "پلاگین‌های بارگذاری‌شده"), "plugins_failed": ("Failed plugins", "پلاگین‌های ناموفق"),
+    "dup_cmds": ("Duplicate commands", "دستورهای تکراری"), "rt_errors": ("Runtime errors", "خطاهای زمان اجرا"),
+    "quick_toggles": ("Quick toggles", "کلیدهای سریع"), "categories_overview": ("Category overview", "نمای دسته‌ها"),
+    "refresh": ("🔄 Refresh", "🔄 بازخوانی"), "status_ok": ("All systems operational", "همه‌چیز سالم است"),
+    "status_warn": ("Attention needed", "نیاز به بررسی"), "language": ("Language", "زبان"),
+    "page_label": ("Page", "صفحه"),
 }
 PRESETS = {
     "focus": {"SELFALL": "ON", "ANTI_SPAM": "ON", "READMENTION_MODE": "ON", "ONLINE_MODE": "OFF", "WELCOME_MODE": "OFF", "REPEAT_ALL": "OFF",
@@ -285,6 +295,37 @@ def _chatmode_button(event, key, chatid, value, default=None, show=None):
 def _chunks(items, size=2):
     return [items[i:i + size] for i in range(0, len(items), size)]
 
+def _system_status(event):
+    lines = []
+    try:
+        from TNTSelf.functions.registry import REGISTRY
+        summary = REGISTRY.summary()
+    except Exception:
+        summary = None
+    try:
+        started = getattr(event.client, "START_TIME", None)
+        uptime = client.functions.convert_time(time.time() - started) if started else "—"
+    except Exception:
+        uptime = "—"
+    try:
+        from pathlib import Path
+        version = (Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip()
+    except Exception:
+        version = "—"
+    lines.append(f"🖥 **{_tx(event, 'status_block')}**")
+    lines.append(f"⏱ {_tx(event, 'uptime')}: **{uptime}**")
+    lines.append(f"🏷 {_tx(event, 'version')}: **{version}**")
+    healthy = True
+    if summary:
+        lines.append(f"🧩 {_tx(event, 'plugins_loaded')}: **{summary['loaded']}/{summary['total']}**")
+        lines.append(f"❌ {_tx(event, 'plugins_failed')}: **{summary['failed']}**")
+        lines.append(f"♊ {_tx(event, 'dup_cmds')}: **{summary['duplicates']}**")
+        lines.append(f"🐞 {_tx(event, 'rt_errors')}: **{summary['runtime_errors']}**")
+        healthy = not summary["failed"] and not summary["runtime_errors"]
+    lines.append("")
+    lines.append(("🟢 " + _tx(event, "status_ok")) if healthy else ("🟠 " + _tx(event, "status_warn")))
+    return "\n".join(lines)
+
 def _build_page(event, chatid, page):
     event._panel_chatid = int(chatid)
     event._panel_page = int(page)
@@ -366,6 +407,10 @@ def _build_page(event, chatid, page):
         rows += _section(event, "account_health")
         enabled, disabled = _counts(event)
         rows.append([_button(event, f"📊 {enabled} {_tx(event, 'enabled')} · {disabled} {_tx(event, 'disabled')}", "Empty")])
+    elif page == 13:
+        rows += _section(event, "quick_toggles")
+        rows += _chunks([_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF") for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")], 2)
+        rows.append([_button(event, _tx(event, "refresh"), f"Page:{chatid}:13")])
     elif page == 12:
         rows += _section(event, "presets")
         rows += _chunks([_button(event, _tx(event, "preset_" + name), f"Preset:{name}:{chatid}:12") for name in PRESETS], 2)
@@ -382,16 +427,22 @@ def _home_buttons(event, chatid):
                 (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
                 (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10),
                 (f"🧰 {_tx(event, 'page_11_name')}", 11),
-                (f"🎛 {_tx(event, 'page_12_name')}", 12)]
-    return _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
+                (f"🎛 {_tx(event, 'page_12_name')}", 12), (f"🩺 {_tx(event, 'page_13_name')}", 13)]
+    event._panel_chatid, event._panel_page = int(chatid), 0
+    toggles = [_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
+               for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
+    rows = _chunks(toggles, 2)
+    rows += _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
+    return rows
 
 
 def _nav(event, chatid, page):
+    indicator = [_button(event, f"{_tx(event, 'page_label')} {page}/{PAGES_COUNT}", "Empty")]
     prev_page = page - 1 if page > 1 else PAGES_COUNT
     next_page = page + 1 if page < PAGES_COUNT else 1
     return [[_button(event, _tx(event, "previous"), f"Page:{chatid}:{prev_page}"),
              _button(event, _tx(event, "next"), f"Page:{chatid}:{next_page}")],
-            [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
+            indicator + [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
 
 
 def _inline_only(rows):
@@ -421,6 +472,14 @@ def _buttons(event, chatid, page):
 
 def _render(event, page):
     rendered = _header(event, page)
+    if page == 0:
+        lines = []
+        for key, enabled, total in _category_stats(event):
+            lines.append(f"{_tx(event, 'category_' + key)}  {_progress(enabled, total, 8)}  {enabled}/{total}")
+        if lines:
+            rendered += "\n\n**" + _tx(event, "categories_overview") + "**\n" + "\n".join(lines)
+    if page == 13:
+        rendered += "\n\n" + _system_status(event)
     if page == 12:
         snap = (_db(event).get_key("PANEL_SNAPSHOT") or {}).get("_time")
         rendered += "\n\n" + (_tx(event, "snap_info", time=snap) if snap else _tx(event, "snap_empty"))

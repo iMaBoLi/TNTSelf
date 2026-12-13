@@ -206,17 +206,93 @@ def _plugin_count(categories):
 def _command_count():
     return len(_all_commands())
 
+THEMES = {
+    "classic": ("ᯓ", "▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭"), "elegant": ("✧", "•───────────────────•"), "modern": ("▸", "▰▰▰▰▰▰▰▰▰▰▰▰"),
+    "minimal": ("·", "─────────────────────"), "neon": ("⚡", "╍╍╍╍╍╍╍╍╍╍╍╍╍╍"), "nature": ("🌿", "∼∼∼∼∼∼∼∼∼∼∼∼∼∼"),
+}
+COMMANDS_PER_PAGE = 4
+RECENT_LIMIT = 5
+EXTRA.update({
+    "home_title": ("TNT SELF · HELP CENTER", "TNT SELF · مرکز راهنما"),
+    "welcome": ("Welcome", "خوش آمدید"), "browse": ("Browse a category, search, or jump to a recent plugin.",
+                                                    "یک دسته را باز کنید، جستجو کنید یا به یک پلاگین اخیر بروید."),
+    "recent": ("🕘 Recent", "🕘 اخیراً دیده‌شده"), "overview": ("Overview", "نمای کلی"), "categories": ("Categories", "دسته‌ها"),
+    "page": ("Page", "صفحه"), "command_n": ("commands", "دستور"), "cmd_lookup": ("Command match", "تطابق دستور"),
+    "related": ("Related", "مرتبط"), "choose": ("Choose a plugin:", "یک پلاگین را انتخاب کنید:"),
+    "plugins_word": ("plugins", "پلاگین"), "prefix": ("Prefix", "پیشوند"),
+})
+
+def _theme(event):
+    db = _favdb(event)
+    try:
+        name = (db.get_key("PANEL_THEME") if db else None) or "classic"
+    except Exception:
+        name = "classic"
+    return THEMES.get(name, THEMES["classic"])
+
+def _card(event, title):
+    deco, line = _theme(event)
+    return f"╭{line}╮\n      {deco} **{title}** {deco}\n╰{line}╯"
+
+def _recent(event):
+    db = _favdb(event)
+    try:
+        values = db.get_key("HELP_RECENT") if db else []
+    except Exception:
+        values = []
+    return [v for v in (values or []) if isinstance(v, str) and v in client.HELP]
+
+def _push_recent(event, plugin):
+    db = _favdb(event)
+    if not db:
+        return
+    values = [plugin] + [v for v in _recent(event) if v != plugin]
+    try:
+        db.set_key("HELP_RECENT", values[:RECENT_LIMIT])
+    except Exception:
+        pass
+
+def _one_line(info, language, limit=58):
+    text = _meta(info, "Help", language) if isinstance(info, dict) else ""
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+def _command_name(command):
+    token = str(command).replace("{CMD}", "").strip().split(" ")[0]
+    return re.sub(r"<.*|\[.*", "", token).strip()
+
+def _find_by_command(query):
+    """Return plugins that own an exact command word (case-insensitive)."""
+    wanted = str(query).lstrip(client.CMD).strip().casefold()
+    if not wanted:
+        return []
+    found = []
+    for plugin, info in client.HELP.items():
+        if not isinstance(info, dict):
+            continue
+        for command in (info.get("Commands") or {}):
+            name = _command_name(command).casefold()
+            if name == wanted or (("<" in str(command)) and wanted.startswith(name) and name and len(name) >= 3 and name != wanted[:2]):
+                found.append(plugin)
+                break
+    return found
+
+
 def _home_text(event, categories):
     language = _language(event)
-    mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None) or getattr(event.client, "me", None))
-    return _t(
-        language,
-        "home_fa" if language == "fa" else "home_en",
-        mention=mention,
-        plugins=_plugin_count(categories),
-        categories=len(categories),
-        commands=_command_count(),
-    )
+    account = getattr(event.client, "user", None)
+    me = getattr(account, "me", None) or getattr(event.client, "me", None)
+    mention = client.functions.mention(me) if me else "—"
+    deco, line = _theme(event)
+    lines = [_card(event, _x(language, "home_title")), "",
+             f"👤 **{_x(language, 'welcome')}:** {mention}",
+             f"🧩 **{_x(language, 'total_plugins')}:** {_plugin_count(categories)}   ⌨️ **{_x(language, 'total_commands')}:** {_command_count()}",
+             f"🗂 **{_x(language, 'total_categories')}:** {len(categories)}   🔑 **{_x(language, 'prefix')}:** `{client.CMD}`",
+             "", line, _x(language, "browse")]
+    recent = _recent(event)[:3]
+    if recent:
+        lines += ["", "**" + _x(language, "recent") + "**  " + " · ".join(f"`{name}`" for name in recent)]
+    return "\n".join(lines)
 
 def _home_buttons(event, categories):
     language = _language(event)
@@ -226,6 +302,9 @@ def _home_buttons(event, categories):
         buttons.append(Button.inline(f"{CATEGORY_ICONS.get(category, '📁')} {label} · {len(plugins)}",
                                      data=f"GetCategory:{category}:1"))
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+    recent = _recent(event)[:2]
+    if recent:
+        rows.insert(0, [Button.inline("🕘 " + name[:24], data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in recent])
     close = _t(language, "close")
     rows.append([Button.inline(_t(language, "all_commands"), data="GetCommands:1")])
     rows.append([Button.switch_inline(_x(language, "search"), query="HelpSearch ", same_peer=True),
@@ -234,20 +313,25 @@ def _home_buttons(event, categories):
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
-def _plugin_text(plugin, language, categories):
+def _plugin_page(plugin, language, categories, page=1, event=None):
     info = client.HELP.get(plugin)
     if not isinstance(info, dict):
-        return _t(language, "plugin_missing")
+        return _t(language, "plugin_missing"), 1, 1
     category = _category_for(plugin, categories)
     label = _category_label(language, category)
-    lines = [f"{CATEGORY_ICONS.get(category, '🔹')} **{plugin}**",
-             (_t(language, "breadcrumb")) + "  ›  " + label + "  ›  " + plugin,
-             "⊱┈──────╌ ❈ ╌──────┈⊰", _meta(info, "Help", language),
-             "⊱┈──────╌ ❈ ╌──────┈⊰"]
-    commands = info.get("Commands") or {}
+    commands = list((info.get("Commands") or {}).items())
+    total = max(1, math.ceil(len(commands) / COMMANDS_PER_PAGE))
+    page = max(1, min(int(page), total))
+    chunk = commands[(page - 1) * COMMANDS_PER_PAGE:page * COMMANDS_PER_PAGE]
+    base = (page - 1) * COMMANDS_PER_PAGE
+    divider = "⊱┈──────╌ ❈ ╌──────┈⊰"
+    header = _card(event, plugin) if event is not None else f"**{plugin}**"
+    lines = [header, f"{_t(language, 'breadcrumb')}  ›  {CATEGORY_ICONS.get(category, '🔹')} {label}  ›  {plugin}", divider,
+             "💠 " + _meta(info, "Help", language), f"⌨️ {len(commands)} {_x(language, 'command_n')}  ·  📄 {page}/{total}", divider]
     if not commands:
         lines.append(_t(language, "no_commands"))
-    for index, (command, details) in enumerate(commands.items(), 1):
+    for offset, (command, details) in enumerate(chunk, 1):
+        index = base + offset
         command = str(command).replace("{CMD}", client.CMD)
         lines.append(f"\n**{index}.** `{command}`")
         if not isinstance(details, dict):
@@ -262,25 +346,43 @@ def _plugin_text(plugin, language, categories):
         getid = details.get("Getid")
         if getid:
             getid_text = details.get("Getid_fa") if language == "fa" else getid
-            lines.append("   ┗ 🆔 " + str(getid_text or (_t(language, "getid_fallback"))))
+            lines.append("   ┗ 🆔 " + str(getid_text or _t(language, "getid_fallback")))
         reply = details.get("Reply")
         if reply:
-            prefix = _t(language, "reply_prefix")
             values = [_t(language, "reply_" + str(item).lower()) for item in reply]
-            lines.append("   ┗ ↩️ " + prefix + " / ".join(values))
+            lines.append("   ┗ ↩️ " + _t(language, "reply_prefix") + " / ".join(values))
         variables = details.get("Vars")
         if variables:
-            prefix = _t(language, "variables_prefix")
-            lines.append("   ┗ 📍 " + prefix + " · ".join(map(str, variables)))
+            shown = list(map(str, variables))
+            more = f" … (+{len(shown) - 40})" if len(shown) > 40 else ""
+            lines.append("   ┗ 📍 " + _t(language, "variables_prefix") + " · ".join(shown[:40]) + more)
         note = details.get("Note")
         if note:
             note_text = details.get("Note_fa") if language == "fa" else note
-            lines.append("   ┗ 📝 " + str(note_text or (_t(language, "note_fallback"))))
-        if index < len(commands):
-            lines.append("┈┄─ · ─┄┈")
-    lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
-    text = "\n".join(str(line) for line in lines if line is not None)
-    return text[:3900]
+            lines.append("   ┗ 📝 " + str(note_text or _t(language, "note_fallback")))
+    lines.append("\n" + divider)
+    return "\n".join(str(line) for line in lines if line is not None)[:3900], page, total
+
+def _plugin_text(plugin, language, categories):
+    return _plugin_page(plugin, language, categories)[0]
+
+def _plugin_buttons(event, language, plugin, category, return_page, page, total):
+    favs = _favorites(event)
+    is_fav = plugin in favs
+    rows = []
+    if total > 1:
+        nav = []
+        if page > 1:
+            nav.append(Button.inline(_t(language, "previous"), data=f"GetHelpPage:{plugin}:{category}:{return_page}:{page - 1}"))
+        nav.append(Button.inline(f"📄 {page}/{total}", data="HelpEmpty"))
+        if page < total:
+            nav.append(Button.inline(_t(language, "next"), data=f"GetHelpPage:{plugin}:{category}:{return_page}:{page + 1}"))
+        rows.append(nav)
+    rows.append([Button.inline(_x(language, "fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{return_page}")])
+    rows.append([Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{return_page}"),
+                 Button.inline(_t(language, "home_button"), data="Help")])
+    rows.append([Button.inline(_t(language, "close"), data="CloseHelp")])
+    return rows
 
 def _search(query, limit=10):
     query = query.strip().casefold()
@@ -353,6 +455,12 @@ async def help(event):
         if exact:
             categories = _category_data()
             return await event.edit(_plugin_text(exact, language, categories))
+        owners = _find_by_command(query)
+        if owners:
+            categories = _category_data()
+            if len(owners) == 1:
+                return await event.edit(_plugin_text(owners[0], language, categories))
+            return await event.edit(_x(language, "cmd_lookup") + ": " + ", ".join(f"`{n}`" for n in owners))
         matches = _search(query)
         if not matches:
             return await event.edit(_t(language, "search_no_result_fa" if language == "fa" else "search_no_result_en", query=query))
@@ -396,8 +504,10 @@ async def getcategory(event):
         return await event.answer(_t(language, "category_missing"), alert=True)
     plugins, page, total = _paginate(categories[category], page)
     label = _category_label(language, category)
-    title = f"📚 **{label}**\n\n📍 {page}/{total}\n"
-    prompt = _t(language, "choose_plugin")
+    rows_text = [f"• **{name}** — {_one_line(client.HELP.get(name), language)}" for name in plugins]
+    title = (_card(event, f"{CATEGORY_ICONS.get(category, '📚')} {label}") + f"\n\n🧩 {len(categories[category])} {_x(language, 'plugins_word')}  ·  📄 {page}/{total}\n\n"
+             + "\n".join(rows_text))
+    prompt = _x(language, "choose")
     buttons = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:{page}") for name in plugins[i:i + 2]]
                for i in range(0, len(plugins), 2)]
     nav = []
@@ -412,7 +522,7 @@ async def getcategory(event):
                     Button.inline(_t(language, "close"), data="CloseHelp")])
     await event.edit(text=title + "\n" + prompt, buttons=buttons)
 
-@client.Callback(data=r"GetHelp:([^:]+):([^:]+):(\d+)")
+@client.Callback(data=r"^GetHelp:([^:]+):([^:]+):(\d+)$")
 async def getplugin(event):
     language = _language(event)
     plugin = event.data_match.group(1).decode("utf-8")
@@ -421,15 +531,21 @@ async def getplugin(event):
     categories = _category_data()
     if plugin not in client.HELP:
         return await event.answer(_t(language, "plugin_help_missing"), alert=True)
-    text = _plugin_text(plugin, language, categories)
-    is_fav = plugin in _favorites(event)
-    buttons = [[Button.inline(_x(language, "fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{return_page}")],
-               [Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{return_page}"),
-                Button.inline(_t(language, "home_button"), data="Help")],
-               [Button.inline(_t(language, "close"), data="CloseHelp")]]
-    await event.edit(text=text, buttons=buttons)
+    _push_recent(event, plugin)
+    text, page, total = _plugin_page(plugin, language, categories, 1, event)
+    await event.edit(text=text, buttons=_plugin_buttons(event, language, plugin, category, return_page, page, total))
 
-
+@client.Callback(data=r"^GetHelpPage:([^:]+):([^:]+):(\d+):(\d+)$")
+async def getplugin_page(event):
+    language = _language(event)
+    plugin = event.data_match.group(1).decode("utf-8")
+    category = event.data_match.group(2).decode("utf-8")
+    return_page = int(event.data_match.group(3).decode("utf-8"))
+    number = int(event.data_match.group(4).decode("utf-8"))
+    if plugin not in client.HELP:
+        return await event.answer(_t(language, "plugin_help_missing"), alert=True)
+    text, page, total = _plugin_page(plugin, language, _category_data(), number, event)
+    await event.edit(text=text, buttons=_plugin_buttons(event, language, plugin, category, return_page, page, total))
 
 @client.Callback(data=r"^GetCommands:(\d+)$")
 async def get_all_commands(event):
@@ -521,8 +637,5 @@ async def help_toggle_favorite(event):
     await event.answer(note)
     category = event.data_match.group(2).decode("utf-8")
     page = event.data_match.group(3).decode("utf-8")
-    is_fav = plugin in favs
-    await event.edit(buttons=[[Button.inline(_x(language, "fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{page}")],
-                              [Button.inline(_t(language, "back_button"), data=f"GetCategory:{category}:{page}"),
-                               Button.inline(_t(language, "home_button"), data="Help")],
-                              [Button.inline(_t(language, "close"), data="CloseHelp")]])
+    text, number, total = _plugin_page(plugin, language, _category_data(), 1, event)
+    await event.edit(text=text, buttons=_plugin_buttons(event, language, plugin, category, int(page), number, total))
