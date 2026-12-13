@@ -251,6 +251,7 @@
     "reply_media": "Media",
     "reply_text": "Text",
     "search_no_result_fa": "No results found for “{query}”.",
-    "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search."
+    "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
+    "home_fa": "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n\n📦 **{plugins}** پلاگین · 🗂 **{categories}** دسته · ⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن."
   }
 }
