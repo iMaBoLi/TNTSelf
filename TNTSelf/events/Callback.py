@@ -15,7 +15,7 @@ async def checkSender(event):
     raw_data = getattr(event, "data", b"") or b""
     if isinstance(raw_data, str):
         raw_data = raw_data.encode("utf-8")
-    panel_owner = re.match(rb"^TP:(\\d+):", raw_data)
+    panel_owner = re.match(rb"^TP:(\d+):", raw_data)
     if panel_owner:
         return int(panel_owner.group(1)) == int(userid) and int(userid) in client.clients
     if isinstance(event.query.msg_id, int):
