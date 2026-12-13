@@ -470,11 +470,11 @@ async def panel(event):
         await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        await event.edit("Could not open the panel. Use PanelPv in Saved Messages.\n" + str(exc)[:180])
+        await event.edit(_tx(event, "open_failed") + "\n" + str(exc)[:180])
 
 @client.Command(command="PanelPv")
 async def panelpv(event):
-    await event.edit(client.STRINGS["wait"])
+    await event.edit(_tx(event, "wait"))
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
@@ -482,7 +482,7 @@ async def panelpv(event):
         await result[0].click(event.client.me.id)
         await event.delete()
     except Exception as exc:
-        await event.edit("Could not open the panel in Saved Messages.\n" + str(exc)[:180])
+        await event.edit(_tx(event, "saved_failed") + "\n" + str(exc)[:180])
 
 @client.Inline(pattern=r"Panel:(-?\d+):(\d+)")
 async def inlinepanel(event):
