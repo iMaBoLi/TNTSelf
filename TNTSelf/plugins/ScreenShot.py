@@ -16,16 +16,13 @@ from urllib.parse import urlsplit
 __NAME__ = "Screen Shot"
 __INFO__ = {
     "Help": "Capture standard or full-page high-resolution screenshots of public websites.",
-    "Help_fa": "گرفتن اسکرین‌شات معمولی یا تمام‌صفحه با وضوح بالا از وب‌سایت‌های عمومی.",
     "Commands": {
         "{CMD}SSite <URL>": {
             "Help": "Capture the visible browser viewport.",
-            "Help_fa": "ثبت تصویر از بخش قابل‌مشاهده صفحه.",
             "Input": {"<URL>": "Website address, with or without https://"},
         },
         "{CMD}SSiteFull <URL>": {
             "Help": "Capture the complete page at high resolution, including content below the fold.",
-            "Help_fa": "ثبت تصویر کامل صفحه با وضوح بالا، حتی بخش‌های پایین صفحه.",
             "Input": {"<URL>": "Website address, with or without https://"},
         },
     },

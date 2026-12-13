@@ -11,11 +11,10 @@ import requests
 __NAME__ = "Aparat"
 __INFO__ = {
     "Help": "Search Aparat, inspect video details and download available qualities.",
-    "Help_fa": "جستجو در آپارات، مشاهده جزئیات و دریافت ویدئو با کیفیت‌های موجود.",
     "Commands": {
-        "{CMD}SAparat <Text>": {"Help": "Search Aparat videos.", "Help_fa": "جستجوی ویدئو در آپارات.", "Input": {"<Text>": "Search query"}},
-        "{CMD}GAparat <Link>": {"Help": "Show video information.", "Help_fa": "نمایش اطلاعات ویدئو.", "Input": {"<Link>": "Aparat video URL"}},
-        "{CMD}DAparat <Link>": {"Help": "Open available download qualities.", "Help_fa": "نمایش کیفیت‌های قابل دانلود.", "Input": {"<Link>": "Aparat video URL"}},
+        "{CMD}SAparat <Text>": {"Help": "Search Aparat videos.", "Input": {"<Text>": "Search query"}},
+        "{CMD}GAparat <Link>": {"Help": "Show video information.", "Input": {"<Link>": "Aparat video URL"}},
+        "{CMD}DAparat <Link>": {"Help": "Open available download qualities.", "Input": {"<Link>": "Aparat video URL"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})

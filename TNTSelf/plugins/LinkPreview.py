@@ -6,17 +6,14 @@ import requests
 from bs4 import BeautifulSoup
 from telethon import Button
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Link Preview"
-__INFO__ = {"Help": "Fetch a web page preview with title, description, canonical URL and social metadata.", "Help_fa": "دریافت پیش‌نمایش وب‌سایت شامل عنوان، توضیحات و اطلاعات Open Graph.",
-"Commands": {"{CMD}LinkInfo <URL>": {"Help": "Inspect a web page and show its metadata.", "Help_fa": "بررسی لینک و نمایش مشخصات صفحه."}}}
+__INFO__ = {"Help": "Fetch a web page preview with title, description, canonical URL and social metadata.", 
+"Commands": {"{CMD}LinkInfo <URL>": {"Help": "Inspect a web page and show its metadata."}}}
 client.HELP.update({__NAME__: __INFO__})
 TIMEOUT = (8, 15)
 MAX_BYTES = 2 * 1024 * 1024
 
-def _lang(event):
-    return get_language("self", account_db=event.client.DB, global_db=client.DB)
 
 def _validate(url):
     parsed = urlparse(url)
@@ -71,14 +68,11 @@ async def link_info(event):
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(_fetch, raw)
-        if _lang(event) == "fa":
-            text = f"🌐 **پیش‌نمایش وب‌سایت**\n\n📰 عنوان: {data['title'] or '—'}\n📝 توضیحات: {data['description'] or '—'}\n🔗 آدرس: {data['canonical']}"
-        else:
-            text = f"🌐 **WEB PAGE PREVIEW**\n\n📰 Title: {data['title'] or '—'}\n📝 Description: {data['description'] or '—'}\n🔗 Canonical: {data['canonical']}"
+        text = f"🌐 **WEB PAGE PREVIEW**\n\n📰 Title: {data['title'] or '—'}\n📝 Description: {data['description'] or '—'}\n🔗 Canonical: {data['canonical']}"
         image_url = data["image"]
         buttons = [[Button.url("🖼 Open Preview Image", image_url)]] if image_url and urlparse(image_url).scheme in ("http", "https") else []
         buttons.append([Button.url("🌍 Open Website", data["url"])])
         await event.edit(text[:3900], buttons=buttons)
     except Exception as exc:
-        message = "❌ دریافت اطلاعات لینک ناموفق بود: " if _lang(event) == "fa" else "❌ Could not inspect this link: "
+        message = "❌ Could not inspect this link: "
         await event.edit(message + str(exc)[:220])

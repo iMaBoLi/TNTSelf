@@ -255,27 +255,18 @@ FILTER_NAMES = "|".join(sorted((re.escape(k) for k in FILTERS), key=len, reverse
 CREATIVE = sorted(set(CUSTOM_FILTERS))
 __INFO__ = {
     "Help": "Unified photo lab: Instagram presets, classic and creative effects with adjustable strength, preview sheet and random mode.",
-    "Help_fa": "آزمایشگاه عکس: فیلترهای اینستاگرامی، افکت‌های کلاسیک و خلاقانه با شدت قابل تنظیم، شیت پیش‌نمایش و حالت تصادفی.",
     "Commands": {
-        "{CMD}SP<Filter> [Strength]": {"Help": "Apply a filter to a replied photo. Optional strength 1-100 (default 100).", "Help_fa": "اعمال فیلتر روی عکس ریپلای‌شده؛ شدت اختیاری ۱ تا ۱۰۰.", "Reply": ["Photo"], "Vars": sorted(FILTERS)},
-        "{CMD}SF<Filter> [Strength]": {"Help": "Instagram preset shortcut (legacy compatible).", "Help_fa": "میانبر فیلترهای اینستاگرامی؛ سازگار با دستور قدیمی.", "Reply": ["Photo"], "Vars": sorted(PILGRAM_FILTERS)},
-        "{CMD}SPFilters": {"Help": "Show all available photo filters.", "Help_fa": "نمایش فهرست فیلترهای عکس."},
-        "{CMD}SPPreview [Group]": {"Help": "Contact sheet of filters on your photo. Group: insta, creative (default insta).", "Help_fa": "شیت پیش‌نمایش فیلترها روی عکس شما؛ گروه: insta یا creative.", "Reply": ["Photo"]},
-        "{CMD}SPRandom": {"Help": "Apply a random filter.", "Help_fa": "اعمال یک فیلتر تصادفی.", "Reply": ["Photo"]},
-        "{CMD}SPChain <A>+<B>+<C>": {"Help": "Chain several filters, e.g. SPChain vivid+grain+vignette.", "Help_fa": "ترکیب چند فیلتر پشت‌سرهم، مثلاً SPChain vivid+grain+vignette.", "Reply": ["Photo"]},
+        "{CMD}SP<Filter> [Strength]": {"Help": "Apply a filter to a replied photo. Optional strength 1-100 (default 100).", "Reply": ["Photo"], "Vars": sorted(FILTERS)},
+        "{CMD}SF<Filter> [Strength]": {"Help": "Instagram preset shortcut (legacy compatible).", "Reply": ["Photo"], "Vars": sorted(PILGRAM_FILTERS)},
+        "{CMD}SPFilters": {"Help": "Show all available photo filters."},
+        "{CMD}SPPreview [Group]": {"Help": "Contact sheet of filters on your photo. Group: insta, creative (default insta).", "Reply": ["Photo"]},
+        "{CMD}SPRandom": {"Help": "Apply a random filter.", "Reply": ["Photo"]},
+        "{CMD}SPChain <A>+<B>+<C>": {"Help": "Chain several filters, e.g. SPChain vivid+grain+vignette.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 MAX_PIXELS = 40_000_000
 
-def _fa(event):
-    try:
-        from TNTSelf.functions.i18n import get_language
-        account = getattr(event.client, "user", None) or event.client
-        db = getattr(account, "DB", None) or getattr(event.client, "DB", None)
-        return get_language("self", account_db=db, global_db=client.DB) == "fa"
-    except Exception:
-        return False
 
 def _normalise(name):
     name = str(name or "").strip().lower().replace("_", "").replace("-", "")
@@ -315,7 +306,7 @@ def _cleanup(*paths):
 async def _fetch_image(event):
     reply = getattr(event, "reply_message", None)
     if not _is_image(reply):
-        await event.edit("⚠️ به یک عکس ریپلای کن." if _fa(event) else "⚠️ Reply to a photo first.")
+        await event.edit("⚠️ Reply to a photo first.")
         return None
     return await reply.download_media(file=event.client.PATH)
 
@@ -327,11 +318,10 @@ async def _send(event, output, caption):
 async def _run_filter(event, requested, strength=100):
     name = _normalise(requested)
     if name not in FILTERS:
-        return await event.edit("❌ فیلتر پیدا نشد. دستور SPFilters را بزن." if _fa(event) else "❌ Filter not found. Use SPFilters.")
+        return await event.edit("❌ Filter not found. Use SPFilters.")
     source = output = None
-    fa = _fa(event)
     try:
-        await event.edit("🎨 در حال پردازش عکس..." if fa else "🎨 Processing photo...")
+        await event.edit("🎨 Processing photo...")
         source = await _fetch_image(event)
         if not source:
             return
@@ -341,11 +331,10 @@ async def _run_filter(event, requested, strength=100):
                 _apply(image, name, strength).save(output, "JPEG", quality=94, optimize=True)
         await asyncio.to_thread(work)
         label = name.title() + (f" · {strength}%" if strength < 100 else "")
-        await _send(event, output, (f"✨ فیلتر {label} اعمال شد.\n🧪 Photo Lab · {len(FILTERS)} فیلتر رایگان" if fa
-                                    else f"✨ {label} filter applied.\n🧪 Photo Lab · {len(FILTERS)} free filters"))
+        await _send(event, output, (f"✨ {label} filter applied.\n🧪 Photo Lab · {len(FILTERS)} free filters"))
     except Exception as exc:
         client.LOGS.exception("Photo Lab failed")
-        await event.edit(("❌ پردازش عکس ناموفق بود: " if fa else "❌ Photo processing failed: ") + str(exc)[:180])
+        await event.edit(("❌ Photo processing failed: ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -370,14 +359,13 @@ async def photolab_random(event):
 
 @client.Command(command=r"SPChain\s+([A-Za-z0-9_\-+ ]+)")
 async def photolab_chain(event):
-    fa = _fa(event)
     names = [_normalise(n) for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
     bad = [n for n in names if n not in FILTERS]
     if not names or bad or len(names) > 6:
-        return await event.edit(("❌ فیلتر نامعتبر: " if fa else "❌ Invalid filter: ") + (", ".join(bad) or "1-6 filters"))
+        return await event.edit(("❌ Invalid filter: ") + (", ".join(bad) or "1-6 filters"))
     source = output = None
     try:
-        await event.edit("🎨 در حال پردازش..." if fa else "🎨 Processing...")
+        await event.edit("🎨 Processing...")
         source = await _fetch_image(event)
         if not source:
             return
@@ -392,7 +380,7 @@ async def photolab_chain(event):
         await _send(event, output, "🔗 " + " → ".join(names))
     except Exception as exc:
         client.LOGS.exception("Photo Lab chain failed")
-        await event.edit(("❌ پردازش ناموفق بود: " if fa else "❌ Processing failed: ") + str(exc)[:180])
+        await event.edit(("❌ Processing failed: ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -416,13 +404,12 @@ def _sheet(image, names, path):
 
 @client.Command(command=r"SPPreview(?:\s+(insta|creative|all))?")
 async def photolab_preview(event):
-    fa = _fa(event)
     group = (event.pattern_match.group(1) or "insta").lower()
     names = sorted(PILGRAM_FILTERS) if group == "insta" else CREATIVE if group == "creative" else sorted(FILTERS)
     names = [n for n in names if n not in ("gray", "grey")][:60]
     source = output = None
     try:
-        await event.edit("🖼 در حال ساخت شیت پیش‌نمایش..." if fa else "🖼 Building preview sheet...")
+        await event.edit("🖼 Building preview sheet...")
         source = await _fetch_image(event)
         if not source:
             return
@@ -431,20 +418,18 @@ async def photolab_preview(event):
             with Image.open(source) as image:
                 _sheet(image, names, output)
         await asyncio.to_thread(work)
-        await _send(event, output, ("🎞 پیش‌نمایش فیلترها؛ با SP<نام> اعمال کن." if fa else "🎞 Filter preview; apply with SP<name>."))
+        await _send(event, output, ("🎞 Filter preview; apply with SP<name>."))
     except Exception as exc:
         client.LOGS.exception("Photo Lab preview failed")
-        await event.edit(("❌ ساخت پیش‌نمایش ناموفق بود: " if fa else "❌ Preview failed: ") + str(exc)[:180])
+        await event.edit(("❌ Preview failed: ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
 @client.Command(command=r"SPFilters")
 async def photolab_list(event):
-    fa = _fa(event)
-    lines = ["🎨 " + ("فیلترهای Photo Lab" if fa else "Photo Lab filters"), "",
-             f"{len(set(FILTERS))} " + ("فیلتر رایگان" if fa else "free filters"), "",
+    lines = ["🎨 " + ("Photo Lab filters"), "",
+             f"{len(set(FILTERS))} " + ("free filters"), "",
              f"📸 Instagram ({len(PILGRAM_FILTERS)})", " · ".join(sorted(PILGRAM_FILTERS)), "",
              f"🧪 Creative ({len(CUSTOM_FILTERS)})", " · ".join(CREATIVE), "",
-             "نمونه: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative" if fa
-             else "Example: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative"]
+             "Example: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative"]
     await event.edit("\n".join(lines)[:3900])

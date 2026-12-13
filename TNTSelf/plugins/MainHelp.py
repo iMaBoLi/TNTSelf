@@ -11,15 +11,14 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 __NAME__ = "Help"
 __INFO__ = {
     "Help": plugin_text("mainhelp", "meta_help", "en"),
-    "Help_fa": plugin_text("mainhelp", "meta_help", "fa"),
     "Commands": {
-        "{CMD}Help": {"Help": plugin_text("mainhelp", "meta_command", "en"), "Help_fa": plugin_text("mainhelp", "meta_command", "fa")},
-        "{CMD}Help <Name>": {"Help": plugin_text("mainhelp", "meta_plugin", "en"), "Help_fa": plugin_text("mainhelp", "meta_plugin", "fa")},
-        "{CMD}Help search <Query>": {"Help": plugin_text("mainhelp", "meta_search", "en"), "Help_fa": plugin_text("mainhelp", "meta_search", "fa")},
-        "{CMD}Help stats": {"Help": "Show plugin/command statistics and a tip.", "Help_fa": "نمایش آمار پلاگین‌ها و دستورات به‌همراه یک نکته."},
-        "{CMD}Help new": {"Help": "List recently upgraded plugins.", "Help_fa": "فهرست پلاگین‌های ارتقایافته اخیر."},
-        "{CMD}Help favs": {"Help": "Show your favorite plugins (⭐ inside plugin pages).", "Help_fa": "نمایش پلاگین‌های علاقه‌مندی (⭐ داخل صفحه پلاگین)."},
-        "{CMD}Help categories": {"Help": plugin_text("mainhelp", "meta_categories", "en"), "Help_fa": plugin_text("mainhelp", "meta_categories", "fa")},
+        "{CMD}Help": {"Help": plugin_text("mainhelp", "meta_command", "en")},
+        "{CMD}Help <Name>": {"Help": plugin_text("mainhelp", "meta_plugin", "en")},
+        "{CMD}Help search <Query>": {"Help": plugin_text("mainhelp", "meta_search", "en")},
+        "{CMD}Help stats": {"Help": "Show plugin/command statistics and a tip."},
+        "{CMD}Help new": {"Help": "List recently upgraded plugins."},
+        "{CMD}Help favs": {"Help": "Show your favorite plugins (⭐ inside plugin pages)."},
+        "{CMD}Help categories": {"Help": plugin_text("mainhelp", "meta_categories", "en")},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -91,7 +90,7 @@ TIPS_FA = ["با .Help search <کلمه> هر دستوری را سریع پید�
 
 def _x(language, key, **values):
     pair = EXTRA[key]
-    text = pair[1] if language == "fa" else pair[0]
+    text = pair[0]
     return text.format(**values) if values else text
 
 def _favdb(event):
@@ -119,7 +118,7 @@ def _stats_text(language, categories):
              f"🗂 {_x(language, 'total_categories')}: **{len(categories)}**", "", f"**{_x(language, 'biggest')}**"]
     for category, plugins in sorted(categories.items(), key=lambda item: -len(item[1]))[:6]:
         lines.append(f"{CATEGORY_ICONS.get(category, '📁')} {_category_label(language, category)}: {len(plugins)}")
-    tips = TIPS_FA if language == "fa" else TIPS_EN
+    tips = TIPS_EN
     lines += ["", _x(language, "tip") + " " + tips[commands % len(tips)]]
     return "\n".join(lines)
 
@@ -345,7 +344,7 @@ def _plugin_page(plugin, language, categories, page=1, event=None):
             lines.append("   ┗ ✏️ " + str(name) + " → " + _localized(desc, language))
         getid = details.get("Getid")
         if getid:
-            getid_text = details.get("Getid_fa") if language == "fa" else getid
+            getid_text = getid
             lines.append("   ┗ 🆔 " + str(getid_text or _t(language, "getid_fallback")))
         reply = details.get("Reply")
         if reply:
@@ -358,7 +357,7 @@ def _plugin_page(plugin, language, categories, page=1, event=None):
             lines.append("   ┗ 📍 " + _t(language, "variables_prefix") + " · ".join(shown[:40]) + more)
         note = details.get("Note")
         if note:
-            note_text = details.get("Note_fa") if language == "fa" else note
+            note_text = note
             lines.append("   ┗ 📝 " + str(note_text or _t(language, "note_fallback")))
     lines.append("\n" + divider)
     return "\n".join(str(line) for line in lines if line is not None)[:3900], page, total
@@ -463,7 +462,7 @@ async def help(event):
             return await event.edit(_x(language, "cmd_lookup") + ": " + ", ".join(f"`{n}`" for n in owners))
         matches = _search(query)
         if not matches:
-            return await event.edit(_t(language, "search_no_result_fa" if language == "fa" else "search_no_result_en", query=query))
+            return await event.edit(_t(language, "search_no_result_en", query=query))
         categories = _category_data()
         buttons = []
         for plugin in matches:

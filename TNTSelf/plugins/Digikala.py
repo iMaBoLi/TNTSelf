@@ -10,11 +10,9 @@ import secrets
 __NAME__ = "Digikala"
 __INFO__ = {
     "Help": "Search Digikala products with prices, discounts, ratings and product links.",
-    "Help_fa": "جستجوی محصولات دیجی‌کالا همراه قیمت، تخفیف، امتیاز، فروشنده و لینک محصول.",
     "Commands": {
         "{CMD}SDigi <Query>": {
             "Help": "Search products on Digikala.",
-            "Help_fa": "جستجوی محصول در دیجی‌کالا.",
             "Input": {"<Query>": "Product name or keywords"},
         }
     }
@@ -66,7 +64,7 @@ def _url(product):
 
 
 def _caption(product):
-    title = re.sub(r"\s+", " ", str(product.get("title_fa") or product.get("title_en") or "محصول بدون نام")).strip()
+    title = re.sub(r"\s+", " ", str(product.get("title_fa") or product.get("title_en") or "Unnamed product")).strip()
     english = str(product.get("title_en") or "").strip()
     selling, original, discount = _price(product)
     rating = product.get("rating") or {}
@@ -74,26 +72,26 @@ def _caption(product):
     count = rating.get("count") or rating.get("review_count") or 0
     variant = product.get("default_variant") or {}
     seller = variant.get("seller") or {}
-    seller_name = seller.get("title") or seller.get("name") or "نامشخص"
+    seller_name = seller.get("title") or seller.get("name") or "Unknown"
     status = variant.get("status") or {}
     status_title = status.get("title") if isinstance(status, dict) else status
     product_id = product.get("id") or "-"
     lines = [
         f"🛍 **{title[:180]}**",
-        f"🆔 **کد کالا:** `{product_id}`",
-        f"💰 **قیمت:** {selling:,} ریال" if selling else "💰 **قیمت:** ناموجود/اعلام‌نشده",
+        f"🆔 **Product ID:** `{product_id}`",
+        f"💰 **Price:** {selling:,} IRR" if selling else "💰 **Price:** unavailable",
     ]
     if original > selling > 0:
-        lines.append(f"🏷 **قیمت قبل:** {original:,} ریال · 🔻 **تخفیف:** {discount}%")
+        lines.append(f"🏷 **Previous price:** {original:,} IRR · 🔻 **Discount:** {discount}%")
     lines.extend([
-        f"⭐ **امتیاز:** {rate} · **تعداد نظر:** {count}",
-        f"🏪 **فروشنده:** {seller_name}",
+        f"⭐ **Rating:** {rate} · **Reviews:** {count}",
+        f"🏪 **Seller:** {seller_name}",
     ])
     if status_title:
-        lines.append(f"📦 **وضعیت:** {status_title}")
+        lines.append(f"📦 **Status:** {status_title}")
     if english and english.casefold() != title.casefold():
-        lines.append(f"**نام انگلیسی:** {english[:120]}")
-    lines.append(f"🔗 [مشاهده محصول]({_url(product)})")
+        lines.append(f"**English name:** {english[:120]}")
+    lines.append(f"🔗 [View product]({_url(product)})")
     return "\n".join(lines)[:1024]
 
 

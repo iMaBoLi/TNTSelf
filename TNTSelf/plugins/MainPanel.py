@@ -9,13 +9,12 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 __NAME__ = "Panel"
 __INFO__ = {
     "Help": plugin_text("mainpanel", "meta_help", "en"),
-    "Help_fa": plugin_text("mainpanel", "meta_help", "fa"),
     "Commands": {
-        "{CMD}Panel": {"Help": plugin_text("mainpanel", "meta_panel", "en"), "Help_fa": plugin_text("mainpanel", "meta_panel", "fa")},
-        "{CMD}PanelPv": {"Help": plugin_text("mainpanel", "meta_panelpv", "en"), "Help_fa": plugin_text("mainpanel", "meta_panelpv", "fa")},
-        "{CMD}PanelStatus": {"Help": "Text summary of every enabled mode, grouped by category.", "Help_fa": "خلاصه متنی همه حالت‌های فعال، دسته‌بندی‌شده."},
-        "{CMD}PanelPreset <Name>": {"Help": "Apply a preset: focus, privacy, social, minimal (undo from the panel).", "Help_fa": "اعمال پریست: focus، privacy، social، minimal (بازگشت از داخل پنل).",
-                                    "Input": {"<Name>": {"en": "Preset name", "fa": "نام پریست"}}},
+        "{CMD}Panel": {"Help": plugin_text("mainpanel", "meta_panel", "en")},
+        "{CMD}PanelPv": {"Help": plugin_text("mainpanel", "meta_panelpv", "en")},
+        "{CMD}PanelStatus": {"Help": "Text summary of every enabled mode, grouped by category."},
+        "{CMD}PanelPreset <Name>": {"Help": "Apply a preset: focus, privacy, social, minimal (undo from the panel).", 
+                                    "Input": {"<Name>": "Preset name"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -129,7 +128,7 @@ def _language(event):
 def _tx(event, key, default=None, **values):
     language = _language(event)
     if key in EXTRA:
-        text = EXTRA[key][1 if language == "fa" else 0]
+        text = EXTRA[key][0]
         return text.format(**values) if values else text
     return plugin_text("mainpanel", key, language, default=default or key)
 

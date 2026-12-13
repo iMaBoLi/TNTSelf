@@ -14,27 +14,18 @@ from TNTSelf import client
 __NAME__ = "Image Slicer"
 __INFO__ = {
     "Help": "Photo slicer: numbered grids, Instagram 3-column profile grids, fixed-size tiles, optional gap trimming, preview sheet, ZIP and album delivery.",
-    "Help_fa": "برش عکس: شبکه شماره‌دار، شبکه ۳ ستونه اینستاگرام، برش با اندازه ثابت، پیش‌نمایش، فایل ZIP و ارسال آلبومی.",
     "Commands": {
-        "{CMD}SSlice <Count>": {"Help": "Split a replied photo into Count tiles (1-100).", "Help_fa": "تقسیم عکس ریپلای‌شده به تعداد کاشی دلخواه (۱ تا ۱۰۰).", "Reply": ["Photo"], "Input": {"<Count>": {"en": "Total number of tiles", "fa": "تعداد کل کاشی‌ها"}}},
-        "{CMD}SSliceGrid <Rows>x<Columns>": {"Help": "Split a photo into an exact rows × columns grid.", "Help_fa": "تقسیم عکس به تعداد سطر و ستون مشخص.", "Reply": ["Photo"]},
-        "{CMD}SSliceInsta <Rows>": {"Help": "Instagram profile grid: 3 square columns, numbered in posting order (last tile first).", "Help_fa": "شبکه پروفایل اینستاگرام: ۳ ستون مربعی با شماره‌گذاری به ترتیب پست کردن.", "Reply": ["Photo"]},
-        "{CMD}SSliceSize <Width>x<Height>": {"Help": "Cut tiles of a fixed pixel size (edge tiles keep the remainder).", "Help_fa": "برش به کاشی‌هایی با اندازه ثابت پیکسلی.", "Reply": ["Photo"]},
-        "{CMD}SSliceAlbum <Rows>x<Columns>": {"Help": "Split and send the tiles as albums (up to 30 tiles) in addition to the ZIP.", "Help_fa": "برش و ارسال کاشی‌ها به صورت آلبوم (تا ۳۰ کاشی) علاوه بر ZIP.", "Reply": ["Photo"]},
+        "{CMD}SSlice <Count>": {"Help": "Split a replied photo into Count tiles (1-100).", "Reply": ["Photo"], "Input": {"<Count>": "Total number of tiles"}},
+        "{CMD}SSliceGrid <Rows>x<Columns>": {"Help": "Split a photo into an exact rows × columns grid.", "Reply": ["Photo"]},
+        "{CMD}SSliceInsta <Rows>": {"Help": "Instagram profile grid: 3 square columns, numbered in posting order (last tile first).", "Reply": ["Photo"]},
+        "{CMD}SSliceSize <Width>x<Height>": {"Help": "Cut tiles of a fixed pixel size (edge tiles keep the remainder).", "Reply": ["Photo"]},
+        "{CMD}SSliceAlbum <Rows>x<Columns>": {"Help": "Split and send the tiles as albums (up to 30 tiles) in addition to the ZIP.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 MAX_TILES = 100
 MAX_PIXELS = 80_000_000
 
-def _fa(event):
-    try:
-        from TNTSelf.functions.i18n import get_language
-        account = getattr(event.client, "user", None) or event.client
-        db = getattr(account, "DB", None) or getattr(event.client, "DB", None)
-        return get_language("self", account_db=db, global_db=client.DB) == "fa"
-    except Exception:
-        return False
 
 def _grid_for_count(count):
     # Use exact factor pairs so the requested tile count is never exceeded.
@@ -98,17 +89,16 @@ def _plan(image, mode, a, b):
     return _fixed_edges(h, b), _fixed_edges(w, a), None, False
 
 async def _slice(event, mode, a, b, album=False):
-    fa = _fa(event)
     reply = getattr(event, "reply_message", None)
     is_image = reply and (getattr(reply, "photo", None) or (getattr(getattr(reply, "file", None), "mime_type", "") or "").startswith("image/"))
     if not is_image:
-        return await event.edit("⚠️ به یک عکس ریپلای کن." if fa else "⚠️ Reply to a photo first.")
+        return await event.edit("⚠️ Reply to a photo first.")
     if a < 1 or b < 1:
-        return await event.edit("❌ مقادیر نامعتبر است." if fa else "❌ Invalid values.")
+        return await event.edit("❌ Invalid values.")
     token = secrets.token_hex(6)
     workdir = Path(event.client.PATH) / f"slice-{token}"
     try:
-        await event.edit("✂️ در حال تقسیم عکس..." if fa else "✂️ Slicing image...")
+        await event.edit("✂️ Slicing image...")
         workdir.mkdir(parents=True, exist_ok=True)
         source = await reply.download_media(file=str(workdir / "source"))
         if not source:
@@ -137,9 +127,8 @@ async def _slice(event, mode, a, b, album=False):
             raise ValueError("ZIP exceeds the configured upload size limit.")
         note = ""
         if mode == "insta":
-            note = ("\n📱 ترتیب پست: از کاشی ۱ شروع کن (آخرین کاشی را اول پست کن)." if fa else "\n📱 Post in numeric order, tile 1 first (it appears bottom-right).")
-        caption = (f"🧩 عکس به {len(tiles)} کاشی ({rows}×{columns}) تقسیم شد.\n📐 اندازه برش‌خورده: {size[0]}×{size[1]}\n📦 ZIP شامل تمام کاشی‌هاست." + note
-                   if fa else f"🧩 Photo split into {len(tiles)} tiles ({rows}×{columns}).\n📐 Processed size: {size[0]}×{size[1]}\n📦 ZIP contains every numbered tile." + note)
+            note = ("\n📱 Post in numeric order, tile 1 first (it appears bottom-right).")
+        caption = ((f"🧩 Photo split into {len(tiles)} tiles ({rows}×{columns}).\n📐 Processed size: {size[0]}×{size[1]}\n📦 ZIP contains every numbered tile." + note))
         await event.client.send_file(event.chat_id, str(preview), caption=caption, reply_to=reply.id)
         if album:
             ordered = sorted(tiles, key=lambda t: t[1])[:30]
@@ -149,7 +138,7 @@ async def _slice(event, mode, a, b, album=False):
         await event.delete()
     except Exception as exc:
         client.LOGS.exception("Image slicer failed")
-        await event.edit(("❌ تقسیم عکس ناموفق بود: " if fa else "❌ Image slicing failed: ") + str(exc)[:220])
+        await event.edit(("❌ Image slicing failed: ") + str(exc)[:220])
     finally:
         try:
             if workdir.exists():
@@ -169,14 +158,14 @@ def _bad_grid(event, rows, columns):
 async def slice_grid(event):
     rows, columns = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if _bad_grid(event, rows, columns):
-        return await event.edit("❌ تعداد کاشی‌ها نباید از ۱۰۰ بیشتر شود." if _fa(event) else "❌ The grid must contain at most 100 tiles.")
+        return await event.edit("❌ The grid must contain at most 100 tiles.")
     await _slice(event, "grid", rows, columns)
 
 @client.Command(command=r"SSliceAlbum\s+(\d+)\s*[xX×]\s*(\d+)")
 async def slice_album(event):
     rows, columns = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if rows * columns > 30:
-        return await event.edit("❌ حالت آلبوم حداکثر ۳۰ کاشی دارد." if _fa(event) else "❌ Album mode supports up to 30 tiles.")
+        return await event.edit("❌ Album mode supports up to 30 tiles.")
     await _slice(event, "grid", rows, columns, album=True)
 
 @client.Command(command=r"SSliceInsta\s+(\d{1,2})")
@@ -190,9 +179,9 @@ async def slice_size(event):
 @client.Command(command=r"SSlice (\d*)")
 async def slice_count(event):
     if not event.pattern_match.group(1):
-        return await event.edit("ℹ️ مثال: SSlice 9" if _fa(event) else "ℹ️ Example: SSlice 9")
+        return await event.edit("ℹ️ Example: SSlice 9")
     count = int(event.pattern_match.group(1))
     if count < 1 or count > MAX_TILES:
-        return await event.edit("❌ تعداد باید بین ۱ تا ۱۰۰ باشد." if _fa(event) else "❌ Count must be between 1 and 100.")
+        return await event.edit("❌ Count must be between 1 and 100.")
     rows, columns = _grid_for_count(count)
     await _slice(event, "grid", rows, columns)

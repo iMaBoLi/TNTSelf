@@ -3,7 +3,7 @@ from telethon import functions
 from TNTSelf import client
 
 __NAME__="Get Stories"
-__INFO__={"Help":"Fetch accessible active or pinned stories for a user.","Help_fa":"دریافت استوری‌های فعال یا سنجاق‌شدهٔ قابل دسترس.","Commands":{"{CMD}GetStories":{"Help":"Fetch active stories.","Help_fa":"دریافت استوری‌های فعال.","Getid":"Reply to a user or provide user ID/username."},"{CMD}GetPinStories":{"Help":"Fetch pinned stories.","Help_fa":"دریافت استوری‌های سنجاق‌شده.","Getid":"Reply to a user or provide user ID/username."}}}
+__INFO__={"Help":"Fetch accessible active or pinned stories for a user.","Commands":{"{CMD}GetStories":{"Help":"Fetch active stories.","Getid":"Reply to a user or provide user ID/username."},"{CMD}GetPinStories":{"Help":"Fetch pinned stories.","Getid":"Reply to a user or provide user ID/username."}}}
 client.HELP.update({__NAME__:__INFO__})
 
 async def _send_stories(event,peer,story_ids=None,pinned=False):
@@ -40,8 +40,8 @@ async def getstories(event):
     try:
         user=await event.client.get_entity(event.userid)
         count=await _send_stories(event,event.userid)
-        await event.edit(f"استوری قابل دریافت: **{count}**")
-    except Exception as exc: await event.edit("دریافت استوری ناموفق بود: "+str(exc)[:200])
+        await event.edit(f"Available stories: **{count}**")
+    except Exception as exc: await event.edit("Could not fetch stories: "+str(exc)[:200])
 
 @client.Command(command="GetPinStories",userid=True)
 async def getpinstories(event):
@@ -49,5 +49,5 @@ async def getpinstories(event):
     if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
     try:
         count=await _send_stories(event,event.userid,pinned=True)
-        await event.edit(f"استوری سنجاق‌شدهٔ قابل دریافت: **{count}**")
-    except Exception as exc: await event.edit("دریافت استوری‌های سنجاق‌شده ناموفق بود: "+str(exc)[:200])
+        await event.edit(f"Available pinned stories: **{count}**")
+    except Exception as exc: await event.edit("Could not fetch pinned stories: "+str(exc)[:200])

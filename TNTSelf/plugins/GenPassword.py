@@ -1,9 +1,8 @@
 import secrets, string
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
 
 __NAME__="Password"
-__INFO__={"Help":"Generate strong passwords with configurable length, count and character sets.","Help_fa":"ساخت رمزهای امن با تنظیم طول، تعداد و نوع نویسه‌ها.","Commands":{"{CMD}GenPass [Count] [Length] [Options]":{"Help":"Options: no-symbols, no-ambiguous. Count 1-10, length 8-128.","Help_fa":"گزینه‌ها: no-symbols و no-ambiguous؛ تعداد ۱ تا ۱۰ و طول ۸ تا ۱۲۸."}}}
+__INFO__={"Help":"Generate strong passwords with configurable length, count and character sets.","Commands":{"{CMD}GenPass [Count] [Length] [Options]":{"Help":"Options: no-symbols, no-ambiguous. Count 1-10, length 8-128."}}}
 client.HELP.update({__NAME__:__INFO__})
 
 @client.Command(command=r"GenPass(?:\s+(\d{1,2}))?(?:\s+(\d{1,3}))?(?:\s+(.*))?")
@@ -22,6 +21,5 @@ async def genpass(event):
         chars += [secrets.choice(alphabet) for _ in range(length-len(chars))]
         secrets.SystemRandom().shuffle(chars)
         rows.append("".join(chars))
-    fa=get_language("self",account_db=event.client.DB,global_db=client.DB)=="fa"
-    title=f"🔐 **{count} رمز امن · {length} نویسه**" if fa else f"🔐 **{count} SECURE PASSWORDS · {length} CHARACTERS**"
+    title=f"🔐 **{count} SECURE PASSWORDS · {length} CHARACTERS**"
     await event.edit(title+"\n\n"+"\n".join(f"{i}. `{v}`" for i,v in enumerate(rows,1)))

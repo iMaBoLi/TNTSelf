@@ -2,7 +2,7 @@ from telethon import functions,types
 from TNTSelf import client
 
 __NAME__="Global Search"
-__INFO__={"Help":"Search Telegram messages across accessible chats with media filters.","Help_fa":"جستجوی پیام‌ها در گفتگوهای قابل دسترس با فیلتر رسانه.","Commands":{"{CMD}SG<Type> [Text]":{"Help":"Types: All, Photo, Video, Gif, Voice, Music, File, Url.","Help_fa":"نوع‌ها: All، Photo، Video، Gif، Voice، Music، File و Url.","Input":{"<Text>":"Optional search phrase"}}}}
+__INFO__={"Help":"Search Telegram messages across accessible chats with media filters.","Commands":{"{CMD}SG<Type> [Text]":{"Help":"Types: All, Photo, Video, Gif, Voice, Music, File, Url.","Input":{"<Text>":"Optional search phrase"}}}}
 client.HELP.update({__NAME__:__INFO__})
 FILTERS={"All":None,"Photo":types.InputMessagesFilterPhotos,"Video":types.InputMessagesFilterVideo,"Gif":types.InputMessagesFilterGif,"Voice":types.InputMessagesFilterVoice,"Music":types.InputMessagesFilterMusic,"File":types.InputMessagesFilterDocument,"Url":types.InputMessagesFilterUrl}
 
@@ -27,6 +27,6 @@ async def globalsearch(event):
             label=f"[{title}]({link})" if link else title
             preview=(msg.message or "").replace("\n"," ")[:100]
             rows.append(f"{len(rows)+1}. {label} · `{msg.id}`"+(f"\n   {preview}" if preview else ""))
-        if not rows:return await event.edit(f"نتیجه‌ای پیدا نشد.\nفیلتر: **{kind}**")
-        await event.edit(f"🔎 **جستجوی سراسری تلگرام**\nفیلتر: **{kind}** · عبارت: `{query or '—'}`\n\n"+"\n".join(rows))
-    except Exception as exc: await event.edit("جستجوی سراسری ناموفق بود: "+str(exc)[:180])
+        if not rows:return await event.edit(f"No results found.\nFilter: **{kind}**")
+        await event.edit(f"🔎 **TELEGRAM GLOBAL SEARCH**\nFilter: **{kind}** · Query: `{query or '—'}`\n\n"+"\n".join(rows))
+    except Exception as exc: await event.edit("Global search failed: "+str(exc)[:180])

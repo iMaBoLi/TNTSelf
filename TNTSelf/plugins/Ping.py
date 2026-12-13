@@ -4,11 +4,9 @@ import time
 __NAME__ = "Ping"
 __INFO__ = {
     "Help": "To Check Ping And Uptime!",
-    "Help_fa": "برای بررسی پینگ و مدت فعالیت سلف‌بات.",
     "Commands": {
         "{CMD}Ping": {
-            "Help": "To Get Ping And Uptime",
-            "Help_fa": "دریافت پینگ و مدت فعالیت سلف‌بات."
+            "Help": "To Get Ping And Uptime"
         }
     }
 }

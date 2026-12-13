@@ -2,10 +2,9 @@ import asyncio
 import requests
 from urllib.parse import quote
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Weather"
-__INFO__ = {"Help": "Show current weather and a three-day forecast for a city.", "Help_fa": "نمایش وضعیت فعلی هوا و پیش‌بینی سه‌روزه شهر.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get current conditions and forecast.", "Help_fa": "دریافت وضعیت فعلی و پیش‌بینی هوا."}}}
+__INFO__ = {"Help": "Show current weather and a three-day forecast for a city.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get current conditions and forecast."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 def _fetch(city):
@@ -28,14 +27,12 @@ async def weather(event):
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(_fetch, city)
-        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
-        lines = [f"🌤 **آب‌وهوای {data['name']}**" if fa else f"🌤 **WEATHER · {data['name']}**", "",
-                 f"🌡 دما: {data['temp']}°C · احساس: {data['feels']}°C" if fa else f"🌡 Temperature: {data['temp']}°C · Feels like: {data['feels']}°C",
-                 f"☁️ وضعیت: {data['desc']}" if fa else f"☁️ Conditions: {data['desc']}",
-                 f"💧 رطوبت: {data['humidity']}% · باد: {data['wind']} km/h" if fa else f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
-                 "", "📅 **پیش‌بینی سه‌روزه**" if fa else "📅 **3-DAY FORECAST**"]
+        lines = [f"🌤 **WEATHER · {data['name']}**", "",
+                 f"🌡 Temperature: {data['temp']}°C · Feels like: {data['feels']}°C",
+                 f"☁️ Conditions: {data['desc']}",
+                 f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
+                 "", "📅 **3-DAY FORECAST**"]
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
         await event.edit("\n".join(lines))
     except Exception as exc:
-        fa = get_language("self", account_db=event.client.DB, global_db=client.DB) == "fa"
-        await event.edit(("❌ شهر پیدا نشد یا سرویس هواشناسی در دسترس نیست: " if fa else "❌ City not found or weather service unavailable: ") + str(exc)[:150])
+        await event.edit(("❌ City not found or weather service unavailable: ") + str(exc)[:150])

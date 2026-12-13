@@ -9,17 +9,14 @@ import requests
 from telethon import Button
 
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Torob"
 __INFO__ = {
     "Help": "Search Torob products with photos, prices, seller details and direct links.",
-    "Help_fa": "جستجوی کالا در ترب همراه با تصویر، قیمت، اطلاعات فروشنده و لینک مستقیم.",
     "Commands": {
         "{CMD}STorob <Query>": {
             "Help": "Search products on Torob.",
-            "Help_fa": "جستجوی کالا در ترب.",
-            "Input": {"<Query>": {"en": "Product name or model", "fa": "نام یا مدل کالا"}},
+            "Input": {"<Query>": "Product name or model"},
         }
     }
 }
@@ -53,11 +50,6 @@ def search_torob(query: str, limit: int = 8) -> dict:
     return payload
 
 
-def _language(event):
-    account = getattr(event.client, "user", None) or event.client
-    db = getattr(account, "DB", None) or getattr(event.client, "DB", None)
-    return get_language("self", account_db=db, global_db=client.DB)
-
 
 def _field(item, *names):
     for name in names:
@@ -67,24 +59,24 @@ def _field(item, *names):
     return None
 
 
-def _price(item, language):
+def _price(item):
     value = _field(item, "price", "price_toman")
     if value in (None, "", 0, "0"):
         text = _field(item, "price_text", "price_prefix")
         if text:
             return str(text)
-        return "قیمت نامشخص" if language == "fa" else "Price unavailable"
+        return "Price unavailable"
     try:
         amount = int(float(str(value).replace(",", "")))
         rendered = f"{amount:,}"
-        return f"{rendered} تومان" if language == "fa" else f"{rendered} Toman"
+        return f"{rendered} Toman"
     except (TypeError, ValueError):
         return str(value)
 
 
-def _product_name(item, language):
-    names = ("name1", "name2", "name", "title") if language == "fa" else ("name2", "name1", "name", "title")
-    return str(_field(item, *names) or ("کالای بدون نام" if language == "fa" else "Unnamed product"))
+def _product_name(item):
+    names = (("name2", "name1", "name", "title"))
+    return str(_field(item, *names) or ("Unnamed product"))
 
 
 def _product_url(item):
@@ -143,32 +135,32 @@ def _download_image(url):
         return None
 
 
-def _caption(item, index, language, details=None):
-    title = escape(_product_name(item, language))
+def _caption(item, index, details=None):
+    title = escape(_product_name(item))
     lines = [f"<b>{index}. {title}</b>", ""]
     fa_name = _field(item, "name1")
     en_name = _field(item, "name2")
     if fa_name and en_name and str(fa_name).strip() != str(en_name).strip():
-        secondary = en_name if language == "fa" else fa_name
-        label = "🌐 نام انگلیسی: " if language == "fa" else "🇮🇷 Persian name: "
+        secondary = fa_name
+        label = "🇮🇷 Persian name: "
         lines.append(label + escape(str(secondary)))
-    lines.append(("💰 قیمت: " if language == "fa" else "💰 Price: ") + escape(_price(item, language)))
+    lines.append(("💰 Price: ") + escape(_price(item)))
     shop = _field(item, "shop_text", "shop_name", "shop")
     if shop:
-        lines.append(("🏪 فروشنده: " if language == "fa" else "🏪 Seller: ") + escape(str(shop)))
+        lines.append(("🏪 Seller: ") + escape(str(shop)))
     stock = _field(item, "stock_status")
     if stock:
-        lines.append(("📦 وضعیت: " if language == "fa" else "📦 Availability: ") + escape(str(stock)))
+        lines.append(("📦 Availability: ") + escape(str(stock)))
     city = _field(item, "delivery_city_name")
     if city:
-        lines.append(("🚚 شهر ارسال: " if language == "fa" else "🚚 Ships from: ") + escape(str(city)))
+        lines.append(("🚚 Ships from: ") + escape(str(city)))
     details = details if isinstance(details, dict) else {}
     availability = details.get("availability")
     if availability is not None:
-        label = ("🟢 موجود" if language == "fa" else "🟢 In stock") if availability else ("🔴 ناموجود" if language == "fa" else "🔴 Out of stock")
+        label = ("🟢 In stock") if availability else ("🔴 Out of stock")
         lines.append(label)
     if item.get("is_authentic") or details.get("is_authentic"):
-        lines.append("🛡 اصالت کالا تأیید شده" if language == "fa" else "🛡 Authenticity verified")
+        lines.append("🛡 Authenticity verified")
     specs = details.get("key_specs") or details.get("structural_specs") or []
     spec_items = []
     if isinstance(specs, dict):
@@ -183,7 +175,7 @@ def _caption(item, index, language, details=None):
             elif isinstance(spec, str):
                 spec_items.append((None, spec))
     if spec_items:
-        lines.append("📋 " + ("مشخصات کلیدی:" if language == "fa" else "Key specifications:"))
+        lines.append("📋 " + ("Key specifications:"))
         for key, val in spec_items[:4]:
             pair = f"{key}: {val}" if key else str(val)
             lines.append("• " + escape(pair))
@@ -191,12 +183,12 @@ def _caption(item, index, language, details=None):
     if isinstance(breadcrumbs, list):
         crumb_names = [str(x.get("title") or x.get("name")) for x in breadcrumbs if isinstance(x, dict) and (x.get("title") or x.get("name"))]
         if crumb_names:
-            lines.append(("🗂 دسته‌بندی: " if language == "fa" else "🗂 Category: ") + escape(" › ".join(crumb_names[-3:])))
+            lines.append(("🗂 Category: ") + escape(" › ".join(crumb_names[-3:])))
     badges = item.get("badges")
     if isinstance(badges, list):
         labels = [str(x.get("text") or x.get("title")) for x in badges if isinstance(x, dict) and (x.get("text") or x.get("title"))]
         if labels:
-            lines.append(("🏷 ویژگی‌ها: " if language == "fa" else "🏷 Highlights: ") + escape("، ".join(labels[:3])))
+            lines.append(("🏷 Highlights: ") + escape(", ".join(labels[:3])))
     return "\n".join(lines)[:1000]
 
 
@@ -208,28 +200,26 @@ def _results(payload):
 
 @client.Command(command=r"STorob (.+)")
 async def torobsearch(event):
-    language = _language(event)
     query = (event.pattern_match.group(1) or "").strip()[:100]
     if not query:
-        return await event.edit("نام کالا را بعد از دستور وارد کن." if language == "fa" else "Enter a product name after the command.")
+        return await event.edit("Enter a product name after the command.")
 
-    await event.edit("⏳ در حال جستجو در ترب..." if language == "fa" else "⏳ Searching Torob...")
+    await event.edit("⏳ Searching Torob...")
     try:
         payload = await asyncio.to_thread(search_torob, query)
         products = _results(payload)[:8]
         if not products:
             return await event.edit(
-                f"🔎 برای «{escape(query)}» کالایی پیدا نشد." if language == "fa"
-                else f"🔎 No products found for “{escape(query)}”."
+                f"🔎 No products found for “{escape(query)}”."
             )
 
         count = payload.get("count", len(products))
         corrected = (payload.get("spellcheck") or {}).get("corrected_query")
-        title = "🛍 نتایج ترب" if language == "fa" else "🛍 Torob search results"
+        title = "🛍 Torob search results"
         summary = f"<b>{title}</b>\n🔎 {escape(query)}"
         if corrected and str(corrected).casefold() != query.casefold():
-            summary += ("\n💡 عبارت پیشنهادی: " if language == "fa" else "\n💡 Did you mean: ") + escape(str(corrected))
-        summary += (f"\n📦 تعداد کل: {count}" if language == "fa" else f"\n📦 Total matches: {count}")
+            summary += ("\n💡 Did you mean: ") + escape(str(corrected))
+        summary += (f"\n📦 Total matches: {count}")
         await event.edit(summary, parse_mode="html")
 
         image_urls = [_image_url(item) for item in products]
@@ -239,9 +229,9 @@ async def torobsearch(event):
         )
 
         for index, (item, image_data, details) in enumerate(zip(products, images, details_list), 1):
-            caption = _caption(item, index, language, details)
+            caption = _caption(item, index, details)
             url = _product_url(item)
-            buttons = [[Button.url("🔗 مشاهده در ترب" if language == "fa" else "🔗 View on Torob", url)]] if url else None
+            buttons = [[Button.url("🔗 View on Torob", url)]] if url else None
             try:
                 if image_data:
                     image_file = BytesIO(image_data)
@@ -272,10 +262,10 @@ async def torobsearch(event):
                 )
 
     except requests.Timeout:
-        await event.edit("⏱️ پاسخ ترب بیش از حد طول کشید؛ کمی بعد دوباره امتحان کن." if language == "fa" else "⏱️ Torob timed out. Please try again shortly.")
+        await event.edit("⏱️ Torob timed out. Please try again shortly.")
     except requests.RequestException as exc:
         client.LOGS.warning("Torob request failed: %s", exc)
-        await event.edit("❌ ارتباط با ترب برقرار نشد؛ بعداً دوباره تلاش کن." if language == "fa" else "❌ Could not connect to Torob. Please try again later.")
+        await event.edit("❌ Could not connect to Torob. Please try again later.")
     except (ValueError, TypeError, KeyError) as exc:
         client.LOGS.warning("Torob response could not be parsed: %s", exc)
-        await event.edit("❌ پاسخ ترب قابل پردازش نبود." if language == "fa" else "❌ Torob returned an invalid response.")
+        await event.edit("❌ Torob returned an invalid response.")

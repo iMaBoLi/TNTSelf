@@ -65,30 +65,21 @@ SPEEDS = {"0.25", "0.5", "0.75", "1.5", "2", "3", "4"}
 
 __INFO__ = {
     "Help": "Video studio: 60+ FFmpeg effects, speed, reverse, mute, audio boost, GIF export and filter chains. Works on videos, GIFs and round videos.",
-    "Help_fa": "استودیو ویدیو: بیش از ۶۰ افکت FFmpeg، تغییر سرعت، معکوس، حذف صدا، تقویت صدا، خروجی GIF و ترکیب فیلتر؛ برای ویدیو، گیف و ویدیو دایره‌ای.",
     "Commands": {
-        "{CMD}SV<Filter>": {"Help": "Apply a filter to a replied video.", "Help_fa": "اعمال فیلتر روی ویدیوی ریپلای‌شده.", "Reply": ["Video"], "Vars": sorted(FILTERS)},
-        "{CMD}SVChain <A>+<B>": {"Help": "Chain up to 4 filters, e.g. SVChain Vivid+Grain+Vignette.", "Help_fa": "ترکیب حداکثر ۴ فیلتر، مثل SVChain Vivid+Grain+Vignette.", "Reply": ["Video"]},
-        "{CMD}SVSpeed <Factor>": {"Help": "Change speed: 0.25 0.5 0.75 1.5 2 3 4 (audio follows).", "Help_fa": "تغییر سرعت: ۰٫۲۵ تا ۴ (صدا هم هماهنگ می‌شود).", "Reply": ["Video"]},
-        "{CMD}SVReverse": {"Help": "Play the video backwards (max 60 s).", "Help_fa": "پخش معکوس ویدیو (حداکثر ۶۰ ثانیه).", "Reply": ["Video"]},
-        "{CMD}SVMute": {"Help": "Remove the audio track.", "Help_fa": "حذف صدای ویدیو.", "Reply": ["Video"]},
-        "{CMD}SVBoost": {"Help": "Boost and normalise audio loudness.", "Help_fa": "تقویت و نرمال‌سازی صدا.", "Reply": ["Video"]},
-        "{CMD}SVGif": {"Help": "Convert to an animated GIF (looping MP4, max 30 s).", "Help_fa": "تبدیل به گیف (حداکثر ۳۰ ثانیه).", "Reply": ["Video"]},
-        "{CMD}SVFilters": {"Help": "List all video effects.", "Help_fa": "نمایش فهرست افکت‌های ویدیو."},
+        "{CMD}SV<Filter>": {"Help": "Apply a filter to a replied video.", "Reply": ["Video"], "Vars": sorted(FILTERS)},
+        "{CMD}SVChain <A>+<B>": {"Help": "Chain up to 4 filters, e.g. SVChain Vivid+Grain+Vignette.", "Reply": ["Video"]},
+        "{CMD}SVSpeed <Factor>": {"Help": "Change speed: 0.25 0.5 0.75 1.5 2 3 4 (audio follows).", "Reply": ["Video"]},
+        "{CMD}SVReverse": {"Help": "Play the video backwards (max 60 s).", "Reply": ["Video"]},
+        "{CMD}SVMute": {"Help": "Remove the audio track.", "Reply": ["Video"]},
+        "{CMD}SVBoost": {"Help": "Boost and normalise audio loudness.", "Reply": ["Video"]},
+        "{CMD}SVGif": {"Help": "Convert to an animated GIF (looping MP4, max 30 s).", "Reply": ["Video"]},
+        "{CMD}SVFilters": {"Help": "List all video effects."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 MAX_DURATION_REVERSE = 60
 
 
-def _fa(event):
-    try:
-        from TNTSelf.functions.i18n import get_language
-        account = getattr(event.client, "user", None) or event.client
-        db = getattr(account, "DB", None) or getattr(event.client, "DB", None)
-        return get_language("self", account_db=db, global_db=client.DB) == "fa"
-    except Exception:
-        return False
 
 
 def _canon(name):
@@ -160,30 +151,29 @@ def _even(vf):
 
 async def _job(event, label, builder):
     """builder(source, output, duration) -> awaitable; handles download/upload/cleanup."""
-    fa = _fa(event)
     reply = getattr(event, "reply_message", None)
     if not _is_video(reply):
-        return await event.edit("⚠️ به یک ویدیو ریپلای کن." if fa else "⚠️ Reply to a video first.")
+        return await event.edit("⚠️ Reply to a video first.")
     size = getattr(getattr(reply, "file", None), "size", 0) or 0
     if size and size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     token = secrets.token_hex(6)
     source = output = None
     try:
-        await event.edit("⬇️ در حال دریافت ویدیو..." if fa else "⬇️ Downloading video...")
+        await event.edit("⬇️ Downloading video...")
         source = await reply.download_media(file=str(Path(event.client.PATH) / f"vf-{token}-input"))
         if not source:
             raise RuntimeError("Video download failed")
-        await event.edit(("🎬 در حال پردازش: " if fa else "🎬 Processing: ") + label + "...")
+        await event.edit(("🎬 Processing: ") + label + "...")
         output = str(Path(event.client.PATH) / f"vf-{token}-output.mp4")
         await builder(source, output, await _duration(source))
         upload = await event.client.upload_file(output, progress_callback=event.progress(upload=True))
-        caption = (f"🎞 {label} با موفقیت اعمال شد." if fa else f"🎞 {label} applied successfully.")
+        caption = (f"🎞 {label} applied successfully.")
         await event.client.send_file(event.chat_id, upload, caption=caption, supports_streaming=True, reply_to=reply.id)
         await event.delete()
     except Exception as exc:
         client.LOGS.exception("Video job %s failed", label)
-        await event.edit(("❌ پردازش ویدیو ناموفق بود: " if fa else "❌ Video processing failed: ") + str(exc)[:500])
+        await event.edit(("❌ Video processing failed: ") + str(exc)[:500])
     finally:
         for path in (source, output):
             if path and os.path.isfile(path):
@@ -196,7 +186,7 @@ async def _job(event, label, builder):
 async def _apply(event, requested):
     mode = _canon(requested)
     if not mode:
-        return await event.edit("❌ افکت پیدا نشد؛ SVFilters را بزن." if _fa(event) else "❌ Filter not found; use SVFilters.")
+        return await event.edit("❌ Filter not found; use SVFilters.")
     await _job(event, mode, lambda s, o, d: _ffmpeg(s, o, _even(FILTERS[mode])))
 
 
@@ -207,25 +197,23 @@ async def editvideo(event):
 
 @client.Command(command=r"SVChain\s+([A-Za-z0-9+ ]+)")
 async def chainvideo(event):
-    fa = _fa(event)
     names = [n for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
     modes = [_canon(n) for n in names]
     if not modes or len(modes) > 4 or None in modes:
-        return await event.edit("❌ فیلتر نامعتبر؛ حداکثر ۴ فیلتر." if fa else "❌ Invalid filter; max 4 filters.")
+        return await event.edit("❌ Invalid filter; max 4 filters.")
     vf = ",".join(FILTERS[m] for m in modes)
     await _job(event, "+".join(modes), lambda s, o, d: _ffmpeg(s, o, _even(vf)))
 
 
 @client.Command(command=r"SVSpeed\s+([0-9.]+)")
 async def speedvideo(event):
-    fa = _fa(event)
     raw = event.pattern_match.group(1)
     try:
         factor = float(raw)
     except ValueError:
         factor = 0
     if not 0.25 <= factor <= 4:
-        return await event.edit("❌ سرعت باید بین ۰٫۲۵ و ۴ باشد." if fa else "❌ Speed must be between 0.25 and 4.")
+        return await event.edit("❌ Speed must be between 0.25 and 4.")
     await _job(event, f"Speed ×{factor:g}", lambda s, o, d: _ffmpeg(s, o, _even(f"setpts=PTS/{factor}"), _atempo(factor)))
 
 
@@ -258,10 +246,9 @@ async def gifvideo(event):
 
 @client.Command(command=r"SVFilters")
 async def list_video_filters(event):
-    fa = _fa(event)
-    lines = ["🎞 **" + ("فیلترهای ویدیو" if fa else "Video filters") + f"** ({len(FILTERS)})", ""]
+    lines = ["🎞 **" + ("Video filters") + f"** ({len(FILTERS)})", ""]
     for title, names in GROUPS.items():
         lines += [f"**{title}**", " · ".join(names), ""]
     lines += ["⚙️ SVChain A+B · SVSpeed 2 · SVReverse · SVMute · SVBoost · SVGif", "",
-              "نمونه: SVVintage" if fa else "Example: SVVintage"]
+              "Example: SVVintage"]
     await event.edit("\n".join(lines)[:3900])

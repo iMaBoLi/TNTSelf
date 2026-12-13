@@ -7,23 +7,18 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 __NAME__ = "Manage"
 __INFO__ = {
     "Help": plugin_text("mainmanage", "meta_help", "en"),
-    "Help_fa": plugin_text("mainmanage", "meta_help", "fa"),
     "Commands": {
         "{CMD}Manage": {
             "Help": plugin_text("mainmanage", "meta_command", "en"),
-            "Help_fa": plugin_text("mainmanage", "meta_command", "fa"),
             "Getid": plugin_text("mainmanage", "meta_getid", "en"),
-            "Getid_fa": plugin_text("mainmanage", "meta_getid", "fa"),
         },
         "{CMD}MNote <Text>": {
             "Help": "Save a private note about a user (reply / ID / @username). Use without text to read it, '-' to delete.",
-            "Help_fa": "ذخیره یادداشت خصوصی درباره کاربر (ریپلای / آیدی / یوزرنیم). بدون متن برای نمایش و '-' برای حذف.",
-            "Getid": "Reply, user ID or @username.", "Getid_fa": "ریپلای، آیدی عددی یا یوزرنیم.",
+            "Getid": "Reply, user ID or @username.", 
         },
         "{CMD}MStatus": {
             "Help": "Show which of your lists (white, black, love, echo, mute) a user belongs to, plus the note.",
-            "Help_fa": "نمایش اینکه کاربر در کدام لیست‌ها (سفید، سیاه، عشق، اکو، سکوت) است، به‌همراه یادداشت.",
-            "Getid": "Reply, user ID or @username.", "Getid_fa": "ریپلای، آیدی عددی یا یوزرنیم.",
+            "Getid": "Reply, user ID or @username.", 
         },
     }
 }
@@ -73,7 +68,7 @@ EXTRA = {
 def _t(event, key, **values):
     if key in EXTRA:
         language = _language(event)
-        text = EXTRA[key][1 if language == "fa" else 0]
+        text = EXTRA[key][0]
         return text.format(**values) if values else text
     return plugin_text("mainmanage", key, _language(event), default=key, **values)
 
@@ -123,7 +118,7 @@ def _status_text(event, user):
         return _t(event, "unknown")
     name = status.to_dict().get("_", "").replace("UserStatus", "")
     pair = _STATUS_NAMES.get(name)
-    return pair[1 if _language(event) == "fa" else 0] if pair else (name or _t(event, "unknown"))
+    return pair[0] if pair else (name or _t(event, "unknown"))
 
 
 async def _user_card(event, userid, blocked=False):

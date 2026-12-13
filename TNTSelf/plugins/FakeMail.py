@@ -5,18 +5,16 @@ import time
 import uuid
 import requests
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "FakeMail"
 __INFO__ = {
     "Help": "Create disposable inboxes, refresh them and keep a local history of received messages.",
-    "Help_fa": "ساخت ایمیل موقت، بررسی صندوق ورودی و نگهداری تاریخچه پیام‌ها.",
     "Commands": {
-        "{CMD}FakeMail [1sec|guerrilla|10min]": {"Help": "Create a disposable inbox.", "Help_fa": "ساخت صندوق ایمیل موقت."},
-        "{CMD}Mailboxes": {"Help": "List your saved disposable inboxes.", "Help_fa": "نمایش ایمیل‌های ذخیره‌شده."},
-        "{CMD}GetMail <ID/Email>": {"Help": "Refresh an inbox and save new messages.", "Help_fa": "بررسی صندوق و ذخیره پیام‌های جدید."},
-        "{CMD}MailHistory <ID/Email>": {"Help": "Show previously received messages.", "Help_fa": "نمایش تاریخچه پیام‌های دریافتی."},
-        "{CMD}DelMail <ID/Email>": {"Help": "Remove a saved inbox from this account.", "Help_fa": "حذف ایمیل از فهرست محلی."},
+        "{CMD}FakeMail [1sec|guerrilla|10min]": {"Help": "Create a disposable inbox."},
+        "{CMD}Mailboxes": {"Help": "List your saved disposable inboxes."},
+        "{CMD}GetMail <ID/Email>": {"Help": "Refresh an inbox and save new messages."},
+        "{CMD}MailHistory <ID/Email>": {"Help": "Show previously received messages."},
+        "{CMD}DelMail <ID/Email>": {"Help": "Remove a saved inbox from this account."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -27,12 +25,8 @@ MAX_BOXES = 20
 MAX_HISTORY = 100
 
 
-def _lang(event):
-    return get_language("self", account_db=event.client.DB, global_db=client.DB)
 
 
-def _msg(event, fa, en):
-    return fa if _lang(event) == "fa" else en
 
 
 def _boxes(db):
@@ -138,19 +132,19 @@ async def create_mail(event):
         key = uuid.uuid4().hex[:10]
         boxes[key] = box
         _save_boxes(event.client.DB, boxes)
-        heading = "📬 صندوق ایمیل موقت ساخته شد" if _lang(event) == "fa" else "📬 Disposable inbox created"
-        action = "برای دریافت پیام‌ها دستور GetMail " + key + " را اجرا کن." if _lang(event) == "fa" else "Refresh it with GetMail " + key + "."
+        heading = "📬 Disposable inbox created"
+        action = ("Refresh it with GetMail " + key + ".")
         await event.edit(heading + "\n\n✉️ " + box["email"] + "\n🆔 " + key + "\n🌐 " + provider + "\n\n" + action)
     except Exception as exc:
-        await event.edit(_msg(event, "❌ ساخت ایمیل ناموفق بود: " + str(exc)[:180], "❌ Could not create inbox: " + str(exc)[:180]))
+        await event.edit("❌ Could not create inbox: " + str(exc)[:180])
 
 
 @client.Command(command="Mailboxes")
 async def list_mailboxes(event):
     boxes = _boxes(event.client.DB)
     if not boxes:
-        return await event.edit(_msg(event, "📭 هنوز ایمیلی نساخته‌ای.", "📭 You have no saved inboxes yet."))
-    lines = ["📬 ایمیل‌های ذخیره‌شده" if _lang(event) == "fa" else "📬 SAVED INBOXES", ""]
+        return await event.edit("📭 You have no saved inboxes yet.")
+    lines = ["📬 SAVED INBOXES", ""]
     for key, box in sorted(boxes.items(), key=lambda item: item[1].get("created", 0), reverse=True):
         lines.append("• " + box.get("email", "") + " · " + key + " · " + box.get("provider", ""))
     await event.edit("\n".join(lines))
@@ -162,7 +156,7 @@ async def refresh_mail(event):
     boxes = _boxes(event.client.DB)
     key, box = _find_box(boxes, event.pattern_match.group(1))
     if not box:
-        return await event.edit(_msg(event, "❌ ایمیل پیدا نشد. از Mailboxes استفاده کن.", "❌ Inbox not found. Use Mailboxes."))
+        return await event.edit("❌ Inbox not found. Use Mailboxes.")
     try:
         incoming = await asyncio.to_thread(_fetch, box)
         history = _history(event.client.DB)
@@ -175,16 +169,16 @@ async def refresh_mail(event):
         history[key] = saved[-MAX_HISTORY:]
         event.client.DB.set_key("FAKEMAIL_HISTORY", history)
         if not incoming:
-            return await event.edit(_msg(event, "📭 صندوق " + box["email"] + " خالی است.", "📭 Inbox " + box["email"] + " is empty."))
-        lines = ["📨 پیام‌های جدید" if _lang(event) == "fa" else "📨 INBOX UPDATE", "✉️ " + box["email"], ""]
+            return await event.edit("📭 Inbox " + box["email"] + " is empty.")
+        lines = ["📨 INBOX UPDATE", "✉️ " + box["email"], ""]
         for item in fresh[:10]:
             body = re.sub(r"\s+", " ", (item.get("body") or "").strip())[:700] or "—"
-            lines.extend(["موضوع: " + (item.get("subject") or "(بدون موضوع)"), "فرستنده: " + (item.get("from") or "—") + " · " + (item.get("date") or "—"), body, "────────────"])
+            lines.extend(["Subject: " + (item.get("subject") or "(no subject)"), "From: " + (item.get("from") or "—") + " · " + (item.get("date") or "—"), body, "────────────"])
         if not fresh:
-            lines.append(_msg(event, "پیام جدیدی نیست؛ تاریخچه را با MailHistory ببین.", "No new messages; use MailHistory to view saved messages."))
+            lines.append("No new messages; use MailHistory to view saved messages.")
         await event.edit("\n".join(lines)[:3900])
     except Exception as exc:
-        await event.edit(_msg(event, "❌ دریافت ایمیل ناموفق بود: " + str(exc)[:180], "❌ Inbox refresh failed: " + str(exc)[:180]))
+        await event.edit("❌ Inbox refresh failed: " + str(exc)[:180])
 
 
 @client.Command(command=r"MailHistory\s+(.+)")
@@ -192,14 +186,14 @@ async def mail_history(event):
     boxes = _boxes(event.client.DB)
     key, box = _find_box(boxes, event.pattern_match.group(1))
     if not box:
-        return await event.edit(_msg(event, "❌ ایمیل پیدا نشد.", "❌ Inbox not found."))
+        return await event.edit("❌ Inbox not found.")
     history = _history(event.client.DB).get(key, [])
     if not history:
-        return await event.edit(_msg(event, "📭 هنوز پیامی ذخیره نشده؛ ابتدا GetMail را اجرا کن.", "📭 No saved messages. Run GetMail first."))
-    lines = ["🗂 تاریخچه " + box["email"] if _lang(event) == "fa" else "🗂 HISTORY · " + box["email"], ""]
+        return await event.edit("📭 No saved messages. Run GetMail first.")
+    lines = [("🗂 HISTORY · " + box["email"]), ""]
     for item in reversed(history[-20:]):
         body = re.sub(r"\s+", " ", item.get("body") or "")[:250] or "—"
-        lines.extend(["موضوع: " + (item.get("subject") or "(بدون موضوع)"), "فرستنده: " + (item.get("from") or "—"), body, "────────"])
+        lines.extend(["Subject: " + (item.get("subject") or "(no subject)"), "From: " + (item.get("from") or "—"), body, "────────"])
     await event.edit("\n".join(lines)[:3900])
 
 
@@ -208,10 +202,10 @@ async def delete_mailbox(event):
     boxes = _boxes(event.client.DB)
     key, box = _find_box(boxes, event.pattern_match.group(1))
     if not box:
-        return await event.edit(_msg(event, "❌ ایمیل پیدا نشد.", "❌ Inbox not found."))
+        return await event.edit("❌ Inbox not found.")
     boxes.pop(key, None)
     _save_boxes(event.client.DB, boxes)
     history = _history(event.client.DB)
     history.pop(key, None)
     event.client.DB.set_key("FAKEMAIL_HISTORY", history)
-    await event.edit(_msg(event, "🗑 ایمیل و تاریخچه محلی حذف شد: " + box["email"], "🗑 Inbox and local history deleted: " + box["email"]))
+    await event.edit("🗑 Inbox and local history deleted: " + box["email"])
