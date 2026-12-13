@@ -108,8 +108,8 @@ def _meta(info, key, language):
         fa = fa.get(language) or fa.get("fa") or fa.get("en")
     if language == "fa":
         if fa:
-            return str(fa) if str(fa) == str(en) else f"🇮🇷 {fa}\n🇬🇧 {en}" if en else str(fa)
-        return f"🇬🇧 {en}" if en else ""
+            return str(fa)
+        return "توضیح فارسی برای این بخش ثبت نشده است." if en else ""
     return str(en)
 
 def _localized(value, language):
@@ -117,7 +117,7 @@ def _localized(value, language):
         en = value.get("en") or ""
         fa = value.get("fa")
         if language == "fa":
-            return f"🇮🇷 {fa}\n🇬🇧 {en}" if fa and en and fa != en else str(fa or en)
+            return str(fa or "توضیح فارسی ثبت نشده است.")
         return str(en or fa)
     return str(value or "")
 
@@ -178,7 +178,7 @@ def _plugin_text(plugin, language, categories):
         lines.append("برای این پلاگین دستوری در راهنما ثبت نشده است." if language == "fa" else "No commands are documented for this plugin.")
     for index, (command, details) in enumerate(commands.items(), 1):
         command = str(command).replace("{CMD}", client.CMD)
-        lines.append(f"\n**{index}.** {command}")
+        lines.append(f"\n**{index}.** `{command}`")
         if not isinstance(details, dict):
             if details:
                 lines.append("   ┗ " + _localized(details, language))
@@ -191,7 +191,7 @@ def _plugin_text(plugin, language, categories):
         getid = details.get("Getid")
         if getid:
             getid_text = details.get("Getid_fa") if language == "fa" else getid
-            lines.append("   ┗ 🆔 " + str(getid_text or getid))
+            lines.append("   ┗ 🆔 " + str(getid_text or ("برای دریافت شناسه، به پیام یا کاربر موردنظر پاسخ بده." if language == "fa" else getid)))
         reply = details.get("Reply")
         if reply:
             prefix = "پاسخ به: " if language == "fa" else "Reply to: "
@@ -205,7 +205,7 @@ def _plugin_text(plugin, language, categories):
         note = details.get("Note")
         if note:
             note_text = details.get("Note_fa") if language == "fa" else note
-            lines.append("   ┗ 📝 " + str(note_text or note))
+            lines.append("   ┗ 📝 " + str(note_text or ("یادداشتی برای این دستور ثبت نشده است." if language == "fa" else note)))
         if index < len(commands):
             lines.append("┈┄─ · ─┄┈")
     lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
@@ -277,7 +277,7 @@ async def help(event):
             return await event.edit(_plugin_text(exact, language, categories))
         matches = _search(query)
         if not matches:
-            return await event.edit(("چیزی برای «" + query + "» پیدا نشد.") if language == "fa" else ("Nothing found for “" + query + "”."))
+            return await event.edit(("🔎 برای «" + query + "» نتیجه‌ای پیدا نشد.") if language == "fa" else ("🔎 Nothing found for “" + query + "”."))
         categories = _category_data()
         buttons = []
         for plugin in matches:
