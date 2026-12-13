@@ -219,6 +219,21 @@
     "reply_prefix": "Reply to: ",
     "variables_prefix": "Variables: ",
     "getid_fallback": "Reply to the target user or message to get its ID.",
-    "note_fallback": "No note is available for this command."
+    "note_fallback": "No note is available for this command.",
+    "category_Setting": "Settings",
+    "category_Manage": "Management",
+    "category_Tools": "Tools",
+    "category_Practical": "Practical",
+    "category_Usage": "Services",
+    "category_Convert": "Convert & Edit",
+    "category_Fun": "Entertainment",
+    "category_Account": "Account",
+    "category_Groups": "Groups & Channels",
+    "category_Private": "Private Chats",
+    "category_Users": "Users",
+    "category_Media": "Media",
+    "category_Other": "Other Plugins",
+    "category_Variables": "Variables",
+    "match_count": "**{count}** matches"
   }
 }
