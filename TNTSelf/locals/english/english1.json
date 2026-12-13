@@ -248,6 +248,10 @@
     "meta_command": "Open the interactive Help Center.",
     "meta_plugin": "Show commands and usage for a plugin.",
     "meta_search": "Search installed plugins and their commands.",
-    "meta_categories": "List Help Center categories."
+    "meta_categories": "List Help Center categories.",
+    "home_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
+    "reply_message": "Message",
+    "reply_media": "Media",
+    "reply_text": "Text"
   }
 }
