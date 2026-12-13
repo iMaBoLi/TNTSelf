@@ -108,7 +108,7 @@ def _mention(event):
 def _onoff(event, enabled):
     db = _db(event)
     pack = (db.get_key("PANEL_ICON") if db else None) or "default"
-    on, off, _, _ = ICON_PACKS.get(pack, ICON_PACKS["default"])
+    on, off = ICON_PACKS.get(pack, ICON_PACKS["default"])
     return on if enabled else off
 
 def _wrap(event):
