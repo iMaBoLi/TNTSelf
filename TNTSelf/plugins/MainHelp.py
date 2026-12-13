@@ -286,7 +286,7 @@ async def help(event):
         buttons.append([Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")])
         await event.edit(_search_text(query, matches, language), buttons=buttons)
         return
-    await event.edit(client.STRINGS["wait"])
+    await event.edit("⏳ لطفاً صبر کن..." if language == "fa" else "⏳ Please wait...")
     try:
         result = await event.client.inline_query(client.bot.me.username, "Help")
         if not result:
