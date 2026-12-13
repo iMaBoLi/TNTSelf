@@ -35,7 +35,8 @@ CATEGORY_SEEDS = {
     "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile", "Get Content"],
     "Media": ["Instagram Filter", "Image Slicer", "Screen Shot", "Convert Photo", "Convert Video", "Extract Audio", "Pdf To Image", "QrCode", "Collage Photo", "Combine Photo", "RemoveBg", "OcrApi"],
 }
-CATEGORY_FA = {}\nCATEGORY_ICONS = {
+CATEGORY_FA = {}
+CATEGORY_ICONS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧", "Usage": "🌐",
     "Convert": "🔄", "Fun": "🎉", "Account": "👤", "Groups": "👥", "Private": "💬",
     "Users": "🙋", "Media": "🖼", "Other": "📦", "Variables": "📋",
