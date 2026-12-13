@@ -158,7 +158,9 @@
     "button_circle": "Circle",
     "button_square": "Square",
     "button_minimal": "Minimal",
-    "button_arrow": "Arrow"
+    "button_arrow": "Arrow",
+    "inline_unavailable": "Inline panel is unavailable. Try PanelPv in Saved Messages.",
+    "inline_unavailable_short": "Inline panel is unavailable."
   },
   "mainmanage": {
     "wait": "⏳ Please wait...",
@@ -190,7 +192,8 @@
     "label_black": "Black list",
     "label_love": "Love",
     "label_echo": "Echo",
-    "label_mutepv": "Mute private"
+    "label_mutepv": "Mute private",
+    "no_inline_result": "The helper bot returned no inline result."
   },
   "mainhelp": {
     "home_title_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}",
