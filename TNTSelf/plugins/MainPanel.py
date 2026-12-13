@@ -110,6 +110,10 @@ BASE_BOOL_DEFAULTS = {
     "COPYACTION_MODE": "OFF", "ACTION_MODE": "OFF", "COMPACT_MODE": "OFF",
 }
 EXTRA_DEFAULTS = {"PANEL_THEME": "classic", "PANEL_ICON": "default", "BUTTON_STYLE": "classic"}
+LIST_DEFAULTS = {
+    "SELFCHATS": [], "REPEAT_CHATS": [], "REACTION_CHATS": [], "POKER_CHATS": [],
+    "READ_CHATS": [], "COPYACTION_CHATS": [], "ACTION_CHATS": [],
+}
 CATEGORY_KEYS = {
     "profile": ("👤 Profile", ["NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
     "activity": ("⚡ Activity", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
@@ -235,7 +239,7 @@ def _counts(event):
     db = _db(event)
     enabled = disabled = 0
     for key, default in _defaults(event).items():
-            value = (db.get_key(key) if db else None) or default
+        value = (db.get_key(key) if db else None) or default
         if value == "ON":
             enabled += 1
         else:
@@ -437,7 +441,15 @@ def _buttons(event, chatid, page):
     return rows
 
 def _render(event, page):
-    return _header(event, page)
+    text = _header(event, page)
+    if page == 9:
+        lines = []
+        for key, enabled, total in _category_stats(event):
+            label = CATEGORY_FA[key] if _language(event) == "fa" else CATEGORY_KEYS[key][0]
+            lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
+        if lines:
+            text += "\\n\\n" + "\\n".join(lines)
+    return text
 
 @client.Command(command="Panel")
 async def panel(event):
@@ -445,7 +457,7 @@ async def panel(event):
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
-            return await event.edit("پنل اینلاین در دسترس نیست؛ دستور PanelPv را امتحان کن.")
+            return await event.edit("پنل اینلاین در دسترس نیست؛ دستور PanelPv را در پیام‌های ذخیره‌شده اجرا کن." if _language(event) == "fa" else "Inline panel is unavailable. Try PanelPv in Saved Messages.")
         await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
@@ -457,7 +469,7 @@ async def panelpv(event):
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
-            return await event.edit("پنل اینلاین در دسترس نیست.")
+            return await event.edit("پنل اینلاین در دسترس نیست." if _language(event) == "fa" else "Inline panel is unavailable.")
         await result[0].click(event.client.me.id)
         await event.delete()
     except Exception as exc:
@@ -574,6 +586,8 @@ async def resetconfirm(event):
         db.set_key(key, default)
     for key, default in EXTRA_DEFAULTS.items():
         db.set_key(key, default)
+    for key, default in LIST_DEFAULTS.items():
+        db.set_key(key, list(default))
     for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
         db.set_key(key, None)
     await event.edit(text=_tx(event, "reset_done") + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
