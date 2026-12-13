@@ -257,7 +257,7 @@ def store_plugin_text(namespace, key, language, value, max_bytes=48 * 1024):
     catalogs.setdefault(namespace, {})[key] = value
     payload = json.dumps(catalogs, ensure_ascii=False, indent=2)
     temporary = target.with_suffix(target.suffix + ".tmp")
-    temporary.write_text(payload + "\\n", encoding="utf-8")
+    temporary.write_text(payload + "\n", encoding="utf-8")
     temporary.replace(target)
     _PLUGIN_CATALOG_CACHE.clear()
     return str(target)
