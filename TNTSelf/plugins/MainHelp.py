@@ -120,6 +120,8 @@ def _localized(value, language):
         if language == "fa":
             return str(fa or "توضیح فارسی ثبت نشده است.")
         return str(en or fa)
+    if language == "fa" and isinstance(value, str) and value and not re.search(r"[\\u0600-\\u06FF]", value):
+        return _t(language, "missing_fa_short", "متن فارسی ثبت نشده است.")
     return str(value or "")
 
 def _category_for(plugin, categories=None):
