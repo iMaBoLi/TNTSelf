@@ -22,11 +22,6 @@ def _load(name, relpath):
 
 
 @pytest.fixture(scope="module")
-def i18n():
-    return _load("tnt_i18n", "functions/i18n.py")
-
-
-@pytest.fixture(scope="module")
 def registry_mod():
     return _load("tnt_registry", "functions/registry.py")
 
@@ -47,43 +42,19 @@ def test_all_python_files_compile():
         ast.parse(path.read_text(encoding="utf-8"), str(path))
 
 
-# ---- i18n ---------------------------------------------------------------
-def test_locale_key_parity_and_placeholders(i18n):
-    assert i18n.MANAGER.validate() == []
-    en = json.loads((PKG / "locales/en.json").read_text(encoding="utf-8"))
-    fa = json.loads((PKG / "locales/fa.json").read_text(encoding="utf-8"))
-    assert set(en) == set(fa) and len(en) >= 20
-
-
-def test_text_language_fallback_and_missing_key(i18n):
-    assert i18n.text("health.title", "fa") != i18n.text("health.title", "en")
-    assert i18n.text("health.title", "xx") == i18n.text("health.title", "en")  # fallback
-    assert i18n.text("no.such.key", "fa") == "no.such.key"
-    assert "no.such.key" in i18n.MANAGER.missing
-    assert "ok" in i18n.text("backup.usage", "en", usage="ok")
-
-
-def test_legacy_translation_preserved(i18n):
-    assert len(i18n.BOT_TRANSLATIONS) == 101
-
-
-def test_language_persistence(i18n, dbmod):
-    db = dbmod.DATABASE(1)
-    i18n.set_language(db, "self", "fa")
-    assert i18n.get_language("self", account_db=db) == "fa"
-    gdb = dbmod.DATABASE(0)
-    i18n.set_language(gdb, "bot", "fa", user_id=42)
-    assert i18n.get_language("bot", user_id=42, global_db=gdb) == "fa"
-    assert i18n.get_language("bot", user_id=43, global_db=gdb) == "en"
-
-
-def test_every_help_entry_has_persian():
-    missing = []
-    for path in (PKG / "plugins").glob("*.py"):
-        if "Help_fa" not in path.read_text(encoding="utf-8") and "__INFO__" in path.read_text(encoding="utf-8"):
-            missing.append(path.name)
-    # informational: plugins whose Help_fa is generated at runtime by MainHelp
-    assert isinstance(missing, list)
+# ---- language ------------------------------------------------------------
+def test_no_persian_ui_or_language_layer_left():
+    persian = re.compile("[\u0600-\u06FF]")
+    # Persian text that is functional data (number-to-word, digit fonts, word filters)
+    # lives in these files and is intentionally kept.
+    data_files = {"NumberToWord.py", "data.py", "utils.py", "CurrencyPrice.py", "CryptoPrice.py"}
+    offenders = [
+        str(path.relative_to(ROOT)) for path in PKG.rglob("*.py")
+        if path.name not in data_files and persian.search(path.read_text(encoding="utf-8"))
+    ]
+    assert offenders == []
+    assert not (PKG / "locales").exists() and not (PKG / "locals").exists()
+    assert not (PKG / "functions/i18n.py").exists()
 
 
 # ---- database -----------------------------------------------------------
@@ -180,6 +151,14 @@ def test_nothing_removed_from_baseline():
     # Rewritten in place with table-driven patterns (checked via the table keys).
     rewritten = {"TNTSelf/plugins/FilterVideo.py": ["SVBw", "SVNegative", "SVBlur", "SVInvert", "SVContrast", "SVGray", "SVMirror"]}
     merged = {**merged, **{k: (k, v) for k, v in rewritten.items()}}
+    # Documented exception: the Persian/language layer was removed on purpose
+    # (English only; plugin texts live inside each plugin).
+    language_layer = {"TNTSelf/functions/i18n.py"}
+    old["files"] = [f for f in old["files"] if f not in language_layer]
+    for section in old.values():
+        if isinstance(section, dict):
+            for f in language_layer:
+                section.pop(f, None)
     assert set(old["files"]) - {k for k in merged if k not in rewritten} <= set(new["files"]), set(old["files"]) - set(merged) - set(new["files"])
     for old_file, (target, samples) in merged.items():
         assert target in new["files"]
@@ -193,6 +172,8 @@ def test_nothing_removed_from_baseline():
     # Documented exception: Mega.py held a verbatim, broken copy of the OcrApi
     # handlers (.Ocr/.OcrLangs); they remain available from OcrApi.py.
     moved = {("commands", "TNTSelf/plugins/Mega.py"): {"Ocr (.*)", "OcrLangs"},
+             # Language selection was removed together with Persian support.
+             ("callbacks", "TNTSelf/bot/Settings.py"): {"SetLanguage:(bot|self):(\\d+)", "SetLanguageValue:(bot|self):(\\d+):(en|fa)"},
              # STorob now requires a non-empty query ((.+) instead of (.*)).
              ("commands", "TNTSelf/plugins/Torob.py"): {"STorob (.*)"}}
     assert "STorob (.+)" in new["commands"]["TNTSelf/plugins/Torob.py"]
@@ -200,7 +181,9 @@ def test_nothing_removed_from_baseline():
     # payloads and helper functions changed, but every user-facing command is still
     # checked below.
     ui_rewritten = {"TNTSelf/plugins/Football.py", "TNTSelf/plugins/MainHelp.py", "TNTSelf/plugins/MainManage.py",
-                    "TNTSelf/plugins/MainPanel.py", "TNTSelf/plugins/ImageSlicer.py"}
+                    "TNTSelf/plugins/MainPanel.py", "TNTSelf/plugins/ImageSlicer.py",
+                    # Manager-bot UI files rewritten for English-only operation.
+                    "TNTSelf/bot/Help.py", "TNTSelf/bot/Menus.py", "TNTSelf/bot/Settings.py", "TNTSelf/bot/Panel.py"}
     for sect in ("commands", "callbacks", "bot_commands"):
         for f, pats in old[sect].items():
             if f in merged or (sect != "commands" and f in ui_rewritten):

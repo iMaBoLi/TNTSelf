@@ -9,8 +9,7 @@ import shutil
 
 
 def getstrings(STRINGS, user_id=None):
-    from TNTSelf.functions.i18n import localize_structure
-    localized = localize_structure(STRINGS, user_id=user_id)
+    localized = STRINGS
     def replace_marker(value):
         if isinstance(value, str):
             return value.replace("{STR}", client.STR)

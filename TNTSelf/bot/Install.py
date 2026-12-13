@@ -40,8 +40,7 @@ STRINGS = {
 
 
 def _text(key, **values):
-    from TNTSelf.functions.i18n import localize_bot_text
-    return localize_bot_text(STRINGS[key]).format(**values)
+    return STRINGS[key].format(**values)
 
 
 def _eligible(user_id):

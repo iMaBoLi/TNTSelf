@@ -4,7 +4,6 @@ from telethon import Button, events, types
 from TNTSelf import client
 from .Menus import main_menu
 from .common import user_data
-from TNTSelf.functions.i18n import localize_bot_text
 
 
 STRINGS = {
@@ -21,14 +20,14 @@ STRINGS = {
 
 def _phone_keyboard(user_id=None):
     return [[Button.request_phone(
-        localize_bot_text(STRINGS["share"], user_id),
+        STRINGS["share"],
         resize=True,
         single_use=True,
     )]]
 
 
 def _welcome(user):
-    return localize_bot_text(STRINGS["start"], user.id).format(
+    return STRINGS["start"].format(
         name=client.functions.mention(user),
         user_id=user.id,
     )
@@ -40,8 +39,8 @@ async def startbot(event):
     data = user_data(user.id)
     if not (data.get("PhoneVerified") and data.get("Phone")):
         return await event.respond(
-            localize_bot_text(STRINGS["phone_title"], user.id) + "\n\n" +
-            localize_bot_text(STRINGS["phone_text"], user.id),
+            STRINGS["phone_title"] + "\n\n" +
+            STRINGS["phone_text"],
             buttons=_phone_keyboard(user.id),
         )
     await event.respond(_welcome(user), buttons=main_menu(user.id))
@@ -60,7 +59,7 @@ async def _verify_shared_contact(event):
         raw = (event.raw_text or "").strip()
         if raw and not raw.startswith("/"):
             await event.reply(
-                localize_bot_text(STRINGS["phone_only"], user_id),
+                STRINGS["phone_only"],
                 buttons=_phone_keyboard(user_id),
             )
         return
@@ -68,7 +67,7 @@ async def _verify_shared_contact(event):
     contact = media
     if contact.user_id != user_id:
         await event.reply(
-            localize_bot_text(STRINGS["phone_wrong"], user_id),
+            STRINGS["phone_wrong"],
             buttons=_phone_keyboard(user_id),
         )
         return
@@ -77,7 +76,7 @@ async def _verify_shared_contact(event):
     digits = phone.lstrip("+")
     if not digits.isdecimal() or not 7 <= len(digits) <= 15:
         await event.reply(
-            localize_bot_text(STRINGS["phone_wrong"], user_id),
+            STRINGS["phone_wrong"],
             buttons=_phone_keyboard(),
         )
         return
@@ -95,7 +94,7 @@ async def _verify_shared_contact(event):
     user = await event.get_sender()
     await client.bot.send_message(
         user_id,
-        localize_bot_text(STRINGS["phone_saved"], user_id),
+        STRINGS["phone_saved"],
         buttons=Button.clear(),
     )
     await client.bot.send_message(

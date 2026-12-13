@@ -1,7 +1,6 @@
 from TNTSelf import client
 from telethon import events
 from traceback import format_exc
-from TNTSelf.functions.i18n import localize_bot_text
 
 
 def Inline(
@@ -19,15 +18,12 @@ def Inline(
                     and user_record.get("PhoneVerified")
                     and user_record.get("Phone")
                 ):
-                    text = localize_bot_text(
-                        "🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot.",
-                        sender_id,
-                    )
+                    text = "🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot."
                     return await event.answer([
                         event.builder.article("TNTSelf - Contact Required", text=text)
                     ])
                 if event.sender_id not in client.clients:
-                    text = localize_bot_text(client.STRINGS["OtherInline"], event.sender_id)
+                    text = client.STRINGS["OtherInline"]
                     return await event.answer([event.builder.article("TNTSelf - NotForYou", text=text)])
                 event.client.user = client.clients[event.sender_id]
                 selfall = event.client.user.DB.get_key("SELFALL") or "ON"

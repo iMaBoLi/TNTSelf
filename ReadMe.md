@@ -139,7 +139,7 @@ Administrator-only diagnostics:
 - `.STest` — measure server network performance.
 - `.Run` and `.Sh` — execute Python or shell commands on the host. These commands grant remote code execution and must only be available to trusted administrators.
 
-The manager bot supports English and Persian language preferences. Manager-bot and Self-account languages are configured separately, with per-user and per-account selections.
+The interface (manager bot and every plugin) is English only. Each plugin keeps its own texts in a `STRINGS` dict inside the plugin file.
 
 Sensitive admin actions and session/database exports are restricted to IDs in `ADMINS`.
 
@@ -155,13 +155,11 @@ The canonical release number is in `VERSION`. The package and Docker image use t
 - Third-party plugins may require their own API keys or external services.
 
 ## 1.18.0 additions (summary)
-- Central translations in `TNTSelf/locales/` (en/fa) with validation; `DEFAULT_LANGUAGE` env.
 - DB migrations, `.DBBackup` / `.DBBackups` / `.DBRestore`, `.Health` dashboard (admins only).
 - Plugin registry with duplicate-command detection; security fixes in `Quicks` and `Mega`.
 - Tests: `pip install pytest && pytest tests`; offline plugin load check: `python tools/smoke_load.py`.
 
 ### Scope of this release (honest status)
 The codebase is ~20k lines in 190 modules. This release is an incremental, verified upgrade; it is **not** a
-line-by-line rewrite of every plugin. Still outstanding: most plugin-level `STRINGS` (English literals and the
-`Help_fa` helper in `MainHelp`) have not yet been moved to `locales/`; no runtime plugin enable/disable/reload
+line-by-line rewrite of every plugin. Still outstanding: no runtime plugin enable/disable/reload
 UI; no Event-Bus/Hook API. Nothing was removed to achieve this. See `docs/COMPARISON.md`, `TEST_REPORT.md`.

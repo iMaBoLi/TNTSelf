@@ -1,3 +1,10 @@
+## Unreleased — English only
+
+- Removed Persian from the manager bot and all plugins, including the language selection menus and the `DEFAULT_LANGUAGE` setting.
+- Deleted `functions/i18n.py`, `TNTSelf/locales/` and `TNTSelf/locals/`; every plugin now keeps its texts in its own `STRINGS` dict (MainHelp, MainPanel and MainManage included).
+- Rewrote the manager-bot Help Center (`bot/Help.py`) on top of the current MainHelp API.
+- Kept Persian only where it is functional data (Number To Word output, digit fonts, word filters, Persian calendar/price sources).
+
 ## 1.21.0 — Plugin suite rebuild
 
 ## Upgrade round 3
@@ -39,6 +46,12 @@
 - Replace pip dependency installation with uv for faster dependency resolution and installation.
 
 # Changelog
+
+## Unreleased — English only
+
+- Removed Persian from the manager bot and all plugins, including the language selection menus and the `DEFAULT_LANGUAGE` setting.
+- Deleted `functions/i18n.py`, `TNTSelf/locales/` and `TNTSelf/locals/`; every plugin now keeps its texts in its own `STRINGS` dict (MainHelp, MainPanel and MainManage included).
+- Rewrote the manager-bot Help Center (`bot/Help.py`) on top of the current MainHelp API.
 
 ## 1.20.0 — Torob, Panel, Help and Manage overhaul
 

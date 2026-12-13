@@ -7,10 +7,7 @@ Environment: Ubuntu, Python 3.14 venv, project requirements installed (except th
 | Test | Result |
 |---|---|
 | Syntax of every `.py` file (AST parse) | pass |
-| en/fa locale key parity, placeholder parity, empty values | pass |
-| Fallback language, unknown-key detection, dynamic variables | pass |
-| 101 legacy bot translations preserved | pass |
-| Language persistence (self + per-user bot) in DB | pass |
+| English-only check (no Persian UI text, no locale files) | pass |
 | DB CRUD, persistence across reconnect, idempotent migrations | pass |
 | Migration of a pre-existing legacy `TNTDB` keeps data | pass |
 | Backup → modify → restore roundtrip (no deletion) | pass |

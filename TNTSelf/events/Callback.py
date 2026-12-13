@@ -4,7 +4,6 @@ from telethon import events
 from telethon.errors import MessageNotModifiedError
 from traceback import format_exc
 import re
-from TNTSelf.functions.i18n import set_current_bot_user, reset_current_bot_user, localize_bot_text, localize_event
 
 
 async def checkSender(event):
@@ -35,8 +34,6 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
 
     def decorator(func):
         async def wrapper(event):
-            token = set_current_bot_user(event.sender_id)
-            localize_event(event, event.sender_id)
             try:
                 sender_id = int(event.sender_id or 0)
                 user_record = client.DB.get_key(sender_id)
@@ -45,16 +42,16 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                     and user_record.get("PhoneVerified")
                     and user_record.get("Phone")
                 ):
-                    await event.answer(localize_bot_text("🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot."), alert=True)
+                    await event.answer("🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot.", alert=True)
                     return
                 if onlyadmins and sender_id not in client.ADMINS:
                     return await event.answer("This action is restricted to administrators.", alert=True)
                 if onlysubs:
                     if sender_id not in client.clients:
-                        return await event.answer(localize_bot_text(client.STRINGS["NotAccessCallBack"]), alert=True)
+                        return await event.answer(client.STRINGS["NotAccessCallBack"], alert=True)
                     event.client.user = client.clients[sender_id]
                     if not await checkSender(event):
-                        return await event.answer(localize_bot_text(client.STRINGS["OtherCallback"]), alert=True)
+                        return await event.answer(client.STRINGS["OtherCallback"], alert=True)
                     if event.client.user.DB.get_key("SELFALL") == "OFF":
                         return
                 elif not await checksub(event):
@@ -66,7 +63,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 error = format_exc()
                 client.LOGS.error("Callback handler failed:\n%s", error)
                 try:
-                    await event.answer(localize_bot_text(client.STRINGS["ErrorCallback"]), alert=True)
+                    await event.answer(client.STRINGS["ErrorCallback"], alert=True)
                 except Exception:
                     pass
                 try:
@@ -77,8 +74,6 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                     )
                 except Exception:
                     client.LOGS.exception("Could not forward callback error")
-            finally:
-                reset_current_bot_user(token)
         client.bot.add_event_handler(wrapper, events.CallbackQuery(data=pattern, **kwargs))
         return wrapper
     return decorator

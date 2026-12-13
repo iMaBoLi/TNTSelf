@@ -11,9 +11,7 @@ _original_button_inline = Button.inline
 
 
 def buttoninline(text, data=None, color=""):
-    """Localize button labels while using Telethon's supported button factory."""
-    from TNTSelf.functions.i18n import localize_bot_text
-    text = localize_bot_text(text)
+    """Build inline buttons with Telegram's 64-byte callback data limit enforced."""
     if data is None:
         data = text.encode("utf-8")
     elif not isinstance(data, (bytes, bytearray, memoryview)):
@@ -33,13 +31,11 @@ _original_request_phone = Button.request_phone
 
 
 def buttonurl(text, *args, **kwargs):
-    from TNTSelf.functions.i18n import localize_bot_text
-    return _original_button_url(localize_bot_text(text), *args, **kwargs)
+    return _original_button_url(text, *args, **kwargs)
 
 
 def buttonrequestphone(text, *args, **kwargs):
-    from TNTSelf.functions.i18n import localize_bot_text
-    return _original_request_phone(localize_bot_text(text), *args, **kwargs)
+    return _original_request_phone(text, *args, **kwargs)
 
 
 Button.url = buttonurl
