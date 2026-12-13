@@ -84,10 +84,12 @@ def _fa(event):
 def _render(rows, fa, mode):
     names = {"gold": ("🥇 طلا", "🥇 Gold"), "coin": ("🪙 سکه", "🪙 Coins"), "currency": ("💱 ارز", "💱 Currencies")}
     sections = ["📈 **قیمت‌های بازار ایران · TGJU**" if fa else "📈 **Iran Market Prices · TGJU**"]
-    selected = ["gold", "coin"] if mode == "market" else [mode]
+    selected = ["gold", "coin", "currency"] if mode == "market" else [mode]
     for key in selected:
         title = names[key][0 if fa else 1]
         values = rows.get(key) or []
+        if key == "currency" and not values:
+            continue
         sections.extend(["", f"**{title}**"])
         if not values:
             sections.append("داده‌ای دریافت نشد." if fa else "No data received.")
@@ -109,7 +111,7 @@ async def market_prices(event):
     await event.edit("⏳ در حال دریافت نرخ بازار..." if fa else "⏳ Fetching market prices...")
     try:
         rows = await asyncio.to_thread(fetch_market_data)
-        selected = ("gold", "coin") if mode == "market" else (mode,)
+        selected = ("gold", "coin", "currency") if mode == "market" else (mode,)
         if not any(rows.get(key) for key in selected):
             return await event.edit("❌ دریافت قیمت از TGJU ناموفق بود؛ کمی بعد دوباره تلاش کن." if fa else "❌ TGJU did not return prices. Try again later.")
         await event.edit(_render(rows, fa, mode), link_preview=False)
