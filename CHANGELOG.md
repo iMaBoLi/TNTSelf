@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.20.0 — Torob, Panel, Help and Manage overhaul
+
+**Fixed**
+- Replaced Torob HTML scraping with its JSON product-search endpoint, bounded HTTP timeouts, result formatting, prices and product links.
+- Normalized MainPanel callback keyboards to inline-only markup to prevent Telethon's mixed-button error.
+- Hardened MainManage list updates and user-info handling.
+
+**Improved**
+- Reworked MainManage and aligned its interface language with the active Self account.
+- Made Help command strings easy to copy and stopped mixing English plugin descriptions into Persian UI when no Persian translation exists.
+- Moved MainPanel, MainHelp and MainManage interface catalogs into `TNTSelf/locals/{farsi,english}/{farsi,english}1.json`.
+- Added numbered locale catalog loading and a writer that creates the next numbered chunk when the current JSON reaches its configured size limit.
+
 ## 1.18.0 — Foundation upgrade (i18n manager, DB migrations/backup, plugin registry)
 
 **Added**
