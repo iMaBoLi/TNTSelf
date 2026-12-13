@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from telethon import Button
 from TNTSelf import client
-from TNTSelf.functions.i18n import get_language
+from TNTSelf.functions.i18n import get_language, plugin_text
 
 __NAME__ = "Panel"
 __INFO__ = {
@@ -17,64 +17,6 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 PAGES_COUNT = 10
-
-TEXT = {
-    "home_title": ("TNT SELF · CONTROL CENTER", "مرکز کنترل TNT SELF"),
-    "account": ("Account", "حساب"),
-    "settings": ("Settings", "تنظیمات"),
-    "enabled": ("Enabled", "فعال"),
-    "disabled": ("Disabled", "غیرفعال"),
-    "wait": ("⏳ Please wait...", "⏳ لطفاً صبر کن..."),
-    "open_failed": ("Could not open the panel. Try PanelPv in Saved Messages.", "باز کردن پنل ناموفق بود؛ دستور PanelPv را در پیام‌های ذخیره‌شده اجرا کن."),
-    "saved_failed": ("Could not open the panel in Saved Messages.", "باز کردن پنل در پیام‌های ذخیره‌شده ناموفق بود."),
-    "on": ("ON", "روشن"),
-    "off": ("OFF", "خاموش"),
-    "intro": ("Choose a category to manage your account. Changes are saved instantly.", "برای مدیریت حساب یک بخش را انتخاب کن. تغییرات بلافاصله ذخیره می‌شوند."),
-    "personal": ("Your personal Telegram control center", "مرکز مدیریت شخصی تلگرام"),
-    "tap": ("Tap a setting to change it. Use the arrows to browse sections.", "برای تغییر تنظیمات روی آن بزن. برای جابه‌جایی بین بخش‌ها از فلش‌ها استفاده کن."),
-    "previous": ("‹ Previous", "‹ قبلی"),
-    "next": ("Next ›", "بعدی ›"),
-    "home": ("⌂ Main menu", "⌂ منوی اصلی"),
-    "close": ("✕ Close", "✕ بستن"),
-    "self": ("━━ 🔐 Self ━━", "━━ 🔐 سلف ━━"),
-    "profile": ("━━ 👤 Profile ━━", "━━ 👤 پروفایل ━━"),
-    "activity": ("━━ ⚡ Activity ━━", "━━ ⚡ فعالیت ━━"),
-    "security": ("━━ 🛡 Security ━━", "━━ 🛡 امنیت ━━"),
-    "automation": ("━━ 🔁 Repeat & Reaction ━━", "━━ 🔁 تکرار و واکنش ━━"),
-    "message_handling": ("━━ 🧹 Message Handling ━━", "━━ 🧹 مدیریت پیام ━━"),
-    "extra": ("━━ ✨ Extra Modules ━━", "━━ ✨ امکانات بیشتر ━━"),
-    "antispam_type": ("━━ 🛡 AntiSpam Type ━━", "━━ 🛡 نوع ضداسپم ━━"),
-    "time_font": ("━━ 🕒 Time Font ━━", "━━ 🕒 فونت ساعت ━━"),
-    "edit_style": ("━━ 📝 Edit Style ━━", "━━ 📝 سبک ویرایش ━━"),
-    "action_targets": ("━━ 🎭 Action Targets ━━", "━━ 🎭 مقصد اکشن ━━"),
-    "action_type": ("━━ 🎙 Action Type ━━", "━━ 🎙 نوع اکشن ━━"),
-    "filters": ("━━ 📥 Private Filters ━━", "━━ 📥 فیلترهای خصوصی ━━"),
-    "theme": ("━━ 🎨 Theme ━━", "━━ 🎨 پوسته ━━"),
-    "icon_pack": ("━━ 😀 Icon Pack ━━", "━━ 😀 مجموعه آیکون ━━"),
-    "button_style": ("━━ 🔲 Button Style ━━", "━━ 🔲 سبک دکمه ━━"),
-    "compact": ("━━ 📐 Compact Mode ━━", "━━ 📐 حالت فشرده ━━"),
-    "dashboard": ("━━ 📊 Category Dashboard ━━", "━━ 📊 داشبورد دسته‌ها ━━"),
-    "backup": ("━━ 💾 Backup & Reset ━━", "━━ 💾 پشتیبان و بازنشانی ━━"),
-    "view_config": ("📤 View Current Config", "📤 مشاهده تنظیمات فعلی"),
-    "reset_all": ("♻️ Reset All To Default", "♻️ بازنشانی همه تنظیمات"),
-    "reset_warn": ("⚠️ Reset ALL settings to their defaults? This cannot be undone.", "⚠️ همه تنظیمات به حالت پیش‌فرض برگردند؟ این کار قابل بازگشت نیست."),
-    "yes_reset": ("✅ Yes, reset", "✅ بله، بازنشانی کن"),
-    "cancel": ("❌ Cancel", "❌ انصراف"),
-    "reset_done": ("✅ All settings were reset to their defaults.", "✅ همه تنظیمات به حالت پیش‌فرض برگشتند."),
-    "config_title": ("📤 Current configuration", "📤 تنظیمات فعلی"),
-    "back": ("↩️ Back", "↩️ بازگشت"),
-    "closed": ("✦ The control panel was closed.", "✦ پنل مدیریت بسته شد."),
-    "same_page": ("You are already on this page.", "هم‌اکنون در همین صفحه هستی."),
-    "enabled_all": ("Enabled all settings in", "همه تنظیمات این دسته فعال شد:"),
-    "disabled_all": ("Disabled all settings in", "همه تنظیمات این دسته غیرفعال شد:"),
-    "self_allowed": ("Self is enabled in this chat", "سلف‌بات در این گفتگو فعال شد"),
-    "self_blocked": ("Self is disabled in this chat", "سلف‌بات در این گفتگو غیرفعال شد"),
-    "for_chat_on": ("Enabled for this chat", "برای این گفتگو فعال شد"),
-    "for_chat_off": ("Disabled for this chat", "برای این گفتگو غیرفعال شد"),
-    "changed": ("Updated", "به‌روزرسانی شد"),
-    "not_found": ("This setting is no longer available.", "این تنظیم دیگر در دسترس نیست."),
-    "invalid": ("Invalid panel action.", "درخواست پنل معتبر نیست."),
-}
 
 PAGE_META = {
     1: ("⚙️", "General", "تنظیمات پایه سلف، پروفایل و فعالیت"),
@@ -199,8 +141,7 @@ def _language(event):
     return get_language("self", account_db=_db(event), global_db=client.DB)
 
 def _tx(event, key):
-    en, fa = TEXT[key]
-    return fa if _language(event) == "fa" else en
+    return plugin_text("mainpanel", key, _language(event), default=key)
 
 def _name(event, key):
     en, fa = MODE_NAMES.get(key, (key.replace("_", " ").title(), key.replace("_", " ")))
