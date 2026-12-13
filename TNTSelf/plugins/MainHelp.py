@@ -13,10 +13,10 @@ __INFO__ = {
     "Help": "Browse every installed plugin, search commands and open detailed usage guides.",
     "Help_fa": "مرور همه پلاگین‌های نصب‌شده، جستجوی دستورها و مشاهده راهنمای کامل استفاده.",
     "Commands": {
-        "{CMD}Help": {"Help": "Open the interactive Help Center.", "Help_fa": "باز کردن مرکز راهنمای تعاملی."},
-        "{CMD}Help <Name>": {"Help": "Show commands and usage for a plugin.", "Help_fa": "نمایش دستورها و روش استفاده از یک پلاگین."},
-        "{CMD}Help search <Query>": {"Help": "Search installed plugins and their commands.", "Help_fa": "جستجو میان پلاگین‌های نصب‌شده و دستورهای آن‌ها."},
-        "{CMD}Help categories": {"Help": "List Help Center categories.", "Help_fa": "نمایش دسته‌بندی‌های مرکز راهنما."},
+        "{CMD}Help": {"Help": plugin_text("mainhelp", "meta_command", "en"), "Help_fa": plugin_text("mainhelp", "meta_command", "fa")},
+        "{CMD}Help <Name>": {"Help": plugin_text("mainhelp", "meta_plugin", "en"), "Help_fa": plugin_text("mainhelp", "meta_plugin", "fa")},
+        "{CMD}Help search <Query>": {"Help": plugin_text("mainhelp", "meta_search", "en"), "Help_fa": plugin_text("mainhelp", "meta_search", "fa")},
+        "{CMD}Help categories": {"Help": plugin_text("mainhelp", "meta_categories", "en"), "Help_fa": plugin_text("mainhelp", "meta_categories", "fa")},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
