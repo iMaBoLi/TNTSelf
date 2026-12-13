@@ -46,7 +46,9 @@ def _t(event, key, **values):
 
 
 def _manage_list(event, key):
-    values = _db(event).get_key(key) or []
+    db = _db(event)
+    values = db.get_key(key) if db else []
+    values = values or []
     if not isinstance(values, (list, tuple, set)):
         return []
     result = []
@@ -61,9 +63,17 @@ def _manage_list(event, key):
 async def get_manage_buttons(event, userid, chatid):
     userid = int(userid)
     buttons = [
-        [Button.inline(_t(event, "user_info"), data=f"GetUserInfo:{chatid}:{userid}")],
-        [Button.inline(_t(event, "spector"), data=f"Spector:{chatid}:{userid}")],
+        [Button.inline(_t(event, "user_info"), data=f"GetUserInfo:{chatid}:{userid}"),
+         Button.inline(_t(event, "copy_id"), data=f"ShowUserID:{chatid}:{userid}")],
+        [Button.inline(_t(event, "spector"), data=f"Spector:{chatid}:{userid}"),
+         Button.inline(_t(event, "refresh"), data=f"RefreshManage:{chatid}:{userid}")],
     ]
+    try:
+        entity = await event.client.user.get_entity(userid)
+        if getattr(entity, "username", None):
+            buttons.append([Button.url(_t(event, "open_profile"), f"https://t.me/{entity.username}")])
+    except Exception:
+        pass
     options = []
     for key, label_key in MANAGES.items():
         active = userid in _manage_list(event, key)
@@ -155,6 +165,13 @@ async def get_user_info(event):
             (_t(event, "mutual"), "✅" if user.mutual_contact else "❌"),
             (_t(event, "status"), status),
             (_t(event, "common"), getattr(full, "common_chats_count", 0)),
+            (_t(event, "premium"), "✅" if getattr(user, "premium", False) else "❌"),
+            (_t(event, "bot"), "✅" if getattr(user, "bot", False) else "❌"),
+            (_t(event, "verified"), "✅" if getattr(user, "verified", False) else "❌"),
+            (_t(event, "scam"), "⚠️" if getattr(user, "scam", False) else "❌"),
+            (_t(event, "fake"), "⚠️" if getattr(user, "fake", False) else "❌"),
+            (_t(event, "restricted"), "⚠️" if getattr(user, "restricted", False) else "❌"),
+            (_t(event, "dc_id"), getattr(user, "dc_id", unknown)),
             (_t(event, "bio"), getattr(full, "about", None) or unknown),
         ]
         message = _t(event, "info_title") + "\n\n" + "\n".join(f"**{label}:** {value}" for label, value in values)
@@ -166,6 +183,30 @@ async def get_user_info(event):
     except Exception as exc:
         await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
 
+
+
+
+@client.Callback(data=r"^RefreshManage:(-?\d+):(\d+)$")
+async def refresh_manage(event):
+    chatid = int(event.data_match.group(1).decode("utf-8"))
+    userid = int(event.data_match.group(2).decode("utf-8"))
+    try:
+        entity = await event.client.user.get_entity(userid)
+        mention = client.functions.mention(entity)
+        await event.edit(_t(event, "menu", mention=mention),
+                         buttons=await get_manage_buttons(event, userid, chatid))
+        await event.answer(_t(event, "refreshed"))
+    except Exception as exc:
+        await event.answer(_t(event, "error", reason=str(exc)[:120]), alert=True)
+
+
+@client.Callback(data=r"^ShowUserID:(-?\d+):(\d+)$")
+async def show_user_id(event):
+    chatid = int(event.data_match.group(1).decode("utf-8"))
+    userid = int(event.data_match.group(2).decode("utf-8"))
+    await event.edit(f"🆔 USER ID\n\n{userid}",
+                     buttons=[[Button.inline(_t(event, "back_to_user"), data=f"RefreshManage:{chatid}:{userid}")],
+                              [Button.inline(_t(event, "close"), data="CloseManage")]])
 
 @client.Callback(data=r"^CloseManage$")
 async def close_manage(event):
