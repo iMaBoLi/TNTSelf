@@ -9,7 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TRANSFER_PART_SIZE_KB=512 \
     MAINPATH=/data/downloads/
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/\n\nWORKDIR /app
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
+
+WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git build-essential gcc g++ pkg-config libffi-dev libssl-dev \
