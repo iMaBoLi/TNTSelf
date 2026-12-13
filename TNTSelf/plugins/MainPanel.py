@@ -315,8 +315,8 @@ def _home_buttons(event, chatid):
                 (f"📝 {_tx(event, 'page_5_name')}", 5), (f"🎭 {_tx(event, 'page_6_name')}", 6),
                 (f"🛡 {_tx(event, 'page_7_name')}", 7), (f"🎨 {_tx(event, 'page_8_name')}", 8),
                 (f"📊 {_tx(event, 'page_9_name')}", 9), (f"💾 {_tx(event, 'page_10_name')}", 10)]
-    buttons = [Button.inline(label, data=f"Page:{chatid}:{page}") for label, page in sections]
-    return _chunks(buttons, 2)
+    return _chunks([Button.inline(label, data=f"Page:{chatid}:{page}") for label, page in sections], 2)
+
 
 def _nav(event, chatid, page):
     prev_page = page - 1 if page > 1 else PAGES_COUNT
@@ -325,30 +325,6 @@ def _nav(event, chatid, page):
              _button(event, _tx(event, "next"), f"Page:{chatid}:{next_page}")],
             [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
 
-def _buttons(event, chatid, page):
-    rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
-    rows.append([_button(event, _tx(event, "close"), "ClosePanel")])
-    return _inline_only(rows)
-
-def _render(event, page):
-    text = _header(event, page)
-    if page == 9:
-        lines = []
-        for key, enabled, total in _category_stats(event):
-            label = _tx(event, "category_" + key)
-            lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
-        if lines:
-            text += "\n\n" + "\n".join(lines)
-    return text
-    buttons = [Button.inline(fa_label if fa else en_label, data=f"Page:{chatid}:{page}") for en_label, fa_label, page in sections]
-    return _chunks(buttons, 2)
-
-def _nav(event, chatid, page):
-    prev_page = page - 1 if page > 1 else PAGES_COUNT
-    next_page = page + 1 if page < PAGES_COUNT else 1
-    return [[_button(event, _tx(event, "previous"), f"Page:{chatid}:{prev_page}"),
-             _button(event, _tx(event, "next"), f"Page:{chatid}:{next_page}")],
-            [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
 
 def _inline_only(rows):
     """Rebuild every keyboard item as an inline button to prevent mixed markup."""
@@ -363,9 +339,7 @@ def _inline_only(rows):
             data = getattr(raw, "data", None)
             if label is None:
                 continue
-            if data is None:
-                data = b"Empty"
-            clean_row.append(Button.inline(str(label), data=data))
+            clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty"))
         if clean_row:
             normalized.append(clean_row)
     return normalized
@@ -376,16 +350,18 @@ def _buttons(event, chatid, page):
     rows.append([_button(event, _tx(event, "close"), "ClosePanel")])
     return _inline_only(rows)
 
+
 def _render(event, page):
-    text = _header(event, page)
+    rendered = _header(event, page)
     if page == 9:
         lines = []
         for key, enabled, total in _category_stats(event):
-            label = CATEGORY_FA[key] if _language(event) == "fa" else CATEGORY_KEYS[key][0]
+            label = _tx(event, "category_" + key)
             lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
         if lines:
-            text += "\n\n" + "\n".join(lines)
-    return text
+            rendered += "\n\n" + "\n".join(lines)
+    return rendered
+
 
 @client.Command(command="Panel")
 async def panel(event):
