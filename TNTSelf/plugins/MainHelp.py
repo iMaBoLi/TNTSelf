@@ -164,6 +164,7 @@ def _home_buttons(event, categories):
                                      data=f"GetCategory:{category}:1"))
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     close = _t(language, "close")
+    rows.append([Button.inline(_t(language, "all_commands"), data="GetCommands:1")])
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
@@ -351,6 +352,38 @@ async def getplugin(event):
                 Button.inline(_t(language, "home_button"), data="Help")],
                [Button.inline(_t(language, "close"), data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
+
+
+
+@client.Callback(data=r"^GetCommands:(\d+)$")
+async def get_all_commands(event):
+    language = _language(event)
+    page = max(1, int(event.data_match.group(1).decode("utf-8")))
+    commands = sorted(_all_commands(), key=lambda item: (item[0].casefold(), item[1].casefold()))
+    size = 12
+    total = max(1, math.ceil(len(commands) / size))
+    page = min(page, total)
+    current = commands[(page - 1) * size:page * size]
+    lines = [_t(language, "commands_title", count=len(commands), page=page, total=total), ""]
+    buttons = []
+    for plugin, command, details in current:
+        description = _meta(details, "Help", language) if isinstance(details, dict) else ""
+        lines.append("• " + command)
+        if description:
+            lines.append("  └ " + description[:100])
+        category = _category_for(plugin)
+        buttons.append(Button.inline(plugin[:30], data=f"GetHelp:{plugin}:{category}:1"))
+    rows = [buttons[i:i + 3] for i in range(0, len(buttons), 3)]
+    nav = []
+    if page > 1:
+        nav.append(Button.inline(_t(language, "previous"), data=f"GetCommands:{page-1}"))
+    nav.append(Button.inline(f"{page}/{total}", data="HelpEmpty"))
+    if page < total:
+        nav.append(Button.inline(_t(language, "next"), data=f"GetCommands:{page+1}"))
+    rows.append(nav)
+    rows.append([Button.inline(_t(language, "home_button"), data="Help"),
+                 Button.inline(_t(language, "close"), data="CloseHelp")])
+    await event.edit(text="\\n".join(lines)[:3900], buttons=rows)
 
 @client.Callback(data=r"^HelpEmpty$")
 async def help_empty(event):
