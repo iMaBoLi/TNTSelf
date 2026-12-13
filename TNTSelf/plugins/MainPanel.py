@@ -42,15 +42,11 @@ LIST_DEFAULTS = {
     "READ_CHATS": [], "COPYACTION_CHATS": [], "ACTION_CHATS": [],
 }
 CATEGORY_KEYS = {
-    "profile": ("👤 Profile", ["NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
-    "activity": ("⚡ Activity", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
-    "security": ("🛡 Security", ["ANTI_SPAM", "ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]),
-    "automation": ("🔁 Automation", ["REPEAT_ALL", "REACTION_ALL", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
-    "extra": ("✨ Extra", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
-}
-CATEGORY_FA = {
-    "profile": "👤 پروفایل", "activity": "⚡ فعالیت", "security": "🛡 امنیت",
-    "automation": "🔁 خودکارسازی", "extra": "✨ امکانات بیشتر",
+    "profile": ("", ["NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
+    "activity": ("", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
+    "security": ("", ["ANTI_SPAM", "ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]),
+    "automation": ("", ["REPEAT_ALL", "REACTION_ALL", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
+    "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
 }
 THEMES = {
     "classic": ("ᯓ", "▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭▭"),
@@ -61,11 +57,11 @@ THEMES = {
     "nature": ("🌿", "∼∼∼∼∼∼∼∼∼∼∼∼∼∼"),
 }
 ICON_PACKS = {
-    "default": ("🟢", "⚪️", "Default", "پیش‌فرض"),
-    "apple": ("✅", "⭕️", "Apple", "اپل"),
-    "simple": ("✓", "✗", "Simple", "ساده"),
-    "round": ("🔘", "⚫️", "Round", "گرد"),
-    "mono": ("●", "○", "Mono", "تک‌رنگ"),
+    "default": ("🟢", "⚪️"),
+    "apple": ("✅", "⭕️"),
+    "simple": ("✓", "✗"),
+    "round": ("🔘", "⚫️"),
+    "mono": ("●", "○"),
 }
 BUTTON_WRAPS = {
     "classic": ("« ", " »"), "circle": ("( ", " )"), "square": ("[ ", " ]"),
@@ -290,14 +286,14 @@ def _build_page(event, chatid, page):
         rows += _section(event, "theme")
         rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {_tx(event, 'theme_' + key, key.title())}") for key, (deco, _) in THEMES.items()], 2)
         rows += _section(event, "icon_pack")
-        rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {_tx(event, 'icon_' + key, name_fa if _language(event) == 'fa' else name)}") for key, (on, off, name, name_fa) in ICON_PACKS.items()], 2)
+        rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {_tx(event, 'icon_' + key)}") for key, (on, off) in ICON_PACKS.items()], 2)
         rows += _section(event, "button_style")
         rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{_tx(event, 'button_' + key, key.title())}{right}" if left or right else _tx(event, 'button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
         rows += _section(event, "compact")
         rows.append([_mode_button(event, "COMPACT_MODE")])
     elif page == 9:
         rows += _section(event, "dashboard")
-        for key, (label, _) in CATEGORY_KEYS.items():
+        for key, (_, _) in CATEGORY_KEYS.items():
             title = _tx(event, "category_" + key)
             on = _tx(event, "bulk_enable")
             off = _tx(event, "bulk_disable")
