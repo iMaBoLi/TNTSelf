@@ -5,6 +5,7 @@ import re
 from difflib import get_close_matches
 from telethon import Button
 from TNTSelf import client
+from .Variebels import VARIEBELS
 from TNTSelf.functions.i18n import get_language
 
 __NAME__ = "Help"
@@ -79,6 +80,10 @@ def _category_data():
                 assigned.add(actual)
         if selected:
             categories[category] = selected
+    variable_names = [name for name in VARIEBELS if name in client.HELP and name not in assigned]
+    if variable_names:
+        categories["Variables"] = variable_names
+        assigned.update(variable_names)
     remaining = [name for name in names if name not in assigned and name != __NAME__]
     if remaining:
         categories["Other"] = remaining
@@ -199,7 +204,8 @@ def _plugin_text(plugin, language, categories):
             lines.append("   ┗ 📍 " + prefix + " · ".join(map(str, variables)))
         note = details.get("Note")
         if note:
-            lines.append("   ┗ 📝 " + _localized(details.get("Note_fa") or note, language))
+            note_text = details.get("Note_fa") if language == "fa" else note
+            lines.append("   ┗ 📝 " + str(note_text or note))
         if index < len(commands):
             lines.append("┈┄─ · ─┄┈")
     lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
