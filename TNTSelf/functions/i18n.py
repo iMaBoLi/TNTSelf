@@ -177,3 +177,87 @@ def localize_event(event, user_id=None):
         except (AttributeError, TypeError):
             pass
     return event
+
+
+# Plugin-owned catalogs: locals/farsi/farsi1.json and locals/english/english1.json.
+_PLUGIN_CATALOG_CACHE = {}
+
+def plugin_text(namespace, key, language=None, default=None, **values):
+    """Resolve plugin UI text from numbered language catalogs with safe fallback."""
+    language = normalize_language(language)
+    language_dir = "farsi" if language == "fa" else "english"
+    fallback_dir = "english"
+    def lookup(folder):
+        directory = LOCALES_DIR.parent / "locals" / folder
+        if not directory.is_dir():
+            return None
+        import glob
+        pattern = "farsi*.json" if folder == "farsi" else "english*.json"
+        files = glob.glob(str(directory / pattern))
+        files.sort(key=lambda item: int(Path(item).stem.replace(folder, "") or 0))
+        for filename in files:
+            cache_key = (filename, os.path.getmtime(filename))
+            catalog = _PLUGIN_CATALOG_CACHE.get(cache_key)
+            if catalog is None:
+                try:
+                    catalog = json.loads(Path(filename).read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                _PLUGIN_CATALOG_CACHE[cache_key] = catalog
+            section = catalog.get(namespace, {})
+            if key in section:
+                return section[key]
+        return None
+    template = lookup(language_dir)
+    if template is None and language != "en":
+        template = lookup(fallback_dir)
+    if template is None:
+        template = default if default is not None else key
+    try:
+        return str(template).format(**values)
+    except (KeyError, IndexError, ValueError):
+        return str(template)
+
+
+def store_plugin_text(namespace, key, language, value, max_bytes=48 * 1024):
+    """Store a translation in the current numbered chunk, creating the next chunk when full."""
+    language = normalize_language(language)
+    folder = "farsi" if language == "fa" else "english"
+    prefix = folder
+    directory = LOCALES_DIR.parent / "locals" / folder
+    directory.mkdir(parents=True, exist_ok=True)
+    files = list(directory.glob(f"{prefix}*.json"))
+    files.sort(key=lambda item: int(item.stem.replace(prefix, "") or 0))
+    target = None
+    catalogs = {}
+    for file in files:
+        try:
+            catalog = json.loads(file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if key in catalog.get(namespace, {}):
+            target, catalogs = file, catalog
+            break
+    if target is None:
+        catalogs = {}
+        if files:
+            candidate = files[-1]
+            try:
+                current = json.loads(candidate.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                current = {}
+            projected = dict(current)
+            projected.setdefault(namespace, {})[key] = value
+            if len(json.dumps(projected, ensure_ascii=False).encode("utf-8")) <= max_bytes:
+                target, catalogs = candidate, current
+        if target is None:
+            next_number = int(files[-1].stem.replace(prefix, "")) + 1 if files else 1
+            target = directory / f"{prefix}{next_number}.json"
+            catalogs = {}
+    catalogs.setdefault(namespace, {})[key] = value
+    payload = json.dumps(catalogs, ensure_ascii=False, indent=2)
+    temporary = target.with_suffix(target.suffix + ".tmp")
+    temporary.write_text(payload + "\n", encoding="utf-8")
+    temporary.replace(target)
+    _PLUGIN_CATALOG_CACHE.clear()
+    return str(target)

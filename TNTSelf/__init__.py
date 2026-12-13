@@ -16,7 +16,7 @@ _VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
 try:
     __version__ = _VERSION_FILE.read_text(encoding="utf-8").strip()
 except OSError:
-    __version__ = (os.getenv("TNTSELF_VERSION") or "1.13.1").strip()
+    __version__ = (os.getenv("TNTSELF_VERSION") or "1.21.0").strip()
 
 LOGS = logging.getLogger("TNTSelf")
 LOGS.setLevel(logging.INFO)
