@@ -284,11 +284,11 @@ def _build_page(event, chatid, page):
         rows += _chunks([_mode_button(event, key, default="OFF", show=key.split("_")[-1].title()) for key in filters], 2)
     elif page == 8:
         rows += _section(event, "theme")
-        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {_tx(event, 'theme_' + key, key.title())}") for key, (deco, _) in THEMES.items()], 2)
+        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {_tx(event, 'theme_' + key)}") for key, (deco, _) in THEMES.items()], 2)
         rows += _section(event, "icon_pack")
         rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {_tx(event, 'icon_' + key)}") for key, (on, off) in ICON_PACKS.items()], 2)
         rows += _section(event, "button_style")
-        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{_tx(event, 'button_' + key, key.title())}{right}" if left or right else _tx(event, 'button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
+        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{_tx(event, 'button_' + key)}{right}" if left or right else _tx(event, 'button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
         rows += _section(event, "compact")
         rows.append([_mode_button(event, "COMPACT_MODE")])
     elif page == 9:
