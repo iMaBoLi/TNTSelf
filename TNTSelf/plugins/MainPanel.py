@@ -444,10 +444,31 @@ def _nav(event, chatid, page):
              _button(event, _tx(event, "next"), f"Page:{chatid}:{next_page}")],
             [_button(event, _tx(event, "home"), f"Page:{chatid}:0")]]
 
+def _inline_only(rows):
+    """Rebuild every keyboard item as an inline button to prevent mixed markup."""
+    normalized = []
+    for row in rows or []:
+        if not isinstance(row, (list, tuple)):
+            row = [row]
+        clean_row = []
+        for item in row:
+            raw = item[0] if isinstance(item, tuple) and item else item
+            label = getattr(raw, "text", None)
+            data = getattr(raw, "data", None)
+            if label is None:
+                continue
+            if data is None:
+                data = b"Empty"
+            clean_row.append(Button.inline(str(label), data=data))
+        if clean_row:
+            normalized.append(clean_row)
+    return normalized
+
+
 def _buttons(event, chatid, page):
     rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
     rows.append([_button(event, _tx(event, "close"), "ClosePanel")])
-    return rows
+    return _inline_only(rows)
 
 def _render(event, page):
     text = _header(event, page)
