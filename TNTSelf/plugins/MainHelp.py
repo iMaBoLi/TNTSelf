@@ -166,7 +166,7 @@ def _home_buttons(event, categories):
         buttons.append(Button.inline(f"{CATEGORY_ICONS.get(category, '📁')} {label} · {len(plugins)}",
                                      data=f"GetCategory:{category}:1"))
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    close = _t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close")
+    close = _t(language, "close", _t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"))
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
@@ -198,21 +198,21 @@ def _plugin_text(plugin, language, categories):
         getid = details.get("Getid")
         if getid:
             getid_text = details.get("Getid_fa") if language == "fa" else getid
-            lines.append("   ┗ 🆔 " + str(getid_text or ("برای دریافت شناسه، به پیام یا کاربر موردنظر پاسخ بده." if language == "fa" else getid)))
+            lines.append("   ┗ 🆔 " + str(getid_text or (_t(language, "getid_fallback", "برای دریافت شناسه، به پیام یا کاربر موردنظر پاسخ بده." if language == "fa" else getid))))
         reply = details.get("Reply")
         if reply:
-            prefix = "پاسخ به: " if language == "fa" else "Reply to: "
+            prefix = _t(language, "reply_prefix", "پاسخ به: " if language == "fa" else "Reply to: ")
             translated = {"Message": "پیام", "Media": "رسانه", "Text": "متن"}
             values = [translated.get(str(item), str(item)) if language == "fa" else str(item) for item in reply]
             lines.append("   ┗ ↩️ " + prefix + " / ".join(values))
         variables = details.get("Vars")
         if variables:
-            prefix = "متغیرها: " if language == "fa" else "Variables: "
+            prefix = _t(language, "variables_prefix", "متغیرها: " if language == "fa" else "Variables: ")
             lines.append("   ┗ 📍 " + prefix + " · ".join(map(str, variables)))
         note = details.get("Note")
         if note:
             note_text = details.get("Note_fa") if language == "fa" else note
-            lines.append("   ┗ 📝 " + str(note_text or ("یادداشتی برای این دستور ثبت نشده است." if language == "fa" else note)))
+            lines.append("   ┗ 📝 " + str(note_text or (_t(language, "note_fallback", "یادداشتی برای این دستور ثبت نشده است." if language == "fa" else note))))
         if index < len(commands):
             lines.append("┈┄─ · ─┄┈")
     lines.append("\n⊱┈──────╌ ❈ ╌──────┈⊰")
@@ -266,7 +266,7 @@ async def help(event):
     if query:
         if query.casefold() == "categories":
             categories = _category_data()
-            rows = ["🗂 **دسته‌بندی‌های راهنما**" if language == "fa" else "🗂 **HELP CATEGORIES**", ""]
+            rows = [_t(language, "categories_title", "🗂 **دسته‌بندی‌های راهنما**" if language == "fa" else "🗂 **HELP CATEGORIES**"), ""]
             for category, plugins in categories.items():
                 label = CATEGORY_FA.get(category, category) if language == "fa" else category
                 rows.append(f"{CATEGORY_ICONS.get(category, '📁')} **{label}:** {len(plugins)}")
@@ -290,7 +290,7 @@ async def help(event):
         for plugin in matches:
             category = _category_for(plugin, categories)
             buttons.append([Button.inline(f"• {plugin} •", data=f"GetHelp:{plugin}:{category}:1")])
-        buttons.append([Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")])
+        buttons.append([Button.inline(_t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"), data="CloseHelp")])
         await event.edit(_search_text(query, matches, language), buttons=buttons)
         return
     await event.edit(_t(language, "wait", "⏳ لطفاً صبر کن..." if language == "fa" else "⏳ Please wait..."))
@@ -331,14 +331,14 @@ async def getcategory(event):
                for i in range(0, len(plugins), 2)]
     nav = []
     if page > 1:
-        nav.append(Button.inline("◀️ قبلی" if language == "fa" else "◀️ Prev", data=f"GetCategory:{category}:{page-1}"))
+        nav.append(Button.inline(_t(language, "previous", "◀️ قبلی" if language == "fa" else "◀️ Prev"), data=f"GetCategory:{category}:{page-1}"))
     nav.append(Button.inline(f"📄 {page}/{total}", data="HelpEmpty"))
     if page < total:
-        nav.append(Button.inline("بعدی ▶️" if language == "fa" else "Next ▶️", data=f"GetCategory:{category}:{page+1}"))
+        nav.append(Button.inline(_t(language, "next", "بعدی ▶️" if language == "fa" else "Next ▶️"), data=f"GetCategory:{category}:{page+1}"))
     if nav:
         buttons.append(nav)
-    buttons.append([Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data="Help"),
-                    Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")])
+    buttons.append([Button.inline(_t(language, "back_button", "↩️ بازگشت" if language == "fa" else "↩️ Back"), data="Help"),
+                    Button.inline(_t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"), data="CloseHelp")])
     await event.edit(text=title + "\n" + prompt, buttons=buttons)
 
 @client.Callback(data=r"GetHelp:([^:]+):([^:]+):(\d+)")
@@ -351,9 +351,9 @@ async def getplugin(event):
     if plugin not in client.HELP:
         return await event.answer(_t(language, "plugin_help_missing", "راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found."), alert=True)
     text = _plugin_text(plugin, language, categories)
-    buttons = [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"GetCategory:{category}:{return_page}"),
+    buttons = [[Button.inline(_t(language, "back_button", "↩️ بازگشت" if language == "fa" else "↩️ Back"), data=f"GetCategory:{category}:{return_page}"),
                 Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="Help")],
-               [Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")]]
+               [Button.inline(_t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"), data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
 
 @client.Callback(data=r"^HelpEmpty$")
