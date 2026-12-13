@@ -87,5 +87,24 @@
     "label_love": "Love",
     "label_echo": "Echo",
     "label_mutepv": "Mute private"
+  },
+  "mainhelp": {
+    "home_title_en": "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}",
+    "home_hint_en": "⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.",
+    "close": "✖️ Close",
+    "plugin_missing": "Plugin help is unavailable.",
+    "no_commands": "No commands are documented for this plugin.",
+    "breadcrumb": "⌂ Help Center",
+    "missing_fa": "Persian description is not available.",
+    "missing_fa_short": "Persian text is not available.",
+    "search_title": "🔎 **SEARCH RESULTS**",
+    "search_empty": "No matching plugins or commands were found.",
+    "wait": "⏳ Please wait...",
+    "unavailable": "Help Center is unavailable.",
+    "open_error": "Could not open Help Center: ",
+    "category_missing": "Category not found.",
+    "choose_plugin": "Choose a plugin:",
+    "plugin_help_missing": "Plugin help not found.",
+    "closed": "👋 **Help Center closed — see you soon!**"
   }
 }
