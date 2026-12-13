@@ -6,7 +6,7 @@ from difflib import get_close_matches
 from telethon import Button
 from TNTSelf import client
 from .Variebels import VARIEBELS
-from TNTSelf.functions.i18n import get_language
+from TNTSelf.functions.i18n import get_language, plugin_text
 
 __NAME__ = "Help"
 __INFO__ = {
@@ -65,6 +65,9 @@ def _language(event):
     account = getattr(event.client, "user", None) or event.client
     return get_language("self", account_db=getattr(account, "DB", None) or getattr(event.client, "DB", None), global_db=client.DB)
 
+def _t(language, key, default=None, **values):
+    return plugin_text("mainhelp", key, language, default=default or key, **values)
+
 def _category_data():
     names = sorted((name for name, info in client.HELP.items() if isinstance(info, dict)), key=str.casefold)
     by_norm = {_norm(name): name for name in names}
@@ -109,7 +112,7 @@ def _meta(info, key, language):
     if language == "fa":
         if fa:
             return str(fa)
-        return "توضیح فارسی برای این بخش ثبت نشده است." if en else ""
+        return _t(language, "missing_fa", _t(language, "missing_fa_short", "توضیح فارسی ثبت نشده است.")) if en else ""
     return str(en)
 
 def _localized(value, language):
@@ -144,12 +147,12 @@ def _home_text(event, categories):
     language = _language(event)
     mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None) or getattr(event.client, "me", None))
     if language == "fa":
-        return (f"🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n"
+        return (f_t(language, "home_title_fa", "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}", mention=mention)
                 f"📦 **{_plugin_count(categories)}** پلاگین · 🗂 **{len(categories)}** دسته · "
-                f"⌨️ **{_command_count()}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.")
-    return (f"🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n"
+                f_t(language, "home_hint_fa", "⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.", commands=_command_count()))
+    return (f_t(language, "home_title_en", "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}", mention=mention)
             f"📦 **{_plugin_count(categories)}** plugins · 🗂 **{len(categories)}** categories · "
-            f"⌨️ **{_command_count()}** commands\n\n✨ Choose a category or use Help search.")
+            f_t(language, "home_hint_en", "⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.", commands=_command_count()))
 
 def _home_buttons(event, categories):
     language = _language(event)
@@ -159,23 +162,23 @@ def _home_buttons(event, categories):
         buttons.append(Button.inline(f"{CATEGORY_ICONS.get(category, '📁')} {label} · {len(plugins)}",
                                      data=f"GetCategory:{category}:1"))
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    close = "✖️ بستن" if language == "fa" else "✖️ Close"
+    close = _t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close")
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
 def _plugin_text(plugin, language, categories):
     info = client.HELP.get(plugin)
     if not isinstance(info, dict):
-        return "راهنمای پلاگین در دسترس نیست." if language == "fa" else "Plugin help is unavailable."
+        return _t(language, "plugin_missing", "راهنمای پلاگین در دسترس نیست." if language == "fa" else "Plugin help is unavailable.")
     category = _category_for(plugin, categories)
     label = CATEGORY_FA.get(category, category) if language == "fa" else category
     lines = [f"{CATEGORY_ICONS.get(category, '🔹')} **{plugin}**",
-             ("⌂ مرکز راهنما" if language == "fa" else "⌂ Help Center") + "  ›  " + label + "  ›  " + plugin,
+             (_t(language, "breadcrumb", "⌂ مرکز راهنما" if language == "fa" else "⌂ Help Center")) + "  ›  " + label + "  ›  " + plugin,
              "⊱┈──────╌ ❈ ╌──────┈⊰", _meta(info, "Help", language),
              "⊱┈──────╌ ❈ ╌──────┈⊰"]
     commands = info.get("Commands") or {}
     if not commands:
-        lines.append("برای این پلاگین دستوری در راهنما ثبت نشده است." if language == "fa" else "No commands are documented for this plugin.")
+        lines.append(_t(language, "no_commands", "برای این پلاگین دستوری در راهنما ثبت نشده است." if language == "fa" else "No commands are documented for this plugin."))
     for index, (command, details) in enumerate(commands.items(), 1):
         command = str(command).replace("{CMD}", client.CMD)
         lines.append(f"\n**{index}.** `{command}`")
@@ -248,8 +251,8 @@ def _search(query, limit=10):
 
 def _search_text(query, matches, language):
     query = query[:240]
-    title = "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**"
-    prompt = "نتیجه‌ای پیدا نشد." if language == "fa" else "No matching plugins or commands were found."
+    title = _t(language, "search_title", "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**")
+    prompt = _t(language, "search_empty", "نتیجه‌ای پیدا نشد." if language == "fa" else "No matching plugins or commands were found.")
     return f"{title}\n\n{query}\n\n" + (f"**{len(matches)}** مورد" if language == "fa" else f"**{len(matches)}** matches") if matches else f"{title}\n\n{prompt}"
 
 @client.Command(command=r"Help ?(.*)?")
@@ -286,15 +289,15 @@ async def help(event):
         buttons.append([Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")])
         await event.edit(_search_text(query, matches, language), buttons=buttons)
         return
-    await event.edit("⏳ لطفاً صبر کن..." if language == "fa" else "⏳ Please wait...")
+    await event.edit(_t(language, "wait", "⏳ لطفاً صبر کن..." if language == "fa" else "⏳ Please wait..."))
     try:
         result = await event.client.inline_query(client.bot.me.username, "Help")
         if not result:
-            return await event.edit("مرکز راهنما در دسترس نیست." if language == "fa" else "Help Center is unavailable.")
+            return await event.edit(_t(language, "unavailable", "مرکز راهنما در دسترس نیست." if language == "fa" else "Help Center is unavailable."))
         await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        await event.edit(("باز کردن راهنما ناموفق بود: " if language == "fa" else "Could not open Help Center: ") + str(exc)[:160])
+        await event.edit(_t(language, "open_error", "باز کردن راهنما ناموفق بود: " if language == "fa" else "Could not open Help Center: ") + str(exc)[:160])
 
 @client.Inline(pattern="Help")
 async def inlinehelp(event):
@@ -315,11 +318,11 @@ async def getcategory(event):
     page = int(event.data_match.group(2).decode("utf-8"))
     categories = _category_data()
     if category not in categories:
-        return await event.answer("دسته‌بندی پیدا نشد." if language == "fa" else "Category not found.", alert=True)
+        return await event.answer(_t(language, "category_missing", "دسته‌بندی پیدا نشد." if language == "fa" else "Category not found."), alert=True)
     plugins, page, total = _paginate(categories[category], page)
     label = CATEGORY_FA.get(category, category) if language == "fa" else category
     title = f"📚 **{label}**\n\n📍 {page}/{total}\n"
-    prompt = "یک پلاگین را انتخاب کن:" if language == "fa" else "Choose a plugin:"
+    prompt = _t(language, "choose_plugin", "یک پلاگین را انتخاب کن:" if language == "fa" else "Choose a plugin:")
     buttons = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:{page}") for name in plugins[i:i + 2]]
                for i in range(0, len(plugins), 2)]
     nav = []
@@ -342,7 +345,7 @@ async def getplugin(event):
     return_page = int(event.data_match.group(3).decode("utf-8"))
     categories = _category_data()
     if plugin not in client.HELP:
-        return await event.answer("راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found.", alert=True)
+        return await event.answer(_t(language, "plugin_help_missing", "راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found."), alert=True)
     text = _plugin_text(plugin, language, categories)
     buttons = [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"GetCategory:{category}:{return_page}"),
                 Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="Help")],
@@ -356,4 +359,4 @@ async def help_empty(event):
 @client.Callback(data=r"^CloseHelp$")
 async def closehelp(event):
     language = _language(event)
-    await event.edit("👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**" if language == "fa" else "👋 **Help Center closed — see you soon!**")
+    await event.edit(_t(language, "closed", "👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**" if language == "fa" else "👋 **Help Center closed — see you soon!**"))
