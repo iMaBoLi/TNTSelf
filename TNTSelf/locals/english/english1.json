@@ -105,6 +105,16 @@
     "category_missing": "Category not found.",
     "choose_plugin": "Choose a plugin:",
     "plugin_help_missing": "Plugin help not found.",
-    "closed": "👋 **Help Center closed — see you soon!**"
+    "closed": "👋 **Help Center closed — see you soon!**",
+    "categories_title": "🗂 **HELP CATEGORIES**",
+    "search_no_result_en": "Nothing found for “{query}”.",
+    "home_button": "🏠 Home",
+    "back_button": "↩️ Back",
+    "previous": "◀️ Prev",
+    "next": "Next ▶️",
+    "reply_prefix": "Reply to: ",
+    "variables_prefix": "Variables: ",
+    "getid_fallback": "Reply to the target user or message to get its ID.",
+    "note_fallback": "No note is available for this command."
   }
 }
