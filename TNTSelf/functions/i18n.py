@@ -194,7 +194,7 @@ def plugin_text(namespace, key, language=None, default=None, **values):
         import glob
         pattern = "farsi*.json" if folder == "farsi" else "english*.json"
         files = glob.glob(str(directory / pattern))
-        files.sort(key=lambda item: int(re.search(r"(\d+)\.json$", item).group(1)) if re.search(r"(\\d+)\\.json$", item) else 0)
+        files.sort(key=lambda item: int(Path(item).stem.replace(folder, "") or 0))
         for filename in files:
             cache_key = (filename, os.path.getmtime(filename))
             catalog = _PLUGIN_CATALOG_CACHE.get(cache_key)
