@@ -1,3 +1,8 @@
+## 1.20.1 — Docker build speed and MainPanel compile fix
+
+- Ensure the corrected MainPanel source is used by a fresh Railway build.
+- Replace pip dependency installation with uv for faster dependency resolution and installation.
+
 # Changelog
 
 ## 1.20.0 — Torob, Panel, Help and Manage overhaul
