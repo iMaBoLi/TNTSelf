@@ -146,16 +146,13 @@ def _command_count():
 def _home_text(event, categories):
     language = _language(event)
     mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None) or getattr(event.client, "me", None))
-    if language == "fa":
-        return (
-            _t(language, "home_title_fa", mention=mention)
-            + f"\n📦 **{_plugin_count(categories)}** پلاگین · 🗂 **{len(categories)}** دسته · "
-            + _t(language, "home_hint_fa", commands=_command_count())
-        )
-    return (
-        _t(language, "home_title_en", mention=mention)
-        + f"\n📦 **{_plugin_count(categories)}** plugins · 🗂 **{len(categories)}** categories · "
-        + _t(language, "home_hint_en", commands=_command_count())
+    return _t(
+        language,
+        "home_fa" if language == "fa" else "home_en",
+        mention=mention,
+        plugins=_plugin_count(categories),
+        categories=len(categories),
+        commands=_command_count(),
     )
 
 def _home_buttons(event, categories):
@@ -202,8 +199,7 @@ def _plugin_text(plugin, language, categories):
         reply = details.get("Reply")
         if reply:
             prefix = _t(language, "reply_prefix")
-            translated = {"Message": "پیام", "Media": "رسانه", "Text": "متن"}
-            values = [translated.get(str(item), str(item)) if language == "fa" else str(item) for item in reply]
+            values = [_t(language, "reply_" + str(item).lower()) for item in reply]
             lines.append("   ┗ ↩️ " + prefix + " / ".join(values))
         variables = details.get("Vars")
         if variables:
