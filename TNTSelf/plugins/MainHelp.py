@@ -175,7 +175,7 @@ def _plugin_text(plugin, language, categories):
     if not isinstance(info, dict):
         return _t(language, "plugin_missing", "راهنمای پلاگین در دسترس نیست." if language == "fa" else "Plugin help is unavailable.")
     category = _category_for(plugin, categories)
-    label = CATEGORY_FA.get(category, category) if language == "fa" else category
+    label = _category_label(language, category)
     lines = [f"{CATEGORY_ICONS.get(category, '🔹')} **{plugin}**",
              (_t(language, "breadcrumb", "⌂ مرکز راهنما" if language == "fa" else "⌂ Help Center")) + "  ›  " + label + "  ›  " + plugin,
              "⊱┈──────╌ ❈ ╌──────┈⊰", _meta(info, "Help", language),
@@ -268,7 +268,7 @@ async def help(event):
             categories = _category_data()
             rows = [_t(language, "categories_title", "🗂 **دسته‌بندی‌های راهنما**" if language == "fa" else "🗂 **HELP CATEGORIES**"), ""]
             for category, plugins in categories.items():
-                label = CATEGORY_FA.get(category, category) if language == "fa" else category
+                label = _category_label(language, category)
                 rows.append(f"{CATEGORY_ICONS.get(category, '📁')} **{label}:** {len(plugins)}")
             return await event.edit("\n".join(rows))
         if query.casefold().startswith("search "):
@@ -324,7 +324,7 @@ async def getcategory(event):
     if category not in categories:
         return await event.answer(_t(language, "category_missing", "دسته‌بندی پیدا نشد." if language == "fa" else "Category not found."), alert=True)
     plugins, page, total = _paginate(categories[category], page)
-    label = CATEGORY_FA.get(category, category) if language == "fa" else category
+    label = _category_label(language, category)
     title = f"📚 **{label}**\n\n📍 {page}/{total}\n"
     prompt = _t(language, "choose_plugin", "یک پلاگین را انتخاب کن:" if language == "fa" else "Choose a plugin:")
     buttons = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:{page}") for name in plugins[i:i + 2]]
