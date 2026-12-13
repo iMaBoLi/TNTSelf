@@ -35,13 +35,7 @@ CATEGORY_SEEDS = {
     "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile", "Get Content"],
     "Media": ["Instagram Filter", "Image Slicer", "Screen Shot", "Convert Photo", "Convert Video", "Extract Audio", "Pdf To Image", "QrCode", "Collage Photo", "Combine Photo", "RemoveBg", "OcrApi"],
 }
-CATEGORY_FA = {
-    "Setting": "تنظیمات", "Manage": "مدیریت", "Tools": "ابزارها", "Practical": "کاربردی",
-    "Usage": "سرویس‌ها", "Convert": "تبدیل و ویرایش", "Fun": "سرگرمی", "Account": "حساب کاربری",
-    "Groups": "گروه‌ها و کانال‌ها", "Private": "گفتگوی خصوصی", "Users": "کاربران", "Media": "رسانه",
-    "Other": "سایر پلاگین‌ها", "Variables": "متغیرها",
-}
-CATEGORY_ICONS = {
+CATEGORY_FA = {}\nCATEGORY_ICONS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧", "Usage": "🌐",
     "Convert": "🔄", "Fun": "🎉", "Account": "👤", "Groups": "👥", "Private": "💬",
     "Users": "🙋", "Media": "🖼", "Other": "📦", "Variables": "📋",
@@ -67,6 +61,9 @@ def _language(event):
 
 def _t(language, key, default=None, **values):
     return plugin_text("mainhelp", key, language, default=default or key, **values)
+
+def _category_label(language, category):
+    return _t(language, "category_" + str(category), str(category))
 
 def _category_data():
     names = sorted((name for name, info in client.HELP.items() if isinstance(info, dict)), key=str.casefold)
@@ -162,11 +159,11 @@ def _home_buttons(event, categories):
     language = _language(event)
     buttons = []
     for category, plugins in categories.items():
-        label = CATEGORY_FA.get(category, category) if language == "fa" else category
+        label = _category_label(language, category)
         buttons.append(Button.inline(f"{CATEGORY_ICONS.get(category, '📁')} {label} · {len(plugins)}",
                                      data=f"GetCategory:{category}:1"))
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
-    close = _t(language, "close", _t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"))
+    close = _t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close")
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
@@ -257,7 +254,7 @@ def _search_text(query, matches, language):
     query = query[:240]
     title = _t(language, "search_title", "🔎 **نتایج جستجو**" if language == "fa" else "🔎 **SEARCH RESULTS**")
     prompt = _t(language, "search_empty", "نتیجه‌ای پیدا نشد." if language == "fa" else "No matching plugins or commands were found.")
-    return f"{title}\n\n{query}\n\n" + (f"**{len(matches)}** مورد" if language == "fa" else f"**{len(matches)}** matches") if matches else f"{title}\n\n{prompt}"
+    return f"{title}\n\n{query}\n\n" + _t(language, "match_count", "**{count}** مورد" if language == "fa" else "**{count}** matches", count=len(matches)) if matches else f"{title}\n\n{prompt}"
 
 @client.Command(command=r"Help ?(.*)?")
 async def help(event):
@@ -284,7 +281,7 @@ async def help(event):
             return await event.edit(_plugin_text(exact, language, categories))
         matches = _search(query)
         if not matches:
-            return await event.edit(("🔎 برای «" + query + "» نتیجه‌ای پیدا نشد.") if language == "fa" else ("🔎 Nothing found for “" + query + "”."))
+            return await event.edit(_t(language, "search_no_result_fa" if language == "fa" else "search_no_result_en", "🔎 برای «{query}» نتیجه‌ای پیدا نشد." if language == "fa" else "🔎 Nothing found for “{query}”.", query=query))
         categories = _category_data()
         buttons = []
         for plugin in matches:
@@ -352,7 +349,7 @@ async def getplugin(event):
         return await event.answer(_t(language, "plugin_help_missing", "راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found."), alert=True)
     text = _plugin_text(plugin, language, categories)
     buttons = [[Button.inline(_t(language, "back_button", "↩️ بازگشت" if language == "fa" else "↩️ Back"), data=f"GetCategory:{category}:{return_page}"),
-                Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="Help")],
+                Button.inline(_t(language, "home_button", "🏠 خانه" if language == "fa" else "🏠 Home"), data="Help")],
                [Button.inline(_t(language, "close", "✖️ بستن" if language == "fa" else "✖️ Close"), data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
 
