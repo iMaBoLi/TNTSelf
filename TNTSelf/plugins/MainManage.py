@@ -204,7 +204,7 @@ async def refresh_manage(event):
 async def show_user_id(event):
     chatid = int(event.data_match.group(1).decode("utf-8"))
     userid = int(event.data_match.group(2).decode("utf-8"))
-    await event.edit(f"🆔 USER ID\n\n{userid}",
+    await event.edit(f"🆔 {_t(event, \"id\")}\n\n{userid}",
                      buttons=[[Button.inline(_t(event, "back_to_user"), data=f"RefreshManage:{chatid}:{userid}")],
                               [Button.inline(_t(event, "close"), data="CloseManage")]])
 
