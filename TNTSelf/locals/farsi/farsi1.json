@@ -202,8 +202,6 @@
     "meta_getid": "به پیام کاربر پاسخ بده یا شناسه/نام کاربری او را وارد کن."
   },
   "mainhelp": {
-    "home_title_fa": "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}",
-    "home_hint_fa": "⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.",
     "close": "✖️ بستن",
     "plugin_missing": "راهنمای پلاگین در دسترس نیست.",
     "no_commands": "برای این پلاگین دستوری در راهنما ثبت نشده است.",
@@ -249,10 +247,10 @@
     "meta_plugin": "نمایش دستورها و روش استفاده از یک پلاگین.",
     "meta_search": "جستجو میان پلاگین‌های نصب‌شده و دستورهای آن‌ها.",
     "meta_categories": "نمایش دسته‌بندی‌های مرکز راهنما.",
-    "home_fa": "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n\n📦 **{plugins}** پلاگین · 🗂 **{categories}** دسته · ⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.",
     "reply_message": "پیام",
     "reply_media": "رسانه",
     "reply_text": "متن",
-    "search_no_result_en": "برای «{query}» نتیجه‌ای پیدا نشد."
+    "search_no_result_en": "برای «{query}» نتیجه‌ای پیدا نشد.",
+    "home_fa": "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}\n\n📦 **{plugins}** پلاگین · 🗂 **{categories}** دسته · ⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن."
   }
 }
