@@ -1,3 +1,9 @@
+## 1.20.2 — Torob cards and inline panel callback fix
+
+- Fixed inline panel callbacks by binding each button to the account that opened the panel; category navigation and setting actions now pass an owner check.
+- Expanded Torob results with product photos, Persian/English product names, seller and availability details, category and key specifications, plus direct product links.
+- Use Torob's actual `name1`, `name2`, `image_url` and `random_key` response fields; sponsored cards are excluded from organic results.
+
 ## 1.20.1 — Docker build speed and MainPanel compile fix
 
 - Ensure the corrected MainPanel source is used by a fresh Railway build.
