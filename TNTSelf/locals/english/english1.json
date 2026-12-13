@@ -163,7 +163,10 @@
     "inline_unavailable_short": "Inline panel is unavailable.",
     "meta_help": "Interactive control center for Self settings, automation, filters and appearance.",
     "meta_panel": "Open the control panel in the current chat.",
-    "meta_panelpv": "Open the control panel in Saved Messages if inline mode is unavailable."
+    "meta_panelpv": "Open the control panel in Saved Messages if inline mode is unavailable.",
+    "mode_REPEAT_CHATS": "Repeat in this chat",
+    "mode_REACTION_CHATS": "Reaction in this chat",
+    "mode_POKER_CHATS": "Poker in this chat"
   },
   "mainmanage": {
     "wait": "⏳ Please wait...",
