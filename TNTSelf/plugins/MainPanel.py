@@ -525,12 +525,8 @@ async def setpanel(event):
         notice = f"{_name(event, key)} · {value}"
     else:
         return await event.answer(_tx(event, "invalid"), alert=True)
-    page = 1
-    try:
-        page = int(event.data_match.group(4).decode("utf-8"))
-    except Exception:
-        pass
-    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, int(event.chat_id), page))
+    page = panel_page
+    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, panel_chatid, page))
 
 @client.Callback(data=r"^Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
 async def bulkaction(event):
