@@ -24,16 +24,16 @@ client.HELP.update({__NAME__: __INFO__})
 CATEGORY_SEEDS = {
     "Setting": ["Help", "Panel", "Self", "Bot", "Ping", "Info", "Usage", "Lists", "Manage", "Realm", "BackUp", "Save", "Similar", "Privacy", "Health", "Main Manage"],
     "Manage": ["Quick", "Spector", "Calculator", "White", "Black", "MarkRead", "Monshi", "Monshi Pv", "Offline Monshi", "Enemy", "Foshs", "Auto", "Love", "Echo", "Timer", "Until"],
-    "Tools": ["Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Gemini", "Shazam", "Currency Price", "Crypto Price", "Gold Price", "Coin Price", "PDF To Image", "QrCode", "Upload Site", "UrlUpload", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Weather", "Country Info", "Digikala", "Pinterest", "Unsplash", "Pixabay", "Calculator"],
+    "Tools": ["Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Gemini", "Shazam", "Currency Price", "Crypto Price", "Market Prices", "PDF To Image", "QrCode", "Upload Site", "UrlUpload", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Weather", "Country Info", "Digikala", "Pinterest", "Unsplash", "Pixabay", "Calculator"],
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Smart Edit", "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
     "Usage": ["Youtube", "Instagram", "Github", "Aparat", "iMDb", "SoundCloud", "Spotify", "Google Search", "Google Play", "Football", "News", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Tron Checker", "Rotater", "Convert Date", "Cover File"],
-    "Convert": ["Convert Video", "Convert Photo", "Filter Photo", "Filter Video", "Collage Photo", "Combine Photo", "ReSize Photo", "Bw Photo", "Invert Photo", "Color Photo", "Flip Photo", "Round Photo", "Swirl Photo", "Instagram Filter"],
+    "Convert": ["Convert Video", "Convert Photo", "Photo Lab", "Filter Video", "Collage Photo", "Combine Photo", "ReSize Photo", "Bw Photo", "Invert Photo", "Color Photo", "Flip Photo", "Round Photo", "Swirl Photo", "Instagram Filter"],
     "Fun": ["Bank Card", "Wikipedia", "Poem", "FakeMail", "Password", "Number To Word", "Sign", "Copy Sticker", "Len", "Contact", "Emojis", "Fake Contact", "Doz", "Chess", "4inARow"],
     "Account": ["My Info", "Share Me", "Edit Profile", "Set Profile", "Random Music", "Clean Blocks", "Name Time", "Bio Time", "My Stickers", "Left", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Gifs", "Clean Stickers", "Global Search", "Online", "Privacy"],
     "Groups": ["Chat Info", "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", "Chat Stories", "Invite VC", "Stats", "Search", "Delete Msg", "Clean Between", "Welcome", "GoodBy", "Comment", "Slow Mode", "Auto Join", "Auto Leave", "Channel Sign"],
     "Private": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Filter Pv", "Pv Mute"],
     "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile", "Get Content"],
-    "Media": ["Instagram Filter", "Image Slicer", "Screen Shot", "Convert Photo", "Convert Video", "Extract Audio", "Pdf To Image", "QrCode", "Collage Photo", "Combine Photo", "RemoveBg", "OcrApi"],
+    "Media": ["Photo Lab", "Image Slicer", "Screen Shot", "Convert Photo", "Convert Video", "Extract Audio", "Pdf To Image", "QrCode", "Collage Photo", "Combine Photo", "RemoveBg", "OcrApi"],
 }
 CATEGORY_FA = {}
 CATEGORY_ICONS = {
