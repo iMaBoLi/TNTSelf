@@ -26,6 +26,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 API_URL = "https://api.torob.com/v4/base-product/search/"
+DETAILS_URL = "https://api.torob.com/v4/base-product/details/"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; TNTSelf/1.0; +https://github.com/iMaBoLi/TNTSelf)",
     "Accept": "application/json",
@@ -114,6 +115,19 @@ def _image_url(item):
     return None
 
 
+def _product_details(item):
+    product_id = _field(item, "random_key", "prk")
+    if not product_id:
+        return {}
+    try:
+        response = requests.get(DETAILS_URL, params={"prk": product_id}, headers=HEADERS, timeout=(5, 12))
+        response.raise_for_status()
+        data = response.json()
+        return data if isinstance(data, dict) else {}
+    except (requests.RequestException, ValueError):
+        return {}
+
+
 def _download_image(url):
     if not url:
         return None
@@ -129,9 +143,15 @@ def _download_image(url):
         return None
 
 
-def _caption(item, index, language):
+def _caption(item, index, language, details=None):
     title = escape(_product_name(item, language))
     lines = [f"<b>{index}. {title}</b>", ""]
+    fa_name = _field(item, "name1")
+    en_name = _field(item, "name2")
+    if fa_name and en_name and str(fa_name).strip() != str(en_name).strip():
+        secondary = en_name if language == "fa" else fa_name
+        label = "🌐 نام انگلیسی: " if language == "fa" else "🇮🇷 Persian name: "
+        lines.append(label + escape(str(secondary)))
     lines.append(("💰 قیمت: " if language == "fa" else "💰 Price: ") + escape(_price(item, language)))
     shop = _field(item, "shop_text", "shop_name", "shop")
     if shop:
@@ -142,6 +162,36 @@ def _caption(item, index, language):
     city = _field(item, "delivery_city_name")
     if city:
         lines.append(("🚚 شهر ارسال: " if language == "fa" else "🚚 Ships from: ") + escape(str(city)))
+    details = details if isinstance(details, dict) else {}
+    availability = details.get("availability")
+    if availability is not None:
+        label = ("🟢 موجود" if language == "fa" else "🟢 In stock") if availability else ("🔴 ناموجود" if language == "fa" else "🔴 Out of stock")
+        lines.append(label)
+    if item.get("is_authentic") or details.get("is_authentic"):
+        lines.append("🛡 اصالت کالا تأیید شده" if language == "fa" else "🛡 Authenticity verified")
+    specs = details.get("key_specs") or details.get("structural_specs") or []
+    spec_items = []
+    if isinstance(specs, dict):
+        spec_items = list(specs.items())
+    elif isinstance(specs, list):
+        for spec in specs:
+            if isinstance(spec, dict):
+                key = spec.get("title") or spec.get("name") or spec.get("key") or spec.get("label")
+                val = spec.get("value") or spec.get("text") or spec.get("value_text")
+                if key and val:
+                    spec_items.append((key, val))
+            elif isinstance(spec, str):
+                spec_items.append((None, spec))
+    if spec_items:
+        lines.append("📋 " + ("مشخصات کلیدی:" if language == "fa" else "Key specifications:"))
+        for key, val in spec_items[:4]:
+            pair = f"{key}: {val}" if key else str(val)
+            lines.append("• " + escape(pair))
+    breadcrumbs = details.get("breadcrumbs")
+    if isinstance(breadcrumbs, list):
+        crumb_names = [str(x.get("title") or x.get("name")) for x in breadcrumbs if isinstance(x, dict) and (x.get("title") or x.get("name"))]
+        if crumb_names:
+            lines.append(("🗂 دسته‌بندی: " if language == "fa" else "🗂 Category: ") + escape(" › ".join(crumb_names[-3:])))
     badges = item.get("badges")
     if isinstance(badges, list):
         labels = [str(x.get("text") or x.get("title")) for x in badges if isinstance(x, dict) and (x.get("text") or x.get("title"))]
@@ -153,8 +203,7 @@ def _caption(item, index, language):
 def _results(payload):
     products = payload.get("results") or []
     # Sponsored cards are not mixed into ordinary organic search results.
-    organic = [item for item in products if isinstance(item, dict) and not item.get("is_adv")]
-    return organic or [item for item in products if isinstance(item, dict)]
+    return [item for item in products if isinstance(item, dict) and not item.get("is_adv")]
 
 
 @client.Command(command=r"STorob (.+)")
@@ -184,10 +233,13 @@ async def torobsearch(event):
         await event.edit(summary, parse_mode="html")
 
         image_urls = [_image_url(item) for item in products]
-        images = await asyncio.gather(*(asyncio.to_thread(_download_image, url) for url in image_urls))
+        images, details_list = await asyncio.gather(
+            asyncio.gather(*(asyncio.to_thread(_download_image, url) for url in image_urls)),
+            asyncio.gather(*(asyncio.to_thread(_product_details, item) for item in products)),
+        )
 
-        for index, (item, image_data) in enumerate(zip(products, images), 1):
-            caption = _caption(item, index, language)
+        for index, (item, image_data, details) in enumerate(zip(products, images, details_list), 1):
+            caption = _caption(item, index, language, details)
             url = _product_url(item)
             buttons = [[Button.url("🔗 مشاهده در ترب" if language == "fa" else "🔗 View on Torob", url)]] if url else None
             try:
