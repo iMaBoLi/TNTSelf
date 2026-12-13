@@ -310,7 +310,7 @@ def _build_page(event, chatid, page):
         rows += _section(event, "quick_tools")
         rows.append([_button(event, _tx(event, "export_config"), f"ExportConfig:{chatid}:11"),
                      _button(event, _tx(event, "view_config"), f"ViewConfig:{chatid}:11")])
-        rows += _chunks([_mode_button(event, key, default="ON" if key == "ANTI_SPAM" else "OFF") for key in ("ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE", "ANTIFORWARD_MODE", "ANTIEDIT_MODE")], 2)
+        rows += _chunks([_mode_button(event, key, default="ON" if key in ("ANTI_SPAM", "QUICK_MODE") else "OFF") for key in ("ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE", "ANTIFORWARD_MODE", "ANTIEDIT_MODE")], 2)
         rows += _section(event, "account_health")
         enabled, disabled = _counts(event)
         rows.append([_button(event, f"📊 {enabled} {_tx(event, 'enabled')} · {disabled} {_tx(event, 'disabled')}", "Empty")])
