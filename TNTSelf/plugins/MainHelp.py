@@ -147,12 +147,16 @@ def _home_text(event, categories):
     language = _language(event)
     mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None) or getattr(event.client, "me", None))
     if language == "fa":
-        return (f_t(language, "home_title_fa", "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}", mention=mention)
-                f"📦 **{_plugin_count(categories)}** پلاگین · 🗂 **{len(categories)}** دسته · "
-                f_t(language, "home_hint_fa", "⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.", commands=_command_count()))
-    return (f_t(language, "home_title_en", "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}", mention=mention)
-            f"📦 **{_plugin_count(categories)}** plugins · 🗂 **{len(categories)}** categories · "
-            f_t(language, "home_hint_en", "⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.", commands=_command_count()))
+        return (
+            _t(language, "home_title_fa", "🌌 **مرکز راهنمای TNT SELF**\n\n👤 {mention}", mention=mention)
+            + f"\n📦 **{_plugin_count(categories)}** پلاگین · 🗂 **{len(categories)}** دسته · "
+            + _t(language, "home_hint_fa", "⌨️ **{commands}** دستور\n\n✨ برای شروع یک دسته را انتخاب کن یا با دستور Help search جستجو کن.", commands=_command_count())
+        )
+    return (
+        _t(language, "home_title_en", "🌌 **TNT SELF · HELP CENTER**\n\n👤 {mention}", mention=mention)
+        + f"\n📦 **{_plugin_count(categories)}** plugins · 🗂 **{len(categories)}** categories · "
+        + _t(language, "home_hint_en", "⌨️ **{commands}** commands\n\n✨ Choose a category or use Help search.", commands=_command_count())
+    )
 
 def _home_buttons(event, categories):
     language = _language(event)
