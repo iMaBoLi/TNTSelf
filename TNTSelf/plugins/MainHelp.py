@@ -120,7 +120,7 @@ def _localized(value, language):
         if language == "fa":
             return str(fa or "توضیح فارسی ثبت نشده است.")
         return str(en or fa)
-    if language == "fa" and isinstance(value, str) and value and not re.search(r"[\\u0600-\\u06FF]", value):
+    if language == "fa" and isinstance(value, str) and value and not any("\u0600" <= char <= "\u06FF" for char in value):
         return _t(language, "missing_fa_short", "متن فارسی ثبت نشده است.")
     return str(value or "")
 
