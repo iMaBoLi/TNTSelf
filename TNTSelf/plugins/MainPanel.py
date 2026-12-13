@@ -7,11 +7,11 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 
 __NAME__ = "Panel"
 __INFO__ = {
-    "Help": "Open the interactive control center to manage Self modes, automation, filters and appearance.",
-    "Help_fa": "مرکز کنترل تعاملی برای مدیریت حالت‌های سلف، خودکارسازی، فیلترها و ظاهر پنل.",
+    "Help": plugin_text("mainpanel", "meta_help", "en"),
+    "Help_fa": plugin_text("mainpanel", "meta_help", "fa"),
     "Commands": {
-        "{CMD}Panel": {"Help": "Open the control panel in the current chat.", "Help_fa": "باز کردن پنل در همین گفتگو."},
-        "{CMD}PanelPv": {"Help": "Open the control panel in Saved Messages when inline mode is unavailable in the current chat.", "Help_fa": "باز کردن پنل در پیام‌های ذخیره‌شده؛ برای گفتگوهایی که اینلاین در آن‌ها در دسترس نیست."},
+        "{CMD}Panel": {"Help": plugin_text("mainpanel", "meta_panel", "en"), "Help_fa": plugin_text("mainpanel", "meta_panel", "fa")},
+        "{CMD}PanelPv": {"Help": plugin_text("mainpanel", "meta_panelpv", "en"), "Help_fa": plugin_text("mainpanel", "meta_panelpv", "fa")},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
