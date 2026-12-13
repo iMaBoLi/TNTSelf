@@ -235,9 +235,7 @@ def _counts(event):
     db = _db(event)
     enabled = disabled = 0
     for key, default in _defaults(event).items():
-        if (db.get_key(key) if db else None) or default == "ON":
-            pass
-        value = (db.get_key(key) if db else None) or default
+            value = (db.get_key(key) if db else None) or default
         if value == "ON":
             enabled += 1
         else:
@@ -246,7 +244,7 @@ def _counts(event):
 
 def _category_stats(event):
     db = _db(event)
-    return [(key, sum(1 for item in keys if (db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF") == "ON"), len(keys))
+    return [(key, sum(1 for item in keys if ((db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF")) == "ON"), len(keys))
             for key, (_, keys) in CATEGORY_KEYS.items()]
 
 def _header(event, page):
@@ -301,7 +299,9 @@ def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=
         action = "ModeDel"
     else:
         raise ValueError("Unsupported panel button type")
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:{action}")
+    chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
+    page = getattr(event, "_panel_page", 1)
+    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:{action}:{chatid}:{page}")
 
 def _chat_button(event, key, chatid, default=None, show=None):
     db = _db(event)
@@ -315,7 +315,9 @@ def _chat_button(event, key, chatid, default=None, show=None):
     left, right = _wrap(event)
     label = show or f"{_icon(key)} {_name(event, key)}"
     target = "add" if adding else "del"
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:Chat")
+    panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
+    panel_page = getattr(event, "_panel_page", 1)
+    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
 
 def _chatmode_button(event, key, chatid, value, default=None, show=None):
     db = _db(event)
@@ -323,12 +325,16 @@ def _chatmode_button(event, key, chatid, value, default=None, show=None):
     active = str(chats.get(int(chatid), "")) == str(value) if isinstance(chats, dict) else False
     left, right = _wrap(event)
     label = show or f"{_icon(key)} {_name(event, key)} · {value}"
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{value}:ChatMode")
+    panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
+    panel_page = getattr(event, "_panel_page", 1)
+    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
 
 def _chunks(items, size=2):
     return [items[i:i + size] for i in range(0, len(items), size)]
 
 def _build_page(event, chatid, page):
+    event._panel_chatid = int(chatid)
+    event._panel_page = int(page)
     rows = []
     if page == 1:
         rows += _section(event, "self")
@@ -393,8 +399,8 @@ def _build_page(event, chatid, page):
             title = CATEGORY_FA[key] if _language(event) == "fa" else label
             on = "فعال‌سازی همه" if _language(event) == "fa" else "Enable all"
             off = "غیرفعال‌سازی همه" if _language(event) == "fa" else "Disable all"
-            rows.append([_button(event, f"✅ {on} {title}", f"Bulk:{key}:ON"),
-                         _button(event, f"❌ {off} {title}", f"Bulk:{key}:OFF")])
+            rows.append([_button(event, f"✅ {on} {title}", f"Bulk:{key}:ON:{chatid}:9"),
+                         _button(event, f"❌ {off} {title}", f"Bulk:{key}:OFF:{chatid}:9")])
     elif page == 10:
         rows += _section(event, "backup")
         rows.append([_button(event, _tx(event, "view_config"), f"ViewConfig:{chatid}:10")])
@@ -469,13 +475,14 @@ async def panelpages(event):
     page = max(0, min(PAGES_COUNT, page))
     await event.edit(text=_render(event, page), buttons=_buttons(event, chatid, page))
 
-@client.Callback(data="Empty")
+@client.Callback(data=r"^Empty$")
 async def panel_empty(event):
     await event.answer()
 
-@client.Callback(data=r"Set:([^:]+):([^:]*):([^:]+)")
+@client.Callback(data=r"^Set:([^:]+):([^:]*):([^:]+):(-?\\d+):(\\d+)$")
 async def setpanel(event):
-    key, value, action = [event.data_match.group(i).decode("utf-8") for i in (1, 2, 3)]
+    key, value, action, panel_chatid, panel_page = [event.data_match.group(i).decode("utf-8") for i in (1, 2, 3, 4, 5)]
+    panel_chatid, panel_page = int(panel_chatid), max(0, min(PAGES_COUNT, int(panel_page)))
     allowed = set(_defaults(event)) | set(EXTRA_DEFAULTS) | {
         "SELFCHATS", "REPEAT_CHATS", "REACTION_CHATS", "POKER_CHATS", "READ_CHATS",
         "COPYACTION_CHATS", "ACTION_CHATS", "TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE",
@@ -497,7 +504,7 @@ async def setpanel(event):
         chats = db.get_key(key) or []
         if not isinstance(chats, list):
             chats = list(chats) if isinstance(chats, (tuple, set)) else []
-        chatid = int(event.chat_id)
+        chatid = panel_chatid
         if value == "add" and chatid not in chats:
             chats.append(chatid)
         elif value == "del":
@@ -525,9 +532,10 @@ async def setpanel(event):
         pass
     await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, int(event.chat_id), page))
 
-@client.Callback(data=r"Bulk:([a-z]+):(ON|OFF)")
+@client.Callback(data=r"^Bulk:([a-z]+):(ON|OFF):(-?\\d+):(\\d+)$")
 async def bulkaction(event):
     category, state = event.data_match.group(1).decode("utf-8"), event.data_match.group(2).decode("utf-8")
+    panel_chatid, panel_page = int(event.data_match.group(3)), int(event.data_match.group(4))
     if category not in CATEGORY_KEYS:
         return await event.answer(_tx(event, "invalid"), alert=True)
     db = _db(event)
@@ -535,7 +543,7 @@ async def bulkaction(event):
         db.set_key(key, state)
     label = CATEGORY_FA[category] if _language(event) == "fa" else CATEGORY_KEYS[category][0]
     notice = f"{_tx(event, 'enabled_all' if state == 'ON' else 'disabled_all')} {label}"
-    await event.edit(text=notice + "\n\n" + _render(event, 9), buttons=_buttons(event, int(event.chat_id), 9))
+    await event.edit(text=notice + "\n\n" + _render(event, 9), buttons=_buttons(event, panel_chatid, panel_page))
 
 @client.Callback(data=r"ViewConfig:(-?\d+):(\d+)")
 async def viewconfig(event):
@@ -574,6 +582,6 @@ async def resetconfirm(event):
         db.set_key(key, None)
     await event.edit(text=_tx(event, "reset_done") + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
-@client.Callback(data="ClosePanel")
+@client.Callback(data=r"^ClosePanel$")
 async def closepanel(event):
     await event.edit(text=_tx(event, "closed"))
