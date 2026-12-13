@@ -73,7 +73,7 @@ CUSTOM_FILTERS = {
     "sepia": _sepia, "warm": _warm, "cool": _cool, "vintage": _vintage,
     "cinematic": _cinematic, "dramatic": _dramatic, "fade": _fade,
     "soft": _soft, "hdr": _hdr, "vignette": _vignette,
-    "grayscale": ImageOps.grayscale, "bw": ImageOps.grayscale,
+    "grayscale": ImageOps.grayscale, "gray": ImageOps.grayscale, "grey": ImageOps.grayscale, "bw": ImageOps.grayscale,
     "negative": ImageOps.invert, "mirror": ImageOps.mirror,
     "flip": ImageOps.flip, "sharpen": lambda im: im.filter(ImageFilter.UnsharpMask(2, 150, 3)),
     "blur": lambda im: im.filter(ImageFilter.GaussianBlur(5)),
@@ -163,10 +163,6 @@ async def photolab_filter(event):
 @client.Command(command=r"SF(" + "|".join(sorted((re.escape(k) for k in PILGRAM_FILTERS), key=len, reverse=True)) + r")")
 async def instagram_filter_compat(event):
     await _run_filter(event, event.pattern_match.group(1))
-
-@client.Command(command=r"SPBw")
-async def photolab_bw(event):
-    await _run_filter(event, "bw")
 
 @client.Command(command=r"SPFilters")
 async def photolab_list(event):
