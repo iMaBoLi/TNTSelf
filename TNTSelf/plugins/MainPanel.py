@@ -261,12 +261,12 @@ def _build_page(event, chatid, page):
         keys = ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]
         rows += _chunks([_mode_button(event, key) for key in keys], 2)
         rows += _section(event, "antispam_type")
-        rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", "🔇 Mute" if _language(event) == "en" else "🔇 بی‌صدا"),
-                     _mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Block", "Mute", "⛔ Block" if _language(event) == "en" else "⛔ مسدود")])
+        rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", "🔇 " + _tx(event, "mute")),
+                     _mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Block", "Mute", "⛔ " + _tx(event, "block"))])
     elif page == 4:
         rows += _section(event, "time_font")
         now = datetime.now().strftime("%H:%M")
-        options = [("random", "🎲 Random"), ("random2", "🎲 Random 2")]
+        options = [("random", "🎲 " + _tx(event, "random_font")), ("random2", "🎲 " + _tx(event, "random_font2"))]
         for key, font in enumerate(getattr(client.functions, "FONTS", [])):
             options.append((font, client.functions.create_font(now, font)))
         rows += _chunks([_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options], 2)
@@ -275,10 +275,10 @@ def _build_page(event, chatid, page):
         rows += _chunks([_mode_button(event, "EDIT_MODE", "ModeDel", value, "", value.title()) for value in getattr(client.functions, "EDITS", {})], 2)
     elif page == 6:
         rows += _section(event, "action_targets")
-        rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], "📋 Copy Action"),
-                     _mode_button(event, "COPYACTION_MODE", default="OFF", show="📋 Copy Action All")])
-        rows.append([_chat_button(event, "ACTION_CHATS", chatid, [], "🎭 Action"),
-                     _mode_button(event, "ACTION_MODE", default="OFF", show="🎭 Action All")])
+        rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], "📋 " + _tx(event, "copy_action")),
+                     _mode_button(event, "COPYACTION_MODE", default="OFF", show="📋 " + _tx(event, "copy_action_all"))])
+        rows.append([_chat_button(event, "ACTION_CHATS", chatid, [], "🎭 " + _tx(event, "send_action")),
+                     _mode_button(event, "ACTION_MODE", default="OFF", show="🎭 " + _tx(event, "send_action_all"))])
         rows += _section(event, "action_type")
         actions = getattr(client.functions, "ACTIONS", [])
         rows += _chunks([_mode_button(event, "ACTION_TYPE", "Mode", action, "random", action.replace("record-", "Rec ").title()) for action in actions], 3)
@@ -288,19 +288,19 @@ def _build_page(event, chatid, page):
         rows += _chunks([_mode_button(event, key, default="OFF", show=key.split("_")[-1].title()) for key in filters], 2)
     elif page == 8:
         rows += _section(event, "theme")
-        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {key.title()}") for key, (deco, _) in THEMES.items()], 2)
+        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {_tx(event, 'theme_' + key, key.title())}") for key, (deco, _) in THEMES.items()], 2)
         rows += _section(event, "icon_pack")
-        rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {name_fa if _language(event) == 'fa' else name}") for key, (on, off, name, name_fa) in ICON_PACKS.items()], 2)
+        rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {_tx(event, 'icon_' + key, name_fa if _language(event) == 'fa' else name)}") for key, (on, off, name, name_fa) in ICON_PACKS.items()], 2)
         rows += _section(event, "button_style")
-        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{key.title()}{right}" if left or right else key.title()) for key, (left, right) in BUTTON_WRAPS.items()], 2)
+        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{_tx(event, 'button_' + key, key.title())}{right}" if left or right else _tx(event, 'button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
         rows += _section(event, "compact")
         rows.append([_mode_button(event, "COMPACT_MODE")])
     elif page == 9:
         rows += _section(event, "dashboard")
         for key, (label, _) in CATEGORY_KEYS.items():
             title = _tx(event, "category_" + key)
-            on = "فعال‌سازی همه" if _language(event) == "fa" else "Enable all"
-            off = "غیرفعال‌سازی همه" if _language(event) == "fa" else "Disable all"
+            on = _tx(event, "bulk_enable")
+            off = _tx(event, "bulk_disable")
             rows.append([_button(event, f"✅ {on} {title}", f"Bulk:{key}:ON:{chatid}:9"),
                          _button(event, f"❌ {off} {title}", f"Bulk:{key}:OFF:{chatid}:9")])
     elif page == 10:
