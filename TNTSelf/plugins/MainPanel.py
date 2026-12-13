@@ -24,6 +24,9 @@ TEXT = {
     "settings": ("Settings", "تنظیمات"),
     "enabled": ("Enabled", "فعال"),
     "disabled": ("Disabled", "غیرفعال"),
+    "wait": ("⏳ Please wait...", "⏳ لطفاً صبر کن..."),
+    "open_failed": ("Could not open the panel. Try PanelPv in Saved Messages.", "باز کردن پنل ناموفق بود؛ دستور PanelPv را در پیام‌های ذخیره‌شده اجرا کن."),
+    "saved_failed": ("Could not open the panel in Saved Messages.", "باز کردن پنل در پیام‌های ذخیره‌شده ناموفق بود."),
     "on": ("ON", "روشن"),
     "off": ("OFF", "خاموش"),
     "intro": ("Choose a category to manage your account. Changes are saved instantly.", "برای مدیریت حساب یک بخش را انتخاب کن. تغییرات بلافاصله ذخیره می‌شوند."),
@@ -459,7 +462,7 @@ def _render(event, page):
 
 @client.Command(command="Panel")
 async def panel(event):
-    await event.edit(client.STRINGS["wait"])
+    await event.edit(_tx(event, "wait"))
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
