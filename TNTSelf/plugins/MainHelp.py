@@ -293,7 +293,7 @@ async def inlinehelp(event):
     mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None))
     await event.answer([event.builder.article("TNT SELF · Help Center", text=_home_text(event, categories), buttons=_home_buttons(event, categories))])
 
-@client.Callback(data="Help")
+@client.Callback(data=r"^Help$")
 async def callhelp(event):
     categories = _category_data()
     await event.edit(text=_home_text(event, categories), buttons=_home_buttons(event, categories))
@@ -329,20 +329,21 @@ async def getplugin(event):
     language = _language(event)
     plugin = event.data_match.group(1).decode("utf-8")
     category = event.data_match.group(2).decode("utf-8")
+    return_page = int(event.data_match.group(3).decode("utf-8"))
     categories = _category_data()
     if plugin not in client.HELP:
         return await event.answer("راهنمای پلاگین پیدا نشد." if language == "fa" else "Plugin help not found.", alert=True)
     text = _plugin_text(plugin, language, categories)
-    buttons = [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"GetCategory:{category}:1"),
+    buttons = [[Button.inline("↩️ بازگشت" if language == "fa" else "↩️ Back", data=f"GetCategory:{category}:{return_page}"),
                 Button.inline("🏠 خانه" if language == "fa" else "🏠 Home", data="Help")],
                [Button.inline("✖️ بستن" if language == "fa" else "✖️ Close", data="CloseHelp")]]
     await event.edit(text=text, buttons=buttons)
 
-@client.Callback(data="HelpEmpty")
+@client.Callback(data=r"^HelpEmpty$")
 async def help_empty(event):
     await event.answer()
 
-@client.Callback(data="CloseHelp")
+@client.Callback(data=r"^CloseHelp$")
 async def closehelp(event):
     language = _language(event)
     await event.edit("👋 **مرکز راهنما بسته شد؛ هر زمان خواستی برگرد!**" if language == "fa" else "👋 **Help Center closed — see you soon!**")
