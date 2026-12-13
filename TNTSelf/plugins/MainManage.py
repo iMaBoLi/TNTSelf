@@ -6,14 +6,14 @@ from TNTSelf.functions.i18n import get_language, plugin_text
 
 __NAME__ = "Manage"
 __INFO__ = {
-    "Help": "Open the user management panel and inspect user information.",
-    "Help_fa": "باز کردن پنل مدیریت کاربران و مشاهده اطلاعات حساب.",
+    "Help": plugin_text("mainmanage", "meta_help", "en"),
+    "Help_fa": plugin_text("mainmanage", "meta_help", "fa"),
     "Commands": {
         "{CMD}Manage": {
-            "Help": "Open the management panel for a replied-to user or supplied user ID/username.",
-            "Help_fa": "باز کردن پنل مدیریت برای کاربری که به پیامش پاسخ داده‌ای یا شناسه/نام کاربری او را وارد کرده‌ای.",
-            "Getid": "Reply to a user or enter a user ID/username.",
-            "Getid_fa": "به پیام کاربر پاسخ بده یا شناسه/نام کاربری او را وارد کن.",
+            "Help": plugin_text("mainmanage", "meta_command", "en"),
+            "Help_fa": plugin_text("mainmanage", "meta_command", "fa"),
+            "Getid": plugin_text("mainmanage", "meta_getid", "en"),
+            "Getid_fa": plugin_text("mainmanage", "meta_getid", "fa"),
         }
     }
 }
@@ -42,36 +42,7 @@ def _language(event):
 
 
 def _t(event, key, **values):
-    language = _language(event)
-    defaults = {
-        "wait": ("⏳ Please wait...", "⏳ لطفاً صبر کن..."),
-        "usage": ("⚠️ Reply to a user or enter a user ID/username.", "⚠️ به پیام کاربر پاسخ بده یا شناسه/نام کاربری او را وارد کن."),
-        "menu": ("🛠 **USER MANAGEMENT**\n\n👤 **User:** {mention}\n\nChoose an action:", "🛠 **مدیریت کاربر**\n\n👤 **کاربر:** {mention}\n\nیکی از عملیات زیر را انتخاب کن:"),
-        "user_info": ("👤 User information", "👤 اطلاعات کاربر"),
-        "spector": ("🔎 Spector", "🔎 بررسی کاربر"),
-        "close": ("✕ Close", "✕ بستن"),
-        "on": ("ON", "روشن"),
-        "off": ("OFF", "خاموش"),
-        "error": ("❌ Operation failed: {reason}", "❌ عملیات ناموفق بود: {reason}"),
-        "info_title": ("👤 **USER INFORMATION**", "👤 **اطلاعات کاربر**"),
-        "mention": ("Mention", "شناسه نمایشی"),
-        "id": ("ID", "شناسه"),
-        "first_name": ("First name", "نام"),
-        "last_name": ("Last name", "نام خانوادگی"),
-        "username": ("Username", "نام کاربری"),
-        "birthday": ("Birthday", "تاریخ تولد"),
-        "location": ("Location", "موقعیت"),
-        "contact": ("Contact", "مخاطب"),
-        "mutual": ("Mutual contact", "مخاطب دوطرفه"),
-        "status": ("Status", "وضعیت"),
-        "common": ("Common chats", "گفتگوهای مشترک"),
-        "bio": ("Bio", "بیوگرافی"),
-        "unknown": ("Not set", "ثبت نشده"),
-        "closed": ("✦ Management panel closed.", "✦ پنل مدیریت بسته شد."),
-        "invalid": ("Invalid management action.", "عملیات مدیریتی نامعتبر است."),
-    }
-    fallback = defaults.get(key, (key, key))[0 if language == "en" else 1]
-    return plugin_text("mainmanage", key, language, default=fallback, **values)
+    return plugin_text("mainmanage", key, _language(event), default=key, **values)
 
 
 def _manage_list(event, key):
