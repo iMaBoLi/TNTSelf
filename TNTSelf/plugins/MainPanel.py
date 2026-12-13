@@ -369,7 +369,7 @@ async def panel(event):
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
-            return await event.edit("پنل اینلاین در دسترس نیست؛ دستور PanelPv را در پیام‌های ذخیره‌شده اجرا کن." if _language(event) == "fa" else "Inline panel is unavailable. Try PanelPv in Saved Messages.")
+            return await event.edit(_tx(event, "inline_unavailable"))
         await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
@@ -381,7 +381,7 @@ async def panelpv(event):
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
-            return await event.edit("پنل اینلاین در دسترس نیست." if _language(event) == "fa" else "Inline panel is unavailable.")
+            return await event.edit(_tx(event, "inline_unavailable_short"))
         await result[0].click(event.client.me.id)
         await event.delete()
     except Exception as exc:
