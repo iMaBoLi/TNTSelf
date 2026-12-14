@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from TNTSelf.compat import Button
 import asyncio, random
 import os
 

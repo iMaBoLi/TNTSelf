@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from TNTSelf.compat import Button
+from pyrogram import raw
 import asyncio
 import random
 import secrets
@@ -141,15 +142,15 @@ async def quicksupdate(event):
             if info["Person"] == "Sudo":
                 await event.delete()
                 getmsg = await event.client.get_messages(int(MainAnswers["chat_id"]), ids=int(MainAnswers["msg_id"]))
-                await event.respond(getmsg)
+                await event.client.send_copy(event.chat_id, getmsg)
             else:
                 getmsg = await event.client.get_messages(int(MainAnswers["chat_id"]), ids=int(MainAnswers["msg_id"]))
-                await event.reply(getmsg)
+                await event.client.send_copy(event.chat_id, getmsg, reply_to=event.id)
             continue
         elif info["Type"] == "Draft":
             if info["Person"] == "Sudo":
                 await event.delete()
-            await event.client(functions.messages.SaveDraftRequest(peer=event.chat_id, message=MainAnswers))
+            await event.client.invoke(raw.functions.messages.SaveDraft(peer=await event.client.resolve_peer(event.chat_id), message=MainAnswers))
             continue
 
 def get_buttons(event, quick):
@@ -275,7 +276,7 @@ async def getquick(event):
         info = quicks[squick]
         if info["Type"] == "Media":
             msg = await event.client.get_messages(int(info["Answers"]["chat_id"]), ids=int(info["Answers"]["msg_id"]))
-            send = await event.respond(msg)
+            send = await event.client.send_copy(event.chat_id, msg)
             await send.reply(client.getstrings(STRINGS)["getquick"].format(info["Command"], "Repleyed Message", info["Person"], info["Where"], info["Type"], info["Finder"], info["Sleep"]))
         else:
             await event.respond(client.getstrings(STRINGS)["getquick"].format(info["Command"], info["Answers"], info["Person"], info["Where"], info["Type"], info["Finder"], info["Sleep"]))

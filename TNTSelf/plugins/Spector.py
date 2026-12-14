@@ -1,5 +1,8 @@
 from TNTSelf import client
-from telethon import events, functions, types, Button
+from TNTSelf.compat import Button
+from pyrogram import filters, raw
+from pyrogram.handlers import EditedMessageHandler, RawUpdateHandler
+from traceback import format_exc
 import asyncio
 import datetime
 
@@ -105,121 +108,126 @@ async def closespector(event):
     text = client.getstrings(STRINGS)["closespector"]
     await event.edit(text=text)
     
-@client.on(events.NewMessage)
+async def notify(text):
+    await client.bot.send_message(client.REALM, text)
+
+
+def now():
+    return datetime.datetime.now().strftime("%H:%M:%S")
+
+
+async def mention_of(app, userid):
+    return client.functions.mention(await app.get_entity(userid))
+
+
+def message_where(event, private_text):
+    if event.is_private:
+        return private_text
+    meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
+    return f"[In A Chat]({meslink})"
+
+
+@client.Command(onlysudo=False, allowedits=False, active=False)
 async def sendmessagespec(event):
     if event.sender_id == event.client.me.id: return
     lists = event.client.DB.get_key("SPECTOR_SEND_MESSAGE") or []
     if event.sender_id in lists:
-        info = await event.client.get_entity(event.sender_id)
-        mention = client.functions.mention(info)
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        if event.is_private:
-            where = "`In Your Pv`"
-            text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, time)
-        else:
-            meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
-            where = f"[In A Chat]({meslink})"
-            text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, time)
-        await client.bot.send_message(event.client.REALM, text)
+        mention = await mention_of(event.client, event.sender_id)
+        where = message_where(event, "`In Your Pv`")
+        text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, now())
+        await notify(text)
 
-@client.on(events.MessageEdited)
-async def editmessagespec(event):
-    if event.sender_id == event.client.me.id: return
-    lists = event.client.DB.get_key("SPECTOR_EDIT_MESSAGE") or []
-    if event.sender_id in lists:
-        info = await event.client.get_entity(event.sender_id)
-        mention = client.functions.mention(info)
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        if event.is_private:
-            where = "In Your Pv"
-            text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, time)
-        else:
-            meslink = "https://t.me/c/" + str(event.chat_id).replace("-100", "") + "/" + str(event.id)
-            where = f"[In A Chat]({meslink})"
-            text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, time)
-        await client.bot.send_message(event.client.REALM, text)
- 
-@client.on(events.UserUpdate)
-async def statusspec(event):
-    if event.user_id == event.client.me.id or not event.status: return
-    status = event.status.to_dict()["_"]
-    if status not in ["UserStatusOnline", "UserStatusOffline", "UserStatusRecently"]: return
-    lists = event.client.DB.get_key("SPECTOR_STATUS") or []
-    if event.user_id in lists:
-        info = await event.client.get_entity(event.user_id)
-        mention = client.functions.mention(info)
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        text = client.getstrings(STRINGS)["specstatus"].format(mention, event.user_id, status.replace("UserStatus", ""), time)
-        await client.bot.send_message(event.client.REALM, text)
-        
-@client.on(events.UserUpdate)
+
+async def editmessagespec(app, event):
+    try:
+        if not event.sender_id or event.sender_id == app.me.id: return
+        lists = app.DB.get_key("SPECTOR_EDIT_MESSAGE") or []
+        if event.sender_id in lists:
+            mention = await mention_of(app, event.sender_id)
+            where = message_where(event, "In Your Pv")
+            text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, now())
+            await notify(text)
+    except Exception:
+        client.LOGS.error("Spector edit handler failed:\n%s", format_exc())
+
+client.add_user_handler(EditedMessageHandler(editmessagespec, filters.incoming))
+
+
+STATUSES = {
+    raw.types.UserStatusOnline: "Online",
+    raw.types.UserStatusOffline: "Offline",
+    raw.types.UserStatusRecently: "Recently",
+}
+
+async def rawspec(app, update, users, chats):
+    try:
+        if isinstance(update, raw.types.UpdateUserStatus):
+            status = STATUSES.get(type(update.status))
+            if not status or update.user_id == app.me.id: return
+            lists = app.DB.get_key("SPECTOR_STATUS") or []
+            if update.user_id in lists:
+                mention = await mention_of(app, update.user_id)
+                text = client.getstrings(STRINGS)["specstatus"].format(mention, update.user_id, status, now())
+                await notify(text)
+        elif isinstance(update, raw.types.UpdateReadHistoryOutbox):
+            if not isinstance(update.peer, raw.types.PeerUser): return
+            userid = update.peer.user_id
+            if userid == app.me.id: return
+            lists = app.DB.get_key("SPECTOR_READ_PV") or []
+            if userid in lists:
+                mention = await mention_of(app, userid)
+                text = client.getstrings(STRINGS)["specreadpv"].format(mention, userid, now())
+                await notify(text)
+    except Exception:
+        client.LOGS.error("Spector raw handler failed:\n%s", format_exc())
+
+client.add_user_handler(RawUpdateHandler(rawspec))
+
+
+ACTIONS = {
+    "typing": "Typing Message",
+    "photo": "Sending Photo",
+    "video": "Sending Video",
+    "audio": "Sending Music",
+    "file": "Sending File",
+    "round": "Sending Round Video",
+    "record-video": "Recording Video",
+    "record-audio": "Recording Voice",
+    "record-round": "Recording Round Video",
+}
+
+@client.UserAction()
 async def actionspec(event):
-    if event.user_id == event.client.me.id or not event.action: return
-    action = event.action.to_dict()["_"]
-    actions = {
-        "SendMessageTypingAction": "Typing Message",
-        "SendMessageUploadPhotoAction": "Sending Photo",
-        "SendMessageUploadVideoAction": "Sending Video",
-        "SendMessageUploadAudioAction": "Sending Music",
-        "SendMessageUploadDocumentAction": "Sending File",
-        "SendMessageUploadRoundAction": "Sending Round Video",
-        "SendMessageRecordVideoAction": "Recording Video",
-        "SendMessageRecordAudioAction": "Recording Voice",
-        "SendMessageRecordRoundAction": "Recording Round Video",
-    }
-    if action not in actions: return
+    if event.user_id == event.client.me.id or event.action not in ACTIONS: return
     lists = event.client.DB.get_key("SPECTOR_ACTION") or []
     if event.user_id in lists:
-        info = await event.client.get_entity(event.user_id)
-        mention = client.functions.mention(info)
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        where = "In Your Pv" if isinstance(event.original_update, types.UpdateUser) else "In A Chat"
-        text = client.getstrings(STRINGS)["specaction"].format(mention, event.user_id, actions[action], where, time)
-        await client.bot.send_message(event.client.REALM, text)
-        
-@client.on(events.MessageRead)
-async def readpvspec(event):
-    if event.chat_id == event.client.me.id or not event.is_private: return
-    userid = event.original_update.peer.user_id
-    lists = event.client.DB.get_key("SPECTOR_READ_PV") or []
-    if userid in lists:
-        info = await event.client.get_entity(userid)
-        mention = client.functions.mention(info)
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        text = client.getstrings(STRINGS)["specreadpv"].format(mention, userid, time)
-        await client.bot.send_message(event.client.REALM, text)
-        
-@client.on(events.ChatAction)
+        mention = await mention_of(event.client, event.user_id)
+        where = "In Your Pv" if event.chat_id > 0 else "In A Chat"
+        text = client.getstrings(STRINGS)["specaction"].format(mention, event.user_id, ACTIONS[event.action], where, now())
+        await notify(text)
+
+
+@client.ChatAction()
 async def joingroupspec(event):
-    if not event.user_joined and not event.added_by: return
-    userid = (await event.get_user()).id
+    if not event.user_joined: return
+    userid = event.user_id
     if userid == event.client.me.id: return
     lists = event.client.DB.get_key("SPECTOR_JOIN_GROUPS") or []
     if userid in lists:
-        info = await event.client.get_entity(userid)
-        mention = client.functions.mention(info)
+        mention = await mention_of(event.client, userid)
         chat = await event.get_chat()
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        text = client.getstrings(STRINGS)["specjoingroup"].format(mention, userid, chat.title, chat.id, time)
-        await client.bot.send_message(event.client.REALM, text)
-        
-@client.on(events.ChatAction)
+        text = client.getstrings(STRINGS)["specjoingroup"].format(mention, userid, chat.title, chat.id, now())
+        await notify(text)
+
+
+@client.ChatAction()
 async def leavegroupspec(event):
     if not event.user_left and not event.user_kicked: return
-    userid = (await event.get_user()).id
+    userid = event.user_id
     if userid == event.client.me.id: return
     lists = event.client.DB.get_key("SPECTOR_LEAVE_GROUPS") or []
     if userid in lists:
-        info = await event.client.get_entity(userid)
-        mention = client.functions.mention(info)
+        mention = await mention_of(event.client, userid)
         chat = await event.get_chat()
-        localtime = datetime.datetime.now()
-        time = localtime.strftime("%H:%M:%S")
-        text = client.getstrings(STRINGS)["specleavegroup"].format(mention, userid, chat.title, chat.id, time)
-        await client.bot.send_message(event.client.REALM, text)
+        text = client.getstrings(STRINGS)["specleavegroup"].format(mention, userid, chat.title, chat.id, now())
+        await notify(text)

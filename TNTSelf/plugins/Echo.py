@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from TNTSelf.compat import Button
 import asyncio, random
 import os
 
@@ -107,8 +107,7 @@ async def echofosh(event):
     sleep = event.client.DB.get_key("ECHO_SLEEP") or 0
     if ("All" in Echos[userid]) or ("Groups" in Echos[userid] and event.is_group) or ("Pvs" in Echos[userid] and event.is_private) or (str(event.chat_id) in Echos[userid]):
         await asyncio.sleep(int(sleep))
-        getmsg = await event.client.get_messages(event.chat_id, ids=event.id)
-        await event.respond(getmsg)
+        await event.client.send_copy(event.chat_id, event)
 
 @client.Inline(pattern="addecho\\:(.*)\\:(.*)")
 async def inlineecho(event):

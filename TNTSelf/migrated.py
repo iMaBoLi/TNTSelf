@@ -61,4 +61,11 @@ MIGRATED_PLUGINS = [
     "Spotify",
     "ConvertVideo",
     "Lists",
+    "ManageTime",
+    "NameTime",
+    "BioTime",
+    "Echo",
+    "Enemy",
+    "Spector",
+    "Quicks",
 ]

@@ -3,7 +3,7 @@ import random
 import time
 from zoneinfo import ZoneInfo
 
-from telethon import errors, functions
+from pyrogram.errors import FloodWait
 
 from TNTSelf import client
 from .Variebels import add_items, now_in
@@ -134,7 +134,7 @@ def split_name(text):
 
 
 def bio_limit(sinclient):
-    return BIO_LIMIT_PREMIUM if getattr(getattr(sinclient, "me", None), "premium", False) else BIO_LIMIT
+    return BIO_LIMIT_PREMIUM if getattr(getattr(sinclient, "me", None), "is_premium", False) else BIO_LIMIT
 
 
 def too_long(kind, text, sinclient=None):
@@ -170,8 +170,8 @@ async def _capture_original(kind, sinclient, st):
     if kind == "name":
         st["original"] = {"first": me.first_name or "", "last": me.last_name or ""}
     else:
-        full = await sinclient(functions.users.GetFullUserRequest("me"))
-        st["original"] = {"about": full.full_user.about or ""}
+        chat = await sinclient.get_chat("me")
+        st["original"] = {"about": getattr(chat, "bio", None) or ""}
 
 
 async def _apply(kind, sinclient, text):
@@ -179,9 +179,9 @@ async def _apply(kind, sinclient, text):
         first, last = split_name(text)
         if not first:
             raise ValueError("The first name is empty")
-        await sinclient(functions.account.UpdateProfileRequest(first_name=first, last_name=last))
+        await sinclient.update_profile(first_name=first, last_name=last)
     else:
-        await sinclient(functions.account.UpdateProfileRequest(about=text[:bio_limit(sinclient)]))
+        await sinclient.update_profile(bio=text[:bio_limit(sinclient)])
 
 
 async def update_account(kind, uid, sinclient, force=False):
@@ -214,11 +214,11 @@ async def update_account(kind, uid, sinclient, force=False):
     try:
         await _capture_original(kind, sinclient, st)
         await _apply(kind, sinclient, text)
-    except errors.FloodWaitError as exc:
-        st["flood_until"] = now + int(exc.seconds) + 5
-        st["error"] = f"Flood wait {exc.seconds}s"
+    except FloodWait as exc:
+        st["flood_until"] = now + int(exc.value) + 5
+        st["error"] = f"Flood wait {exc.value}s"
         save_cfg(db, cfg)
-        return "flood", str(exc.seconds)
+        return "flood", str(exc.value)
     except Exception as exc:
         st["error"] = f"{type(exc).__name__}: {str(exc)[:80]}"
         st["next"] = now + interval * 60 - 3
@@ -421,10 +421,10 @@ async def restore(event, kind):
     if not original:
         return None
     if kind == "name":
-        await event.client(functions.account.UpdateProfileRequest(first_name=original["first"], last_name=original["last"]))
+        await event.client.update_profile(first_name=original["first"], last_name=original["last"])
         shown = f"`{original['first']} {original['last']}`".strip()
     else:
-        await event.client(functions.account.UpdateProfileRequest(about=original["about"]))
+        await event.client.update_profile(bio=original["about"])
         shown = f"`{original['about']}`"
     st.update(original=None, last="", next=0)
     save_cfg(db, cfg)
