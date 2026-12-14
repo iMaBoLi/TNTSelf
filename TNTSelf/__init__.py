@@ -61,6 +61,13 @@ client.ADMINS = config.ADMINS
 client.BACKFILES = config.BACKFILES
 client.REALM = config.REALM
 client.LOGS = LOGS
-client.PLUGINS = [f"TNTSelf/plugins/{name}.py" for name in MIGRATED_PLUGINS]
+def _plugin_path(name):
+    for sub in ("", "games/"):
+        if os.path.exists(f"TNTSelf/plugins/{sub}{name}.py"):
+            return f"TNTSelf/plugins/{sub}{name}.py"
+    return f"TNTSelf/plugins/{name}.py"
+
+
+client.PLUGINS = [_plugin_path(name) for name in MIGRATED_PLUGINS]
 client.bot.PLUGINS = sorted(glob.glob("TNTSelf/bot/*.py"))
 client.__version__ = __version__
