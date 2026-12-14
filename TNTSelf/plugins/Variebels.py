@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 from datetime import datetime
 from jdatetime import datetime as jdatetime
 import random
@@ -110,16 +109,15 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         }
         VARS.update(USERVARS)
     if chat and event:
-        if isinstance(chat, types.Channel):
-            info = await event.client(functions.channels.GetFullChannelRequest(chat.id))
-        else:
-            info = await event.client(functions.messages.GetFullChatRequest(chat.id))
-        fullinfo = info.full_chat
+        try:
+            members = (await event.client.get_chat(chat.id)).members_count
+        except Exception:
+            members = getattr(chat, "members_count", None)
         CHATVARS = {
             "CHATTITLE": chat.title,
             "CHATMEN": client.functions.mention(chat),
             "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
-            "USERSCOUNT": getattr(fullinfo, "participants_count", None) or "---",
+            "USERSCOUNT": members or "---",
         }
         VARS.update(CHATVARS)
     if VARS:
