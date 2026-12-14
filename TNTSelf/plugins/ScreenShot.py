@@ -6,6 +6,7 @@ import secrets
 import shlex
 import shutil
 import socket
+import tempfile
 import time
 from urllib.parse import urlsplit
 
@@ -31,6 +32,7 @@ __INFO__ = {
         "{CMD}SSiteSet <Key> <Value>": {
             "Help": "Set defaults. Keys: width, height, scale (1-3), delay (0-15 sec), format (png|jpg), mode (document|photo), dark (on|off), clean (on|off).",
         },
+        "{CMD}SSiteDebug": {"Help": "Self-test: checks that Chromium + chromedriver start and shows the real error if not."},
         "{CMD}SSiteInfo": {"Help": "Show defaults and available options."},
         "{CMD}SSiteReset": {"Help": "Reset the defaults."},
     },
@@ -139,29 +141,47 @@ def _defaults(db):
     return merged
 
 
+def _clean_error(exc):
+    """Selenium errors end in a long native stack trace; keep only the human readable part."""
+    text = getattr(exc, "msg", None) or str(exc)
+    text = text.split("Stacktrace:")[0].split("\n#0 ")[0].strip()
+    return (text or type(exc).__name__)[:400]
+
+
 def _create_driver(opts):
-    options = Options()
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+    profile = tempfile.mkdtemp(prefix="ss-profile-")
+    options = Options()
     if binary:
         options.binary_location = binary
     for argument in (
-        "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
-        "--hide-scrollbars", "--disable-extensions", "--disable-background-networking",
-        "--disable-sync", "--disable-default-apps", "--no-first-run",
+        "--headless=new", "--no-sandbox", "--disable-setuid-sandbox", "--no-zygote", "--disable-dev-shm-usage", "--disable-gpu",
+        "--disable-software-rasterizer", "--hide-scrollbars", "--disable-extensions", "--disable-background-networking",
+        "--disable-sync", "--disable-default-apps", "--no-first-run", "--no-default-browser-check", "--mute-audio",
         "--force-color-profile=srgb", "--font-render-hinting=none", "--lang=en-US",
-        "--disable-blink-features=AutomationControlled",
+        "--disable-blink-features=AutomationControlled", f"--user-data-dir={profile}",
+        f"--window-size={opts['width']},{opts['height']}",
     ):
         options.add_argument(argument)
-    options.add_argument(f"--window-size={opts['width']},{opts['height']}")
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
-    options.add_experimental_option("useAutomationExtension", False)
     options.page_load_strategy = "eager"
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
-    service = Service(executable_path=driver_path) if driver_path else Service()
-    driver = webdriver.Chrome(service=service, options=options)
-    driver.set_page_load_timeout(45)
-    driver.set_script_timeout(20)
-    return driver
+    attempts = []
+    if driver_path and os.path.exists(driver_path):
+        attempts.append(Service(executable_path=driver_path))
+    attempts.append(Service())  # Selenium Manager: finds / downloads a matching driver
+    last = None
+    for service in attempts:
+        try:
+            driver = webdriver.Chrome(service=service, options=options)
+            driver.set_page_load_timeout(45)
+            driver.set_script_timeout(20)
+            driver._ss_profile = profile
+            return driver
+        except Exception as exc:
+            last = exc
+    shutil.rmtree(profile, ignore_errors=True)
+    raise RuntimeError("Could not start the browser: " + _clean_error(last))
 
 
 STEALTH_JS = """
@@ -298,6 +318,7 @@ def _capture(url, output, opts):
                 driver.quit()
             except Exception:
                 pass
+            shutil.rmtree(getattr(driver, "_ss_profile", ""), ignore_errors=True)
 
 
 async def _run(event, text, force=None):
@@ -329,8 +350,8 @@ async def _run(event, text, force=None):
             await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
     except Exception as exc:
-        client.LOGS.warning("Screenshot failed for %s: %s", url, type(exc).__name__)
-        await event.edit(client.getstrings(STRINGS)["invsite"].format(str(exc).replace("`", "'")[-500:] or type(exc).__name__))
+        client.LOGS.warning("Screenshot failed for %s: %s", url, str(exc)[:800])
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(_clean_error(exc).replace("`", "'")))
     finally:
         try:
             if os.path.exists(output):
@@ -340,23 +361,23 @@ async def _run(event, text, force=None):
 
 
 # ---- commands ------------------------------------------------------------------------
-@client.Command(command=r"SSite(Full | )(.*)", limitCmd=60)  # old pattern: SSite <url> / SSiteFull <url>
+@client.Command(command=r"SSite(Full | )(.*)", limitCmd=10)  # old pattern: SSite <url> / SSiteFull <url>
 async def takeshot(event):
     full = "Full" in event.pattern_match.group(1)
     await _run(event, event.pattern_match.group(2).strip(), {"full": True} if full else None)
 
 
-@client.Command(command=r"SSiteMobile (.*)", limitCmd=60)
+@client.Command(command=r"SSiteMobile (.*)", limitCmd=10)
 async def shotmobile(event):
     await _run(event, event.pattern_match.group(1).strip(), {"mobile": True})
 
 
-@client.Command(command=r"SSitePDF (.*)", limitCmd=60)
+@client.Command(command=r"SSitePDF (.*)", limitCmd=10)
 async def shotpdf(event):
     await _run(event, event.pattern_match.group(1).strip(), {"format": "pdf"})
 
 
-@client.Command(command=r"SSiteElement (\S+) (.+)", limitCmd=60)
+@client.Command(command=r"SSiteElement (\S+) (.+)", limitCmd=10)
 async def shotelement(event):
     selector = event.pattern_match.group(2).strip()
     await _run(event, shlex.quote(event.pattern_match.group(1)), {"selector": selector})
@@ -397,3 +418,32 @@ async def shotinfo(event):
 async def shotreset(event):
     event.client.DB.del_key("SS_DEFAULTS")
     await event.edit(client.getstrings(STRINGS)["reset"])
+
+
+@client.Command(command="SSiteDebug")
+async def shotdebug(event):
+    await event.edit("⏳ **Testing the browser...**")
+    binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+    driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
+    lines = ["**🛠 Screenshot self-test**\n",
+             f"**Browser:** `{binary or 'NOT FOUND'}`",
+             f"**Driver:** `{driver_path or 'not set (Selenium Manager)'}`"]
+
+    def test():
+        opts = {"width": 800, "height": 600, "scale": 1, "mobile": False, "dark": False}
+        driver = _create_driver(opts)
+        try:
+            version = driver.capabilities.get("browserVersion")
+            driver.get("data:text/html,<h1>ok</h1>")
+            return version, driver.execute_script("return document.body.innerText")
+        finally:
+            driver.quit()
+            shutil.rmtree(getattr(driver, "_ss_profile", ""), ignore_errors=True)
+    try:
+        async with _CAPTURE_LOCK:
+            version, body = await asyncio.wait_for(asyncio.to_thread(test), 90)
+        lines.append(f"**Chrome:** `{version}`")
+        lines.append("**Result:** ✅ browser works" if body == "ok" else f"**Result:** ⚠️ unexpected page `{body}`")
+    except Exception as exc:
+        lines.append("**Result:** ❌ `" + (_clean_error(exc) if not isinstance(exc, asyncio.TimeoutError) else "timeout") + "`")
+    await event.edit("\n".join(lines)[:4000])
