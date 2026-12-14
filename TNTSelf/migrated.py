@@ -95,4 +95,6 @@ MIGRATED_PLUGINS = [
     "Blacks",
     "AntiForward",
     "AutoDelete",
+    "RPS",
+    "DiceDuel",
 ]
