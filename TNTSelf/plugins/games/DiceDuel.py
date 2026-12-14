@@ -37,13 +37,13 @@ def mention(user_id):
 
 
 def load_games(event):
-    games = event.user.DB.get_key(KEY) or {}
+    games = client.DB.get_key(KEY) or {}
     limit = time.time() - MAX_AGE
     return {key: game for key, game in games.items() if game.get("created", time.time()) >= limit}
 
 
 def save_games(event, games):
-    event.user.DB.set_key(KEY, games)
+    client.DB.set_key(KEY, games)
 
 
 def table(game):
