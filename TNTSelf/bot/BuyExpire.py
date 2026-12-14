@@ -1,4 +1,4 @@
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 from .Menus import back_menu
 from .common import bot_settings

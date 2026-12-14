@@ -157,7 +157,7 @@ def test_nothing_removed_from_baseline():
     # (English only; plugin texts live inside each plugin).
     language_layer = {"TNTSelf/functions/i18n.py"}
     # The manager-bot user management moved into the new admin console (bot/Admin.py).
-    language_layer |= {"TNTSelf/bot/Users.py"}
+    language_layer |= {"TNTSelf/bot/Users.py", "TNTSelf/functions/fasttelethon.py"}
     old["files"] = [f for f in old["files"] if f not in language_layer]
     for section in old.values():
         if isinstance(section, dict):
@@ -187,7 +187,11 @@ def test_nothing_removed_from_baseline():
     ui_rewritten = {"TNTSelf/plugins/Football.py", "TNTSelf/plugins/MainHelp.py", "TNTSelf/plugins/MainManage.py",
                     "TNTSelf/plugins/MainPanel.py", "TNTSelf/plugins/ImageSlicer.py",
                     # Manager-bot UI files rewritten for English-only operation.
-                    "TNTSelf/bot/Help.py", "TNTSelf/bot/Menus.py", "TNTSelf/bot/Settings.py", "TNTSelf/bot/Panel.py"}
+                    "TNTSelf/bot/Help.py", "TNTSelf/bot/Menus.py", "TNTSelf/bot/Settings.py", "TNTSelf/bot/Panel.py",
+                    # Kurigram migration: framework internals were rewritten.
+                    "TNTSelf/Clients.py", "TNTSelf/events/Command.py", "TNTSelf/events/BotCommand.py",
+                    "TNTSelf/events/Callback.py", "TNTSelf/events/Inline.py", "TNTSelf/functions/helper.py",
+                    "TNTSelf/functions/core.py"}
     for sect in ("commands", "callbacks", "bot_commands"):
         for f, pats in old[sect].items():
             if f in merged or (sect != "commands" and f in ui_rewritten):
@@ -208,7 +212,7 @@ def test_nothing_removed_from_baseline():
 def test_smoke_load_all_plugins():
     """Imports every plugin with dummy credentials (needs the project requirements)."""
     import subprocess
-    pytest.importorskip("telethon"); pytest.importorskip("apscheduler"); pytest.importorskip("jdatetime")
+    pytest.importorskip("pyrogram"); pytest.importorskip("apscheduler"); pytest.importorskip("jdatetime")
     r = subprocess.run([sys.executable, "tools/smoke_load.py"], cwd=ROOT, capture_output=True, text=True, timeout=300)
     out = r.stdout
     # image_slicer is a git-only dependency (installed in Docker); tolerate it alone.

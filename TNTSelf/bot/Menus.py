@@ -1,4 +1,4 @@
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 from .common import user_data
 
@@ -61,4 +61,4 @@ def back_menu(user_id=None):
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
-    await event.answer("ℹ️ This button displays status information only.", alert=True)
+    await event.answer("ℹ️ This button displays status information only.", show_alert=True)

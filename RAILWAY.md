@@ -18,7 +18,7 @@ Required variables:
 
 - `API_ID`: Telegram API ID.
 - `API_HASH`: Telegram API hash.
-- `BOT_SESSION`: StringSession for the manager bot.
+- `BOT_TOKEN`: manager bot token from @BotFather (or `BOT_SESSION`: a Pyrogram/Telethon StringSession of the bot).
 - `DATABASE_URL`: Railway PostgreSQL reference.
 - `LOG_GROUP_ID`: Telegram group ID for plugin and runtime error reports.
 

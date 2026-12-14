@@ -1,9 +1,9 @@
-# BOT_SESSION below is a dummy all-zero-key string, not a secret.
+# BOT_TOKEN below is a dummy value, not a secret.
 """Import every plugin with fake credentials and an in-memory SQLite DB.
 Does not connect to Telegram. Prints failures; exit 1 if any."""
 import os, sys, tempfile
 tmp = tempfile.mkdtemp()
-os.environ.update(API_ID="1", API_HASH="x" * 32, BOT_SESSION="1ApWapygBuwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", SESSIONS_JSON="{}",
+os.environ.update(API_ID="1", API_HASH="x" * 32, BOT_TOKEN="123456:dummy-token-not-a-secret", SESSIONS_JSON="{}",
                   SQLITE_PATH=f"{tmp}/s.db", MAINPATH=f"{tmp}/dl/", BACKUP_DIR=f"{tmp}/bk")
 for k in ("DATABASE_URL", "RAILWAY_PROJECT_ID", "RAILWAY_ENVIRONMENT"):
     os.environ.pop(k, None)

@@ -44,7 +44,8 @@ googlesearch-python
 google-genai
 pycryptodome>=3.20,<4
 tenacity>=8.2
-Telethon>=1.40,<2
+kurigram>=2.2.28,<3
+tgcrypto>=1.2
 psycopg2-binary>=2.9,<3
 
 git+https://github.com/yt-dlp/yt-dlp

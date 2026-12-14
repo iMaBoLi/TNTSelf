@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("telethon")
+pytest.importorskip("pyrogram")
 
 ROOT = Path(__file__).resolve().parent.parent
 PKG = ROOT / "TNTSelf"
@@ -78,6 +78,9 @@ def admin(tmp_path, monkeypatch):
     client.BotCommand = lambda **kw: (lambda f: handlers.setdefault(f.__name__, f) or f)
     client.getstrings = lambda s: s
     pkg.client = client
+    for name, rel in (("sessions", "sessions.py"), ("compat", "compat.py"),
+                      ("conversation", "conversation.py"), ("Clients", "Clients.py")):
+        setattr(pkg, name, load(f"TNTSelf.{name}", rel))
     load("TNTSelf.bot", "bot/__init__.py")
     sys.modules["TNTSelf.bot"].__path__ = [str(PKG / "bot")]
     load("TNTSelf.bot.common", "bot/common.py")
@@ -96,7 +99,7 @@ def run(coro):
 
 def call(mod, route):
     event = FakeEvent(route)
-    payload = route.encode()
+    payload = route
 
     class Match:
         @staticmethod

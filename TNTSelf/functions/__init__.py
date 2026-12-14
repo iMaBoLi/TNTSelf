@@ -17,8 +17,6 @@ import time
 import jdatetime
 import random
 from pathlib import Path
-from telethon.extensions.markdown import DEFAULT_DELIMITERS
-from telethon.tl.types import MessageEntityUnderline, MessageEntityBlockquote, MessageEntitySpoiler
 
 
 _USER_AGENTS = None
@@ -62,7 +60,3 @@ def add_vars():
     if hasattr(time, "tzset"):
         time.tzset()
     jdatetime.set_locale("fa_IR")
-
-    DEFAULT_DELIMITERS["///"] = MessageEntityUnderline
-    DEFAULT_DELIMITERS["%%"] = MessageEntityBlockquote
-    DEFAULT_DELIMITERS["||"] = MessageEntitySpoiler

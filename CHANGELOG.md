@@ -1,3 +1,9 @@
+## Unreleased — migration to Kurigram
+
+- The whole framework now runs on [Kurigram](https://github.com/kurigram-org/kurigram) (Pyrogram fork) instead of Telethon: clients (`Clients.py`), event decorators (`events/*`), helpers (`functions/*`), the manager bot (`bot/*`) and a small compatibility layer (`compat.py`: `Button`, `message.edit/respond/reply`, `data_match`, ...) plus a conversation helper (`conversation.py`).
+- New `BOT_TOKEN` variable. `BOT_SESSION` is still accepted. Stored Telethon StringSessions (user and bot) are converted to Pyrogram sessions automatically (`sessions.py`); newly installed sessions are saved in the Pyrogram format.
+- Only the plugins listed in `TNTSelf/migrated.py` are loaded for now (Info, Len, Ping, SelfMode, ShareMe, Time, Userinfo, DeleteMsg, MainHelp). The other plugins still use the Telethon API and are disabled until they are ported; add them to the list after porting.
+
 ## Unreleased — Admin console rewrite
 
 - New `/panel` admin console (`bot/Admin.py`): statistics; paginated/filterable user list with search and export; per-user card (add/remove/set time, ban/unban, message, start/stop/restart self, view sessions, self-DB export, reset, delete); per-self settings browser with one-tap ON/OFF toggles and key view/edit/add/delete.

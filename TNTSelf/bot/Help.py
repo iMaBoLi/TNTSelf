@@ -1,4 +1,4 @@
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 from TNTSelf.plugins.MainHelp import (
     CATEGORY_ICONS, STRINGS as HELP_STRINGS, _category_data, _category_label,
@@ -42,11 +42,11 @@ async def userscallhelp(event):
 
 @client.Callback(data=r"UsersGetCategory:([^:]+)(?::(\d+))?", onlysubs=False)
 async def usersgetcategory(event):
-    category = event.data_match.group(1).decode("utf-8")
-    page = int(event.data_match.group(2).decode("utf-8")) if event.data_match.group(2) else 1
+    category = event.data_match.group(1)
+    page = int(event.data_match.group(2)) if event.data_match.group(2) else 1
     categories = _category_data()
     if category not in categories:
-        return await event.answer(STRINGS["no_category"], alert=True)
+        return await event.answer(STRINGS["no_category"], show_alert=True)
     plugins, page, total = _paginate(categories[category], page)
     buttons = [
         [Button.inline(f"• {name} •", data=f"UsersGetHelp:{name}:{category}") for name in plugins[i:i + 2]]
@@ -66,10 +66,10 @@ async def usersgetcategory(event):
 
 @client.Callback(data=r"UsersGetHelp:([^:]+):(.+)", onlysubs=False)
 async def usersplugin(event):
-    plugin = event.data_match.group(1).decode("utf-8")
-    category = event.data_match.group(2).decode("utf-8")
+    plugin = event.data_match.group(1)
+    category = event.data_match.group(2)
     if plugin not in client.HELP:
-        return await event.answer(STRINGS["no_plugin"], alert=True)
+        return await event.answer(STRINGS["no_plugin"], show_alert=True)
     text = _plugin_page(plugin, _category_data(), 1)[0]
     buttons = [[
         Button.inline(STRINGS["back"], data=f"UsersGetCategory:{category}:1"),

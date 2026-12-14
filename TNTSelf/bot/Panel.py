@@ -1,4 +1,4 @@
-from telethon import Button
+from TNTSelf.compat import Button
 
 from TNTSelf import client
 

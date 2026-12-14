@@ -3,7 +3,8 @@ from __future__ import annotations
 import math
 import re
 from difflib import get_close_matches
-from telethon import Button
+from TNTSelf.compat import Button
+from pyrogram.types import InlineQueryResultArticle, InputTextMessageContent, InlineKeyboardMarkup
 from TNTSelf import client
 from .Variebels import VARIEBELS
 
@@ -453,6 +454,15 @@ def _search_text(query, matches):
     prompt = _t("search_empty")
     return f"{title}\n\n{query}\n\n" + _t("match_count", count=len(matches)) if matches else f"{title}\n\n{prompt}"
 
+def _article(title, text, buttons=None, description=None):
+    from TNTSelf.compat import markup
+    return InlineQueryResultArticle(
+        title=title, description=description,
+        input_message_content=InputTextMessageContent(text),
+        reply_markup=markup(buttons),
+    )
+
+
 @client.Command(command=r"Help ?(.*)?")
 async def help(event):
     query = (event.pattern_match.group(1) or "").strip()
@@ -502,10 +512,10 @@ async def help(event):
         return
     await event.edit(_t("wait"))
     try:
-        result = await event.client.inline_query(client.bot.me.username, "Help")
-        if not result:
+        result = await event.client.get_inline_bot_results(client.bot.me.username, "Help")
+        if not result or not result.results:
             return await event.edit(_t("unavailable"))
-        await result[0].click(event.chat_id)
+        await event.client.send_inline_bot_result(event.chat_id, result.query_id, result.results[0].id)
         await event.delete()
     except Exception as exc:
         await event.edit(_t("open_error") + str(exc)[:160])
@@ -513,8 +523,7 @@ async def help(event):
 @client.Inline(pattern=r"^Help$")
 async def inlinehelp(event):
     categories = _category_data()
-    mention = client.functions.mention(getattr(getattr(event.client, "user", None), "me", None))
-    await event.answer([event.builder.article("TNT SELF · Help Center", text=_home_text(event, categories), buttons=_home_buttons(event, categories))])
+    await event.answer([_article("TNT SELF · Help Center", _home_text(event, categories), _home_buttons(event, categories))], cache_time=0)
 
 @client.Callback(data=r"^Help$")
 async def callhelp(event):
@@ -523,11 +532,11 @@ async def callhelp(event):
 
 @client.Callback(data=r"GetCategory:([^:]+):(\d+)")
 async def getcategory(event):
-    category = event.data_match.group(1).decode("utf-8")
-    page = int(event.data_match.group(2).decode("utf-8"))
+    category = event.data_match.group(1)
+    page = int(event.data_match.group(2))
     categories = _category_data()
     if category not in categories:
-        return await event.answer(_t("category_missing"), alert=True)
+        return await event.answer(_t("category_missing"), show_alert=True)
     plugins, page, total = _paginate(categories[category], page)
     label = _category_label(category)
     rows_text = [f"• **{name}** — {_one_line(client.HELP.get(name))}" for name in plugins]
@@ -550,30 +559,30 @@ async def getcategory(event):
 
 @client.Callback(data=r"^GetHelp:([^:]+):([^:]+):(\d+)$")
 async def getplugin(event):
-    plugin = event.data_match.group(1).decode("utf-8")
-    category = event.data_match.group(2).decode("utf-8")
-    return_page = int(event.data_match.group(3).decode("utf-8"))
+    plugin = event.data_match.group(1)
+    category = event.data_match.group(2)
+    return_page = int(event.data_match.group(3))
     categories = _category_data()
     if plugin not in client.HELP:
-        return await event.answer(_t("plugin_help_missing"), alert=True)
+        return await event.answer(_t("plugin_help_missing"), show_alert=True)
     _push_recent(event, plugin)
     text, page, total = _plugin_page(plugin, categories, 1, event)
     await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
 
 @client.Callback(data=r"^GetHelpPage:([^:]+):([^:]+):(\d+):(\d+)$")
 async def getplugin_page(event):
-    plugin = event.data_match.group(1).decode("utf-8")
-    category = event.data_match.group(2).decode("utf-8")
-    return_page = int(event.data_match.group(3).decode("utf-8"))
-    number = int(event.data_match.group(4).decode("utf-8"))
+    plugin = event.data_match.group(1)
+    category = event.data_match.group(2)
+    return_page = int(event.data_match.group(3))
+    number = int(event.data_match.group(4))
     if plugin not in client.HELP:
-        return await event.answer(_t("plugin_help_missing"), alert=True)
+        return await event.answer(_t("plugin_help_missing"), show_alert=True)
     text, page, total = _plugin_page(plugin, _category_data(), number, event)
     await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
 
 @client.Callback(data=r"^GetCommands:(\d+)$")
 async def get_all_commands(event):
-    page = max(1, int(event.data_match.group(1).decode("utf-8")))
+    page = max(1, int(event.data_match.group(1)))
     commands = sorted(_all_commands(), key=lambda item: (item[0].casefold(), item[1].casefold()))
     size = 12
     total = max(1, math.ceil(len(commands) / size))
@@ -618,10 +627,10 @@ async def inline_help_search(event):
     for index, plugin in enumerate(matches):
         info = client.HELP.get(plugin) or {}
         text = _plugin_text(plugin, categories)
-        results.append(event.builder.article(plugin, description=_meta(info, "Help")[:90], text=text,
-                                             buttons=[[Button.inline(_t("home_button"), data="Help")]]))
+        results.append(_article(plugin, text, [[Button.inline(_t("home_button"), data="Help")]],
+                                description=_meta(info, "Help")[:90]))
     if not results:
-        results.append(event.builder.article(_t("inline_none"), text=_t("inline_none")))
+        results.append(_article(_t("inline_none"), _t("inline_none")))
     await event.answer(results, cache_time=0)
 
 @client.Callback(data=r"^HelpFavs$")
@@ -642,7 +651,7 @@ async def help_stats(event):
 
 @client.Callback(data=r"^HelpFav:([^:]+):([^:]+):(\d+)$")
 async def help_toggle_favorite(event):
-    plugin = event.data_match.group(1).decode("utf-8")
+    plugin = event.data_match.group(1)
     favs = _favorites(event)
     if plugin in favs:
         favs.remove(plugin)
@@ -652,7 +661,7 @@ async def help_toggle_favorite(event):
         note = _t("fav_added")
     _set_favorites(event, favs)
     await event.answer(note)
-    category = event.data_match.group(2).decode("utf-8")
-    page = event.data_match.group(3).decode("utf-8")
+    category = event.data_match.group(2)
+    page = event.data_match.group(3)
     text, number, total = _plugin_page(plugin, _category_data(), 1, event)
     await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, int(page), number, total))

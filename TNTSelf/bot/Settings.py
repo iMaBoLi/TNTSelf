@@ -1,4 +1,4 @@
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 from .Menus import setting_menu
 
@@ -17,16 +17,16 @@ def _allowed(event, user_id):
 
 @client.BotCommand(pattern=r"/setting")
 async def settingpanel(event):
-    user = await event.get_sender()
+    user = event.from_user
     greeting = STRINGS["settings_title"].format(name=client.functions.mention(user))
     await event.reply(greeting, buttons=setting_menu(user.id))
 
 
 @client.Callback(data=r"SetRegion:(\d+)", onlysubs=False)
 async def setregion(event):
-    user_id = int(event.data_match.group(1).decode("utf-8"))
+    user_id = int(event.data_match.group(1))
     if not _allowed(event, user_id):
-        return await event.answer(STRINGS["denied"], alert=True)
+        return await event.answer(STRINGS["denied"], show_alert=True)
     settings = client.DB.get_key(f"SETTING_{user_id}") or {}
     current = settings.get("DEFAULT_REGION", "---")
     buttons = []
@@ -40,13 +40,13 @@ async def setregion(event):
 
 @client.Callback(data=r"SetDRegion:(\d+):(.+)", onlysubs=False)
 async def setdefaultregion(event):
-    user_id = int(event.data_match.group(1).decode("utf-8"))
-    region = event.data_match.group(2).decode("utf-8")
+    user_id = int(event.data_match.group(1))
+    region = event.data_match.group(2)
     if not _allowed(event, user_id):
-        return await event.answer(STRINGS["denied"], alert=True)
+        return await event.answer(STRINGS["denied"], show_alert=True)
     timezone = client.functions.REGIONS.get(region)
     if not timezone:
-        return await event.answer("Invalid time zone.", alert=True)
+        return await event.answer("Invalid time zone.", show_alert=True)
     settings = client.DB.get_key(f"SETTING_{user_id}") or {}
     settings["DEFAULT_REGION"] = timezone
     client.DB.set_key(f"SETTING_{user_id}", settings)

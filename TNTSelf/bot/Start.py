@@ -1,7 +1,10 @@
 import time
 
-from telethon import Button, events, types
-from TNTSelf import client
+from pyrogram import filters
+from pyrogram.handlers import MessageHandler
+
+from TNTSelf import client, conversation
+from TNTSelf.compat import Button, markup
 from .Menus import main_menu
 from .common import user_data, bot_settings, is_admin, audit
 
@@ -19,11 +22,7 @@ STRINGS = {
 
 
 def _phone_keyboard(user_id=None):
-    return [[Button.request_phone(
-        STRINGS["share"],
-        resize=True,
-        single_use=True,
-    )]]
+    return [[Button.request_phone(STRINGS["share"])]]
 
 
 def _welcome(user):
@@ -50,7 +49,9 @@ async def startbot(event):
     await event.respond(_welcome(user), buttons=main_menu(user.id))
 
 
-async def _verify_shared_contact(event):
+async def _verify_shared_contact(app, event):
+    if conversation.waiting(event.chat_id, event.sender_id):
+        return
     if not event.is_private or event.out or not event.sender_id:
         return
     user_id = int(event.sender_id)
@@ -58,8 +59,8 @@ async def _verify_shared_contact(event):
     if data.get("PhoneVerified") and data.get("Phone"):
         return
 
-    media = getattr(event.message, "media", None)
-    if not isinstance(media, types.MessageMediaContact):
+    contact = event.contact
+    if contact is None:
         raw = (event.raw_text or "").strip()
         if raw and not raw.startswith("/"):
             await event.reply(
@@ -68,7 +69,6 @@ async def _verify_shared_contact(event):
             )
         return
 
-    contact = media
     if contact.user_id != user_id:
         await event.reply(
             STRINGS["phone_wrong"],
@@ -107,18 +107,17 @@ async def _verify_shared_contact(event):
     await client.bot.send_message(
         user_id,
         STRINGS["phone_saved"],
-        buttons=Button.clear(),
+        reply_markup=Button.clear(),
     )
     await client.bot.send_message(
         user_id,
         _welcome(user),
-        buttons=main_menu(user_id),
+        reply_markup=markup(main_menu(user_id)),
     )
 
 
-client.bot.add_event_handler(
-    _verify_shared_contact,
-    events.NewMessage(incoming=True),
+client.add_bot_handler(
+    MessageHandler(_verify_shared_contact, filters.private & filters.incoming & ~filters.regex(r"^/"))
 )
 
 

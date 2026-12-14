@@ -56,7 +56,8 @@ Create a `.env` file from `.env.example` and configure:
 |---|---:|---|
 | `API_ID` | Yes | Telegram API ID |
 | `API_HASH` | Yes | Telegram API hash |
-| `BOT_SESSION` | Yes | Manager bot Telethon StringSession |
+| `BOT_TOKEN` | Yes* | Manager bot token from @BotFather (preferred) |
+| `BOT_SESSION` | Yes* | Alternative to `BOT_TOKEN`: a Pyrogram or Telethon StringSession of the bot |
 | `DATABASE_URL` | Production | PostgreSQL connection URL |
 | `LOG_GROUP_ID` | Recommended | Private group for startup/runtime errors |
 | `SESSIONS_JSON` | No | Optional initial user sessions as a JSON object |
@@ -70,7 +71,7 @@ Create a `.env` file from `.env.example` and configure:
 Example initial sessions value:
 
 ```json
-{"User-123456789":"YOUR_TELETHON_STRING_SESSION"}
+{"User-123456789":"YOUR_STRING_SESSION"}
 ```
 
 New sessions installed through the manager bot are saved in PostgreSQL automatically and restored when the service restarts. You do not need to update `SESSIONS_JSON` after each installation.

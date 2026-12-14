@@ -6,11 +6,13 @@ from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from telethon import TelegramClient
-from telethon.sessions import StringSession
+from pyrogram import Client, enums
 
-from TNTSelf import config
+from TNTSelf import config, compat  # noqa: F401  (compat installs the Kurigram helpers)
+from TNTSelf import conversation
 from TNTSelf.Clients import MultiClients
+from TNTSelf.migrated import MIGRATED_PLUGINS
+from TNTSelf.sessions import to_pyrogram
 
 _VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
 try:
@@ -36,12 +38,21 @@ asyncio.set_event_loop(loop)
 config.validate()
 
 client = MultiClients(sessions=config.SESSIONS, logger=LOGS, loop=loop)
-client.bot = TelegramClient(
-    StringSession(config.BOT_SESSION),
-    config.APIID,
-    config.APIHASH,
-    loop=loop,
+_bot_options = dict(
+    api_id=config.APIID,
+    api_hash=config.APIHASH,
+    in_memory=True,
+    parse_mode=enums.ParseMode.MARKDOWN,
+    workers=64,   # prompts keep a worker busy while they wait for an answer
+    skip_updates=True,
 )
+if config.BOT_TOKEN:
+    client.bot = Client("tntbot", bot_token=config.BOT_TOKEN, **_bot_options)
+else:
+    client.bot = Client(
+        "tntbot", session_string=to_pyrogram(config.BOT_SESSION, config.APIID, is_bot=True), **_bot_options
+    )
+conversation.install(client.bot)
 
 client.LOOP = loop
 client.scheduler = AsyncIOScheduler(event_loop=loop, timezone="Asia/Tehran")
@@ -50,7 +61,6 @@ client.ADMINS = config.ADMINS
 client.BACKFILES = config.BACKFILES
 client.REALM = config.REALM
 client.LOGS = LOGS
-client.PLUGINS = sorted(glob.glob("TNTSelf/plugins/*.py"))
-client.PLUGINS += sorted(glob.glob("TNTSelf/plugins/games/*.py"))
+client.PLUGINS = [f"TNTSelf/plugins/{name}.py" for name in MIGRATED_PLUGINS]
 client.bot.PLUGINS = sorted(glob.glob("TNTSelf/bot/*.py"))
 client.__version__ = __version__

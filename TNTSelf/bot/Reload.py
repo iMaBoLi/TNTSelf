@@ -7,16 +7,9 @@ from TNTSelf import client, config
 
 async def reload_plugins():
     """Re-register bot and userbot handlers after safely rebuilding modules."""
-    for telegram_client in [client.bot, *client.clients.values()]:
-        if not telegram_client:
-            continue
-        for handler, _ in list(telegram_client.list_event_handlers()):
-            telegram_client.remove_event_handler(handler)
-
+    client.clear_handlers()
     client.HELP.clear()
     client.COMMANDS.clear()
-    client._command_handlers.clear()
-    client._event_handlers.clear()
 
     prefixes = ("TNTSelf.events", "TNTSelf.functions", "TNTSelf.plugins", "TNTSelf.bot")
     for module_name in list(sys.modules):

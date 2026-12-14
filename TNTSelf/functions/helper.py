@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import types, Button
+from pyrogram import enums
+from pyrogram.types import Chat, Message, User
 import asyncio
 import time
 import math
@@ -7,48 +8,20 @@ import random
 import os
 
 
-_original_button_inline = Button.inline
-
-
-def buttoninline(text, data=None, color=""):
-    """Build inline buttons with Telegram's 64-byte callback data limit enforced."""
-    if data is None:
-        data = text.encode("utf-8")
-    elif not isinstance(data, (bytes, bytearray, memoryview)):
-        data = str(data).encode("utf-8")
-    else:
-        data = bytes(data)
-    if len(data) > 64:
-        raise ValueError("Callback data cannot exceed Telegram's 64-byte limit")
-    # Telethon 1.x exposes button construction through its public factory.
-    return _original_button_inline(text, data=data)
-
-
-Button.inline = buttoninline
-
-_original_button_url = Button.url
-_original_request_phone = Button.request_phone
-
-
-def buttonurl(text, *args, **kwargs):
-    return _original_button_url(text, *args, **kwargs)
-
-
-def buttonrequestphone(text, *args, **kwargs):
-    return _original_request_phone(text, *args, **kwargs)
-
-
-Button.url = buttonurl
-Button.request_phone = buttonrequestphone
+def _file_name(message):
+    if not message:
+        return None
+    for kind in ("document", "video", "audio", "animation", "voice", "video_note", "sticker"):
+        media = getattr(message, kind, None)
+        if media is not None:
+            return getattr(media, "file_name", None)
+    return None
 
 
 def progress(event, download=False, upload=False, filename=None):
     started = time.time()
     if download and not filename:
-        media = getattr(event, "file", None)
-        filename = getattr(media, "name", None)
-        if not filename and getattr(event, "reply_message", None):
-            filename = getattr(getattr(event.reply_message, "file", None), "name", None)
+        filename = _file_name(event) or _file_name(getattr(event, "reply_message", None))
 
     async def callback(current, total):
         await create_progress(
@@ -58,7 +31,7 @@ def progress(event, download=False, upload=False, filename=None):
     return callback
 
 
-setattr(types.Message, "progress", progress)
+setattr(Message, "progress", progress)
 setattr(client, "progress", progress)
 
 
@@ -101,7 +74,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
         client.LOGS.debug("Progress message edit failed", exc_info=True)
 
 
-setattr(types.Message, "create_progress", create_progress)
+setattr(Message, "create_progress", create_progress)
 setattr(client, "create_progress", create_progress)
 
 
@@ -112,7 +85,7 @@ async def getuserid(event, number=1):
         inputid = int(match) if match.lstrip("-").isdigit() else match
         try:
             userinfo = await event.client.get_entity(inputid)
-            return int(userinfo.id) if isinstance(userinfo, types.User) else 0
+            return int(userinfo.id) if isinstance(userinfo, User) else 0
         except Exception:
             return 0
     reply = getattr(event, "reply_message", None)
@@ -127,10 +100,10 @@ async def getchatid(event, number=1):
     inputs = (getattr(event, "text", "") or "").split()
     if len(inputs) > number:
         match = inputs[number]
-        inputid = int(match.replace("-100", "", 1)) if match.lstrip("-").isdigit() else match
+        inputid = int(match) if match.lstrip("-").isdigit() else match
         try:
             chatinfo = await event.client.get_entity(inputid)
-            if isinstance(chatinfo, (types.Channel, types.Chat)):
+            if isinstance(chatinfo, Chat) and chatinfo.type != enums.ChatType.PRIVATE:
                 return int(chatinfo.id)
         except Exception:
             return 0
@@ -141,12 +114,12 @@ async def getchatid(event, number=1):
 
 def mention(info, custom=None, userid=True):
     if custom is None:
-        if isinstance(info, types.User):
-            custom = " ".join(part for part in (info.first_name, info.last_name) if part)
+        if isinstance(info, User):
+            custom = " ".join(part for part in (info.first_name, info.last_name) if part) or str(info.id)
         else:
             custom = getattr(info, "title", None) or str(getattr(info, "id", ""))
     custom = str(custom).replace("[", "").replace("]", "")
-    if isinstance(info, types.User):
+    if isinstance(info, User):
         target = f"@{info.username}" if info.username else f"tg://user?id={info.id}"
         return f"[{custom}]({target})"
     if getattr(info, "username", None):
@@ -157,29 +130,25 @@ def mention(info, custom=None, userid=True):
 
 
 def mediatype(event):
-    if not event or not getattr(event, "file", None):
+    if not event or not getattr(event, "media", None):
         return None
     if event.photo:
         return "JPG Photo"
+    if event.video_note:
+        return "VideoNote"
+    if event.animation:
+        return "Gif"
     if event.video:
-        if event.video_note:
-            return "VideoNote"
-        if event.gif or event.file.mime_type == "image/gif":
-            return "Gif"
-        if event.file.mime_type == "video/webm":
-            return "VSticker"
-        return "Video"
+        return "VSticker" if event.video.mime_type == "video/webm" else "Video"
     if event.voice:
         return "Voice"
     if event.audio:
         return "Music"
     if event.sticker:
-        if event.file.mime_type == "image/webp":
-            return "Sticker"
-        if event.file.mime_type == "application/x-tgsticker":
-            return "ASticker"
+        if event.sticker.is_video:
+            return "VSticker"
+        return "ASticker" if event.sticker.is_animated else "Sticker"
     if event.document:
-        mimetype = event.file.mime_type
         types_map = {
             "image/jpeg": "JPG Photo", "image/png": "PNG Photo",
             "video/x-matroska": "MKV Video", "font/ttf": "TTF File",
@@ -187,16 +156,16 @@ def mediatype(event):
             "application/pdf": "PDF File",
             "application/vnd.android.package-archive": "APP File",
         }
-        return types_map.get(mimetype, "File")
+        return types_map.get(event.document.mime_type, "File")
     return "File"
 
 
-setattr(types.Message, "mediatype", mediatype)
+setattr(Message, "mediatype", mediatype)
 
 
 async def save(event):
-    forwarded = await event.forward_to(event.client.BACKUP)
+    forwarded = await event.forward(event.client.BACKUP)
     return {"chat_id": event.client.BACKUP, "msg_id": forwarded.id}
 
 
-setattr(types.Message, "save", save)
+setattr(Message, "save", save)
