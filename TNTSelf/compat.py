@@ -343,16 +343,20 @@ async def _cb_edit(self, text=None, buttons=None, parse_mode=None, link_preview=
     mode = _parse_mode(parse_mode)
     if mode is not None:
         kwargs["parse_mode"] = mode
-    target = {"inline_message_id": self.inline_message_id} if self.inline_message_id else \
-        {"chat_id": self.message.chat.id, "message_id": self.message.id}
     app = self._client
+    inline_id = self.inline_message_id
+    target = {"chat_id": self.message.chat.id, "message_id": self.message.id} if not inline_id else {}
     if text is None:
+        if inline_id:
+            return await app.edit_inline_reply_markup(inline_id, reply_markup=kwargs["reply_markup"])
         return await app.edit_message_reply_markup(reply_markup=kwargs["reply_markup"], **target)
     if self.message is not None and self.message.media and not self.message.web_page:
         return await app.edit_message_caption(caption=text, **kwargs, **target)
     preview = _preview(link_preview)
     if preview is not None:
         kwargs["link_preview_options"] = preview
+    if inline_id:
+        return await app.edit_inline_text(inline_id, text, **kwargs)
     return await app.edit_message_text(text=text, **kwargs, **target, **extra)
 
 
