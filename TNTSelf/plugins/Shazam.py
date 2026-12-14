@@ -32,13 +32,19 @@ async def searchshazam(event):
             return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
         callback = event.progress(download=True)
         file_path = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
-
-        shazam = Shazam()
-        out = await shazam.recognize(file_path)
-        open("file.txt", "w").write(str(out))
-        await event.reply(file="file.txt")
-
-        os.remove(file_path)
+        try:
+            out = await Shazam().recognize(file_path)
+        finally:
+            os.remove(file_path)
+        track = out.get("track") if isinstance(out, dict) else None
+        if not track:
+            return await event.edit(client.getstrings(STRINGS)["notfound"])
+        caption = client.getstrings(STRINGS)["caption"].format(track.get("title", "-"), track.get("subtitle", "-"))
+        cover = (track.get("images") or {}).get("coverart")
+        if cover:
+            await event.client.send_file(event.chat_id, cover, caption=caption, reply_to=event.reply_message.id)
+        else:
+            await event.client.send_message(event.chat_id, caption, reply_to_message_id=event.reply_message.id)
         await event.delete()
     else:
         return await event.edit(reply)

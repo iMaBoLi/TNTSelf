@@ -98,7 +98,7 @@ async def unzip(event):
     await event.edit(client.STRINGS["wait"])
     if not await common(event):
         return
-    event.client.loop.create_task(unzipfile(event))
+    asyncio.create_task(unzipfile(event))
 
 
 @client.Command(command="UnzipPass (.+)")
@@ -106,7 +106,7 @@ async def unzippass(event):
     await event.edit(client.STRINGS["wait"])
     if not await common(event):
         return
-    event.client.loop.create_task(unzipfile(event, event.pattern_match.group(1).strip()))
+    asyncio.create_task(unzipfile(event, event.pattern_match.group(1).strip()))
 
 
 @client.Command(command="UnzipMedia")
@@ -114,7 +114,7 @@ async def unzipmedia(event):
     await event.edit(client.STRINGS["wait"])
     if not await common(event):
         return
-    event.client.loop.create_task(unzipfile(event, "", media=True))
+    asyncio.create_task(unzipfile(event, "", media=True))
 
 
 @client.Command(command="UnzipList")
@@ -122,7 +122,7 @@ async def unziplist(event):
     await event.edit(client.STRINGS["wait"])
     if not await common(event):
         return
-    zfile = await event.client.fast.download(event.reply_message, progress_callback=event.progress(download=True))
+    zfile = await event.reply_message.download_media(event.client.PATH, progress_callback=event.progress(download=True))
     try:
         with ZipFile(zfile) as zipobj:
             infos = [info for info in zipobj.infolist() if not info.is_dir()]
@@ -139,7 +139,7 @@ async def unziplist(event):
 
 
 async def unzipfile(event, password="", media=False):
-    zfile = await event.client.fast.download(event.reply_message, progress_callback=event.progress(download=True))
+    zfile = await event.reply_message.download_media(event.client.PATH, progress_callback=event.progress(download=True))
     zippath = event.client.PATH + secrets.token_hex(nbytes=3) + "/"
     os.makedirs(zippath, exist_ok=True)
     try:
@@ -162,7 +162,7 @@ async def unzipfile(event, password="", media=False):
             nfile = file.replace(zippath, "")
             caption = client.getstrings(STRINGS)["caption"].format(nfile)
             as_media = media and os.path.splitext(file)[1].lower() in MEDIA_EXT
-            upfile = await event.client.fast.upload(file, progress_callback=event.progress(upload=True))
+            upfile = await event.client.upload_file(file, progress_callback=event.progress(upload=True))
             await event.client.send_file(event.chat_id, upfile, caption=caption, force_document=not as_media)
             sent += 1
             await asyncio.sleep(0.5)

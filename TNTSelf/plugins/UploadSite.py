@@ -162,7 +162,7 @@ async def do_upload(event, uploadsite):
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(max(v[1] for v in SITES.values()))))
 
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     errors = []
     try:
         for index, site in enumerate(queue):

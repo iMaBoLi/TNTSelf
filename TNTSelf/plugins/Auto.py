@@ -143,7 +143,9 @@ async def getauto(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
+    if not getmsg or getattr(getmsg, "empty", False):
+        return await event.edit(client.getstrings(STRINGS)["notsave"])
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
     
 @client.Command(command="SetAutoSleep (\\d*)")
@@ -155,23 +157,32 @@ async def setautosleep(event):
     event.client.DB.set_key("AUTO_SLEEP", sleep)
     await event.edit(client.getstrings(STRINGS)["setsleep"].format(minsleep))
 
+def _markdown(message):
+    """Text or caption of a saved message, keeping its formatting."""
+    value = message.text or message.caption or ""
+    return getattr(value, "markdown", value)
+
 async def autosender():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         amode = sinclient.DB.get_key("AUTO_MODE") or "OFF"
         achats = sinclient.DB.get_key("AUTO_CHATS") or []
         amessage = sinclient.DB.get_key("AUTO_MESSAGE") or {}
-        if not amessage: return
-        if amode == "ON":
-            for chatid in achats:
-                ltime = achats[chatid]
-                sleep = sinclient.DB.get_key("AUTO_SLEEP") or 600
-                if time.time() >= (ltime + int(sleep)):
-                    getmsg = await sinclient.get_messages(int(amessage["chat_id"]), ids=int(amessage["msg_id"]))
-                    getmsg.text = await add_items(getmsg.text, time=True, event=getmsg, chat=getmsg.chat)
-                    await sinclient.send_message(chatid, getmsg)
-                    achats[chatid] = time.time()
-                    sinclient.DB.set_key("AUTO_CHATS", achats)
-                    await asyncio.sleep(0.5)
+        if not amessage or amode != "ON": continue
+        for chatid in list(achats):
+            ltime = achats[chatid]
+            sleep = sinclient.DB.get_key("AUTO_SLEEP") or 600
+            if time.time() < (ltime + int(sleep)): continue
+            try:
+                getmsg = await sinclient.get_messages(int(amessage["chat_id"]), ids=int(amessage["msg_id"]))
+                if not getmsg or getattr(getmsg, "empty", False): break
+                chat = await sinclient.get_chat(int(chatid))
+                text = await add_items(_markdown(getmsg), time=True, event=getmsg, chat=chat)
+                await sinclient.send_copy(int(chatid), getmsg, text=text)
+            except Exception as error:
+                client.LOGS.warning("Auto send to %s failed: %s", chatid, error)
+            achats[chatid] = time.time()
+            sinclient.DB.set_key("AUTO_CHATS", achats)
+            await asyncio.sleep(0.5)
 
 client.scheduler.add_job(autosender, "cron", minute="*/1")

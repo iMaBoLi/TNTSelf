@@ -1,3 +1,4 @@
+import asyncio
 from TNTSelf import client
 from speechmatics.models import ConnectionSettings
 from speechmatics.batch_client import BatchClient
@@ -48,7 +49,7 @@ async def setspeechkey(event):
 @client.Command(command="SSpeech (.*)", limitCmd=120)
 async def speechtext(event):
     await event.edit(client.STRINGS["wait"])
-    event.client.loop.create_task(speechtotext(event))
+    asyncio.create_task(speechtotext(event))
     
 async def speechtotext(event):
     lang = str(event.pattern_match.group(1))
@@ -60,7 +61,7 @@ async def speechtotext(event):
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["notapi"])
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["converting"].format(lang))
     settings = ConnectionSettings(url="https://asr.api.speechmatics.com/v2", auth_token=apikey)
     config = {
@@ -69,18 +70,22 @@ async def speechtotext(event):
             "language": lang.lower(),
         },
     }
-    with BatchClient(settings) as bclient:
-        try:
+    def transcribe():
+        with BatchClient(settings) as bclient:
             jobid = bclient.submit_job(audio=file, transcription_config=config)
-            transcript = bclient.wait_for_completion(jobid, transcription_format="txt")
-        except HTTPStatusError as error:
-            if error.response.status_code == 401:
-                return await event.edit(client.getstrings(STRINGS)["invkey"])
-            elif error.response.status_code == 400:
-                return await event.edit(client.getstrings(STRINGS)["errortext"].format(error.response.json()['detail']))
-            else:
-                return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
-        except Exception as error:
-            return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
-        await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript))
-    os.remove(file)
+            return bclient.wait_for_completion(jobid, transcription_format="txt")
+
+    try:
+        transcript = await asyncio.to_thread(transcribe)
+    except HTTPStatusError as error:
+        if error.response.status_code == 401:
+            return await event.edit(client.getstrings(STRINGS)["invkey"])
+        elif error.response.status_code == 400:
+            return await event.edit(client.getstrings(STRINGS)["errortext"].format(error.response.json()['detail']))
+        return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
+    except Exception as error:
+        return await event.edit(client.getstrings(STRINGS)["errortext"].format(str(error)))
+    finally:
+        if os.path.exists(file):
+            os.remove(file)
+    await event.edit(client.getstrings(STRINGS)["speechtext"].format(lang, transcript[:3500]))

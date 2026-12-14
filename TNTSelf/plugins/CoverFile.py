@@ -60,15 +60,20 @@ async def addcover(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     cover = event.client.PATH + "Cover.png"
     get = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+    if not get or not get.media:
+        return await event.edit(client.getstrings(STRINGS)["notsave"])
     await get.download_media(cover)
     callback = event.progress(download=True)
-    file = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    file = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     await event.edit(client.getstrings(STRINGS)["adding"])
     caption = client.getstrings(STRINGS)["added"]
     callback = event.progress(upload=True)
-    uploadfile = await event.client.fast.upload(file, progress_callback=callback)
-    await event.client.send_file(event.chat_id, uploadfile, thumb=cover, caption=caption)
-    os.remove(file)
+    try:
+        await event.client.send_file(event.chat_id, file, thumb=cover, caption=caption, progress_callback=callback)
+    finally:
+        for path in (file, cover):
+            if path and os.path.exists(path):
+                os.remove(path)
     await event.delete()
     
 @client.Command(command="GetCover")
@@ -76,9 +81,12 @@ async def getcover(event):
     await event.edit(client.STRINGS["wait"])
     if reply:= event.checkReply(["File", "Video", "Music"]):
         return await event.edit(reply)
-    if not event.reply_message.document.thumbs:
+    reply = event.reply_message
+    media = reply.document or reply.video or reply.audio
+    thumbs = getattr(media, "thumbs", None)
+    if not thumbs:
         return await event.edit(client.getstrings(STRINGS)["notcover"])
-    cover = await event.reply_message.download_media(event.client.PATH, thumb=-1)
-    await event.respond(client.getstrings(STRINGS)["getcover"], file=cover)
+    cover = await event.client.download_media(thumbs[-1].file_id, file_name=event.client.PATH)
+    await event.client.send_file(event.chat_id, cover, caption=client.getstrings(STRINGS)["getcover"])
     os.remove(cover)
     await event.delete()

@@ -44,7 +44,7 @@ async def pdftoimage_convert(event):
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     callback = event.progress(download=True)
-    pdf_path = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    pdf_path = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     doc = fitz.open(pdf_path)
     await event.edit(client.getstrings(STRINGS)["converting"].format(len(doc)))
     images = []
@@ -52,7 +52,7 @@ async def pdftoimage_convert(event):
         page = doc.load_page(page_num)
         mat = fitz.Matrix(7, 7)
         pix = page.get_pixmap(matrix=mat)
-        filename = pdf_path.split(".")[-2]
+        filename = os.path.splitext(os.path.basename(pdf_path))[0]
         imgname = f"PDF_{filename[:8]}_{page_num + 1}.jpg"
         img_path = os.path.join(event.client.PATH, imgname)
         pix.save(img_path)
@@ -83,11 +83,11 @@ async def pdftotext_convert(event):
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     page = int(event.pattern_match.group(1))
     callback = event.progress(download=True)
-    pdf_path = await event.client.fast.download(event.reply_message, progress_callback=callback)
+    pdf_path = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     doc = fitz.open(pdf_path)
-    page = page if page < len(doc) else len(doc)
+    page = min(max(page, 1), len(doc))
     await event.edit(client.getstrings(STRINGS)["extracting"].format(page))
     pagecontent = doc.load_page(page - 1)
     pdftext = pagecontent.get_text()
-    await event.edit(client.getstrings(STRINGS)["extracted"].format(page, pdftext))
+    await event.edit(client.getstrings(STRINGS)["extracted"].format(page, pdftext[:3500]))
     os.remove(pdf_path)
