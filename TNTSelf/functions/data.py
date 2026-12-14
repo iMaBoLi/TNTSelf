@@ -53,6 +53,16 @@ EDITS = {
     "Mention": "Mention",
     "Pre": "```",
     "Quote": ">",
+    "Reverse": "Reverse",
+    "Upper": "Upper",
+    "Lower": "Lower",
+    "Title": "Title",
+    "SmallCaps": "SmallCaps",
+    "Bubble": "Bubble",
+    "Wide": "Wide",
+    "Flip": "Flip",
+    "Spaced": "Spaced",
+    "Dotted": "Dotted",
 }
 
 REGIONS = {

@@ -1,95 +1,238 @@
 import ast
 import math
 import operator
+import re
+
 from TNTSelf.compat import Button
 from TNTSelf import client
 
 __NAME__ = "Calculator"
-__INFO__ = {"Help": "Interactive calculator with safe expression evaluation.", "Commands": {"{CMD}Calc": {"Help": "Open the interactive calculator."}}}
+__INFO__ = {
+    "Help": "Interactive calculator (decimals, %, powers, roots, trig, memory, history) with safe evaluation.",
+    "Commands": {
+        "{CMD}Calc": {"Help": "Open the interactive calculator."},
+        "{CMD}Calc <Expression>": {"Help": "Calculate right in chat, e.g. Calc sqrt(16)+2^3*15%  (functions: sqrt sin cos tan log ln abs round floor ceil; constants: pi e)"},
+        "{CMD}CalcHist": {"Help": "Show the last calculations."},
+        "{CMD}CalcClear": {"Help": "Clear calculator history and memory."},
+    },
+}
 client.HELP.update({__NAME__: __INFO__})
-NUMS = ["𝟭", "𝟮", "𝟯", "𝟰", "𝟱", "𝟲", "𝟳", "𝟴", "𝟵", "𝟬"]
+
+NUMS = ["𝟳", "𝟴", "𝟵", "𝟰", "𝟱", "𝟲", "𝟭", "𝟮", "𝟯", "𝟬"]
 OPERS = ["➕", "➖", "✖️", "➗"]
-BUTTONS = {"𝟭":"1","𝟮":"2","𝟯":"3","𝟰":"4","𝟱":"5","𝟲":"6","𝟳":"7","𝟴":"8","𝟵":"9","𝟬":"0","➕":"+","➖":"-","✖️":"*","➗":"/","π":str(math.pi)}
+BUTTONS = {"𝟭": "1", "𝟮": "2", "𝟯": "3", "𝟰": "4", "𝟱": "5", "𝟲": "6", "𝟳": "7", "𝟴": "8", "𝟵": "9", "𝟬": "0",
+           "➕": "+", "➖": "-", "✖️": "*", "➗": "/", "π": "pi", "√": "sqrt", "^": "**", "×": "*", "÷": "/", "−": "-"}
+FUNCS = {"sqrt": math.sqrt, "sin": lambda x: math.sin(math.radians(x)), "cos": lambda x: math.cos(math.radians(x)),
+         "tan": lambda x: math.tan(math.radians(x)), "log": math.log10, "ln": math.log, "abs": abs, "round": round,
+         "floor": math.floor, "ceil": math.ceil}
+CONSTS = {"pi": math.pi, "e": math.e}
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv,
+       ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod, ast.Pow: operator.pow, ast.UAdd: operator.pos, ast.USub: operator.neg}
 
 
 def _buttons(event=None):
-    rows = [[Button.inline("🧹", data="ClearCalc"), Button.inline("⌫", data="DelCalc")]]
-    rows += [[Button.inline(op, data=f"AddCalc:{op}") for op in OPERS]]
-    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "(", ")"]]]
-    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[i:i+3]] for i in range(0, len(NUMS), 3)]
-    rows += [[Button.inline("🟰 Calculate", data="CalcRes")]]
+    rows = [[Button.inline("🧹 C", data="ClearCalc"), Button.inline("⌫", data="DelCalc"), Button.inline("%", data="AddCalc:%"), Button.inline("➗", data="AddCalc:➗")]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["√(", "^", "(", ")"]]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["sin(", "cos(", "tan(", "log("]]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in ["π", "e", "ln(", "✖️"]]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[0:3] + ["➖"]]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[3:6] + ["➕"]]]
+    rows += [[Button.inline(v, data=f"AddCalc:{v}") for v in NUMS[6:9] + ["."]]]
+    rows += [[Button.inline("𝟬", data="AddCalc:𝟬"), Button.inline("Ans", data="AddCalc:Ans"), Button.inline("🟰 Calculate", data="CalcRes")]]
+    rows += [[Button.inline("M+", data="CalcMem:add"), Button.inline("MR", data="CalcMem:get"), Button.inline("MC", data="CalcMem:clear"),
+              Button.inline("📜", data="CalcHist")]]
     return rows
 
-def _evaluate(expression):
+
+def normalize(expression):
+    for symbol, replacement in BUTTONS.items():
+        expression = expression.replace(symbol, replacement)
+    expression = re.sub(r"(\d+(?:\.\d+)?|\))%", lambda m: f"({m.group(1)}/100)", expression)
+    expression = re.sub(r"sqrt(?=[\d(])", "sqrt", expression)
+    return expression.replace(",", ".").strip()
+
+
+def _evaluate(expression, ans=0):
     tree = ast.parse(expression, mode="eval")
-    if sum(1 for _ in ast.walk(tree)) > 80:
+    if sum(1 for _ in ast.walk(tree)) > 120:
         raise ValueError("Expression is too complex")
-    ops = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.FloorDiv: operator.floordiv, ast.Mod: operator.mod, ast.Pow: operator.pow, ast.UAdd: operator.pos, ast.USub: operator.neg}
+
     def visit(node):
-        if isinstance(node, ast.Expression): return visit(node.body)
-        if isinstance(node, ast.Constant) and type(node.value) in (int, float): return node.value
-        if isinstance(node, ast.BinOp) and type(node.op) in ops:
+        if isinstance(node, ast.Expression):
+            return visit(node.body)
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.Name):
+            if node.id in CONSTS:
+                return CONSTS[node.id]
+            if node.id.lower() == "ans":
+                return ans
+            raise ValueError("Unknown name")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FUNCS and len(node.args) == 1 and not node.keywords:
+            return FUNCS[node.func.id](visit(node.args[0]))
+        if isinstance(node, ast.BinOp) and type(node.op) in OPS:
             left, right = visit(node.left), visit(node.right)
-            if isinstance(node.op, ast.Pow) and abs(right) > 8: raise ValueError("Exponent too large")
-            result = ops[type(node.op)](left, right)
-            if not math.isfinite(result) or abs(result) > 10**100: raise ValueError("Result out of range")
+            if isinstance(node.op, ast.Pow) and (abs(right) > 64 or abs(left) > 10**6):
+                raise ValueError("Exponent too large")
+            result = OPS[type(node.op)](left, right)
+            if not math.isfinite(result) or abs(result) > 10**100:
+                raise ValueError("Result out of range")
             return result
-        if isinstance(node, ast.UnaryOp) and type(node.op) in ops: return ops[type(node.op)](visit(node.operand))
+        if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+            return OPS[type(node.op)](visit(node.operand))
         raise ValueError("Unsupported expression")
-    return visit(tree)
+    result = visit(tree)
+    if not isinstance(result, (int, float)) or not math.isfinite(result):
+        raise ValueError("Bad result")
+    return result
+
+
+def render(result):
+    if isinstance(result, float):
+        if result == int(result) and abs(result) < 1e15:
+            return str(int(result))
+        return f"{result:.12g}"
+    return str(result)
+
+
+def _history(db):
+    h = db.get_key("CALC_HISTORY")
+    return h if isinstance(h, list) else []
+
+
+def _push(db, expression, rendered):
+    db.set_key("CALC_HISTORY", (_history(db) + [f"{expression} = {rendered}"])[-15:])
+    db.set_key("CALCULATOR_RESULT", rendered)
+
+
+def _ans(db):
+    try:
+        return float(db.get_key("CALCULATOR_RESULT") or 0)
+    except (TypeError, ValueError):
+        return 0
+
 
 async def _show(event, value):
     event.user.DB.set_key("CALCULATOR", value or "Empty")
-    title = ("🧮 **TNT Calculator**") if value == "Empty" else ("🧮 **Calculator**\n\nExpression: ") + value
+    title = "🧮 **TNT Calculator**" if not value or value == "Empty" else "🧮 **Calculator**\n\nExpression: `" + value + "`"
     await event.edit(title, buttons=_buttons(event))
 
-@client.Command(command="Calc")
+
+@client.Command(command=r"Calc(?: (.+))?")
 async def calculator(event):
+    expr = event.pattern_match.group(1)
+    if expr:
+        db = event.client.DB
+        try:
+            result = render(_evaluate(normalize(expr), _ans(db)))
+        except ZeroDivisionError:
+            return await event.edit("**❌ Division by zero.**")
+        except Exception:
+            return await event.edit("**❌ Invalid or unsafe expression.**")
+        _push(db, expr, result)
+        return await event.edit(f"🧮 `{expr}`\n\n**= {result}**")
     await event.edit(client.STRINGS["wait"])
     result = await event.client.inline_query(client.bot.me.username, "Calc")
     await result[0].click(event.chat_id)
     await event.delete()
 
+
+@client.Command(command="CalcHist")
+async def calchist(event):
+    h = _history(event.client.DB)
+    await event.edit("**📜 History:**\n\n" + "\n".join(f"{i}. `{x}`" for i, x in enumerate(h, 1)) if h else "**📭 No history.**")
+
+
+@client.Command(command="CalcClear")
+async def calcclear(event):
+    for key in ("CALC_HISTORY", "CALC_MEMORY", "CALCULATOR_RESULT"):
+        event.client.DB.del_key(key)
+    await event.edit("**🧹 Calculator history & memory cleared.**")
+
+
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
     data = event.user.DB.get_key("CALCULATOR") or "Empty"
-    text = ("🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("Expression: ") + str(data))
+    text = "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons." if data == "Empty" else "Expression: " + str(data)
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons(event))])
+
 
 @client.Callback(data=r"AddCalc:(.*)")
 async def add_calculator(event):
     value = event.data_match.group(1).decode("utf-8")
     current = event.user.DB.get_key("CALCULATOR") or "Empty"
-    if len(str(current)) > 100: return await event.answer("Expression is too long.", alert=True)
-    if current == "Empty" and value in OPERS + [")"]: return await event.answer("Invalid expression.", alert=True)
-    if current != "Empty" and current[-1] in OPERS and value in OPERS + [")"]: return await event.answer("Invalid operator.", alert=True)
-    if value == "(" and current != "Empty" and (current[-1].isdigit() or current[-1] == ")"): return await event.answer("Insert an operator first.", alert=True)
-    if value == ")" and (current == "Empty" or current.count("(") <= current.count(")")): return await event.answer("Unmatched bracket.", alert=True)
-    await _show(event, ("" if current == "Empty" else str(current)) + value)
+    cur = "" if current == "Empty" else str(current)
+    if len(cur) > 100:
+        return await event.answer("Expression is too long.", alert=True)
+    if value in OPERS + [")", "^", "%"] and not cur:
+        return await event.answer("Invalid expression.", alert=True)
+    if cur and cur[-1] in OPERS + ["^"] and value in OPERS + [")", "^", "%"]:
+        return await event.answer("Invalid operator.", alert=True)
+    if value == ")" and cur.count("(") <= cur.count(")"):
+        return await event.answer("Unmatched bracket.", alert=True)
+    if value == "." and re.search(r"\d*\.\d*$", cur):
+        return await event.answer("Number already has a decimal point.", alert=True)
+    if value == "." and (not cur or not cur[-1] in "".join(NUMS)):
+        value = "𝟬."
+    await _show(event, cur + value)
+
 
 @client.Callback(data="DelCalc")
 async def del_calculator(event):
     current = event.user.DB.get_key("CALCULATOR") or "Empty"
-    if current == "Empty": return await event.answer("Nothing to delete.", alert=True)
-    await _show(event, str(current)[:-1])
+    if current == "Empty":
+        return await event.answer("Nothing to delete.", alert=True)
+    cur = str(current)
+    m = re.search(r"(sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans)$", cur)
+    await _show(event, cur[:-len(m.group(1))] if m else cur[:-1])
+
 
 @client.Callback(data="ClearCalc")
 async def clear_calculator(event):
     event.user.DB.set_key("CALCULATOR_RESULT", "")
     await _show(event, "Empty")
 
+
 @client.Callback(data="CalcRes")
 async def calculate(event):
-    current = event.user.DB.get_key("CALCULATOR") or "Empty"
-    if current == "Empty": return await event.answer("Expression is empty.", alert=True)
-    expression = str(current)
-    for symbol, replacement in BUTTONS.items(): expression = expression.replace(symbol, replacement)
+    db = event.user.DB
+    current = db.get_key("CALCULATOR") or "Empty"
+    if current == "Empty":
+        return await event.answer("Expression is empty.", alert=True)
+    expression = normalize(str(current))
+    expression += ")" * max(0, expression.count("(") - expression.count(")"))  # auto-close brackets
     try:
-        if expression.count("(") != expression.count(")"): raise ValueError("Unmatched brackets")
-        result = _evaluate(expression)
-        rendered = f"{result:.12g}" if isinstance(result, float) else str(result)
-        event.user.DB.set_key("CALCULATOR_RESULT", rendered)
-        event.user.DB.set_key("CALCULATOR", "Empty")
-        await event.edit(("🧮 **CALCULATION RESULT**\n\nExpression: ") + current + ("\nResult: ") + rendered, buttons=_buttons(event))
+        result = render(_evaluate(expression, _ans(db)))
+    except ZeroDivisionError:
+        return await event.answer("Division by zero.", alert=True)
     except Exception:
-        await event.answer("Invalid or unsafe expression.", alert=True)
+        return await event.answer("Invalid or unsafe expression.", alert=True)
+    _push(db, str(current), result)
+    db.set_key("CALCULATOR", "Empty")
+    await event.edit("🧮 **CALCULATION RESULT**\n\nExpression: `" + str(current) + "`\nResult: `" + result + "`", buttons=_buttons(event))
+
+
+@client.Callback(data=r"CalcMem:(add|get|clear)")
+async def calc_memory(event):
+    db = event.user.DB
+    action = event.data_match.group(1).decode()
+    if action == "clear":
+        db.del_key("CALC_MEMORY")
+        return await event.answer("Memory cleared.")
+    if action == "add":
+        res = db.get_key("CALCULATOR_RESULT")
+        if not res:
+            return await event.answer("Calculate something first.", alert=True)
+        db.set_key("CALC_MEMORY", str(res))
+        return await event.answer(f"Stored {res} in memory.")
+    mem = db.get_key("CALC_MEMORY")
+    if not mem:
+        return await event.answer("Memory is empty.", alert=True)
+    cur = db.get_key("CALCULATOR") or "Empty"
+    await _show(event, ("" if cur == "Empty" else str(cur)) + "".join({v: k for k, v in BUTTONS.items() if v.isdigit()}.get(c, c) for c in str(mem)))
+
+
+@client.Callback(data="CalcHist")
+async def calc_hist(event):
+    h = _history(event.user.DB)
+    await event.answer("\n".join(h[-6:]) if h else "No history.", alert=True)

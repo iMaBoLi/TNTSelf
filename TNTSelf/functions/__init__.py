@@ -10,6 +10,7 @@ from TNTSelf.functions.utils import *
 from TNTSelf.functions.core import *
 from TNTSelf.functions.tools import *
 from TNTSelf.functions.youtube import *
+from TNTSelf.functions.translate import *
 from TNTSelf.functions.strings import *
 from TNTSelf.functions.data import *
 from TNTSelf.functions.collage import *

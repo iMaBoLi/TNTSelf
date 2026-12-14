@@ -95,6 +95,12 @@ __INFO__ = {
             "Help": "Save a private note about a user (reply / ID / @username). Use without text to read it, '-' to delete.",
             "Getid": "Reply, user ID or @username.", 
         },
+        "{CMD}MList [White|Black|Love|Echo|MutePv]": {
+            "Help": "Show the users inside your management lists (with mentions).",
+        },
+        "{CMD}MNotes": {
+            "Help": "Show every saved user note.",
+        },
         "{CMD}MStatus": {
             "Help": "Show which of your lists (white, black, love, echo, mute) a user belongs to, plus the note.",
             "Getid": "Reply, user ID or @username.", 
@@ -106,7 +112,7 @@ client.HELP.update({__NAME__: __INFO__})
 MANAGES = {
     "WHITE_LIST": "white",
     "BLACK_LIST": "black",
-    "LOVE_USERS": "love",
+    "LOVE_LIST": "love",
     "ECHO_USERS": "echo",
     "MUTEPV_USERS": "mutepv",
 }
@@ -325,7 +331,7 @@ async def inline_manage(event):
         await event.answer([event.builder.article("TNTSelf · Manage", text=_t("error", reason=str(exc)[:120]))])
 
 
-@client.Callback(data=r"^SetUser:(-?\d+):(\d+):(WHITE_LIST|BLACK_LIST|LOVE_USERS|ECHO_USERS|MUTEPV_USERS):(add|del)$")
+@client.Callback(data=r"^SetUser:(-?\d+):(\d+):(WHITE_LIST|BLACK_LIST|LOVE_LIST|ECHO_USERS|MUTEPV_USERS):(add|del)$")
 async def set_user_manage(event):
     userid = int(event.data_match.group(2).decode("utf-8"))
     key = event.data_match.group(3).decode("utf-8")
@@ -501,3 +507,30 @@ async def manage_status(event):
     if note:
         lines += ["", _t("note_title"), note]
     await event.edit("\n".join(lines))
+
+
+@client.Command(command=r"MList(?:\s+(White|Black|Love|Echo|MutePv))?")
+async def manage_list_cmd(event):
+    wanted = (event.pattern_match.group(1) or "").lower()
+    lines = []
+    for key, label in MANAGES.items():
+        if wanted and label != wanted:
+            continue
+        ids = _manage_list(event, key)
+        if not ids:
+            continue
+        lines.append("**" + _t("label_" + label) + "** (`" + str(len(ids)) + "`)")
+        lines += ["  • [" + str(uid) + "](tg://user?id=" + str(uid) + ")" for uid in ids[:40]]
+        lines.append("")
+    await event.edit("\n".join(lines)[:4000] if lines else "**📭 No users in these lists.**")
+
+
+@client.Command(command="MNotes")
+async def manage_notes_cmd(event):
+    notes = _db(event).get_key("USER_NOTES") or {}
+    if not isinstance(notes, dict) or not notes:
+        return await event.edit("**📭 No notes saved.**")
+    lines = ["**📝 User notes**\n"]
+    for uid, text in list(notes.items())[:40]:
+        lines.append("• [" + str(uid) + "](tg://user?id=" + str(uid) + "): " + str(text)[:100])
+    await event.edit("\n".join(lines)[:4000])
