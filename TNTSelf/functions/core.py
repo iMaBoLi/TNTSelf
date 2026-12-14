@@ -119,10 +119,10 @@ def checkReply(event, medias=None):
 setattr(Message, "checkReply", checkReply)
 
 
-async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False,
+async def checkAdmin(event, chat_id=None, chat=None, change_info=False, ban_users=False,
                      invite_users=False, add_admins=False, pin_messages=False,
                      delete_messages=False, edit_messages=False):
-    chat_id = chat_id or event.chat_id
+    chat_id = chat_id or getattr(chat, "id", None) or event.chat_id
     try:
         member = await event.client.get_chat_member(chat_id, "me")
     except Exception:

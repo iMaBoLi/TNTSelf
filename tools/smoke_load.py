@@ -12,7 +12,9 @@ from TNTSelf import client, functions
 from TNTSelf.functions.registry import REGISTRY
 client.functions = functions
 functions.add_vars()
-fails = functions.load_plugins(client.PLUGINS)
+import glob
+files = sorted(glob.glob("TNTSelf/plugins/*.py") + glob.glob("TNTSelf/plugins/games/*.py")) if os.getenv("TNT_ALL") else client.PLUGINS
+fails = functions.load_plugins(files)
 fails.update({f"bot/{k}": v for k, v in functions.load_plugins(client.bot.PLUGINS).items()})
 print("summary:", REGISTRY.summary())
 for n, d in fails.items():

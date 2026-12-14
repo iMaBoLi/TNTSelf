@@ -16,7 +16,7 @@ from typing import Any
 from pyrogram import Client, enums
 from pyrogram.types import (
     CallbackQuery, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, InlineQuery,
-    KeyboardButton, LinkPreviewOptions, Message, ReplyKeyboardMarkup, ReplyKeyboardRemove,
+    KeyboardButton, LinkPreviewOptions, Message, Photo, ReplyKeyboardMarkup, ReplyKeyboardRemove,
 )
 
 _MARKUPS = (InlineKeyboardMarkup, ReplyKeyboardMarkup, ReplyKeyboardRemove, ForceReply)
@@ -39,6 +39,12 @@ class Button:
     @staticmethod
     def url(text, url, **_ignored):
         return InlineKeyboardButton(str(text), url=url)
+
+    @staticmethod
+    def switch_inline(text, query="", same_peer=False, **_ignored):
+        if same_peer:
+            return InlineKeyboardButton(str(text), switch_inline_query_current_chat=query)
+        return InlineKeyboardButton(str(text), switch_inline_query=query)
 
     @staticmethod
     def request_phone(text, **_ignored):
@@ -103,21 +109,122 @@ def _file_kind(file, force_document=False):
     return "document"
 
 
+def _media_file_id(obj):
+    """file_id of a Message with media (or of a Kurigram media object)."""
+    if isinstance(obj, Message):
+        if not obj.media:
+            return None
+        media = getattr(obj, obj.media.value, None)
+        return getattr(media, "file_id", None)
+    return getattr(obj, "file_id", None)
+
+
+def _apply_attributes(kwargs, attributes, kind):
+    """Translate TNTSelf.tl document attributes into Kurigram keyword arguments."""
+    for attr in attributes or ():
+        name = type(attr).__name__
+        if name == "DocumentAttributeVideo":
+            kwargs["duration"] = int(getattr(attr, "duration", 0) or 0)
+            kwargs["width"] = int(getattr(attr, "w", 0) or 0)
+            kwargs["height"] = int(getattr(attr, "h", 0) or 0)
+        elif name == "DocumentAttributeAudio":
+            kwargs["duration"] = int(getattr(attr, "duration", 0) or 0)
+            if getattr(attr, "title", None):
+                kwargs["title"] = attr.title
+            if getattr(attr, "performer", None):
+                kwargs["performer"] = attr.performer
+        elif name == "DocumentAttributeFilename":
+            kwargs["file_name"] = attr.file_name
+
+
+_KIND_KWARGS = {
+    "photo": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress"},
+    "video": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration",
+              "width", "height", "thumb", "supports_streaming", "file_name"},
+    "audio": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration",
+              "performer", "title", "thumb", "file_name"},
+    "voice": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration"},
+    "video_note": {"reply_markup", "reply_to_message_id", "progress", "duration", "thumb"},
+    "document": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "thumb",
+                 "file_name", "force_document"},
+}
+
+
 async def send_file(app: Client, chat_id, file, caption=None, buttons=None, force_document=False,
-                    reply_to=None, parse_mode=None, progress=None, **extra):
-    kind = _file_kind(file, force_document)
-    kwargs = dict(caption=caption or "", reply_markup=markup(buttons), parse_mode=_parse_mode(parse_mode))
-    if kwargs["parse_mode"] is None:
-        del kwargs["parse_mode"]
-    if reply_to:
-        kwargs["reply_to_message_id"] = reply_to
-    if progress:
-        kwargs["progress"] = progress
+                    reply_to=None, parse_mode=None, progress=None, progress_callback=None,
+                    attributes=None, thumb=None, supports_streaming=None, voice_note=False,
+                    video_note=False, **extra):
+    """Telethon-style ``send_file``: paths, URLs, streams, messages, file ids and albums."""
+    progress = progress or progress_callback
+    if hasattr(file, "emoji") and type(file).__name__ == "InputMediaDice":
+        return await app.send_dice(chat_id, file.emoji, reply_to_message_id=reply_to)
+    if isinstance(file, (list, tuple)):
+        return await _send_album(app, chat_id, list(file), caption, force_document, reply_to)
+    cached = False
+    if isinstance(file, Message):
+        file = _media_file_id(file)
+        cached = True
+    elif not isinstance(file, (str, os.PathLike, io.IOBase, bytes)) and getattr(file, "file_id", None):
+        file = file.file_id
+        cached = True
+    if cached:
+        if isinstance(caption, (list, tuple)):
+            caption = caption[0] if caption else None
+        return await app.send_cached_media(
+            chat_id, file, caption=caption or "", reply_markup=markup(buttons),
+            reply_to_message_id=reply_to, **({"parse_mode": _parse_mode(parse_mode)} if parse_mode else {}))
+    if isinstance(file, os.PathLike):
+        file = str(file)
+    if isinstance(caption, (list, tuple)):
+        caption = caption[0] if caption else None
+    if voice_note:
+        kind = "voice"
+    elif video_note:
+        kind = "video_note"
+    else:
+        kind = _file_kind(file, force_document)
+    kwargs = dict(caption=caption or "", reply_markup=markup(buttons), parse_mode=_parse_mode(parse_mode),
+                  progress=progress, thumb=thumb, supports_streaming=supports_streaming)
+    kwargs["reply_to_message_id"] = reply_to
+    _apply_attributes(kwargs, attributes, kind)
     kwargs.update(extra)
-    sender = {"photo": app.send_photo, "video": app.send_video, "audio": app.send_audio}.get(kind)
+    allowed = _KIND_KWARGS[kind]
+    kwargs = {k: v for k, v in kwargs.items() if k in allowed and v is not None}
+    if kind == "document":
+        kwargs["force_document"] = True
+    sender = {"photo": app.send_photo, "video": app.send_video, "audio": app.send_audio,
+              "voice": app.send_voice, "video_note": app.send_video_note}.get(kind)
     if sender:
         return await sender(chat_id, file, **kwargs)
-    return await app.send_document(chat_id, file, force_document=True, **kwargs)
+    return await app.send_document(chat_id, file, **kwargs)
+
+
+async def _send_album(app, chat_id, files, caption, force_document, reply_to):
+    from pyrogram.types import InputMediaDocument, InputMediaPhoto, InputMediaVideo
+    captions = caption if isinstance(caption, (list, tuple)) else None
+    sent = []
+    for start in range(0, len(files), 10):
+        group = []
+        for index, item in enumerate(files[start:start + 10]):
+            if isinstance(item, Message):
+                item = _media_file_id(item)
+            elif not isinstance(item, (str, os.PathLike, io.IOBase, bytes)) and getattr(item, "file_id", None):
+                item = item.file_id
+            elif isinstance(item, os.PathLike):
+                item = str(item)
+            text = captions[start + index] if captions and start + index < len(captions) else None
+            if captions is None and caption and start == 0 and index == 0:
+                text = caption
+            kind = _file_kind(item, force_document)
+            cls = {"photo": InputMediaPhoto, "video": InputMediaVideo}.get(kind, InputMediaDocument)
+            group.append(cls(item, caption=text or ""))
+        if len(group) == 1:
+            first = group[0]
+            sent.append(await send_file(app, chat_id, first.media, caption=first.caption or None,
+                                        force_document=force_document, reply_to=reply_to))
+        else:
+            sent.extend(await app.send_media_group(chat_id, group, reply_to_message_id=reply_to))
+    return sent
 
 
 async def get_entity(app: Client, ident):
@@ -266,11 +373,250 @@ def _install_client():
     Client.get_entity = get_entity
 
 
+# ------------------------------------------------------- Telethon-style extras
+class _Str(str):
+    """str that also answers ``.decode()`` (callback data used to be bytes)."""
+
+    def decode(self, *_args, **_kwargs):
+        return str(self)
+
+
+class _Match:
+    """Wraps ``re.Match`` so every group is a :class:`_Str`."""
+
+    def __init__(self, match):
+        self._match = match
+
+    def _wrap(self, value):
+        return _Str(value) if isinstance(value, str) else value
+
+    def group(self, *args):
+        result = self._match.group(*args)
+        if isinstance(result, tuple):
+            return tuple(self._wrap(item) for item in result)
+        return self._wrap(result)
+
+    def groups(self, *args, **kwargs):
+        return tuple(self._wrap(item) for item in self._match.groups(*args, **kwargs))
+
+    def __getitem__(self, item):
+        return self._wrap(self._match[item])
+
+    def __getattr__(self, name):
+        return getattr(self._match, name)
+
+
+class _Builder:
+    """``event.builder`` for inline queries."""
+
+    @staticmethod
+    def article(title, text=None, buttons=None, description=None, parse_mode=None, link_preview=True, **_ignored):
+        from pyrogram.types import InlineQueryResultArticle, InputTextMessageContent
+        content_kwargs = {}
+        mode = _parse_mode(parse_mode)
+        if mode is not None:
+            content_kwargs["parse_mode"] = mode
+        if link_preview is False:
+            content_kwargs["link_preview_options"] = LinkPreviewOptions(is_disabled=True)
+        return InlineQueryResultArticle(
+            title=title, description=description,
+            input_message_content=InputTextMessageContent(text or title, **content_kwargs),
+            reply_markup=markup(buttons),
+        )
+
+    @staticmethod
+    def photo(file, text=None, buttons=None, **_ignored):
+        from pyrogram.types import InlineQueryResultPhoto
+        return InlineQueryResultPhoto(photo_url=file, caption=text or "", reply_markup=markup(buttons))
+
+
+class InlineResult:
+    """A result of ``client.inline_query`` that can be sent with ``click``."""
+
+    def __init__(self, app, query_id, result):
+        self._app, self._query_id, self._result = app, query_id, result
+        self.id = result.id
+        self.title = getattr(result, "title", None)
+
+    async def click(self, entity, reply_to=None, **_ignored):
+        chat_id = entity.id if hasattr(entity, "id") else entity
+        return await self._app.send_inline_bot_result(chat_id, self._query_id, self.id,
+                                                      reply_to_message_id=reply_to)
+
+
+async def inline_query(app: Client, bot, query="", **_ignored):
+    bot = getattr(bot, "username", bot)
+    found = await app.get_inline_bot_results(bot, query)
+    return [InlineResult(app, found.query_id, item) for item in found.results]
+
+
+async def _msg_get_chat(self):
+    return self.chat
+
+
+async def _msg_get_reply(self):
+    return self.reply_to_message
+
+
+async def _msg_download_media(self, file=None, progress_callback=None, **_ignored):
+    kwargs = {}
+    if file:
+        kwargs["file_name"] = str(file)
+    if progress_callback:
+        kwargs["progress"] = progress_callback
+    return await self._client.download_media(self, **kwargs)
+
+
+class _FileInfo:
+    """Subset of Telethon's ``message.file``."""
+
+    def __init__(self, media):
+        self._media = media
+        self.id = getattr(media, "file_id", None)
+        self.size = getattr(media, "file_size", None)
+        self.mime_type = getattr(media, "mime_type", None)
+        self.name = getattr(media, "file_name", None)
+        self.duration = getattr(media, "duration", None)
+        self.width = getattr(media, "width", None)
+        self.height = getattr(media, "height", None)
+        self.title = getattr(media, "title", None)
+        self.performer = getattr(media, "performer", None)
+        ext = mimetypes.guess_extension(self.mime_type or "") if self.mime_type else None
+        if not ext and self.name:
+            ext = os.path.splitext(self.name)[1]
+        self.ext = ext or (".jpg" if isinstance(media, Photo) else "")
+
+
+def _msg_file(self):
+    if not self.media:
+        return None
+    media = getattr(self, self.media.value, None)
+    return _FileInfo(media) if media is not None else None
+
+
+def _install_extras():
+    Message.get_chat = _msg_get_chat
+    Message.get_reply_message = _msg_get_reply
+    Message.download_media = _msg_download_media
+    Message.sender = property(lambda self: self.from_user or self.sender_chat)
+    Message.file = property(_msg_file)
+    Message.reply_to_msg_id = property(lambda self: self.reply_to_message_id)
+    Message.fwd_from = property(lambda self: self.forward_origin if getattr(self, "forward_origin", None) else None)
+    Message.message = property(lambda self: self.text or self.caption or "")
+    Message.get_user = _get_sender
+    InlineQuery.builder = property(lambda self: _Builder)
+    CallbackQuery.data_match = property(
+        lambda self: _Match(self.matches[0]) if getattr(self, "matches", None) else None)
+
+    original_cb_answer = CallbackQuery.answer
+
+    async def cb_answer(self, text=None, alert=False, show_alert=None, cache_time=0, url=None):
+        return await original_cb_answer(self, text, show_alert=alert if show_alert is None else show_alert,
+                                        url=url, cache_time=cache_time)
+    CallbackQuery.answer = cb_answer
+
+    original_get_messages = Client.get_messages
+
+    async def get_messages(self, chat_id, message_ids=None, ids=None, limit=None, **kwargs):
+        ids = ids if ids is not None else message_ids
+        if ids is None and limit:
+            return [m async for m in self.get_chat_history(chat_id, limit=limit)]
+        if ids is None:
+            return await original_get_messages(self, chat_id, **kwargs)
+        return await original_get_messages(self, chat_id, ids, **kwargs)
+    Client.get_messages = get_messages
+
+    original_download = Client.download_media
+
+    async def download_media(self, message, file=None, file_name=None, progress_callback=None, progress=None, **kwargs):
+        target = file_name or (str(file) if file else None)
+        if target:
+            kwargs["file_name"] = target
+        if progress or progress_callback:
+            kwargs["progress"] = progress or progress_callback
+        return await original_download(self, message, **kwargs)
+    Client.download_media = download_media
+
+    async def iter_messages(self, chat_id, limit=None, search=None, filter=None, from_user=None, reverse=False,
+                            offset_id=0, **_ignored):
+        limit = limit or 0
+        if search is not None or filter is not None or from_user is not None:
+            kwargs = {}
+            if filter is not None:
+                kwargs["filter"] = filter
+            if from_user is not None:
+                kwargs["from_user"] = from_user
+            source = self.search_messages(chat_id, query=search or "", limit=limit, **kwargs)
+        else:
+            source = self.get_chat_history(chat_id, limit=limit, offset_id=offset_id)
+        items = [m async for m in source]
+        if reverse:
+            items.reverse()
+        for item in items:
+            yield item
+    Client.iter_messages = iter_messages
+
+    async def iter_dialogs(self, limit=None, **_ignored):
+        async for dialog in self.get_dialogs(limit=limit or 0):
+            yield dialog
+    Client.iter_dialogs = iter_dialogs
+
+    async def iter_participants(self, chat_id, limit=None, filter=None, **_ignored):
+        kwargs = {"filter": filter} if filter is not None else {}
+        async for member in self.get_chat_members(chat_id, limit=limit or 0, **kwargs):
+            yield member.user
+    Client.iter_participants = iter_participants
+
+    async def send_read_acknowledge(self, chat_id, message=None, **_ignored):
+        return await self.read_chat_history(chat_id)
+    Client.send_read_acknowledge = send_read_acknowledge
+
+    Client.inline_query = inline_query
+
+    class _Action:
+        def __init__(self, app, chat_id, action):
+            self.app, self.chat_id = app, chat_id
+            self.action = _ACTIONS.get(str(action).lower(), enums.ChatAction.TYPING)
+
+        async def __aenter__(self):
+            try:
+                await self.app.send_chat_action(self.chat_id, self.action)
+            except Exception:
+                pass
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+    Client.action = lambda self, chat_id, action="typing": _Action(self, chat_id, action)
+
+
+_ACTIONS = {
+    "typing": enums.ChatAction.TYPING,
+    "game": enums.ChatAction.PLAYING,
+    "photo": enums.ChatAction.UPLOAD_PHOTO,
+    "audio": enums.ChatAction.UPLOAD_AUDIO,
+    "voice": enums.ChatAction.UPLOAD_AUDIO,
+    "video": enums.ChatAction.UPLOAD_VIDEO,
+    "file": enums.ChatAction.UPLOAD_DOCUMENT,
+    "document": enums.ChatAction.UPLOAD_DOCUMENT,
+    "sticker": enums.ChatAction.CHOOSE_STICKER,
+    "contact": enums.ChatAction.CHOOSE_CONTACT,
+    "location": enums.ChatAction.FIND_LOCATION,
+    "record-video": enums.ChatAction.RECORD_VIDEO,
+    "record-audio": enums.ChatAction.RECORD_AUDIO,
+    "record-voice": enums.ChatAction.RECORD_AUDIO,
+    "record-round": enums.ChatAction.RECORD_VIDEO_NOTE,
+    "round": enums.ChatAction.UPLOAD_VIDEO_NOTE,
+}
+
+
 def install():
     _install_message()
     _install_callback()
     _install_inline()
     _install_client()
+    _install_extras()
 
 
 install()

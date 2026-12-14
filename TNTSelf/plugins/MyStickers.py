@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions
+from pyrogram import raw
 
 __NAME__ = "My Stickers"
 __INFO__ = {
@@ -20,7 +20,7 @@ STRINGS = {
 @client.Command(command="MyStickers")
 async def mystickers(event):
     await event.edit(client.STRINGS["wait"])
-    stickers = await event.client(functions.messages.GetMyStickersRequest(offset_id=0, limit=50))
+    stickers = await event.client.invoke(raw.functions.messages.GetMyStickers(offset_id=0, limit=50))
     if stickers.count == 0:
         return await event.edit(client.getstrings(STRINGS)["not"])
     text = client.getstrings(STRINGS)["stickers"]

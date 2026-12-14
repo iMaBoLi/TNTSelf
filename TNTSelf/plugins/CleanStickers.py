@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 
 __NAME__ = "Clean Stickers"
 __INFO__ = {
@@ -19,5 +18,5 @@ STRINGS = {
 @client.Command(command="CStickers")
 async def cleanstickers(event):
     await event.edit(client.STRINGS["wait"])
-    await event.client(functions.messages.ClearRecentStickersRequest(attached=False))
+    await event.client.clear_recent_stickers()
     await event.edit(client.getstrings(STRINGS)["cleaned"])

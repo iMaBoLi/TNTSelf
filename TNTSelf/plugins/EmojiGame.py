@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon.tl import types
+from TNTSelf import tl as types
 
 EMOJIS = {
     "Dice": "🎲",
