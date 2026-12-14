@@ -11,12 +11,12 @@ async def getlefts(event):
     if not event.chatid: return await event.edit(client.STRINGS["chat"]["all"])
     try:
         chat=await event.client.get_entity(event.chatid)
-        if not event.checkAdmin(chat=chat): return await event.edit("You must be an admin of this chat to view leave logs.")
+        if not await event.checkAdmin(chat=chat): return await event.edit("You must be an admin of this chat to view leave logs.")
         cutoff=datetime.now(timezone.utc)-timedelta(days=7)
         rows=[]
         async for log in event.client.iter_admin_log(event.chatid,leave=True):
             if log.date and log.date.replace(tzinfo=timezone.utc)<cutoff: break
-            try: user=await event.client.get_entity(log.user_id)
+            try: user=await event.client.get_entity((log.user.id if getattr(log, "user", None) else getattr(getattr(log, "member", None), "user", None) and log.member.user.id))
             except Exception: continue
             age=client.functions.convert_time((datetime.now(timezone.utc)-log.date.replace(tzinfo=timezone.utc)).total_seconds()) if log.date else "?"
             rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} ago")

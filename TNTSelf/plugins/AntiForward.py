@@ -28,6 +28,5 @@ async def antiforward(event):
     if not event.fwd_from or event.is_ch: return
     antimode = event.client.DB.get_key("ANTIFORWARD_MODE") or "OFF"
     if antimode == "ON":
-        getmsg = await event.client.get_messages(event.chat_id, ids=event.id)
-        await event.respond(getmsg)
+        await event.client.send_copy(event.chat_id, event)
         await event.delete()

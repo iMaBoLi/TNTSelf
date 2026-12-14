@@ -25,7 +25,7 @@ async def kickuser(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    if not event.checkAdmin(ban_users=True):
+    if not await event.checkAdmin(ban_users=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
