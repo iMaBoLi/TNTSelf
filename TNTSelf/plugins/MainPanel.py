@@ -6,7 +6,7 @@ from TNTSelf.compat import Button
 from TNTSelf import client
 
 STRINGS = {
-    "home_title": "TNT SELF · CONTROL CENTER",
+    "home_title": "TNT Self · Control Center",
     "account": "Account",
     "settings": "Settings",
     "enabled": "Enabled",
@@ -16,32 +16,32 @@ STRINGS = {
     "saved_failed": "Could not open the panel in Saved Messages.",
     "on": "ON",
     "off": "OFF",
-    "intro": "Choose a category to manage your account. Changes are saved instantly.",
+    "intro": "Pick a section. Changes save instantly.",
     "personal": "Your personal Telegram control center",
-    "tap": "Tap a setting to change it. Use the arrows to browse sections.",
+    "tap": "Tap a setting to toggle it.",
     "previous": "‹ Previous",
     "next": "Next ›",
     "home": "⌂ Main menu",
     "close": "✕ Close",
-    "self": "━━ 🔐 Self ━━",
-    "profile": "━━ 👤 Profile ━━",
-    "activity": "━━ ⚡ Activity ━━",
-    "security": "━━ 🛡 Security ━━",
-    "automation": "━━ 🔁 Repeat & Reaction ━━",
-    "message_handling": "━━ 🧹 Message Handling ━━",
-    "extra": "━━ ✨ Extra Modules ━━",
-    "antispam_type": "━━ 🛡 AntiSpam Type ━━",
-    "time_font": "━━ 🕒 Time Font ━━",
-    "edit_style": "━━ 📝 Edit Style ━━",
-    "action_targets": "━━ 🎭 Action Targets ━━",
-    "action_type": "━━ 🎙 Action Type ━━",
-    "filters": "━━ 📥 Private Filters ━━",
-    "theme": "━━ 🎨 Theme ━━",
-    "icon_pack": "━━ 😀 Icon Pack ━━",
-    "button_style": "━━ 🔲 Button Style ━━",
-    "compact": "━━ 📐 Compact Mode ━━",
-    "dashboard": "━━ 📊 Category Dashboard ━━",
-    "backup": "━━ 💾 Backup & Reset ━━",
+    "self": "🔐 Self",
+    "profile": "👤 Profile",
+    "activity": "⚡ Activity",
+    "security": "🛡 Security",
+    "automation": "🔁 Repeat & Reaction",
+    "message_handling": "🧹 Message Handling",
+    "extra": "✨ Extra Modules",
+    "antispam_type": "🛡 AntiSpam Type",
+    "time_font": "🕒 Time Font",
+    "edit_style": "📝 Edit Style",
+    "action_targets": "🎭 Action Targets",
+    "action_type": "🎙 Action Type",
+    "filters": "📥 Private Filters",
+    "theme": "🎨 Theme",
+    "icon_pack": "😀 Icon Pack",
+    "button_style": "🔲 Button Style",
+    "compact": "📐 Compact Mode",
+    "dashboard": "📊 Category Dashboard",
+    "backup": "💾 Backup & Reset",
     "view_config": "📤 View Current Config",
     "reset_all": "♻️ Reset All To Default",
     "reset_warn": "⚠️ Reset ALL settings to their defaults? This cannot be undone.",
@@ -173,8 +173,8 @@ STRINGS = {
     "mode_POKER_CHATS": "Poker in this chat",
     "page_11_name": "Quick Tools",
     "page_11_desc": "Fast controls, configuration export and account status",
-    "quick_tools": "━━ 🧰 Quick Tools ━━",
-    "account_health": "━━ 📊 Account Status ━━",
+    "quick_tools": "🧰 Quick Tools",
+    "account_health": "📊 Account Status",
     "export_config": "📦 Export Configuration",
     "page_12_name": "Presets & Snapshots",
     "page_12_desc": "Apply a ready-made profile in one tap, save a snapshot of your settings and roll back at any time.",
@@ -245,7 +245,7 @@ BASE_BOOL_DEFAULTS = {
     "CHSIGN_MODE": "OFF", "ANTISPAMPV_MODE": "OFF", "ANTISPAMPVWARN_MODE": "OFF",
     "COPYACTION_MODE": "OFF", "ACTION_MODE": "OFF", "COMPACT_MODE": "OFF",
 }
-EXTRA_DEFAULTS = {"PANEL_THEME": "classic", "PANEL_ICON": "default", "BUTTON_STYLE": "classic"}
+EXTRA_DEFAULTS = {"PANEL_THEME": "minimal", "PANEL_ICON": "default", "BUTTON_STYLE": "minimal"}
 LIST_DEFAULTS = {
     "SELFCHATS": [], "REPEAT_CHATS": [], "REACTION_CHATS": [], "POKER_CHATS": [],
     "READ_CHATS": [], "COPYACTION_CHATS": [], "ACTION_CHATS": [],
@@ -334,7 +334,7 @@ def _icon(key):
     for token, icon in MODE_ICONS.items():
         if token in key:
             return icon
-    return "▹"
+    return ""
 
 def _mention(event):
     account = _account(event)
@@ -349,8 +349,8 @@ def _onoff(event, enabled):
 
 def _wrap(event):
     db = _db(event)
-    style = (db.get_key("BUTTON_STYLE") if db else None) or "classic"
-    return BUTTON_WRAPS.get(style, BUTTON_WRAPS["classic"])
+    style = (db.get_key("BUTTON_STYLE") if db else None) or "minimal"
+    return BUTTON_WRAPS.get(style, BUTTON_WRAPS["minimal"])
 
 def _progress(enabled, total, length=10):
     if total <= 0:
@@ -385,26 +385,15 @@ def _header(event, page):
     total = enabled + disabled
     percent = round(enabled / total * 100) if total else 0
     db = _db(event)
-    theme = (db.get_key("PANEL_THEME") if db else None) or "classic"
-    deco, line = THEMES.get(theme, THEMES["classic"])
+    theme = (db.get_key("PANEL_THEME") if db else None) or "minimal"
+    deco, line = THEMES.get(theme, THEMES["minimal"])
+    head = f"{deco} **{_tx('home_title')}**\n{line}\n"
+    stats = f"{_progress(enabled, total, 8)}  **{percent}%**  ·  {enabled} {_tx('enabled').lower()} / {disabled} {_tx('disabled').lower()}"
     if page == 0:
-        title = _tx("home_title")
-        intro = _tx("intro")
-        personal = _tx("personal")
-        return (f"╭{line}╮\n      {deco} **{title}** {deco}\n╰{line}╯\n\n"
-                f"👤 **{_tx('account')}:** {_mention(event)}\n"
-                f"⚙️ **{_tx('settings')}:** {enabled} {_tx('enabled')} · {disabled} {_tx('disabled')}\n"
-                f"{_progress(enabled, total)}  **{percent}%**\n\n{intro}\n\n{line}\n**{personal}**")
+        return f"{head}👤 {_mention(event)}\n{stats}\n\n{_tx('intro')}"
     icon = PAGE_META.get(page, "❈")
-    name = _tx(f"page_{page}_name")
-    description = _tx(f"page_{page}_desc")
-    title = _tx("home_title")
-    return (f"╭{line}╮\n      {deco} **{title}** {deco}\n╰{line}╯\n\n"
-            f"👤 **{_tx('account')}:** {_mention(event)}\n"
-            f"🧭 **{icon} {name}**\n"
-            f"✅ {_tx('enabled')}: **{enabled}**   ⚪ {_tx('disabled')}: **{disabled}**\n"
-            f"{_progress(enabled, total)}  **{percent}%**\n\n{line}\n{description}\n\n{line}\n"
-            f"**{_tx('tap')}**")
+    return (f"{head}{icon} **{_tx(f'page_{page}_name')}**  ·  {_tx(f'page_{page}_desc')}\n"
+            f"{stats}\n\n{_tx('tap')}")
 
 def _button(event, label, data):
     # Inline messages are sent by the helper bot; bind actions to their creator.
@@ -418,7 +407,7 @@ def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=
     db = _db(event)
     current = db.get_key(key) if db else None
     current = default if current is None else current
-    label = show or f"{_icon(key)} {_name(event, key)}"
+    label = show or f"{_icon(key)} {_name(event, key)}".strip()
     left, right = _wrap(event)
     if value_type == "Turn":
         target = "OFF" if current == "ON" else "ON"
@@ -448,7 +437,7 @@ def _chat_button(event, key, chatid, default=None, show=None):
     adding = not contains
     active = adding if key == "SELFCHATS" else contains
     left, right = _wrap(event)
-    label = show or f"{_icon(key)} {_name(event, key)}"
+    label = show or f"{_icon(key)} {_name(event, key)}".strip()
     target = "add" if adding else "del"
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
@@ -459,7 +448,7 @@ def _chatmode_button(event, key, chatid, value, default=None, show=None):
     chats = (db.get_key(key) if db else None) or default or {}
     active = str(chats.get(int(chatid), "")) == str(value) if isinstance(chats, dict) else False
     left, right = _wrap(event)
-    label = show or f"{_icon(key)} {_name(event, key)} · {value}"
+    label = show or f"{_icon(key)} {_name(event, key)} · {value}".strip()
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
     return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
@@ -552,11 +541,11 @@ def _build_page(event, chatid, page):
         rows += _chunks([_mode_button(event, key, default="OFF", show=key.split("_")[-1].title()) for key in filters], 2)
     elif page == 8:
         rows += _section(event, "theme")
-        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "classic", f"{deco} {_tx('theme_' + key)}") for key, (deco, _) in THEMES.items()], 2)
+        rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "minimal", f"{deco} {_tx('theme_' + key)}") for key, (deco, _) in THEMES.items()], 2)
         rows += _section(event, "icon_pack")
         rows += _chunks([_mode_button(event, "PANEL_ICON", "Mode", key, "default", f"{on}{off} {_tx('icon_' + key)}") for key, (on, off) in ICON_PACKS.items()], 2)
         rows += _section(event, "button_style")
-        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "classic", f"{left}{_tx('button_' + key)}{right}" if left or right else _tx('button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
+        rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "minimal", f"{left}{_tx('button_' + key)}{right}" if left or right else _tx('button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
         rows += _section(event, "compact")
         rows.append([_mode_button(event, "COMPACT_MODE")])
     elif page == 9:
