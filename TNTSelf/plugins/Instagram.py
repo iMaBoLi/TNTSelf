@@ -155,12 +155,13 @@ async def _get_json(url, headers=None, sessionid=None):
         raise InstaError("non-json response")
 
 
-async def _fetch_graphql(code):
+async def _fetch_graphql(code, sessionid=None):
     data = {"variables": json.dumps({"shortcode": code, "fetch_tagged_user_count": None, "hoisted_comment_id": None, "hoisted_reply_id": None}), "doc_id": POST_DOC_ID}
     headers = {"User-Agent": WEB_UA, "X-IG-App-ID": APP_ID, "Content-Type": "application/x-www-form-urlencoded",
                "Referer": f"https://www.instagram.com/p/{code}/", "Origin": "https://www.instagram.com"}
     async with _session() as s:
-        async with s.post("https://www.instagram.com/graphql/query", data=data, headers=headers) as r:
+        async with s.post("https://www.instagram.com/graphql/query", data=data, headers=headers,
+                          cookies={"sessionid": sessionid} if sessionid else None) as r:
             if r.status != 200:
                 raise InstaError(f"graphql HTTP {r.status}")
             js = await r.json(content_type=None)
@@ -235,20 +236,83 @@ async def _fetch_ytdlp(code):
             "comments": info.get("comment_count") or 0, "views": info.get("view_count") or 0, "time": info.get("timestamp") or 0, "items": items}
 
 
-async def get_post(code):
-    errors = []
-    for fetch in (_fetch_graphql, _fetch_embed):
+_ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+
+
+def shortcode_to_pk(code):
+    num = 0
+    for ch in code:
+        num = num * 64 + _ALPHA.index(ch)
+    return num
+
+
+async def _fetch_mobile(code, sessionid):
+    """Mobile API: reliable from datacenter IPs, but needs the optional session."""
+    if not sessionid:
+        raise InstaError("no session")
+    js = await _get_json(f"https://i.instagram.com/api/v1/media/{shortcode_to_pk(code)}/info/", {"User-Agent": APP_UA}, sessionid)
+    items = (js or {}).get("items") or []
+    if not items:
+        raise InstaError("mobile empty")
+    return items[0]
+
+
+MIRRORS = ("ddinstagram.com", "kkinstagram.com", "instagramez.com")
+
+
+def parse_og(page):
+    def meta(name):
+        m = re.search(r'<meta[^>]+(?:property|name)="%s"[^>]+content="([^"]*)"' % re.escape(name), page) or \
+            re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="%s"' % re.escape(name), page)
+        return html.unescape(m.group(1)) if m else None
+    video = meta("og:video") or meta("og:video:secure_url") or meta("twitter:player:stream")
+    image = meta("og:image") or meta("twitter:image")
+    if not (video or image):
+        return None
+    title = meta("og:title") or ""
+    user = re.search(r"@([A-Za-z0-9._]+)", title)
+    return {"video_url": video, "is_video": bool(video), "display_url": image,
+            "owner": {"username": user.group(1) if user else title.strip(), "full_name": title.strip()},
+            "edge_media_to_caption": {"edges": [{"node": {"text": meta("og:description") or ""}}]}}
+
+
+async def _fetch_mirror(code):
+    """Public embed-fixer mirrors (return og: tags to bots). Used only when Instagram itself blocks us."""
+    ua = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)"
+    for host in MIRRORS:
         try:
-            media = normalize_media(await fetch(code))
+            async with _session() as s:
+                async with s.get(f"https://{host}/p/{code}/", headers={"User-Agent": ua}, allow_redirects=True) as r:
+                    if r.status != 200:
+                        continue
+                    node = parse_og(await r.text())
+            if node:
+                return node
+        except Exception:
+            continue
+    raise InstaError("mirrors empty")
+
+
+async def get_post(code, sessionid=None):
+    errors = []
+    fetchers = [lambda: _fetch_graphql(code, sessionid), lambda: _fetch_embed(code), lambda: _fetch_mobile(code, sessionid)]
+    for fetch in fetchers:
+        try:
+            media = normalize_media(await fetch())
             if media["items"]:
                 media["code"] = media["code"] or code
                 return media
         except Exception as e:
             errors.append(str(e))
-    try:
-        return await _fetch_ytdlp(code)
-    except Exception as e:
-        errors.append(str(e))
+    for fetch in (lambda: _fetch_ytdlp(code), lambda: _fetch_mirror(code)):
+        try:
+            res = await fetch()
+            media = res if "items" in res else normalize_media(res)
+            if media["items"]:
+                media["code"] = media.get("code") or code
+                return media
+        except Exception as e:
+            errors.append(str(e))
     raise InstaError(" | ".join(errors))
 
 
@@ -389,7 +453,8 @@ def _err(error):
         return "**⚠️ استوری فعالی پیدا نشد.**"
     if key == "notuser":
         return "**⚠️ کاربر پیدا نشد.**"
-    return f"**❌ دریافت نشد.** پست خصوصی/حذف‌شده است یا اینستاگرام درخواست را محدود کرده.\n`{key[:150]}`"
+    hint = "\n\n💡 اینستاگرام IP سرور را محدود کرده. با `INLogin <SessionID>` یک سشن (اختیاری) ذخیره کنید تا از API موبایل استفاده شود." if re.search(r"403|429|empty|missing|no session", key) else ""
+    return f"**❌ دریافت نشد.** پست خصوصی/حذف‌شده است یا اینستاگرام درخواست را محدود کرده.\n`{key[:200]}`{hint}"
 
 
 def _sid(event):
@@ -405,7 +470,7 @@ async def run(event, coro):
 
 # ----------------------------------------------------------------- actions
 async def handle_post(event, code, link):
-    media = await get_post(code)
+    media = await get_post(code, _sid(event))
     await event.edit(f"**⬇️ Downloading** ( `{len(media['items'])}` ) **file(s) ...**")
     await send_media(event, media, _caption(media, link))
     await event.delete()
@@ -473,7 +538,7 @@ async def handle_posts(event, username, count):
         node = edge["node"]
         code = node.get("shortcode")
         try:
-            media = await get_post(code)
+            media = await get_post(code, _sid(event))
         except InstaError:
             media = normalize_media(node)
             media["user"] = media["user"] or username
@@ -482,7 +547,7 @@ async def handle_posts(event, username, count):
 
 
 async def handle_audio(event, code):
-    media = await get_post(code)
+    media = await get_post(code, _sid(event))
     video = next((i for i in media["items"] if i["type"] == "video"), None)
     if not video:
         return await event.edit("**⚠️ این پست ویدیو ندارد.**")
@@ -508,7 +573,7 @@ async def handle_audio(event, code):
 
 
 async def handle_caption(event, code):
-    media = await get_post(code)
+    media = await get_post(code, _sid(event))
     text = media["caption"] or "—"
     tags = " ".join(sorted(set(re.findall(r"#\w+", text))))
     mentions = " ".join(sorted(set(re.findall(r"@[\w.]+", text))))
@@ -521,7 +586,7 @@ async def handle_caption(event, code):
 
 
 async def handle_thumb(event, code):
-    media = await get_post(code)
+    media = await get_post(code, _sid(event))
     url = media["items"][0].get("thumb") or media["items"][0]["url"]
     path = await download(url, _path(event, f"inthumb{int(time.time())}.jpg"))
     try:
