@@ -1,31 +1,59 @@
 import asyncio
-from google_play_scraper import app,search,exceptions
+from google_play_scraper import app as play_app, search as play_search, exceptions
+from pyrogram.types import InputMediaPhoto
 from TNTSelf import client
-__NAME__="Google Play"
-__INFO__={"Help":"Search Play Store apps and inspect app metadata, ratings, installs and screenshots.","Commands":{"{CMD}GPSearch <Name>":{"Help":"Search Google Play."},"{CMD}GPInfo <App-ID>":{"Help":"Show app details and screenshots."}}}
-client.HELP.update({__NAME__:__INFO__})
+
+__NAME__ = "Google Play"
+__INFO__ = {"Help": "Search Play Store apps and inspect app metadata, ratings, installs and screenshots.", "Commands": {"{CMD}GPSearch <Name>": {"Help": "Search Google Play."}, "{CMD}GPInfo <App-ID>": {"Help": "Show app details and screenshots."}}}
+client.HELP.update({__NAME__: __INFO__})
+
+def _clean(value):
+    return " ".join(str(value).replace("*", "").replace("_", " ").replace("`", "'").replace("[", "(").replace("]", ")").split())
+
 @client.Command(command=r"GPSearch\s+(.+)")
-async def searchapps(e):
- await e.edit(client.STRINGS["wait"]);q=e.pattern_match.group(1).strip()
- try:
-  items=await asyncio.to_thread(search,q,n_hits=10)
-  if not items:return await e.edit("No apps found.")
-  lines=[f"📱 **Google Play · {q}**",""]
-  for i,x in enumerate(items,1):lines.append(f"{i}. **{x.get('title','—')}**\n`{x.get('appId','')}` · ⭐ {x.get('score','—')} · {x.get('installs','—')} installs")
-  await e.edit("\n".join(lines))
- except Exception as ex:await e.edit("Search failed: "+str(ex)[:160])
+async def searchapps(event):
+    await event.edit(client.STRINGS["wait"])
+    query = event.pattern_match.group(1).strip()
+    try:
+        items = await asyncio.to_thread(play_search, query, n_hits=10)
+        if not items:
+            return await event.edit("No apps found.")
+        lines = [f"📱 **Google Play · {_clean(query)}**", ""]
+        for index, item in enumerate(items, 1):
+            lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} installs")
+        await event.edit("\n".join(lines)[:4000])
+    except Exception as exc:
+        await event.edit("Search failed: " + _clean(exc)[:160])
+
 @client.Command(command=r"GPInfo\s+([A-Za-z0-9_.]+)")
-async def appinfo(e):
- await e.edit(client.STRINGS["wait"]);appid=e.pattern_match.group(1)
- try:
-  d=await asyncio.to_thread(app,appid)
-  desc=(d.get("description") or "")[:850];free="Free" if d.get("free") else f"{d.get('price','—')} {d.get('currency','')}"
-  cap=(f"📱 **{d.get('title','—')}**\n`{appid}`\n\n⭐ {d.get('score','—')} · {d.get('ratings',0):,} ratings · {d.get('reviews',0):,} reviews\n"
-       f"⬇️ {d.get('installs','—')} installs · 💳 {free}\n🏷 {d.get('genre','—')} · 👨‍💻 {d.get('developer','—')}\n\n{desc}\n\n[App page]({d.get('url','https://play.google.com/store/apps/details?id='+appid)})")
-  if d.get("icon"):await e.client.send_file(e.chat_id,d["icon"],caption=cap)
-  else:await e.edit(cap)
-  shots=d.get("screenshots") or []
-  if shots:await e.client.send_file(e.chat_id,shots[:8],caption="🖼 App screenshots")
-  await e.delete()
- except exceptions.NotFoundError:await e.edit("No app found with this ID.")
- except Exception as ex:await e.edit("Could not fetch the app details: "+str(ex)[:180])
+async def appinfo(event):
+    await event.edit(client.STRINGS["wait"])
+    appid = event.pattern_match.group(1)
+    try:
+        data = await asyncio.to_thread(play_app, appid)
+        free = "Free" if data.get("free") else f"{data.get('price', '—')} {data.get('currency', '')}"
+        url = data.get("url") or "https://play.google.com/store/apps/details?id=" + appid
+        head = (f"📱 **{_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
+                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} ratings · {data.get('reviews') or 0:,} reviews\n"
+                f"⬇️ {data.get('installs', '—')} installs · 💳 {free}\n"
+                f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")
+        tail = f"\n\n[App page]({url})"
+        # Telegram caption limit is 1024 characters.
+        room = max(0, 1024 - len(head) - len(tail) - 1)
+        desc = _clean(data.get("description") or "")
+        desc = (desc[:room - 1] + "…") if len(desc) > room else desc
+        caption = head + desc + tail
+        if data.get("icon"):
+            await event.client.send_photo(event.chat_id, data["icon"], caption=caption)
+        else:
+            await event.edit(caption[:4000])
+        shots = (data.get("screenshots") or [])[:8]
+        if len(shots) > 1:
+            await event.client.send_media_group(event.chat_id, [InputMediaPhoto(x) for x in shots])
+        elif shots:
+            await event.client.send_photo(event.chat_id, shots[0])
+        await event.delete()
+    except exceptions.NotFoundError:
+        await event.edit("No app found with this ID.")
+    except Exception as exc:
+        await event.edit("Could not fetch the app details: " + _clean(exc)[:180])

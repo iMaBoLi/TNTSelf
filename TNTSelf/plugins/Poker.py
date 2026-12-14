@@ -36,14 +36,15 @@ async def pokerchat(event):
 async def pokerall(event):
     await event.edit(client.STRINGS["wait"])
     change = event.pattern_match.group(1).upper()
-    event.client.DB.set_key("POKER_MODE", change)
+    event.client.DB.set_key("POKER_ALL", change)
     showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["pokerall"].format(showchange))
  
 @client.Command(onlysudo=False, allowedits=False)
 async def poker(event):
     if event.is_sudo or event.is_bot or not event.text or "😐" not in event.text: return
-    pomode = event.client.DB.get_key("POKER_MODE") or "OFF"
+    # POKER_ALL is the key the control panel toggles (POKER_MODE was the old name).
+    pomode = event.client.DB.get_key("POKER_ALL") or event.client.DB.get_key("POKER_MODE") or "OFF"
     pochats = event.client.DB.get_key("POKER_CHATS") or []
     if pomode == "ON" or event.chat_id in pochats:
         await event.reply("😐")

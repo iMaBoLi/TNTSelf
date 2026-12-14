@@ -14,7 +14,7 @@ def _translate(value, language):
 @client.Command(command=r"TR(?:\s+(\w+))?", limitCmd=8)
 async def translate_text(event):
     reply = event.reply_message
-    if not reply or not (reply.raw_text or ""):
+    if not reply or not reply.raw_text:
         return await event.edit("Reply to a text message.")
     language = (event.pattern_match.group(1) or "en").lower()
     if language not in client.functions.TRLANGS:
@@ -25,9 +25,9 @@ async def translate_text(event):
     try:
         translated = await asyncio.to_thread(_translate, value, language)
         label = client.functions.TRLANGS[language].title()
-        await event.edit(("🌐 Translated to ") + label + ":\n\n" + translated[:3900])
+        await event.edit("🌐 Translated to " + label + ":\n\n" + (translated or "")[:3900], parse_mode="")
     except Exception as exc:
-        await event.edit(("❌ Translation failed: ") + str(exc)[:180])
+        await event.edit("❌ Translation failed: " + str(exc)[:180], parse_mode="")
 
 @client.Command(command="TRLangs")
 async def translate_languages(event):

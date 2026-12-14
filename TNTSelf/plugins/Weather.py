@@ -27,12 +27,12 @@ async def weather(event):
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(_fetch, city)
-        lines = [f"🌤 **WEATHER · {data['name']}**", "",
+        lines = [f"🌤 WEATHER · {data['name']}", "",
                  f"🌡 Temperature: {data['temp']}°C · Feels like: {data['feels']}°C",
                  f"☁️ Conditions: {data['desc']}",
                  f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
-                 "", "📅 **3-DAY FORECAST**"]
+                 "", "📅 3-DAY FORECAST"]
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
-        await event.edit("\n".join(lines))
+        await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit(("❌ City not found or weather service unavailable: ") + str(exc)[:150])
+        await event.edit("❌ City not found or weather service unavailable: " + str(exc)[:150], parse_mode="")

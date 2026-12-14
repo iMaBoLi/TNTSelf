@@ -1,7 +1,9 @@
 from TNTSelf import client
 from PIL import Image
+import asyncio
 import os
 import secrets
+import shlex
 
 __NAME__ = "Rotater"
 __INFO__ = {
@@ -22,42 +24,52 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
+    "badnum": "**{STR} The Number Must Be Between 1 And 360!**",
     "proted": "**{STR} The Photo Was Rotated To** ( `{}°` )",
     "vrot": "**{STR} Rotating Video To** ( `{}°` ) **...**",
     "vroted": "**{STR} The Video Was Rotated To** ( `{}°` )"
 }
 
-@client.Command(command="SRotate (\\d*)")
+def _rotate(source, output, degrees):
+    with Image.open(source) as img:
+        img.rotate(degrees, expand=True).save(output)
+
+@client.Command(command=r"SRotate (\d+)")
 async def rotatefiles(event):
     await event.edit(client.STRINGS["wait"])
     darge = int(event.pattern_match.group(1))
-    if reply:= event.checkReply(["Video", "Photo"]):
+    if not 1 <= darge <= 360:
+        return await event.edit(client.getstrings(STRINGS)["badnum"])
+    if reply := event.checkReply(["Video", "Photo"]):
         return await event.edit(reply)
     mtype = event.reply_message.mediatype()
     if event.reply_message.file.size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
-    if "Photo" in mtype:
-        file = await event.reply_message.download_media(event.client.PATH)
-        newfile = event.client.PATH + f"RotatedImage-{str(darge)}.png"
-        img = Image.open(file)
-        newimg = img.rotate(darge)
-        newimg.save(newfile)
-        caption = client.getstrings(STRINGS)["proted"].format(str(darge))
-        await event.client.send_file(event.chat_id, newfile, caption=caption)
-        await event.client.send_file(event.chat_id, newfile, force_document=True, caption=caption)
-    elif "Video" in mtype:
-        callback = event.progress(download=True)
-        token = secrets.token_hex(nbytes=8)
-        filename = event.client.PATH + f"RotateVideo-{token}.mp4"
-        file = await event.reply_message.download_media(filename, progress_callback=callback)
-        await event.edit(client.getstrings(STRINGS)["vrot"].format(str(darge)))
-        newfile = event.client.PATH + f"RotatedVideo-{token}-{str(darge)}.mp4"
-        cmd = f'ffmpeg -i {file} -vf "rotate={darge}" {newfile}'
-        await client.functions.runcmd(cmd)
-        callback = event.progress(upload=True)
-        caption = client.getstrings(STRINGS)["vroted"].format(str(darge))
-        upfile = await event.client.upload_file(newfile, progress_callback=callback)
-        await event.client.send_file(event.chat_id, upfile, caption=caption)        
-    os.remove(file)
-    os.remove(newfile)
-    await event.delete()
+    token = secrets.token_hex(nbytes=8)
+    file = newfile = None
+    try:
+        if "Photo" in mtype:
+            file = await event.reply_message.download_media(event.client.PATH + f"RotateImage-{token}.jpg")
+            newfile = event.client.PATH + f"RotatedImage-{token}-{darge}.png"
+            await asyncio.to_thread(_rotate, file, newfile, darge)
+            caption = client.getstrings(STRINGS)["proted"].format(str(darge))
+            await event.client.send_file(event.chat_id, newfile, caption=caption)
+            await event.client.send_file(event.chat_id, newfile, force_document=True, caption=caption)
+        else:
+            callback = event.progress(download=True)
+            file = await event.reply_message.download_media(event.client.PATH + f"RotateVideo-{token}.mp4", progress_callback=callback)
+            await event.edit(client.getstrings(STRINGS)["vrot"].format(str(darge)))
+            newfile = event.client.PATH + f"RotatedVideo-{token}-{darge}.mp4"
+            # The ffmpeg rotate filter takes radians and needs a bigger canvas to avoid cropping.
+            vf = f"rotate={darge}*PI/180:ow=rotw({darge}*PI/180):oh=roth({darge}*PI/180)"
+            _, error = await client.functions.runcmd(f"ffmpeg -y -loglevel error -i {shlex.quote(file)} -vf {shlex.quote(vf)} -c:a copy {shlex.quote(newfile)}")
+            if not os.path.exists(newfile) or not os.path.getsize(newfile):
+                return await event.edit("❌ Rotating failed: " + (error or "ffmpeg error")[:150], parse_mode="")
+            callback = event.progress(upload=True)
+            caption = client.getstrings(STRINGS)["vroted"].format(str(darge))
+            await event.client.send_file(event.chat_id, newfile, caption=caption, progress_callback=callback)
+        await event.delete()
+    finally:
+        for path in (file, newfile):
+            if path and os.path.exists(path):
+                os.remove(path)

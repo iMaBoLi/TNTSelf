@@ -17,9 +17,14 @@ def _state(event):
 @client.Command(command=r"SetGeminiKey\s+(\S+)")
 async def setkey(event):
     key=event.pattern_match.group(1).strip()
-    if len(key)<20:return await event.edit("The API key does not look valid.")
+    if len(key)<20:return await event.edit("The API key does not look valid.", parse_mode="")
     event.client.DB.set_key("GEMINI_APIKEY",key)
     await event.edit("✅ Gemini key saved. For safety the key is never shown in messages.")
+    # The command message contains the key: remove it from the chat.
+    try:
+        await event.client.delete_messages(event.chat_id, event.id)
+    except Exception:
+        pass
 
 @client.Command(command=r"Gemini\s+([\s\S]+)")
 async def chat(event):
@@ -40,8 +45,8 @@ async def chat(event):
             if not answer:raise RuntimeError("Empty response received from the service")
             history.extend([("user",prompt),("model",answer)])
             del history[:-40]
-            await event.edit(("✨ **GEMINI**\n\n"+answer)[:4000])
-        except Exception as exc:await event.edit("Gemini request failed: "+str(exc)[:220])
+            await event.edit(("✨ GEMINI\n\n"+answer)[:4000],parse_mode="")
+        except Exception as exc:await event.edit("Gemini request failed: "+str(exc)[:220],parse_mode="")
 
 @client.Command(command="ClearGemini")
 async def clear(event):
