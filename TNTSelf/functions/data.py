@@ -118,6 +118,17 @@ OCRLANGS = {
     "rus": "Russian",
     "hrv": "Croatian",
     "hin": "Hindi",
+    "cht": "Chinese Traditional",
+    "dan": "Danish",
+    "dut": "Dutch",
+    "fin": "Finnish",
+    "gre": "Greek",
+    "hun": "Hungarian",
+    "nor": "Norwegian",
+    "cze": "Czech",
+    "tha": "Thai",
+    "vnm": "Vietnamese",
+    "slv": "Slovenian",
 }
 
 TRLANGS = {
