@@ -1,3 +1,4 @@
+from pyrogram.raw import functions
 from TNTSelf import client
 
 __NAME__ = "Online"
@@ -24,10 +25,11 @@ async def onlinemode(event):
     await event.edit(client.getstrings(STRINGS)["change"].format(showchange))
 
 async def autoonliner():
-    for sinclient in client.clients:
-        sinclient = client.clients[sinclient]
-        onmode = sinclient.DB.get_key("ONLINE_MODE") or "OFF"
-        if onmode == "ON":
-            await sinclient.send_read_acknowledge(sinclient.me.id)
-            
+    for sinclient in list(client.clients.values()):
+        if (sinclient.DB.get_key("ONLINE_MODE") or "OFF") != "ON": continue
+        try:
+            await sinclient.invoke(functions.account.UpdateStatus(offline=False))
+        except Exception as error:
+            client.LOGS.warning("Online status update failed: %s", error)
+
 client.scheduler.add_job(autoonliner, "interval", seconds=20)

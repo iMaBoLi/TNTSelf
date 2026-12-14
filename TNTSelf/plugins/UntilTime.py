@@ -101,7 +101,7 @@ async def getuntil(event):
         return await event.edit(client.getstrings(STRINGS)["notin"].format(nuntil))  
     start = untils[nuntil]
     end = time.time()
-    newuntil = convert_time(start - end)
+    newuntil = convert_time(max(0, start - end))
     await event.edit(client.getstrings(STRINGS)["get"].format(nuntil, newuntil))
 
 @client.Command(command="UntilList")
@@ -114,7 +114,7 @@ async def untillist(event):
     for row, until in enumerate(untils):
         start = untils[until]
         end = time.time()
-        tuntil = convert_time(start - end)
+        tuntil = convert_time(max(0, start - end))
         text += f"**{row + 1} -** `{until}` -> ( `{tuntil}` )\n\n"
     await event.edit(text)
 

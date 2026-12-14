@@ -52,9 +52,12 @@ async def readqrcode(event):
     if reply:= event.checkReply(["Photo"]):
         return await event.edit(reply)
     qrimg = await event.reply_message.download_media(event.client.PATH)
-    readqr = cv2.imread(qrimg)
-    detector = cv2.QRCodeDetector()
-    result, y, z = detector.detectAndDecode(readqr)
+    try:
+        readqr = cv2.imread(qrimg)
+        detector = cv2.QRCodeDetector()
+        result, y, z = detector.detectAndDecode(readqr)
+    finally:
+        os.remove(qrimg)
     if not result:
         return await event.edit(client.getstrings(STRINGS)["notqr"])
     result = (result[:3800] + " ...") if len(result) > 3800 else result

@@ -78,10 +78,12 @@ async def getsaves(event):
         return await event.edit(client.getstrings(STRINGS)["notin"].format(name))
     info = saves[name]
     try:
-        message = await event.client.get_messages(info["chat_id"], ids=info["msg_id"])
-        await event.respond(message)
+        message = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+        if not message or getattr(message, "empty", False):
+            raise LookupError("Saved message is gone")
+        await event.client.send_copy(event.chat_id, message)
         await event.delete()
-    except:
+    except Exception:
         await event.edit(client.getstrings(STRINGS)["notav"].format(name))
         
 @client.Command(command="SaveList")

@@ -46,13 +46,13 @@ EDITS = {
     "Bold": "**",
     "Mono": "`",
     "Italic": "__",
-    "Underline": "///",
+    "Underline": "--",
     "Strike": "~~",
     "Spoiler": "||",
     "Hashtag": "Hashtag",
     "Mention": "Mention",
     "Pre": "```",
-    "Quote": "%%",
+    "Quote": ">",
 }
 
 REGIONS = {

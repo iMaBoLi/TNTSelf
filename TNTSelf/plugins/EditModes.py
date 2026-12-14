@@ -47,7 +47,10 @@ async def editmodes(event):
         editmode = random.choice(list(client.functions.EDITS.keys()))
     if editmode in ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]:
         emode = client.functions.EDITS[editmode]
-        await event.edit(emode + event.raw_text + emode)
+        if editmode == "Quote":
+            await event.edit("\n".join(f"> {line}" for line in event.raw_text.split("\n")))
+        else:
+            await event.edit(emode + event.raw_text + emode)
     elif editmode == "Hashtag":
         newtext = event.raw_text.replace(" ", "_")
         newtext = newtext.replace("\n", "_")

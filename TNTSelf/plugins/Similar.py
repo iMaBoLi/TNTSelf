@@ -48,7 +48,7 @@ async def sendsimilar(event):
                 simcom = command.replace("{CMD}", client.CMD)
                 cname = simcom.split(" ")[0].lower()
                 if cname != mcom:
-                    commands += f"%%`{simcom}`%%\n"
+                    commands += f"> `{simcom}`\n"
             if commands:
                 commands = client.getstrings(STRINGS)["similar"] + commands
                 await event.reply(commands)

@@ -33,7 +33,7 @@ async def roundphoto(event):
     npImage = np.dstack((npImage, npAlpha))
     outfile = event.client.PATH + "RoundPhoto.webp"
     Image.fromarray(npImage).save(outfile)
-    await event.client.send_file(event.chat_id, outfile, force_document=False)
+    await event.client.send_sticker(event.chat_id, outfile)
     await event.delete()
     os.remove(photo)
     os.remove(outfile)
