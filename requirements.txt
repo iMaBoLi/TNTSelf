@@ -21,7 +21,6 @@ psutil
 PyGithub
 shazamio
 wikipedia
-soundcloud-v2
 spotipy
 apscheduler
 bs4
