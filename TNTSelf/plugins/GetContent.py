@@ -17,7 +17,7 @@ async def getcontent(event):
         msg=await event.client.get_messages(peer,ids=msgid)
         if not msg: return await event.edit("Message not found or not accessible.")
         try:
-            await event.client.send_message(event.chat_id,msg)
+            await event.client.send_copy(event.chat_id,msg)
         except Exception:
             if not msg.media: raise
             if msg.file and msg.file.size and msg.file.size>client.MAX_SIZE:
