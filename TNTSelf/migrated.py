@@ -55,4 +55,10 @@ MIGRATED_PLUGINS = [
     "ChatStats",
     "WelCome",
     "AntiSpamPv",
+    "News",
+    "CopySticker",
+    "SoundCloud",
+    "Spotify",
+    "ConvertVideo",
+    "Lists",
 ]

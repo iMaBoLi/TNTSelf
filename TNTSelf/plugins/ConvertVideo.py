@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from TNTSelf import tl as types
 import os
 import secrets
 import shlex

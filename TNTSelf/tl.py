@@ -30,5 +30,9 @@ class DocumentAttributeFilename(_Data):
     _fields = ("file_name",)
 
 
+class DocumentAttributeAnimated(_Data):
+    _fields = ()
+
+
 class InputMediaDice(_Data):
     _fields = ("emoji",)

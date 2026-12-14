@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import types
 from soundcloud import SoundCloud
 from datetime import datetime, timezone
 import requests

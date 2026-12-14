@@ -126,6 +126,8 @@ def _apply_attributes(kwargs, attributes, kind):
         if name == "DocumentAttributeVideo":
             kwargs["duration"] = int(getattr(attr, "duration", 0) or 0)
             kwargs["width"] = int(getattr(attr, "w", 0) or 0)
+            if kind == "video_note":
+                kwargs["length"] = kwargs["width"] or 384
             kwargs["height"] = int(getattr(attr, "h", 0) or 0)
         elif name == "DocumentAttributeAudio":
             kwargs["duration"] = int(getattr(attr, "duration", 0) or 0)
@@ -143,8 +145,10 @@ _KIND_KWARGS = {
               "width", "height", "thumb", "supports_streaming", "file_name"},
     "audio": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration",
               "performer", "title", "thumb", "file_name"},
+    "animation": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration",
+                  "width", "height", "thumb"},
     "voice": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "duration"},
-    "video_note": {"reply_markup", "reply_to_message_id", "progress", "duration", "thumb"},
+    "video_note": {"reply_markup", "reply_to_message_id", "progress", "duration", "thumb", "length"},
     "document": {"caption", "parse_mode", "reply_markup", "reply_to_message_id", "progress", "thumb",
                  "file_name", "force_document"},
 }
@@ -156,6 +160,7 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
                     video_note=False, **extra):
     """Telethon-style ``send_file``: paths, URLs, streams, messages, file ids and albums."""
     progress = progress or progress_callback or getattr(file, "progress", None)
+    animated = False
     if hasattr(file, "emoji") and type(file).__name__ == "InputMediaDice":
         return await app.send_dice(chat_id, file.emoji, reply_to_message_id=reply_to)
     if isinstance(file, (list, tuple)):
@@ -182,10 +187,17 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
         caption = caption[0] if caption else None
     if any(type(a).__name__ == "DocumentAttributeAudio" and getattr(a, "voice", None) for a in attributes or ()):
         voice_note = True
+    for attr in attributes or ():
+        if type(attr).__name__ == "DocumentAttributeAnimated":
+            animated = True
+        if type(attr).__name__ == "DocumentAttributeVideo" and getattr(attr, "round_message", False):
+            video_note = True
     if voice_note:
         kind = "voice"
     elif video_note:
         kind = "video_note"
+    elif animated:
+        kind = "animation"
     else:
         kind = _file_kind(file, force_document)
     kwargs = dict(caption=caption or "", reply_markup=markup(buttons), parse_mode=_parse_mode(parse_mode),
@@ -198,7 +210,8 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
     if kind == "document":
         kwargs["force_document"] = True
     sender = {"photo": app.send_photo, "video": app.send_video, "audio": app.send_audio,
-              "voice": app.send_voice, "video_note": app.send_video_note}.get(kind)
+              "voice": app.send_voice, "video_note": app.send_video_note,
+              "animation": app.send_animation}.get(kind)
     if sender:
         return await sender(chat_id, file, **kwargs)
     return await app.send_document(chat_id, file, **kwargs)

@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from TNTSelf.compat import Button
 from TNTSelf.functions.newssite import *
 import requests
 from bs4 import BeautifulSoup
