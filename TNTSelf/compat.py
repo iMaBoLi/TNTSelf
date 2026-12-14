@@ -167,6 +167,9 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
     elif not isinstance(file, (str, os.PathLike, io.IOBase, bytes)) and getattr(file, "file_id", None):
         file = file.file_id
         cached = True
+    if (not cached and isinstance(file, str) and not file.startswith(("http://", "https://"))
+            and "/" not in file and "." not in file and len(file) > 30 and not os.path.exists(file)):
+        cached = True  # looks like a Telegram file_id
     if cached:
         if isinstance(caption, (list, tuple)):
             caption = caption[0] if caption else None
@@ -177,6 +180,8 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
         file = str(file)
     if isinstance(caption, (list, tuple)):
         caption = caption[0] if caption else None
+    if any(type(a).__name__ == "DocumentAttributeAudio" and getattr(a, "voice", None) for a in attributes or ()):
+        voice_note = True
     if voice_note:
         kind = "voice"
     elif video_note:

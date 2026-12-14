@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 
 __NAME__ = "Del Profiles"
 __INFO__ = {
@@ -47,13 +46,13 @@ STRINGS = {
 @client.Command(command="DelProfile ?((\\-)?\\d*)?")
 async def delprofiles(event):
     await event.edit(client.STRINGS["wait"])
-    pphoto = await event.client.get_profile_photos("me")
+    pphoto = [p async for p in event.client.get_chat_photos("me")]
     if not pphoto:
         return await event.edit(client.getstrings(STRINGS)["not"])
     prof = event.pattern_match.group(1)
     if not prof:
         pphoto = pphoto[0]
-        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client.delete_profile_photos(pphoto.file_id)
         await event.edit(client.getstrings(STRINGS)["last"])
     elif str(prof).startswith("-"):
         prof = prof.replace("-", "")
@@ -61,21 +60,21 @@ async def delprofiles(event):
             prof = len(pphoto)
         for con in range(0, int(prof)):
             profs = pphoto[con]
-            await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=profs.id, access_hash=profs.access_hash, file_reference=profs.file_reference)]))
+            await event.client.delete_profile_photos(profs.file_id)
         await event.edit(client.getstrings(STRINGS)["count"].format(prof))
     else:        
         if int(prof) > len(pphoto):
             return await event.edit(client.getstrings(STRINGS)["nota"])
         pphoto = pphoto[int(prof)-1]
-        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client.delete_profile_photos(pphoto.file_id)
         await event.edit(client.getstrings(STRINGS)["one"].format(prof))
 
 @client.Command(command="CleanProfiles")
 async def cleanprofiles(event):
     await event.edit(client.STRINGS["wait"])
-    pphotos = await event.client.get_profile_photos("me")
+    pphotos = [p async for p in event.client.get_chat_photos("me")]
     if not pphotos:
         return await event.edit(client.getstrings(STRINGS)["not"])
     for pphoto in pphotos:
-        await event.client(functions.photos.DeletePhotosRequest(id=[types.InputPhoto(id=pphoto.id, access_hash=pphoto.access_hash, file_reference=pphoto.file_reference)]))
+        await event.client.delete_profile_photos(pphoto.file_id)
     await event.edit(client.getstrings(STRINGS)["clean"])

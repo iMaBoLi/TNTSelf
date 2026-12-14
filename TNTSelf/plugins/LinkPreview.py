@@ -4,7 +4,7 @@ import socket
 from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 
 __NAME__ = "Link Preview"
