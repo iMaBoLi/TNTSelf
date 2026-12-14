@@ -24,4 +24,13 @@ MIGRATED_PLUGINS = [
     "GlobalSearcher",
     "MyStickers",
     "BlockBots",
+    "RandomMusic",
+    "AutoJoin",
+    "AutoLeave",
+    "LeftAll",
+    "Vcinvite",
+    "DelContacts",
+    "AntiEdit",
+    "GoodBy",
+    "CopyProfile",
 ]

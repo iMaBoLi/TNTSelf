@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import events, types
 
 __NAME__ = "Anti Edit"
 __INFO__ = {
@@ -26,12 +25,9 @@ async def setantiedit(event):
 
 @client.Command(checkCmd=True)
 async def antiedit(event):
-    if event.original_update.to_dict()["_"] not in ["UpdateEditMessage", "UpdateEditChannelMessage"]: return
+    if not event.edit_date: return
     antimode = event.client.DB.get_key("ANTIEDIT_MODE") or "OFF"
     if antimode == "ON":
         getmsg = await event.client.get_messages(event.chat_id, ids=event.id)
-        if getmsg.reply_to:
-            await event.respond(getmsg, reply_to=getmsg.reply_to.reply_to_msg_id)
-        else:
-            await event.respond(getmsg)
+        await event.client.send_copy(event.chat_id, getmsg, reply_to=getmsg.reply_to_message_id)
         await event.delete()

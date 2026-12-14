@@ -3,6 +3,7 @@ from TNTSelf.events.Command import Command
 from TNTSelf.events.Callback import Callback
 from TNTSelf.events.Inline import Inline
 from TNTSelf.events.BotCommand import BotCommand
+from TNTSelf.events.Actions import ChatAction, MemberUpdate, UserAction
 from TNTSelf.functions.database import *
 from TNTSelf.functions.helper import *
 from TNTSelf.functions.utils import *
@@ -41,6 +42,9 @@ def add_vars():
     client.Callback = Callback
     client.Inline = Inline
     client.BotCommand = BotCommand
+    client.ChatAction = ChatAction
+    client.MemberUpdate = MemberUpdate
+    client.UserAction = UserAction
 
     agents_path = Path(__file__).with_name("UserAgents.txt")
     try:

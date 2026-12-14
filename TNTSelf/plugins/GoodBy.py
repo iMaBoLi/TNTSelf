@@ -1,4 +1,3 @@
-from telethon import events
 from TNTSelf import client
 from .Variebels import add_items
 __NAME__="GoodBy"
@@ -24,7 +23,7 @@ async def preview(e):
  try:
   m=await e.client.get_messages(int(x["chat_id"]),ids=int(x["msg_id"]))
   if not m:return await e.edit("The template message is no longer available.")
-  await e.client.send_message(e.chat_id,m);await e.delete()
+  await e.client.send_copy(e.chat_id,m);await e.delete()
  except Exception as ex:await e.edit("Preview failed: "+str(ex)[:140])
 @client.Command(command="GoodByList")
 async def listing(e):
@@ -33,7 +32,7 @@ async def listing(e):
 @client.Command(command="CleanGoodbyList")
 async def clean(e):
  e.client.DB.del_key("GOODBY_CHATS");await e.edit("🧹 All templates deleted.")
-@client.on(events.ChatAction())
+@client.ChatAction()
 async def auto(e):
  try:
   if not(e.user_left or e.user_kicked) or (e.client.DB.get_key("GOODBY_MODE") or "OFF")!="ON":return
@@ -42,5 +41,5 @@ async def auto(e):
   m=await e.client.get_messages(int(x["chat_id"]),ids=int(x["msg_id"]))
   if not m:return
   u=await e.get_user();c=await e.get_chat();txt=await add_items(m.text or "",time=True,event=e,user=u,chat=c)
-  await e.client.send_message(e.chat_id,txt,file=m.media)
+  await e.client.send_copy(e.chat_id,m,text=txt)
  except Exception as ex:client.LOGS.warning("GoodBy event failed: %s",ex)

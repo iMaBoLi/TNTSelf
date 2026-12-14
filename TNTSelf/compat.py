@@ -155,7 +155,7 @@ async def send_file(app: Client, chat_id, file, caption=None, buttons=None, forc
                     attributes=None, thumb=None, supports_streaming=None, voice_note=False,
                     video_note=False, **extra):
     """Telethon-style ``send_file``: paths, URLs, streams, messages, file ids and albums."""
-    progress = progress or progress_callback
+    progress = progress or progress_callback or getattr(file, "progress", None)
     if hasattr(file, "emoji") and type(file).__name__ == "InputMediaDice":
         return await app.send_dice(chat_id, file.emoji, reply_to_message_id=reply_to)
     if isinstance(file, (list, tuple)):
@@ -374,6 +374,15 @@ def _install_client():
 
 
 # ------------------------------------------------------- Telethon-style extras
+class UploadedFile(str):
+    """Result of ``client.upload_file``: the path plus the progress callback for the real upload."""
+
+    def __new__(cls, path, progress=None):
+        obj = super().__new__(cls, os.fspath(path) if isinstance(path, os.PathLike) else path)
+        obj.progress = progress
+        return obj
+
+
 class _Str(str):
     """str that also answers ``.decode()`` (callback data used to be bytes)."""
 
@@ -572,6 +581,71 @@ def _install_extras():
     Client.send_read_acknowledge = send_read_acknowledge
 
     Client.inline_query = inline_query
+
+    async def send_copy(self, chat_id, message, text=None, reply_to=None, **extra):
+        """Re-send ``message`` (text or media) to ``chat_id``, optionally with new text."""
+        def md(value):
+            return getattr(value, "markdown", value) if value else ""
+        if message.media and not message.web_page:
+            caption = text if text is not None else md(message.caption)
+            return await send_file(self, chat_id, message, caption=caption, reply_to=reply_to, **extra)
+        body = text if text is not None else md(message.text)
+        return await _send(self, chat_id, body, reply_to=reply_to, **extra)
+    Client.send_copy = send_copy
+
+    # ----- permissions (Telethon semantics: every flag defaults to "allowed")
+    async def edit_permissions(self, chat_id, user_id, until_date=None, view_messages=True, send_messages=True,
+                               send_media=True, send_stickers=True, send_gifs=True, send_games=True,
+                               send_inline=True, embed_link_previews=True, send_polls=True, change_info=True,
+                               invite_users=True, pin_messages=True, **_ignored):
+        from datetime import datetime, timedelta
+        from pyrogram.types import ChatPermissions
+        if isinstance(until_date, (int, float)):
+            until_date = timedelta(seconds=until_date)
+        if view_messages is False:
+            kwargs = {"until_date": datetime.now() + until_date if isinstance(until_date, timedelta) else until_date}
+            return await self.ban_chat_member(chat_id, user_id, **{k: v for k, v in kwargs.items() if v})
+        flags = [send_messages, send_media, send_stickers, send_gifs, send_games, send_inline,
+                 embed_link_previews, send_polls, change_info, invite_users, pin_messages]
+        if all(flag is not False for flag in flags):
+            try:
+                await self.unban_chat_member(chat_id, user_id)
+            except Exception:
+                pass
+            full = ChatPermissions(
+                can_send_messages=True, can_send_audios=True, can_send_documents=True, can_send_photos=True,
+                can_send_videos=True, can_send_video_notes=True, can_send_voice_notes=True, can_send_polls=True,
+                can_send_other_messages=True, can_add_web_page_previews=True, can_change_info=True,
+                can_invite_users=True, can_pin_messages=True)
+            return await self.restrict_chat_member(chat_id, user_id, full)
+        perms = ChatPermissions(
+            can_send_messages=send_messages is not False,
+            can_send_audios=send_media is not False, can_send_documents=send_media is not False,
+            can_send_photos=send_media is not False, can_send_videos=send_media is not False,
+            can_send_video_notes=send_media is not False, can_send_voice_notes=send_media is not False,
+            can_send_polls=send_polls is not False,
+            can_send_other_messages=all(f is not False for f in (send_stickers, send_gifs, send_games, send_inline)),
+            can_add_web_page_previews=embed_link_previews is not False,
+            can_change_info=change_info is not False, can_invite_users=invite_users is not False,
+            can_pin_messages=pin_messages is not False)
+        if isinstance(until_date, timedelta):
+            until_date = datetime.now() + until_date
+        kwargs = {"until_date": until_date} if until_date else {}
+        return await self.restrict_chat_member(chat_id, user_id, perms, **kwargs)
+    Client.edit_permissions = edit_permissions
+
+    # ----- uploads happen when the file is sent; remember the progress callback until then
+    async def upload_file(self, file, progress_callback=None, **_ignored):
+        return UploadedFile(file, progress_callback)
+    Client.upload_file = upload_file
+
+    async def iter_admin_log(self, chat_id, limit=0, join=None, leave=None, invite=None, **_ignored):
+        from pyrogram.types import ChatEventLogFilters
+        filters_ = ChatEventLogFilters(member_joins=bool(join) or None, member_invites=bool(invite) or None,
+                                       member_leaves=bool(leave) or None)
+        async for event in self.get_chat_event_log(chat_id, limit=limit, filters=filters_):
+            yield event
+    Client.iter_admin_log = iter_admin_log
 
     class _Action:
         def __init__(self, app, chat_id, action):
