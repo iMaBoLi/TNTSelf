@@ -156,6 +156,8 @@ def test_nothing_removed_from_baseline():
     # Documented exception: the Persian/language layer was removed on purpose
     # (English only; plugin texts live inside each plugin).
     language_layer = {"TNTSelf/functions/i18n.py"}
+    # The manager-bot user management moved into the new admin console (bot/Admin.py).
+    language_layer |= {"TNTSelf/bot/Users.py"}
     old["files"] = [f for f in old["files"] if f not in language_layer]
     for section in old.values():
         if isinstance(section, dict):

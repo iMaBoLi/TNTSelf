@@ -1,3 +1,10 @@
+## Unreleased — Admin console rewrite
+
+- New `/panel` admin console (`bot/Admin.py`): statistics; paginated/filterable user list with search and export; per-user card (add/remove/set time, ban/unban, message, start/stop/restart self, view sessions, self-DB export, reset, delete); per-self settings browser with one-tap ON/OFF toggles and key view/edit/add/delete.
+- Broadcast to any audience, bulk tools (gift time, stop/restart all selfs, purge unverified), bot settings (maintenance mode, registration switch, free trial, support contact, custom prices/welcome text), runtime-managed admins and required channels, database export/backup/upload/restore, system tools (reload, restart, logs, plugins, scheduler, ping, sessions, downloads cleanup), command statistics and an audit log.
+- Bans and maintenance mode are enforced for all bot commands and buttons; admins are exempt.
+- `bot/Users.py` was folded into the console; offline smoke tests in `tests/test_admin_panel.py`.
+
 ## Unreleased — photo/video/game/market rewrites
 
 - Market Prices now also holds the former Currency Price and Crypto Price plugins (those files were removed): SCurrency/SOCurrency with daily change, SConvert, SCrypto (Nobitex with CoinGecko fallback), SCryptoCalc and SPrice search.

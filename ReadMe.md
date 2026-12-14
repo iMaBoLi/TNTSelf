@@ -121,8 +121,8 @@ The application runs as a background Telegram worker and does not need a public 
 
 Manager bot commands:
 
-- `/panel` — open the administrator panel.
-- `/user` — open a user's management panel.
+- `/panel` — open the full administrator console (statistics, users, selfs, broadcast, bulk tools, settings, admins, channels, database, system, command stats, audit log).
+- `/user [id]` — open a user's management card.
 - `/setting` — configure personal settings and time zone.
 - `/reload` — reload event handlers and plugins.
 - `/id` — show your Telegram user ID.

@@ -79,6 +79,12 @@ def BotCommand(
                     client.DB.set_key(event.sender_id, SELFINFO)
 
                 # The start command is the only entry point before contact verification.
+                from TNTSelf.bot.common import access_block_reason
+                blocked = access_block_reason(event.sender_id)
+                if blocked:
+                    await event.reply(blocked)
+                    return
+
                 if not is_start and not (
                     SELFINFO.get("PhoneVerified") and SELFINFO.get("Phone")
                 ):

@@ -36,6 +36,10 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
         async def wrapper(event):
             try:
                 sender_id = int(event.sender_id or 0)
+                from TNTSelf.bot.common import access_block_reason
+                blocked = access_block_reason(sender_id)
+                if blocked:
+                    return await event.answer(blocked.replace("*", ""), alert=True)
                 user_record = client.DB.get_key(sender_id)
                 if not (
                     isinstance(user_record, dict)

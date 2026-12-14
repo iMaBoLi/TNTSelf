@@ -3,7 +3,7 @@ import time
 from telethon import Button, events, types
 from TNTSelf import client
 from .Menus import main_menu
-from .common import user_data
+from .common import user_data, bot_settings, is_admin, audit
 
 
 STRINGS = {
@@ -27,10 +27,12 @@ def _phone_keyboard(user_id=None):
 
 
 def _welcome(user):
-    return STRINGS["start"].format(
+    text = STRINGS["start"].format(
         name=client.functions.mention(user),
         user_id=user.id,
     )
+    extra = bot_settings().get("welcome_extra")
+    return text + (f"\n\n{extra}" if extra else "")
 
 
 @client.BotCommand(pattern=r"/start(?:\s+.*)?")
@@ -38,6 +40,8 @@ async def startbot(event):
     user = await event.get_sender()
     data = user_data(user.id)
     if not (data.get("PhoneVerified") and data.get("Phone")):
+        if not bot_settings()["registration"] and not is_admin(user.id):
+            return await event.respond("🔒 Registration is currently closed. Please try again later.")
         return await event.respond(
             STRINGS["phone_title"] + "\n\n" +
             STRINGS["phone_text"],
@@ -82,8 +86,16 @@ async def _verify_shared_contact(event):
         return
 
     data["Phone"] = phone if phone.startswith("+") else "+" + phone
+    if not bot_settings()["registration"] and not is_admin(user_id):
+        await event.reply("🔒 Registration is currently closed. Please try again later.")
+        return
+
     data["PhoneVerified"] = True
     data["PhoneVerifiedAt"] = int(time.time())
+    trial = int(bot_settings().get("trial_minutes") or 0)
+    if trial > 0 and not data.get("TrialGiven"):
+        data["Expires"] = max(0, int(data.get("Expires", 0))) + trial
+        data["TrialGiven"] = True
     client.DB.set_key(user_id, data)
 
     try:

@@ -51,47 +51,12 @@ def main_menu(user_id):
     return menu
 
 
-def user_menu(user_id):
-    data = user_data(user_id)
-    running = bool(data.get("Runned"))
-    menu = [
-        [Button.inline(f"🕒 Remaining: {convert_expire(data.get('Expires', 0))}", data="BotEmpty:expire")],
-        [Button.inline(f"⚙️ Status: {'Running' if running else 'Stopped'}", data="BotEmpty:running")],
-        [Button.inline(SEPARATOR, data="BotEmpty:separator")],
-        [
-            Button.inline("➕ Add Time", data=f"AddExpire:{user_id}"),
-            Button.inline("➖ Remove Time", data=f"DelExpire:{user_id}"),
-        ],
-        [Button.inline("📊 Account Details", data=f"SelfInfo:{user_id}")],
-    ]
-    if running:
-        menu.append([Button.inline("🗑 Remove Self", data=f"UninstallUserSelf:{user_id}", color="red")])
-    return menu
-
-
 def setting_menu(user_id):
     return [[Button.inline("🌐 Time Zone", data=f"SetRegion:{user_id}")]]
 
 
 def back_menu(user_id=None):
     return [[Button.inline("↩️ Back", data="BackBotMenu", color="red")]]
-
-
-def selfinfo_menu(user_id):
-    return [
-        [Button.inline("🔐 User Session", data=f"GetSessionString:{user_id}")],
-        [Button.inline("🤖 Custom Bot Session", data=f"GetBotSessionString:{user_id}")],
-        [Button.inline("⭐ Top Commands", data=f"GetFavCmds:{user_id}")],
-        [Button.inline("🗂 User Database", data=f"GetSelfDB:{user_id}")],
-    ]
-
-
-def panel_menu(user_id=None):
-    return [
-        [Button.inline("👥 Users & Sessions", data="GetSELFS")],
-        [Button.inline("🗂 Database Export", data="GetDATABASE")],
-        [Button.inline("⭐ Popular Commands", data="GetFAVCMDS")],
-    ]
 
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
