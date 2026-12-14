@@ -68,4 +68,6 @@ MIGRATED_PLUGINS = [
     "Enemy",
     "Spector",
     "Quicks",
+    "MainPanel",
+    "MainManage",
 ]

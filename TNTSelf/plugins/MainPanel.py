@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 from datetime import datetime
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 
 STRINGS = {
@@ -296,7 +296,7 @@ PRESETS = {
 }
 
 def _account(event):
-    return getattr(event.client, "user", None) or event.client
+    return getattr(event, "user", None) or event.client
 
 def _db(event):
     account = _account(event)
@@ -475,7 +475,7 @@ def _system_status(event):
     except Exception:
         summary = None
     try:
-        started = getattr(event.client, "START_TIME", None)
+        started = getattr(_account(event), "START_TIME", None) or getattr(client, "START_TIME", None)
         uptime = client.functions.convert_time(time.time() - started) if started else "—"
     except Exception:
         uptime = "—"

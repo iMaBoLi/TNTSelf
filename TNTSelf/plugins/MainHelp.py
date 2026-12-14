@@ -154,7 +154,7 @@ TIPS = ["Use .Help search <word> to find any command quickly.", "Tap ⭐ inside 
            "Use .SGoldCalc 10 18 to value 10 grams of 18K gold."]
 
 def _favdb(event):
-    account = getattr(event.client, "user", None) or event.client
+    account = getattr(event, "user", None) or event.client
     return getattr(account, "DB", None) or getattr(event.client, "DB", None)
 
 def _favorites(event):
@@ -311,7 +311,7 @@ def _find_by_command(query):
 
 
 def _home_text(event, categories):
-    account = getattr(event.client, "user", None)
+    account = getattr(event, "user", None)
     me = getattr(account, "me", None) or getattr(event.client, "me", None)
     mention = client.functions.mention(me) if me else "—"
     deco, line = _theme(event)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from telethon import Button, functions
+from TNTSelf.compat import Button
 from TNTSelf import client
 
 STRINGS = {
@@ -113,7 +113,7 @@ MANAGES = {
 
 
 def _account(event):
-    return getattr(event.client, "user", None) or event.client
+    return getattr(event, "user", None) or event.client
 
 
 def _db(event):
@@ -165,11 +165,36 @@ _STATUS_NAMES = {"Online": "🟢 Online", "Offline": "⚪ Offline", "Recently": 
                  "LastWeek": "🟠 Last week", "LastMonth": "🔴 Last month", "Empty": "❔ Hidden"}
 
 
+_ENUM_STATUS = {"ONLINE": "Online", "OFFLINE": "Offline", "RECENTLY": "Recently",
+                "LAST_WEEK": "LastWeek", "LAST_MONTH": "LastMonth", "LONG_AGO": "Empty"}
+
+
+def _status_name(status):
+    return _ENUM_STATUS.get(getattr(status, "name", str(status)), "")
+
+
+async def _full(event, userid):
+    """Return (user, full) where full carries bio / birthday / common chats."""
+    user = await event.user.get_users(userid)
+    try:
+        full = await event.user.get_chat(userid)
+    except Exception:
+        full = None
+    return user, full
+
+
+async def _common_count(event, userid):
+    try:
+        return len(await event.user.get_common_chats(userid))
+    except Exception:
+        return 0
+
+
 def _status_text(event, user):
     status = getattr(user, "status", None)
     if not status:
         return _t("unknown")
-    name = status.to_dict().get("_", "").replace("UserStatus", "")
+    name = _status_name(status)
     return _STATUS_NAMES.get(name) or name or _t("unknown")
 
 
@@ -178,8 +203,7 @@ async def _user_card(event, userid, blocked=False):
     userid = int(userid)
     user = full = None
     try:
-        result = await event.user(functions.users.GetFullUserRequest(userid))
-        user, full = result.users[0], result.full_user
+        user, full = await _full(event, userid)
     except Exception:
         try:
             user = await event.user.get_entity(userid)
@@ -194,19 +218,19 @@ async def _user_card(event, userid, blocked=False):
         lines.append(f"🆔 `{userid}`" + (f"  ·  @{user.username}" if getattr(user, "username", None) else ""))
         lines.append(f"📡 {_status_text(event, user)}")
         badges = []
-        for attr, key in (("premium", "badge_premium"), ("bot", "badge_bot"), ("verified", "badge_verified"),
-                          ("scam", "badge_scam"), ("fake", "badge_fake"), ("contact", "badge_contact")):
+        for attr, key in (("is_premium", "badge_premium"), ("is_bot", "badge_bot"), ("is_verified", "badge_verified"),
+                          ("is_scam", "badge_scam"), ("is_fake", "badge_fake"), ("is_contact", "badge_contact")):
             if getattr(user, attr, False):
                 badges.append(_t(key))
         if blocked:
             badges.append(_t("badge_blocked"))
         if badges:
             lines.append(" · ".join(badges))
-        about = getattr(full, "about", None) if full else None
+        about = getattr(full, "bio", None) if full else None
         if about:
             lines.append(f"💬 {about[:120]}")
         if full is not None:
-            lines.append(f"👥 {_t('common_chats')}: **{getattr(full, 'common_chats_count', 0)}**")
+            lines.append(f"👥 {_t('common_chats')}: **{await _common_count(event, userid)}**")
     lists = _memberships(event, userid)
     lines.append(f"🗂 {_t('memberships')}: " + (" · ".join(lists) if lists else _t("none")))
     note = _note(event, userid)
@@ -263,8 +287,10 @@ async def manage_page(event):
 
 
 async def _blocked_ids(event):
-    result = await event.user(functions.contacts.GetBlockedRequest(offset=0, limit=100))
-    return {getattr(getattr(item, "peer_id", None), "user_id", 0) for item in result.blocked}
+    ids = set()
+    async for item in event.user.get_blocked_message_senders(limit=100):
+        ids.add(item.id)
+    return ids
 
 
 @client.Command(command="Manage", userid=True)
@@ -322,11 +348,9 @@ async def get_user_info(event):
     chatid = int(event.data_match.group(1).decode("utf-8"))
     userid = int(event.data_match.group(2).decode("utf-8"))
     try:
-        result = await event.user(functions.users.GetFullUserRequest(userid))
-        full = result.full_user
-        user = result.users[0]
+        user, full = await _full(event, userid)
         unknown = _t("unknown")
-        status = user.status.to_dict().get("_", "").replace("UserStatus", "") if user.status else unknown
+        status = (_status_name(user.status) or unknown) if user.status else unknown
         birthday_obj = getattr(full, "birthday", None)
         birthday = f"{birthday_obj.year or '----'}/{birthday_obj.month:02d}/{birthday_obj.day:02d}" if birthday_obj else unknown
         business_location = getattr(full, "business_location", None)
@@ -339,22 +363,23 @@ async def get_user_info(event):
             (_t("username"), f"@{user.username}" if user.username else unknown),
             (_t("birthday"), birthday),
             (_t("location"), location),
-            (_t("contact"), "✅" if user.contact else "❌"),
-            (_t("mutual"), "✅" if user.mutual_contact else "❌"),
+            (_t("contact"), "✅" if user.is_contact else "❌"),
+            (_t("mutual"), "✅" if user.is_mutual_contact else "❌"),
             (_t("status"), status),
-            (_t("common"), getattr(full, "common_chats_count", 0)),
-            (_t("premium"), "✅" if getattr(user, "premium", False) else "❌"),
-            (_t("bot"), "✅" if getattr(user, "bot", False) else "❌"),
-            (_t("verified"), "✅" if getattr(user, "verified", False) else "❌"),
-            (_t("scam"), "⚠️" if getattr(user, "scam", False) else "❌"),
-            (_t("fake"), "⚠️" if getattr(user, "fake", False) else "❌"),
-            (_t("restricted"), "⚠️" if getattr(user, "restricted", False) else "❌"),
+            (_t("common"), await _common_count(event, userid)),
+            (_t("premium"), "✅" if getattr(user, "is_premium", False) else "❌"),
+            (_t("bot"), "✅" if getattr(user, "is_bot", False) else "❌"),
+            (_t("verified"), "✅" if getattr(user, "is_verified", False) else "❌"),
+            (_t("scam"), "⚠️" if getattr(user, "is_scam", False) else "❌"),
+            (_t("fake"), "⚠️" if getattr(user, "is_fake", False) else "❌"),
+            (_t("restricted"), "⚠️" if getattr(user, "is_restricted", False) else "❌"),
             (_t("dc_id"), getattr(user, "dc_id", unknown)),
-            (_t("bio"), getattr(full, "about", None) or unknown),
+            (_t("bio"), getattr(full, "bio", None) or unknown),
         ]
         message = _t("info_title") + "\n\n" + "\n".join(f"**{label}:** {value}" for label, value in values)
-        if getattr(full, "profile_photo", None):
-            await event.user.send_file(chatid, full.profile_photo, caption=message)
+        photo = getattr(full, "photo", None)
+        if photo:
+            await event.user.send_photo(chatid, photo.big_file_id, caption=message)
         else:
             await event.user.send_message(chatid, message)
         await event.answer()
@@ -401,8 +426,10 @@ def _back(event, chatid, userid):
 async def block_user(event):
     chatid, userid, mode = int(event.data_match.group(1)), int(event.data_match.group(2)), event.data_match.group(3).decode()
     try:
-        request = functions.contacts.BlockRequest if mode == "on" else functions.contacts.UnblockRequest
-        await event.user(request(id=userid))
+        if mode == "on":
+            await event.user.block_user(userid)
+        else:
+            await event.user.unblock_user(userid)
         await event.answer(_t("blocked" if mode == "on" else "unblocked"))
         await event.edit(await _user_card(event, userid, mode == "on"), buttons=await get_manage_buttons(event, userid, chatid, 2))
     except Exception as exc:
@@ -413,12 +440,11 @@ async def block_user(event):
 async def user_stats(event):
     chatid, userid = int(event.data_match.group(1)), int(event.data_match.group(2))
     try:
-        result = await event.user(functions.users.GetFullUserRequest(userid))
-        photos = await event.user.get_profile_photos(userid, limit=0)
+        total = await event.user.get_chat_photos_count(userid)
         lists = _memberships(event, userid)
         lines = [_t("stats_title"), "",
-                 f"🆔 `{userid}`", f"👥 {_t('common')}: **{getattr(result.full_user, 'common_chats_count', 0)}**",
-                 f"🖼 {_t('photos')}: **{getattr(photos, 'total', 0)}**",
+                 f"🆔 `{userid}`", f"👥 {_t('common')}: **{await _common_count(event, userid)}**",
+                 f"🖼 {_t('photos')}: **{total}**",
                  f"🗂 {_t('lists')}: " + (" · ".join(lists) if lists else _t("none"))]
         await event.edit("\n".join(lines), buttons=_back(event, chatid, userid))
     except Exception as exc:
