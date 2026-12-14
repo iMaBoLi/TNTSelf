@@ -88,8 +88,10 @@ def parse_args(text, defaults, force=None):
     if not tokens:
         return None, None
     url = tokens.pop(0)
-    if not url.startswith(("http://", "https://")):
+    if not url.lower().startswith(("http://", "https://")):
         url = "https://" + url
+    else:  # "Https://Site" -> lowercase scheme only
+        url = url.split("://", 1)[0].lower() + "://" + url.split("://", 1)[1]
     opts = {"width": defaults["width"], "height": defaults["height"], "scale": defaults["scale"], "delay": defaults["delay"],
             "mobile": False, "dark": defaults["dark"] == "on", "clean": defaults["clean"] == "on", "full": False,
             "format": "pdf" if defaults["format"] == "pdf" else defaults["format"], "photo": defaults["mode"] == "photo", "selector": None}
@@ -147,9 +149,12 @@ def _create_driver(opts):
         "--hide-scrollbars", "--disable-extensions", "--disable-background-networking",
         "--disable-sync", "--disable-default-apps", "--no-first-run",
         "--force-color-profile=srgb", "--font-render-hinting=none", "--lang=en-US",
+        "--disable-blink-features=AutomationControlled",
     ):
         options.add_argument(argument)
     options.add_argument(f"--window-size={opts['width']},{opts['height']}")
+    options.add_experimental_option("excludeSwitches", ["enable-automation"])
+    options.add_experimental_option("useAutomationExtension", False)
     options.page_load_strategy = "eager"
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
     service = Service(executable_path=driver_path) if driver_path else Service()
@@ -159,7 +164,35 @@ def _create_driver(opts):
     return driver
 
 
+STEALTH_JS = """
+Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
+Object.defineProperty(navigator, 'languages', {get: () => ['en-US', 'en']});
+Object.defineProperty(navigator, 'plugins', {get: () => [1, 2, 3, 4, 5]});
+window.chrome = window.chrome || {runtime: {}};
+"""
+BLOCK_TITLES = ("just a moment", "attention required", "access denied", "checking your browser", "verify you are human", "ddos protection")
+
+
+def _stealth(driver, mobile):
+    """Hide the headless fingerprint so bot-protection (Cloudflare etc.) is less likely to block us."""
+    try:
+        driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": STEALTH_JS})
+        if not mobile:
+            ua = driver.execute_script("return navigator.userAgent").replace("HeadlessChrome", "Chrome")
+            driver.execute_cdp_cmd("Network.setUserAgentOverride", {"userAgent": ua, "acceptLanguage": "en-US,en;q=0.9"})
+    except Exception:
+        pass
+
+
+def _blocked(driver):
+    try:
+        return any(t in (driver.title or "").lower() for t in BLOCK_TITLES)
+    except Exception:
+        return False
+
+
 def _emulate(driver, opts):
+    _stealth(driver, opts["mobile"])
     driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
         "width": opts["width"], "height": opts["height"], "deviceScaleFactor": float(opts["scale"]),
         "mobile": bool(opts["mobile"]),
@@ -218,6 +251,13 @@ def _capture(url, output, opts):
         if final != url:
             _validate_public_url(final)  # a redirect must not lead to a private address
         fmt = opts["format"]
+        if _blocked(driver):  # give a JS challenge time to pass on its own
+            for _ in range(24):
+                time.sleep(1)
+                if not _blocked(driver):
+                    break
+            else:
+                raise ValueError("The website blocked the automated browser (bot protection / Cloudflare). Try another site.")
         _wait_for_page(driver, opts, scroll=opts["full"] or fmt == "pdf")
         title = (driver.title or "").strip()[:100]
 
