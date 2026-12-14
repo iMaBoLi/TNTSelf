@@ -250,9 +250,9 @@ async def get_manage_buttons(event, userid, chatid, page=1):
         options = []
         for key, label_key in MANAGES.items():
             active = userid in _manage_list(event, key)
-            state = "🟢" if active else "⚪"
+            state = "✔️" if active else "✖️"
             label = _t("label_" + label_key)
-            options.append(Button.inline(f"{state} {label}", data=f"SetUser:{chatid}:{userid}:{key}:{'del' if active else 'add'}"))
+            options.append(Button.inline(f"{state} {label} •", data=f"SetUser:{chatid}:{userid}:{key}:{'del' if active else 'add'}"))
         for index in range(0, len(options), 2):
             buttons.append(options[index:index + 2])
     else:

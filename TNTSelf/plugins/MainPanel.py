@@ -266,7 +266,7 @@ THEMES = {
     "nature": ("🌿", "∼∼∼∼∼∼∼∼∼∼∼∼∼∼"),
 }
 ICON_PACKS = {
-    "default": ("🟢", "⚪️"),
+    "default": ("✔️", "✖️"),
     "apple": ("✅", "⭕️"),
     "simple": ("✓", "✗"),
     "round": ("🔘", "⚫️"),
@@ -274,7 +274,7 @@ ICON_PACKS = {
 }
 BUTTON_WRAPS = {
     "classic": ("« ", " »"), "circle": ("( ", " )"), "square": ("[ ", " ]"),
-    "minimal": ("", ""), "arrow": ("➜ ", ""),
+    "minimal": ("", " •"), "arrow": ("➜ ", ""),
 }
 MODE_NAMES = {}
 MODE_ICONS = {
