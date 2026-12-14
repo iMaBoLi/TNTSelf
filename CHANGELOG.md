@@ -1,3 +1,16 @@
+## Unreleased — Time manager and plugin rewrites
+
+- Rewrote Manage Time (new engine): per-account interval and order, quiet hours, time zone, flood-wait handling, unchanged-text skipping and original name/bio restore. New commands: TimeStatus, TimeInterval, TimeOrder, TimeQuiet, TimeZone, TimeFont, TimePreview, TimeNow, TimeRestore.
+- Name Time / Bio Time: NameNext/BioNext, delete by number, live previews in lists, length checks, 50-item limit. New variables TIME12 and GDATE.
+- Video Shot: VShotAt (clock times), VGrid contact sheet, safe ffmpeg quoting, cleanup.
+- Wikipedia: language prefix (`fr:Paris`), RWiki random article, WikiOther, disambiguation suggestions, non-blocking.
+- Upload Site: real uploaders (File.io, X0.at, Transfer.sh, Catbox, Litterbox, 0x0.st, Dropbox) with automatic fallback, UPSites, SetUPKey Dropbox.
+- Unzip: zip-slip protection, password support, size/file limits, UnzipList, UnzipMedia.
+- Unsplash: async requests, count/orientation/color options, photographer credits, RUnsplash random photo.
+- Tron Checker: correct transaction lookup (fee, time, from/to, TRC20 transfers), address validation, TRC20 balances, TronPrice.
+- Trim Media: VTrimAt/ATrimAt with clock times and exact re-encode, copy fallback, music stays music.
+- Swirl Photo: reimplemented with Pillow + NumPy (the wand import was broken); optional radius.
+
 ## Unreleased — English only
 
 - Removed Persian from the manager bot and all plugins, including the language selection menus and the `DEFAULT_LANGUAGE` setting.

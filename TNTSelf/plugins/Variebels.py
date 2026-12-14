@@ -7,7 +7,9 @@ import re
 
 VARIEBELS = {
     "TIME": "Use For Replace With Time String ( Ex: 23:59 )",
+    "TIME12": "Use For Replace With 12-Hour Time String ( Ex: 11:59 PM )",
     "DATE": "Use For Replace With Date String ( Ex: 2222/22/22 )",
+    "GDATE": "Use For Replace With Gregorian Date String ( Ex: 2025/12/31 )",
     "DAY": "Use For Replace With Day Name",
     "MONTH": "Use For Replace With Month Name",
     "PART": "Use For Replace With Day Part",
@@ -36,9 +38,22 @@ for Var in VARIEBELS:
     client.HELP.update({Var: __INFO__})
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
-def get_day_part():
-    h, m = datetime.now().hour, datetime.now().minute
+
+def now_in(tz=None):
+    """Current time in the given IANA time zone (server local time when unset or invalid)."""
+    if tz:
+        try:
+            return datetime.now(ZoneInfo(str(tz)))
+        except Exception:
+            pass
+    return datetime.now()
+
+
+def get_day_part(now=None):
+    now = now or datetime.now()
+    h, m = now.hour, now.minute
     t = h * 60 + m
     for start, end, en in [
         (300, 720, "Morning"),
@@ -52,18 +67,20 @@ def get_day_part():
             return en
     return "Day"
 
-async def add_items(text, time=False, font=None, event=None, user=None, chat=None):
+async def add_items(text, time=False, font=None, event=None, user=None, chat=None, tz=None):
     VARS = {}
     NEWTEXT = text
     if time:
-        dtime = datetime.now()
-        jtime = jdatetime.now()
+        dtime = now_in(tz)
+        jtime = jdatetime.fromgregorian(datetime=dtime.replace(tzinfo=None))
         TIMEVARS = {
             "TIME": dtime.strftime("%H:%M"),
+            "TIME12": dtime.strftime("%I:%M %p"),
+            "GDATE": dtime.strftime("%Y/%m/%d"),
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
             "DAY": jtime.strftime("%A"),
             "MONTH": jtime.strftime("%B"),
-            "PART": get_day_part(),
+            "PART": get_day_part(dtime),
             "HEART": random.choice(client.functions.HEARTS),
         }
         if "RANDOM" in text:
@@ -106,6 +123,7 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         }
         VARS.update(CHATVARS)
     if VARS:
-        for var in VARS:
+        # Longest names first so TIME12 / GDATE are not clobbered by TIME / DATE.
+        for var in sorted(VARS, key=lambda item: -len(str(item))):
             NEWTEXT = NEWTEXT.replace(str(var), str(VARS[var]))
     return NEWTEXT
