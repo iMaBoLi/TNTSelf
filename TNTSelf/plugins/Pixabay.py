@@ -1,4 +1,5 @@
 from TNTSelf import client
+import asyncio
 import requests
 import os
 import random
@@ -45,6 +46,12 @@ STRINGS = {
     "completed": "**{STR} The {} For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
 }
 
+async def _call(func, event, query):
+    try:
+        return await asyncio.to_thread(func, event, query)
+    except Exception as exc:
+        return False, str(exc).replace("`", "'")[:150]
+
 def pixabay_photo(event, query, max_images=10):
     api_key = event.client.DB.get_key("PIXABAY_APIKEY")
     if not api_key:
@@ -56,9 +63,9 @@ def pixabay_photo(event, query, max_images=10):
         "per_page": 100,
         "image_type": "photo",
     }
-    response = requests.get(url, params=params)
+    response = requests.get(url, params=params, timeout=(8, 30))
     if response.status_code != 200:
-        error = response.text
+        error = response.text[:150].replace("`", "'")
         return False, error
     data = response.json()
     results = data.get("hits", [])
@@ -84,9 +91,9 @@ def pixabay_video(event, query, max_videos=5):
         "q": query,
         "per_page": 100,
     }
-    response = requests.get(url, params=params)
+    response = requests.get(url, params=params, timeout=(8, 30))
     if response.status_code != 200:
-        error = response.text
+        error = response.text[:150].replace("`", "'")
         return False, error
     data = response.json()
     results = data.get("hits", [])
@@ -122,27 +129,30 @@ async def pixabayphotosearch(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     downtype = "PNG Images" if "Png" in str(sendtype.title()) else "Images"
     await event.edit(client.getstrings(STRINGS)["downloading"].format(downtype, query))
-    status, result = pixabay_photo(event, query)
+    status, result = await _call(pixabay_photo, event, query)
     if not status:
         return await event.edit(client.getstrings(STRINGS)["error"].format(result))
     photos = []
     token = secrets.token_hex(nbytes=5)
-    for i, image_url in enumerate(result):
-        imgname = f"Pixabay-{token}{i+1}.png"
-        file_path = os.path.join(event.client.PATH, imgname)
-        downfile = await client.functions.download_file(image_url, file_path)
-        photos.append(downfile)
-    await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
-    caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
-    if "Png" in str(sendtype.title()):
-        await event.client.send_file(event.chat_id, photos, force_document=True)
-        await event.edit(caption)
-    else:
-        await event.client.send_file(event.chat_id, photos, caption=caption, force_document=False)
-        await event.delete()
-    for file in photos:
-        os.remove(file)
-        
+    try:
+        for i, image_url in enumerate(result):
+            file_path = os.path.join(event.client.PATH, f"Pixabay-{token}{i+1}.png")
+            photos.append(await client.functions.download_file(image_url, file_path))
+        await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
+        caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
+        if "Png" in str(sendtype.title()):
+            await event.client.send_file(event.chat_id, photos, force_document=True)
+            await event.edit(caption)
+        else:
+            await event.client.send_file(event.chat_id, photos, caption=caption, force_document=False)
+            await event.delete()
+    except Exception as exc:
+        await event.edit(client.getstrings(STRINGS)["error"].format(str(exc).replace("`", "'")[:150]))
+    finally:
+        for file in photos:
+            if os.path.exists(file):
+                os.remove(file)
+
 @client.Command(command="SVPix (.*)", limitCmd=60)
 async def pixabayvideosearch(event):
     await event.edit(client.STRINGS["wait"])
@@ -151,24 +161,22 @@ async def pixabayvideosearch(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     downtype = "Videos"
     await event.edit(client.getstrings(STRINGS)["downloading"].format(downtype, query))
-    status, result = pixabay_video(event, query)
+    status, result = await _call(pixabay_video, event, query)
     if not status:
         return await event.edit(client.getstrings(STRINGS)["error"].format(result))
     videos = []
     token = secrets.token_hex(nbytes=5)
-    for i, video_url in enumerate(result):
-        imgname = f"Pixabay-{token}{i+1}.mp4"
-        file_path = os.path.join(event.client.PATH, imgname)
-        downfile = await client.functions.download_file(video_url, file_path, event=event)
-        videos.append(downfile)
-    await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
-    caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
-    upvideos = []
-    for vid in videos:
-        callback = event.progress(upload=True, filename=vid)
-        upvid = await event.client.upload_file(vid, progress_callback=callback)
-        upvideos.append(upvid)
-    await event.client.send_file(event.chat_id, upvideos, caption=caption, force_document=False)
-    await event.delete()
-    for file in videos:
-        os.remove(file)
+    try:
+        for i, video_url in enumerate(result):
+            file_path = os.path.join(event.client.PATH, f"Pixabay-{token}{i+1}.mp4")
+            videos.append(await client.functions.download_file(video_url, file_path, event=event))
+        await event.edit(client.getstrings(STRINGS)["uploading"].format(downtype, query))
+        caption = client.getstrings(STRINGS)["completed"].format(downtype, query)
+        await event.client.send_file(event.chat_id, videos, caption=caption, force_document=False)
+        await event.delete()
+    except Exception as exc:
+        await event.edit(client.getstrings(STRINGS)["error"].format(str(exc).replace("`", "'")[:150]))
+    finally:
+        for file in videos:
+            if os.path.exists(file):
+                os.remove(file)

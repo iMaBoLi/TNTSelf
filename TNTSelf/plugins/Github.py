@@ -1,4 +1,5 @@
-import asyncio, os, re
+import os, re
+from urllib.parse import quote
 import aiohttp
 from TNTSelf import client
 

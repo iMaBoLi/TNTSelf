@@ -35,6 +35,10 @@ STRINGS = {
 SUMMARY_LIMIT = 1500
 
 
+def _safe(value):
+    return str(value).replace("`", "'")
+
+
 def split_lang(text):
     """`fr:Paris` -> ("fr", "Paris"); plain text uses English."""
     head, sep, tail = text.partition(":")
@@ -84,11 +88,11 @@ async def wikisearch(event):
         return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
     if status == "ok":
         title, summary, url = data
-        return await event.edit(client.getstrings(STRINGS)["info"].format(query, title, summary, url))
+        return await event.edit(client.getstrings(STRINGS)["info"].format(_safe(query), _safe(title), _safe(summary), url))
     if status == "disamb":
-        options = "\n".join(f"• `{option}`" for option in data)
-        return await event.edit(client.getstrings(STRINGS)["disamb"].format(query, options))
-    await event.edit(client.getstrings(STRINGS)["not"].format(query))
+        options = "\n".join(f"• `{_safe(option)}`" for option in data)
+        return await event.edit(client.getstrings(STRINGS)["disamb"].format(_safe(query), options))
+    await event.edit(client.getstrings(STRINGS)["not"].format(_safe(query)))
 
 
 @client.Command(command="RWiki ?([a-zA-Z]{2,3})?")
@@ -101,7 +105,7 @@ async def wikirandom(event):
         return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
     if not data:
         return await event.edit(client.getstrings(STRINGS)["not"].format("random"))
-    await event.edit(client.getstrings(STRINGS)["random"].format(*data))
+    await event.edit(client.getstrings(STRINGS)["random"].format(_safe(data[0]), _safe(data[1]), data[2]))
 
 
 @client.Command(command="WikiOther (.+)")
@@ -118,6 +122,6 @@ async def wikiother(event):
     except Exception as exc:
         return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
     if not results:
-        return await event.edit(client.getstrings(STRINGS)["not"].format(query))
-    rows = "\n".join(f"**{i}.** `{title}`" for i, title in enumerate(results, 1))
-    await event.edit(client.getstrings(STRINGS)["other"].format(query, rows))
+        return await event.edit(client.getstrings(STRINGS)["not"].format(_safe(query)))
+    rows = "\n".join(f"**{i}.** `{_safe(title)}`" for i, title in enumerate(results, 1))
+    await event.edit(client.getstrings(STRINGS)["other"].format(_safe(query), rows))

@@ -1,7 +1,6 @@
 from TNTSelf import client
 from urllib.parse import quote
 import aiohttp
-import asyncio
 import os
 import re
 import secrets
@@ -152,7 +151,7 @@ async def digikalasearch(event):
         if media:
             await event.client.send_file(event.chat_id, media, caption=media_captions, force_document=False)
         if captions:
-            await event.client.send_message(event.chat_id, "\n\n━━━━━━━━━━━━━━\n\n".join(captions)[:3900], link_preview=False)
+            await event.respond("\n\n━━━━━━━━━━━━━━\n\n".join(captions)[:3900], link_preview=False)
         if not media and not captions:
             return await event.edit(client.getstrings(STRINGS)["empty"].format(query))
         await event.delete()

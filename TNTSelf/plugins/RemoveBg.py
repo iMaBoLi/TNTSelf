@@ -1,5 +1,8 @@
 from TNTSelf import client
-import requests, os
+import asyncio
+import requests
+import os
+import secrets
 
 __NAME__ = "RemoveBg"
 __INFO__ = {
@@ -28,45 +31,54 @@ STRINGS = {
     "caption": "**{STR} The Remove Background From Photo Completed!**"
 }
 
-def removebg(event, photo, newphoto):
-    response = requests.post(
-        "https://api.remove.bg/v1.0/removebg",
-        files={"image_file": open(photo, "rb")},
-        data={"size": "auto"},
-        headers={"X-Api-Key": str(event.client.DB.get_key("RMBG_API_KEY"))},
-    )
+def removebg(apikey, photo, newphoto):
+    with open(photo, "rb") as image:
+        response = requests.post(
+            "https://api.remove.bg/v1.0/removebg",
+            files={"image_file": image},
+            data={"size": "auto"},
+            headers={"X-Api-Key": str(apikey)},
+            timeout=(10, 90),
+        )
     if response.status_code == requests.codes.ok:
         with open(newphoto, "wb") as out:
             out.write(response.content)
         return True, newphoto
-    elif "API Key invalid" in str(response.text):
-        return False, "Api Key Invalid"
-    else:
-        return False, "Unknown Error"
+    try:
+        message = response.json()["errors"][0].get("title") or "Unknown Error"
+    except Exception:
+        message = "Unknown Error"
+    return False, message
 
 @client.Command(command="SetRmBgKey (.*)")
 async def savebgapi(event):
     await event.edit(client.STRINGS["wait"])
-    api = event.pattern_match.group(1)
+    api = event.pattern_match.group(1).strip()
     event.client.DB.set_key("RMBG_API_KEY", api)
     await event.edit(client.getstrings(STRINGS)["setapi"].format(api))
 
 @client.Command(command="RmBg", limitCmd=30)
 async def rmbg(event):
     await event.edit(client.STRINGS["wait"])
-    if reply:= event.checkReply(["Photo"]):
+    if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
     apikey = event.client.DB.get_key("RMBG_API_KEY")
     if not apikey:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
-    photo = await event.reply_message.download_media(client.PATH)
-    newphoto = event.client.PATH + "RemoveBG.png"
-    state, result = removebg(photo, newphoto)
-    if not state:
-        return await event.edit(client.getstrings(STRINGS)["notcom"].format(result))
-    caption = client.getstrings(STRINGS)["caption"]
-    await event.client.send_file(event.chat_id, newphoto, caption=caption)
-    await event.client.send_file(event.chat_id, newphoto, force_document=True, caption=caption)
-    os.remove(photo)
-    os.remove(newphoto)
-    await event.delete()
+    photo = newphoto = None
+    try:
+        photo = await event.reply_message.download_media(event.client.PATH)
+        newphoto = event.client.PATH + f"RemoveBG-{secrets.token_hex(3)}.png"
+        state, result = await asyncio.to_thread(removebg, apikey, photo, newphoto)
+        if not state:
+            return await event.edit(client.getstrings(STRINGS)["notcom"].format(str(result).replace("`", "'")[:150]))
+        caption = client.getstrings(STRINGS)["caption"]
+        await event.client.send_file(event.chat_id, newphoto, caption=caption)
+        await event.client.send_file(event.chat_id, newphoto, force_document=True, caption=caption)
+        await event.delete()
+    except Exception as exc:
+        await event.edit(client.getstrings(STRINGS)["notcom"].format(str(exc).replace("`", "'")[:150]))
+    finally:
+        for path in (photo, newphoto):
+            if path and os.path.exists(path):
+                os.remove(path)

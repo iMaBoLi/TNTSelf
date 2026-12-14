@@ -65,7 +65,7 @@ async def do_swirl(event, degree, radius):
         await asyncio.to_thread(swirl_image, photo, degree, radius, newphoto)
         key = "swirl" if radius == 100 else "swirlr"
         caption = client.getstrings(STRINGS)[key].format(*((degree,) if radius == 100 else (degree, radius)))
-        await event.respond(caption, file=newphoto)
+        await event.client.send_file(event.chat_id, newphoto, caption=caption)
         await event.delete()
     except Exception:
         client.LOGS.exception("Swirl failed")

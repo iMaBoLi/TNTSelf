@@ -72,7 +72,10 @@ async def process(event, expected, kind, ext, key, **send):
         photo = await event.reply_message.download_media(event.client.PATH)
         newfile = event.client.PATH + f"Convert-{secrets.token_hex(3)}.{ext}"
         await asyncio.to_thread(convert, photo, newfile, kind)
-        await event.client.send_file(event.chat_id, newfile, caption=client.getstrings(STRINGS)[key], **send)
+        if kind == "sticker":
+            await event.client.send_sticker(event.chat_id, newfile)
+        else:
+            await event.client.send_file(event.chat_id, newfile, caption=client.getstrings(STRINGS)[key], **send)
         await event.delete()
     except Exception as exc:
         client.LOGS.exception("Convert photo failed")

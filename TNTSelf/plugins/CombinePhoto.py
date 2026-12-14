@@ -1,7 +1,6 @@
 from TNTSelf import client
-from PIL import Image, ImageOps
 import asyncio
-import os
+from PIL import Image, ImageOps
 import secrets
 
 from .CollagePhoto import collect_photos, cleanup
