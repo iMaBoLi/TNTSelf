@@ -40,7 +40,7 @@ STRINGS = {
     "icon_pack": "😀 Icon Pack",
     "button_style": "🔲 Button Style",
     "compact": "📐 Compact Mode",
-    "dashboard": "📊 Category Dashboard",
+    "dashboard": "📊 Bulk Controls",
     "backup": "💾 Backup & Reset",
     "view_config": "📤 View Current Config",
     "reset_all": "♻️ Reset All To Default",
@@ -118,20 +118,18 @@ STRINGS = {
     "page_2_desc": "Repeats, reactions, message handling and read settings",
     "page_3_name": "Extra",
     "page_3_desc": "Extra modules and anti-spam settings",
-    "page_4_name": "Time & Fonts",
-    "page_4_desc": "Choose a font and preview the clock",
-    "page_5_name": "Edit Style",
-    "page_5_desc": "Choose formatting for edited messages",
-    "page_6_name": "Actions",
-    "page_6_desc": "Manage actions and their target chats",
-    "page_7_name": "Filters",
-    "page_7_desc": "Manage media and private-message filters",
-    "page_8_name": "Appearance",
-    "page_8_desc": "Customize themes, icons and buttons",
-    "page_9_name": "Dashboard",
-    "page_9_desc": "Overview and bulk settings controls",
-    "page_10_name": "Backup",
-    "page_10_desc": "View configuration and reset settings",
+    "page_4_name": "Text Style",
+    "page_4_desc": "Clock font and formatting for edited messages",
+    "page_5_name": "Actions",
+    "page_5_desc": "Manage actions and their target chats",
+    "page_6_name": "Filters",
+    "page_6_desc": "Manage media and private-message filters",
+    "page_7_name": "Appearance",
+    "page_7_desc": "Customize themes, icons and buttons",
+    "page_8_name": "Dashboard",
+    "page_8_desc": "System status, category overview and bulk controls",
+    "page_9_name": "Backup & Presets",
+    "page_9_desc": "Presets, snapshots, configuration export and reset",
     "category_profile": "👤 Profile",
     "category_activity": "⚡ Activity",
     "category_security": "🛡 Security",
@@ -171,13 +169,7 @@ STRINGS = {
     "mode_REPEAT_CHATS": "Repeat in this chat",
     "mode_REACTION_CHATS": "Reaction in this chat",
     "mode_POKER_CHATS": "Poker in this chat",
-    "page_11_name": "Quick Tools",
-    "page_11_desc": "Fast controls, configuration export and account status",
-    "quick_tools": "🧰 Quick Tools",
-    "account_health": "📊 Account Status",
     "export_config": "📦 Export Configuration",
-    "page_12_name": "Presets & Snapshots",
-    "page_12_desc": "Apply a ready-made profile in one tap, save a snapshot of your settings and roll back at any time.",
     "presets": "Quick presets",
     "snapshots": "Snapshots",
     "preset_focus": "🎯 Focus",
@@ -195,8 +187,6 @@ STRINGS = {
     "snap_info": "Last snapshot: {time}",
     "snap_empty": "No snapshot saved yet.",
     "search_settings": "Active now",
-    "page_13_name": "System status",
-    "page_13_desc": "Live health of your self-bot: uptime, version, plugin registry and active modes.",
     "status_block": "System",
     "uptime": "Uptime",
     "version": "Version",
@@ -204,7 +194,6 @@ STRINGS = {
     "plugins_failed": "Failed plugins",
     "dup_cmds": "Duplicate commands",
     "rt_errors": "Runtime errors",
-    "quick_toggles": "Quick toggles",
     "categories_overview": "Category overview",
     "refresh": "🔄 Refresh",
     "status_ok": "All systems operational",
@@ -225,11 +214,10 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 13
+PAGES_COUNT = 9
 
 PAGE_META = {
-    1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝",
-    6: "🎭", 7: "📥", 8: "🎨", 9: "📊", 10: "💾", 11: "🧰", 12: "🎛", 13: "🩺",
+    1: "⚙️", 2: "🔁", 3: "✨", 4: "🎨", 5: "🎭", 6: "📥", 7: "🖌", 8: "📊", 9: "💾",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -520,13 +508,12 @@ def _build_page(event, chatid, page):
         rows += _section(event, "time_font")
         now = datetime.now().strftime("%H:%M")
         options = [("random", "🎲 " + _tx("random_font")), ("random2", "🎲 " + _tx("random_font2"))]
-        for key, font in enumerate(getattr(client.functions, "FONTS", [])):
+        for font in getattr(client.functions, "FONTS", []):
             options.append((font, client.functions.create_font(now, font)))
         rows += _chunks([_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options], 2)
-    elif page == 5:
         rows += _section(event, "edit_style")
         rows += _chunks([_mode_button(event, "EDIT_MODE", "ModeDel", value, "", value.title()) for value in getattr(client.functions, "EDITS", {})], 2)
-    elif page == 6:
+    elif page == 5:
         rows += _section(event, "action_targets")
         rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], "📋 " + _tx("copy_action")),
                      _mode_button(event, "COPYACTION_MODE", default="OFF", show="📋 " + _tx("copy_action_all"))])
@@ -535,11 +522,11 @@ def _build_page(event, chatid, page):
         rows += _section(event, "action_type")
         actions = getattr(client.functions, "ACTIONS", [])
         rows += _chunks([_mode_button(event, "ACTION_TYPE", "Mode", action, "random", action.replace("record-", "Rec ").title()) for action in actions], 3)
-    elif page == 7:
+    elif page == 6:
         rows += _section(event, "filters")
         filters = getattr(client.functions, "PVFILTERS", [])
         rows += _chunks([_mode_button(event, key, default="OFF", show=key.split("_")[-1].title()) for key in filters], 2)
-    elif page == 8:
+    elif page == 7:
         rows += _section(event, "theme")
         rows += _chunks([_mode_button(event, "PANEL_THEME", "Mode", key, "minimal", f"{deco} {_tx('theme_' + key)}") for key, (deco, _) in THEMES.items()], 2)
         rows += _section(event, "icon_pack")
@@ -548,47 +535,29 @@ def _build_page(event, chatid, page):
         rows += _chunks([_mode_button(event, "BUTTON_STYLE", "Mode", key, "minimal", f"{left}{_tx('button_' + key)}{right}" if left or right else _tx('button_' + key, key.title())) for key, (left, right) in BUTTON_WRAPS.items()], 2)
         rows += _section(event, "compact")
         rows.append([_mode_button(event, "COMPACT_MODE")])
-    elif page == 9:
+    elif page == 8:
         rows += _section(event, "dashboard")
-        for key, (_, _) in CATEGORY_KEYS.items():
+        for key in CATEGORY_KEYS:
             title = _tx("category_" + key)
-            on = _tx("bulk_enable")
-            off = _tx("bulk_disable")
-            rows.append([_button(event, f"✅ {on} {title}", f"Bulk:{key}:ON:{chatid}:9"),
-                         _button(event, f"❌ {off} {title}", f"Bulk:{key}:OFF:{chatid}:9")])
-    elif page == 10:
-        rows += _section(event, "backup")
-        rows.append([_button(event, _tx("view_config"), f"ViewConfig:{chatid}:10")])
-        rows.append([_button(event, _tx("reset_all"), f"ResetAsk:{chatid}:10")])
-    elif page == 11:
-        rows += _section(event, "quick_tools")
-        rows.append([_button(event, _tx("export_config"), f"ExportConfig:{chatid}:11"),
-                     _button(event, _tx("view_config"), f"ViewConfig:{chatid}:11")])
-        rows += _chunks([_mode_button(event, key, default="ON" if key in ("ANTI_SPAM", "QUICK_MODE") else "OFF") for key in ("ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE", "ANTIFORWARD_MODE", "ANTIEDIT_MODE")], 2)
-        rows += _section(event, "account_health")
-        enabled, disabled = _counts(event)
-        rows.append([_button(event, f"📊 {enabled} {_tx('enabled')} · {disabled} {_tx('disabled')}", "Empty")])
-    elif page == 13:
-        rows += _section(event, "quick_toggles")
-        rows += _chunks([_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF") for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")], 2)
-        rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:13")])
-    elif page == 12:
+            rows.append([_button(event, f"✅ {_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
+                         _button(event, f"❌ {_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
+        rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:8")])
+    elif page == 9:
         rows += _section(event, "presets")
-        rows += _chunks([_button(event, _tx("preset_" + name), f"Preset:{name}:{chatid}:12") for name in PRESETS], 2)
+        rows += _chunks([_button(event, _tx("preset_" + name), f"Preset:{name}:{chatid}:9") for name in PRESETS], 2)
         rows += _section(event, "snapshots")
-        rows.append([_button(event, _tx("snap_save"), f"Snap:save:{chatid}:12"),
-                     _button(event, _tx("snap_restore"), f"Snap:restore:{chatid}:12")])
-        rows.append([_button(event, _tx("snap_undo"), f"Snap:undo:{chatid}:12")])
+        rows.append([_button(event, _tx("snap_save"), f"Snap:save:{chatid}:9"),
+                     _button(event, _tx("snap_restore"), f"Snap:restore:{chatid}:9")])
+        rows.append([_button(event, _tx("snap_undo"), f"Snap:undo:{chatid}:9")])
+        rows += _section(event, "backup")
+        rows.append([_button(event, _tx("view_config"), f"ViewConfig:{chatid}:9"),
+                     _button(event, _tx("export_config"), f"ExportConfig:{chatid}:9")])
+        rows.append([_button(event, _tx("reset_all"), f"ResetAsk:{chatid}:9")])
     return rows
 
 def _home_buttons(event, chatid):
-    sections = [(f"🔐 {_tx('page_1_name')}", 1), (f"🔁 {_tx('page_2_name')}", 2),
-                (f"✨ {_tx('page_3_name')}", 3), (f"🕒 {_tx('page_4_name')}", 4),
-                (f"📝 {_tx('page_5_name')}", 5), (f"🎭 {_tx('page_6_name')}", 6),
-                (f"🛡 {_tx('page_7_name')}", 7), (f"🎨 {_tx('page_8_name')}", 8),
-                (f"📊 {_tx('page_9_name')}", 9), (f"💾 {_tx('page_10_name')}", 10),
-                (f"🧰 {_tx('page_11_name')}", 11),
-                (f"🎛 {_tx('page_12_name')}", 12), (f"🩺 {_tx('page_13_name')}", 13)]
+    icons = {1: "🔐", 2: "🔁", 3: "✨", 4: "🎨", 5: "🎭", 6: "🛡", 7: "🖌", 8: "📊", 9: "💾"}
+    sections = [(f"{icons[page]} {_tx(f'page_{page}_name')}", page) for page in range(1, PAGES_COUNT + 1)]
     event._panel_chatid, event._panel_page = int(chatid), 0
     toggles = [_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
                for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
@@ -642,18 +611,16 @@ def _render(event, page):
             lines.append(f"{_tx('category_' + key)}  {_progress(enabled, total, 8)}  {enabled}/{total}")
         if lines:
             rendered += "\n\n**" + _tx("categories_overview") + "**\n" + "\n".join(lines)
-    if page == 13:
-        rendered += "\n\n" + _system_status(event)
-    if page == 12:
-        snap = (_db(event).get_key("PANEL_SNAPSHOT") or {}).get("_time")
-        rendered += "\n\n" + (_tx("snap_info", time=snap) if snap else _tx("snap_empty"))
-    if page == 9:
+    if page == 8:
         lines = []
         for key, enabled, total in _category_stats(event):
-            label = _tx("category_" + key)
-            lines.append(f"{label}  {_progress(enabled, total, 8)}  {enabled}/{total}")
+            lines.append(f"{_tx('category_' + key)}  {_progress(enabled, total, 8)}  {enabled}/{total}")
+        rendered += "\n\n" + _system_status(event)
         if lines:
-            rendered += "\n\n" + "\n".join(lines)
+            rendered += "\n\n**" + _tx("categories_overview") + "**\n" + "\n".join(lines)
+    if page == 9:
+        snap = (_db(event).get_key("PANEL_SNAPSHOT") or {}).get("_time")
+        rendered += "\n\n" + (_tx("snap_info", time=snap) if snap else _tx("snap_empty"))
     return rendered
 
 

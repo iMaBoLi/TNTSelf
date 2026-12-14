@@ -137,4 +137,5 @@ MIGRATED_PLUGINS = [
     "RoundPhoto",
     "QrCode",
     "Online",
+    "PhotoLab",
 ]
