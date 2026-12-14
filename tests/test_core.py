@@ -47,7 +47,7 @@ def test_no_persian_ui_or_language_layer_left():
     persian = re.compile("[\u0600-\u06FF]")
     # Persian text that is functional data (number-to-word, digit fonts, word filters)
     # lives in these files and is intentionally kept.
-    data_files = {"NumberToWord.py", "data.py", "utils.py", "CurrencyPrice.py", "CryptoPrice.py"}
+    data_files = {"NumberToWord.py", "data.py", "utils.py"}
     offenders = [
         str(path.relative_to(ROOT)) for path in PKG.rglob("*.py")
         if path.name not in data_files and persian.search(path.read_text(encoding="utf-8"))
@@ -147,6 +147,8 @@ def test_nothing_removed_from_baseline():
         "TNTSelf/plugins/FilterPhoto.py": ("TNTSelf/plugins/PhotoLab.py", ["SPBw", "SPBlur", "SPContour", "SPDetail", "SPEmboss", "SPEdge", "SPSmooth", "SPSharpen"]),
         "TNTSelf/plugins/GoldPrice.py": ("TNTSelf/plugins/MarketPrices.py", ["SGold"]),
         "TNTSelf/plugins/CoinPrice.py": ("TNTSelf/plugins/MarketPrices.py", ["SCoin"]),
+        "TNTSelf/plugins/CryptoPrice.py": ("TNTSelf/plugins/MarketPrices.py", ["SCrypto", "SCrypto btc"]),
+        "TNTSelf/plugins/CurrencyPrice.py": ("TNTSelf/plugins/MarketPrices.py", ["SCurrency", "SOCurrency"]),
     }
     # Rewritten in place with table-driven patterns (checked via the table keys).
     rewritten = {"TNTSelf/plugins/FilterVideo.py": ["SVBw", "SVNegative", "SVBlur", "SVInvert", "SVContrast", "SVGray", "SVMirror"]}

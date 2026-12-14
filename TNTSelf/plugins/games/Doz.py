@@ -1,14 +1,16 @@
 from TNTSelf import client
-from telethon import events, Button
-import secrets
+from telethon import Button
 import random
+import secrets
+import time
 
 __NAME__ = "Doz"
 __INFO__ = {
     "Help": "To Create Doz Game And Play With Friends!",
     "Commands": {
         "{CMD}GMDoz": {
-            "Help": "To Play Doz Game"
+            "Help": "To Play Doz Game",
+            "Note": "Tic-tac-toe for two players. The first mover is random, the winning line is highlighted, and either player can resign."
         }
     }
 }
@@ -17,46 +19,73 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "creategame": "**🎮 The New Doz Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
-    "startgame": "**🎮 The New Doz Game Is Started!**\n\n**{STR} Players:**\n\n`{}` : ( ❌ )\n`{}` : ( ⭕ )\n\n**{STR} Its** ( {} - {} ) **Turn!**",
+    "startgame": "**🎮 The New Doz Game Is Started!**\n\n**{STR} Players:**\n\n{} : ( ❌ )\n{} : ( ⭕ )\n\n**{STR} Its** ( {} - {} ) **Turn!**",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notturn": "🚫 Its Not Your Turn!",
+    "notplayer": "🚫 You Are Not Playing In This Game!",
     "notcell": "🚫 This Cell Is Already Taken!",
-    "wingame": "**{STR} The Doz Game Is Ended!**\n\n**🎉 Player** ( `{}` - `{}` ) **Wins!**",
+    "wingame": "**{STR} The Doz Game Is Ended!**\n\n**🎉 Player** ( {} - `{}` ) **Wins!**",
+    "resigned": "**{STR} The Doz Game Is Ended!**\n\n**🏳️ Player** ( {} ) **Resigned!**\n**🎉 Winner:** ( {} - `{}` )",
     "drawgame": "**{STR} The Doz Game Is Ended!**\n\n**⚖️ Its A Draw!**",
-    "turngame": "`{STR} Next Move . . .`\n\n**{STR} Its** ( `{}` - `{}` ) **Turn!**",
+    "turngame": "`{STR} Next Move . . .`\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n**{STR} Moves:** `{}`",
     "fillcell": "{STR} This Cell Is Already Filled!",
     "notmove": "{STR} The Game Is Ended Or Not Found!",
 }
 
 SIZE = 3
+KEY = "DOZ_GAMES"
+MAX_AGE = 6 * 3600
 
-def create_board_buttons(event, game_id, complete=False):
+
+def mention(user_id):
+    return f"[{user_id}](tg://user?id={user_id})"
+
+
+def load_games(event):
+    games = event.client.user.DB.get_key(KEY) or {}
+    limit = time.time() - MAX_AGE
+    return {key: game for key, game in games.items() if game.get("created", time.time()) >= limit}
+
+
+def save_games(event, games):
+    event.client.user.DB.set_key(KEY, games)
+
+
+def winning_line(board, piece):
+    """Cells of the first winning line for `piece`, or None."""
+    lines = [[(row, col) for col in range(SIZE)] for row in range(SIZE)]
+    lines += [[(row, col) for row in range(SIZE)] for col in range(SIZE)]
+    lines += [[(i, i) for i in range(SIZE)], [(i, SIZE - i - 1) for i in range(SIZE)]]
+    for line in lines:
+        if all(board[row][col] == piece for row, col in line):
+            return line
+    return None
+
+
+def check_winner(board, piece):
+    return winning_line(board, piece) is not None
+
+
+def create_board_buttons(event, game_id, complete=False, line=None):
+    games = load_games(event)
+    game = games[game_id]
     buttons = []
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
-    game = GAMES[game_id]
     for row in range(SIZE):
-        line = []
+        cells = []
         for col in range(SIZE):
             cell = game["board"][row][col]
             if complete:
-                line.append(Button.inline(cell, "NotMove"))
+                label = f"✅{cell}" if line and (row, col) in line else cell
+                cells.append(Button.inline(label, "NotMove"))
             elif cell == " ":
-                line.append(Button.inline(" ", f"MoveDozGame:{game_id}:{row}:{col}"))
+                cells.append(Button.inline(" ", f"MoveDozGame:{game_id}:{row}:{col}"))
             else:
-                line.append(Button.inline(cell, "FillCell"))
-        buttons.append(line)
+                cells.append(Button.inline(cell, "FillCell"))
+        buttons.append(cells)
+    if not complete:
+        buttons.append([Button.inline("🏳️ Resign", f"ResignDozGame:{game_id}")])
     return buttons
 
-def check_winner(board, piece):
-    for row in board:
-        if all(cell == piece for cell in row):
-            return True
-    for col in range(SIZE):
-        if all(board[row][col] == piece for row in range(SIZE)):
-            return True
-    if all(board[i][i] == piece for i in range(SIZE)) or all(board[i][SIZE - i - 1] == piece for i in range(SIZE)):
-        return True
-    return False
 
 @client.Command(command="GMDoz")
 async def dozgame(event):
@@ -65,85 +94,102 @@ async def dozgame(event):
     await res[0].click(event.chat_id)
     await event.delete()
 
+
 @client.Inline(pattern="DozGAME")
 async def inpinedozgame(event):
     game_id = secrets.token_hex(nbytes=5)
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
-    GAMES[game_id] = {
-        "player1": event.sender_id,
-        "player2": None,
-        "board": [[" " for _ in range(SIZE)] for _ in range(SIZE)],
-        "turn": None,
-        "moves": 0
-    }
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
+    games = load_games(event)
+    games[game_id] = {"player1": event.sender_id, "player2": None, "board": [[" "] * SIZE for _ in range(SIZE)],
+                      "turn": None, "moves": 0, "created": time.time()}
+    save_games(event, games)
     text = client.getstrings(STRINGS)["creategame"]
     buttons = [[Button.inline("• Join Game •", f"JoinDozGame:{game_id}")]]
     await event.answer([event.builder.article("TNTSelf - Doz Game 🎮", text=text, buttons=buttons)])
 
+
 @client.Callback(data=r"JoinDozGame\:(.*)", onlysubs=False)
 async def joindozgame(event):
-    game_id = event.data_match.group(1).decode('utf-8')
+    game_id = event.data_match.group(1).decode("utf-8")
     user_id = event.sender_id
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
-    if game_id not in GAMES:
+    games = load_games(event)
+    if game_id not in games:
         return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if user_id == GAMES[game_id]["player1"]:
+    game = games[game_id]
+    if game["player2"] is not None:
+        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
+    if user_id == game["player1"]:
         return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    await event.edit(client.STRINGS["wait"])
-    GAMES[game_id]["player2"] = user_id
-    turnplayer = random.choice([GAMES[game_id]["player1"], GAMES[game_id]["player2"]])
-    GAMES[game_id]["turn"] = turnplayer
-    GAMES[game_id]["players"] = {GAMES[game_id]["player1"]: "❌", GAMES[game_id]["player2"]: "⭕"}
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-    text = client.getstrings(STRINGS)["startgame"].format(GAMES[game_id]["player1"], GAMES[game_id]["player2"], turnplayer, GAMES[game_id]["players"][turnplayer])
-    buttons = create_board_buttons(event, game_id)
-    await event.edit(text=text, buttons=buttons)
+    game["player2"] = user_id
+    game["turn"] = random.choice([game["player1"], game["player2"]])
+    game["players"] = {str(game["player1"]): "❌", str(game["player2"]): "⭕"}
+    save_games(event, games)
+    text = client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]),
+                                                          mention(game["turn"]), game["players"][str(game["turn"])])
+    await event.edit(text=text, buttons=create_board_buttons(event, game_id))
+
 
 @client.Callback(data=r"MoveDozGame\:(.*)\:(.*)\:(.*)", onlysubs=False)
 async def movedozgame(event):
-    game_id = event.data_match.group(1).decode('utf-8')
-    row = int(event.data_match.group(2).decode('utf-8'))
-    col = int(event.data_match.group(3).decode('utf-8'))
-    GAMES = event.client.user.DB.get_key("DOZ_GAMES") or {}
-    if game_id not in GAMES:
+    game_id = event.data_match.group(1).decode("utf-8")
+    row = int(event.data_match.group(2).decode("utf-8"))
+    col = int(event.data_match.group(3).decode("utf-8"))
+    games = load_games(event)
+    if game_id not in games:
         return await event.edit(client.getstrings(STRINGS)["notgame"])
-    game = GAMES[game_id]
+    game = games[game_id]
     player_id = str(event.sender_id)
+    if player_id not in game.get("players", {}):
+        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
     if player_id != str(game["turn"]):
         return await event.answer(client.getstrings(STRINGS)["notturn"], alert=True)
-    if game["board"][row][col] != " ":
+    if not (0 <= row < SIZE and 0 <= col < SIZE) or game["board"][row][col] != " ":
         return await event.answer(client.getstrings(STRINGS)["notcell"], alert=True)
-    player_symbol = game["players"][player_id]
-    game["board"][row][col] = player_symbol
+    symbol = game["players"][player_id]
+    game["board"][row][col] = symbol
     game["moves"] += 1
-    GAMES[game_id] = game
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-    if check_winner(game["board"], player_symbol):
-        text = client.getstrings(STRINGS)["wingame"].format(player_id, player_symbol)
-        buttons = create_board_buttons(event, game_id, complete=True)
-        await event.edit(text=text, buttons=buttons)
-        del GAMES[game_id]
-        event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-        return
+    line = winning_line(game["board"], symbol)
+    if line:
+        save_games(event, games)
+        text = client.getstrings(STRINGS)["wingame"].format(mention(event.sender_id), symbol)
+        buttons = create_board_buttons(event, game_id, complete=True, line=line)
+        games.pop(game_id, None)
+        save_games(event, games)
+        return await event.edit(text=text, buttons=buttons)
     if game["moves"] == SIZE * SIZE:
-        await event.edit(client.getstrings(STRINGS)["drawgame"])
-        del GAMES[game_id]
-        event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-        return
-    game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]
-    GAMES[game_id] = game
-    event.client.user.DB.set_key("DOZ_GAMES", GAMES)
-    text = client.getstrings(STRINGS)["turngame"].format(player_id, game["players"][str(game["turn"])])
-    buttons = create_board_buttons(event, game_id)
+        save_games(event, games)
+        buttons = create_board_buttons(event, game_id, complete=True)
+        games.pop(game_id, None)
+        save_games(event, games)
+        return await event.edit(client.getstrings(STRINGS)["drawgame"], buttons=buttons)
+    game["turn"] = game["player2"] if str(game["turn"]) == str(game["player1"]) else game["player1"]
+    save_games(event, games)
+    text = client.getstrings(STRINGS)["turngame"].format(mention(game["turn"]), game["players"][str(game["turn"])], game["moves"])
+    await event.edit(text=text, buttons=create_board_buttons(event, game_id))
+
+
+@client.Callback(data=r"ResignDozGame\:(.*)", onlysubs=False)
+async def resigndozgame(event):
+    game_id = event.data_match.group(1).decode("utf-8")
+    games = load_games(event)
+    game = games.get(game_id)
+    if not game:
+        return await event.edit(client.getstrings(STRINGS)["notgame"])
+    player_id = str(event.sender_id)
+    if player_id not in game.get("players", {}):
+        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
+    winner = game["player2"] if player_id == str(game["player1"]) else game["player1"]
+    buttons = create_board_buttons(event, game_id, complete=True)
+    games.pop(game_id, None)
+    save_games(event, games)
+    text = client.getstrings(STRINGS)["resigned"].format(mention(event.sender_id), mention(winner), game["players"][str(winner)])
     await event.edit(text=text, buttons=buttons)
+
 
 @client.Callback(data="FillCell", onlysubs=False)
 async def fillcelldoz(event):
-    text = client.getstrings(STRINGS)["fillcell"]
-    await event.answer(text, alert=True)
+    await event.answer(client.getstrings(STRINGS)["fillcell"], alert=True)
+
 
 @client.Callback(data="NotMove", onlysubs=False)
 async def notmovedoz(event):
-    text = client.getstrings(STRINGS)["notmove"]
-    await event.answer(text, alert=True)
+    await event.answer(client.getstrings(STRINGS)["notmove"], alert=True)

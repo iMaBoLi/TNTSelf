@@ -1,3 +1,14 @@
+## Unreleased — photo/video/game/market rewrites
+
+- Market Prices now also holds the former Currency Price and Crypto Price plugins (those files were removed): SCurrency/SOCurrency with daily change, SConvert, SCrypto (Nobitex with CoinGecko fallback), SCryptoCalc and SPrice search.
+- Collage Photo: SCollageGrid and SCollageRound, no more crashes on empty counts, batch message fetch, cleanup in `finally`.
+- Combine Photo: aspect-ratio-correct vertical/horizontal combine, dark-background variants, size cap.
+- Color Photo: SColorHex duotone, SColorTint, SColorList, more color names.
+- Convert Photo: transparency-safe ToJPG/ToPhoto, 512px ToSticker, ToWebP, ToPDF, ToICO.
+- Convert Video: real GIF animation, square ToVNote via ffmpeg, ToMP3, ToVoice, ToMute.
+- Copy Sticker: title/short-name validation, flood-wait handling, progress and counts, AddSticker, StickerInfo.
+- Games (Chess, Doz, 4inARow): player mentions, resign buttons, winning-line highlight, game expiry; Chess adds promotion choice, draw offers, captured pieces, last move and a fixed check message.
+
 ## Unreleased — Time manager and plugin rewrites
 
 - Rewrote Manage Time (new engine): per-account interval and order, quiet hours, time zone, flood-wait handling, unchanged-text skipping and original name/bio restore. New commands: TimeStatus, TimeInterval, TimeOrder, TimeQuiet, TimeZone, TimeFont, TimePreview, TimeNow, TimeRestore.
