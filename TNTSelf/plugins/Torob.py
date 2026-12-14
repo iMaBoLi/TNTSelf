@@ -6,7 +6,7 @@ from io import BytesIO
 from urllib.parse import urljoin, urlparse
 
 import requests
-from telethon import Button
+from TNTSelf.compat import Button
 
 from TNTSelf import client
 
@@ -244,22 +244,10 @@ async def torobsearch(event):
                         parse_mode="html",
                     )
                 else:
-                    await event.client.send_message(
-                        event.chat_id,
-                        caption,
-                        buttons=buttons,
-                        parse_mode="html",
-                        link_preview=False,
-                    )
+                    await event.respond(caption, buttons=buttons, parse_mode="html", link_preview=False)
             except Exception:
                 client.LOGS.exception("Could not send Torob product card %s", index)
-                await event.client.send_message(
-                    event.chat_id,
-                    caption,
-                    buttons=buttons,
-                    parse_mode="html",
-                    link_preview=False,
-                )
+                await event.respond(caption, buttons=buttons, parse_mode="html", link_preview=False)
 
     except requests.Timeout:
         await event.edit("⏱️ Torob timed out. Please try again shortly.")

@@ -70,4 +70,9 @@ MIGRATED_PLUGINS = [
     "Quicks",
     "MainPanel",
     "MainManage",
+    "Action",
+    "Torob",
+    "Aparat",
+    "UUpload",
+    "TrimMedia",
 ]

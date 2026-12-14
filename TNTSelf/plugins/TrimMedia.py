@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from TNTSelf import tl as types
 import os
 import re
 import secrets
@@ -123,12 +123,13 @@ async def trim_video(event, start_text, end_text, clock):
             await run_ffmpeg(f"-i {source} {span} -c:v libx264 -preset veryfast -crf 23 -c:a aac -movflags +faststart {shlex.quote(newfile)}")
         if not exists(newfile):
             return await event.edit(client.getstrings(STRINGS)["failed"])
-        thumb = await event.reply_message.download_media(event.client.PATH, thumb=-1)
+        thumbs = getattr(event.reply_message.video, "thumbs", None)
+        thumb = await event.client.download_media(thumbs[0].file_id, event.client.PATH) if thumbs else None
         attributes = [types.DocumentAttributeVideo(duration=int(end - start), w=event.reply_message.file.width or 0,
                                                    h=event.reply_message.file.height or 0, supports_streaming=True)]
-        uploadfile = await event.client.upload_file(newfile, progress_callback=event.progress(upload=True))
-        await event.client.send_file(event.chat_id, uploadfile, thumb=thumb, attributes=attributes,
-                                     caption=client.getstrings(STRINGS)["trdvid"].format(fmt(start), fmt(end)))
+        await event.client.send_file(event.chat_id, newfile, thumb=thumb, attributes=attributes,
+                                     caption=client.getstrings(STRINGS)["trdvid"].format(fmt(start), fmt(end)),
+                                     progress_callback=event.progress(upload=True))
         await event.delete()
     finally:
         remove(file, newfile, thumb)
@@ -162,9 +163,9 @@ async def trim_audio(event, start_text, end_text, clock):
         old = event.reply_message.file
         attributes = [types.DocumentAttributeAudio(duration=int(end - start), voice=False,
                                                    title=getattr(old, "title", None), performer=getattr(old, "performer", None))]
-        uploadfile = await event.client.upload_file(newfile, progress_callback=event.progress(upload=True))
-        await event.client.send_file(event.chat_id, uploadfile, attributes=attributes,
-                                     caption=client.getstrings(STRINGS)["trdaud"].format(fmt(start), fmt(end)))
+        await event.client.send_file(event.chat_id, newfile, attributes=attributes,
+                                     caption=client.getstrings(STRINGS)["trdaud"].format(fmt(start), fmt(end)),
+                                     progress_callback=event.progress(upload=True))
         await event.delete()
     finally:
         remove(file, newfile)
