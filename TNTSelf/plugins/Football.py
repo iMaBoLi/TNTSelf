@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import requests
-from telethon import Button
+from TNTSelf.compat import Button
 
 from TNTSelf import client
 

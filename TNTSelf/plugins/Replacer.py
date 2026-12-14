@@ -21,12 +21,13 @@ client.HELP.update({__NAME__: __INFO__})
 @client.Command(command="SReplace (.*)\\,(.*)")
 async def replacer(event):
     await event.edit(client.STRINGS["wait"])
-    if not (event.reply_message or event.reply_message.text):
+    reply = event.reply_message
+    if not reply or not (reply.text or reply.caption):
         return await event.edit(client.STRINGS["replytext"])
     fword = str(event.pattern_match.group(1))
     tword = str(event.pattern_match.group(2))
-    lasttext = event.reply_message.text
-    newtext = event.reply_message.text.replace(fword, tword)
+    lasttext = reply.text or reply.caption
+    newtext = lasttext.replace(fword, tword)
     if newtext != lasttext:
-        await event.reply_message.reply(newtext, file=event.reply_message.media)
+        await event.client.send_copy(event.chat_id, reply, text=newtext, reply_to=reply.id)
     await event.delete()

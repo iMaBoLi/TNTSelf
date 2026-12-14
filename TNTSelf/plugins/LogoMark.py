@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import types, Button
+from TNTSelf.compat import Button
+from TNTSelf import tl as types
 from PIL import Image
 import os
 import secrets
@@ -84,9 +85,10 @@ async def addlogo(event):
     callback = event.progress(download=True)
     downfile = await event.reply_message.download_media(downfile, progress_callback=callback)
     cover = None
-    if event.reply_message.document and event.reply_message.document.thumbs:
-        downthumb = event.client.PATH + token
-        cover = await event.reply_message.download_media(downthumb, thumb=-1)
+    media = event.reply_message.video or event.reply_message.document
+    thumbs = getattr(media, "thumbs", None)
+    if thumbs:
+        cover = await event.client.download_media(thumbs[0].file_id, event.client.PATH + token + ".jpg")
     addlogos = event.client.DB.get_key("ADDING_LOGOS") or {}
     addlogos[token] = {"file": downfile, "cover": cover, "chatid": event.chat_id, "type": event.reply_message.mediatype(), "size": None}
     event.client.DB.set_key("ADDING_LOGOS", addlogos)

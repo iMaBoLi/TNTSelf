@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from TNTSelf import tl as types
 from instagrapi import Client as Insta
 from datetime import datetime, timezone
 import requests
@@ -108,7 +108,7 @@ async def postdl(event):
             callback = event.progress(upload=True)
         elif mediainfo.media_type == 1:
             post = INSTA.photo_download(mediapk, folder=event.client.PATH)
-            attributes, thumbnail, callback = None, None
+            attributes, thumbnail, callback = None, None, None
         await event.client.send_file(event.chat_id, post, caption=caption, thumb=thumbnail, attributes=attributes, progress_callback=callback)
         os.remove(post)
         if thumbnail: os.remove(thumbnail)

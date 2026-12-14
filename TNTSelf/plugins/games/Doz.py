@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import Button
+from TNTSelf.compat import Button
 import random
 import secrets
 import time

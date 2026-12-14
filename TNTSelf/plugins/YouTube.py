@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import types, Button
+from TNTSelf.compat import Button
+from TNTSelf import tl as types
 import os
 import re
 import time
@@ -332,11 +333,11 @@ async def deliver(event, sender, chatid, info, downtype, quality, fmt, formatinf
                  types.DocumentAttributeFilename(file_name=filename)]
     try:
         callback = client.progress(event, upload=True, filename=filename)
-        up = await sender.upload_file(path, progress_callback=callback)
         t2 = time.time()
         caption = build_caption(info) + client.getstrings(STRINGS)["downinfo"].format(
             quality, client.functions.convert_time(t1 - t0), client.functions.convert_time(t2 - t1))
-        await sender.send_file(chatid, up, thumb=thumb, attributes=attrs, caption=caption, force_document=False)
+        await sender.send_file(chatid, path, thumb=thumb, attributes=attrs, caption=caption, force_document=False,
+                               progress_callback=callback)
         await event.edit(client.getstrings(STRINGS)["downcompleted"])
     except Exception as e:
         await _safe_edit(event, client.getstrings(STRINGS)["infoerror"].format(str(e)[-500:]))

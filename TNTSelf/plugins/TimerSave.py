@@ -30,11 +30,14 @@ async def timermedias(event):
     if not event.is_private or event.is_sudo or event.is_bot: return
     if not event.media: return
     tmode = event.client.DB.get_key("TIMER_MODE") or "OFF"
-    if tmode == "ON" and event.media.to_dict()["_"] != "MessageMediaWebPage" and hasattr(event.media, "ttl_seconds") and event.media.ttl_seconds:
-        sender = await event.get_sender()
+    if tmode != "ON": return
+    media = getattr(event, event.media.value, None)
+    ttl_seconds = getattr(media, "ttl_seconds", None)
+    if ttl_seconds:
+        sender = event.from_user
         mention = client.functions.mention(sender)
-        ttl = client.functions.convert_time(event.media.ttl_seconds)
+        ttl = client.functions.convert_time(ttl_seconds)
         caption = client.getstrings(STRINGS)["caption"].format(mention, ttl)
         file = await event.download_media(event.client.PATH)
-        await event.client.send_file(event.client.REALM, file, caption=caption)
+        await event.client.send_file(client.REALM, file, caption=caption)
         os.remove(file)

@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import Button
+from TNTSelf.compat import Button
 import time
 import uuid
 

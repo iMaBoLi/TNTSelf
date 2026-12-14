@@ -274,7 +274,7 @@ ICON_PACKS = {
 }
 BUTTON_WRAPS = {
     "classic": ("« ", " »"), "circle": ("( ", " )"), "square": ("[ ", " ]"),
-    "minimal": ("", " •"), "arrow": ("➜ ", ""),
+    "minimal": ("• ", " •"), "arrow": ("➜ ", ""),
 }
 MODE_NAMES = {}
 MODE_ICONS = {
@@ -425,7 +425,7 @@ def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=
         raise ValueError("Unsupported panel button type")
     chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     page = getattr(event, "_panel_page", 1)
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:{action}:{chatid}:{page}")
+    return _button(event, f"{_onoff(event, active)} {left}{label}{right}", f"Set:{key}:{target}:{action}:{chatid}:{page}")
 
 def _chat_button(event, key, chatid, default=None, show=None):
     db = _db(event)
@@ -441,7 +441,7 @@ def _chat_button(event, key, chatid, default=None, show=None):
     target = "add" if adding else "del"
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
+    return _button(event, f"{_onoff(event, active)} {left}{label}{right}", f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
 
 def _chatmode_button(event, key, chatid, value, default=None, show=None):
     db = _db(event)
@@ -451,7 +451,7 @@ def _chatmode_button(event, key, chatid, value, default=None, show=None):
     label = show or f"{_icon(key)} {_name(event, key)} · {value}".strip()
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, f"{left}{_onoff(event, active)} {label}{right}", f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
+    return _button(event, f"{_onoff(event, active)} {left}{label}{right}", f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
 
 def _chunks(items, size=2):
     return [items[i:i + size] for i in range(0, len(items), size)]
