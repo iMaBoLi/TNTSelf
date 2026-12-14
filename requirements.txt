@@ -8,7 +8,6 @@ countryinfo
 deep_translator
 cachetools
 music_tag
-instagrapi
 nest-asyncio
 ninja
 speechmatics-python
