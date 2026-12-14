@@ -627,8 +627,11 @@ def _inline_only(rows):
         for item in row:
             raw = item[0] if isinstance(item, tuple) and item else item
             label = getattr(raw, "text", None)
-            data = getattr(raw, "data", None)
+            data = getattr(raw, "callback_data", None)
             if label is None:
+                continue
+            if data is None and getattr(raw, "url", None):
+                clean_row.append(raw)
                 continue
             clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty"))
         if clean_row:
