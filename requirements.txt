@@ -42,7 +42,8 @@ speedtest-cli
 google-play-scraper
 googlesearch-python
 google-genai
-mega.py
+pycryptodome>=3.20,<4
+tenacity>=8.2
 Telethon>=1.40,<2
 psycopg2-binary>=2.9,<3
 

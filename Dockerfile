@@ -20,7 +20,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN uv pip install --system --no-cache -r requirements.txt
+RUN uv pip install --system --no-cache -r requirements.txt \
+    && uv pip install --system --no-cache --no-deps mega.py \
+    && python -c "from Crypto.PublicKey import RSA; from mega import Mega"
 
 COPY . .
 
