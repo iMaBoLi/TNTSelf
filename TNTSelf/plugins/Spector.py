@@ -75,7 +75,7 @@ async def inlinespector(event):
     buttons = await get_spector_buttons(event, userid, chatid)
     await event.answer([event.builder.article("TNTSelf - Spector", text=text, buttons=buttons)])
 
-@client.Callback(pattern="Spector\\:(.*)\\:(.*)")
+@client.Callback(data="Spector\\:(.*)\\:(.*)")
 async def callspector(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
