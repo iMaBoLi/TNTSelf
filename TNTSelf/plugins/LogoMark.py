@@ -97,7 +97,7 @@ async def addlogo(event):
 @client.Inline(pattern=r"AddLogo\:(.*)")
 async def addlogo_inline(event):
     token = event.pattern_match.group(1)
-    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.user.DB.get_key("ADDING_LOGOS") or {}
     text = client.getstrings(STRINGS)["sizelogo"].format(addlogos[token]["type"])
     buttons = []
     for size in ["Very Small", "Small", "Medium", "Big", "Very Big"]:
@@ -110,9 +110,9 @@ async def addlogo_inline(event):
 async def waddlogo(event):
     token = event.data_match.group(1).decode('utf-8')
     size = event.data_match.group(2).decode('utf-8')
-    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.user.DB.get_key("ADDING_LOGOS") or {}
     addlogos[token]["size"] = size
-    event.client.user.DB.set_key("ADDING_LOGOS", addlogos)
+    event.user.DB.set_key("ADDING_LOGOS", addlogos)
     text = client.getstrings(STRINGS)["wherelogo"].format(addlogos[token]["type"])
     buttons = []
     for where in ["↖️", "⬆️", "↗️", "⬅️", "⏺", "➡️", "↙️", "⬇️", "↘️"]:
@@ -126,7 +126,7 @@ async def faddlogo(event):
     token = event.data_match.group(1).decode('utf-8')
     where = event.data_match.group(2).decode('utf-8')
     
-    addlogos = event.client.user.DB.get_key("ADDING_LOGOS") or {}
+    addlogos = event.user.DB.get_key("ADDING_LOGOS") or {}
     info = addlogos[token]
     downfile = info["file"]
     cover = info["cover"]
@@ -134,11 +134,11 @@ async def faddlogo(event):
     chatid = info["chatid"]
     size = info["size"]
     
-    logo = event.client.user.PATH + "LOGO.png"
+    logo = event.user.PATH + "LOGO.png"
 
     await event.edit(client.getstrings(STRINGS)["adding"].format(media_type))
     
-    output = event.client.user.PATH + "AddedLogo-" + os.path.basename(downfile)
+    output = event.user.PATH + "AddedLogo-" + os.path.basename(downfile)
     
     if "Photo" in media_type:
         image = Image.open(downfile).convert("RGBA")
@@ -207,7 +207,7 @@ async def faddlogo(event):
     caption = client.getstrings(STRINGS)["added"].format(media_type)
     
     callback = client.progress(event=event, upload=True)
-    await event.client.user.send_file(chatid, output, thumb=cover, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
+    await event.user.send_file(chatid, output, thumb=cover, attributes=attributes, force_document=force_document, caption=caption, progress_callback=callback)
     
     os.remove(downfile)
     os.remove(output)

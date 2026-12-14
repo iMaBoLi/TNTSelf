@@ -81,7 +81,7 @@ def _opts(clients=None):
 
 
 def _path(event):
-    """Per-user working dir. Callback events use event.client.user, commands use event.client."""
+    """Per-user working dir. Callback events use event.user, commands use event.client."""
     c = event.client
     base = getattr(c, "PATH", None) or getattr(getattr(c, "user", None), "PATH", None) or "/tmp/"
     global COOKIE_FILE
@@ -454,7 +454,7 @@ async def ytdownbuttons(event):
         if not formatinfo:
             return await event.edit(client.getstrings(STRINGS)["notformat"].format(videoid))
         fmt = "bestaudio/best"
-    await deliver(event, event.client.user, chatid, info, downtype, quality, fmt, formatinfo)
+    await deliver(event, event.user, chatid, info, downtype, quality, fmt, formatinfo)
 
 
 async def _quick(event, downtype):

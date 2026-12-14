@@ -86,7 +86,7 @@ async def getservices(event):
         caption = client.getstrings(STRINGS)["newsinfo"].format(news["title"], (news["time"] or "-"), (news["summary"] or "-"), news["link"])
         try:
             thtitle = news["title"].replace(" ", "")[:10]
-            thumb = event.client.user.PATH + f'NEWS-{site}-{thtitle}.jpg'
+            thumb = event.user.PATH + f'NEWS-{site}-{thtitle}.jpg'
             thumburl = news["image"]
             await client.functions.download_file(thumburl, thumb)
         except:
@@ -99,7 +99,7 @@ async def getservices(event):
         
     if medias:
         photos = [img["image"] for img in medias]
-        messages = await event.client.user.send_file(chatid, photos)
+        messages = await event.user.send_file(chatid, photos)
         for i, msg in enumerate(messages):
             caption = medias[i]["caption"]
             await msg.edit(caption)

@@ -1,6 +1,6 @@
 from TNTSelf import client
-from telethon import functions
-from telethon.errors import UsernameInvalidError, UsernameOccupiedError
+from pyrogram.errors import UsernameInvalid, UsernameOccupied
+import os
 
 __NAME__ = "Edit Profile"
 __INFO__ = {
@@ -63,27 +63,27 @@ async def setinfos(event):
     if type == "name":
         if len(data) > 50:
             return await event.edit(client.getstrings(STRINGS)["lenname"])
-        await event.client(functions.account.UpdateProfileRequest(first_name=str(data)))
+        await event.client.update_profile(first_name=str(data))
         await event.edit(client.getstrings(STRINGS)["setname"].format(data))
     elif type == "lname":
         if len(data) > 50:
             return await event.edit(client.getstrings(STRINGS)["lenlname"])
-        await event.client(functions.account.UpdateProfileRequest(last_name=str(data)))
+        await event.client.update_profile(last_name=str(data))
         await event.edit(client.getstrings(STRINGS)["setlname"].format(data))
     elif type == "bio":
         if len(data) > 70:
             return await event.edit(client.getstrings(STRINGS)["lenbio"])
-        await event.client(functions.account.UpdateProfileRequest(about=str(data)))
+        await event.client.update_profile(bio=str(data))
         await event.edit(client.getstrings(STRINGS)["setbio"].format(data))
     elif type == "username":
         data = data.replace(" ", "")
         if 5 > len(data) > 32:
             return await event.edit(client.getstrings(STRINGS)["lenuname"])
         try:
-            await event.client(functions.account.UpdateUsernameRequest(username=data))
-        except UsernameInvalidError:
+            await event.client.set_username(data)
+        except UsernameInvalid:
             return await event.edit(client.getstrings(STRINGS)["unameinvalid"])
-        except UsernameOccupiedError:
+        except UsernameOccupied:
             return await event.edit(client.getstrings(STRINGS)["unameall"])
         await event.edit(client.getstrings(STRINGS)["setuname"].format("@" + data))
 
@@ -93,15 +93,14 @@ async def setprofile(event):
     if reply := event.checkReply(["Photo", "Video"]):
         return await event.edit(reply)
     callback = event.progress(download=True)
-    downfile = await event.client.fast.download(event.reply_message, progress_callback=callback)
-    profile = await event.client.upload_file(downfile)
+    downfile = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     if client.functions.mediatype(event.reply_message) == "Video":
         try:
-            await event.client(functions.photos.UploadProfilePhotoRequest(video=profile))
+            await event.client.set_profile_photo(video=downfile)
         except:
             from traceback import format_exc
             return await event.edit(client.getstrings(STRINGS)["notprof"].format(format_exc()))
     else:
-        await event.client(functions.photos.UploadProfilePhotoRequest(file=profile))
+        await event.client.set_profile_photo(photo=downfile)
     await event.edit(client.getstrings(STRINGS)["setprof"])
     os.remove(downfile)

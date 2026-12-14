@@ -46,4 +46,13 @@ MIGRATED_PLUGINS = [
     "DelProfiles",
     "MyInfo",
     "Reaction",
+    "SlowChat",
+    "Privacy",
+    "Calculator",
+    "ChannelSign",
+    "EditProfile",
+    "Comment",
+    "ChatStats",
+    "WelCome",
+    "AntiSpamPv",
 ]

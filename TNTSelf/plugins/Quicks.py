@@ -154,7 +154,7 @@ async def quicksupdate(event):
 
 def get_buttons(event, quick):
     buttons = []
-    Quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    Quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = Quicks[quick]
     perbts = [[Button.inline("🙎 Person : ⤵️", data="Empty")]]
     operbts = []
@@ -303,7 +303,7 @@ async def cleanquicklist(event):
 @client.Inline(pattern="QuickPage\\:(.*)")
 async def quickpage(event):
     quick = str(event.pattern_match.group(1))
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = quicks[quick]
     answer = info["Answers"] if info["Type"] != "Media" else "Media"
     text = client.getstrings(STRINGS)["quickpage"].format(info["Command"], answer)
@@ -315,10 +315,10 @@ async def setqucik(event):
     Mode = event.data_match.group(1).decode('utf-8')
     quick = event.data_match.group(2).decode('utf-8')
     change = event.data_match.group(3).decode('utf-8')
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = quicks[quick]
     quicks[quick][Mode] = change 
-    event.client.user.DB.set_key("QUICK_LIST", quicks)
+    event.user.DB.set_key("QUICK_LIST", quicks)
     answer = info["Answers"] if info["Type"] != "Media" else "Media"
     lasttext = client.getstrings(STRINGS)["quickpage"].format(info["Command"], answer)
     settext = client.getstrings(STRINGS)["setquick"].format(Mode, change)
@@ -329,10 +329,10 @@ async def setqucik(event):
 @client.Callback(data="SaveQuick\\:(.*)")
 async def savequcik(event):
     quick = event.data_match.group(1).decode('utf-8')
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = quicks[quick]
     quicks[quick]["DO"] = True 
-    event.client.user.DB.set_key("QUICK_LIST", quicks)
+    event.user.DB.set_key("QUICK_LIST", quicks)
     answer = info["Answers"] if info["Type"] != "Media" else "Media"
     text = client.getstrings(STRINGS)["savequick"].format(info["Person"], info["Where"], info["Type"], info["Finder"], info["Sleep"], info["Command"], answer)
     await event.edit(text=text)
@@ -341,7 +341,7 @@ async def savequcik(event):
 async def inlinedelquick(event):
     command = str(event.pattern_match.group(1))
     text = client.getstrings(STRINGS)["listdel"].format(command)
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     quicklist = []
     for quick in quicks:
         if command == quicks[quick]["Command"] and quicks[quick]["DO"]:
@@ -356,16 +356,16 @@ async def inlinedelquick(event):
 @client.Callback(data="DelQuick\\:(.*)")
 async def delqucik(event):
     quick = event.data_match.group(1).decode('utf-8')
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = quicks[quick]
     text = client.getstrings(STRINGS)["delquick"].format(info["Command"], info["Person"], info["Where"], info["Type"])
     await event.edit(text=text)
     del quicks[quick]
-    event.client.user.DB.set_key("QUICK_LIST", quicks)
+    event.user.DB.set_key("QUICK_LIST", quicks)
     
 @client.Inline(pattern="QuickList")
 async def inlinequicklist(event):
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     text = client.getstrings(STRINGS)["quicklist"].format(len(quicks))
     buttons = []
     for quick in list(quicks)[:10]:
@@ -379,7 +379,7 @@ async def inlinequicklist(event):
 @client.Callback(data="QuickListPage\\:(.*)")
 async def listquickspage(event):
     page = str(event.data_match.group(1).decode('utf-8'))
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     text = client.getstrings(STRINGS)["quicklist"].format(len(quicks))
     buttons = []
     qcount = (int(page) * 10)
@@ -399,7 +399,7 @@ async def listquickspage(event):
 async def viewquicks(event):
     quick = str(event.data_match.group(1).decode('utf-8'))
     page = str(event.data_match.group(2).decode('utf-8'))
-    quicks = event.client.user.DB.get_key("QUICK_LIST") or {}
+    quicks = event.user.DB.get_key("QUICK_LIST") or {}
     info = quicks[quick]
     answers = info["Answers"] if info["Type"] != "Media" else "Media"
     text = client.getstrings(STRINGS)["getquick"].format(info["Command"], answers, info["Person"], info["Where"], info["Type"], info["Finder"], info["Sleep"])

@@ -54,7 +54,7 @@ async def lists(event):
 
 @client.Inline(pattern="Lists")
 async def inlinelists(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
+    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.user.me))
     buttons = []
     for slist in LISTS:
         sname = "• " + slist + " •"
@@ -65,7 +65,7 @@ async def inlinelists(event):
 
 @client.Callback(data="Lists")
 async def calllists(event):
-    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.client.user.me))
+    text = client.getstrings(STRINGS)["main"].format(client.functions.mention(event.user.me))
     buttons = []
     for slist in LISTS:
         sname = "• " + slist + " •"
@@ -78,7 +78,7 @@ async def calllists(event):
 async def getlistitems(event):
     listname = str(event.data_match.group(1).decode('utf-8'))
     getdb = LISTS[listname]
-    lists = event.client.user.DB.get_key(getdb)
+    lists = event.user.DB.get_key(getdb)
     if not lists:
         return await event.answer(client.getstrings(STRINGS)["emptylist"].format(listname), alert=True)
     text = client.getstrings(STRINGS)["getlist"].format(listname)
@@ -91,7 +91,7 @@ async def getlistitems(event):
 async def cleanlist(event):
     listname = str(event.data_match.group(1).decode('utf-8'))
     getdb = LISTS[listname]
-    event.client.user.DB.del_key(getdb)
+    event.user.DB.del_key(getdb)
     text = client.getstrings(STRINGS)["cleanlist"].format(listname)
     await event.edit(text=text)
 

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions
 
 __NAME__ = "Slow Mode"
 __INFO__ = {
@@ -36,7 +35,7 @@ async def setslowmode(event):
     await event.edit(client.STRINGS["wait"])
     if not event.is_group:
         return await event.edit(client.STRINGS["only"]["Group"])
-    if not event.checkAdmin(change_info=True):
+    if not await event.checkAdmin(change_info=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     slowtime = event.pattern_match.group(1)
     SLOWS = {
@@ -48,7 +47,7 @@ async def setslowmode(event):
         "1h": 3600,
     }
     stime = SLOWS[slowtime.lower()]
-    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chat_id, seconds=stime))
+    await event.client.set_slow_mode(event.chat_id, stime)
     await event.edit(client.getstrings(STRINGS)["setslow"].format(slowtime))
 
 @client.Command(command=r"UnSlow")
@@ -56,7 +55,7 @@ async def unslowmode(event):
     await event.edit(client.STRINGS["wait"])
     if not event.is_group:
         return await event.edit(client.STRINGS["only"]["Group"])
-    if not event.checkAdmin(change_info=True):
+    if not await event.checkAdmin(change_info=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
-    result = await event.client(functions.channels.ToggleSlowModeRequest(channel=event.chat_id, seconds=0))
+    await event.client.set_slow_mode(event.chat_id, None)
     await event.edit(client.getstrings(STRINGS)["unslow"])

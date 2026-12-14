@@ -1,7 +1,7 @@
 import ast
 import math
 import operator
-from telethon import Button
+from TNTSelf.compat import Button
 from TNTSelf import client
 
 __NAME__ = "Calculator"
@@ -39,7 +39,7 @@ def _evaluate(expression):
     return visit(tree)
 
 async def _show(event, value):
-    event.client.user.DB.set_key("CALCULATOR", value or "Empty")
+    event.user.DB.set_key("CALCULATOR", value or "Empty")
     title = ("🧮 **TNT Calculator**") if value == "Empty" else ("🧮 **Calculator**\n\nExpression: ") + value
     await event.edit(title, buttons=_buttons(event))
 
@@ -52,14 +52,14 @@ async def calculator(event):
 
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
-    data = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    data = event.user.DB.get_key("CALCULATOR") or "Empty"
     text = ("🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons.") if data == "Empty" else (("Expression: ") + str(data))
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons(event))])
 
 @client.Callback(data=r"AddCalc:(.*)")
 async def add_calculator(event):
     value = event.data_match.group(1).decode("utf-8")
-    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    current = event.user.DB.get_key("CALCULATOR") or "Empty"
     if len(str(current)) > 100: return await event.answer("Expression is too long.", alert=True)
     if current == "Empty" and value in OPERS + [")"]: return await event.answer("Invalid expression.", alert=True)
     if current != "Empty" and current[-1] in OPERS and value in OPERS + [")"]: return await event.answer("Invalid operator.", alert=True)
@@ -69,18 +69,18 @@ async def add_calculator(event):
 
 @client.Callback(data="DelCalc")
 async def del_calculator(event):
-    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    current = event.user.DB.get_key("CALCULATOR") or "Empty"
     if current == "Empty": return await event.answer("Nothing to delete.", alert=True)
     await _show(event, str(current)[:-1])
 
 @client.Callback(data="ClearCalc")
 async def clear_calculator(event):
-    event.client.user.DB.set_key("CALCULATOR_RESULT", "")
+    event.user.DB.set_key("CALCULATOR_RESULT", "")
     await _show(event, "Empty")
 
 @client.Callback(data="CalcRes")
 async def calculate(event):
-    current = event.client.user.DB.get_key("CALCULATOR") or "Empty"
+    current = event.user.DB.get_key("CALCULATOR") or "Empty"
     if current == "Empty": return await event.answer("Expression is empty.", alert=True)
     expression = str(current)
     for symbol, replacement in BUTTONS.items(): expression = expression.replace(symbol, replacement)
@@ -88,8 +88,8 @@ async def calculate(event):
         if expression.count("(") != expression.count(")"): raise ValueError("Unmatched brackets")
         result = _evaluate(expression)
         rendered = f"{result:.12g}" if isinstance(result, float) else str(result)
-        event.client.user.DB.set_key("CALCULATOR_RESULT", rendered)
-        event.client.user.DB.set_key("CALCULATOR", "Empty")
+        event.user.DB.set_key("CALCULATOR_RESULT", rendered)
+        event.user.DB.set_key("CALCULATOR", "Empty")
         await event.edit(("🧮 **CALCULATION RESULT**\n\nExpression: ") + current + ("\nResult: ") + rendered, buttons=_buttons(event))
     except Exception:
         await event.answer("Invalid or unsafe expression.", alert=True)

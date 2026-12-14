@@ -178,11 +178,11 @@ async def _user_card(event, userid, blocked=False):
     userid = int(userid)
     user = full = None
     try:
-        result = await event.client.user(functions.users.GetFullUserRequest(userid))
+        result = await event.user(functions.users.GetFullUserRequest(userid))
         user, full = result.users[0], result.full_user
     except Exception:
         try:
-            user = await event.client.user.get_entity(userid)
+            user = await event.user.get_entity(userid)
         except Exception:
             user = None
     lines = [f"╭{'▭' * 16}╮", f"      ᯓ **{_t('card_title')}** ᯓ", f"╰{'▭' * 16}╯", ""]
@@ -238,7 +238,7 @@ async def get_manage_buttons(event, userid, chatid, page=1):
             [Button.inline(_t("spector"), data=f"Spector:{chatid}:{userid}")],
         ]
         try:
-            entity = await event.client.user.get_entity(userid)
+            entity = await event.user.get_entity(userid)
             if getattr(entity, "username", None):
                 buttons[-1].append(Button.url(_t("open_profile"), f"https://t.me/{entity.username}"))
         except Exception:
@@ -263,7 +263,7 @@ async def manage_page(event):
 
 
 async def _blocked_ids(event):
-    result = await event.client.user(functions.contacts.GetBlockedRequest(offset=0, limit=100))
+    result = await event.user(functions.contacts.GetBlockedRequest(offset=0, limit=100))
     return {getattr(getattr(item, "peer_id", None), "user_id", 0) for item in result.blocked}
 
 
@@ -322,7 +322,7 @@ async def get_user_info(event):
     chatid = int(event.data_match.group(1).decode("utf-8"))
     userid = int(event.data_match.group(2).decode("utf-8"))
     try:
-        result = await event.client.user(functions.users.GetFullUserRequest(userid))
+        result = await event.user(functions.users.GetFullUserRequest(userid))
         full = result.full_user
         user = result.users[0]
         unknown = _t("unknown")
@@ -354,9 +354,9 @@ async def get_user_info(event):
         ]
         message = _t("info_title") + "\n\n" + "\n".join(f"**{label}:** {value}" for label, value in values)
         if getattr(full, "profile_photo", None):
-            await event.client.user.send_file(chatid, full.profile_photo, caption=message)
+            await event.user.send_file(chatid, full.profile_photo, caption=message)
         else:
-            await event.client.user.send_message(chatid, message)
+            await event.user.send_message(chatid, message)
         await event.answer()
     except Exception as exc:
         await event.answer(_t("error", reason=str(exc)[:120]), alert=True)
@@ -402,7 +402,7 @@ async def block_user(event):
     chatid, userid, mode = int(event.data_match.group(1)), int(event.data_match.group(2)), event.data_match.group(3).decode()
     try:
         request = functions.contacts.BlockRequest if mode == "on" else functions.contacts.UnblockRequest
-        await event.client.user(request(id=userid))
+        await event.user(request(id=userid))
         await event.answer(_t("blocked" if mode == "on" else "unblocked"))
         await event.edit(await _user_card(event, userid, mode == "on"), buttons=await get_manage_buttons(event, userid, chatid, 2))
     except Exception as exc:
@@ -413,8 +413,8 @@ async def block_user(event):
 async def user_stats(event):
     chatid, userid = int(event.data_match.group(1)), int(event.data_match.group(2))
     try:
-        result = await event.client.user(functions.users.GetFullUserRequest(userid))
-        photos = await event.client.user.get_profile_photos(userid, limit=0)
+        result = await event.user(functions.users.GetFullUserRequest(userid))
+        photos = await event.user.get_profile_photos(userid, limit=0)
         lists = _memberships(event, userid)
         lines = [_t("stats_title"), "",
                  f"🆔 `{userid}`", f"👥 {_t('common')}: **{getattr(result.full_user, 'common_chats_count', 0)}**",

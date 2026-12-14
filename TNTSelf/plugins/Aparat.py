@@ -145,7 +145,7 @@ async def aparat_picker(event):
     if not info:
         return await event.answer([event.builder.article("Aparat", text=client.getstrings(STRINGS)["invalid"])])
     token = secrets.token_hex(5)
-    thumb = os.path.join(event.client.user.PATH, f"aparat-{token}.jpg")
+    thumb = os.path.join(event.user.PATH, f"aparat-{token}.jpg")
     try:
         poster = info.get("big_poster") or info.get("small_poster")
         if poster:
@@ -178,7 +178,7 @@ async def aparat_download(event):
     if not url:
         return await event.answer(client.getstrings(STRINGS)["failed"], alert=True)
     token = secrets.token_hex(5)
-    base = os.path.join(event.client.user.PATH, f"aparat-{token}")
+    base = os.path.join(event.user.PATH, f"aparat-{token}")
     filename = base + ".mp4"
     thumb = base + ".jpg"
     title = re.sub(r'[\\/:*?"<>|]+', "_", str(info.get("title") or video_id)).strip()[:90]
@@ -197,8 +197,8 @@ async def aparat_download(event):
         attrs = [types.DocumentAttributeVideo(
             duration=int(info.get("duration") or 0), w=1280, h=720, supports_streaming=True
         ), types.DocumentAttributeFilename(file_name=f"{title}-{quality}.mp4")]
-        upload = await event.client.user.fast.upload(filename, progress_callback=client.progress(event, upload=True))
-        await event.client.user.send_file(
+        upload = await event.user.fast.upload(filename, progress_callback=client.progress(event, upload=True))
+        await event.user.send_file(
             chat_id, upload, thumb=thumb if thumb and os.path.exists(thumb) else None,
             attributes=attrs, caption=caption,
         )

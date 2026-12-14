@@ -50,6 +50,7 @@ def Command(
                     selfchats = app.DB.get_key("SELFCHATS") or []
                     if selfall == "OFF" or event.chat_id in selfchats:
                         return
+                event.user = app
                 event.is_sudo = sender_id == app.me.id
                 event.is_ch = event.is_channel
                 if onlysudo and not (event.is_sudo or event.out):

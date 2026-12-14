@@ -40,7 +40,7 @@ SPECS = [
 async def get_spector_buttons(event, userid, chatid):
     buttons = []
     for spec in SPECS:
-        lists = event.client.user.DB.get_key(f"SPECTOR_{spec}") or []
+        lists = event.user.DB.get_key(f"SPECTOR_{spec}") or []
         smode = client.STRINGS["inline"]["On"] if userid in lists else client.STRINGS["inline"]["Off"]
         cmode = "del" if userid in lists else "add"
         show = spec.replace("_", " ").title()
@@ -66,7 +66,7 @@ async def Spector(event):
 async def inlinespector(event):
     chatid = int(event.pattern_match.group(1))
     userid = int(event.pattern_match.group(2))
-    info = await event.client.user.get_entity(userid)
+    info = await event.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["spector"].format(mention)
     buttons = await get_spector_buttons(event, userid, chatid)
@@ -76,7 +76,7 @@ async def inlinespector(event):
 async def callspector(event):
     chatid = int(event.data_match.group(1).decode('utf-8'))
     userid = int(event.data_match.group(2).decode('utf-8'))
-    info = await event.client.user.get_entity(userid)
+    info = await event.user.get_entity(userid)
     mention = client.functions.mention(info)
     text = client.getstrings(STRINGS)["spector"].format(mention)
     buttons = await get_spector_buttons(event, userid, chatid)
@@ -88,15 +88,15 @@ async def setspector(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     mode = event.data_match.group(3).decode('utf-8')
     change = event.data_match.group(4).decode('utf-8')
-    info = await event.client.user.get_entity(userid)
+    info = await event.user.get_entity(userid)
     mode = "SPECTOR_" + mode
-    lists = event.client.user.DB.get_key(mode) or []
+    lists = event.user.DB.get_key(mode) or []
     if change == "add":
         lists.append(userid)
-        event.client.user.DB.set_key(mode, lists)
+        event.user.DB.set_key(mode, lists)
     elif change == "del":
         lists.remove(userid)
-        event.client.user.DB.set_key(mode, lists)
+        event.user.DB.set_key(mode, lists)
     buttons = await get_spector_buttons(event, userid, chatid)
     await event.edit(buttons=buttons)
 

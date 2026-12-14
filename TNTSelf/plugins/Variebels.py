@@ -125,3 +125,14 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         for var in sorted(VARS, key=lambda item: -len(str(item))):
             NEWTEXT = NEWTEXT.replace(str(var), str(VARS[var]))
     return NEWTEXT
+
+async def send_saved(event, info, reply=True, user=None, chat=None, replace=None):
+    """Send a saved template message (``{"chat_id", "msg_id"}``) with variables filled in."""
+    getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+    if not getmsg or getattr(getmsg, "empty", False):
+        return None
+    text = getmsg.text or getmsg.caption or ""
+    text = await add_items(text, time=True, event=event, user=user, chat=chat)
+    for old, new in (replace or {}).items():
+        text = text.replace(old, new)
+    return await event.client.send_copy(event.chat_id, getmsg, text=text, reply_to=event.id if reply else None)
