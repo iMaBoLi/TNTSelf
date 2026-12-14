@@ -1,48 +1,66 @@
-from TNTSelf import client
-from selenium import webdriver
-from selenium.webdriver.chrome.options import Options
-from selenium.webdriver.chrome.service import Service
 import asyncio
 import base64
 import ipaddress
 import os
 import secrets
+import shlex
 import shutil
 import socket
 import time
 from urllib.parse import urlsplit
 
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+
+from TNTSelf import client
 
 __NAME__ = "Screen Shot"
 __INFO__ = {
-    "Help": "Capture standard or full-page high-resolution screenshots of public websites.",
+    "Help": "Capture screenshots of public websites: viewport, full page, a single element, PDF — with mobile/dark modes, size, delay and more.",
     "Commands": {
-        "{CMD}SSite <URL>": {
-            "Help": "Capture the visible browser viewport.",
-            "Input": {"<URL>": "Website address, with or without https://"},
+        "{CMD}SSite <URL> [Options]": {
+            "Help": "Capture the visible viewport.",
+            "Input": {"<URL>": "Website address, with or without https://",
+                      "[Options]": "mobile dark clean photo jpg pdf full w=1280 h=720 scale=2 delay=3 sel=<css selector>"},
         },
-        "{CMD}SSiteFull <URL>": {
-            "Help": "Capture the complete page at high resolution, including content below the fold.",
-            "Input": {"<URL>": "Website address, with or without https://"},
+        "{CMD}SSiteFull <URL> [Options]": {"Help": "Capture the complete page, including content below the fold."},
+        "{CMD}SSiteMobile <URL> [Options]": {"Help": "Capture as a phone (390x844, touch UA). Add `full` for the whole page."},
+        "{CMD}SSiteElement <URL> <CSS Selector>": {"Help": "Capture only one element, e.g. SSiteElement example.com #main"},
+        "{CMD}SSitePDF <URL> [Options]": {"Help": "Save the page as a PDF."},
+        "{CMD}SSiteSet <Key> <Value>": {
+            "Help": "Set defaults. Keys: width, height, scale (1-3), delay (0-15 sec), format (png|jpg), mode (document|photo), dark (on|off), clean (on|off).",
         },
+        "{CMD}SSiteInfo": {"Help": "Show defaults and available options."},
+        "{CMD}SSiteReset": {"Help": "Reset the defaults."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "screensite": "**{STR} Screenshot captured successfully!**\n\n**{STR} Site:** ( `{}` )",
+    "screensite": "**{STR} Screenshot captured successfully!**\n\n**{STR} Site:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Type:** ( `{}` )  **Time:** ( `{}s` )",
     "invsite": "**{STR} Could not capture this website:**\n\n`{}`",
     "wait": "⏳ **Opening the website and capturing the page...**",
     "too_large": "⚠️ This page is too large to capture safely.",
+    "usage": "**⚠️ Send a website URL**, e.g. `SSite example.com mobile dark`.",
+    "set": "**{STR} Screenshot default** `{}` **=** `{}`",
+    "badset": "**{STR} Invalid key/value.** Send `SSiteInfo` to see the options.",
+    "reset": "**{STR} Screenshot defaults were reset.**",
 }
 _CAPTURE_LOCK = asyncio.Semaphore(1)
-VIEWPORT_WIDTH = 1920
-VIEWPORT_HEIGHT = 1080
 MAX_FULL_WIDTH = 8192
 MAX_FULL_HEIGHT = 24000
 MAX_PIXELS = 85000000
+MOBILE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+             "Version/17.4 Mobile/15E148 Safari/604.1")
+CLEAN_CSS = ("[id*=cookie i],[class*=cookie i],[id*=consent i],[class*=consent i],[id*=gdpr i],[class*=gdpr i],"
+             "[class*=newsletter i],[id*=popup i],[class*=popup i],[class*=overlay i]{display:none!important}"
+             "html,body{overflow:auto!important}")
+DEFAULTS = {"width": 1920, "height": 1080, "scale": 2, "delay": 0, "format": "png", "mode": "document", "dark": "off", "clean": "off"}
+LIMITS = {"width": (320, 3840), "height": (320, 4000), "scale": (1, 3), "delay": (0, 15)}
 
 
+# ---- helpers -------------------------------------------------------------------------
 def _validate_public_url(url):
     parsed = urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
@@ -61,7 +79,65 @@ def _validate_public_url(url):
     return url
 
 
-def _create_driver():
+def parse_args(text, defaults, force=None):
+    """Split `<url> opt opt k=v` into (url, options dict)."""
+    try:
+        tokens = shlex.split(text)
+    except ValueError:
+        tokens = text.split()
+    if not tokens:
+        return None, None
+    url = tokens.pop(0)
+    if not url.startswith(("http://", "https://")):
+        url = "https://" + url
+    opts = {"width": defaults["width"], "height": defaults["height"], "scale": defaults["scale"], "delay": defaults["delay"],
+            "mobile": False, "dark": defaults["dark"] == "on", "clean": defaults["clean"] == "on", "full": False,
+            "format": "pdf" if defaults["format"] == "pdf" else defaults["format"], "photo": defaults["mode"] == "photo", "selector": None}
+    for token in tokens:
+        low = token.lower()
+        if low in ("mobile", "phone"):
+            opts["mobile"] = True
+        elif low in ("dark", "night"):
+            opts["dark"] = True
+        elif low in ("clean", "noads", "nobanner"):
+            opts["clean"] = True
+        elif low in ("full", "fullpage"):
+            opts["full"] = True
+        elif low in ("photo", "image"):
+            opts["photo"] = True
+        elif low in ("jpg", "jpeg"):
+            opts["format"] = "jpg"
+        elif low == "png":
+            opts["format"] = "png"
+        elif low == "pdf":
+            opts["format"] = "pdf"
+        elif "=" in token:
+            key, value = token.split("=", 1)
+            key = {"w": "width", "h": "height", "s": "scale", "d": "delay"}.get(key.lower(), key.lower())
+            if key in ("sel", "selector"):
+                opts["selector"] = value
+            elif key in LIMITS and value.replace(".", "", 1).isdigit():
+                low_, high_ = LIMITS[key]
+                number = float(value)
+                opts[key] = max(low_, min(high_, int(number) if key != "scale" else number))
+    if force:
+        opts.update(force)
+    if opts["mobile"]:
+        opts["width"], opts["height"] = (opts["width"] if opts["width"] < 800 else 390), (opts["height"] if opts["height"] < 1000 and opts["width"] < 800 else 844)
+        if opts["scale"] < 2:
+            opts["scale"] = 2
+    return url, opts
+
+
+def _defaults(db):
+    saved = db.get_key("SS_DEFAULTS")
+    merged = dict(DEFAULTS)
+    if isinstance(saved, dict):
+        merged.update({k: v for k, v in saved.items() if k in DEFAULTS})
+    return merged
+
+
+def _create_driver(opts):
     options = Options()
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
     if binary:
@@ -70,11 +146,10 @@ def _create_driver():
         "--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu",
         "--hide-scrollbars", "--disable-extensions", "--disable-background-networking",
         "--disable-sync", "--disable-default-apps", "--no-first-run",
-        "--force-color-profile=srgb", "--font-render-hinting=none",
+        "--force-color-profile=srgb", "--font-render-hinting=none", "--lang=en-US",
     ):
         options.add_argument(argument)
-    options.add_argument(f"--window-size={VIEWPORT_WIDTH},{VIEWPORT_HEIGHT}")
-    options.add_argument("--force-device-scale-factor=2")
+    options.add_argument(f"--window-size={opts['width']},{opts['height']}")
     options.page_load_strategy = "eager"
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
     service = Service(executable_path=driver_path) if driver_path else Service()
@@ -84,62 +159,99 @@ def _create_driver():
     return driver
 
 
-def _wait_for_page(driver):
+def _emulate(driver, opts):
+    driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+        "width": opts["width"], "height": opts["height"], "deviceScaleFactor": float(opts["scale"]),
+        "mobile": bool(opts["mobile"]),
+    })
+    if opts["mobile"]:
+        driver.execute_cdp_cmd("Emulation.setUserAgentOverride", {"userAgent": MOBILE_UA})
+        try:
+            driver.execute_cdp_cmd("Emulation.setTouchEmulationEnabled", {"enabled": True})
+        except Exception:
+            pass
+    if opts["dark"]:
+        driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
+
+
+def _wait_for_page(driver, opts, scroll):
     deadline = time.time() + 20
     while time.time() < deadline:
         try:
-            state = driver.execute_script("return document.readyState")
-            if state in ("interactive", "complete"):
+            if driver.execute_script("return document.readyState") in ("interactive", "complete"):
                 break
         except Exception:
             break
         time.sleep(0.25)
-    # Trigger lazy-loaded images and sections before measuring the document.
-    height = driver.execute_script("return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
-    for y in range(0, min(int(height), 18000), 900):
-        driver.execute_script("window.scrollTo(0, arguments[0])", y)
-        time.sleep(0.12)
-    driver.execute_script("window.scrollTo(0, 0)")
-    time.sleep(0.5)
+    if opts["clean"]:
+        try:
+            driver.execute_script("var s=document.createElement('style');s.textContent=arguments[0];document.head.appendChild(s);", CLEAN_CSS)
+        except Exception:
+            pass
+    if scroll:  # trigger lazy-loaded images before measuring the document
+        height = driver.execute_script("return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
+        for y in range(0, min(int(height), 18000), 900):
+            driver.execute_script("window.scrollTo(0, arguments[0])", y)
+            time.sleep(0.12)
+        driver.execute_script("window.scrollTo(0, 0)")
+    time.sleep(0.5 + opts["delay"])
 
 
-def _capture(url, output, full_page):
+def _write(path, b64):
+    with open(path, "wb") as stream:
+        stream.write(base64.b64decode(b64))
+
+
+def _capture(url, output, opts):
+    """Returns (title, final_url). Output type depends on opts['format']."""
     driver = None
     try:
         _validate_public_url(url)
-        driver = _create_driver()
+        driver = _create_driver(opts)
+        _emulate(driver, opts)
         try:
             driver.get(url)
         except Exception as exc:
-            # Selenium can report a timeout even after the page has rendered.
-            if "timeout" not in str(exc).lower():
+            if "timeout" not in str(exc).lower():  # a timeout can still leave a rendered page
                 raise
-        _wait_for_page(driver)
+        final = driver.current_url
+        if final != url:
+            _validate_public_url(final)  # a redirect must not lead to a private address
+        fmt = opts["format"]
+        _wait_for_page(driver, opts, scroll=opts["full"] or fmt == "pdf")
+        title = (driver.title or "").strip()[:100]
 
-        if not full_page:
-            driver.set_window_size(VIEWPORT_WIDTH, VIEWPORT_HEIGHT)
-            driver.save_screenshot(output)
-            return
+        if fmt == "pdf":
+            data = driver.execute_cdp_cmd("Page.printToPDF", {"printBackground": True, "preferCSSPageSize": False,
+                                                              "paperWidth": 8.27, "paperHeight": 11.69})
+            _write(output, data["data"])
+            return title, final
 
-        metrics = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
-        size = metrics.get("cssContentSize") or metrics.get("contentSize") or {}
-        width = max(1, int(size.get("width", VIEWPORT_WIDTH)))
-        height = max(1, int(size.get("height", VIEWPORT_HEIGHT)))
-        width = min(width, MAX_FULL_WIDTH)
-        height = min(height, MAX_FULL_HEIGHT)
-        pixels = width * height
-        if pixels > MAX_PIXELS:
-            height = max(1, MAX_PIXELS // width)
-        scale = min(2.0, max(1.0, (MAX_PIXELS / max(1, width * height)) ** 0.5))
-        driver.execute_cdp_cmd("Page.enable", {})
-        shot = driver.execute_cdp_cmd("Page.captureScreenshot", {
-            "format": "png",
-            "fromSurface": True,
-            "captureBeyondViewport": True,
-            "clip": {"x": 0, "y": 0, "width": width, "height": height, "scale": scale},
-        })
-        with open(output, "wb") as stream:
-            stream.write(base64.b64decode(shot["data"]))
+        params = {"format": "jpeg" if fmt == "jpg" else "png", "fromSurface": True}
+        if fmt == "jpg":
+            params["quality"] = 92
+        if opts["selector"]:
+            rect = driver.execute_script(
+                "var e=document.querySelector(arguments[0]); if(!e) return null; e.scrollIntoView({block:'center'});"
+                "var r=e.getBoundingClientRect(); return {x:r.left+window.scrollX,y:r.top+window.scrollY,w:r.width,h:r.height};",
+                opts["selector"])
+            if not rect or rect["w"] < 1 or rect["h"] < 1:
+                raise ValueError("The element was not found on the page.")
+            params["captureBeyondViewport"] = True
+            params["clip"] = {"x": rect["x"], "y": rect["y"], "width": min(rect["w"], MAX_FULL_WIDTH),
+                              "height": min(rect["h"], MAX_FULL_HEIGHT), "scale": 1}
+        elif opts["full"]:
+            metrics = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
+            size = metrics.get("cssContentSize") or metrics.get("contentSize") or {}
+            width = min(max(1, int(size.get("width", opts["width"]))), MAX_FULL_WIDTH)
+            height = min(max(1, int(size.get("height", opts["height"]))), MAX_FULL_HEIGHT)
+            if width * height > MAX_PIXELS:
+                height = max(1, MAX_PIXELS // width)
+            scale = min(float(opts["scale"]), max(1.0, (MAX_PIXELS / max(1, width * height)) ** 0.5))
+            params["captureBeyondViewport"] = True
+            params["clip"] = {"x": 0, "y": 0, "width": width, "height": height, "scale": scale}
+        _write(output, driver.execute_cdp_cmd("Page.captureScreenshot", params)["data"])
+        return title, final
     finally:
         if driver is not None:
             try:
@@ -148,30 +260,100 @@ def _capture(url, output, full_page):
                 pass
 
 
-@client.Command(command=r"SSite(Full | )(.*)", limitCmd=60)
-async def takeshot(event):
-    raw_url = event.pattern_match.group(2).strip()
-    if not raw_url:
-        return await event.edit("Send a website URL after SSite or SSiteFull.")
-    url = raw_url if raw_url.startswith(("http://", "https://")) else "https://" + raw_url
+async def _run(event, text, force=None):
+    db = event.client.DB
+    url, opts = parse_args(text, _defaults(db), force)
+    if not url or not text.strip():
+        return await event.edit(client.getstrings(STRINGS)["usage"])
     if len(url) > 2048:
         return await event.edit(client.getstrings(STRINGS)["invsite"].format("URL is too long"))
-    full_page = "Full" in event.pattern_match.group(1)
     await event.edit(client.getstrings(STRINGS)["wait"])
-    token = secrets.token_hex(8)
-    output = os.path.join(event.client.PATH, f"SCREENSHOT-{token}.png")
+    ext = {"pdf": "pdf", "jpg": "jpg"}.get(opts["format"], "png")
+    output = os.path.join(event.client.PATH, f"SCREENSHOT-{secrets.token_hex(8)}.{ext}")
+    started = time.time()
     try:
         async with _CAPTURE_LOCK:
-            await asyncio.to_thread(_capture, url, output, full_page)
-        caption = client.getstrings(STRINGS)["screensite"].format("Full-page " if full_page else "", url)
-        await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
+            title, final = await asyncio.to_thread(_capture, url, output, opts)
+        kind = "PDF" if ext == "pdf" else ("Element" if opts["selector"] else ("Full page" if opts["full"] else "Viewport"))
+        if opts["mobile"]:
+            kind += " · Mobile"
+        if opts["dark"]:
+            kind += " · Dark"
+        caption = client.getstrings(STRINGS)["screensite"].format(final, title.replace("`", "'") or "-", kind, round(time.time() - started, 1))
+        as_photo = opts["photo"] and ext != "pdf" and os.path.getsize(output) < 9_000_000
+        try:
+            await event.client.send_file(event.chat_id, output, force_document=not as_photo, caption=caption)
+        except Exception:
+            if not as_photo:
+                raise
+            await event.client.send_file(event.chat_id, output, force_document=True, caption=caption)
         await event.delete()
     except Exception as exc:
         client.LOGS.warning("Screenshot failed for %s: %s", url, type(exc).__name__)
-        await event.edit(client.getstrings(STRINGS)["invsite"].format(str(exc)[-500:] or type(exc).__name__))
+        await event.edit(client.getstrings(STRINGS)["invsite"].format(str(exc).replace("`", "'")[-500:] or type(exc).__name__))
     finally:
         try:
             if os.path.exists(output):
                 os.remove(output)
         except OSError:
             pass
+
+
+# ---- commands ------------------------------------------------------------------------
+@client.Command(command=r"SSite(Full | )(.*)", limitCmd=60)  # old pattern: SSite <url> / SSiteFull <url>
+async def takeshot(event):
+    full = "Full" in event.pattern_match.group(1)
+    await _run(event, event.pattern_match.group(2).strip(), {"full": True} if full else None)
+
+
+@client.Command(command=r"SSiteMobile (.*)", limitCmd=60)
+async def shotmobile(event):
+    await _run(event, event.pattern_match.group(1).strip(), {"mobile": True})
+
+
+@client.Command(command=r"SSitePDF (.*)", limitCmd=60)
+async def shotpdf(event):
+    await _run(event, event.pattern_match.group(1).strip(), {"format": "pdf"})
+
+
+@client.Command(command=r"SSiteElement (\S+) (.+)", limitCmd=60)
+async def shotelement(event):
+    selector = event.pattern_match.group(2).strip()
+    await _run(event, shlex.quote(event.pattern_match.group(1)), {"selector": selector})
+
+
+@client.Command(command=r"SSiteSet (\w+) (\S+)")
+async def shotset(event):
+    key, value = event.pattern_match.group(1).lower(), event.pattern_match.group(2).lower()
+    ok = False
+    if key in LIMITS and value.replace(".", "", 1).isdigit():
+        low, high = LIMITS[key]
+        value = max(low, min(high, float(value) if key == "scale" else int(float(value))))
+        ok = True
+    elif key == "format" and value in ("png", "jpg", "jpeg"):
+        value, ok = ("jpg" if value == "jpeg" else value), True
+    elif key == "mode" and value in ("document", "photo"):
+        ok = True
+    elif key in ("dark", "clean") and value in ("on", "off"):
+        ok = True
+    if not ok:
+        return await event.edit(client.getstrings(STRINGS)["badset"])
+    saved = _defaults(event.client.DB)
+    saved[key] = value
+    event.client.DB.set_key("SS_DEFAULTS", saved)
+    await event.edit(client.getstrings(STRINGS)["set"].format(key, value))
+
+
+@client.Command(command="SSiteInfo")
+async def shotinfo(event):
+    d = _defaults(event.client.DB)
+    lines = ["**📸 Screenshot defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
+    lines.append("\n**Options:** `mobile` `dark` `clean` `full` `photo` `jpg` `pdf` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
+    lines.append("**Example:** `SSite example.com mobile dark full scale=2`")
+    await event.edit("\n".join(lines))
+
+
+@client.Command(command="SSiteReset")
+async def shotreset(event):
+    event.client.DB.del_key("SS_DEFAULTS")
+    await event.edit(client.getstrings(STRINGS)["reset"])
