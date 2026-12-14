@@ -38,6 +38,7 @@ STRINGS = {
     "category_Usage": "Services",
     "category_Convert": "Convert & Edit",
     "category_Fun": "Entertainment",
+    "category_Games": "Games",
     "category_Account": "Account",
     "category_Groups": "Groups & Channels",
     "category_Private": "Private Chats",
@@ -106,23 +107,39 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 CATEGORY_SEEDS = {
-    "Setting": ["Help", "Panel", "Self", "Bot", "Ping", "Info", "Usage", "Lists", "Manage", "Realm", "BackUp", "Save", "Similar", "Privacy", "Health", "Main Manage"],
-    "Manage": ["Quick", "Spector", "Calculator", "White", "Black", "MarkRead", "Monshi", "Monshi Pv", "Offline Monshi", "Enemy", "Foshs", "Auto", "Love", "Echo", "Timer", "Until"],
-    "Tools": ["Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Gemini", "Shazam", "Market Prices", "PDF To Image", "QrCode", "Upload Site", "UrlUpload", "SpeechText", "RemoveBg", "Ocr", "Logo", "Image Slicer", "Screen Shot", "Ai Image", "Weather", "Country Info", "Digikala", "Pinterest", "Unsplash", "Pixabay", "Calculator"],
-    "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Smart Edit", "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Poker"],
-    "Usage": ["Youtube", "Instagram", "Github", "Aparat", "iMDb", "SoundCloud", "Spotify", "Google Search", "Google Play", "Football", "News", "Trim Video", "Trim Audio", "Video Shot", "Extract Audio", "Edit Duration", "Music Info", "Tron Checker", "Rotater", "Convert Date", "Cover File"],
-    "Convert": ["Convert Video", "Convert Photo", "Photo Lab", "Filter Video", "Collage Photo", "Combine Photo", "ReSize Photo", "Bw Photo", "Invert Photo", "Color Photo", "Flip Photo", "Round Photo", "Swirl Photo", "Instagram Filter"],
-    "Fun": ["Bank Card", "Wikipedia", "Poem", "FakeMail", "Password", "Number To Word", "Sign", "Copy Sticker", "Len", "Contact", "Emojis", "Fake Contact", "Doz", "Chess", "4inARow"],
-    "Account": ["My Info", "Share Me", "Edit Profile", "Set Profile", "Random Music", "Clean Blocks", "Name Time", "Bio Time", "Manage Time", "My Stickers", "Left", "Chats Count", "Del Profiles", "Clean Profiles", "Add Contacts", "Del Contacts", "Clean Gifs", "Clean Stickers", "Global Search", "Online", "Privacy"],
-    "Groups": ["Chat Info", "Ban", "Kick", "Mute", "Get Joins", "Get Lefts", "Get Users", "Chat Stories", "Invite VC", "Stats", "Search", "Delete Msg", "Clean Between", "Welcome", "GoodBy", "Comment", "Slow Mode", "Auto Join", "Auto Leave", "Channel Sign"],
-    "Private": ["MutePv", "LockPv", "Anti Spam", "Media Save", "Timer Save", "Clean Medias", "Filter Pv", "Pv Mute"],
-    "Users": ["User Info", "Get Profiles", "Get Stories", "Copy Profile", "Get Content"],
-    "Media": ["Photo Lab", "Image Slicer", "Screen Shot", "Convert Photo", "Convert Video", "Extract Audio", "Pdf To Image", "QrCode", "Collage Photo", "Combine Photo", "RemoveBg", "OcrApi"],
+    "Setting": ["Help", "Panel", "Manage", "Self", "Bot", "Info", "Ping", "Usage", "Health", "Privacy", "Realm", "BackUp",
+                "Lists", "Saved Lists", "Save", "Similar"],
+    "Manage": ["Quick", "Spector", "White", "Black", "Enemy", "MarkRead", "Online", "Auto", "Love", "Echo", "Foshs",
+               "Timer", "Until"],
+    "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Smart Edit",
+                  "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Sign",
+                  "Poker", "Delete Msg", "Clean Between"],
+    "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Convert Date",
+              "Gemini", "Ai Image", "Shazam", "SpeechText", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
+              "Image Slicer", "Screen Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Len"],
+    "Usage": ["Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
+              "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
+              "Pixabay", "Weather", "Country Info"],
+    "Convert": ["Convert Video", "Convert Photo", "Photo Lab", "Filter Video", "Collage Photo", "Combine Photo",
+                "ReSize Photo", "Color Photo", "Flip Photo", "Invert Photo", "Round Photo", "Swirl Photo", "Rotater",
+                "Trim Video", "Trim Audio", "Edit Duration", "Music Info", "Extract Audio", "Video Shot"],
+    "Games": ["Doz", "Chess", "4inARow", "RPS", "Dice Duel", "Reaction Race", "Emojis"],
+    "Fun": ["Wikipedia", "Poem", "Bank Card", "FakeMail", "Fake Contact", "Number To Word", "Password"],
+    "Account": ["My Info", "Share Me", "Edit Profile", "Set Profile", "Copy Profile", "Del Profiles", "Clean Profiles",
+                "Contact", "Del Contacts", "Name Time", "Bio Time", "Manage Time", "Random Music", "My Stickers",
+                "Copy Sticker", "Clean Stickers", "Clean Gifs", "Clean Blocks", "Block Bots", "Left", "Chats Count",
+                "Global Search"],
+    "Groups": ["Chat Info", "Stats", "Chat Stories", "Search", "Ban", "Kick", "Mute", "Get Joins", "Get Lefts",
+               "Get Users", "Invite VC", "Slow Mode", "Auto Join", "Auto Leave", "Welcome", "GoodBy", "Comment",
+               "Channel Sign"],
+    "Private": ["MutePv", "Pv Mute", "LockPv", "Anti Spam", "Filter Pv", "Media Save", "Timer Save", "Clean Medias",
+                "Monshi Pv", "Offline Monshi"],
+    "Users": ["User Info", "Get Profiles", "Get Stories"],
 }
 CATEGORY_ICONS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧", "Usage": "🌐",
-    "Convert": "🔄", "Fun": "🎉", "Account": "👤", "Groups": "👥", "Private": "💬",
-    "Users": "🙋", "Media": "🖼", "Other": "📦", "Variables": "📋",
+    "Convert": "🔄", "Games": "🎮", "Fun": "🎉", "Account": "👤", "Groups": "👥", "Private": "💬",
+    "Users": "🙋", "Other": "📦", "Variables": "📋",
 }
 ALIASES = {
     "UrlUpload": "UUpload", "URL Upload": "UUpload", "Ocr": "OcrApi",
@@ -182,9 +199,24 @@ def _stats_text(categories):
     lines += ["", _t("tip") + " " + tips[commands % len(tips)]]
     return "\n".join(lines)
 
+
+def _pack(buttons, labels, budget=26, maxrow=3):
+    """Group buttons into rows by label length: short names share a row, long names get their own."""
+    rows, row, width = [], [], 0
+    for button, label in zip(buttons, labels):
+        size = len(label) + 3
+        if row and (width + size > budget or len(row) >= maxrow):
+            rows.append(row)
+            row, width = [], 0
+        row.append(button)
+        width += size
+    if row:
+        rows.append(row)
+    return rows
+
 def _list_buttons(plugins, categories, back="Help"):
-    rows = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in plugins[i:i + 2]]
-            for i in range(0, len(plugins), 2)]
+    rows = _pack([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in plugins],
+                 [f"• {name} •" for name in plugins], budget=44)
     rows.append([Button.inline(_t("home_button"), data="Help"), Button.inline(_t("close"), data="CloseHelp")])
     return rows
 
@@ -197,7 +229,7 @@ def _category_data():
         selected = []
         for seed in seed_names:
             target = ALIASES.get(seed, seed)
-            actual = by_norm.get(_norm(target)) or by_norm.get(_norm(seed))
+            actual = by_norm.get(_norm(seed)) or by_norm.get(_norm(target))
             if actual and actual not in assigned:
                 selected.append(actual)
                 assigned.add(actual)
@@ -326,12 +358,12 @@ def _home_text(event, categories):
     return "\n".join(lines)
 
 def _home_buttons(event, categories):
-    buttons = []
+    entries = []
     for category, plugins in categories.items():
-        label = _category_label(category)
-        buttons.append(Button.inline(f"{CATEGORY_ICONS.get(category, '📁')} {label} · {len(plugins)}",
-                                     data=f"GetCategory:{category}:1"))
-    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
+        text = f"{CATEGORY_ICONS.get(category, '📁')} {_category_label(category)} · {len(plugins)}"
+        entries.append((text, Button.inline(text, data=f"GetCategory:{category}:1")))
+    entries.sort(key=lambda item: len(item[0]))
+    rows = _pack([b for _, b in entries], [t for t, _ in entries], budget=46)
     recent = _recent(event)[:2]
     if recent:
         rows.insert(0, [Button.inline("🕘 " + name[:24], data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in recent])
@@ -543,8 +575,9 @@ async def getcategory(event):
     title = (_card(event, f"{CATEGORY_ICONS.get(category, '📚')} {label}") + f"\n\n🧩 {len(categories[category])} {_t('plugins_word')}  ·  📄 {page}/{total}\n\n"
              + "\n".join(rows_text))
     prompt = _t("choose")
-    buttons = [[Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:{page}") for name in plugins[i:i + 2]]
-               for i in range(0, len(plugins), 2)]
+    by_length = sorted(plugins, key=len)
+    buttons = _pack([Button.inline(f"• {name} •", data=f"GetHelp:{name}:{category}:{page}") for name in by_length],
+                    [f"• {name} •" for name in by_length], budget=44)
     nav = []
     if page > 1:
         nav.append(Button.inline(_t("previous"), data=f"GetCategory:{category}:{page-1}"))

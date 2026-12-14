@@ -5,7 +5,7 @@ import random
 import secrets
 import time
 
-__NAME__ = "Reaction"
+__NAME__ = "Reaction Race"
 __INFO__ = {
     "Help": "To Create Reaction Race Game And Play With Friends!",
     "Commands": {
