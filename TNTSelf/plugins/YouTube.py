@@ -593,7 +593,7 @@ async def _guard(event, coro):
 
 
 def _spawn(event, coro):
-    event.client.loop.create_task(_guard(event, coro))
+    asyncio.create_task(_guard(event, coro))
 
 
 async def _entries(url, end):

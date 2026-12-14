@@ -170,7 +170,7 @@ async def guard(event, coro):
 
 
 def _start(event, coro):
-    event.client.loop.create_task(guard(event, coro))
+    asyncio.create_task(guard(event, coro))
 
 
 def _count(match, default, limit):

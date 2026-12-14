@@ -533,7 +533,7 @@ async def handle_thumb(event, code):
 
 # ----------------------------------------------------------------- commands
 def _start(event, coro):
-    event.client.loop.create_task(run(event, coro))
+    asyncio.create_task(run(event, coro))
 
 
 @client.Command(command=r"IN (.*)")
