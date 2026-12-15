@@ -25,8 +25,9 @@ client.HELP.update({__NAME__: __INFO__})
 API_URL = "https://api.torob.com/v4/base-product/search/"
 DETAILS_URL = "https://api.torob.com/v4/base-product/details/"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; TNTSelf/1.0; +https://github.com/iMaBoLi/TNTSelf)",
-    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "fa-IR,fa;q=0.9,en;q=0.8",
 }
 
 
@@ -38,7 +39,7 @@ def search_torob(query: str, limit: int = 8) -> dict:
             "page": 0,
             "size": max(1, min(int(limit), 20)),
             "sort": "popularity",
-            "source": "torob_search",
+            "source": "next",
         },
         headers=HEADERS,
         timeout=(8, 20),
