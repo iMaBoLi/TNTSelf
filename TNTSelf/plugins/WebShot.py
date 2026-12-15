@@ -35,7 +35,6 @@ __INFO__ = {
         "{CMD}WebShotDebug": {"Help": "Self-test: checks that Chromium + chromedriver start and shows the real error if not."},
         "{CMD}WebShotInfo": {"Help": "Show defaults and available options."},
         "{CMD}WebShotReset": {"Help": "Reset the defaults."},
-        "{CMD}SSite <URL> [Options]": {"Help": "Old name of WebShot (still works, same options)."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -52,8 +51,9 @@ STRINGS = {
 }
 _CAPTURE_LOCK = asyncio.Semaphore(1)
 MAX_FULL_WIDTH = 8192
-MAX_FULL_HEIGHT = 24000
-MAX_PIXELS = 85000000
+MAX_FULL_HEIGHT = 60000
+MAX_PIXELS = 120000000
+TILE_HEIGHT = 4000  # css px per capture; Chrome renders blank past ~16k texture pixels
 MOBILE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
              "Version/17.4 Mobile/15E148 Safari/604.1")
 CLEAN_CSS = ("[id*=cookie i],[class*=cookie i],[id*=consent i],[class*=consent i],[id*=gdpr i],[class*=gdpr i],"
@@ -270,17 +270,98 @@ def _wait_for_page(driver, opts, scroll):
         except Exception:
             pass
     if scroll:  # trigger lazy-loaded images before measuring the document
-        height = driver.execute_script("return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)")
-        for y in range(0, min(int(height), 18000), 900):
+        y = 0
+        end = time.time() + 25
+        while y < MAX_FULL_HEIGHT and time.time() < end:  # page may grow while lazy content loads
+            height = _page_height(driver)
+            if y >= height:
+                break
             driver.execute_script("window.scrollTo(0, arguments[0])", y)
             time.sleep(0.12)
+            y += 700
+        time.sleep(0.4)
         driver.execute_script("window.scrollTo(0, 0)")
     time.sleep(0.5 + opts["delay"])
+
+
+def _page_height(driver):
+    """Real document height; also handles sites whose content lives in an inner scrolling container."""
+    return int(driver.execute_script("""
+        var h = Math.max(document.body ? document.body.scrollHeight : 0, document.documentElement.scrollHeight, 0);
+        if (h <= window.innerHeight + 5) {
+            var all = document.querySelectorAll('body *'), best = h;
+            for (var i = 0; i < all.length && i < 4000; i++) {
+                var e = all[i], st = getComputedStyle(e);
+                if ((st.overflowY === 'auto' || st.overflowY === 'scroll') && e.scrollHeight > e.clientHeight + 50
+                    && e.clientHeight > window.innerHeight * 0.6 && e.scrollHeight > best) {
+                    best = e.scrollHeight;
+                    e.setAttribute('data-ws-scroller', '1');
+                }
+            }
+            h = best;
+        }
+        return h;
+    """) or 0)
+
+
+def _expand_scrollers(driver):
+    """Let an inner scroll container grow to its full height so it can be captured."""
+    driver.execute_script("""
+        document.querySelectorAll('[data-ws-scroller]').forEach(function (e) {
+            e.style.setProperty('height', 'auto', 'important');
+            e.style.setProperty('max-height', 'none', 'important');
+            e.style.setProperty('overflow', 'visible', 'important');
+        });
+        document.documentElement.style.setProperty('height', 'auto', 'important');
+        document.body.style.setProperty('height', 'auto', 'important');
+        document.body.style.setProperty('overflow', 'visible', 'important');
+    """)
 
 
 def _write(path, b64):
     with open(path, "wb") as stream:
         stream.write(base64.b64decode(b64))
+
+
+def _capture_full(driver, output, opts, params):
+    """Capture the whole page as one long image: tile it (Chrome blanks tall single shots) and stitch with Pillow."""
+    from io import BytesIO
+    from PIL import Image
+    _expand_scrollers(driver)
+    time.sleep(0.4)
+    metrics = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
+    size = metrics.get("cssContentSize") or metrics.get("contentSize") or {}
+    width = min(max(1, int(size.get("width", opts["width"])), int(opts["width"])), MAX_FULL_WIDTH)
+    height = min(max(1, int(size.get("height", opts["height"])), _page_height(driver)), MAX_FULL_HEIGHT)
+    scale = float(opts["scale"])
+    if width * height * scale * scale > MAX_PIXELS:
+        scale = max(0.25, (MAX_PIXELS / (width * height)) ** 0.5)
+    canvas = Image.new("RGB", (max(1, round(width * scale)), max(1, round(height * scale))), "white")
+    y = 0
+    while y < height:
+        tile = min(TILE_HEIGHT, height - y)
+        shot = dict(params, format="png", captureBeyondViewport=True,
+                    clip={"x": 0, "y": y, "width": width, "height": tile, "scale": scale})
+        shot.pop("quality", None)
+        data = base64.b64decode(driver.execute_cdp_cmd("Page.captureScreenshot", shot)["data"])
+        with Image.open(BytesIO(data)) as img:
+            canvas.paste(img.convert("RGB"), (0, round(y * scale)))
+        y += tile
+    fmt = opts["format"]
+    if fmt == "jpg":
+        if canvas.width > 65500 or canvas.height > 65500:
+            fmt = "png"
+        else:
+            canvas.save(output, "JPEG", quality=90)
+            return True
+    if fmt == "webp":
+        if canvas.width > 16383 or canvas.height > 16383:
+            fmt = "png"
+        else:
+            canvas.save(output, "WEBP", quality=90)
+            return True
+    canvas.save(output, "PNG", optimize=False)
+    return True
 
 
 def _capture(url, output, opts):
@@ -329,15 +410,8 @@ def _capture(url, output, opts):
             params["clip"] = {"x": rect["x"], "y": rect["y"], "width": min(rect["w"], MAX_FULL_WIDTH),
                               "height": min(rect["h"], MAX_FULL_HEIGHT), "scale": 1}
         elif opts["full"]:
-            metrics = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
-            size = metrics.get("cssContentSize") or metrics.get("contentSize") or {}
-            width = min(max(1, int(size.get("width", opts["width"]))), MAX_FULL_WIDTH)
-            height = min(max(1, int(size.get("height", opts["height"]))), MAX_FULL_HEIGHT)
-            if width * height > MAX_PIXELS:
-                height = max(1, MAX_PIXELS // width)
-            scale = min(float(opts["scale"]), max(1.0, (MAX_PIXELS / max(1, width * height)) ** 0.5))
-            params["captureBeyondViewport"] = True
-            params["clip"] = {"x": 0, "y": 0, "width": width, "height": height, "scale": scale}
+            _capture_full(driver, output, opts, params)
+            return title, final
         _write(output, driver.execute_cdp_cmd("Page.captureScreenshot", params)["data"])
         return title, final
     finally:
@@ -391,29 +465,29 @@ async def _run(event, text, force=None):
 
 
 # ---- commands ------------------------------------------------------------------------
-@client.Command(command=r"(?:WebShot|SSite)(Full | )(.*)", limitCmd=10)
+@client.Command(command=r"WebShot(Full | )(.*)", limitCmd=10)
 async def takeshot(event):
     full = "Full" in event.pattern_match.group(1)
     await _run(event, event.pattern_match.group(2).strip(), {"full": True} if full else None)
 
 
-@client.Command(command=r"(?:WebShot|SSite)Mobile (.*)", limitCmd=10)
+@client.Command(command=r"WebShotMobile (.*)", limitCmd=10)
 async def shotmobile(event):
     await _run(event, event.pattern_match.group(1).strip(), {"mobile": True})
 
 
-@client.Command(command=r"(?:WebShot|SSite)PDF (.*)", limitCmd=10)
+@client.Command(command=r"WebShotPDF (.*)", limitCmd=10)
 async def shotpdf(event):
     await _run(event, event.pattern_match.group(1).strip(), {"format": "pdf"})
 
 
-@client.Command(command=r"(?:WebShot|SSite)Element (\S+) (.+)", limitCmd=10)
+@client.Command(command=r"WebShotElement (\S+) (.+)", limitCmd=10)
 async def shotelement(event):
     selector = event.pattern_match.group(2).strip()
     await _run(event, shlex.quote(event.pattern_match.group(1)), {"selector": selector})
 
 
-@client.Command(command=r"(?:WebShot|SSite)Set (\w+) (\S+)")
+@client.Command(command=r"WebShotSet (\w+) (\S+)")
 async def shotset(event):
     key, value = event.pattern_match.group(1).lower(), event.pattern_match.group(2).lower()
     ok = False
@@ -435,7 +509,7 @@ async def shotset(event):
     await event.edit(client.getstrings(STRINGS)["set"].format(key, value))
 
 
-@client.Command(command="(?:WebShot|SSite)Info")
+@client.Command(command="WebShotInfo")
 async def shotinfo(event):
     d = _defaults(event.client.DB)
     lines = ["**📸 Screenshot defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
@@ -444,13 +518,13 @@ async def shotinfo(event):
     await event.edit("\n".join(lines))
 
 
-@client.Command(command="(?:WebShot|SSite)Reset")
+@client.Command(command="WebShotReset")
 async def shotreset(event):
     event.client.DB.del_key("SS_DEFAULTS")
     await event.edit(client.getstrings(STRINGS)["reset"])
 
 
-@client.Command(command="(?:WebShot|SSite)Debug")
+@client.Command(command="WebShotDebug")
 async def shotdebug(event):
     await event.edit("⏳ **Testing the browser...**")
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
