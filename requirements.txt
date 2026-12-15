@@ -10,7 +10,7 @@ cachetools
 music_tag
 nest-asyncio
 ninja
-speechmatics-python
+edge-tts
 opencv-python-headless
 moviepy
 pysondb

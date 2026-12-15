@@ -122,7 +122,7 @@ MIGRATED_PLUGINS = [
     "Unzip",
     "UploadSite",
     "WebShot",
-    "SpeechText",
+    "Speech",
     "Save",
     "FilterPv",
     "MarkRead",
