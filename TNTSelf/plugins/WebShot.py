@@ -52,7 +52,8 @@ STRINGS = {
 _CAPTURE_LOCK = asyncio.Semaphore(1)
 MAX_FULL_WIDTH = 8192
 MAX_FULL_HEIGHT = 60000
-MAX_PIXELS = 120000000
+MAX_PIXELS = 60000000
+TILE_PIXELS = 3000000  # device pixels per capture; keeps Chromium memory low on small containers
 TILE_HEIGHT = 4000  # css px per capture; Chrome renders blank past ~16k texture pixels
 MOBILE_UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
              "Version/17.4 Mobile/15E148 Safari/604.1")
@@ -337,9 +338,10 @@ def _capture_full(driver, output, opts, params):
     if width * height * scale * scale > MAX_PIXELS:
         scale = max(0.25, (MAX_PIXELS / (width * height)) ** 0.5)
     canvas = Image.new("RGB", (max(1, round(width * scale)), max(1, round(height * scale))), "white")
+    step = max(200, min(TILE_HEIGHT, int(TILE_PIXELS / (width * scale * scale))))
     y = 0
     while y < height:
-        tile = min(TILE_HEIGHT, height - y)
+        tile = min(step, height - y)
         shot = dict(params, format="png", captureBeyondViewport=True,
                     clip={"x": 0, "y": y, "width": width, "height": tile, "scale": scale})
         shot.pop("quality", None)
@@ -436,7 +438,13 @@ async def _run(event, text, force=None):
     started = time.time()
     try:
         async with _CAPTURE_LOCK:
-            title, final = await asyncio.to_thread(_capture, url, output, opts)
+            try:
+                title, final = await asyncio.to_thread(_capture, url, output, opts)
+            except Exception as exc:
+                if "crash" not in str(exc).lower() or opts["scale"] <= 1:
+                    raise
+                opts["scale"] = 1  # tab ran out of memory: retry once at 1x
+                title, final = await asyncio.to_thread(_capture, url, output, opts)
         kind = "PDF" if ext == "pdf" else ("Element" if opts["selector"] else ("Full page" if opts["full"] else "Viewport"))
         if opts["mobile"]:
             kind += " · Mobile"
