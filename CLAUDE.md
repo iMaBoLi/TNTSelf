@@ -21,3 +21,10 @@ Rules for any AI agent working in this repo. Branch: `railway`. Push changes dir
 ## Workflow
 - Commits end with a blank line, then: `Co-authored-by: Railway <68434857+railway-app[bot]@users.noreply.github.com>`
 - Never commit secrets or tokens.
+
+## Speed (answer fast, no extra work)
+- Answer directly and quickly. Do the requested change, commit, push, then stop.
+- Do not start background processes, servers, watchers, or long-running jobs.
+- Do not run tests, test scripts, or trial runs of the code. Do not install tools or packages only to test.
+- Do not run extra checks, scans, or processing that the task does not need.
+- Only syntax-check (`python -m py_compile`) when a change is large; skip everything else.
