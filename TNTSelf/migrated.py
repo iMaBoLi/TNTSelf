@@ -121,6 +121,7 @@ MIGRATED_PLUGINS = [
     "PdfToImage",
     "Unzip",
     "UploadSite",
+    "WebShot",
     "SpeechText",
     "Save",
     "FilterPv",

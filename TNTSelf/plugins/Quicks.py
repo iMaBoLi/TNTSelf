@@ -436,7 +436,7 @@ async def addquick(event):
     await _open_page(event, QName)
 
 
-@client.Command(command="AddQuick ([\\s\\S]*)")
+@client.Command(command="AddQuick ([^\x27][\\s\\S]*)")
 async def addmediaquick(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply():

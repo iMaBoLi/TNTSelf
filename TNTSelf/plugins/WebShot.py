@@ -16,25 +16,26 @@ from selenium.webdriver.chrome.service import Service
 
 from TNTSelf import client
 
-__NAME__ = "Screen Shot"
+__NAME__ = "Web Shot"
 __INFO__ = {
-    "Help": "Capture screenshots of public websites: viewport, full page, a single element, PDF — with mobile/dark modes, size, delay and more.",
+    "Help": "Capture screenshots of public websites: viewport, full page, a single element or PDF, with mobile/tablet/dark modes, size, delay and more.",
     "Commands": {
-        "{CMD}SSite <URL> [Options]": {
-            "Help": "Capture the visible viewport.",
+        "{CMD}WebShot <URL> [Options]": {
+            "Help": "Capture the visible viewport of a website.",
             "Input": {"<URL>": "Website address, with or without https://",
-                      "[Options]": "mobile dark clean photo jpg pdf full w=1280 h=720 scale=2 delay=3 sel=<css selector>"},
+                      "[Options]": "mobile tablet dark clean photo jpg webp pdf full w=1280 h=720 scale=2 delay=3 sel=<css> hide=<css> wait=<css>"},
         },
-        "{CMD}SSiteFull <URL> [Options]": {"Help": "Capture the complete page, including content below the fold."},
-        "{CMD}SSiteMobile <URL> [Options]": {"Help": "Capture as a phone (390x844, touch UA). Add `full` for the whole page."},
-        "{CMD}SSiteElement <URL> <CSS Selector>": {"Help": "Capture only one element, e.g. SSiteElement example.com #main"},
-        "{CMD}SSitePDF <URL> [Options]": {"Help": "Save the page as a PDF."},
-        "{CMD}SSiteSet <Key> <Value>": {
-            "Help": "Set defaults. Keys: width, height, scale (1-3), delay (0-15 sec), format (png|jpg), mode (document|photo), dark (on|off), clean (on|off).",
+        "{CMD}WebShotFull <URL> [Options]": {"Help": "Capture the complete page, including content below the fold."},
+        "{CMD}WebShotMobile <URL> [Options]": {"Help": "Capture as a phone (390x844, touch UA). Add `full` for the whole page."},
+        "{CMD}WebShotElement <URL> <CSS Selector>": {"Help": "Capture only one element, e.g. WebShotElement example.com #main"},
+        "{CMD}WebShotPDF <URL> [Options]": {"Help": "Save the page as a PDF."},
+        "{CMD}WebShotSet <Key> <Value>": {
+            "Help": "Set defaults. Keys: width, height, scale (1-3), delay (0-15 sec), format (png|jpg|webp), mode (document|photo), dark (on|off), clean (on|off).",
         },
-        "{CMD}SSiteDebug": {"Help": "Self-test: checks that Chromium + chromedriver start and shows the real error if not."},
-        "{CMD}SSiteInfo": {"Help": "Show defaults and available options."},
-        "{CMD}SSiteReset": {"Help": "Reset the defaults."},
+        "{CMD}WebShotDebug": {"Help": "Self-test: checks that Chromium + chromedriver start and shows the real error if not."},
+        "{CMD}WebShotInfo": {"Help": "Show defaults and available options."},
+        "{CMD}WebShotReset": {"Help": "Reset the defaults."},
+        "{CMD}SSite <URL> [Options]": {"Help": "Old name of WebShot (still works, same options)."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -44,9 +45,9 @@ STRINGS = {
     "invsite": "**{STR} Could not capture this website:**\n\n`{}`",
     "wait": "⏳ **Opening the website and capturing the page...**",
     "too_large": "⚠️ This page is too large to capture safely.",
-    "usage": "**⚠️ Send a website URL**, e.g. `SSite example.com mobile dark`.",
+    "usage": "**⚠️ Send a website URL**, e.g. `WebShot example.com mobile dark`.",
     "set": "**{STR} Screenshot default** `{}` **=** `{}`",
-    "badset": "**{STR} Invalid key/value.** Send `SSiteInfo` to see the options.",
+    "badset": "**{STR} Invalid key/value.** Send `WebShotInfo` to see the options.",
     "reset": "**{STR} Screenshot defaults were reset.**",
 }
 _CAPTURE_LOCK = asyncio.Semaphore(1)
@@ -95,12 +96,14 @@ def parse_args(text, defaults, force=None):
     else:  # "Https://Site" -> lowercase scheme only
         url = url.split("://", 1)[0].lower() + "://" + url.split("://", 1)[1]
     opts = {"width": defaults["width"], "height": defaults["height"], "scale": defaults["scale"], "delay": defaults["delay"],
-            "mobile": False, "dark": defaults["dark"] == "on", "clean": defaults["clean"] == "on", "full": False,
+            "mobile": False, "tablet": False, "hide": None, "wait": None, "dark": defaults["dark"] == "on", "clean": defaults["clean"] == "on", "full": False,
             "format": "pdf" if defaults["format"] == "pdf" else defaults["format"], "photo": defaults["mode"] == "photo", "selector": None}
     for token in tokens:
         low = token.lower()
         if low in ("mobile", "phone"):
             opts["mobile"] = True
+        elif low == "tablet":
+            opts["tablet"] = True
         elif low in ("dark", "night"):
             opts["dark"] = True
         elif low in ("clean", "noads", "nobanner"):
@@ -111,6 +114,8 @@ def parse_args(text, defaults, force=None):
             opts["photo"] = True
         elif low in ("jpg", "jpeg"):
             opts["format"] = "jpg"
+        elif low == "webp":
+            opts["format"] = "webp"
         elif low == "png":
             opts["format"] = "png"
         elif low == "pdf":
@@ -120,12 +125,19 @@ def parse_args(text, defaults, force=None):
             key = {"w": "width", "h": "height", "s": "scale", "d": "delay"}.get(key.lower(), key.lower())
             if key in ("sel", "selector"):
                 opts["selector"] = value
+            elif key == "hide":
+                opts["hide"] = value
+            elif key == "wait":
+                opts["wait"] = value
             elif key in LIMITS and value.replace(".", "", 1).isdigit():
                 low_, high_ = LIMITS[key]
                 number = float(value)
                 opts[key] = max(low_, min(high_, int(number) if key != "scale" else number))
     if force:
         opts.update(force)
+    if opts["tablet"] and not opts["mobile"]:
+        opts["width"], opts["height"] = 820, 1180
+        opts["scale"] = max(opts["scale"], 2)
     if opts["mobile"]:
         opts["width"], opts["height"] = (opts["width"] if opts["width"] < 800 else 390), (opts["height"] if opts["height"] < 1000 and opts["width"] < 800 else 844)
         if opts["scale"] < 2:
@@ -215,7 +227,7 @@ def _emulate(driver, opts):
     _stealth(driver, opts["mobile"])
     driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
         "width": opts["width"], "height": opts["height"], "deviceScaleFactor": float(opts["scale"]),
-        "mobile": bool(opts["mobile"]),
+        "mobile": bool(opts["mobile"] or opts.get("tablet")),
     })
     if opts["mobile"]:
         driver.execute_cdp_cmd("Emulation.setUserAgentOverride", {"userAgent": MOBILE_UA})
@@ -223,6 +235,8 @@ def _emulate(driver, opts):
             driver.execute_cdp_cmd("Emulation.setTouchEmulationEnabled", {"enabled": True})
         except Exception:
             pass
+    if opts.get("tablet") and not opts["mobile"]:
+        driver.execute_cdp_cmd("Emulation.setUserAgentOverride", {"userAgent": MOBILE_UA.replace("iPhone; CPU iPhone", "iPad; CPU").replace("Mobile/", "")})
     if opts["dark"]:
         driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark"}]})
 
@@ -239,6 +253,20 @@ def _wait_for_page(driver, opts, scroll):
     if opts["clean"]:
         try:
             driver.execute_script("var s=document.createElement('style');s.textContent=arguments[0];document.head.appendChild(s);", CLEAN_CSS)
+        except Exception:
+            pass
+    if opts.get("wait"):
+        end = time.time() + 10
+        while time.time() < end:
+            try:
+                if driver.execute_script("return !!document.querySelector(arguments[0])", opts["wait"]):
+                    break
+            except Exception:
+                break
+            time.sleep(0.3)
+    if opts.get("hide"):
+        try:
+            driver.execute_script("var s=document.createElement('style');s.textContent=arguments[0]+'{display:none!important}';document.head.appendChild(s);", opts["hide"])
         except Exception:
             pass
     if scroll:  # trigger lazy-loaded images before measuring the document
@@ -287,8 +315,8 @@ def _capture(url, output, opts):
             _write(output, data["data"])
             return title, final
 
-        params = {"format": "jpeg" if fmt == "jpg" else "png", "fromSurface": True}
-        if fmt == "jpg":
+        params = {"format": {"jpg": "jpeg", "webp": "webp"}.get(fmt, "png"), "fromSurface": True}
+        if fmt in ("jpg", "webp"):
             params["quality"] = 92
         if opts["selector"]:
             rect = driver.execute_script(
@@ -329,7 +357,7 @@ async def _run(event, text, force=None):
     if len(url) > 2048:
         return await event.edit(client.getstrings(STRINGS)["invsite"].format("URL is too long"))
     await event.edit(client.getstrings(STRINGS)["wait"])
-    ext = {"pdf": "pdf", "jpg": "jpg"}.get(opts["format"], "png")
+    ext = {"pdf": "pdf", "jpg": "jpg", "webp": "webp"}.get(opts["format"], "png")
     output = os.path.join(event.client.PATH, f"SCREENSHOT-{secrets.token_hex(8)}.{ext}")
     started = time.time()
     try:
@@ -338,6 +366,8 @@ async def _run(event, text, force=None):
         kind = "PDF" if ext == "pdf" else ("Element" if opts["selector"] else ("Full page" if opts["full"] else "Viewport"))
         if opts["mobile"]:
             kind += " · Mobile"
+        elif opts["tablet"]:
+            kind += " · Tablet"
         if opts["dark"]:
             kind += " · Dark"
         caption = client.getstrings(STRINGS)["screensite"].format(final, title.replace("`", "'") or "-", kind, round(time.time() - started, 1))
@@ -361,29 +391,29 @@ async def _run(event, text, force=None):
 
 
 # ---- commands ------------------------------------------------------------------------
-@client.Command(command=r"SSite(Full | )(.*)", limitCmd=10)  # old pattern: SSite <url> / SSiteFull <url>
+@client.Command(command=r"(?:WebShot|SSite)(Full | )(.*)", limitCmd=10)
 async def takeshot(event):
     full = "Full" in event.pattern_match.group(1)
     await _run(event, event.pattern_match.group(2).strip(), {"full": True} if full else None)
 
 
-@client.Command(command=r"SSiteMobile (.*)", limitCmd=10)
+@client.Command(command=r"(?:WebShot|SSite)Mobile (.*)", limitCmd=10)
 async def shotmobile(event):
     await _run(event, event.pattern_match.group(1).strip(), {"mobile": True})
 
 
-@client.Command(command=r"SSitePDF (.*)", limitCmd=10)
+@client.Command(command=r"(?:WebShot|SSite)PDF (.*)", limitCmd=10)
 async def shotpdf(event):
     await _run(event, event.pattern_match.group(1).strip(), {"format": "pdf"})
 
 
-@client.Command(command=r"SSiteElement (\S+) (.+)", limitCmd=10)
+@client.Command(command=r"(?:WebShot|SSite)Element (\S+) (.+)", limitCmd=10)
 async def shotelement(event):
     selector = event.pattern_match.group(2).strip()
     await _run(event, shlex.quote(event.pattern_match.group(1)), {"selector": selector})
 
 
-@client.Command(command=r"SSiteSet (\w+) (\S+)")
+@client.Command(command=r"(?:WebShot|SSite)Set (\w+) (\S+)")
 async def shotset(event):
     key, value = event.pattern_match.group(1).lower(), event.pattern_match.group(2).lower()
     ok = False
@@ -391,7 +421,7 @@ async def shotset(event):
         low, high = LIMITS[key]
         value = max(low, min(high, float(value) if key == "scale" else int(float(value))))
         ok = True
-    elif key == "format" and value in ("png", "jpg", "jpeg"):
+    elif key == "format" and value in ("png", "jpg", "jpeg", "webp"):
         value, ok = ("jpg" if value == "jpeg" else value), True
     elif key == "mode" and value in ("document", "photo"):
         ok = True
@@ -405,22 +435,22 @@ async def shotset(event):
     await event.edit(client.getstrings(STRINGS)["set"].format(key, value))
 
 
-@client.Command(command="SSiteInfo")
+@client.Command(command="(?:WebShot|SSite)Info")
 async def shotinfo(event):
     d = _defaults(event.client.DB)
     lines = ["**📸 Screenshot defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
-    lines.append("\n**Options:** `mobile` `dark` `clean` `full` `photo` `jpg` `pdf` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
-    lines.append("**Example:** `SSite example.com mobile dark full scale=2`")
+    lines.append("\n**Options:** `mobile` `tablet` `dark` `clean` `full` `photo` `jpg` `webp` `pdf` `hide=css` `wait=css` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
+    lines.append("**Example:** `WebShot example.com mobile dark full scale=2`")
     await event.edit("\n".join(lines))
 
 
-@client.Command(command="SSiteReset")
+@client.Command(command="(?:WebShot|SSite)Reset")
 async def shotreset(event):
     event.client.DB.del_key("SS_DEFAULTS")
     await event.edit(client.getstrings(STRINGS)["reset"])
 
 
-@client.Command(command="SSiteDebug")
+@client.Command(command="(?:WebShot|SSite)Debug")
 async def shotdebug(event):
     await event.edit("⏳ **Testing the browser...**")
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
@@ -430,7 +460,7 @@ async def shotdebug(event):
              f"**Driver:** `{driver_path or 'not set (Selenium Manager)'}`"]
 
     def test():
-        opts = {"width": 800, "height": 600, "scale": 1, "mobile": False, "dark": False}
+        opts = {"width": 800, "height": 600, "scale": 1, "mobile": False, "tablet": False, "dark": False}
         driver = _create_driver(opts)
         try:
             version = driver.capabilities.get("browserVersion")
