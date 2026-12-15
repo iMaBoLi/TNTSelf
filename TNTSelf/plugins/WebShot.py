@@ -465,9 +465,9 @@ async def _run(event, text, force=None):
 
 
 # ---- commands ------------------------------------------------------------------------
-@client.Command(command=r"WebShot(Full | )(.*)", limitCmd=10)
+@client.Command(command=r"WebShot(Full)?\s+(.*)", limitCmd=10)
 async def takeshot(event):
-    full = "Full" in event.pattern_match.group(1)
+    full = bool(event.pattern_match.group(1))  # command regex is case-insensitive
     await _run(event, event.pattern_match.group(2).strip(), {"full": True} if full else None)
 
 
