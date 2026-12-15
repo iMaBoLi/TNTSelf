@@ -123,6 +123,7 @@ MIGRATED_PLUGINS = [
     "UploadSite",
     "WebShot",
     "Speech",
+    "DotPhoto",
     "Save",
     "FilterPv",
     "MarkRead",

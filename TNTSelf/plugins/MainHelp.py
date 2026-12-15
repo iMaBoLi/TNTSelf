@@ -121,7 +121,7 @@ CATEGORY_SEEDS = {
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info"],
     "Convert": ["Convert Video", "Convert Photo", "Photo Lab", "Filter Video", "Collage Photo", "Combine Photo",
-                "ReSize Photo", "Color Photo", "Flip Photo", "Invert Photo", "Round Photo", "Swirl Photo", "Rotater",
+                "ReSize Photo", "Color Photo", "Flip Photo", "Invert Photo", "Dot Photo", "Round Photo", "Swirl Photo", "Rotater",
                 "Trim Video", "Trim Audio", "Edit Duration", "Music Info", "Extract Audio", "Video Shot"],
     "Games": ["Doz", "Chess", "4inARow", "RPS", "Dice Duel", "Reaction Race", "Emojis"],
     "Fun": ["Wikipedia", "Poem", "Bank Card", "FakeMail", "Fake Contact", "Number To Word", "Password"],
