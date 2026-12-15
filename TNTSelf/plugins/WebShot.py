@@ -325,30 +325,34 @@ def _write(path, b64):
 
 
 def _capture_full(driver, output, opts, params):
-    """Capture the whole page as one long image: tile it (Chrome blanks tall single shots) and stitch with Pillow."""
+    """Whole page as one long image. captureBeyondViewport crashes Chromium tabs on tall pages, so scroll
+    the normal viewport down the page, grab one viewport per step and stitch the pieces with Pillow."""
     from io import BytesIO
     from PIL import Image
     _expand_scrollers(driver)
     time.sleep(0.4)
-    metrics = driver.execute_cdp_cmd("Page.getLayoutMetrics", {})
-    size = metrics.get("cssContentSize") or metrics.get("contentSize") or {}
-    width = min(max(1, int(size.get("width", opts["width"])), int(opts["width"])), MAX_FULL_WIDTH)
-    height = min(max(1, int(size.get("height", opts["height"])), _page_height(driver)), MAX_FULL_HEIGHT)
+    view_w, view_h = driver.execute_script("return [window.innerWidth, window.innerHeight]")
+    height = min(max(1, _page_height(driver)), MAX_FULL_HEIGHT)
     scale = float(opts["scale"])
-    if width * height * scale * scale > MAX_PIXELS:
-        scale = max(0.25, (MAX_PIXELS / (width * height)) ** 0.5)
-    canvas = Image.new("RGB", (max(1, round(width * scale)), max(1, round(height * scale))), "white")
-    step = max(200, min(TILE_HEIGHT, int(TILE_PIXELS / (width * scale * scale))))
+    if view_w * height * scale * scale > MAX_PIXELS:
+        scale = max(0.25, (MAX_PIXELS / (view_w * height)) ** 0.5)
+        driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+            "width": view_w, "height": view_h, "deviceScaleFactor": scale, "mobile": bool(opts["mobile"] or opts.get("tablet"))})
+    canvas = None
     y = 0
     while y < height:
-        tile = min(step, height - y)
-        shot = dict(params, format="png", captureBeyondViewport=True,
-                    clip={"x": 0, "y": y, "width": width, "height": tile, "scale": scale})
-        shot.pop("quality", None)
+        driver.execute_script("window.scrollTo(0, arguments[0])", y)
+        time.sleep(0.15)
+        at = float(driver.execute_script("return window.scrollY") or 0)
+        shot = {"format": "png", "fromSurface": True}
         data = base64.b64decode(driver.execute_cdp_cmd("Page.captureScreenshot", shot)["data"])
         with Image.open(BytesIO(data)) as img:
-            canvas.paste(img.convert("RGB"), (0, round(y * scale)))
-        y += tile
+            img = img.convert("RGB")
+            if canvas is None:
+                canvas = Image.new("RGB", (img.width, max(1, round(height * img.height / view_h))), "white")
+            ratio = img.height / view_h
+            canvas.paste(img, (0, round(at * ratio)))
+        y += view_h
     fmt = opts["format"]
     if fmt == "jpg":
         if canvas.width > 65500 or canvas.height > 65500:
