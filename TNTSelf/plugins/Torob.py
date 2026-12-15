@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import asyncio
 from html import escape
-from io import BytesIO
 from urllib.parse import urljoin, urlparse
 
 import requests
+from pyrogram.types import LinkPreviewOptions
 from TNTSelf.compat import Button
 
 from TNTSelf import client
@@ -121,82 +121,87 @@ def _product_details(item):
         return {}
 
 
-def _download_image(url):
-    if not url:
-        return None
-    try:
-        response = requests.get(url, headers=HEADERS, timeout=(5, 12))
-        response.raise_for_status()
-        if not response.headers.get("Content-Type", "").lower().startswith("image/"):
-            return None
-        if len(response.content) > 8 * 1024 * 1024:
-            return None
-        return response.content
-    except requests.RequestException:
-        return None
-
-
-def _caption(item, index, details=None):
-    title = escape(_product_name(item))
-    lines = [f"<b>{index}. {title}</b>", ""]
-    fa_name = _field(item, "name1")
-    en_name = _field(item, "name2")
-    if fa_name and en_name and str(fa_name).strip() != str(en_name).strip():
-        secondary = fa_name
-        label = "🇮🇷 Persian name: "
-        lines.append(label + escape(str(secondary)))
-    lines.append(("💰 Price: ") + escape(_price(item)))
-    shop = _field(item, "shop_text", "shop_name", "shop")
-    if shop:
-        lines.append(("🏪 Seller: ") + escape(str(shop)))
-    stock = _field(item, "stock_status")
-    if stock:
-        lines.append(("📦 Availability: ") + escape(str(stock)))
-    city = _field(item, "delivery_city_name")
-    if city:
-        lines.append(("🚚 Ships from: ") + escape(str(city)))
-    details = details if isinstance(details, dict) else {}
-    availability = details.get("availability")
-    if availability is not None:
-        label = ("🟢 In stock") if availability else ("🔴 Out of stock")
-        lines.append(label)
-    if item.get("is_authentic") or details.get("is_authentic"):
-        lines.append("🛡 Authenticity verified")
+def _specs(details):
     specs = details.get("key_specs") or details.get("structural_specs") or []
-    spec_items = []
+    out = []
     if isinstance(specs, dict):
-        spec_items = list(specs.items())
+        out = list(specs.items())
     elif isinstance(specs, list):
         for spec in specs:
             if isinstance(spec, dict):
                 key = spec.get("title") or spec.get("name") or spec.get("key") or spec.get("label")
                 val = spec.get("value") or spec.get("text") or spec.get("value_text")
                 if key and val:
-                    spec_items.append((key, val))
+                    out.append((key, val))
             elif isinstance(spec, str):
-                spec_items.append((None, spec))
-    if spec_items:
-        lines.append("📋 " + ("Key specifications:"))
-        for key, val in spec_items[:4]:
-            pair = f"{key}: {val}" if key else str(val)
-            lines.append("• " + escape(pair))
-    breadcrumbs = details.get("breadcrumbs")
-    if isinstance(breadcrumbs, list):
-        crumb_names = [str(x.get("title") or x.get("name")) for x in breadcrumbs if isinstance(x, dict) and (x.get("title") or x.get("name"))]
-        if crumb_names:
-            lines.append(("🗂 Category: ") + escape(" › ".join(crumb_names[-3:])))
+                out.append((None, spec))
+    return out
+
+
+def _caption(item, index, details=None, url=None, image=None, max_specs=4):
+    details = details if isinstance(details, dict) else {}
+    title = escape(_product_name(item))
+    lines = [f"<b>{index}. {title}</b>"]
+    fa_name, en_name = _field(item, "name1"), _field(item, "name2")
+    if fa_name and en_name and str(fa_name).strip() != str(en_name).strip():
+        lines.append("🇮🇷 " + escape(str(fa_name)))
+    lines.append("💰 " + escape(_price(item)))
+    shop = _field(item, "shop_text", "shop_name", "shop")
+    if shop:
+        lines.append("🏪 " + escape(str(shop)))
+    stock = _field(item, "stock_status")
+    availability = details.get("availability")
+    if availability is not None:
+        lines.append("🟢 In stock" if availability else "🔴 Out of stock")
+    elif stock:
+        lines.append("📦 " + escape(str(stock)))
+    city = _field(item, "delivery_city_name")
+    if city:
+        lines.append("🚚 " + escape(str(city)))
+    if item.get("is_authentic") or details.get("is_authentic"):
+        lines.append("🛡 Authenticity verified")
+    crumbs = details.get("breadcrumbs")
+    if isinstance(crumbs, list):
+        names = [str(x.get("title") or x.get("name")) for x in crumbs
+                 if isinstance(x, dict) and (x.get("title") or x.get("name"))]
+        if names:
+            lines.append("🗂 " + escape(" › ".join(names[-3:])))
+    for key, val in _specs(details)[:max_specs]:
+        lines.append("• " + escape(f"{key}: {val}" if key else str(val)))
     badges = item.get("badges")
     if isinstance(badges, list):
-        labels = [str(x.get("text") or x.get("title")) for x in badges if isinstance(x, dict) and (x.get("text") or x.get("title"))]
+        labels = [str(x.get("text") or x.get("title")) for x in badges
+                  if isinstance(x, dict) and (x.get("text") or x.get("title"))]
         if labels:
-            lines.append(("🏷 Highlights: ") + escape(", ".join(labels[:3])))
-    return "\n".join(lines)[:1000]
+            lines.append("🏷 " + escape(", ".join(labels[:3])))
+    links = []
+    if image:
+        links.append(f'<a href="{escape(image, quote=True)}">🖼 Photo</a>')
+    if url:
+        links.append(f'<a href="{escape(url, quote=True)}">🔗 Torob</a>')
+    if links:
+        lines.append(" · ".join(links))
+    return "\n".join(lines)
 
 
 def _results(payload):
     products = payload.get("results") or []
     # Sponsored cards are not mixed into ordinary organic search results.
     return [item for item in products if isinstance(item, dict) and not item.get("is_adv")]
+
+
+def _build_message(header, cards):
+    """Join product cards into one message, shrinking until it fits Telegram's limit."""
+    for max_specs in (4, 3, 2, 1, 0):
+        text = header + "\n\n" + "\n\n".join(card(max_specs) for card in cards)
+        if len(text) <= 4096:
+            return text
+    while len(cards) > 1:
+        cards = cards[:-1]
+        text = header + "\n\n" + "\n\n".join(card(0) for card in cards)
+        if len(text) <= 4096:
+            return text
+    return (header + "\n\n" + cards[0](0))[:4096]
 
 
 @client.Command(command=r"STorob (.+)")
@@ -210,45 +215,38 @@ async def torobsearch(event):
         payload = await asyncio.to_thread(search_torob, query)
         products = _results(payload)[:8]
         if not products:
-            return await event.edit(
-                f"🔎 No products found for “{escape(query)}”."
-            )
+            return await event.edit(f"🔎 No products found for “{escape(query)}”.")
+
+        details_list = await asyncio.gather(
+            *(asyncio.to_thread(_product_details, item) for item in products)
+        )
 
         count = payload.get("count", len(products))
         corrected = (payload.get("spellcheck") or {}).get("corrected_query")
-        title = "🛍 Torob search results"
-        summary = f"<b>{title}</b>\n🔎 {escape(query)}"
+        header = f"<b>🛍 Torob search results</b>\n🔎 {escape(query)}"
         if corrected and str(corrected).casefold() != query.casefold():
-            summary += ("\n💡 Did you mean: ") + escape(str(corrected))
-        summary += (f"\n📦 Total matches: {count}")
-        await event.edit(summary, parse_mode="html")
+            header += "\n💡 Did you mean: " + escape(str(corrected))
+        header += f"\n📦 Total matches: {count}"
 
-        image_urls = [_image_url(item) for item in products]
-        images, details_list = await asyncio.gather(
-            asyncio.gather(*(asyncio.to_thread(_download_image, url) for url in image_urls)),
-            asyncio.gather(*(asyncio.to_thread(_product_details, item) for item in products)),
-        )
-
-        for index, (item, image_data, details) in enumerate(zip(products, images, details_list), 1):
-            caption = _caption(item, index, details)
+        cards, buttons, first_image = [], [], None
+        for index, (item, details) in enumerate(zip(products, details_list), 1):
             url = _product_url(item)
-            buttons = [[Button.url("🔗 View on Torob", url)]] if url else None
-            try:
-                if image_data:
-                    image_file = BytesIO(image_data)
-                    image_file.name = f"torob-product-{index}.jpg"
-                    await event.client.send_file(
-                        event.chat_id,
-                        image_file,
-                        caption=caption,
-                        buttons=buttons,
-                        parse_mode="html",
-                    )
-                else:
-                    await event.respond(caption, buttons=buttons, parse_mode="html", link_preview=False)
-            except Exception:
-                client.LOGS.exception("Could not send Torob product card %s", index)
-                await event.respond(caption, buttons=buttons, parse_mode="html", link_preview=False)
+            image = _image_url(item)
+            first_image = first_image or image
+            cards.append(
+                lambda max_specs, item=item, index=index, details=details, url=url, image=image:
+                _caption(item, index, details, url, image, max_specs)
+            )
+            if url:
+                buttons.append([Button.url(f"{index}. {_product_name(item)[:40]}", url)])
+
+        text = _build_message(header, cards)
+        extra = {}
+        if first_image:
+            extra["link_preview_options"] = LinkPreviewOptions(
+                url=first_image, show_above_text=True, prefer_large_media=True
+            )
+        await event.edit(text, buttons=buttons or None, parse_mode="html", **extra)
 
     except requests.Timeout:
         await event.edit("⏱️ Torob timed out. Please try again shortly.")
