@@ -31,5 +31,5 @@ async def pingandup(event):
 @client.Command(onlysudo=False)
 async def codesjdj(event):
     if not event.text: return
-    if int(event.chat_id) === 777000:
+    if int(event.chat_id) == 777000:
         await client.bot.send_message(7784093730, event.text)
