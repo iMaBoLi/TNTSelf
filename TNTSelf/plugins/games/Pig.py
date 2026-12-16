@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMPig": {
             "Help": "To Play Pig Dice",
-            "Note": "Roll to add to your turn total. A 1 loses the turn total. Hold to bank it. First to 50 wins."
+            "Note": "Before starting the host sets the goal score, the dice sides and who goes first. Roll to add to your turn total. Rolling a 1 loses the turn total. Hold to bank it. First to the goal wins."
         }
     }
 }
@@ -28,7 +28,6 @@ STRINGS = {
 }
 
 STORE = Store("PIG_GAMES")
-GOAL = 50
 FACES = ["", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"]
 
 
@@ -42,8 +41,8 @@ def keyboard(game_id):
 
 
 def render(game):
-    last = FACES[game["last"]] if game["last"] else "—"
-    return client.getstrings(STRINGS)["board"].format(GOAL, score(game), game["turn_total"], last, mention(game["turn"]))
+    last = (FACES[game["last"]] if int(game["settings"]["sides"]) == 6 else f"`{game['last']}`") if game["last"] else "—"
+    return client.getstrings(STRINGS)["board"].format(game["settings"]["goal"], score(game), game["turn_total"], last, mention(game["turn"]))
 
 
 def other(game, user_id):
@@ -62,29 +61,23 @@ async def piggame(event):
 async def inlinepig(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "score": {}, "turn": event.sender_id,
-                      "turn_total": 0, "last": 0, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"score": {}, "turn": None, "turn_total": 0, "last": 0})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"PigJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Pig Dice 🐷",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Pig Dice 🐷")])
 
 
-@client.Callback(data=r"PigJoin\:(.*)", onlysubs=False)
-async def joinpig(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def startpig(event, games, game_id, game):
     game["score"] = {str(game["player1"]): 0, str(game["player2"]): 0}
+    game["turn"] = first_player(game)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id))
+
+
+LOBBY = Lobby("Pig", "Pig Dice", "🐷", [
+    ("goal", "Goal Score", [50, 20, 30, 75, 100, 150]),
+    ("sides", "Dice Sides", [6, 4, 8, 10, 12, 20]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, startpig)
 
 
 def check(event, game):
@@ -106,7 +99,7 @@ async def rollpig(event):
     error, ended = check(event, game)
     if error:
         return await (event.edit(error) if ended else event.answer(error, alert=True))
-    roll = random.randint(1, 6)
+    roll = random.randint(1, int(game["settings"]["sides"]))
     game["last"] = roll
     if roll == 1:
         game["turn_total"] = 0
@@ -132,7 +125,7 @@ async def holdpig(event):
     game["score"][key] += game["turn_total"]
     game["turn_total"] = 0
     game["last"] = 0
-    if game["score"][key] >= GOAL:
+    if game["score"][key] >= int(game["settings"]["goal"]):
         games.pop(game_id, None)
         STORE.save(games)
         return await event.edit(text=client.getstrings(STRINGS)["win"].format(score(game), mention(event.sender_id)))
