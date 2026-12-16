@@ -59,6 +59,7 @@ STRINGS = {
     "mode_SELFALL": "Self in all chats",
     "mode_NAME_MODE": "Name",
     "mode_BIO_MODE": "Bio",
+    "mode_RANDPROF_MODE": "Random profile",
     "mode_SIMILAR_MODE": "Similar",
     "mode_SIGN_MODE": "Sign",
     "mode_EMOJI_MODE": "Emoji",
@@ -197,7 +198,7 @@ PAGE_META = {
 }
 
 BASE_BOOL_DEFAULTS = {
-    "SELFALL": "ON", "ONLINE_MODE": "OFF", "QUICK_MODE": "ON", "NAME_MODE": "OFF", "BIO_MODE": "OFF",
+    "SELFALL": "ON", "ONLINE_MODE": "OFF", "QUICK_MODE": "ON", "NAME_MODE": "OFF", "BIO_MODE": "OFF", "RANDPROF_MODE": "OFF",
     "SIMILAR_MODE": "OFF", "AUTO_MODE": "OFF", "SIGN_MODE": "OFF", "EMOJI_MODE": "OFF", "MEDIAPV_MODE": "OFF",
     "TIMER_MODE": "OFF", "MUTEPV_MODE": "OFF", "LOVKPV_MODE": "OFF", "ANTI_SPAM": "ON",
     "REPEAT_ALL": "OFF", "REACTION_ALL": "OFF", "POKER_ALL": "OFF",
@@ -214,7 +215,7 @@ LIST_DEFAULTS = {
     "READ_CHATS": [], "COPYACTION_CHATS": [], "ACTION_CHATS": [],
 }
 CATEGORY_KEYS = {
-    "profile": ("", ["NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
+    "profile": ("", ["NAME_MODE", "BIO_MODE", "RANDPROF_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
     "activity": ("", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
     "security": ("", ["ANTI_SPAM", "ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]),
     "automation": ("", ["REPEAT_ALL", "REACTION_ALL", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
@@ -227,7 +228,7 @@ MODE_ICONS = {
     "ANTI": "🛡", "MUTE": "🔇", "LOCK": "🔒", "READ": "📖", "AUTO": "🤖",
     "QUICK": "⚡", "TIME": "🕒", "TIMER": "🕒", "LOVE": "❤️", "REACTION": "❤️",
     "EDIT": "✏️", "REPEAT": "🔁", "POKER": "🎮", "FILTER": "🚫", "WELCOME": "👋",
-    "GOODBY": "👋", "ACTION": "🎭", "SIGN": "✍️", "BIO": "👤", "NAME": "👤",
+    "GOODBY": "👋", "ACTION": "🎭", "SIGN": "✍️", "RANDPROF": "🎲", "BIO": "👤", "NAME": "👤",
 }
 
 
@@ -423,7 +424,7 @@ def _build_page(event, chatid, page):
         rows += _section(event, "self")
         rows.append([_chat_button(event, "SELFCHATS", chatid, []), _mode_button(event, "SELFALL", default="ON")])
         rows += _section(event, "profile")
-        rows += _chunks([_mode_button(event, key) for key in ("NAME_MODE", "BIO_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE")])
+        rows += _chunks([_mode_button(event, key) for key in ("NAME_MODE", "BIO_MODE", "RANDPROF_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE")])
         rows += _section(event, "activity")
         rows += _chunks([_mode_button(event, key, default="ON" if key == "QUICK_MODE" else "OFF") for key in ("ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE")])
         rows += _section(event, "security")
