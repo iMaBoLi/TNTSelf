@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby
 import secrets
 import time
 
@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMTug": {
             "Help": "To Play Tug Of War",
-            "Note": "Both players tap Pull as fast as they can. Drag the rope 5 steps to your side to win."
+            "Note": "Before starting the host sets the rope length and how far each pull moves it. Both players tap Pull as fast as they can; drag the rope to your side to win."
         }
     }
 }
@@ -26,12 +26,11 @@ STRINGS = {
 }
 
 STORE = Store("TUG_GAMES", max_age=3600)
-LIMIT = 5
 
 
-def rope(pos):
-    cells = ["▫️"] * (2 * LIMIT + 1)
-    cells[pos + LIMIT] = "🚩"
+def rope(pos, limit):
+    cells = ["▫️"] * (2 * limit + 1)
+    cells[pos + limit] = "🚩"
     return "1️⃣ " + "".join(cells) + " 2️⃣"
 
 
@@ -51,28 +50,22 @@ async def tuggame(event):
 async def inlinetug(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "pos": 0, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"pos": 0})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"TugJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Tug Of War 🪢",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Tug Of War 🪢")])
 
 
-@client.Callback(data=r"TugJoin\:(.*)", onlysubs=False)
-async def jointug(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def starttug(event, games, game_id, game):
     STORE.save(games)
-    text = client.getstrings(STRINGS)["board"].format(mention(game["player1"]), mention(game["player2"]), rope(0))
+    text = client.getstrings(STRINGS)["board"].format(mention(game["player1"]), mention(game["player2"]),
+                                                     rope(0, int(game["settings"]["distance"])))
     await event.edit(text=text, buttons=keyboard(game_id))
+
+
+LOBBY = Lobby("Tug", "Tug Of War", "🪢", [
+    ("distance", "Distance To Win", [5, 3, 4, 7, 10, 15]),
+    ("step", "Pull Strength", [1, 2, 3]),
+], STORE.load, STORE.save, starttug)
 
 
 @client.Callback(data=r"TugPull\:(.*)", onlysubs=False)
@@ -85,11 +78,14 @@ async def pulltug(event):
         return await event.edit(strings["notgame"])
     if event.sender_id not in (game["player1"], game["player2"]):
         return await event.answer(strings["notplayer"], alert=True)
-    game["pos"] += -1 if event.sender_id == game["player1"] else 1
+    step = int(game["settings"]["step"])
+    limit = int(game["settings"]["distance"])
+    game["pos"] += -step if event.sender_id == game["player1"] else step
+    game["pos"] = max(-limit, min(limit, game["pos"]))
     p1, p2 = mention(game["player1"]), mention(game["player2"])
-    if abs(game["pos"]) >= LIMIT:
+    if abs(game["pos"]) >= limit:
         games.pop(game_id, None)
         STORE.save(games)
-        return await event.edit(text=strings["win"].format(p1, p2, rope(game["pos"]), mention(event.sender_id)))
+        return await event.edit(text=strings["win"].format(p1, p2, rope(game["pos"], limit), mention(event.sender_id)))
     STORE.save(games)
-    await event.edit(text=strings["board"].format(p1, p2, rope(game["pos"])), buttons=keyboard(game_id))
+    await event.edit(text=strings["board"].format(p1, p2, rope(game["pos"], limit)), buttons=keyboard(game_id))
