@@ -30,9 +30,9 @@ from TNTSelf.Clients import shutdown
 from TNTSelf.compat import Button
 from .Menus import convert_expire
 from .common import (
-    BASE_ADMINS, BASE_CHANNELS, all_users, apply_persistent_config, audit,
-    banned_users, bot_settings, is_admin, parse_positive_minutes, redact_sensitive,
-    save_bot_settings, set_banned, user_data,
+    ADMIN_PERMS, BASE_ADMINS, BASE_CHANNELS, ROUTE_PERMS, all_users, apply_persistent_config, audit,
+    banned_users, bot_settings, get_perms, has_perm, is_admin, parse_positive_minutes, redact_sensitive,
+    save_bot_settings, set_banned, set_perms, user_data,
 )
 from .Uninstall import uninstall_self
 
@@ -262,11 +262,17 @@ def _home_view():
     )
     if flags:
         text += "\n\n⚠️ " + " · ".join(flags)
+    def _ad2(label, route):
+        return Button.inline(label, data=f"AD2:{route}")
+
     buttons = [
-        [_btn("📊 Statistics", "stats"), _btn("👥 Users", "ul:all:0")],
-        [_btn("🤖 Running selfs", "ul:run:0"), _btn("🔍 Find user", "find")],
+        [_btn("📊 Statistics", "stats"), _ad2("🩺 Health check", "hc")],
+        [_btn("👥 Users", "ul:all:0"), _btn("🤖 Running selfs", "ul:run:0")],
+        [_ad2("⏳ Expiring soon", "ex:72"), _btn("🔍 Find user", "find")],
+        [_ad2("🆕 Latest updates", "up"), _ad2("🔌 Plugins", "pl")],
+        [_ad2("✅ Added plugins", "pa:0"), _ad2("➕ Not added plugins", "pn:0")],
         [_btn("📢 Broadcast", "bc"), _btn("🧰 Bulk tools", "bulk")],
-        [_btn("⚙️ Bot settings", "set"), _btn("👮 Admins", "adm")],
+        [_btn("⚙️ Bot settings", "set"), _btn("👮 Admins & access", "adm")],
         [_btn("📡 Required channels", "ch"), _btn("🚫 Banned list", "ul:ban:0")],
         [_btn("🗂 Database", "db"), _btn("🖥 System", "sys")],
         [_btn("⭐ Command stats", "cmd:0"), _btn("🧾 Audit log", "aud:0")],
@@ -931,7 +937,7 @@ def _extra_admins() -> list[int]:
     return [int(x) for x in value] if isinstance(value, list) else []
 
 
-async def r_adm(event, action=None, target=None):
+async def r_adm(event, action=None, target=None, perm=None):
     admin = event.sender_id
     if action == "add":
         value = await _ask_int(event, "👮 Numeric ID of the new admin:", 1)
@@ -950,16 +956,43 @@ async def r_adm(event, action=None, target=None):
         client.DB.set_key("EXTRA_ADMINS", [x for x in _extra_admins() if x != value])
         if value in client.ADMINS:
             client.ADMINS.remove(value)
+        data = client.DB.get_key("ADMIN_PERMS")
+        if isinstance(data, dict) and data.pop(str(value), None) is not None:
+            client.DB.set_key("ADMIN_PERMS", data)
         audit(admin, "admin_del", value)
+    elif action == "perm":
+        return await _admin_perm_card(event, int(target), perm)
     buttons = []
     for uid in client.ADMINS:
         if uid in BASE_ADMINS:
-            buttons.append([Button.inline(f"🔒 {uid} (env)", data="BotEmpty:env")])
+            buttons.append([Button.inline(f"🔒 {uid} (env · full access)", data="BotEmpty:env")])
         else:
-            buttons.append([_btn(f"🗑 {uid}", f"adm:del:{uid}")])
+            count = len(get_perms(uid))
+            buttons.append([_btn(f"🔑 {uid} · {count}/{len(ADMIN_PERMS)} access", f"adm:perm:{uid}"),
+                            _btn("🗑", f"adm:del:{uid}")])
     buttons.append([_btn("➕ Add admin", "adm:add")])
     buttons.append(_home_btn())
-    await _show(event, "👮 **Admins**\n\nEnvironment admins are protected. Extra admins are stored in the database and survive restarts.", buttons)
+    await _show(event, "👮 **Admins & access**\n\nEnvironment admins always have full access and are protected. "
+                       "Tap an extra admin to choose which sections they may open.", buttons)
+
+
+async def _admin_perm_card(event, uid, toggle=None):
+    if uid in BASE_ADMINS:
+        return await event.answer("Environment admins always have full access.", show_alert=True)
+    current = get_perms(uid)
+    if toggle in ADMIN_PERMS:
+        current = [p for p in current if p != toggle] if toggle in current else current + [toggle]
+        set_perms(uid, current)
+        audit(event.sender_id, "admin_perm", f"{uid}:{toggle}")
+    elif toggle in ("all", "none"):
+        current = list(ADMIN_PERMS) if toggle == "all" else []
+        set_perms(uid, current)
+        audit(event.sender_id, "admin_perm", f"{uid}:{toggle}")
+    buttons = [[_btn(("✅ " if key in current else "⬜️ ") + label, f"adm:perm:{uid}:{key}")]
+               for key, label in ADMIN_PERMS.items()]
+    buttons.append([_btn("✅ All", f"adm:perm:{uid}:all"), _btn("⬜️ None", f"adm:perm:{uid}:none")])
+    buttons.append([_btn("⬅️ Admins", "adm"), *_home_btn()])
+    await _show(event, f"🔑 **Access of admin** `{uid}`\n\nOnly the ticked sections can be opened by this admin.", buttons)
 
 
 async def r_ch(event, action=None, target=None):
@@ -1247,6 +1280,8 @@ async def admin_router(event):
     handler = ROUTES.get(parts[0])
     if handler is None:
         return await event.answer("Unknown action.", show_alert=True)
+    if not has_perm(event.sender_id, ROUTE_PERMS.get(parts[0])):
+        return await event.answer("⛔ You do not have access to this section.", show_alert=True)
     await handler(event, *parts[1:])
 
 

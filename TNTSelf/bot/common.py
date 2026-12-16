@@ -187,3 +187,53 @@ try:
     apply_persistent_config()
 except Exception:  # database not ready; the admin panel retries on use
     pass
+
+
+# ------------------------------------------------------- admin permissions ---
+ADMIN_PERMS = {
+    "users": "👥 Users",
+    "broadcast": "📢 Broadcast",
+    "bulk": "🧰 Bulk tools",
+    "settings": "⚙️ Settings & channels",
+    "database": "🗂 Database",
+    "system": "🖥 System & plugins",
+    "admins": "👮 Manage admins",
+}
+# Admin console route -> permission needed. Routes not listed are open to every admin.
+ROUTE_PERMS = {
+    "ul": "users", "ulx": "users", "find": "users", "ud": "users", "ua": "users",
+    "bc": "broadcast", "bcgo": "broadcast", "bccancel": "broadcast",
+    "bulk": "bulk", "bg": "bulk", "bggo": "bulk", "bstop": "bulk", "bstopok": "bulk",
+    "brst": "bulk", "brstok": "bulk", "bunv": "bulk", "bunvok": "bulk",
+    "set": "settings", "ch": "settings",
+    "db": "database", "k": "database", "kt": "database", "kv": "database", "ke": "database",
+    "kn": "database", "kd": "database", "kdo": "database",
+    "sys": "system",
+    "adm": "admins", "perm": "admins",
+}
+
+
+def admin_permissions() -> dict:
+    data = client.DB.get_key("ADMIN_PERMS")
+    return data if isinstance(data, dict) else {}
+
+
+def get_perms(user_id: int) -> list[str]:
+    """Permissions of an admin. Environment admins and admins never restricted hold all of them."""
+    user_id = int(user_id or 0)
+    if user_id in BASE_ADMINS:
+        return list(ADMIN_PERMS)
+    stored = admin_permissions().get(str(user_id))
+    if not isinstance(stored, list):
+        return list(ADMIN_PERMS)
+    return [p for p in stored if p in ADMIN_PERMS]
+
+
+def has_perm(user_id: int, perm: str | None) -> bool:
+    return perm is None or perm in get_perms(user_id)
+
+
+def set_perms(user_id: int, perms: list[str]) -> None:
+    data = admin_permissions()
+    data[str(int(user_id))] = [p for p in ADMIN_PERMS if p in perms]
+    client.DB.set_key("ADMIN_PERMS", data)
