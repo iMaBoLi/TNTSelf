@@ -1,5 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.gametools import Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -32,7 +33,6 @@ STRINGS = {
     "notmove": "{STR} The Game Is Ended Or Not Found!",
 }
 
-SIZE = 3
 KEY = "DOZ_GAMES"
 MAX_AGE = 6 * 3600
 
@@ -51,28 +51,35 @@ def save_games(event, games):
     client.DB.set_key(KEY, games)
 
 
-def winning_line(board, piece):
-    """Cells of the first winning line for `piece`, or None."""
-    lines = [[(row, col) for col in range(SIZE)] for row in range(SIZE)]
-    lines += [[(row, col) for row in range(SIZE)] for col in range(SIZE)]
-    lines += [[(i, i) for i in range(SIZE)], [(i, SIZE - i - 1) for i in range(SIZE)]]
-    for line in lines:
-        if all(board[row][col] == piece for row, col in line):
-            return line
+def win_length(game):
+    return min(int(game["settings"]["win"]), int(game["settings"]["size"]))
+
+
+def winning_line(board, piece, need=None):
+    """Cells of the first winning run of `need` pieces for `piece`, or None."""
+    size = len(board)
+    need = need or min(3, size)
+    for row in range(size):
+        for col in range(size):
+            for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+                cells = [(row + dr * i, col + dc * i) for i in range(need)]
+                if all(0 <= r < size and 0 <= c < size and board[r][c] == piece for r, c in cells):
+                    return cells
     return None
 
 
-def check_winner(board, piece):
-    return winning_line(board, piece) is not None
+def check_winner(board, piece, need=None):
+    return winning_line(board, piece, need) is not None
 
 
 def create_board_buttons(event, game_id, complete=False, line=None):
     games = load_games(event)
     game = games[game_id]
+    size = len(game["board"])
     buttons = []
-    for row in range(SIZE):
+    for row in range(size):
         cells = []
-        for col in range(SIZE):
+        for col in range(size):
             cell = game["board"][row][col]
             if complete:
                 label = f"✅{cell}" if line and (row, col) in line else cell
@@ -99,33 +106,29 @@ async def dozgame(event):
 async def inpinedozgame(event):
     game_id = secrets.token_hex(nbytes=5)
     games = load_games(event)
-    games[game_id] = {"player1": event.sender_id, "player2": None, "board": [[" "] * SIZE for _ in range(SIZE)],
-                      "turn": None, "moves": 0, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"board": None, "turn": None, "moves": 0})
     save_games(event, games)
-    text = client.getstrings(STRINGS)["creategame"]
-    buttons = [[Button.inline("• Join Game •", f"JoinDozGame:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Doz Game 🎮", text=text, buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Doz Game 🎮")])
 
 
-@client.Callback(data=r"JoinDozGame\:(.*)", onlysubs=False)
-async def joindozgame(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    user_id = event.sender_id
-    games = load_games(event)
-    if game_id not in games:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    game = games[game_id]
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if user_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = user_id
-    game["turn"] = random.choice([game["player1"], game["player2"]])
+async def startdoz(event, games, game_id, game):
+    size = int(game["settings"]["size"])
+    game["board"] = [[" "] * size for _ in range(size)]
+    game["turn"] = first_player(game)
     game["players"] = {str(game["player1"]): "❌", str(game["player2"]): "⭕"}
     save_games(event, games)
     text = client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]),
                                                           mention(game["turn"]), game["players"][str(game["turn"])])
+    text += f"\n**{client.STR} Board:** `{size}x{size}` · **Win:** `{win_length(game)}` In A Row"
     await event.edit(text=text, buttons=create_board_buttons(event, game_id))
+
+
+LOBBY = Lobby("Doz", "Doz", "🎮", [
+    ("size", "Board Size", [3, 4, 5, 6]),
+    ("win", "Win Length", [3, 4, 5]),
+    FIRST_MOVE,
+], lambda: load_games(None), lambda games: save_games(None, games), startdoz,
+    note="Win Length is limited by the board size.")
 
 
 @client.Callback(data=r"MoveDozGame\:(.*)\:(.*)\:(.*)", onlysubs=False)
@@ -142,12 +145,13 @@ async def movedozgame(event):
         return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
     if player_id != str(game["turn"]):
         return await event.answer(client.getstrings(STRINGS)["notturn"], alert=True)
-    if not (0 <= row < SIZE and 0 <= col < SIZE) or game["board"][row][col] != " ":
+    size = len(game["board"])
+    if not (0 <= row < size and 0 <= col < size) or game["board"][row][col] != " ":
         return await event.answer(client.getstrings(STRINGS)["notcell"], alert=True)
     symbol = game["players"][player_id]
     game["board"][row][col] = symbol
     game["moves"] += 1
-    line = winning_line(game["board"], symbol)
+    line = winning_line(game["board"], symbol, win_length(game))
     if line:
         save_games(event, games)
         text = client.getstrings(STRINGS)["wingame"].format(mention(event.sender_id), symbol)
@@ -155,7 +159,7 @@ async def movedozgame(event):
         games.pop(game_id, None)
         save_games(event, games)
         return await event.edit(text=text, buttons=buttons)
-    if game["moves"] == SIZE * SIZE:
+    if game["moves"] == len(game["board"]) ** 2:
         save_games(event, games)
         buttons = create_board_buttons(event, game_id, complete=True)
         games.pop(game_id, None)
