@@ -83,6 +83,7 @@ MIGRATED_PLUGINS = [
     "4inARow",
     "Chess",
     "Doz",
+    "Title",
     "Replacer",
     "TimerSave",
     "GetJoins",
