@@ -115,6 +115,7 @@ MIGRATED_PLUGINS = [
     "CleanBetween",
     "ConvertDate",
     "UnixTime",
+    "WalletCheck",
     "CountryInfo",
     "EditModes",
     "EmojiEdit",

@@ -1,8 +1,8 @@
 import datetime
+import hashlib
 import re
 
 from TNTSelf import client
-from .TronCheck import valid_address, hex_to_base58
 
 __NAME__ = "Wallet Check"
 __INFO__ = {
@@ -36,6 +36,33 @@ STRINGS = {
 TRON_API = "https://api.trongrid.io/v1"
 TON_API = "https://toncenter.com/api/v2"
 LIMIT = 10
+ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def valid_address(address):
+    """Check a base58 Tron address (prefix 0x41, 4-byte double-SHA256 checksum)."""
+    if len(address) != 34 or not address.startswith("T"):
+        return False
+    number = 0
+    for char in address:
+        if char not in ALPHABET:
+            return False
+        number = number * 58 + ALPHABET.index(char)
+    raw = number.to_bytes(25, "big")
+    return raw[0] == 0x41 and hashlib.sha256(hashlib.sha256(raw[:21]).digest()).digest()[:4] == raw[21:]
+
+
+def hex_to_base58(hexaddr):
+    raw = bytes.fromhex(hexaddr)
+    if len(raw) != 21:
+        return hexaddr
+    full = raw + hashlib.sha256(hashlib.sha256(raw).digest()).digest()[:4]
+    number = int.from_bytes(full, "big")
+    out = ""
+    while number:
+        number, rest = divmod(number, 58)
+        out = ALPHABET[rest] + out
+    return out
 
 
 def when(ms):
