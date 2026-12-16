@@ -17,6 +17,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git build-essential gcc g++ pkg-config libffi-dev libssl-dev \
     ffmpeg libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
     chromium chromium-driver \
+    tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-fas tesseract-ocr-ara \
+    tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-spa tesseract-ocr-rus tesseract-ocr-tur \
+    tesseract-ocr-ita tesseract-ocr-jpn tesseract-ocr-kor tesseract-ocr-chi-sim tesseract-ocr-hin \
+    tesseract-ocr-por tesseract-ocr-nld \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

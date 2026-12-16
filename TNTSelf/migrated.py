@@ -163,7 +163,7 @@ MIGRATED_PLUGINS = [
     "SwirlPhoto",
     "TextStudio",
     "RemoveBg",
-    "OcrApi",
+    "Ocr",
     "Pinterest",
     "Github",
     "Wikipedia",
