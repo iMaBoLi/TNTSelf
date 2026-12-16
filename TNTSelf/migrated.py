@@ -114,6 +114,7 @@ MIGRATED_PLUGINS = [
     "BankCard",
     "CleanBetween",
     "ConvertDate",
+    "UnixTime",
     "CountryInfo",
     "EditModes",
     "EmojiEdit",
