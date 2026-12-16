@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby
 import random
 import secrets
 import time
@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMath": {
             "Help": "To Play Math Race",
-            "Note": "Both players see the same question; the first correct answer scores. First to 5 points wins, a wrong answer locks you out of that question."
+            "Note": "Before starting the host sets the score target, difficulty and operations. A right answer scores a point; a wrong answer locks you out of the round. First to the target wins."
         }
     }
 }
@@ -28,30 +28,38 @@ STRINGS = {
 }
 
 STORE = Store("MATH_GAMES", 3600)
-TARGET = 5
+RANGES = {
+    "Easy": {"mul": (2, 9), "add": (5, 49), "sub": (10, 49, 1, 9)},
+    "Normal": {"mul": (2, 12), "add": (10, 99), "sub": (20, 99, 1, 19)},
+    "Hard": {"mul": (6, 25), "add": (100, 999), "sub": (100, 999, 10, 99)},
+}
+OPS = {"All": "+-*", "Plus/Minus": "+-", "Multiply": "*", "Plus": "+", "Minus": "-"}
 
 
-def question():
-    op = random.choice("+-*")
+def question(settings):
+    rng = RANGES[settings["difficulty"]]
+    op = random.choice(OPS[settings["ops"]])
     if op == "*":
-        a, b = random.randint(2, 12), random.randint(2, 12)
+        a, b = random.randint(*rng["mul"]), random.randint(*rng["mul"])
         answer = a * b
     elif op == "+":
-        a, b = random.randint(10, 99), random.randint(10, 99)
+        a, b = random.randint(*rng["add"]), random.randint(*rng["add"])
         answer = a + b
     else:
-        a, b = random.randint(20, 99), random.randint(1, 19)
+        lo, hi, blo, bhi = rng["sub"]
+        a, b = random.randint(lo, hi), random.randint(blo, bhi)
         answer = a - b
+    spread = max(12, answer // 5)
     options = {answer}
     while len(options) < 4:
-        options.add(max(0, answer + random.choice([-1, 1]) * random.randint(1, 12)))
+        options.add(max(0, answer + random.choice([-1, 1]) * random.randint(1, spread)))
     options = sorted(options)
     random.shuffle(options)
     return f"{a} {op.replace('*', '×')} {b}", answer, options
 
 
 def new_round(game):
-    text, answer, options = question()
+    text, answer, options = question(game["settings"])
     game.update({"q": text, "answer": answer, "options": options, "locked": []})
     game["round"] = game.get("round", 0) + 1
 
@@ -63,7 +71,7 @@ def score(game):
 
 def render(game):
     return client.getstrings(STRINGS)["round"].format(game["round"], score(game), game["q"],
-                                                      f"**{client.STR} First To {TARGET} Wins!**")
+                                                      f"**{client.STR} First To {game['settings']['target']} Wins!**")
 
 
 def keyboard(game_id, game):
@@ -82,29 +90,23 @@ async def mathgame(event):
 async def inlinemath(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "score": {}, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"score": {}})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"MathJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Math Race 🧮",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Math Race 🧮")])
 
 
-@client.Callback(data=r"MathJoin\:(.*)", onlysubs=False)
-async def joinmath(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def startmath(event, games, game_id, game):
     game["score"] = {str(game["player1"]): 0, str(game["player2"]): 0}
     new_round(game)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))
+
+
+LOBBY = Lobby("Math", "Math Race", "🧮", [
+    ("target", "Score Target", [5, 3, 7, 10, 15]),
+    ("difficulty", "Difficulty", ["Normal", "Easy", "Hard"]),
+    ("ops", "Operations", list(OPS)),
+], STORE.load, STORE.save, startmath)
 
 
 @client.Callback(data=r"MathAns\:(.*)\:(\d+)", onlysubs=False)
@@ -131,7 +133,7 @@ async def answermath(event):
         STORE.save(games)
         return await event.answer("❌ Wrong!", alert=True)
     game["score"][pid] += 1
-    if game["score"][pid] >= TARGET:
+    if game["score"][pid] >= int(game["settings"]["target"]):
         games.pop(game_id, None)
         STORE.save(games)
         return await event.edit(text=strings["win"].format(score(game), mention(pid)))
