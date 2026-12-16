@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import secrets
 import time
 
@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMNim": {
             "Help": "To Play Nim Sticks",
-            "Note": "21 sticks, each turn you take 1 to 3. Whoever takes the last stick wins."
+            "Note": "Before starting the host sets the number of sticks, the most you can take per turn, who takes the last stick and who goes first."
         }
     }
 }
@@ -27,22 +27,22 @@ STRINGS = {
 }
 
 STORE = Store("NIM_GAMES")
-START = 21
 
 
 def sticks(count):
-    return ("🪵" * count) or "—"
+    return ("🪵" * min(count, 60)) or "—"
 
 
-def keyboard(game_id, left):
-    row = [Button.inline(f"Take {n}", f"NimTake:{game_id}:{n}") for n in (1, 2, 3) if n <= left]
-    return [row]
+def keyboard(game_id, left, maxtake):
+    row = [Button.inline(f"Take {n}", f"NimTake:{game_id}:{n}") for n in range(1, maxtake + 1) if n <= left]
+    return [row[:3], row[3:]] if len(row) > 3 else [row]
 
 
 def render(game):
+    rule = "Last Stick Wins" if game["settings"]["rule"] == "Last Wins" else "Last Stick Loses"
     return client.getstrings(STRINGS)["board"].format(
         mention(game["player1"]), mention(game["player2"]), sticks(game["left"]), game["left"],
-        mention(game["turn"]))
+        mention(game["turn"])) + f"\n**{client.STR} Rule:** {rule} · Max Take `{game['settings']['maxtake']}`"
 
 
 @client.Command(command="GMNim")
@@ -57,31 +57,27 @@ async def nimgame(event):
 async def inlinenim(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "left": START, "turn": event.sender_id,
-                      "moves": 0, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"left": 0, "turn": None, "moves": 0})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"NimJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Nim Sticks 🪵",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Nim Sticks 🪵")])
 
 
-@client.Callback(data=r"NimJoin\:(.*)", onlysubs=False)
-async def joinnim(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def startnim(event, games, game_id, game):
+    game["left"] = int(game["settings"]["sticks"])
+    game["turn"] = first_player(game)
     STORE.save(games)
-    await event.edit(text=render(game), buttons=keyboard(game_id, game["left"]))
+    await event.edit(text=render(game), buttons=keyboard(game_id, game["left"], int(game["settings"]["maxtake"])))
 
 
-@client.Callback(data=r"NimTake\:(.*)\:(\d)", onlysubs=False)
+LOBBY = Lobby("Nim", "Nim Sticks", "🪵", [
+    ("sticks", "Sticks", [21, 11, 15, 25, 31, 41, 51]),
+    ("maxtake", "Max Take", [3, 2, 4, 5]),
+    ("rule", "Rule", ["Last Wins", "Last Loses"]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, startnim)
+
+
+@client.Callback(data=r"NimTake\:(.*)\:(\d+)", onlysubs=False)
 async def takenim(event):
     game_id = event.data_match.group(1).decode("utf-8")
     amount = int(event.data_match.group(2))
@@ -94,15 +90,18 @@ async def takenim(event):
         return await event.answer(strings["notplayer"], alert=True)
     if event.sender_id != game["turn"]:
         return await event.answer(strings["notturn"], alert=True)
-    if not 1 <= amount <= min(3, game["left"]):
+    maxtake = int(game["settings"]["maxtake"])
+    if not 1 <= amount <= min(maxtake, game["left"]):
         return await event.answer("🚫", alert=True)
     game["left"] -= amount
     game["moves"] += 1
     if game["left"] == 0:
         games.pop(game_id, None)
         STORE.save(games)
+        other = game["player2"] if event.sender_id == game["player1"] else game["player1"]
+        winner = event.sender_id if game["settings"]["rule"] == "Last Wins" else other
         return await event.edit(text=strings["win"].format(
-            mention(game["player1"]), mention(game["player2"]), mention(event.sender_id), game["moves"]))
+            mention(game["player1"]), mention(game["player2"]), mention(winner), game["moves"]))
     game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     STORE.save(games)
-    await event.edit(text=render(game), buttons=keyboard(game_id, game["left"]))
+    await event.edit(text=render(game), buttons=keyboard(game_id, game["left"], maxtake))
