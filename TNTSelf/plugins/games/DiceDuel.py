@@ -1,5 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.gametools import Lobby
 import random
 import secrets
 import time
@@ -10,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMDice": {
             "Help": "To Play Dice Duel",
-            "Note": "Two players roll two dice each; the higher total wins and a tie is rolled again."
+            "Note": "Before starting the host sets the number of dice, dice sides and rounds (best of). Each round both players roll; the higher total wins the round and a tie is rolled again. First to win the majority of rounds wins."
         }
     }
 }
@@ -46,13 +47,20 @@ def save_games(event, games):
     client.DB.set_key(KEY, games)
 
 
+def show_roll(game, roll):
+    if int(game["settings"]["sides"]) == 6:
+        return " ".join(FACES[n] for n in roll) + f" = **{sum(roll)}**"
+    return " + ".join(str(n) for n in roll) + f" = **{sum(roll)}**"
+
+
 def table(game):
     rows = []
     for pid in (game["player1"], game["player2"]):
         roll = game["rolls"].get(str(pid))
-        shown = f"{FACES[roll[0]]} {FACES[roll[1]]} = **{sum(roll)}**" if roll else "⏳"
-        rows.append(f"{mention(pid)} : {shown}")
-    return "\n".join(rows)
+        shown = show_roll(game, roll) if roll else "⏳"
+        rows.append(f"{mention(pid)} : {shown}   🏆 `{game['wins'][str(pid)]}`")
+    need = int(game["settings"]["rounds"]) // 2 + 1
+    return f"**Round {game['round']}** · Best Of `{game['settings']['rounds']}` · First To `{need}`\n\n" + "\n".join(rows)
 
 
 def roll_buttons(game_id):
@@ -71,27 +79,22 @@ async def dicegame(event):
 async def inlinedice(event):
     game_id = secrets.token_hex(nbytes=5)
     games = load_games(event)
-    games[game_id] = {"player1": event.sender_id, "player2": None, "rolls": {}, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"rolls": {}, "wins": {}, "round": 1})
     save_games(event, games)
-    buttons = [[Button.inline("• Join Game •", f"DiceJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Dice Duel 🎲",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Dice Duel 🎲")])
 
 
-@client.Callback(data=r"DiceJoin\:(.*)", onlysubs=False)
-async def joindice(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = load_games(event)
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def startdice(event, games, game_id, game):
+    game["wins"] = {str(game["player1"]): 0, str(game["player2"]): 0}
     save_games(event, games)
     await event.edit(text=client.getstrings(STRINGS)["startgame"].format(table(game)), buttons=roll_buttons(game_id))
+
+
+LOBBY = Lobby("Dice", "Dice Duel", "🎲", [
+    ("dice", "Dice Per Roll", [2, 1, 3, 4, 5]),
+    ("sides", "Dice Sides", [6, 4, 8, 10, 12, 20]),
+    ("rounds", "Rounds (Best Of)", [1, 3, 5, 7, 9]),
+], lambda: load_games(None), lambda games: save_games(None, games), startdice)
 
 
 @client.Callback(data=r"DiceRoll\:(.*)", onlysubs=False)
@@ -106,7 +109,7 @@ async def rolldice(event):
         return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
     if pid in game["rolls"]:
         return await event.answer(client.getstrings(STRINGS)["already"], alert=True)
-    game["rolls"][pid] = [random.randint(1, 6), random.randint(1, 6)]
+    game["rolls"][pid] = [random.randint(1, int(game["settings"]["sides"])) for _ in range(int(game["settings"]["dice"]))]
     if len(game["rolls"]) < 2:
         save_games(event, games)
         return await event.edit(text=client.getstrings(STRINGS)["startgame"].format(table(game)),
@@ -118,7 +121,16 @@ async def rolldice(event):
         game["rolls"] = {}
         save_games(event, games)
         return await event.edit(text=text, buttons=roll_buttons(game_id))
-    text = client.getstrings(STRINGS)["win"].format(table(game), mention(p1 if t1 > t2 else p2))
-    games.pop(game_id, None)
+    winner = p1 if t1 > t2 else p2
+    game["wins"][winner] += 1
+    need = int(game["settings"]["rounds"]) // 2 + 1
+    if game["wins"][winner] >= need:
+        text = client.getstrings(STRINGS)["win"].format(table(game), mention(winner))
+        games.pop(game_id, None)
+        save_games(event, games)
+        return await event.edit(text=text)
+    text = f"**🎲 {mention(winner)} Won Round {game['round']}!**\n\n{table(game)}\n\n**{client.STR} Next Round, Roll:**"
+    game["round"] += 1
+    game["rolls"] = {}
     save_games(event, games)
-    await event.edit(text=text)
+    await event.edit(text=text, buttons=roll_buttons(game_id))
