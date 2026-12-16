@@ -1,6 +1,18 @@
 from pyrogram import enums
 from TNTSelf import client
 
+__NAME__ = "Filter Media Pv"
+__INFO__ = {
+    "Help": "To Delete Private Messages By Type ( Text, Media, Photo, Video, Gif, Voice, Music, Sticker, File, Link ) And Block The Sender!",
+    "Commands": {
+        "{CMD}Panel": {
+            "Help": "To Turn On-Off Each Pv Filter Type",
+            "Note": "Open the Panel, go to the Filters page and switch the types you want. Messages of an enabled type from non-white, non-sudo users are deleted and the sender is blocked."
+        }
+    }
+}
+client.HELP.update({__NAME__: __INFO__})
+
 @client.Command(onlysudo=False, allowedits=False)
 async def mediafilterpv(event):
     if not event.is_private or event.is_white or event.is_sudo or event.is_bot: return
