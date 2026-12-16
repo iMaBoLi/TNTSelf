@@ -20,6 +20,12 @@ __INFO__ = {
         },
         "{CMD}CleanEchoList": {
             "Help": "To Clean Echo List"
+        },
+        "{CMD}SetEchoSleep <Seconds>": {
+            "Help": "To Set Delay Before Echo Repeats A User Message",
+            "Input": {
+                "<Seconds>": "Delay In Seconds ( 0 For Instant )"
+            }
         }
     }
 }

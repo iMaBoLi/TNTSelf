@@ -6,16 +6,16 @@ __NAME__ = "Offline Monshi"
 __INFO__ = {
     "Help": "To Setting Offline Monshi Messages!",
     "Commands": {
-        "{CMD}OffMonshi <On-Off>": {
+        "{CMD}OfflineMonshi <On-Off>": {
             "Help": "To Turn On-Off Monshi Pv"
         },
-        "{CMD}SetOffMonshi": {
+        "{CMD}SetOfflineMonshi": {
             "Help": "To Set Monshi Pv Message",
             "Reply": [
                 "Message"
             ]
         },
-        "{CMD}GetOffMonshi": {
+        "{CMD}GetOfflineMonshi": {
             "Help": "To Getting Saved Monshi Pv Message"
         }
     }
