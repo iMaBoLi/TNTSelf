@@ -1,5 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.gametools import Lobby
 import secrets
 import time
 
@@ -9,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMRPS": {
             "Help": "To Play Rock Paper Scissors",
-            "Note": "Two players pick secretly; the result is revealed when both have chosen."
+            "Note": "Before starting the host sets the rounds (best of) and whether the extra Lizard and Spock moves are enabled. Both players pick in secret each round."
         }
     }
 }
@@ -29,8 +30,13 @@ STRINGS = {
 
 KEY = "RPS_GAMES"
 MAX_AGE = 6 * 3600
-NAMES = {"r": "🪨 Rock", "p": "📄 Paper", "s": "✂️ Scissors"}
-BEATS = {"r": "s", "p": "r", "s": "p"}
+NAMES = {"r": "🪨 Rock", "p": "📄 Paper", "s": "✂️ Scissors", "l": "🦎 Lizard", "k": "🖖 Spock"}
+BEATS = {"r": ["s", "l"], "p": ["r", "k"], "s": ["p", "l"], "l": ["p", "k"], "k": ["r", "s"]}
+BASIC = ("r", "p", "s")
+
+
+def moves(game):
+    return list(NAMES) if game["settings"]["mode"] == "Lizard-Spock" else list(BASIC)
 
 
 def mention(user_id):
@@ -47,14 +53,23 @@ def save_games(event, games):
     client.DB.set_key(KEY, games)
 
 
-def pick_buttons(game_id):
-    return [[Button.inline(label, f"RPSPick:{game_id}:{key}") for key, label in NAMES.items()]]
+def pick_buttons(game_id, game):
+    buttons = [Button.inline(NAMES[key], f"RPSPick:{game_id}:{key}") for key in moves(game)]
+    return [buttons[:3], buttons[3:]] if len(buttons) > 3 else [buttons]
+
+
+def beats(a, b):
+    return b in BEATS[a]
+
+
+def need(game):
+    return int(game["settings"]["rounds"]) // 2 + 1
 
 
 def status(game):
-    rows = []
+    rows = [f"**Round {game['round']}** · Best Of `{game['settings']['rounds']}`"]
     for pid in (game["player1"], game["player2"]):
-        rows.append(f"{mention(pid)} : " + ("✅" if str(pid) in game["picks"] else "⏳"))
+        rows.append(f"{mention(pid)} : " + ("✅" if str(pid) in game["picks"] else "⏳") + f"   🏆 `{game['wins'][str(pid)]}`")
     return "\n".join(rows)
 
 
@@ -70,31 +85,28 @@ async def rpsgame(event):
 async def inlinerps(event):
     game_id = secrets.token_hex(nbytes=5)
     games = load_games(event)
-    games[game_id] = {"player1": event.sender_id, "player2": None, "picks": {}, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"picks": {}, "wins": {}, "round": 1})
     save_games(event, games)
-    buttons = [[Button.inline("• Join Game •", f"RPSJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Rock Paper Scissors 🎮",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Rock Paper Scissors 🎮")])
 
 
-@client.Callback(data=r"RPSJoin\:(.*)", onlysubs=False)
-async def joinrps(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = load_games(event)
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+def board_text(game):
+    return client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]), status(game))
+
+
+async def startrps(event, games, game_id, game):
+    game["wins"] = {str(game["player1"]): 0, str(game["player2"]): 0}
     save_games(event, games)
-    text = client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]), status(game))
-    await event.edit(text=text, buttons=pick_buttons(game_id))
+    await event.edit(text=board_text(game), buttons=pick_buttons(game_id, game))
 
 
-@client.Callback(data=r"RPSPick\:(.*)\:(r|p|s)", onlysubs=False)
+LOBBY = Lobby("RPS", "Rock Paper Scissors", "🎮", [
+    ("rounds", "Rounds (Best Of)", [1, 3, 5, 7, 9]),
+    ("mode", "Mode", ["Classic", "Lizard-Spock"]),
+], lambda: load_games(None), lambda games: save_games(None, games), startrps)
+
+
+@client.Callback(data=r"RPSPick\:(.*)\:(r|p|s|l|k)", onlysubs=False)
 async def pickrps(event):
     game_id = event.data_match.group(1).decode("utf-8")
     choice = event.data_match.group(2).decode("utf-8")
@@ -107,20 +119,27 @@ async def pickrps(event):
         return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
     if pid in game["picks"]:
         return await event.answer(client.getstrings(STRINGS)["already"], alert=True)
+    if choice not in moves(game):
+        return await event.answer("🚫", alert=True)
     game["picks"][pid] = choice
     if len(game["picks"]) < 2:
         save_games(event, games)
         await event.answer(client.getstrings(STRINGS)["picked"].format(NAMES[choice]), alert=True)
-        text = client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]), status(game))
-        return await event.edit(text=text, buttons=pick_buttons(game_id))
+        return await event.edit(text=board_text(game), buttons=pick_buttons(game_id, game))
     p1, p2 = str(game["player1"]), str(game["player2"])
     c1, c2 = game["picks"][p1], game["picks"][p2]
-    games.pop(game_id, None)
-    save_games(event, games)
     args = (mention(p1), NAMES[c1], mention(p2), NAMES[c2])
-    if c1 == c2:
-        text = client.getstrings(STRINGS)["draw"].format(*args)
-    else:
-        winner = p1 if BEATS[c1] == c2 else p2
-        text = client.getstrings(STRINGS)["win"].format(*args, mention(winner))
-    await event.edit(text=text)
+    if c1 != c2:
+        game["wins"][p1 if beats(c1, c2) else p2] += 1
+    leader = max((p1, p2), key=lambda p: game["wins"][p])
+    if game["wins"][leader] >= need(game):
+        games.pop(game_id, None)
+        save_games(event, games)
+        text = client.getstrings(STRINGS)["win"].format(*args, mention(leader))
+        return await event.edit(text=text)
+    last = "**⚖️ Draw!**" if c1 == c2 else f"**Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
+    text = f"{mention(p1)} : {NAMES[c1]}\n{mention(p2)} : {NAMES[c2]}\n\n{last}\n\n"
+    game["round"] += 1
+    game["picks"] = {}
+    save_games(event, games)
+    await event.edit(text=text + board_text(game), buttons=pick_buttons(game_id, game))
