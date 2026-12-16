@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMemory": {
             "Help": "To Play Memory Match",
-            "Note": "A 4x4 board of hidden emojis. Flip two cards per turn; a pair scores a point and keeps your turn."
+            "Note": "Before starting the host sets the grid size, who goes first and whether a match gives an extra turn. Flip two cards; matches score a point."
         }
     }
 }
@@ -29,7 +29,8 @@ STRINGS = {
 }
 
 STORE = Store("MEMORY_GAMES")
-EMOJIS = ["🐶", "🐱", "🦊", "🐼", "🐸", "🦁", "🐵", "🐙"]
+EMOJIS = ["🐶", "🐱", "🦊", "🐼", "🐸", "🦁", "🐵", "🐙", "🐯", "🐰", "🐨", "🐔"]
+GRIDS = {"4x4": (4, 4), "3x4": (3, 4), "2x4": (2, 4), "4x5": (4, 5), "5x4": (5, 4), "6x4": (6, 4)}
 HIDDEN, EMPTY = "❓", "✅"
 
 
@@ -40,10 +41,11 @@ def score(game):
 
 def keyboard(game_id, game, reveal_all=False):
     rows = []
-    for r in range(4):
+    n_rows, n_cols = GRIDS[game["settings"]["grid"]]
+    for r in range(n_rows):
         row = []
-        for c in range(4):
-            i = r * 4 + c
+        for c in range(n_cols):
+            i = r * n_cols + c
             if game["cells"][i] == "x":
                 label = EMPTY
             elif i in game["open"] or reveal_all:
@@ -70,32 +72,28 @@ async def memorygame(event):
 @client.Inline(pattern="MemoryGAME")
 async def inlinememory(event):
     game_id = secrets.token_hex(nbytes=5)
-    cards = EMOJIS * 2
-    random.shuffle(cards)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "cards": cards, "cells": ["."] * 16,
-                      "open": [], "score": {}, "turn": event.sender_id, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"score": {}})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"MemJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Memory Match 🧠",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Memory Match 🧠")])
 
 
-@client.Callback(data=r"MemJoin\:(.*)", onlysubs=False)
-async def joinmemory(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
-    game["score"] = {str(game["player1"]): 0, str(game["player2"]): 0}
+async def startmemory(event, games, game_id, game):
+    n_rows, n_cols = GRIDS[game["settings"]["grid"]]
+    pairs = n_rows * n_cols // 2
+    cards = EMOJIS[:pairs] * 2
+    random.shuffle(cards)
+    game.update({"cards": cards, "cells": ["."] * (n_rows * n_cols), "open": [],
+                 "score": {str(game["player1"]): 0, str(game["player2"]): 0}, "turn": first_player(game)})
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))
+
+
+LOBBY = Lobby("Mem", "Memory Match", "🧠", [
+    ("grid", "Grid (Rows x Cols)", list(GRIDS)),
+    ("match", "On Match", ["Extra Turn", "Pass Turn"]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, startmemory)
 
 
 @client.Callback(data=r"MemFlip\:(.*)\:(\d+)", onlysubs=False)
@@ -122,6 +120,8 @@ async def flipmemory(event):
         game["cells"][a] = game["cells"][b] = "x"
         game["score"][str(event.sender_id)] += 1
         game["open"] = []
+        if game["settings"]["match"] == "Pass Turn" and "." in game["cells"]:
+            game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
         if "." not in game["cells"]:
             games.pop(game_id, None)
             STORE.save(games)
