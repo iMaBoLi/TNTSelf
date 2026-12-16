@@ -112,7 +112,7 @@ CATEGORY_SEEDS = {
                   "Poker", "Delete Msg", "Clean Between"],
     "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Convert Date", "Unix Time",
               "Gemini", "Ai Image", "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
-              "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Wallet Check", "Len"],
+              "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len"],
     "Usage": ["Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info"],
