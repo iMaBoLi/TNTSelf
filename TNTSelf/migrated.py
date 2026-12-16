@@ -37,6 +37,7 @@ MIGRATED_PLUGINS = [
     "GetStories",
     "CommonChats",
     "UserStatus",
+    "UserMsgs",
     "AiImage",
     "Searcher",
     "CleanMedias",
