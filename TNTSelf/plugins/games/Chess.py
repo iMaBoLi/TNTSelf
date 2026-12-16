@@ -1,5 +1,7 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.gametools import Lobby
+import random
 import time
 import uuid
 
@@ -70,8 +72,10 @@ def emoji_of(color):
     return "⚪" if color == chess.WHITE else "⚫"
 
 
-def captured_text(board):
+def captured_text(board, show=True):
     """Pieces each side has lost, derived from the starting material."""
+    if not show:
+        return ""
     start = {chess.PAWN: 8, chess.KNIGHT: 2, chess.BISHOP: 2, chess.ROOK: 2, chess.QUEEN: 1}
     lost = {chess.WHITE: "", chess.BLACK: ""}
     for color in (chess.WHITE, chess.BLACK):
@@ -85,7 +89,11 @@ def captured_text(board):
 
 
 def action_row(game_id):
-    return [Button.inline("🏳️ Resign", f"ResignChess:{game_id}"), Button.inline("🤝 Draw", f"DrawChess:{game_id}")]
+    row = [Button.inline("🏳️ Resign", f"ResignChess:{game_id}")]
+    game = GAMES.get(game_id)
+    if not game or game["settings"]["drawoffer"] == "On":
+        row.append(Button.inline("🤝 Draw", f"DrawChess:{game_id}"))
+    return row
 
 
 def generate_chess_buttons(board, game_id, marks=None, selected=None):
@@ -118,7 +126,7 @@ def turn_text(game, extra=""):
     color = board.turn
     check = client.getstrings(STRINGS)["check_message"] if board.is_check() else ""
     text = client.getstrings(STRINGS)["turn_message"].format(
-        mention(user_of(game, color)), emoji_of(color), game.get("last") or "-", board.fullmove_number, check, captured_text(board))
+        mention(user_of(game, color)), emoji_of(color), game.get("last") or "-", board.fullmove_number, check, captured_text(board, game["settings"]["captured"] == "On"))
     return text + extra
 
 
@@ -134,32 +142,30 @@ async def startchessgame(event):
 async def inlinechessgame(event):
     prune()
     game_id = uuid.uuid4().hex[:12]
-    GAMES[game_id] = {"player1": event.sender_id, "player2": None, "board": chess.Board(), "last": "", "draw": None,
-                      "created": time.time()}
-    text = client.getstrings(STRINGS)["start_game"]
-    buttons = [[Button.inline("• Join Game •", f"JoinChess:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Chess Game 🎮", text=text, buttons=buttons)])
+    GAMES[game_id] = LOBBY.new(event, {"board": chess.Board(), "last": "", "draw": None})
+    await event.answer([LOBBY.article(event, game_id, GAMES[game_id], "TNTSelf - Chess Game 🎮")])
+
+
+async def startchess(event, games, game_id, game):
+    color = game["settings"]["color"]
+    if color == "Random":
+        color = random.choice(["White", "Black"])
+    if color == "Black":
+        game["player1"], game["player2"] = game["player2"], game["player1"]
+    text = client.getstrings(STRINGS)["game_started"].format(mention(game["player1"]), mention(game["player2"]),
+                                                             mention(game["player1"]), "⚪")
+    await event.edit(text=text, buttons=generate_chess_buttons(game["board"], game_id))
+
+
+LOBBY = Lobby("Chess", "Chess", "♟", [
+    ("color", "Host Plays", ["White", "Black", "Random"]),
+    ("drawoffer", "Draw Offers", ["On", "Off"]),
+    ("captured", "Captured Pieces", ["On", "Off"]),
+], lambda: GAMES, lambda games: None, startchess)
 
 
 def data_parts(event):
     return event.data.decode("utf-8").split(":")[1:]
-
-
-@client.Callback(data=r"JoinChess:(.*?)", onlysubs=False)
-async def joinchessgame(event):
-    game_id = data_parts(event)[0]
-    user_id = event.sender_id
-    game = GAMES.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["game_not_found"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["already_registered"])
-    if user_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["cant_play_against_self"], alert=True)
-    game["player2"] = user_id
-    text = client.getstrings(STRINGS)["game_started"].format(mention(game["player1"]), mention(game["player2"]),
-                                                             mention(game["player1"]), "⚪")
-    await event.edit(text=text, buttons=generate_chess_buttons(game["board"], game_id))
 
 
 async def finish(event, game_id, text):
@@ -273,6 +279,8 @@ async def draw_chess(event):
         return await event.edit(client.getstrings(STRINGS)["game_not_found"])
     if color_of(game, event.sender_id) is None:
         return await event.answer(client.getstrings(STRINGS)["not_player"], alert=True)
+    if game["settings"]["drawoffer"] != "On":
+        return await event.answer("🚫 Draw Offers Are Disabled In This Game!", alert=True)
     if game["draw"] and game["draw"] != event.sender_id:
         return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format("Agreement"))
     game["draw"] = event.sender_id
