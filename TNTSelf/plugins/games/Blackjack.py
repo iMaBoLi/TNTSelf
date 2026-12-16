@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMBlackjack": {
             "Help": "To Play Blackjack Duel",
-            "Note": "Each player draws cards trying to get closest to 21 without going over. Hit to draw, Stand to stop. "
+            "Note": "Before starting the host sets the target number (21 by default), the starting cards and who goes first. Draw cards to get closest to the target without going over. Hit to draw, Stand to stop. Going over loses."
                     "Going over 21 loses."
         }
     }
@@ -33,10 +33,10 @@ RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"]
 SUITS = ["♠️", "♥️", "♦️", "♣️"]
 
 
-def value(hand):
+def value(hand, target=21):
     total = sum(10 if r in ("J", "Q", "K") else 11 if r == "A" else int(r) for r in (c[0] for c in hand))
     aces = sum(1 for c in hand if c[0] == "A")
-    while total > 21 and aces:
+    while total > target and aces:
         total -= 10
         aces -= 1
     return total
@@ -50,12 +50,16 @@ def show(hand):
     return " ".join(f"`{c[0]}`{c[1]}" for c in hand)
 
 
+def tval(game, hand):
+    return value(hand, int(game["settings"]["target"]))
+
+
 def table(game):
-    lines = []
+    lines = [f"🎯 Target: **{game['settings']['target']}**"]
     for key in ("player1", "player2"):
         hand = game["hands"][str(game[key])]
         mark = " ✋" if str(game[key]) in game["stood"] else ""
-        lines.append(f"{mention(game[key])}: {show(hand)} = **{value(hand)}**{mark}")
+        lines.append(f"{mention(game[key])}: {show(hand)} = **{tval(game, hand)}**{mark}")
     return "\n".join(lines)
 
 
@@ -79,39 +83,36 @@ async def bjgame(event):
 async def inlinebj(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "hands": {}, "stood": [],
-                      "turn": event.sender_id, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"hands": {}, "stood": [], "turn": None})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"BJJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Blackjack Duel 🃏",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Blackjack Duel 🃏")])
 
 
-@client.Callback(data=r"BJJoin\:(.*)", onlysubs=False)
-async def joinbj(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
-    game["hands"] = {str(game["player1"]): [draw(), draw()], str(game["player2"]): [draw(), draw()]}
+async def startbj(event, games, game_id, game):
+    count = int(game["settings"]["cards"])
+    game["hands"] = {str(game["player1"]): [draw() for _ in range(count)],
+                     str(game["player2"]): [draw() for _ in range(count)]}
+    game["turn"] = first_player(game)
     STORE.save(games)
     text = client.getstrings(STRINGS)["board"].format(table(game), mention(game["turn"]))
     await event.edit(text=text, buttons=keyboard(game_id))
 
 
+LOBBY = Lobby("BJ", "Blackjack Duel", "🃏", [
+    ("target", "Target Number", [21, 15, 31, 41]),
+    ("cards", "Starting Cards", [2, 1, 3]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, startbj)
+
+
 async def finish(event, games, game_id, game):
     games.pop(game_id, None)
     STORE.save(games)
-    v1, v2 = (value(game["hands"][str(game[k])]) for k in ("player1", "player2"))
-    if v1 > 21 and v2 > 21 or (v1 == v2 and v1 <= 21):
+    target = int(game["settings"]["target"])
+    v1, v2 = (tval(game, game["hands"][str(game[k])]) for k in ("player1", "player2"))
+    if v1 > target and v2 > target or (v1 == v2 and v1 <= target):
         result = "**🤝 It's A Draw!**"
-    elif v1 > 21 or (v2 <= 21 and v2 > v1):
+    elif v1 > target or (v2 <= target and v2 > v1):
         result = f"**🎉 Winner:** {mention(game['player2'])}"
     else:
         result = f"**🎉 Winner:** {mention(game['player1'])}"
@@ -121,7 +122,7 @@ async def finish(event, games, game_id, game):
 async def advance(event, games, game_id, game):
     me = event.sender_id
     done = {str(game["player1"]), str(game["player2"])}
-    busted = any(value(game["hands"][k]) > 21 for k in done)
+    busted = any(tval(game, game["hands"][k]) > int(game["settings"]["target"]) for k in done)
     if busted or set(game["stood"]) == done:
         return await finish(event, games, game_id, game)
     if str(other(game, me)) not in game["stood"]:
