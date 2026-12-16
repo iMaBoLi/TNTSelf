@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import string
@@ -12,7 +12,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMHang": {
             "Help": "To Play Hangman Duel",
-            "Note": "Players take turns guessing letters of a hidden word. A right letter scores and keeps your turn. "
+            "Note": "Before starting the host sets the allowed wrong guesses, word length, what a wrong guess does to the turn and who goes first. A right letter scores per occurrence. The game ends when the word is found or the wrong guesses run out; the higher score wins."
                     "The game ends when the word is found or after 7 wrong guesses; the higher score wins."
         }
     }
@@ -30,11 +30,17 @@ STRINGS = {
 }
 
 STORE = Store("HANGMAN_GAMES")
-MAX_WRONG = 7
-WORDS = ["PYTHON", "TELEGRAM", "RAILWAY", "KEYBOARD", "ROCKET", "PLANET", "GUITAR", "CASTLE", "DRAGON", "JUNGLE",
+WORDS = ["CODE", "BIRD", "MOON", "FISH", "TREE", "RAIN", "GAME", "STAR", "CLOUD", "RIVER", "HOUSE", "TIGER", "MUSIC", "PIZZA",
+         "BEACH", "STORM", "PYTHON", "TELEGRAM", "RAILWAY", "KEYBOARD", "ROCKET", "PLANET", "GUITAR", "CASTLE", "DRAGON", "JUNGLE",
          "MONKEY", "PUZZLE", "WINDOW", "BRIDGE", "SILVER", "THUNDER", "CAMERA", "BOTTLE", "FOREST", "ISLAND",
-         "MIRROR", "ORANGE", "PIRATE", "SUMMER", "TUNNEL", "VOLCANO", "WIZARD", "GALAXY", "HOCKEY", "LANTERN"]
+         "MIRROR", "ORANGE", "PIRATE", "SUMMER", "TUNNEL", "VOLCANO", "WIZARD", "GALAXY", "HOCKEY", "LANTERN",
+         "ADVENTURE", "CHOCOLATE", "ELEPHANT", "MOUNTAIN", "NOTEBOOK", "UNIVERSE", "BUTTERFLY", "KEYBOARDS"]
+LENGTHS = {"Any": (1, 99), "Short": (1, 5), "Medium": (6, 7), "Long": (8, 99)}
 STAGES = ["", "😐", "😕", "😟", "😨", "😰", "😱", "💀"]
+
+
+def stage(wrong, maxwrong):
+    return STAGES[min(len(STAGES) - 1, round(wrong * (len(STAGES) - 1) / maxwrong))]
 
 
 def score(game):
@@ -54,8 +60,8 @@ def keyboard(game_id, game):
 
 def render(game):
     wrong = len([c for c in game["guessed"] if c not in game["word"]])
-    return client.getstrings(STRINGS)["board"].format(score(game), masked(game), wrong, MAX_WRONG,
-                                                     STAGES[wrong], mention(game["turn"]))
+    return client.getstrings(STRINGS)["board"].format(score(game), masked(game), wrong, game["settings"]["maxwrong"],
+                                                     stage(wrong, int(game["settings"]["maxwrong"])), mention(game["turn"]))
 
 
 @client.Command(command="GMHang")
@@ -70,29 +76,27 @@ async def hanggame(event):
 async def inlinehang(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "word": random.choice(WORDS), "guessed": [],
-                      "score": {}, "turn": event.sender_id, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"word": "", "guessed": [], "score": {}, "turn": None})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"HangJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Hangman Duel 🔤",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Hangman Duel 🔤")])
 
 
-@client.Callback(data=r"HangJoin\:(.*)", onlysubs=False)
-async def joinhang(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def starthang(event, games, game_id, game):
+    low, high = LENGTHS[game["settings"]["length"]]
+    pool = [w for w in WORDS if low <= len(w) <= high] or WORDS
+    game["word"] = random.choice(pool)
     game["score"] = {str(game["player1"]): 0, str(game["player2"]): 0}
+    game["turn"] = first_player(game)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))
+
+
+LOBBY = Lobby("Hang", "Hangman Duel", "🔤", [
+    ("maxwrong", "Max Wrong Guesses", [7, 4, 5, 6, 8, 10]),
+    ("length", "Word Length", list(LENGTHS)),
+    ("onwrong", "On Wrong Guess", ["Pass Turn", "Keep Turn"]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, starthang)
 
 
 @client.Callback(data=r"HangGuess\:(.*)\:([A-Z])", onlysubs=False)
@@ -114,11 +118,11 @@ async def guesshang(event):
     hits = game["word"].count(letter)
     if hits:
         game["score"][str(event.sender_id)] += hits
-    else:
+    elif game["settings"]["onwrong"] == "Pass Turn":
         game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     wrong = len([c for c in game["guessed"] if c not in game["word"]])
     found = all(c in game["guessed"] for c in game["word"])
-    if found or wrong >= MAX_WRONG:
+    if found or wrong >= int(game["settings"]["maxwrong"]):
         games.pop(game_id, None)
         STORE.save(games)
         s1, s2 = game["score"][str(game["player1"])], game["score"][str(game["player2"])]
