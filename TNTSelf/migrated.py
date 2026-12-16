@@ -35,6 +35,7 @@ MIGRATED_PLUGINS = [
     "CopyProfile",
     "ExtractAudio",
     "GetStories",
+    "CommonChats",
     "AiImage",
     "Searcher",
     "CleanMedias",

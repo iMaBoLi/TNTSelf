@@ -131,7 +131,7 @@ CATEGORY_SEEDS = {
                "Channel Sign"],
     "Private": ["MutePv", "Pv Mute", "LockPv", "Anti Spam", "Filter Pv", "Filter Media Pv", "Media Save", "Timer Save", "Clean Medias",
                 "Monshi Pv", "Offline Monshi"],
-    "Users": ["User Info", "Get Profiles", "Get Stories"],
+    "Users": ["User Info", "Get Profiles", "Get Stories", "Common Chats"],
 }
 CATEGORY_ICONS = {
     "Setting": "⚙️", "Manage": "📊", "Tools": "🛠", "Practical": "🔧", "Usage": "🌐",
