@@ -1,6 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
-from TNTSelf.functions.gametools import Store, mention
+from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMines": {
             "Help": "To Play Mines Duel",
-            "Note": "5x5 board with 6 hidden mines. Players open cells in turn; whoever opens a mine loses."
+            "Note": "Before starting the host sets the grid size, number of mines and who goes first. Players take turns opening cells; whoever opens a mine loses."
         }
     }
 }
@@ -29,15 +29,21 @@ STRINGS = {
 }
 
 STORE = Store("MINES_GAMES")
-SIZE, MINES = 5, 6
+
+
+def dims(game):
+    size = int(game["settings"]["size"])
+    return size, min(int(game["settings"]["mines"]), size * size - 2)
+
 
 
 def keyboard(game_id, game, reveal=False):
     rows = []
-    for r in range(SIZE):
+    size, _ = dims(game)
+    for r in range(size):
         row = []
-        for c in range(SIZE):
-            i = r * SIZE + c
+        for c in range(size):
+            i = r * size + c
             if i in game["opened"]:
                 label = "🟩"
             elif reveal and i in game["mines"]:
@@ -50,9 +56,10 @@ def keyboard(game_id, game, reveal=False):
 
 
 def render(game):
+    size, mines = dims(game)
     return client.getstrings(STRINGS)["board"].format(
         mention(game["player1"]), mention(game["player2"]),
-        SIZE * SIZE - MINES - len(game["opened"]), mention(game["turn"]))
+        size * size - mines - len(game["opened"]), mention(game["turn"]))
 
 
 @client.Command(command="GMMines")
@@ -67,28 +74,24 @@ async def minesgame(event):
 async def inlinemines(event):
     game_id = secrets.token_hex(nbytes=5)
     games = STORE.load()
-    games[game_id] = {"player1": event.sender_id, "player2": None, "mines": random.sample(range(SIZE * SIZE), MINES),
-                      "opened": [], "turn": event.sender_id, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"mines": [], "opened": [], "turn": None})
     STORE.save(games)
-    buttons = [[Button.inline("• Join Game •", f"MineJoin:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - Mines Duel 💣",
-                                              text=client.getstrings(STRINGS)["creategame"], buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - Mines Duel 💣")])
 
 
-@client.Callback(data=r"MineJoin\:(.*)", onlysubs=False)
-async def joinmines(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = STORE.load()
-    game = games.get(game_id)
-    if not game:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
+async def startmines(event, games, game_id, game):
+    size, mines = dims(game)
+    game["mines"] = random.sample(range(size * size), mines)
+    game["turn"] = first_player(game)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))
+
+
+LOBBY = Lobby("Mine", "Mines Duel", "💣", [
+    ("size", "Grid Size", [5, 3, 4, 6, 7, 8]),
+    ("mines", "Mines", [6, 2, 3, 4, 5, 8, 10, 12, 15]),
+    FIRST_MOVE,
+], STORE.load, STORE.save, startmines)
 
 
 @client.Callback(data=r"MineOpen\:(.*)\:(\d+)", onlysubs=False)
@@ -113,7 +116,8 @@ async def openmines(event):
         return await event.edit(text=strings["lose"].format(mention(event.sender_id), mention(other)),
                                 buttons=keyboard(game_id, game, reveal=True))
     game["opened"].append(index)
-    if len(game["opened"]) >= SIZE * SIZE - MINES:
+    size, mines = dims(game)
+    if len(game["opened"]) >= size * size - mines:
         games.pop(game_id, None)
         STORE.save(games)
         return await event.edit(text=strings["clear"], buttons=keyboard(game_id, game, reveal=True))
