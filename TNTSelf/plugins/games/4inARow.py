@@ -1,5 +1,6 @@
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.gametools import Lobby, FIRST_MOVE, first_player
 import random
 import secrets
 import time
@@ -30,8 +31,6 @@ STRINGS = {
     "turngame": "`{STR} Next Move . . .`\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n**{STR} Moves:** `{}`\n\n{}",
 }
 
-ROWS = 8
-COLS = 8
 EMPTY = "⚪"
 KEY = "4IROW_GAMES"
 MAX_AGE = 6 * 3600
@@ -51,16 +50,17 @@ def save_games(event, games):
     client.DB.set_key(KEY, games)
 
 
-def create_empty_board():
-    return [[EMPTY for _ in range(COLS)] for _ in range(ROWS)]
+def create_empty_board(rows, cols):
+    return [[EMPTY for _ in range(cols)] for _ in range(rows)]
 
 
 def display_board(board, marks=None, last=None):
-    """Text board. `marks` are winning cells (✅ prefix replaced by ⭐), `last` is the last drop."""
+    """Text board. `marks` are winning cells (replaced by a star), `last` is the last drop."""
+    rows, cols = len(board), len(board[0])
     lines = []
-    for row in range(ROWS):
+    for row in range(rows):
         cells = []
-        for col in range(COLS):
+        for col in range(cols):
             cell = board[row][col]
             if marks and (row, col) in marks:
                 cell = "⭐"
@@ -68,31 +68,32 @@ def display_board(board, marks=None, last=None):
                 cell = "🟣" if cell == "🔵" else "🟠" if cell == "🔴" else cell
             cells.append(cell)
         lines.append("".join(cells))
-    footer = "".join(str(col + 1) + "\u20e3" for col in range(COLS))
+    footer = "".join(str(col + 1) + "\u20e3" if col < 9 else "🔟" for col in range(cols))
     return "\n".join(lines + [footer])
 
 
-def create_board_buttons(game_id):
+def create_board_buttons(game_id, cols):
     buttons = []
-    for col in range(COLS):
+    for col in range(cols):
         sname = str(client.functions.create_font((col + 1), 3))
         buttons.append(Button.inline(sname, f"Drop4inarow:{game_id}:{col}"))
     return [buttons, [Button.inline("🏳️ Resign", f"Resign4inarow:{game_id}")]]
 
 
-def find_win(board, piece):
-    """The four winning cells for `piece`, or None."""
-    for row in range(ROWS):
-        for col in range(COLS):
+def find_win(board, piece, need=4):
+    """The winning cells for `piece`, or None."""
+    rows, cols = len(board), len(board[0])
+    for row in range(rows):
+        for col in range(cols):
             for dr, dc in ((0, 1), (1, 0), (1, 1), (-1, 1)):
-                cells = [(row + dr * i, col + dc * i) for i in range(4)]
-                if all(0 <= r < ROWS and 0 <= c < COLS and board[r][c] == piece for r, c in cells):
+                cells = [(row + dr * i, col + dc * i) for i in range(need)]
+                if all(0 <= r < rows and 0 <= c < cols and board[r][c] == piece for r, c in cells):
                     return cells
     return None
 
 
-def check_winner(board, piece):
-    return find_win(board, piece) is not None
+def check_winner(board, piece, need=4):
+    return find_win(board, piece, need) is not None
 
 
 @client.Command(command="GM4inARow")
@@ -107,32 +108,29 @@ async def get4inarowgame(event):
 async def inpine4inarow(event):
     game_id = secrets.token_hex(nbytes=5)
     games = load_games(event)
-    games[game_id] = {"player1": event.sender_id, "player2": None, "board": create_empty_board(), "turn": None,
-                      "moves": 0, "created": time.time()}
+    games[game_id] = LOBBY.new(event, {"board": None, "turn": None, "moves": 0})
     save_games(event, games)
-    text = client.getstrings(STRINGS)["creategame"]
-    buttons = [[Button.inline("• Join Game •", f"Join4inarowGame:{game_id}")]]
-    await event.answer([event.builder.article("TNTSelf - 4 In A Row Game 🎮", text=text, buttons=buttons)])
+    await event.answer([LOBBY.article(event, game_id, games[game_id], "TNTSelf - 4 In A Row Game 🎮")])
 
 
-@client.Callback(data=r"Join4inarowGame\:(.*)", onlysubs=False)
-async def join4inarowgame(event):
-    game_id = event.data_match.group(1).decode("utf-8")
-    games = load_games(event)
-    if game_id not in games:
-        return await event.edit(client.getstrings(STRINGS)["notgame"])
-    game = games[game_id]
-    if game["player2"] is not None:
-        return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
-    if event.sender_id == game["player1"]:
-        return await event.answer(client.getstrings(STRINGS)["playself"], alert=True)
-    game["player2"] = event.sender_id
-    game["turn"] = random.choice([game["player1"], game["player2"]])
+async def start4inarow(event, games, game_id, game):
+    rows, cols = int(game["settings"]["rows"]), int(game["settings"]["cols"])
+    game["board"] = create_empty_board(rows, cols)
+    game["turn"] = first_player(game)
     game["players"] = {str(game["player1"]): "🔵", str(game["player2"]): "🔴"}
     save_games(event, games)
     text = client.getstrings(STRINGS)["startgame"].format(mention(game["player1"]), mention(game["player2"]), mention(game["turn"]),
                                                           game["players"][str(game["turn"])], display_board(game["board"]))
-    await event.edit(text=text, buttons=create_board_buttons(game_id))
+    text += f"\n\n**{client.STR} Connect:** `{game['settings']['connect']}`"
+    await event.edit(text=text, buttons=create_board_buttons(game_id, cols))
+
+
+LOBBY = Lobby("FourRow", "4-In-A-Row", "🎮", [
+    ("rows", "Rows", [8, 4, 5, 6, 7, 9, 10]),
+    ("cols", "Columns", [8, 4, 5, 6, 7]),
+    ("connect", "Connect", [4, 3, 5]),
+    FIRST_MOVE,
+], lambda: load_games(None), lambda games: save_games(None, games), start4inarow)
 
 
 @client.Callback(data=r"Drop4inarow\:(.*)\:(.*)", onlysubs=False)
@@ -148,21 +146,23 @@ async def drop4inarow(event):
         return await event.answer(client.getstrings(STRINGS)["notplayer"], alert=True)
     if player_id != str(game["turn"]):
         return await event.answer(client.getstrings(STRINGS)["notturn"], alert=True)
-    if not 0 <= col < COLS:
+    rows, cols = len(game["board"]), len(game["board"][0])
+    need = int(game["settings"]["connect"])
+    if not 0 <= col < cols:
         return await event.answer(client.getstrings(STRINGS)["fullcol"], alert=True)
-    for row in range(ROWS - 1, -1, -1):
+    for row in range(rows - 1, -1, -1):
         if game["board"][row][col] != EMPTY:
             continue
         piece = game["players"][player_id]
         game["board"][row][col] = piece
         game["moves"] += 1
-        win = find_win(game["board"], piece)
+        win = find_win(game["board"], piece, need)
         if win:
             games.pop(game_id, None)
             save_games(event, games)
             text = client.getstrings(STRINGS)["wingame"].format(mention(event.sender_id), piece, display_board(game["board"], marks=win))
             return await event.edit(text=text, buttons=None)
-        if game["moves"] == ROWS * COLS:
+        if game["moves"] == rows * cols:
             games.pop(game_id, None)
             save_games(event, games)
             return await event.edit(client.getstrings(STRINGS)["drawgame"].format(display_board(game["board"])), buttons=None)
@@ -170,7 +170,7 @@ async def drop4inarow(event):
         save_games(event, games)
         text = client.getstrings(STRINGS)["turngame"].format(mention(game["turn"]), game["players"][str(game["turn"])], game["moves"],
                                                              display_board(game["board"], last=(row, col)))
-        return await event.edit(text=text, buttons=create_board_buttons(game_id))
+        return await event.edit(text=text, buttons=create_board_buttons(game_id, cols))
     await event.answer(client.getstrings(STRINGS)["fullcol"], alert=True)
 
 
