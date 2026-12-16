@@ -1,0 +1,138 @@
+import datetime
+import re
+
+from TNTSelf import client
+from .TronCheck import valid_address, hex_to_base58
+
+__NAME__ = "Wallet Check"
+__INFO__ = {
+    "Help": "To Check Balance And Last 10 Transactions Of A Tron Or TON Wallet!",
+    "Commands": {
+        "{CMD}TronWallet <Address>": {
+            "Help": "To Get TRX Balance And The Last 10 Transactions Of A Tron Wallet",
+            "Input": {"<Address>": "Tron wallet address starting with T"}
+        },
+        "{CMD}TronTokenTxs <Address>": {
+            "Help": "To Get The Last 10 TRC20 Token Transfers Of A Tron Wallet ( Like USDT )",
+            "Input": {"<Address>": "Tron wallet address starting with T"}
+        },
+        "{CMD}TonWallet <Address>": {
+            "Help": "To Get TON Balance And The Last 10 Transactions Of A TON Wallet",
+            "Input": {"<Address>": "TON wallet address ( EQ..., UQ... Or Raw 0:... )"}
+        }
+    }
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "tron": "**{STR} Tron Wallet:** `{}`\n**{STR} Balance:** `{}` TRX\n\n**{STR} Last {} Transactions:**\n{}",
+    "tokens": "**{STR} Last {} TRC20 Transfers Of** `{}`**:**\n\n{}",
+    "ton": "**{STR} TON Wallet:** `{}`\n**{STR} Balance:** `{}` TON\n**{STR} State:** `{}`\n\n**{STR} Last {} Transactions:**\n{}",
+    "notx": "No transactions found.",
+    "badaddr": "❌ Please provide a valid `{}`.",
+    "error": "❌ Request failed: `{}`",
+}
+
+TRON_API = "https://api.trongrid.io/v1"
+TON_API = "https://toncenter.com/api/v2"
+LIMIT = 10
+
+
+def when(ms):
+    if not ms:
+        return "?"
+    return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
+
+
+def short(address):
+    address = str(address or "-")
+    return address if len(address) <= 14 else f"{address[:6]}…{address[-5:]}"
+
+
+def tron_row(number, tx, wallet):
+    contract = (tx.get("raw_data", {}).get("contract") or [{}])[0]
+    kind = contract.get("type", "?")
+    value = contract.get("parameter", {}).get("value", {})
+    status = (tx.get("ret") or [{}])[0].get("contractRet", "?")
+    mark = "✅" if status == "SUCCESS" else "❌"
+    line = f"**{number}.** {mark} `{kind.replace('Contract', '')}` · {when(tx.get('block_timestamp'))}"
+    if "amount" in value and value.get("owner_address"):
+        sender = hex_to_base58(value["owner_address"])
+        target = hex_to_base58(value["to_address"]) if value.get("to_address") else "-"
+        direction = "📤 Out" if sender == wallet else "📥 In"
+        line += f"\n    {direction} `{value['amount'] / 1_000_000:,.6f}` TRX · {short(target if sender == wallet else sender)}"
+    line += f"\n    `{tx.get('txID', '')[:16]}…`"
+    return line
+
+
+@client.Command(command=r"TronWallet (\S+)")
+async def tronwallet(event):
+    await event.edit(client.STRINGS["wait"])
+    strings = client.getstrings(STRINGS)
+    address = event.pattern_match.group(1).strip()
+    if not valid_address(address):
+        return await event.edit(strings["badaddr"].format("Tron Address"))
+    try:
+        account = await client.functions.request(f"{TRON_API}/accounts/{address}", re_json=True)
+        txs = await client.functions.request(
+            f"{TRON_API}/accounts/{address}/transactions?limit={LIMIT}&order_by=block_timestamp,desc", re_json=True)
+    except Exception as exc:
+        return await event.edit(strings["error"].format(type(exc).__name__))
+    data = account.get("data") or []
+    balance = data[0].get("balance", 0) / 1_000_000 if data else 0
+    rows = [tron_row(i, tx, address) for i, tx in enumerate((txs.get("data") or [])[:LIMIT], 1)]
+    await event.edit(strings["tron"].format(address, f"{balance:,.6f}", LIMIT, "\n".join(rows) or strings["notx"]))
+
+
+@client.Command(command=r"TronTokenTxs (\S+)")
+async def trontokentxs(event):
+    await event.edit(client.STRINGS["wait"])
+    strings = client.getstrings(STRINGS)
+    address = event.pattern_match.group(1).strip()
+    if not valid_address(address):
+        return await event.edit(strings["badaddr"].format("Tron Address"))
+    try:
+        res = await client.functions.request(
+            f"{TRON_API}/accounts/{address}/transactions/trc20?limit={LIMIT}&order_by=block_timestamp,desc", re_json=True)
+    except Exception as exc:
+        return await event.edit(strings["error"].format(type(exc).__name__))
+    rows = []
+    for i, tx in enumerate((res.get("data") or [])[:LIMIT], 1):
+        info = tx.get("token_info") or {}
+        amount = int(tx.get("value", 0)) / (10 ** int(info.get("decimals", 0) or 0))
+        outgoing = tx.get("from") == address
+        rows.append(f"**{i}.** {'📤 Out' if outgoing else '📥 In'} `{amount:,.4f}` {info.get('symbol', '?')} · {when(tx.get('block_timestamp'))}"
+                    f"\n    {short(tx.get('to') if outgoing else tx.get('from'))} · `{str(tx.get('transaction_id', ''))[:16]}…`")
+    await event.edit(strings["tokens"].format(LIMIT, address, "\n".join(rows) or strings["notx"]))
+
+
+@client.Command(command=r"TonWallet (\S+)")
+async def tonwallet(event):
+    await event.edit(client.STRINGS["wait"])
+    strings = client.getstrings(STRINGS)
+    address = event.pattern_match.group(1).strip()
+    if not re.fullmatch(r"[A-Za-z0-9_\-+/=]{48}|-?\d:[0-9a-fA-F]{64}", address):
+        return await event.edit(strings["badaddr"].format("TON Address"))
+    try:
+        info = await client.functions.request(f"{TON_API}/getAddressInformation?address={address}", re_json=True)
+        txs = await client.functions.request(f"{TON_API}/getTransactions?address={address}&limit={LIMIT}", re_json=True)
+    except Exception as exc:
+        return await event.edit(strings["error"].format(type(exc).__name__))
+    if not info.get("ok"):
+        return await event.edit(strings["error"].format(str(info.get("error", "bad address"))[:100]))
+    result = info["result"]
+    balance = int(result.get("balance", 0)) / 1_000_000_000
+    rows = []
+    for i, tx in enumerate((txs.get("result") or [])[:LIMIT], 1):
+        incoming = tx.get("in_msg") or {}
+        outgoing = (tx.get("out_msgs") or [{}])[0] if tx.get("out_msgs") else {}
+        if incoming.get("source"):
+            direction, amount, peer = "📥 In", int(incoming.get("value", 0)), incoming.get("source")
+        elif outgoing:
+            direction, amount, peer = "📤 Out", sum(int(m.get("value", 0)) for m in tx["out_msgs"]), outgoing.get("destination")
+        else:
+            direction, amount, peer = "⚙️ Call", 0, "-"
+        fee = int(tx.get("fee", 0)) / 1_000_000_000
+        rows.append(f"**{i}.** {direction} `{amount / 1_000_000_000:,.4f}` TON · {when((tx.get('utime') or 0) * 1000)}"
+                    f"\n    {short(peer)} · fee `{fee:.4f}` · `{str(tx.get('transaction_id', {}).get('hash', ''))[:12]}…`")
+    await event.edit(strings["ton"].format(address, f"{balance:,.4f}", result.get("state", "?"), LIMIT, "\n".join(rows) or strings["notx"]))
