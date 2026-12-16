@@ -19,6 +19,7 @@ Rules for any AI agent working in this repo. Branch: `railway`. Push changes dir
 - `rtk gain` shows tokens saved.
 
 ## Workflow
+- When a request has several changes, push them step by step: one commit and one push to `railway` per change, in order, before starting the next. Never batch unrelated changes into one push.
 - Commits end with a blank line, then: `Co-authored-by: Railway <68434857+railway-app[bot]@users.noreply.github.com>`
 - Never commit secrets or tokens.
 
