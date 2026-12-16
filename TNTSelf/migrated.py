@@ -155,7 +155,7 @@ MIGRATED_PLUGINS = [
     "CustomBot",
     "Poker",
     "Gemini",
-    "CollagePhoto",
+    "Collage",
     "ColorPhoto",
     "CombinePhoto",
     "ConvertPhoto",

@@ -3,7 +3,7 @@ import asyncio
 from PIL import Image, ImageOps
 import secrets
 
-from .CollagePhoto import collect_photos, cleanup
+from .Collage import collect_photos, cleanup
 
 __NAME__ = "Combine Photo"
 __INFO__ = {
