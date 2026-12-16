@@ -81,6 +81,11 @@ def _parse_mode(value, default=None):
         return default
     if value is False or value == "":
         return enums.ParseMode.DISABLED
+    if isinstance(value, str):
+        mode = {"html": enums.ParseMode.HTML, "md": enums.ParseMode.MARKDOWN,
+                "markdown": enums.ParseMode.MARKDOWN}.get(value.lower())
+        if mode is not None:
+            return mode
     return value
 
 
