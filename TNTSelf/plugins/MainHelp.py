@@ -64,13 +64,11 @@ STRINGS = {
     "search": "🔍 Search",
     "favorites": "⭐ Favorites",
     "stats": "📈 Statistics",
-    "new": "🆕 Newly upgraded",
     "fav_add": "⭐ Add to favorites",
     "fav_del": "💔 Remove favorite",
     "fav_empty": "No favorites yet. Open a plugin and tap ⭐.",
     "fav_title": "⭐ **Your favorites**",
     "stats_title": "📈 **Help statistics**",
-    "new_title": "🆕 **Recently upgraded plugins**",
     "tip": "💡 Tip:",
     "fav_added": "Added to favorites",
     "fav_removed": "Removed from favorites",
@@ -81,8 +79,7 @@ STRINGS = {
     "inline_none": "No results",
     "home_title": "TNT SELF · HELP CENTER",
     "welcome": "Welcome",
-    "browse": "Browse a category, search, or jump to a recent plugin.",
-    "recent": "🕘 Recent",
+    "browse": "Browse a category, search, or open your favorites.",
     "categories": "Categories",
     "command_n": "commands",
     "cmd_lookup": "Command match",
@@ -99,7 +96,6 @@ __INFO__ = {
         "{CMD}Help <Name>": {"Help": STRINGS["meta_plugin"]},
         "{CMD}Help search <Query>": {"Help": STRINGS["meta_search"]},
         "{CMD}Help stats": {"Help": "Show plugin/command statistics and a tip."},
-        "{CMD}Help new": {"Help": "List recently upgraded plugins."},
         "{CMD}Help favs": {"Help": "Show your favorite plugins (⭐ inside plugin pages)."},
         "{CMD}Help categories": {"Help": STRINGS["meta_categories"]},
     },
@@ -166,7 +162,6 @@ def _category_label(category):
 
 
 
-RECENT = ["Football", "Market Prices", "Photo Lab", "Filter Video", "Image Slicer", "Help", "Panel", "Manage"]
 TIPS = ["Use .Help search <word> to find any command quickly.", "Tap ⭐ inside a plugin page to pin it to your favorites.",
            "Use .SPPreview on a photo to see every filter at once.", "Use .SFoot PL to open a league directly.",
            "Use .SGoldCalc 10 18 to value 10 grams of 18K gold."]
@@ -284,7 +279,6 @@ THEMES = {
     "minimal": ("·", "─────────────────────"), "neon": ("⚡", "╍╍╍╍╍╍╍╍╍╍╍╍╍╍"), "nature": ("🌿", "∼∼∼∼∼∼∼∼∼∼∼∼∼∼"),
 }
 COMMANDS_PER_PAGE = 4
-RECENT_LIMIT = 5
 
 
 def _theme(event):
@@ -298,24 +292,6 @@ def _theme(event):
 def _card(event, title):
     deco, line = _theme(event)
     return f"╭{line}╮\n      {deco} **{title}** {deco}\n╰{line}╯"
-
-def _recent(event):
-    db = _favdb(event)
-    try:
-        values = db.get_key("HELP_RECENT") if db else []
-    except Exception:
-        values = []
-    return [v for v in (values or []) if isinstance(v, str) and v in client.HELP]
-
-def _push_recent(event, plugin):
-    db = _favdb(event)
-    if not db:
-        return
-    values = [plugin] + [v for v in _recent(event) if v != plugin]
-    try:
-        db.set_key("HELP_RECENT", values[:RECENT_LIMIT])
-    except Exception:
-        pass
 
 def _one_line(info, limit=58):
     text = _meta(info, "Help") if isinstance(info, dict) else ""
@@ -353,9 +329,6 @@ def _home_text(event, categories):
              f"🧩 **{_t('total_plugins')}:** {_plugin_count(categories)}   ⌨️ **{_t('total_commands')}:** {_command_count()}",
              f"🗂 **{_t('total_categories')}:** {len(categories)}   🔑 **{_t('prefix')}:** `{client.CMD}`",
              "", line, _t("browse")]
-    recent = _recent(event)[:3]
-    if recent:
-        lines += ["", "**" + _t("recent") + "**  " + " · ".join(f"`{name}`" for name in recent)]
     return "\n".join(lines)
 
 def _home_buttons(event, categories):
@@ -365,14 +338,11 @@ def _home_buttons(event, categories):
         entries.append((text, Button.inline(text, data=f"GetCategory:{category}:1")))
     entries.sort(key=lambda item: len(item[0]))
     rows = _pack([b for _, b in entries], [t for t, _ in entries], budget=46)
-    recent = _recent(event)[:2]
-    if recent:
-        rows.insert(0, [Button.inline("🕘 " + name[:24], data=f"GetHelp:{name}:{_category_for(name, categories)}:1") for name in recent])
     close = _t("close")
     rows.append([Button.inline(_t("all_commands"), data="GetCommands:1")])
     rows.append([Button.switch_inline(_t("search"), query="HelpSearch ", same_peer=True),
                  Button.inline(_t("favorites"), data="HelpFavs")])
-    rows.append([Button.inline(_t("new"), data="HelpNew"), Button.inline(_t("stats"), data="HelpStats")])
+    rows.append([Button.inline(_t("stats"), data="HelpStats")])
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
@@ -502,9 +472,6 @@ async def help(event):
     if query:
         if query.casefold() in ("stats", "statistics"):
             return await event.edit(_stats_text(_category_data()))
-        if query.casefold() in ("new", "recent"):
-            names = [n for n in RECENT if n in client.HELP]
-            return await event.edit(_t("new_title") + "\n\n" + "\n".join(f"• **{n}** — {_meta(client.HELP[n], 'Help')[:90]}" for n in names))
         if query.casefold() in ("favs", "favorites", "fav"):
             favs = _favorites(event)
             return await event.edit(_t("fav_title") + "\n\n" + ("\n".join(f"• **{n}**" for n in favs) if favs else _t("fav_empty")))
@@ -599,7 +566,6 @@ async def getplugin(event):
     categories = _category_data()
     if plugin not in client.HELP:
         return await event.answer(_t("plugin_help_missing"), show_alert=True)
-    _push_recent(event, plugin)
     text, page, total = _plugin_page(plugin, categories, 1, event)
     await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
 
@@ -672,11 +638,6 @@ async def help_favorites(event):
     favs = _favorites(event)
     text = _t("fav_title") + ("" if favs else "\n\n" + _t("fav_empty"))
     await event.edit(text=text, buttons=_list_buttons(favs, _category_data()))
-
-@client.Callback(data=r"^HelpNew$")
-async def help_new(event):
-    names = [n for n in RECENT if n in client.HELP]
-    await event.edit(text=_t("new_title"), buttons=_list_buttons(names, _category_data()))
 
 @client.Callback(data=r"^HelpStats$")
 async def help_stats(event):
