@@ -83,6 +83,7 @@ MIGRATED_PLUGINS = [
     "Instagram",
     "Football",
     "YouTube",
+    "XPost",
     "4inARow",
     "Chess",
     "Doz",
