@@ -110,7 +110,7 @@ CATEGORY_SEEDS = {
     "Practical": ["Action", "Copy Action", "Edit Modes", "Anti Forward", "Anti Edit", "Auto Edit", "Smart Edit",
                   "Auto Delete", "Auto Translate", "Get Content", "Reaction", "Repeat", "Replace", "Emoji", "Sign",
                   "Poker", "Delete Msg", "Clean Between"],
-    "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Convert Date", "Unix Time", "Fake Data",
+    "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Convert Date", "Unix Time", "Fake Data", "Fake Location",
               "Gemini", "Ai Image", "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
               "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len"],
     "Usage": ["Youtube", "Instagram", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
