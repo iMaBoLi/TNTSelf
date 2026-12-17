@@ -164,16 +164,25 @@ def panel(job, token):
                                                       yn(o["shadow"]), o["bg"], o["out"])
     mark = lambda ok, label: f"✅ {label}" if ok else label
     btn = lambda ok, label, field, value: Button.inline(mark(ok, label), f"RPSet:{token}:{field}:{value}")
+    sep = lambda: [Button.inline("──────────", f"RPSet:{token}:noop:x")]
     rows = [[btn(o["shape"] == v, SHAPE_ICONS[v], "shape", v) for v in SHAPES[i:i + 2]] for i in range(0, len(SHAPES), 2)]
+    rows.append(sep())
     rows.append([btn(o["zoom"] == v, f"🔍 {v}%", "zoom", v) for v in ZOOMS])
+    rows.append(sep())
     rows.append([btn(o["rotate"] == v, f"🔄 {v}°", "rotate", v) for v in ROTATES])
+    rows.append(sep())
     rows.append([btn(o["border"] == v, f"▭ {v}", "border", v) for v in BORDERS])
+    rows.append(sep())
     rows.append([btn(o["bcolor"] == v, icon, "bcolor", v) for v, icon in COLORS.items()])
+    rows.append(sep())
     rows.append([btn(o["bg"] == v, label, "bg", v) for v, label in BACKGROUNDS.items()])
+    rows.append(sep())
     rows.append([btn(o["out"] == v, label, "out", v) for v, label in OUTPUTS.items()])
+    rows.append(sep())
     rows.append([Button.inline(f"🌓 Shadow: {yn(o['shadow'])}", f"RPSet:{token}:shadow:x"),
                  Button.inline(f"↔️ Flip: {yn(o['flip'])}", f"RPSet:{token}:flip:x"),
                  Button.inline("♻️ Reset", f"RPSet:{token}:reset:x")])
+    rows.append(sep())
     rows.append([Button.inline("✅ Create", f"RPApply:{token}"), Button.inline("❌ Cancel", f"RPCancel:{token}")])
     return body, rows
 
