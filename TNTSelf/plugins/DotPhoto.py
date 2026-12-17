@@ -165,17 +165,24 @@ def panel(job, token):
                                                       yn(o["color"]), yn(o["invert"]), yn(o["file"]))
     mark = lambda ok, label: f"✅ {label}" if ok else label
     btn = lambda ok, label, field, value: Button.inline(mark(ok, label), f"DPSet:{token}:{field}:{value}")
+    sep = lambda: [Button.inline("──────────", f"DPSet:{token}:noop:x")]
     shapes = list(SHAPES)
     rows = [[btn(o["shape"] == v, SHAPE_ICONS[v], "shape", v) for v in shapes[i:i + 3]] for i in range(0, len(shapes), 3)]
+    rows.append(sep())
     rows.append([btn(o["size"] == v, str(v), "size", v) for v in SIZE_VALUES[:4]])
     rows.append([btn(o["size"] == v, str(v), "size", v) for v in SIZE_VALUES[4:]] +
                 [Button.inline("➖", f"DPSet:{token}:sizestep:-"), Button.inline("➕", f"DPSet:{token}:sizestep:+")])
+    rows.append(sep())
     rows.append([btn(int(o["angle"]) == v, f"{v}°", "angle", v) for v in ANGLES])
+    rows.append(sep())
     rows.append([btn(o["contrast"] == v, f"◐ {v}", "contrast", v) for v in CONTRASTS])
+    rows.append(sep())
     rows.append([btn(o["paper"] == v, PAPER_ICONS[v], "paper", v) for v in PAPERS])
+    rows.append(sep())
     rows.append([Button.inline(f"🎨 Color: {yn(o['color'])}", f"DPSet:{token}:color:x"),
                  Button.inline(f"🔄 Invert: {yn(o['invert'])}", f"DPSet:{token}:invert:x"),
                  Button.inline(f"📄 File: {yn(o['file'])}", f"DPSet:{token}:file:x")])
+    rows.append(sep())
     rows.append([Button.inline("🎲 Random", f"DPSet:{token}:random:x"), Button.inline("♻️ Reset", f"DPSet:{token}:reset:x")])
     rows.append([Button.inline("✅ Create", f"DPApply:{token}"), Button.inline("❌ Cancel", f"DPCancel:{token}")])
     return body, rows
