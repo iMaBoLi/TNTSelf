@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.compat import Button
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageOps
 import asyncio
 import math
@@ -9,10 +10,10 @@ import secrets
 
 __NAME__ = "Collage Studio"
 __INFO__ = {
-    "Help": "Professional photo collage maker: 9 layouts, backgrounds, rounded corners, borders, shadows and more.",
+    "Help": "Professional photo collage maker with a glass-button panel: 9 layouts, backgrounds, gaps, rounded corners, borders, shadows and more.",
     "Commands": {
         "{CMD}SCollage [Count] [Layout] [Options]": {
-            "Help": "Build a collage from the replied photo and the photos after it.",
+            "Help": "Open the glass-button collage panel for the replied photo and the photos after it, then press Create.",
             "Input": {
                 "[Count]": "Messages to scan after the reply (default 6, max 50)",
                 "[Layout]": "grid, mosaic, masonry, hero, polaroid, film, circle, heart, stack (default mosaic)",
@@ -22,7 +23,7 @@ __INFO__ = {
             "Reply": ["Photo"],
             "Note": "Example: SCollage 8 polaroid bg=blur   |   SCollage 12 grid cols=4 round=40 bg=#202030 shadow",
         },
-        "{CMD}SCollageLayouts": {"Help": "Show every layout and option."},
+        "{CMD}SCollageLayouts": {"Help": "Show every layout and option as text."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -33,6 +34,9 @@ STRINGS = {
     "createdcollage": "**{STR} Your Collage Is Ready!**\n\n**{STR} Photos:** ( `{}` )  **Layout:** ( `{}` )",
     "error": "**{STR} An error occurred while creating the collage: {}**",
     "nophotos": "**{STR} No Photos Found After The Replied Message!**",
+    "panel": "**{STR} Collage Studio**\n\n**{STR} Photos:** ( `{}` )  **Layout:** ( `{}` )\n**{STR} Background:** ( `{}` )  **Gap:** ( `{}` )  **Round:** ( `{}` )\n**{STR} Border:** ( `{}` )  **Columns:** ( `{}` )\n**{STR} Shadow:** ( `{}` )  **Shuffle:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose Your Settings, Then Press Create:**",
+    "expired": "This request has expired.",
+    "cancel": "**{STR} The Collage Request Was Cancelled!**",
     "toofew": "**{STR} At Least 2 Photos Are Needed!**",
     "layouts": (
         "**🖼 Collage Studio**\n\n"
@@ -369,28 +373,44 @@ def build(paths, output, opts):
         result.save(output, "JPEG", quality=92)
 
 
-async def run(event, opts):
-    token = secrets.token_hex(nbytes=5)
-    photos = []
-    output = event.client.PATH + f"Collage-{token}." + ("png" if opts["file"] else "jpg")
+KEY = "COLLAGE_JOBS"
+BGS = ["gradient", "blur", "dark", "white", "black", "pink", "skyblue", "gold"]
+BG_ICONS = {"gradient": "🌈", "blur": "🌫", "dark": "🌑", "white": "⬜", "black": "⬛", "pink": "🌸", "skyblue": "🌊", "gold": "🌟"}
+LAYOUT_ICONS = {"grid": "▦", "mosaic": "🧩", "masonry": "🧱", "hero": "👑", "polaroid": "📸", "film": "🎞",
+                "circle": "⚪", "heart": "❤️", "stack": "🗂"}
+GAPS, ROUNDS, BORDERS, COLS = ("a", "0", "8", "16", "32"), ("a", "0", "20", "40", "80"), ("0", "6", "14", "24"), ("a", "2", "3", "4", "5")
+
+
+def _label(value):
+    return "Auto" if value is None else str(value)
+
+
+def panel(job, token):
     strings = client.getstrings(STRINGS)
-    try:
-        await event.edit(strings["downphotos"])
-        photos = await collect_photos(event, opts["count"], token)
-        if not photos:
-            return await event.edit(strings["nophotos"])
-        if len(photos) < 2:
-            return await event.edit(strings["toofew"])
-        await event.edit(strings["creatingcollage"].format(len(photos), opts["layout"]))
-        await asyncio.to_thread(build, photos, output, opts)
-        caption = strings["createdcollage"].format(len(photos), opts["layout"])
-        await event.client.send_file(event.chat_id, output, force_document=opts["file"], caption=caption)
-        await event.delete()
-    except Exception as exc:
-        client.LOGS.exception("Collage failed")
-        await event.edit(strings["error"].format(str(exc)[:80]))
-    finally:
-        cleanup(output, *photos)
+    o = job["opts"]
+    yn = lambda v: "On" if v else "Off"
+    body = strings["panel"].format(len(job["photos"]), o["layout"], o["bg"], _label(o["gap"]), _label(o["round"]),
+                                   o["border"], _label(o["cols"]), yn(o["shadow"]), yn(o["shuffle"]), yn(o["file"]))
+    mark = lambda ok, label: f"✅ {label}" if ok else label
+    btn = lambda ok, label, field, value: Button.inline(mark(ok, label), f"CLSet:{token}:{field}:{value}")
+    rows = []
+    for i in range(0, len(LAYOUTS), 3):
+        rows.append([btn(o["layout"] == l, f"{LAYOUT_ICONS[l]} {l.title()}", "layout", l) for l in LAYOUTS[i:i + 3]])
+    for i in range(0, len(BGS), 4):
+        rows.append([btn(o["bg"] == b, BG_ICONS[b], "bg", b) for b in BGS[i:i + 4]])
+    rows.append([btn(_label(o["gap"]) == ("Auto" if v == "a" else v), f"↔ {'Auto' if v == 'a' else v}", "gap", v) for v in GAPS])
+    rows.append([btn(_label(o["round"]) == ("Auto" if v == "a" else v), f"◜ {'Auto' if v == 'a' else v}", "round", v) for v in ROUNDS])
+    rows.append([btn(str(o["border"]) == v, f"🖼 {v}", "border", v) for v in BORDERS])
+    rows.append([btn(_label(o["cols"]) == ("Auto" if v == "a" else v), f"▥ {'Auto' if v == 'a' else v}", "cols", v) for v in COLS])
+    rows.append([Button.inline(f"🌓 Shadow: {yn(o['shadow'])}", f"CLSet:{token}:shadow:x"),
+                 Button.inline(f"🔀 Shuffle: {yn(o['shuffle'])}", f"CLSet:{token}:shuffle:x"),
+                 Button.inline(f"📄 File: {yn(o['file'])}", f"CLSet:{token}:file:x")])
+    rows.append([Button.inline("✅ Create", f"CLApply:{token}"), Button.inline("❌ Cancel", f"CLCancel:{token}")])
+    return body, rows
+
+
+def _num(value):
+    return None if value == "a" else int(value)
 
 
 @client.Command(command=r"SCollage(?: ([\s\S]*))?", limitCmd=300)
@@ -398,7 +418,97 @@ async def collagephoto(event):
     await event.edit(client.STRINGS["wait"])
     if reply := event.checkReply(["Photo"]):
         return await event.edit(reply)
-    await run(event, parse_args(event.pattern_match.group(1)))
+    opts = parse_args(event.pattern_match.group(1))
+    strings = client.getstrings(STRINGS)
+    token = secrets.token_hex(nbytes=5)
+    await event.edit(strings["downphotos"])
+    photos = await collect_photos(event, opts["count"], token)
+    if not photos:
+        return await event.edit(strings["nophotos"])
+    if len(photos) < 2:
+        cleanup(*photos)
+        return await event.edit(strings["toofew"])
+    jobs = event.client.DB.get_key(KEY) or {}
+    jobs[token] = {"photos": photos, "chatid": event.chat_id, "opts": opts, "reply_to": event.reply_message.id}
+    event.client.DB.set_key(KEY, jobs)
+    res = await event.client.inline_query(client.bot.me.username, f"Collage:{token}")
+    await res[0].click(event.chat_id, reply_to=event.reply_message.id)
+    await event.delete()
+
+
+@client.Inline(pattern=r"Collage\:(.*)")
+async def collage_inline(event):
+    token = event.pattern_match.group(1)
+    jobs = event.user.DB.get_key(KEY) or {}
+    if token not in jobs:
+        return
+    body, rows = panel(jobs[token], token)
+    await event.answer([event.builder.article("TNTSelf - Collage Studio", text=body, buttons=rows)])
+
+
+@client.Callback(data=r"CLSet\:(.*)\:(.*)\:(.*)")
+async def collage_set(event):
+    token, field, value = (event.data_match.group(i).decode("utf-8") for i in (1, 2, 3))
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.get(token)
+    if not job:
+        return await event.answer(client.getstrings(STRINGS)["expired"], alert=True)
+    o = job["opts"]
+    if field == "layout" and value in LAYOUTS:
+        o["layout"] = value
+    elif field == "bg" and value in BGS:
+        o["bg"] = value
+    elif field == "gap" and value in GAPS:
+        o["gap"] = _num(value)
+    elif field == "round" and value in ROUNDS:
+        o["round"] = _num(value)
+    elif field == "border" and value in BORDERS:
+        o["border"] = int(value)
+    elif field == "cols" and value in COLS:
+        o["cols"] = _num(value)
+    elif field in ("shadow", "shuffle", "file"):
+        o[field] = not o[field]
+    else:
+        return await event.answer()
+    event.user.DB.set_key(KEY, jobs)
+    body, rows = panel(job, token)
+    await event.edit(text=body, buttons=rows)
+
+
+@client.Callback(data=r"CLCancel\:(.*)")
+async def collage_cancel(event):
+    token = event.data_match.group(1).decode("utf-8")
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.pop(token, None)
+    if job:
+        cleanup(*job["photos"])
+        event.user.DB.set_key(KEY, jobs)
+    await event.edit(client.getstrings(STRINGS)["cancel"])
+
+
+@client.Callback(data=r"CLApply\:(.*)")
+async def collage_apply(event):
+    token = event.data_match.group(1).decode("utf-8")
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.pop(token, None)
+    strings = client.getstrings(STRINGS)
+    if not job:
+        return await event.answer(strings["expired"], alert=True)
+    event.user.DB.set_key(KEY, jobs)
+    opts = job["opts"]
+    output = event.client.PATH + f"Collage-{token}." + ("png" if opts["file"] else "jpg")
+    try:
+        await event.edit(strings["creatingcollage"].format(len(job["photos"]), opts["layout"]))
+        await asyncio.to_thread(build, job["photos"], output, opts)
+        caption = strings["createdcollage"].format(len(job["photos"]), opts["layout"])
+        await event.user.send_file(job["chatid"], output, force_document=opts["file"], caption=caption,
+                                   reply_to=job.get("reply_to"))
+        await event.delete()
+    except Exception as exc:
+        client.LOGS.exception("Collage failed")
+        await event.edit(strings["error"].format(str(exc)[:80]))
+    finally:
+        cleanup(output, *job["photos"])
 
 
 @client.Command(command="SCollageLayouts")
