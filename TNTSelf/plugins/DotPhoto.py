@@ -271,7 +271,7 @@ async def dotphoto_apply(event):
         return await event.answer(strings["expired"], alert=True)
     event.user.DB.set_key(KEY, jobs)
     opts = job["opts"]
-    output = event.client.PATH + f"DotPhoto-{token}.png"
+    output = event.user.PATH + f"DotPhoto-{token}.png"
     try:
         await event.edit(strings["working"])
         await asyncio.to_thread(_dots, job["file"], output, opts)

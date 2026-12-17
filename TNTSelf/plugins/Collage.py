@@ -502,7 +502,7 @@ async def collage_apply(event):
         return await event.answer(strings["expired"], alert=True)
     event.user.DB.set_key(KEY, jobs)
     opts = job["opts"]
-    output = event.client.PATH + f"Collage-{token}." + ("png" if opts["file"] else "jpg")
+    output = event.user.PATH + f"Collage-{token}." + ("png" if opts["file"] else "jpg")
     try:
         await event.edit(strings["creatingcollage"].format(len(job["photos"]), opts["layout"]))
         await asyncio.to_thread(build, job["photos"], output, opts)

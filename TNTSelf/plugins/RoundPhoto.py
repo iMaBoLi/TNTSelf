@@ -267,7 +267,7 @@ async def roundphoto_apply(event):
         return await event.answer(strings["expired"], alert=True)
     event.user.DB.set_key(KEY, jobs)
     opts = job["opts"]
-    output = event.client.PATH + f"RoundPhoto-{token}.{ext_of(opts['out'])}"
+    output = event.user.PATH + f"RoundPhoto-{token}.{ext_of(opts['out'])}"
     try:
         await event.edit(strings["working"])
         await asyncio.to_thread(render, job["file"], output, opts)

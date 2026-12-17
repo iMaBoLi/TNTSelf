@@ -560,7 +560,7 @@ async def photolab_apply(event):
     if not job["chain"]:
         return await event.answer("Tap at least one filter first.", alert=True)
     event.user.DB.set_key(KEY, jobs)
-    output = str(Path(event.client.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
+    output = str(Path(event.user.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
     chain, strength, source = list(job["chain"]), job["strength"], job["file"]
     try:
         await event.edit("🎨 Processing photo...")
