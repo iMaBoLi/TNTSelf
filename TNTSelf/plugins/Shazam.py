@@ -1,4 +1,4 @@
-import asyncio, os, re, secrets, shutil, time
+import asyncio, os, re, secrets, shutil, time, traceback
 from urllib.parse import quote
 
 import aiohttp
@@ -219,7 +219,10 @@ async def guard(event, coro):
     except ValueError as e:
         await event.edit(str(e))
     except Exception as e:
-        await event.edit(f"**❌ Shazam error:**\n`{_clean(e)[-400:]}`")
+        client.LOGS.exception("Shazam failed")
+        frames = traceback.extract_tb(e.__traceback__)
+        where = f"{os.path.basename(frames[-1].filename)}:{frames[-1].lineno} in {frames[-1].name}" if frames else "unknown"
+        await event.edit(f"**❌ Shazam error:**\n`{type(e).__name__}: {_clean(e)[-300:]}`\n\n**Where:** `{where}`")
 
 
 def _start(event, coro):
