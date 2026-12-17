@@ -113,7 +113,7 @@ CATEGORY_SEEDS = {
     "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Unzip", "Translate", "Time", "Convert Date", "Unix Time", "Fake Data", "Fake Location", "FakeMail",
               "Gemini", "Ai Image", "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
               "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len"],
-    "Usage": ["Youtube", "Instagram", "X Download", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
+    "Usage": ["Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info"],
     "Convert": ["Convert Video", "Gif Text", "Convert Photo", "Photo Lab", "Filter Video", "Collage Studio", "Combine Photo",
