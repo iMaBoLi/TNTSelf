@@ -115,6 +115,7 @@ MIGRATED_PLUGINS = [
     "CleanBetween",
     "ConvertDate",
     "UnixTime",
+    "FakeData",
     "CarPrice",
     "RandomProfile",
     "GifText",
