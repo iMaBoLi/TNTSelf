@@ -399,18 +399,24 @@ def panel(job, token):
                                    o["border"], _label(o["cols"]), yn(o["shadow"]), yn(o["shuffle"]), yn(o["file"]))
     mark = lambda ok, label: f"✅ {label}" if ok else label
     btn = lambda ok, label, field, value: Button.inline(mark(ok, label), f"CLSet:{token}:{field}:{value}")
+    sep = lambda: [Button.inline("──────────", f"CLNoop:{token}")]
     rows = []
     for i in range(0, len(LAYOUTS), 3):
         rows.append([btn(o["layout"] == l, f"{LAYOUT_ICONS[l]} {l.title()}", "layout", l) for l in LAYOUTS[i:i + 3]])
+    rows.append(sep())
     for i in range(0, len(BGS), 4):
         rows.append([btn(o["bg"] == b, BG_ICONS[b], "bg", b) for b in BGS[i:i + 4]])
+    rows.append(sep())
     rows.append([btn(_label(o["gap"]) == ("Auto" if v == "a" else v), f"↔ {'Auto' if v == 'a' else v}", "gap", v) for v in GAPS])
     rows.append([btn(_label(o["round"]) == ("Auto" if v == "a" else v), f"◜ {'Auto' if v == 'a' else v}", "round", v) for v in ROUNDS])
+    rows.append(sep())
     rows.append([btn(str(o["border"]) == v, f"🖼 {v}", "border", v) for v in BORDERS])
     rows.append([btn(_label(o["cols"]) == ("Auto" if v == "a" else v), f"▥ {'Auto' if v == 'a' else v}", "cols", v) for v in COLS])
+    rows.append(sep())
     rows.append([Button.inline(f"🌓 Shadow: {yn(o['shadow'])}", f"CLSet:{token}:shadow:x"),
                  Button.inline(f"🔀 Shuffle: {yn(o['shuffle'])}", f"CLSet:{token}:shuffle:x"),
                  Button.inline(f"📄 File: {yn(o['file'])}", f"CLSet:{token}:file:x")])
+    rows.append(sep())
     rows.append([Button.inline("✅ Create", f"CLApply:{token}"), Button.inline("❌ Cancel", f"CLCancel:{token}")])
     return body, rows
 
@@ -479,6 +485,11 @@ async def collage_set(event):
     event.user.DB.set_key(KEY, jobs)
     body, rows = panel(job, token)
     await event.edit(text=body, buttons=rows)
+
+
+@client.Callback(data=r"CLNoop\:(.*)")
+async def collage_noop(event):
+    await event.answer()
 
 
 @client.Callback(data=r"CLCancel\:(.*)")
