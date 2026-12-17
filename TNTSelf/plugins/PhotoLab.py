@@ -12,6 +12,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOp
 import pilgram
 
 from TNTSelf import client
+from TNTSelf.compat import Button
 
 __NAME__ = "Photo Lab"
 PILGRAM_FILTERS = {
@@ -254,8 +255,9 @@ FILTER_NAMES = "|".join(sorted((re.escape(k) for k in FILTERS), key=len, reverse
 
 CREATIVE = sorted(set(CUSTOM_FILTERS))
 __INFO__ = {
-    "Help": "Unified photo lab: Instagram presets, classic and creative effects with adjustable strength, preview sheet and random mode.",
+    "Help": "Unified photo lab: glass-button panel plus text commands for Instagram presets, classic and creative effects with adjustable strength, chains, preview sheet and random mode.",
     "Commands": {
+        "{CMD}SPLab": {"Help": "Open the glass-button Photo Lab panel: pick a group, tap filters to build a chain, set strength and press Apply.", "Reply": ["Photo"]},
         "{CMD}SP<Filter> [Strength]": {"Help": "Apply a filter to a replied photo. Optional strength 1-100 (default 100).", "Reply": ["Photo"], "Vars": sorted(FILTERS)},
         "{CMD}SF<Filter> [Strength]": {"Help": "Instagram preset shortcut (legacy compatible).", "Reply": ["Photo"], "Vars": sorted(PILGRAM_FILTERS)},
         "{CMD}SPFilters": {"Help": "Show all available photo filters."},
@@ -433,3 +435,148 @@ async def photolab_list(event):
              f"🧪 Creative ({len(CUSTOM_FILTERS)})", " · ".join(CREATIVE), "",
              "Example: SPClarendon · SPVintage 60 · SPChain vivid+grain · SPPreview creative"]
     await event.edit("\n".join(lines)[:3900])
+
+
+# ----------------------------------------------------------------- glass-button panel
+KEY = "PHOTOLAB_JOBS"
+PAGE_SIZE = 12
+STRENGTHS = (25, 50, 75, 100)
+GROUPS = {
+    "insta": ("📸 Insta", sorted(PILGRAM_FILTERS)),
+    "classic": ("🎞 Classic", sorted(set(CUSTOM_FILTERS) - set(EXTRA_FILTERS) - {"gray", "grey", "bw"} | {"bw"})),
+    "creative": ("🧪 Creative", sorted(EXTRA_FILTERS)),
+}
+MAX_CHAIN = 5
+PANEL_TEXT = ("🎨 **Photo Lab**\n\n**Group:** `{group}`  **Page:** `{page}/{pages}`\n**Strength:** `{strength}%`\n"
+              "**Chain:** {chain}\n\nTap filters to add them to the chain, then press Apply.")
+
+
+def _pages(group):
+    return max(1, math.ceil(len(GROUPS[group][1]) / PAGE_SIZE))
+
+
+def lab_panel(job, token):
+    group, page = job["group"], job["page"]
+    chain = " → ".join(f"`{n}`" for n in job["chain"]) or "`(empty, original photo)`"
+    body = PANEL_TEXT.format(group=group, page=page + 1, pages=_pages(group), strength=job["strength"], chain=chain)
+    mark = lambda ok, label: f"✅ {label}" if ok else label
+    rows = [[Button.inline(mark(group == g, GROUPS[g][0]), f"PLSet:{token}:group:{g}") for g in GROUPS]]
+    names = GROUPS[group][1][page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
+    for i in range(0, len(names), 3):
+        rows.append([Button.inline(mark(n in job["chain"], n.title()), f"PLSet:{token}:add:{n}") for n in names[i:i + 3]])
+    rows.append([Button.inline("⬅️", f"PLSet:{token}:page:-"), Button.inline(f"{page + 1}/{_pages(group)}", f"PLSet:{token}:noop:x"),
+                 Button.inline("➡️", f"PLSet:{token}:page:+")])
+    rows.append([Button.inline(mark(job["strength"] == v, f"{v}%"), f"PLSet:{token}:strength:{v}") for v in STRENGTHS])
+    rows.append([Button.inline("↩️ Undo", f"PLSet:{token}:undo:x"), Button.inline("🧹 Clear", f"PLSet:{token}:clear:x"),
+                 Button.inline("🎲 Random", f"PLSet:{token}:random:x")])
+    rows.append([Button.inline("📄 File: " + ("On" if job["file"] else "Off"), f"PLSet:{token}:file:x")])
+    rows.append([Button.inline("✅ Apply", f"PLApply:{token}"), Button.inline("❌ Cancel", f"PLCancel:{token}")])
+    return body, rows
+
+
+@client.Command(command=r"SPLab")
+async def photolab_panel(event):
+    await event.edit("🎨 Opening Photo Lab...")
+    reply = getattr(event, "reply_message", None)
+    if not _is_image(reply):
+        return await event.edit("⚠️ Reply to a photo first.")
+    token = secrets.token_hex(nbytes=5)
+    path = await reply.download_media(file=event.client.PATH + f"PhotoLab-{token}-src")
+    jobs = event.client.DB.get_key(KEY) or {}
+    jobs[token] = {"file": path, "chatid": event.chat_id, "reply_to": reply.id, "group": "insta", "page": 0,
+                   "chain": [], "strength": 100, "asfile": False}
+    event.client.DB.set_key(KEY, jobs)
+    res = await event.client.inline_query(client.bot.me.username, f"PhotoLab:{token}")
+    await res[0].click(event.chat_id, reply_to=reply.id)
+    await event.delete()
+
+
+@client.Inline(pattern=r"PhotoLab\:(.*)")
+async def photolab_inline(event):
+    token = event.pattern_match.group(1)
+    job = (event.user.DB.get_key(KEY) or {}).get(token)
+    if not job:
+        return
+    body, rows = lab_panel(_view(job), token)
+    await event.answer([event.builder.article("TNTSelf - Photo Lab", text=body, buttons=rows)])
+
+
+def _view(job):
+    return {**job, "file": job.get("asfile", False), "path": job["file"]}
+
+
+@client.Callback(data=r"PLSet\:(.*)\:(.*)\:(.*)")
+async def photolab_set(event):
+    token, field, value = (event.data_match.group(i).decode("utf-8") for i in (1, 2, 3))
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.get(token)
+    if not job:
+        return await event.answer("This request has expired.", alert=True)
+    if field == "group" and value in GROUPS:
+        job["group"], job["page"] = value, 0
+    elif field == "page":
+        total = _pages(job["group"])
+        job["page"] = (job["page"] + (1 if value == "+" else -1)) % total
+    elif field == "add" and value in FILTERS:
+        if len(job["chain"]) >= MAX_CHAIN:
+            return await event.answer(f"Maximum {MAX_CHAIN} filters in a chain.", alert=True)
+        job["chain"].append(value)
+    elif field == "strength" and value.isdigit():
+        job["strength"] = max(1, min(100, int(value)))
+    elif field == "undo":
+        if job["chain"]:
+            job["chain"].pop()
+    elif field == "clear":
+        job["chain"] = []
+    elif field == "random":
+        job["chain"] = [random.choice(sorted(FILTERS))]
+    elif field == "file":
+        job["asfile"] = not job.get("asfile", False)
+    else:
+        return await event.answer()
+    event.user.DB.set_key(KEY, jobs)
+    body, rows = lab_panel(_view(job), token)
+    await event.edit(text=body, buttons=rows)
+
+
+@client.Callback(data=r"PLCancel\:(.*)")
+async def photolab_cancel(event):
+    token = event.data_match.group(1).decode("utf-8")
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.pop(token, None)
+    if job:
+        _cleanup(job.get("file"))
+        event.user.DB.set_key(KEY, jobs)
+    await event.edit("❌ Photo Lab request cancelled.")
+
+
+@client.Callback(data=r"PLApply\:(.*)")
+async def photolab_apply(event):
+    token = event.data_match.group(1).decode("utf-8")
+    jobs = event.user.DB.get_key(KEY) or {}
+    job = jobs.get(token)
+    if not job:
+        return await event.answer("This request has expired.", alert=True)
+    if not job["chain"]:
+        return await event.answer("Tap at least one filter first.", alert=True)
+    event.user.DB.set_key(KEY, jobs)
+    output = str(Path(event.client.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
+    chain, strength, source = list(job["chain"]), job["strength"], job["file"]
+    try:
+        await event.edit("🎨 Processing photo...")
+        def work():
+            with Image.open(source) as image:
+                current = ImageOps.exif_transpose(image).convert("RGB")
+                for n in chain:
+                    current = _apply(current, n, strength)
+                current.save(output, "JPEG", quality=94, optimize=True)
+        await asyncio.to_thread(work)
+        await event.user.send_file(job["chatid"], output, caption="🔗 " + " → ".join(chain) + (f" · {strength}%" if strength < 100 else ""),
+                                   force_document=job.get("asfile", False), reply_to=job.get("reply_to"))
+        await event.edit("✅ Done. Press Apply again to try another variation, or Cancel to finish.",
+                         buttons=lab_panel(_view(job), token)[1])
+    except Exception as exc:
+        client.LOGS.exception("Photo Lab panel failed")
+        await event.edit("❌ Processing failed: " + str(exc)[:180])
+    finally:
+        _cleanup(output)
