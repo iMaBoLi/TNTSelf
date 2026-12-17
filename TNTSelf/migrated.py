@@ -182,4 +182,8 @@ MIGRATED_PLUGINS = [
     "Digikala",
     "Pixabay",
     "Unsplash",
+    "Battleship",
+    "Trivia",
+    "HigherOrLower",
+    "BombPass",
 ]
