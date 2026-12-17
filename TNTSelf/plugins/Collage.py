@@ -66,7 +66,13 @@ async def collect_photos(event, count, token):
     photos = []
     for index, message in enumerate(messages):
         if message and message.media and "Photo" in str(message.mediatype()):
-            path = await message.download_media(event.client.PATH + f"ClgPhoto-{token}-{index}")
+            path = None
+            for attempt in range(3):
+                try:
+                    path = await message.download_media(event.client.PATH + f"ClgPhoto-{token}-{index}")
+                    break
+                except (TimeoutError, asyncio.TimeoutError):
+                    await asyncio.sleep(2 * (attempt + 1))
             if path:
                 photos.append(path)
     return photos
