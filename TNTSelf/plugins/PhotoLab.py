@@ -460,16 +460,23 @@ def lab_panel(job, token):
     chain = " → ".join(f"`{n}`" for n in job["chain"]) or "`(empty, original photo)`"
     body = PANEL_TEXT.format(group=group, page=page + 1, pages=_pages(group), strength=job["strength"], chain=chain)
     mark = lambda ok, label: f"✅ {label}" if ok else label
+    sep = lambda: [Button.inline("──────────", f"PLSet:{token}:noop:x")]
     rows = [[Button.inline(mark(group == g, GROUPS[g][0]), f"PLSet:{token}:group:{g}") for g in GROUPS]]
+    rows.append(sep())
     names = GROUPS[group][1][page * PAGE_SIZE:(page + 1) * PAGE_SIZE]
     for i in range(0, len(names), 3):
         rows.append([Button.inline(mark(n in job["chain"], n.title()), f"PLSet:{token}:add:{n}") for n in names[i:i + 3]])
+    rows.append(sep())
     rows.append([Button.inline("⬅️", f"PLSet:{token}:page:-"), Button.inline(f"{page + 1}/{_pages(group)}", f"PLSet:{token}:noop:x"),
                  Button.inline("➡️", f"PLSet:{token}:page:+")])
+    rows.append(sep())
     rows.append([Button.inline(mark(job["strength"] == v, f"{v}%"), f"PLSet:{token}:strength:{v}") for v in STRENGTHS])
+    rows.append(sep())
     rows.append([Button.inline("↩️ Undo", f"PLSet:{token}:undo:x"), Button.inline("🧹 Clear", f"PLSet:{token}:clear:x"),
                  Button.inline("🎲 Random", f"PLSet:{token}:random:x")])
+    rows.append(sep())
     rows.append([Button.inline("📄 File: " + ("On" if job["file"] else "Off"), f"PLSet:{token}:file:x")])
+    rows.append(sep())
     rows.append([Button.inline("✅ Apply", f"PLApply:{token}"), Button.inline("❌ Cancel", f"PLCancel:{token}")])
     return body, rows
 
