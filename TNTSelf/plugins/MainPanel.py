@@ -16,12 +16,12 @@ STRINGS = {
     "saved_failed": "Could not open the panel in Saved Messages.",
     "on": "ON",
     "off": "OFF",
-    "intro": "Pick a section. Changes save instantly.",
+    "intro": "Welcome back. Pick a section below and every change is saved the moment you tap it.",
     "personal": "Your personal Telegram control center",
-    "tap": "Tap a setting to toggle it.",
-    "previous": "‹ Previous",
-    "next": "Next ›",
-    "home": "⌂ Main menu",
+    "tap": "Tap any button to switch it on or off. Changes apply instantly.",
+    "previous": "◀ Previous",
+    "next": "Next ▶",
+    "home": "⌂ Main Menu",
     "close": "✕ Close",
     "switch_modern": "Switch to Modern panel",
     "switch_classic": "Switch to Classic panel",
@@ -48,7 +48,7 @@ STRINGS = {
     "reset_done": "All settings were reset to their defaults.",
     "config_title": "Current configuration",
     "back": "↩ Back",
-    "closed": "✦ The control panel was closed.",
+    "closed": "✦ Control panel closed. Send Panel to open it again.",
     "enabled_all": "Enabled all settings in",
     "disabled_all": "Disabled all settings in",
     "self_allowed": "Self is enabled in this chat",
@@ -224,7 +224,7 @@ CATEGORY_KEYS = {
     "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
 }
 PANEL_DECO, PANEL_LINE = "·", "─────────────────────"
-ICON_ON, ICON_OFF = "●", "○"
+ICON_ON, ICON_OFF = "✔", "✖"
 MODE_NAMES = {}
 MODE_ICONS = {
     "ANTI": "", "MUTE": "", "LOCK": "", "READ": "", "AUTO": "",
@@ -303,7 +303,7 @@ def _modern():
 def _fmt_label(event, label, active):
     if _mode(event) == "modern":
         return _modern().fmt_label(event, label, active)
-    return f"• {label} ( {_onoff(event, active)} )"
+    return f"{_onoff(event, active)} │ {label}"
 
 def _divider(event):
     return [_button(event, "————", "Empty")]
@@ -342,13 +342,14 @@ def _header(event, page):
     enabled, disabled = _counts(event)
     total = enabled + disabled
     percent = round(enabled / total * 100) if total else 0
-    head = f"{PANEL_DECO} **{_tx('home_title')}**\n{PANEL_LINE}\n"
-    stats = f"{_progress(enabled, total, 8)}  **{percent}%**  ·  {enabled} {_tx('enabled').lower()} / {disabled} {_tx('disabled').lower()}"
+    head = f"╭{'─' * 22}╮\n  ◆ **{_tx('home_title').upper()}**\n╰{'─' * 22}╯\n"
+    stats = (f"Status  ›  {_progress(enabled, total, 8)}  **{percent}%**\n"
+             f"Active  ›  **{enabled}**   ·   Inactive  ›  **{disabled}**")
     if page == 0:
-        return f"{head}{_mention(event)}\n{stats}\n\n{_tx('intro')}"
+        return f"{head}Account  ›  {_mention(event)}\n{stats}\n\n__{_tx('intro')}__"
     icon = PAGE_META.get(page, "◆")
-    return (f"{head}{icon} **{_tx(f'page_{page}_name')}**  ·  {_tx(f'page_{page}_desc')}\n"
-            f"{stats}\n\n{_tx('tap')}")
+    return (f"{head}{icon} **{_tx(f'page_{page}_name')}**\n__{_tx(f'page_{page}_desc')}__\n\n"
+            f"{stats}\n\n__{_tx('tap')}__")
 
 def _button(event, label, data):
     # Inline messages are sent by the helper bot; bind actions to their creator.
@@ -356,8 +357,9 @@ def _button(event, label, data):
     return Button.inline(label, data=f"TP:{owner_id}:{data}")
 
 def _section(event, key):
-    label = _tx(key)
+    label = f"━━ {_tx(key)} ━━"
     if _mode(event) == "modern":
+        label = _tx(key)
         label = _modern().fmt_section(event, label)
     return [_button(event, label, "Empty")]
 
@@ -504,8 +506,8 @@ def _build_page(event, chatid, page):
         rows += _section(event, "dashboard")
         for key in CATEGORY_KEYS:
             title = _tx("category_" + key)
-            rows.append([_button(event, f"{_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
-                         _button(event, f"{_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
+            rows.append([_button(event, f"✔ │ {_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
+                         _button(event, f"✖ │ {_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
         rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:8")])
     elif page == 9:
         rows += _section(event, "presets")
@@ -524,7 +526,7 @@ def _home_buttons(event, chatid):
     if _mode(event) == "modern":
         return _modern().home_buttons(event, chatid)
     icons = {1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "", 8: "", 9: ""}
-    sections = [(_tx(f'page_{page}_name'), page) for page in range(1, PAGES_COUNT + 1)]
+    sections = [("❯ " + _tx(f'page_{page}_name'), page) for page in range(1, PAGES_COUNT + 1)]
     event._panel_chatid, event._panel_page = int(chatid), 0
     toggles = [_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
                for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]

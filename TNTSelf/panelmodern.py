@@ -13,11 +13,12 @@ from TNTSelf import client
 MARKS = {
     "dot": ("●", "○"), "check": ("✓", "✗"), "brackets": ("[x]", "[ ]"), "text": ("ON", "OFF"),
     "blocks": ("▰", "▱"), "arrows": ("▶", "▷"), "square": ("■", "□"), "diamond": ("◆", "◇"),
-    "star": ("★", "☆"), "plusminus": ("+", "−"),
+    "star": ("★", "☆"), "plusminus": ("+", "−"), "ring": ("◉", "○"), "tick": ("✔", "✖"),
+    "switch": ("▣", "▢"),
 }
 BAR_STYLES = {"blocks": ("▰", "▱"), "dots": ("●", "○"), "squares": ("■", "□"), "lines": ("━", "─"), "shades": ("█", "░")}
 NAV_LABELS = {
-    "arrows": ("‹ Previous", "Next ›"), "chevrons": ("‹", "›"), "words": ("Previous", "Next"),
+    "tri": ("◀ Previous", "Next ▶"), "arrows": ("‹ Previous", "Next ›"), "chevrons": ("‹", "›"), "words": ("Previous", "Next"),
     "brackets": ("[ Prev ]", "[ Next ]"), "long": ("←", "→"), "double": ("« Prev", "Next »"),
 }
 PAGE_NAMES = {1: "General", 2: "Automation", 3: "Extra", 4: "Time Font", 5: "Edit Style",
@@ -74,10 +75,10 @@ GROUPS = {
 }
 DEFAULTS = {
     "title": "TNT Self · Control Center", "deco": "◆", "frame": "line", "divider": "─", "dividerlen": "20",
-    "sectionstyle": "deco", "marks": "dot", "markpos": "right", "cols": "2", "case": "normal", "compact": "off",
+    "sectionstyle": "dashes", "marks": "ring", "markpos": "left", "cols": "2", "case": "normal", "compact": "off",
     "bullet": "none", "fontcols": "3", "user": "on", "stats": "on", "bar": "on", "barstyle": "blocks",
     "barlen": "10", "percent": "on", "desc": "on", "hint": "on", "overview": "on", "status": "on",
-    "navlabels": "arrows", "navdiv": "on", "navdivlabel": "————", "indicator": "on", "homebtn": "on",
+    "navlabels": "tri", "navdiv": "on", "navdivlabel": "————", "indicator": "on", "homebtn": "on",
     "wrap": "on", "close": "on", "icons": "minimal", "homecols": "2", "hometoggles": "on", "notice": "on",
     **{f"p{n}": "on" for n in range(1, 10)},
 }
@@ -159,8 +160,8 @@ def fmt_label(event, label, active):
     on, off = MARKS.get(st["marks"], MARKS["dot"])
     mark = on if active else off
     if st["markpos"] == "left":
-        return f"{mark} {bullet}{label}"
-    return f"{bullet}{label}  {mark}"
+        return f"{mark}  {bullet}{label}"
+    return f"{bullet}{label}  ·  {mark}"
 
 
 def fmt_section(event, label):
@@ -207,7 +208,7 @@ def header(event, page):
     if st["percent"] == "on":
         stat_parts.append(f"**{round(enabled / total * 100) if total else 0}%**")
     if st["stats"] == "on":
-        stat_parts.append(f"{enabled} {mp._tx('enabled').lower()} / {disabled} {mp._tx('disabled').lower()}")
+        stat_parts.append(f"**{enabled}** active  ·  **{disabled}** inactive")
     if stat_parts:
         lines.append("  ·  ".join(stat_parts))
     body = []
@@ -272,7 +273,8 @@ def home_buttons(event, chatid):
                    for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
         rows += mp._chunks(toggles, 2)
     size = int(st["homecols"])
-    sections = [mp._button(event, _case(mp._tx(f"page_{n}_name"), st["case"]), f"Page:{chatid}:{n}") for n in _visible(st)]
+    lead = "❯ " if st["bullet"] == "none" else st["bullet"] + " "
+    sections = [mp._button(event, lead + _case(mp._tx(f"page_{n}_name"), st["case"]), f"Page:{chatid}:{n}") for n in _visible(st)]
     rows += [sections[i:i + size] for i in range(0, len(sections), size)]
     rows.append(_divider(event, st))
     rows.append([mp._button(event, "Style settings", f"MS:home:{chatid}"),
