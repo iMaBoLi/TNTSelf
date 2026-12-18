@@ -1,7 +1,8 @@
 """Background upkeep jobs, started once with the scheduler.
 
 * cleanup_temp: removes old leftovers (failed downloads, half-made media) from MAINPATH.
-Environment: TEMP_MAX_AGE_HOURS (default 6), TEMP_CLEAN_INTERVAL_MIN (default 30), TEMP_CLEAN=0 disables.
+* send_error_digest: one daily summary of runtime errors (grouped, with counts) to LOG_GROUP_ID.
+Environment: ERROR_DIGEST_HOUR (default 9), ERROR_DIGEST=0 disables, TEMP_MAX_AGE_HOURS (default 6), TEMP_CLEAN_INTERVAL_MIN (default 30), TEMP_CLEAN=0 disables.
 """
 import asyncio
 import os
@@ -56,10 +57,35 @@ async def cleanup_temp():
         client.LOGS.exception("Temp cleanup failed")
 
 
+async def send_error_digest():
+    """Post one summary of the errors seen since the last digest to the log group."""
+    from TNTSelf.functions.registry import REGISTRY
+    items = REGISTRY.drain_digest()
+    if not items:
+        return
+    total = sum(n for _, _, n in items)
+    lines = [f"TNTSelf daily error report: {total} errors, {len(items)} kinds", ""]
+    for plugin, error, count in items[:25]:
+        lines.append(f"{count}x [{plugin}] {error}")
+    if len(items) > 25:
+        lines.append(f"... and {len(items) - 25} more kinds")
+    text = "\n".join(lines)[:3900]
+    try:
+        from pyrogram import enums
+        await client.bot.send_message(config.LOG_GROUP_ID or config.REALM, text, parse_mode=enums.ParseMode.DISABLED)
+    except Exception:
+        client.LOGS.exception("Could not send the daily error report")
+
+
 def setup():
     """Register the jobs on client.scheduler (call before scheduler.start())."""
     if os.environ.get("TEMP_CLEAN", "1") != "0":
         client.scheduler.add_job(
             cleanup_temp, "interval", minutes=max(1, _env("TEMP_CLEAN_INTERVAL_MIN", 30)),
             id="tnt-temp-cleanup", replace_existing=True, max_instances=1, coalesce=True,
+        )
+    if os.environ.get("ERROR_DIGEST", "1") != "0":
+        client.scheduler.add_job(
+            send_error_digest, "cron", hour=int(_env("ERROR_DIGEST_HOUR", 9)), minute=0,
+            id="tnt-error-digest", replace_existing=True, max_instances=1, coalesce=True,
         )
