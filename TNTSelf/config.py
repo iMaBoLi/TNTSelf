@@ -66,4 +66,6 @@ LOG_GROUP_ID = _int_env("LOG_GROUP_ID", REALM)
 BACKFILES = _int_env("BACKFILES", -1002856293033)
 MAX_SIZE = _int_env("MAX_SIZE", 1000 * 1048576)
 MAINPATH = os.getenv("MAINPATH", "downloads/")
+# FloodWait answers up to this many seconds are waited out and retried automatically by the client.
+FLOOD_SLEEP_THRESHOLD = int(os.getenv("FLOOD_SLEEP_THRESHOLD", "120"))
 DB_SSLMODE = os.getenv("DB_SSLMODE", "require")

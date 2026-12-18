@@ -45,6 +45,7 @@ _bot_options = dict(
     parse_mode=enums.ParseMode.MARKDOWN,
     workers=64,   # prompts keep a worker busy while they wait for an answer
     skip_updates=True,
+    sleep_threshold=config.FLOOD_SLEEP_THRESHOLD,
 )
 if config.BOT_TOKEN:
     client.bot = Client("tntbot", bot_token=config.BOT_TOKEN, **_bot_options)
