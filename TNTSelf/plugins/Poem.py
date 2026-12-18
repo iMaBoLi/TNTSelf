@@ -1,6 +1,7 @@
 from TNTSelf import client
 import asyncio
 import requests
+from TNTSelf.functions import httpclient
 import os
 
 __NAME__ = "Poem"
@@ -21,8 +22,8 @@ STRINGS = {
 @client.Command(command="SPoem")
 async def getpoem(event):
     await event.edit(client.STRINGS["wait"])
-    poem = (await asyncio.to_thread(requests.get, "https://ganjgah.ir/api/ganjoor/poem/random", timeout=20)).json()
-    images = (await asyncio.to_thread(requests.get, f'https://ganjgah.ir/api/ganjoor/poem/{poem["id"]}/images', timeout=20)).json()
+    poem = (await asyncio.to_thread(httpclient.get, "https://ganjgah.ir/api/ganjoor/poem/random", timeout=20)).json()
+    images = (await asyncio.to_thread(httpclient.get, f'https://ganjgah.ir/api/ganjoor/poem/{poem["id"]}/images', timeout=20)).json()
     imgname = None
     if images:
         imgurl = images[0]["thumbnailImageUrl"]

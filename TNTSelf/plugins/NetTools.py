@@ -5,6 +5,7 @@ import ssl
 from datetime import datetime, timezone
 
 import requests
+from TNTSelf.functions import httpclient
 
 from TNTSelf import client
 
@@ -43,7 +44,7 @@ def clean_host(raw):
 
 
 def fetch_ip(target):
-    response = requests.get(f"https://ipwho.is/{target}", headers=HEADERS, timeout=(8, 15))
+    response = httpclient.get(f"https://ipwho.is/{target}", headers=HEADERS, timeout=(8, 15))
     data = response.json()
     if not data.get("success"):
         raise ValueError(data.get("message", "lookup failed"))
@@ -51,7 +52,7 @@ def fetch_ip(target):
 
 
 def fetch_dns(name, kind):
-    response = requests.get("https://cloudflare-dns.com/dns-query", params={"name": name, "type": kind},
+    response = httpclient.get("https://cloudflare-dns.com/dns-query", params={"name": name, "type": kind},
                             headers={"accept": "application/dns-json", **HEADERS}, timeout=(8, 15))
     response.raise_for_status()
     return response.json()

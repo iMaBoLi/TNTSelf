@@ -3,6 +3,7 @@ import ipaddress
 import socket
 from urllib.parse import urljoin, urlparse
 import requests
+from TNTSelf.functions import httpclient
 from bs4 import BeautifulSoup
 from TNTSelf.compat import Button
 from TNTSelf import client
@@ -32,7 +33,7 @@ def _fetch(url):
     current = url
     for _ in range(5):
         _validate(current)
-        response = requests.get(current, headers={"User-Agent": "TNTSelf-LinkPreview/1.0"}, timeout=TIMEOUT, stream=True, allow_redirects=False)
+        response = httpclient.get(current, headers={"User-Agent": "TNTSelf-LinkPreview/1.0"}, timeout=TIMEOUT, stream=True, allow_redirects=False)
         if response.is_redirect or response.is_permanent_redirect:
             location = response.headers.get("Location"); response.close()
             if not location: raise RuntimeError("Redirect without a destination")

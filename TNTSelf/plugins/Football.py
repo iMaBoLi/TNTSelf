@@ -11,6 +11,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import requests
+from TNTSelf.functions import httpclient
 from TNTSelf.compat import Button
 
 from TNTSelf import client
@@ -82,7 +83,7 @@ def _get(path, **params):
     last = None
     for host in HOSTS:
         try:
-            r = requests.get(f"{host}/{path}", params=params, headers=HEADERS, timeout=(6, 20))
+            r = httpclient.get(f"{host}/{path}", params=params, headers=HEADERS, timeout=(6, 20))
             r.raise_for_status()
             data = r.json()
             if isinstance(data, dict):

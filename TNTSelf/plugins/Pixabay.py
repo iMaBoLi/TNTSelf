@@ -1,6 +1,7 @@
 from TNTSelf import client
 import asyncio
 import requests
+from TNTSelf.functions import httpclient
 import os
 import random
 import secrets
@@ -63,7 +64,7 @@ def pixabay_photo(event, query, max_images=10):
         "per_page": 100,
         "image_type": "photo",
     }
-    response = requests.get(url, params=params, timeout=(8, 30))
+    response = httpclient.get(url, params=params, timeout=(8, 30))
     if response.status_code != 200:
         error = response.text[:150].replace("`", "'")
         return False, error
@@ -91,7 +92,7 @@ def pixabay_video(event, query, max_videos=5):
         "q": query,
         "per_page": 100,
     }
-    response = requests.get(url, params=params, timeout=(8, 30))
+    response = httpclient.get(url, params=params, timeout=(8, 30))
     if response.status_code != 200:
         error = response.text[:150].replace("`", "'")
         return False, error

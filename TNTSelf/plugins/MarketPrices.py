@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 import requests
+from TNTSelf.functions import httpclient
 from bs4 import BeautifulSoup
 
 from TNTSelf import client
@@ -126,7 +127,7 @@ def _parse(html):
 
 
 def _fetch(url):
-    response = requests.get(url, headers=HEADERS, timeout=(7, 18))
+    response = httpclient.get(url, headers=HEADERS, timeout=(7, 18))
     response.raise_for_status()
     return _parse(response.text)
 
@@ -410,7 +411,7 @@ COINGECKO = "https://api.coingecko.com/api/v3/coins/markets"
 
 
 def _nobitex(symbols):
-    response = requests.get(NOBITEX, params={"srcCurrency": ",".join(symbols), "dstCurrency": "rls"}, headers=HEADERS, timeout=(6, 15))
+    response = httpclient.get(NOBITEX, params={"srcCurrency": ",".join(symbols), "dstCurrency": "rls"}, headers=HEADERS, timeout=(6, 15))
     response.raise_for_status()
     data = response.json()
     if data.get("status") != "ok":
@@ -427,7 +428,7 @@ def _nobitex(symbols):
 
 
 def _coingecko(symbols):
-    response = requests.get(COINGECKO, params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": 1},
+    response = httpclient.get(COINGECKO, params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": 1},
                             headers=HEADERS, timeout=(6, 20))
     response.raise_for_status()
     dollar = (fetch_market_data().get("dollar_rl") or {}).get("price")

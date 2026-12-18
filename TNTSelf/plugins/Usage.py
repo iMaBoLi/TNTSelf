@@ -19,6 +19,7 @@ import traceback
 from pathlib import Path
 
 import requests
+from TNTSelf.functions import httpclient
 
 from TNTSelf import client
 from TNTSelf.functions import convert_bytes, convert_time
@@ -259,7 +260,7 @@ async def list_path(event):
 
 
 def _speed_test() -> tuple[float, float, float]:
-    with requests.Session() as session:
+    with httpclient.new_session() as session:
         session.headers.update(HTTP_HEADERS)
         samples = []
         for _ in range(4):

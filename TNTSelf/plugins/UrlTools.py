@@ -3,6 +3,7 @@ import re
 from urllib.parse import urlparse
 
 import requests
+from TNTSelf.functions import httpclient
 
 from TNTSelf import client
 
@@ -51,7 +52,7 @@ def shorten(link, alias):
     params = {"format": "json", "url": link}
     if alias:
         params["shorturl"] = alias
-    data = requests.get("https://is.gd/create.php", params=params, headers=HEADERS, timeout=(8, 15)).json()
+    data = httpclient.get("https://is.gd/create.php", params=params, headers=HEADERS, timeout=(8, 15)).json()
     if "shorturl" not in data:
         raise ValueError(data.get("errormessage", "failed"))
     return data["shorturl"]
@@ -61,7 +62,7 @@ def trace(link):
     hops = []
     current = link
     for _ in range(12):
-        response = requests.get(current, headers=HEADERS, allow_redirects=False, stream=True, timeout=(8, 12))
+        response = httpclient.get(current, headers=HEADERS, allow_redirects=False, stream=True, timeout=(8, 12))
         status = response.status_code
         response.close()
         hops.append((status, current))
