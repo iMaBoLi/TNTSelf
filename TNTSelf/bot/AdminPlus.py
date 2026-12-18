@@ -1,7 +1,7 @@
-import asyncio
 """Extra admin console pages: plugins (added / not added / failed), latest updates,
 expiring subscriptions and a health check. Routes use ``AD2:<page>:<args>``."""
 from __future__ import annotations
+import asyncio
 
 import os
 import re
