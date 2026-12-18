@@ -199,4 +199,8 @@ MIGRATED_PLUGINS = [
     "Define",
     "Unit",
     "Remind",
+    "ToText",
+    "TranslateVoice",
+    "Subtitle",
+    "Dub",
 ]
