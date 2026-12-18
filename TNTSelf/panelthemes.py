@@ -143,6 +143,19 @@ FONTS = [
     ("Small Caps", {ord(k): v for k, v in _SMALLCAPS.items()}),
     ("Circled", _rng(0x24B6, 0x24D0)),
     ("Wide", _rng(0xFF21, 0xFF41)),
+    ("Sans", _rng(0x1D5A0, 0x1D5BA)),
+    ("Sans Italic", _rng(0x1D608, 0x1D622)),
+    ("Sans Bold Italic", _rng(0x1D63C, 0x1D656)),
+    ("Italic", _rng(0x1D434, 0x1D44E, {"h": "ℎ"})),
+    ("Script Light", _rng(0x1D49C, 0x1D4B6, {"B": "ℬ", "E": "ℰ", "F": "ℱ", "H": "ℋ", "I": "ℐ", "L": "ℒ", "M": "ℳ",
+                                              "R": "ℛ", "e": "ℯ", "g": "ℊ", "o": "ℴ"})),
+    ("Fraktur Light", _rng(0x1D504, 0x1D51E, {"C": "ℭ", "H": "ℌ", "I": "ℑ", "R": "ℜ", "Z": "ℨ"})),
+    ("Negative Circled", _rng(0x1F150, 0x1F150)),
+    ("Squared", _rng(0x1F130, 0x1F130)),
+    ("Negative Squared", _rng(0x1F170, 0x1F170)),
+    ("Parenthesized", _rng(0x249C - 32 + 32, 0x249C)),
+    ("Superscript", {**{ord("a") + i: c for i, c in enumerate("ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖqʳˢᵗᵘᵛʷˣʸᶻ")},
+                     **{ord("A") + i: c for i, c in enumerate("ᴬᴮᶜᴰᴱᶠᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾQᴿˢᵀᵁⱽᵂˣʸᶻ")}}),
 ]
 _PROTECTED = re.compile(r"(```[\s\S]*?```)|(`[^`\n]*`)|(\[[^\]\n]*\]\([^)\n]*\))")
 
@@ -228,11 +241,7 @@ def fmt_label(event, label, active):
     if th["bullet"]:
         label = f"{th['bullet']} {label}"
     mark = th["on"] if active else th["off"]
-    if th["pos"] == "right":
-        return f"{label}{th['sep']}{mark}"
-    if th["pos"] == "both":
-        return f"{mark}{th['sep']}{label}{th['sep']}{mark}"
-    return f"{mark}{th['sep']}{label}"
+    return f"{label}{th['sep']}{mark}"
 
 
 def fmt_section(event, label):
@@ -328,19 +337,15 @@ def home_buttons(event, chatid):
     event._panel_chatid, event._panel_page = int(chatid), 0
     toggles = [mp._mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
                for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
-    rows = [[mp._button(event, th["sec"].format(_case("Quick Toggles", th["case"])), "Empty")]]
-    rows += chunk(toggles, th["layout"])
+    rows = chunk(toggles, th["layout"])
 
     def page_button(page):
         name = PAGE_NAMES.get(page) or mp._tx(f"page_{page}_name")
         label = th["home"].format(i=icon(th, page), n=_case(name, th["case"])).strip()
         return mp._button(event, label, f"Page:{chatid}:{page}")
 
-    for title, pages in HOME_GROUPS:
-        rows.append(_rule(event))
-        rows.append([mp._button(event, th["sec"].format(_case(title, th["case"])), "Empty")])
-        buttons = [page_button(page) for page in pages]
-        rows += [buttons[i:i + th["hcols"]] for i in range(0, len(buttons), th["hcols"])]
+    buttons = [page_button(page) for page in range(1, 10)]
+    rows += [buttons[i:i + th["hcols"]] for i in range(0, len(buttons), th["hcols"])]
     rows.append(_rule(event))
     deco = th["pagedeco"]
     rows.append([mp._button(event, f"{deco} {_case('Themes & Fonts', th['case'])} {deco}", f"Page:{chatid}:10")])
@@ -373,8 +378,7 @@ def themes_rows(event, chatid):
         wl, wr = t["wrap"]
         label = f"{wl}{t['name']}{wr}"
         mark = t["on"] if tid == current else t["off"]
-        label = {"right": f"{label}{t['sep']}{mark}", "both": f"{mark}{t['sep']}{label}{t['sep']}{mark}"}.get(
-            t["pos"], f"{mark}{t['sep']}{label}")
+        label = f"{label}{t['sep']}{mark}"
         if tid == current:
             label = f"➤ {label}"
         buttons.append(mp._button(event, label, f"Theme:{tid}:{chatid}"))
@@ -383,7 +387,7 @@ def themes_rows(event, chatid):
     th = theme(event)
     deco = th["pagedeco"]
     rows.append([mp._button(event, f"{deco} Font  ›  {FONTS[font_index(event)][0]} {deco}", f"Font:{chatid}")])
-    rows.append([mp._button(event, "Tap the font button to cycle through 10 fonts", "Empty")])
+    rows.append([mp._button(event, f"Tap the font button to cycle through {len(FONTS) - 1} fonts", "Empty")])
     return rows
 
 

@@ -318,13 +318,13 @@ def _tx(key, **values):
 def _snapshot(event):
     db = _db(event)
     data = {key: db.get_key(key) for key in list(_defaults(event)) + list(LIST_DEFAULTS)
-            + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"]}
+            + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"]}
     return {k: v for k, v in data.items() if v is not None}
 
 def _restore(event, data):
     db = _db(event)
     defaults = {**_defaults(event), **{k: list(v) for k, v in LIST_DEFAULTS.items()}}
-    for key in list(defaults) + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"]:
+    for key in list(defaults) + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"]:
         if key in data:
             db.set_key(key, data[key])
         elif key in defaults:
@@ -731,7 +731,7 @@ async def viewconfig(event):
         value = db.get_key(key)
         lines.append(f"• {key}: {value if value is not None else default}")
         lines.append(f"• {key}: {value if value is not None else default}")
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
+    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
         value = db.get_key(key)
         if value is not None:
             lines.append(f"• {key}: {value}")
@@ -752,7 +752,7 @@ async def export_config(event):
     for key in LIST_DEFAULTS:
         value = db.get_key(key)
         lines.append(f"{key} = {value if value is not None else []}")
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
+    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
         value = db.get_key(key)
         if value is not None:
             lines.append(f"{key} = {value}")
