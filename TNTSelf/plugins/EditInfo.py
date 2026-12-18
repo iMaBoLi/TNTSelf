@@ -1,3 +1,4 @@
+import asyncio
 from TNTSelf import client
 from TNTSelf import tl as types
 import subprocess
@@ -181,7 +182,8 @@ async def setduration(event):
         ]
 
 
-    result = subprocess.run(
+    result = await asyncio.to_thread(
+        subprocess.run,
         ffmpeg_cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE
@@ -295,7 +297,7 @@ async def editaudio(event):
             f"artist={performer}",
             output_file
         ]
-    result = subprocess.run(ffmpeg_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    result = await asyncio.to_thread(subprocess.run, ffmpeg_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if result.returncode != 0 or not os.path.exists(output_file):
         return await event.edit(client.getstrings(STRINGS)["notedited"])
     attributes = [types.DocumentAttributeAudio(duration=event.reply_message.file.duration, voice=False, title=title, performer=performer)]

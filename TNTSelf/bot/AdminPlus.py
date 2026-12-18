@@ -1,3 +1,4 @@
+import asyncio
 """Extra admin console pages: plugins (added / not added / failed), latest updates,
 expiring subscriptions and a health check. Routes use ``AD2:<page>:<args>``."""
 from __future__ import annotations
@@ -203,7 +204,7 @@ async def p_up(event):
     message = (os.environ.get("RAILWAY_GIT_COMMIT_MESSAGE") or "").splitlines()
     if sha:
         lines.append(f"🚀 Deployed commit: `{sha}`" + (f" — {message[0][:90]}" if message else ""))
-    rows = _git_log() or _changelog()
+    rows = await asyncio.to_thread(_git_log) or await asyncio.to_thread(_changelog)
     lines.append("")
     if rows:
         for date, short, subject in rows:

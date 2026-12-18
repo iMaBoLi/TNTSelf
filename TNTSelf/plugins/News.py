@@ -1,3 +1,4 @@
+import asyncio
 from TNTSelf import client
 from TNTSelf.compat import Button
 from TNTSelf.functions.newssite import *
@@ -79,7 +80,7 @@ async def getservices(event):
     
     await event.edit(client.STRINGS["wait"])
     
-    NEWS = FUNCSITES[site](servicetag)
+    NEWS = await asyncio.to_thread(FUNCSITES[site], servicetag)
     
     medias = []
     for news in NEWS:

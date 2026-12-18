@@ -36,6 +36,9 @@ async def setup_selfs():
 
 
 async def main():
+    from TNTSelf import watchdog
+    watchdog.setup_executor(asyncio.get_running_loop())
+    watchdog.start(asyncio.get_running_loop())
     client.functions = functions
     client.LOGS.info("Starting TNTSelf %s", client.__version__)
     client.LOGS.info("Python %s | Kurigram %s", platform.python_version(), pyrogram.__version__)
