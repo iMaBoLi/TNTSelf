@@ -5,6 +5,7 @@ from traceback import format_exc
 from pyrogram import enums, errors, filters
 from pyrogram.handlers import MessageHandler
 
+from TNTSelf.guard import guarded
 from TNTSelf import client, conversation
 from TNTSelf.config import CHANNELS
 
@@ -91,7 +92,7 @@ def BotCommand(pattern=None, onlyadmins=False, onlysubs=False, **kwargs):
                 if not is_start and not await checksub(event):
                     return
                 event.pattern_match = event.matches[0] if getattr(event, "matches", None) else None
-                await func(event)
+                await guarded(func(event))
             except asyncio.TimeoutError:
                 await event.reply("**❌ Your Last Request Has Been Canceled, Try Again!**")
             except conversation.AlreadyWaiting:

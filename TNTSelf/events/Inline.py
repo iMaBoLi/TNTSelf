@@ -4,6 +4,7 @@ from pyrogram import filters
 from pyrogram.handlers import InlineQueryHandler
 from pyrogram.types import InlineQueryResultArticle, InputTextMessageContent
 
+from TNTSelf.guard import guarded
 from TNTSelf import client
 
 
@@ -27,7 +28,7 @@ def Inline(pattern=None, onlysudo=True, **kwargs):
                 if (event.user.DB.get_key("SELFALL") or "ON") == "OFF":
                     return
                 event.pattern_match = event.matches[0] if getattr(event, "matches", None) else None
-                await func(event)
+                await guarded(func(event))
             except Exception:
                 error = str(format_exc())
                 client.LOGS.error(error)
