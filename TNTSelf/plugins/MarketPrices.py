@@ -127,7 +127,7 @@ def _parse(html):
 
 
 def _fetch(url):
-    response = httpclient.get(url, headers=HEADERS, timeout=(7, 18))
+    response = httpclient.cached_get(url, ttl=60, headers=HEADERS, timeout=(7, 18))
     response.raise_for_status()
     return _parse(response.text)
 
@@ -411,7 +411,7 @@ COINGECKO = "https://api.coingecko.com/api/v3/coins/markets"
 
 
 def _nobitex(symbols):
-    response = httpclient.get(NOBITEX, params={"srcCurrency": ",".join(symbols), "dstCurrency": "rls"}, headers=HEADERS, timeout=(6, 15))
+    response = httpclient.cached_get(NOBITEX, ttl=30, params={"srcCurrency": ",".join(symbols), "dstCurrency": "rls"}, headers=HEADERS, timeout=(6, 15))
     response.raise_for_status()
     data = response.json()
     if data.get("status") != "ok":
@@ -428,7 +428,7 @@ def _nobitex(symbols):
 
 
 def _coingecko(symbols):
-    response = httpclient.get(COINGECKO, params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": 1},
+    response = httpclient.cached_get(COINGECKO, ttl=60, params={"vs_currency": "usd", "order": "market_cap_desc", "per_page": 250, "page": 1},
                             headers=HEADERS, timeout=(6, 20))
     response.raise_for_status()
     dollar = (fetch_market_data().get("dollar_rl") or {}).get("price")

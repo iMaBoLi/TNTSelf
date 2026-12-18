@@ -28,7 +28,7 @@ HEADERS = {"User-Agent": "TNTSelf/1.15"}
 
 
 def fetch(word):
-    response = httpclient.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + quote(word), headers=HEADERS, timeout=(8, 15))
+    response = httpclient.cached_get("https://api.dictionaryapi.dev/api/v2/entries/en/" + quote(word), ttl=3600, headers=HEADERS, timeout=(8, 15))
     if response.status_code == 404:
         return None
     response.raise_for_status()

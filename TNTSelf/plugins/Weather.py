@@ -9,7 +9,7 @@ __INFO__ = {"Help": "Show current weather and a three-day forecast for a city.",
 client.HELP.update({__NAME__: __INFO__})
 
 def _fetch(city):
-    response = httpclient.get("https://wttr.in/" + quote(city) + "?format=j1", headers={"User-Agent": "TNTSelf/1.15"}, timeout=(8, 20))
+    response = httpclient.cached_get("https://wttr.in/" + quote(city) + "?format=j1", ttl=300, headers={"User-Agent": "TNTSelf/1.15"}, timeout=(8, 20))
     response.raise_for_status()
     data = response.json()
     current = data["current_condition"][0]

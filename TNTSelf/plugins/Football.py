@@ -83,7 +83,7 @@ def _get(path, **params):
     last = None
     for host in HOSTS:
         try:
-            r = httpclient.get(f"{host}/{path}", params=params, headers=HEADERS, timeout=(6, 20))
+            r = httpclient.cached_get(f"{host}/{path}", ttl=20, params=params, headers=HEADERS, timeout=(6, 20))
             r.raise_for_status()
             data = r.json()
             if isinstance(data, dict):
