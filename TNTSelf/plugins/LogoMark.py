@@ -98,7 +98,7 @@ async def stamp_video(src, logo, output, size, where, opacity, margin):
     info = json.loads(out)
     width, height = int(info["streams"][0]["width"]), int(info["streams"][0]["height"])
     duration = float(info.get("format", {}).get("duration") or 0)
-    lg = Image.open(logo)
+    lg = await asyncio.to_thread(Image.open, logo)
     lw, lh = _logo_size(width, height, SIZES[size], lg)
     x, y = position(where, width, height, lw, lh, margin)
     chain = f"[1:v]scale={lw}:{lh},format=rgba"

@@ -172,4 +172,4 @@ async def unzipfile(event, password="", media=False):
     finally:
         if os.path.exists(zfile):
             os.remove(zfile)
-        shutil.rmtree(zippath, ignore_errors=True)
+        await asyncio.to_thread(shutil.rmtree, zippath, ignore_errors=True)
