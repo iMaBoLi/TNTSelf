@@ -39,7 +39,7 @@ async def addwhite(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     whites = event.client.DB.get_key("WHITE_LIST") or []
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid in whites:
         return await event.edit(client.getstrings(STRINGS)["notall"].format(mention))
@@ -57,7 +57,7 @@ async def delwhite(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     whites = event.client.DB.get_key("WHITE_LIST") or []
-    info = await client.get_entity(event.userid)
+    info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
     if event.userid not in whites:
         return await event.edit(client.getstrings(STRINGS)["notin"].format(mention))  

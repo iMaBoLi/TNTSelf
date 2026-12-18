@@ -170,7 +170,9 @@ async def getlove(event):
     if not mlove:
         return await event.edit(client.getstrings(STRINGS)["notlove"])
     getmsg = await event.client.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
-    await event.respond(getmsg)
+    if not getmsg or getattr(getmsg, "empty", False):
+        return await event.edit(client.getstrings(STRINGS)["notlove"])
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
 
 @client.Command(command="AddLoveTime (.*)")
@@ -217,21 +219,30 @@ async def cleanlovetimes(event):
     event.client.DB.del_key("LOVETIME_LIST")
     await event.edit(client.getstrings(STRINGS)["cleantime"])
 
+def _markdown(message):
+    """Text or caption of a saved message, keeping its formatting."""
+    value = message.text or message.caption or ""
+    return getattr(value, "markdown", value)
+
 async def autolove():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         jtime = datetime.now()
         times = sinclient.DB.get_key("LOVETIME_LIST") or []
-        if jtime.strftime("%H:%M") not in times: return
+        if jtime.strftime("%H:%M") not in times: continue
         lmode = sinclient.DB.get_key("LOVE_MODE") or "OFF"
-        if lmode == "ON":
-            mlove = sinclient.DB.get_key("LOVE_MESSAGE") or {}
-            loves = sinclient.DB.get_key("LOVE_LIST") or []
-            if not mlove: return
-            for love in loves:
+        if lmode != "ON": continue
+        mlove = sinclient.DB.get_key("LOVE_MESSAGE") or {}
+        loves = sinclient.DB.get_key("LOVE_LIST") or []
+        if not mlove: continue
+        getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
+        if not getmsg or getattr(getmsg, "empty", False): continue
+        for love in loves:
+            try:
                 info = await sinclient.get_entity(int(love))
-                getmsg = await sinclient.get_messages(int(mlove["chat_id"]), ids=int(mlove["msg_id"]))
-                getmsg.text = await add_items(getmsg.text, time=True, user=info)
-                await sinclient.send_message(int(love), getmsg)
+                text = await add_items(_markdown(getmsg), time=True, user=info)
+                await sinclient.send_copy(int(love), getmsg, text=text)
+            except Exception as error:
+                client.LOGS.warning("Love send to %s failed: %s", love, error)
 
 client.scheduler.add_job(autolove, "cron", minute="*/1")

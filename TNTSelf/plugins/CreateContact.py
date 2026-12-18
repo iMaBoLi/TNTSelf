@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import types
 
 __NAME__ = "Contact"
 __INFO__ = {
@@ -28,5 +27,4 @@ async def createcontact(event):
     firstname = name.split(" ")[0]
     lastname = name.split(" ")[1] if len(name.split(" ")) > 1 else ""
     await event.edit(client.getstrings(STRINGS)["created"].format(name, phone))
-    contact = types.InputMediaContact(phone_number=phone, first_name=firstname, last_name=lastname, vcard="0")
-    await event.client.send_file(event.chat_id, contact)
+    await event.client.send_contact(event.chat_id, phone, firstname, lastname)

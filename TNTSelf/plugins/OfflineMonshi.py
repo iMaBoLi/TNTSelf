@@ -1,21 +1,21 @@
 from TNTSelf import client
-from telethon import types
+from pyrogram import enums
 from .Variebels import add_items
 
 __NAME__ = "Offline Monshi"
 __INFO__ = {
     "Help": "To Setting Offline Monshi Messages!",
     "Commands": {
-        "{CMD}OffMonshi <On-Off>": {
+        "{CMD}OfflineMonshi <On-Off>": {
             "Help": "To Turn On-Off Monshi Pv"
         },
-        "{CMD}SetOffMonshi": {
+        "{CMD}SetOfflineMonshi": {
             "Help": "To Set Monshi Pv Message",
             "Reply": [
                 "Message"
             ]
         },
-        "{CMD}GetOffMonshi": {
+        "{CMD}GetOfflineMonshi": {
             "Help": "To Getting Saved Monshi Pv Message"
         }
     }
@@ -52,7 +52,7 @@ async def getoffmonshi(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
 
 @client.Command(onlysudo=False)
@@ -63,7 +63,7 @@ async def offmonshisender(event):
         offmonshi = event.client.DB.get_key("OFFLINEMONSHI_MESSAGE") or {}
         if offmode == "ON" and offmonshi:
             getme = await event.client.get_me()
-            if not isinstance(getme.status, types.UserStatusOnline):
+            if getme.status != enums.UserStatus.ONLINE:
                 getmsg = await event.client.get_messages(int(offmonshi["chat_id"]), ids=int(offmonshi["msg_id"]))
-                getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-                await event.reply(getmsg)
+                newtext = await add_items(getmsg.text or getmsg.caption or "", time=True, event=event, user=event.sender, chat=event.chat)
+                await event.client.send_copy(event.chat_id, getmsg, text=newtext, reply_to=event.id)

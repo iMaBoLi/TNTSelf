@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types
+from pyrogram import enums
 from datetime import datetime
 
 __NAME__ = "Stats"
@@ -40,15 +40,15 @@ async def chatstats(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
-    cinfo = await event.client.get_entity(event.chatid)
-    ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
+    cinfo = await event.client.get_chat(event.chatid)
+    ctype = "Channel" if cinfo.type == enums.ChatType.CHANNEL else "Group"
     cmention = client.functions.mention(cinfo, custom=cinfo.title)
     mymsgs, messages, services, medias, photos, videos, files, musics, voices, gifs, stickers = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     users = {}
     reactcount = 0
     reactions = {}
     nowday = datetime.now().day
-    async for message in event.client.iter_messages(event.chatid):
+    async for message in event.client.get_chat_history(event.chatid):
         mesday = message.date.day
         if mesday < nowday: break
         messages += 1
@@ -61,7 +61,7 @@ async def chatstats(event):
             mescount = users[message.sender_id]
         mescount += 1
         users[message.sender_id] = mescount
-        if isinstance(message, types.MessageService):
+        if message.service:
             services += 1
             continue
         if message.media:
@@ -82,9 +82,9 @@ async def chatstats(event):
             if mtype and "Sticker" in mtype:
                 stickers += 1
         if message.reactions:
-            for react in message.reactions.results:
-                if not isinstance(react.reaction, types.ReactionEmoji): break
-                emoji = react.reaction.emoticon
+            for react in message.reactions.reactions:
+                emoji = getattr(react, "emoji", None)
+                if not emoji: continue
                 count = react.count
                 reactcount += count
                 if emoji not in reactions:
@@ -98,8 +98,10 @@ async def chatstats(event):
     recusers = ""
     top_users = []
     for i, user in enumerate(sortusers):
-        info = await event.client.get_entity(user)
-        info.count = sortusers[user]
+        try:
+            info = await event.client.get_users(user)
+        except Exception:
+            continue
         top_users.append(info)
         mention = client.functions.mention(info)
         recusers += f"**       >** {mention} - ( `{sortusers[user]}` )\n"

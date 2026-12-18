@@ -11,16 +11,13 @@ import time
 __NAME__ = "iMDb"
 __INFO__ = {
     "Help": "Search IMDb titles and show detailed movie or TV information.",
-    "Help_fa": "جستجوی فیلم و سریال در IMDb و نمایش اطلاعات کامل.",
     "Commands": {
         "{CMD}SiMDb <Query>": {
             "Help": "Search movies and TV shows.",
-            "Help_fa": "جستجوی فیلم و سریال.",
             "Input": {"<Query>": "Movie or TV title"},
         },
         "{CMD}iMDb <Title ID>": {
             "Help": "Get full details by IMDb ID, e.g. tt0133093.",
-            "Help_fa": "دریافت اطلاعات با شناسه IMDb مانند tt0133093.",
             "Input": {"<Title ID>": "IMDb title identifier"},
         },
     },

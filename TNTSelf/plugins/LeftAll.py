@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions
+from pyrogram import enums
 
 __NAME__ = "Left"
 __INFO__ = {
@@ -27,17 +27,19 @@ async def leftall(event):
     type = event.pattern_match.group(1).upper()
     chats = []
     names = {"CHS": "Channel", "GPS": "Group"}
-    async for dialog in event.client.iter_dialogs():
-        if dialog.entity.to_dict()["_"] == "Channel":
-            if type == "CHS" and dialog.entity.broadcast:
-                chid = dialog.id
-                chats.append(chid)
-            elif type == "GPS" and not dialog.entity.broadcast:
-                chid = dialog.id
-                chats.append(chid)
+    groups = (enums.ChatType.GROUP, enums.ChatType.SUPERGROUP)
+    async for dialog in event.client.get_dialogs():
+        chat = dialog.chat
+        if type == "CHS" and chat.type == enums.ChatType.CHANNEL:
+            chats.append(chat.id)
+        elif type == "GPS" and chat.type in groups:
+            chats.append(chat.id)
     if not chats:
         return await event.edit(client.getstrings(STRINGS)["not"].format(names[type]))
     await event.edit(client.getstrings(STRINGS)["lefting"].format(len(chats), names[type]))
     for chat in chats:
-        await event.client(functions.channels.LeaveChannelRequest(channel=chat))
+        try:
+            await event.client.leave_chat(chat)
+        except Exception:
+            pass
     await event.edit(client.getstrings(STRINGS)["left"].format(len(chats), names[type]))

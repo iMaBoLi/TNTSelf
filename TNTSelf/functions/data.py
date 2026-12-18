@@ -46,13 +46,23 @@ EDITS = {
     "Bold": "**",
     "Mono": "`",
     "Italic": "__",
-    "Underline": "///",
+    "Underline": "--",
     "Strike": "~~",
     "Spoiler": "||",
     "Hashtag": "Hashtag",
     "Mention": "Mention",
     "Pre": "```",
-    "Quote": "%%",
+    "Quote": ">",
+    "Reverse": "Reverse",
+    "Upper": "Upper",
+    "Lower": "Lower",
+    "Title": "Title",
+    "SmallCaps": "SmallCaps",
+    "Bubble": "Bubble",
+    "Wide": "Wide",
+    "Flip": "Flip",
+    "Spaced": "Spaced",
+    "Dotted": "Dotted",
 }
 
 REGIONS = {
@@ -108,6 +118,17 @@ OCRLANGS = {
     "rus": "Russian",
     "hrv": "Croatian",
     "hin": "Hindi",
+    "cht": "Chinese Traditional",
+    "dan": "Danish",
+    "dut": "Dutch",
+    "fin": "Finnish",
+    "gre": "Greek",
+    "hun": "Hungarian",
+    "nor": "Norwegian",
+    "cze": "Czech",
+    "tha": "Thai",
+    "vnm": "Vietnamese",
+    "slv": "Slovenian",
 }
 
 TRLANGS = {

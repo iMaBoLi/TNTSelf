@@ -1,4 +1,5 @@
 from TNTSelf import client
+import asyncio
 import requests
 import os
 
@@ -20,13 +21,12 @@ STRINGS = {
 @client.Command(command="SPoem")
 async def getpoem(event):
     await event.edit(client.STRINGS["wait"])
-    poem = requests.get("https://ganjgah.ir/api/ganjoor/poem/random").json()
-    imageslink = f'https://ganjgah.ir/api/ganjoor/poem/{poem["id"]}/images'
-    images = requests.get(imageslink).json()
+    poem = (await asyncio.to_thread(requests.get, "https://ganjgah.ir/api/ganjoor/poem/random", timeout=20)).json()
+    images = (await asyncio.to_thread(requests.get, f'https://ganjgah.ir/api/ganjoor/poem/{poem["id"]}/images', timeout=20)).json()
     imgname = None
     if images:
         imgurl = images[0]["thumbnailImageUrl"]
-        imgname = event.client.PATH + poem["fullTitle"] + ".jpg"
+        imgname = event.client.PATH + f'Poem-{poem["id"]}.jpg'
         await client.functions.download_file(imgurl, imgname)
     rpoem = ""
     row = 1
@@ -38,7 +38,14 @@ async def getpoem(event):
         if round(row % 15.00) == 0: continue
         row += 1
     caption = client.getstrings(STRINGS)["poem"].format(poem["fullTitle"], rpoem)
-    send = await event.respond(caption, file=imgname)
-    if imgname:
-        os.remove(imgname)
+    try:
+        if imgname and os.path.exists(imgname) and len(caption) <= 1000:
+            await event.client.send_file(event.chat_id, imgname, caption=caption)
+        else:
+            if imgname and os.path.exists(imgname):
+                await event.client.send_file(event.chat_id, imgname)
+            await event.client.send_message(event.chat_id, caption[:4000])
+    finally:
+        if imgname and os.path.exists(imgname):
+            os.remove(imgname)
     await event.delete()

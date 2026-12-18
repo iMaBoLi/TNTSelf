@@ -1,6 +1,7 @@
 from TNTSelf import client
-from telethon import functions
-from telethon.types import Message
+from pyrogram import enums
+from pyrogram.types import Message
+import asyncio
 import re
 import random
 import time
@@ -9,8 +10,7 @@ import shutil
 
 
 def getstrings(STRINGS, user_id=None):
-    from TNTSelf.functions.i18n import localize_structure
-    localized = localize_structure(STRINGS, user_id=user_id)
+    localized = STRINGS
     def replace_marker(value):
         if isinstance(value, str):
             return value.replace("{STR}", client.STR)
@@ -85,9 +85,7 @@ def checkSpam(event, bantime=30, maxbans=3, maxtime=3, maxmsg=6, block=False):
     state["bancount"] += 1
     if state["bancount"] >= maxbans:
         if block:
-            event.client.loop.create_task(
-                event.client(functions.contacts.BlockRequest(user_id))
-            )
+            asyncio.get_running_loop().create_task(event.client.block_user(user_id))
         else:
             blacklist = event.client.DB.get_key("BLACK_LIST") or []
             if user_id not in blacklist:
@@ -121,29 +119,30 @@ def checkReply(event, medias=None):
 setattr(Message, "checkReply", checkReply)
 
 
-async def checkAdmin(event, chat_id=None, change_info=False, ban_users=False,
+async def checkAdmin(event, chat_id=None, chat=None, change_info=False, ban_users=False,
                      invite_users=False, add_admins=False, pin_messages=False,
                      delete_messages=False, edit_messages=False):
-    chat_id = chat_id or event.chat_id
+    chat_id = chat_id or getattr(chat, "id", None) or event.chat_id
     try:
-        permissions = await event.client.get_permissions(chat_id, "me")
+        member = await event.client.get_chat_member(chat_id, "me")
     except Exception:
         return False
-    if permissions.is_creator:
+    if member.status == enums.ChatMemberStatus.OWNER:
         return True
-    if not permissions.is_admin:
+    if member.status != enums.ChatMemberStatus.ADMINISTRATOR:
         return False
+    privileges = member.privileges
     requested = {
-        "change_info": change_info,
-        "ban_users": ban_users,
-        "invite_users": invite_users,
-        "add_admins": add_admins,
-        "pin_messages": pin_messages,
-        "delete_messages": delete_messages,
-        "edit_messages": edit_messages,
+        "can_change_info": change_info,
+        "can_restrict_members": ban_users,
+        "can_invite_users": invite_users,
+        "can_promote_members": add_admins,
+        "can_pin_messages": pin_messages,
+        "can_delete_messages": delete_messages,
+        "can_edit_messages": edit_messages,
     }
     for permission, required in requested.items():
-        if required and not getattr(permissions, permission, False):
+        if required and not getattr(privileges, permission, False):
             return False
     return True
 

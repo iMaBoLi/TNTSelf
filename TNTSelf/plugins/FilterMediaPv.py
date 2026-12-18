@@ -1,4 +1,17 @@
+from pyrogram import enums
 from TNTSelf import client
+
+__NAME__ = "Filter Media Pv"
+__INFO__ = {
+    "Help": "To Delete Private Messages By Type ( Text, Media, Photo, Video, Gif, Voice, Music, Sticker, File, Link ) And Block The Sender!",
+    "Commands": {
+        "{CMD}Panel": {
+            "Help": "To Turn On-Off Each Pv Filter Type",
+            "Note": "Open the Panel, go to the Filters page and switch the types you want. Messages of an enabled type from non-white, non-sudo users are deleted and the sender is blocked."
+        }
+    }
+}
+client.HELP.update({__NAME__: __INFO__})
 
 @client.Command(onlysudo=False, allowedits=False)
 async def mediafilterpv(event):
@@ -36,8 +49,7 @@ async def mediafilterpv(event):
         event.checkSpam(bantime=0, block=True)
         await event.delete()
     elif event.text and MODES["FILTERPV_LINK"] == "ON":
-        if event.entities:
-            for entity in event.to_dict()["entities"]:
-                if entity["_"] in ["MessageEntityUrl"]:
-                    event.checkSpam(bantime=0, block=True)
-                    await event.delete()
+        urls = (enums.MessageEntityType.URL, enums.MessageEntityType.TEXT_LINK)
+        if any(entity.type in urls for entity in (event.entities or [])):
+            event.checkSpam(bantime=0, block=True)
+            await event.delete()

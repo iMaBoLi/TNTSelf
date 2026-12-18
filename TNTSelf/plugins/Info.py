@@ -25,7 +25,7 @@ async def info(event):
         "🖥 **SELF INFORMATION**\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰\n"
         f"👤 **Account:** `{account}`\n"
-        f"🆔 **ID:** `{event.client.id}`\n"
+        f"🆔 **ID:** `{event.client.me.id}`\n"
         f"⏱ **Uptime:** `{uptime}`\n"
         f"💻 **Platform:** `{platform.system()} {platform.release()}`\n"
         f"🐍 **Python:** `{platform.python_version()}`\n"

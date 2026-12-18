@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types
+from pyrogram import raw
 import asyncio
 import random
 
@@ -56,11 +56,8 @@ async def setreaction(event):
     await event.edit(client.getstrings(STRINGS)["setreact"].format(emoji.title()))
 
 async def getemojis(event):
-    result = await event.client(functions.messages.GetAvailableReactionsRequest(hash=0))
-    reactlist = []
-    for react in result.reactions:
-        reactlist.append(react.reaction)
-    return reactlist
+    result = await event.client.invoke(raw.functions.messages.GetAvailableReactions(hash=0))
+    return [react.reaction for react in getattr(result, "reactions", [])]
  
 @client.Command(onlysudo=False, allowedits=False)
 async def reaction(event):
@@ -72,13 +69,9 @@ async def reaction(event):
         if emoji == "random":
             emoji = random.choice(await getemojis(event))
         try:
-            await event.client(functions.messages.SendReactionRequest(peer=event.chat_id, msg_id=event.id, reaction=[types.ReactionEmoji(emoticon=emoji)]))
+            await event.client.send_reaction(event.chat_id, event.id, emoji)
         except:
-            if event.chat.megagroup or event.chat.broadcast:
-                info = (await event.client(functions.channels.GetFullChannelRequest(event.chat_id))).full_chat
-            else:
-                info = (await event.client(functions.messages.GetFullChatRequest(event.chat_id))).full_chat
-            if info.available_reactions:
-                avreacts = info.available_reactions.reactions
-                emoji = random.choice(avreacts)
-                await event.client(functions.messages.SendReactionRequest(peer=event.chat_id, msg_id=event.id, reaction=[types.ReactionEmoji(emoticon=emoji.emoticon)]))
+            info = await event.client.get_chat(event.chat_id)
+            avreacts = [r.emoji for r in getattr(getattr(info, "available_reactions", None), "reactions", None) or [] if getattr(r, "emoji", None)]
+            if avreacts:
+                await event.client.send_reaction(event.chat_id, event.id, random.choice(avreacts))

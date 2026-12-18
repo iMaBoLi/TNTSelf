@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types
+from pyrogram import enums, raw
 
 __NAME__ = "Chat Info"
 __INFO__ = {
@@ -34,34 +34,41 @@ async def chatinfo(event):
     if not event.chatid:
         return await event.edit(client.STRINGS["chat"]["all"])
     type = event.pattern_match.group(1).lower()
-    cinfo = await event.client.get_entity(event.chatid)
-    if isinstance(cinfo, types.Channel):
-        info = await event.client(functions.channels.GetFullChannelRequest(cinfo.id))
-    else:
-        info = await event.client(functions.messages.GetFullChatRequest(cinfo.id))
-    info = info.full_chat
-    ctype = "Channel" if (hasattr(cinfo, "broadcast") and cinfo.broadcast) else "Group"
-    members = getattr(info, "participants_count", None) or "---"
+    cinfo = await event.client.get_chat(event.chatid)
+    info = None
+    try:
+        peer = await event.client.resolve_peer(cinfo.id)
+        if isinstance(peer, raw.types.InputPeerChannel):
+            info = (await event.client.invoke(raw.functions.channels.GetFullChannel(channel=peer))).full_chat
+        elif isinstance(peer, raw.types.InputPeerChat):
+            info = (await event.client.invoke(raw.functions.messages.GetFullChat(chat_id=peer.chat_id))).full_chat
+    except Exception:
+        info = None
+    ctype = "Channel" if cinfo.type == enums.ChatType.CHANNEL else "Group"
+    members = getattr(info, "participants_count", None) or cinfo.members_count or "---"
     bans = getattr(info, "banned_count", None) or "---"
     admins = getattr(info, "admins_count", None) or "---"
     kicks = getattr(info, "kicked_count", None) or "---"
     onlines = getattr(info, "online_count", None) or "---"
-    bots = len(info.bot_info) if info.bot_info else "---"
-    username = f"@{cinfo.username}" if hasattr(cinfo, "username") else "---"
+    bot_info = getattr(info, "bot_info", None)
+    bots = len(bot_info) if bot_info else "---"
+    about = getattr(info, "about", None) or cinfo.description or "---"
+    photo = cinfo.photo.big_file_id if cinfo.photo else None
+    username = f"@{cinfo.username}" if cinfo.username else "---"
     text = client.getstrings(STRINGS)[type]
     if type == "info":
-        text = text.format(ctype, cinfo.id, cinfo.title, username, members, admins, bots, onlines, bans, kicks, (info.about or "---"))
-        if isinstance(cinfo.photo, types.ChatPhotoEmpty):
+        text = text.format(ctype, cinfo.id, cinfo.title, username, members, admins, bots, onlines, bans, kicks, about)
+        if not photo:
             await event.respond(text)
         else:
-            await event.respond(text, file=info.chat_photo)
+            await event.respond(text, file=photo)
         await event.delete()
     elif type == "profile":
-        if isinstance(cinfo.photo, types.ChatPhotoEmpty):
+        if not photo:
             await event.edit(client.getstrings(STRINGS)["notprof"].format(ctype))
         else:
             text = text.format(ctype)
-            await event.respond(text, file=info.chat_photo)
+            await event.respond(text, file=photo)
             await event.delete()
     elif type == "id":
         text = text.format(ctype, cinfo.id)

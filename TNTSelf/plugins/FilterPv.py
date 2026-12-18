@@ -43,7 +43,7 @@ async def addfilterpv(event):
     word = str(event.pattern_match.group(1))
     filterpvs = event.client.DB.get_key("FILTERPV_WORDS") or []
     if word in filterpvs:
-        return await event.editclient.getstrings(STRINGS)["notall"].format(word)
+        return await event.edit(client.getstrings(STRINGS)["notall"].format(word))
     filterpvs.append(word)
     event.client.DB.set_key("FILTERPV_WORDS", filterpvs)
     await event.edit(client.getstrings(STRINGS)["add"].format(word))
@@ -96,3 +96,4 @@ async def filterpv(event):
     for word in words:
         if word in event.text:
             await event.delete()
+            break

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import types
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
 from datetime import datetime

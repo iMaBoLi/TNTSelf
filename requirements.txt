@@ -8,10 +8,9 @@ countryinfo
 deep_translator
 cachetools
 music_tag
-instagrapi
 nest-asyncio
 ninja
-speechmatics-python
+edge-tts
 opencv-python-headless
 moviepy
 pysondb
@@ -22,7 +21,6 @@ psutil
 PyGithub
 shazamio
 wikipedia
-soundcloud-v2
 spotipy
 apscheduler
 bs4
@@ -42,8 +40,10 @@ speedtest-cli
 google-play-scraper
 googlesearch-python
 google-genai
-mega.py
-Telethon>=1.40,<2
+pycryptodome>=3.20,<4
+tenacity>=8.2
+kurigram>=2.2.28,<3
+tgcrypto>=1.2
 psycopg2-binary>=2.9,<3
 
 git+https://github.com/yt-dlp/yt-dlp

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 
 __NAME__ = "User Info"
 __INFO__ = {
@@ -34,24 +33,41 @@ async def userinfo(event):
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
     type = event.pattern_match.group(1).lower()
-    ginfo = await event.client(functions.users.GetFullUserRequest(event.userid))
-    info = ginfo.full_user
-    uinfo = ginfo.users[0]
+    uinfo = await event.client.get_users(event.userid)
+    try:
+        info = await event.client.get_chat(event.userid)
+    except Exception:
+        info = None
     name = f"{uinfo.first_name} {uinfo.last_name}" if uinfo.last_name else uinfo.first_name
     username = f"@{uinfo.username}" if uinfo.username else "---"
-    status = uinfo.status.to_dict()["_"].replace("UserStatus", "") if uinfo.status else "---"
-    birthday = f"{info.birthday.year or '0000'}/{info.birthday.month}/{info.birthday.day}" if info.birthday else "---"
-    location = info.business_location.address if info.business_location else "---"
+    status = uinfo.status.name.title() if uinfo.status else "---"
+    birthday = getattr(info, "birthday", None)
+    birthday = f"{birthday.year or '0000'}/{birthday.month}/{birthday.day}" if birthday else "---"
+    business = getattr(info, "business_info", None) or getattr(info, "business_location", None)
+    location = getattr(getattr(business, "location", business), "address", None) or "---"
+    try:
+        common = len(await event.client.get_common_chats(event.userid))
+    except Exception:
+        common = 0
+    photo = getattr(info, "photo", None)
     text = client.getstrings(STRINGS)[type]
+
+    async def send_photo(caption):
+        stream = await event.client.download_media(photo.big_file_id, in_memory=True)
+        stream.name = "profile.jpg"
+        await event.client.send_photo(event.chat_id, stream, caption=caption)
+
     if type == "info":
-        userinfo = text.format(client.functions.mention(uinfo), uinfo.id, uinfo.first_name, (uinfo.last_name or "---"), username, birthday, location,status, info.common_chats_count, (info.about or "---"))
-        await event.respond(userinfo, file=info.profile_photo)
+        userinfo = text.format(client.functions.mention(uinfo), uinfo.id, uinfo.first_name, (uinfo.last_name or "---"), username, birthday, location, status, common, (getattr(info, "bio", None) or "---"))
+        if photo:
+            await send_photo(userinfo)
+        else:
+            await event.respond(userinfo)
         await event.delete()
     elif type == "profile":
-        if not info.profile_photo:
+        if not photo:
             return await event.edit(client.getstrings(STRINGS)["notprof"])
-        await event.respond(text, file=info.profile_photo)
+        await send_photo(text)
         await event.delete()
     elif type == "id":
-        text = text.format(uinfo.id)
-        await event.edit(text)
+        await event.edit(text.format(uinfo.id))

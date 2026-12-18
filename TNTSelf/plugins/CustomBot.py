@@ -1,5 +1,5 @@
 from TNTSelf import client
-import os
+import re
 
 __NAME__ = "Bot"
 __INFO__ = {
@@ -23,7 +23,9 @@ STRINGS = {
 @client.Command(command="SetBot (.*)")
 async def setcustombot(event):
     await event.edit(client.STRINGS["wait"])
-    bottoken = event.pattern_match.group(1)
+    bottoken = event.pattern_match.group(1).strip()
+    if not re.fullmatch(r"\d{6,12}:[A-Za-z0-9_-]{30,50}", bottoken):
+        return await event.edit(client.getstrings(STRINGS)["invtoken"].format(bottoken))
     mybot, strsession = await client.create_bot(event.client, token=bottoken)
     if not mybot:
         return await event.edit(client.getstrings(STRINGS)["invtoken"].format(bottoken))

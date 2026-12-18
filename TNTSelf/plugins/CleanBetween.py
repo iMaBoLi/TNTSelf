@@ -26,6 +26,10 @@ async def cleanbetween(event):
     id2 = int(event.pattern_match.group(4))
     firstm, lastm = min(id1, id2), max(id1, id2)
     messages = [mid for mid in range(firstm, lastm)]
-    dels = await event.client.delete_messages(event.chat_id, messages)
-    count = dels[0].pts_count if dels else 0
+    count = 0
+    for start in range(0, len(messages), 100):
+        try:
+            count += int(await event.client.delete_messages(event.chat_id, messages[start:start + 100]) or 0)
+        except Exception:
+            pass
     await event.edit(client.getstrings(STRINGS)["delbetween"].format(count, firstm, lastm))

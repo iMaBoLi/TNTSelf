@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from TNTSelf import tl as types
 import subprocess
 from mutagen.easyid3 import EasyID3
 from mutagen.mp3 import MP3
@@ -198,12 +198,6 @@ async def setduration(event):
     callback = event.progress(upload=True)
 
 
-    upfile = await event.client.upload_file(
-        output_file,
-        progress_callback=callback
-    )
-
-
     if mtype in ["Music", "Voice"]:
 
         caption = client.getstrings(STRINGS)["audioduration"].format(
@@ -219,9 +213,10 @@ async def setduration(event):
 
     await event.client.send_file(
         event.chat_id,
-        upfile,
+        output_file,
         caption=caption,
-        attributes=attributes
+        attributes=attributes,
+        progress_callback=callback
     )
 
 
@@ -248,8 +243,10 @@ async def editaudio(event):
     callback = event.progress(download=True)
     audio = await event.reply_message.download_media(audio_file, progress_callback=callback)
     thumb = None
-    if (hasattr(event.reply_message.document, "thumbs") and event.reply_message.document.thumbs):
-        thumb = await event.reply_message.download_media(thumb=-1)
+    media = event.reply_message.audio or event.reply_message.voice or event.reply_message.document
+    thumbs = getattr(media, "thumbs", None)
+    if thumbs:
+        thumb = await event.client.download_media(thumbs[0].file_id, event.client.PATH)
     if thumb is None:
         ffmpeg_cmd = [
             "ffmpeg",
@@ -304,8 +301,8 @@ async def editaudio(event):
     attributes = [types.DocumentAttributeAudio(duration=event.reply_message.file.duration, voice=False, title=title, performer=performer)]
     caption = client.getstrings(STRINGS)["settilper"].format(title, performer)
     callback = event.progress(upload=True)
-    upfile = await event.client.upload_file(output_file, progress_callback=callback)
-    await event.client.send_file(event.chat_id, upfile, caption=caption, thumb=thumb, attributes=attributes)
+    await event.client.send_file(event.chat_id, output_file, caption=caption, thumb=thumb, attributes=attributes,
+                                 progress_callback=callback)
     for f in [audio, output_file, thumb]:
         if f and os.path.exists(f):
             os.remove(f)

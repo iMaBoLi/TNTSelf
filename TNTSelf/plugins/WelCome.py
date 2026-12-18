@@ -1,6 +1,5 @@
 from TNTSelf import client
-from telethon import events, functions
-from .Variebels import add_items
+from .Variebels import add_items, send_saved
 import random
 
 __NAME__ = "Welcome"
@@ -97,8 +96,8 @@ async def getwelcome(event):
     if event.chat_id not in comments:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     info = comments[event.chat_id]
-    getmsg =  await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
+    getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
     
 @client.Command(command="WelcomeList")
@@ -121,7 +120,7 @@ async def cleanwelcomelist(event):
     event.client.DB.del_key("WELCOME_CHATS")
     await event.edit(client.getstrings(STRINGS)["clean"])
     
-@client.on(events.ChatAction())
+@client.ChatAction()
 async def autowelcome(event):
     if event.user_joined or event.added_by:
         welcomemode = event.client.DB.get_key("WELCOME_MODE") or "OFF"
@@ -129,8 +128,6 @@ async def autowelcome(event):
         if event.chat_id not in chats: return
         if welcomemode == "ON":
             info = chats[event.chat_id]
-            getmsg =  await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
             chat = await event.get_chat()
             user = await event.get_user()
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=user, chat=chat)
-            await event.reply(getmsg)
+            await send_saved(event, info, reply=False, user=user, chat=chat)

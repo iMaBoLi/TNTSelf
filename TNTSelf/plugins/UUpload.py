@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import types
+from TNTSelf import tl as types
 import asyncio
 import ipaddress
 import mimetypes
@@ -17,11 +17,9 @@ from bs4 import BeautifulSoup
 __NAME__ = "UrlUpload"
 __INFO__ = {
     "Help": "Inspect a URL, follow safe redirects, detect the real file and upload it with a custom name.",
-    "Help_fa": "بررسی لینک، دنبال‌کردن تغییرمسیرهای امن، تشخیص فایل واقعی و ارسال آن با نام دلخواه.",
     "Commands": {
         "{CMD}Upload <Link> <Name>": {
             "Help": "Download a direct file link or resolve a common webpage download target.",
-            "Help_fa": "دانلود لینک مستقیم فایل یا استخراج لینک دانلود از صفحه‌های رایج.",
             "Input": {
                 "<Link>": "HTTP or HTTPS URL",
                 "<Name>": "Optional custom filename; extension is detected automatically",
@@ -237,17 +235,14 @@ async def urlupload(event):
         download_time = _duration(time.time() - started)
         await _safe_edit(event, strings["uploading"].format(download_time))
         upload_started = time.time()
-        uploaded = await event.client.upload_file(
-            path, file_name=name, progress_callback=client.progress(event, upload=True, filename=name)
+        caption = strings["caption"].format(name, _size(done), download_time, _duration(0))
+        await event.client.send_file(
+            event.chat_id, path, caption=caption,
+            attributes=[types.DocumentAttributeFilename(file_name=name)],
+            force_document=True,
+            progress_callback=client.progress(event, upload=True, filename=name),
         )
         upload_time = _duration(time.time() - upload_started)
-        caption = strings["caption"].format(name, _size(done), download_time, upload_time)
-        await event.client.send_file(
-            event.chat_id, uploaded, caption=caption,
-            attributes=[types.DocumentAttributeFilename(file_name=name)],
-            mime_type=mime if mime and mime != "application/octet-stream" else None,
-            force_document=True,
-        )
         await event.delete()
     except OverflowError as exc:
         await _safe_edit(event, strings["toobig"].format(str(exc)))

@@ -1,7 +1,9 @@
 import asyncio
 import platform
 
-from telethon import __version__ as telethon_version
+import pyrogram
+
+from TNTSelf.Clients import boot
 
 from TNTSelf import client, config
 from TNTSelf import functions
@@ -23,8 +25,7 @@ async def _load_and_report(files, label):
 
 async def setup_selfs():
     try:
-        info = await client.bot.get_me()
-        client.bot.me = info
+        info = client.bot.me
         users = "".join(f"• `{user_id}`\n" for user_id in client.clients)
         message = client.STRINGS["setup"].format(
             client.functions.mention(info), users, client.__version__
@@ -37,10 +38,14 @@ async def setup_selfs():
 async def main():
     client.functions = functions
     client.LOGS.info("Starting TNTSelf %s", client.__version__)
-    client.LOGS.info("Python %s | Telethon %s", platform.python_version(), telethon_version)
+    client.LOGS.info("Python %s | Kurigram %s", platform.python_version(), pyrogram.__version__)
 
-    await client.bot.start()
-    client.LOGS.info("Main bot connected")
+    if config.BOT_TOKEN:
+        await client.bot.start()
+    else:
+        await boot(client.bot, bot=True)
+    client.bot.me = await client.bot.get_me()
+    client.LOGS.info("Main bot connected: @%s", client.bot.me.username)
 
     functions.add_vars()
     # Database-backed sessions survive Railway restarts and environment changes.
@@ -65,7 +70,7 @@ async def main():
         len(main_failures), len(bot_failures)
     )
     try:
-        await client._run_all_clients()
+        await pyrogram.idle()
     finally:
         if client.scheduler.running:
             client.scheduler.shutdown(wait=False)
