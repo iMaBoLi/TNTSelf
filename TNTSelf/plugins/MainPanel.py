@@ -11,7 +11,7 @@ STRINGS = {
     "settings": "Settings",
     "enabled": "Enabled",
     "disabled": "Disabled",
-    "wait": "⏳ Please wait...",
+    "wait": "Please wait...",
     "open_failed": "Could not open the panel. Try PanelPv in Saved Messages.",
     "saved_failed": "Could not open the panel in Saved Messages.",
     "on": "ON",
@@ -23,29 +23,31 @@ STRINGS = {
     "next": "Next ›",
     "home": "⌂ Main menu",
     "close": "✕ Close",
-    "self": "🔐 Self",
-    "profile": "👤 Profile",
-    "activity": "⚡ Activity",
-    "security": "🛡 Security",
-    "automation": "🔁 Repeat & Reaction",
-    "message_handling": "🧹 Message Handling",
-    "extra": "✨ Extra Modules",
-    "antispam_type": "🛡 AntiSpam Type",
-    "time_font": "🕒 Time Font",
-    "edit_style": "📝 Edit Style",
-    "action_targets": "🎭 Action Targets",
-    "action_type": "🎙 Action Type",
-    "filters": "📥 Private Filters",
-    "dashboard": "📊 Bulk Controls",
-    "backup": "💾 Backup & Reset",
-    "view_config": "📤 View Current Config",
-    "reset_all": "♻️ Reset All To Default",
-    "reset_warn": "⚠️ Reset ALL settings to their defaults? This cannot be undone.",
-    "yes_reset": "✅ Yes, reset",
-    "cancel": "❌ Cancel",
-    "reset_done": "✅ All settings were reset to their defaults.",
-    "config_title": "📤 Current configuration",
-    "back": "↩️ Back",
+    "switch_modern": "Switch to Modern panel",
+    "switch_classic": "Switch to Classic panel",
+    "self": "Self",
+    "profile": "Profile",
+    "activity": "Activity",
+    "security": "Security",
+    "automation": "Repeat & Reaction",
+    "message_handling": "Message Handling",
+    "extra": "Extra Modules",
+    "antispam_type": "AntiSpam Type",
+    "time_font": "Time Font",
+    "edit_style": "Edit Style",
+    "action_targets": "Action Targets",
+    "action_type": "Action Type",
+    "filters": "Private Filters",
+    "dashboard": "Bulk Controls",
+    "backup": "Backup & Reset",
+    "view_config": "View Current Config",
+    "reset_all": "Reset All To Default",
+    "reset_warn": "Reset ALL settings to their defaults? This cannot be undone.",
+    "yes_reset": "Yes, reset",
+    "cancel": "Cancel",
+    "reset_done": "All settings were reset to their defaults.",
+    "config_title": "Current configuration",
+    "back": "↩ Back",
     "closed": "✦ The control panel was closed.",
     "enabled_all": "Enabled all settings in",
     "disabled_all": "Disabled all settings in",
@@ -123,11 +125,11 @@ STRINGS = {
     "page_8_desc": "System status, category overview and bulk controls",
     "page_9_name": "Backup & Presets",
     "page_9_desc": "Presets, snapshots, configuration export and reset",
-    "category_profile": "👤 Profile",
-    "category_activity": "⚡ Activity",
-    "category_security": "🛡 Security",
-    "category_automation": "🔁 Automation",
-    "category_extra": "✨ Extra",
+    "category_profile": "Profile",
+    "category_activity": "Activity",
+    "category_security": "Security",
+    "category_automation": "Automation",
+    "category_extra": "Extra",
     "mute": "Mute",
     "block": "Block",
     "random_font": "Random",
@@ -146,20 +148,20 @@ STRINGS = {
     "mode_REPEAT_CHATS": "Repeat in this chat",
     "mode_REACTION_CHATS": "Reaction in this chat",
     "mode_POKER_CHATS": "Poker in this chat",
-    "export_config": "📦 Export Configuration",
+    "export_config": "Export Configuration",
     "presets": "Quick presets",
     "snapshots": "Snapshots",
-    "preset_focus": "🎯 Focus",
-    "preset_privacy": "🛡 Max privacy",
-    "preset_social": "🎉 Social",
-    "preset_minimal": "🧼 Minimal",
-    "snap_save": "💾 Save snapshot",
-    "snap_restore": "♻️ Restore snapshot",
-    "snap_undo": "↩️ Undo last change",
-    "preset_applied": "✅ Preset applied: {name}",
-    "snap_saved": "💾 Snapshot saved ({time})",
-    "snap_restored": "♻️ Snapshot restored",
-    "snap_undone": "↩️ Previous settings restored",
+    "preset_focus": "Focus",
+    "preset_privacy": "Max privacy",
+    "preset_social": "Social",
+    "preset_minimal": "Minimal",
+    "snap_save": "Save snapshot",
+    "snap_restore": "Restore snapshot",
+    "snap_undo": "↩ Undo last change",
+    "preset_applied": "Preset applied: {name}",
+    "snap_saved": "Snapshot saved ({time})",
+    "snap_restored": "Snapshot restored",
+    "snap_undone": "↩ Previous settings restored",
     "snap_none": "No snapshot found.",
     "snap_info": "Last snapshot: {time}",
     "snap_empty": "No snapshot saved yet.",
@@ -172,7 +174,7 @@ STRINGS = {
     "dup_cmds": "Duplicate commands",
     "rt_errors": "Runtime errors",
     "categories_overview": "Category overview",
-    "refresh": "🔄 Refresh",
+    "refresh": "Refresh",
     "status_ok": "All systems operational",
     "status_warn": "Attention needed",
     "page_label": "Page"
@@ -194,7 +196,7 @@ client.HELP.update({__NAME__: __INFO__})
 PAGES_COUNT = 9
 
 PAGE_META = {
-    1: "⚙️", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝", 6: "🎭", 7: "📥", 8: "📊", 9: "💾",
+    1: "◆", 2: "◆", 3: "◆", 4: "◆", 5: "◆", 6: "◆", 7: "◆", 8: "◆", 9: "◆",
 }
 
 BASE_BOOL_DEFAULTS = {
@@ -222,13 +224,13 @@ CATEGORY_KEYS = {
     "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
 }
 PANEL_DECO, PANEL_LINE = "·", "─────────────────────"
-ICON_ON, ICON_OFF = "✔️", "✖️"
+ICON_ON, ICON_OFF = "●", "○"
 MODE_NAMES = {}
 MODE_ICONS = {
-    "ANTI": "🛡", "MUTE": "🔇", "LOCK": "🔒", "READ": "📖", "AUTO": "🤖",
-    "QUICK": "⚡", "TIME": "🕒", "TIMER": "🕒", "LOVE": "❤️", "REACTION": "❤️",
-    "EDIT": "✏️", "REPEAT": "🔁", "POKER": "🎮", "FILTER": "🚫", "WELCOME": "👋",
-    "GOODBY": "👋", "ACTION": "🎭", "SIGN": "✍️", "RANDPROF": "🎲", "BIO": "👤", "NAME": "👤",
+    "ANTI": "", "MUTE": "", "LOCK": "", "READ": "", "AUTO": "",
+    "QUICK": "", "TIME": "", "TIMER": "", "LOVE": "", "REACTION": "",
+    "EDIT": "", "REPEAT": "", "POKER": "", "FILTER": "", "WELCOME": "",
+    "GOODBY": "", "ACTION": "", "SIGN": "", "RANDPROF": "", "BIO": "", "NAME": "",
 }
 
 
@@ -287,6 +289,25 @@ def _mention(event):
 def _onoff(event, enabled):
     return ICON_ON if enabled else ICON_OFF
 
+def _mode(event):
+    try:
+        db = _db(event)
+        return "modern" if db and db.get_key("PANEL_UI") == "modern" else "classic"
+    except Exception:
+        return "classic"
+
+def _modern():
+    from TNTSelf import panelmodern
+    return panelmodern
+
+def _fmt_label(event, label, active):
+    if _mode(event) == "modern":
+        return _modern().fmt_label(event, label, active)
+    return f"• {label} ( {_onoff(event, active)} )"
+
+def _divider(event):
+    return [_button(event, "————", "Empty")]
+
 def _progress(enabled, total, length=10):
     if total <= 0:
         return "▱" * length
@@ -316,14 +337,16 @@ def _category_stats(event):
             for key, (_, keys) in CATEGORY_KEYS.items()]
 
 def _header(event, page):
+    if _mode(event) == "modern":
+        return _modern().header(event, page)
     enabled, disabled = _counts(event)
     total = enabled + disabled
     percent = round(enabled / total * 100) if total else 0
     head = f"{PANEL_DECO} **{_tx('home_title')}**\n{PANEL_LINE}\n"
     stats = f"{_progress(enabled, total, 8)}  **{percent}%**  ·  {enabled} {_tx('enabled').lower()} / {disabled} {_tx('disabled').lower()}"
     if page == 0:
-        return f"{head}👤 {_mention(event)}\n{stats}\n\n{_tx('intro')}"
-    icon = PAGE_META.get(page, "❈")
+        return f"{head}{_mention(event)}\n{stats}\n\n{_tx('intro')}"
+    icon = PAGE_META.get(page, "◆")
     return (f"{head}{icon} **{_tx(f'page_{page}_name')}**  ·  {_tx(f'page_{page}_desc')}\n"
             f"{stats}\n\n{_tx('tap')}")
 
@@ -333,13 +356,16 @@ def _button(event, label, data):
     return Button.inline(label, data=f"TP:{owner_id}:{data}")
 
 def _section(event, key):
-    return [_button(event, _tx(key), "Empty")]
+    label = _tx(key)
+    if _mode(event) == "modern":
+        label = _modern().fmt_section(event, label)
+    return [_button(event, label, "Empty")]
 
 def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=None):
     db = _db(event)
     current = db.get_key(key) if db else None
     current = default if current is None else current
-    label = show or f"{_icon(key)} {_name(event, key)}".strip()
+    label = show or _name(event, key)
     if value_type == "Turn":
         target = "OFF" if current == "ON" else "ON"
         active = current == "ON"
@@ -356,7 +382,7 @@ def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=
         raise ValueError("Unsupported panel button type")
     chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     page = getattr(event, "_panel_page", 1)
-    return _button(event, f"• {label} ( {_onoff(event, active)} )", f"Set:{key}:{target}:{action}:{chatid}:{page}")
+    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{target}:{action}:{chatid}:{page}")
 
 def _chat_button(event, key, chatid, default=None, show=None):
     db = _db(event)
@@ -367,22 +393,26 @@ def _chat_button(event, key, chatid, default=None, show=None):
         contains = False
     adding = not contains
     active = adding if key == "SELFCHATS" else contains
-    label = show or f"{_icon(key)} {_name(event, key)}".strip()
+    label = show or _name(event, key)
     target = "add" if adding else "del"
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, f"• {label} ( {_onoff(event, active)} )", f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
+    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
 
 def _chatmode_button(event, key, chatid, value, default=None, show=None):
     db = _db(event)
     chats = (db.get_key(key) if db else None) or default or {}
     active = str(chats.get(int(chatid), "")) == str(value) if isinstance(chats, dict) else False
-    label = show or f"{_icon(key)} {_name(event, key)} · {value}".strip()
+    label = show or f"{_name(event, key)} · {value}"
     panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
     panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, f"• {label} ( {_onoff(event, active)} )", f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
+    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
+
+_ACTIVE_COLS = {"n": None}
 
 def _chunks(items, size=2):
+    if size == 2 and _ACTIVE_COLS["n"]:
+        size = _ACTIVE_COLS["n"]
     return [items[i:i + size] for i in range(0, len(items), size)]
 
 def _system_status(event):
@@ -402,18 +432,18 @@ def _system_status(event):
         version = (Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip()
     except Exception:
         version = "—"
-    lines.append(f"🖥 **{_tx('status_block')}**")
-    lines.append(f"⏱ {_tx('uptime')}: **{uptime}**")
-    lines.append(f"🏷 {_tx('version')}: **{version}**")
+    lines.append(f"**{_tx('status_block')}**")
+    lines.append(f"{_tx('uptime')}: **{uptime}**")
+    lines.append(f"{_tx('version')}: **{version}**")
     healthy = True
     if summary:
-        lines.append(f"🧩 {_tx('plugins_loaded')}: **{summary['loaded']}/{summary['total']}**")
-        lines.append(f"❌ {_tx('plugins_failed')}: **{summary['failed']}**")
-        lines.append(f"♊ {_tx('dup_cmds')}: **{summary['duplicates']}**")
-        lines.append(f"🐞 {_tx('rt_errors')}: **{summary['runtime_errors']}**")
+        lines.append(f"{_tx('plugins_loaded')}: **{summary['loaded']}/{summary['total']}**")
+        lines.append(f"{_tx('plugins_failed')}: **{summary['failed']}**")
+        lines.append(f"{_tx('dup_cmds')}: **{summary['duplicates']}**")
+        lines.append(f"{_tx('rt_errors')}: **{summary['runtime_errors']}**")
         healthy = not summary["failed"] and not summary["runtime_errors"]
     lines.append("")
-    lines.append(("🟢 " + _tx("status_ok")) if healthy else ("🟠 " + _tx("status_warn")))
+    lines.append((_tx("status_ok")) if healthy else (_tx("status_warn")))
     return "\n".join(lines)
 
 def _build_page(event, chatid, page):
@@ -443,24 +473,26 @@ def _build_page(event, chatid, page):
         keys = ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]
         rows += _chunks([_mode_button(event, key) for key in keys], 2)
         rows += _section(event, "antispam_type")
-        rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", "🔇 " + _tx("mute")),
-                     _mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Block", "Mute", "⛔ " + _tx("block"))])
+        rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", _tx("mute")),
+                     _mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Block", "Mute", _tx("block"))])
     elif page == 4:
         rows += _section(event, "time_font")
         now = datetime.now().strftime("%H:%M")
-        options = [("random", "🎲 " + _tx("random_font")), ("random2", "🎲 " + _tx("random_font2"))]
+        options = [("random", _tx("random_font")), ("random2", _tx("random_font2"))]
         for font in getattr(client.functions, "FONTS", []):
             options.append((font, client.functions.create_font(now, font)))
-        rows += _chunks([_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options], 2)
+        font_buttons = [_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options]
+        width = _modern().font_columns(event) if _mode(event) == "modern" else 2
+        rows += [font_buttons[i:i + width] for i in range(0, len(font_buttons), width)]
     elif page == 5:
         rows += _section(event, "edit_style")
         rows += _chunks([_mode_button(event, "EDIT_MODE", "ModeDel", value, "", value.title()) for value in getattr(client.functions, "EDITS", {})], 2)
     elif page == 6:
         rows += _section(event, "action_targets")
-        rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], "📋 " + _tx("copy_action")),
-                     _mode_button(event, "COPYACTION_MODE", default="OFF", show="📋 " + _tx("copy_action_all"))])
-        rows.append([_chat_button(event, "ACTION_CHATS", chatid, [], "🎭 " + _tx("send_action")),
-                     _mode_button(event, "ACTION_MODE", default="OFF", show="🎭 " + _tx("send_action_all"))])
+        rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], _tx("copy_action")),
+                     _mode_button(event, "COPYACTION_MODE", default="OFF", show=_tx("copy_action_all"))])
+        rows.append([_chat_button(event, "ACTION_CHATS", chatid, [], _tx("send_action")),
+                     _mode_button(event, "ACTION_MODE", default="OFF", show=_tx("send_action_all"))])
         rows += _section(event, "action_type")
         actions = getattr(client.functions, "ACTIONS", [])
         rows += _chunks([_mode_button(event, "ACTION_TYPE", "Mode", action, "random", action.replace("record-", "Rec ").title()) for action in actions], 3)
@@ -472,8 +504,8 @@ def _build_page(event, chatid, page):
         rows += _section(event, "dashboard")
         for key in CATEGORY_KEYS:
             title = _tx("category_" + key)
-            rows.append([_button(event, f"✅ {_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
-                         _button(event, f"❌ {_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
+            rows.append([_button(event, f"{_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
+                         _button(event, f"{_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
         rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:8")])
     elif page == 9:
         rows += _section(event, "presets")
@@ -489,21 +521,28 @@ def _build_page(event, chatid, page):
     return rows
 
 def _home_buttons(event, chatid):
-    icons = {1: "🔐", 2: "🔁", 3: "✨", 4: "🕒", 5: "📝", 6: "🎭", 7: "🛡", 8: "📊", 9: "💾"}
-    sections = [(f"{icons[page]} {_tx(f'page_{page}_name')}", page) for page in range(1, PAGES_COUNT + 1)]
+    if _mode(event) == "modern":
+        return _modern().home_buttons(event, chatid)
+    icons = {1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "", 8: "", 9: ""}
+    sections = [(_tx(f'page_{page}_name'), page) for page in range(1, PAGES_COUNT + 1)]
     event._panel_chatid, event._panel_page = int(chatid), 0
     toggles = [_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
                for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
     rows = _chunks(toggles, 2)
     rows += _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
+    rows.append(_divider(event))
+    rows.append([_button(event, _tx("switch_modern"), f"UI:modern:{chatid}")])
     return rows
 
 
 def _nav(event, chatid, page):
+    if _mode(event) == "modern":
+        return _modern().nav(event, chatid, page)
     indicator = [_button(event, f"{_tx('page_label')} {page}/{PAGES_COUNT}", "Empty")]
     prev_page = page - 1 if page > 1 else PAGES_COUNT
     next_page = page + 1 if page < PAGES_COUNT else 1
-    return [[_button(event, _tx("previous"), f"Page:{chatid}:{prev_page}"),
+    return [_divider(event),
+            [_button(event, _tx("previous"), f"Page:{chatid}:{prev_page}"),
              _button(event, _tx("next"), f"Page:{chatid}:{next_page}")],
             indicator + [_button(event, _tx("home"), f"Page:{chatid}:0")]]
 
@@ -531,13 +570,21 @@ def _inline_only(rows):
 
 
 def _buttons(event, chatid, page):
-    rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
-    rows.append([_button(event, _tx("close"), "ClosePanel")])
+    modern = _mode(event) == "modern"
+    _ACTIVE_COLS["n"] = _modern().columns(event) if modern else None
+    try:
+        rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
+    finally:
+        _ACTIVE_COLS["n"] = None
+    if not modern or _modern().show_close(event):
+        rows.append([_button(event, _tx("close"), "ClosePanel")])
     return _inline_only(rows)
 
 
 def _render(event, page):
     rendered = _header(event, page)
+    if _mode(event) == "modern":
+        return rendered + _modern().render_extra(event, page)
     if page == 0:
         lines = []
         for key, enabled, total in _category_stats(event):
@@ -593,6 +640,12 @@ async def panelpages(event):
     page = max(0, min(PAGES_COUNT, page))
     await event.edit(text=_render(event, page), buttons=_buttons(event, chatid, page))
 
+@client.Callback(data=r"^TP:(\d+):UI:(classic|modern):(-?\d+)$")
+async def panel_switch_ui(event):
+    ui, chatid = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3))
+    _db(event).set_key("PANEL_UI", ui)
+    await event.edit(text=_render(event, 0), buttons=_buttons(event, chatid, 0))
+
 @client.Callback(data=r"^TP:(\d+):Empty$")
 async def panel_empty(event):
     await event.answer()
@@ -644,7 +697,9 @@ async def setpanel(event):
     else:
         return await event.answer(_tx("invalid"), alert=True)
     page = panel_page
-    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, panel_chatid, page))
+    if _mode(event) == "modern" and not _modern().show_notice(event):
+        notice = ""
+    await event.edit(text=(notice + "\n\n" if notice else "") + _render(event, page), buttons=_buttons(event, panel_chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
 async def bulkaction(event):
@@ -693,7 +748,7 @@ async def export_config(event):
         value = db.get_key(key)
         if value is not None:
             lines.append(f"{key} = {value}")
-    await event.edit(text="📦 CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
+    await event.edit(text="CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
                      buttons=[[_button(event, _tx("back"), f"Page:{chatid}:{page}")]])
 
 @client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
@@ -756,7 +811,7 @@ async def snapshots(event):
 @client.Command(command="PanelStatus")
 async def panel_status(event):
     db = _db(event)
-    lines = ["📋 **" + _tx("search_settings") + "**", ""]
+    lines = ["**" + _tx("search_settings") + "**", ""]
     total = 0
     for key, (_, keys) in CATEGORY_KEYS.items():
         active = [_name(event, item) for item in keys if ((db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF")) == "ON"]
@@ -777,3 +832,6 @@ async def panel_preset_cmd(event):
     for key, value in PRESETS[name].items():
         db.set_key(key, value)
     await event.edit(_tx("preset_applied", name=_tx("preset_" + name)))
+
+
+from TNTSelf import panelmodern  # noqa: E402,F401  registers the modern panel style callbacks
