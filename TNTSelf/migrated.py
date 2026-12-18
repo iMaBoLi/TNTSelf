@@ -192,4 +192,5 @@ MIGRATED_PLUGINS = [
     "HigherOrLower",
     "BombPass",
     "Notes",
+    "Todo",
 ]
