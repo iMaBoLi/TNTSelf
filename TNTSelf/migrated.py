@@ -195,4 +195,5 @@ MIGRATED_PLUGINS = [
     "Todo",
     "Encode",
     "NetTools",
+    "UrlTools",
 ]
