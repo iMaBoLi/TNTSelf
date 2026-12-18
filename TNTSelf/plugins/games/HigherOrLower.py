@@ -22,7 +22,7 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🃏 Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Card:** {} {}\n**{STR} Turn:** {}",
+    "board": "**🃏 Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Card:** {}\n**{STR} Turn:** {}",
     "result": "**🃏 Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Last Card:** {}\n**{STR} Guess:** {} {}  |  **New Card:** {}\n**{STR} Turn:** {}",
     "win": "**🃏 Higher Or Lower Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
 }
