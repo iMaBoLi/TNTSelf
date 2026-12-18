@@ -1,11 +1,12 @@
 from TNTSelf import client
 import requests
+from TNTSelf.functions import httpclient
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 
 def _fetch_soup(url):
-    response = requests.get(url, headers={"User-Agent": client.UAGS()}, timeout=(10, 25))
+    response = httpclient.get(url, headers={"User-Agent": client.UAGS()}, timeout=(10, 25))
     response.raise_for_status()
     return BeautifulSoup(response.text, "html.parser")
 

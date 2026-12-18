@@ -2,6 +2,7 @@ from TNTSelf import client
 from aiohttp import ClientSession, ClientTimeout
 import aiofiles
 import requests
+from TNTSelf.functions import httpclient
 import random
 import time
 import os
@@ -60,7 +61,7 @@ async def download_file(link, filename, event=None):
 
 
 def get_file_size(url):
-    response = requests.head(url, allow_redirects=True, timeout=(10, 20))
+    response = httpclient.head(url, allow_redirects=True, timeout=(10, 20))
     response.raise_for_status()
     size = response.headers.get("Content-Length")
     return int(size) if size and size.isdigit() else 0
@@ -73,7 +74,7 @@ class FakeEmail:
 
     def __init__(self, session=None):
         self.session = session
-        self.request = requests.Session()
+        self.request = httpclient.new_session(cookies=True)
         self.Buildsession = None
 
     def Mail(self):

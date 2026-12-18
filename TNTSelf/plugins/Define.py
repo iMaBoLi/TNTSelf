@@ -2,6 +2,7 @@ import asyncio
 from urllib.parse import quote
 
 import requests
+from TNTSelf.functions import httpclient
 
 from TNTSelf import client
 
@@ -27,7 +28,7 @@ HEADERS = {"User-Agent": "TNTSelf/1.15"}
 
 
 def fetch(word):
-    response = requests.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + quote(word), headers=HEADERS, timeout=(8, 15))
+    response = httpclient.get("https://api.dictionaryapi.dev/api/v2/entries/en/" + quote(word), headers=HEADERS, timeout=(8, 15))
     if response.status_code == 404:
         return None
     response.raise_for_status()

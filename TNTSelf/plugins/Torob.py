@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import urljoin, urlparse
 
 import requests
+from TNTSelf.functions import httpclient
 from pyrogram.types import LinkPreviewOptions
 from TNTSelf.compat import Button
 
@@ -32,7 +33,7 @@ HEADERS = {
 
 
 def search_torob(query: str, limit: int = 8) -> dict:
-    response = requests.get(
+    response = httpclient.get(
         API_URL,
         params={
             "q": query,
@@ -113,7 +114,7 @@ def _product_details(item):
     if not product_id:
         return {}
     try:
-        response = requests.get(DETAILS_URL, params={"prk": product_id}, headers=HEADERS, timeout=(5, 12))
+        response = httpclient.get(DETAILS_URL, params={"prk": product_id}, headers=HEADERS, timeout=(5, 12))
         response.raise_for_status()
         data = response.json()
         return data if isinstance(data, dict) else {}

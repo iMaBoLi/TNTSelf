@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import requests
+from TNTSelf.functions import httpclient
 
 
 __NAME__ = "Aparat"
@@ -46,7 +47,7 @@ STRINGS = {
 
 
 def _request(url):
-    response = requests.get(
+    response = httpclient.get(
         url,
         headers={"User-Agent": client.UAGS(), "Accept": "application/json"},
         timeout=(8, 20),

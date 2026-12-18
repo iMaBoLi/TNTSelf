@@ -1,6 +1,7 @@
 from TNTSelf import client
 import asyncio
 import requests
+from TNTSelf.functions import httpclient
 from bs4 import BeautifulSoup
 from urllib.parse import quote
 import json
@@ -34,7 +35,7 @@ def search_pinterest(query):
     headers = {
         "User-Agent": "Mozilla/5.0 (iPad; CPU OS 8_1_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12B435 Safari/600.1.4"
     }
-    response = requests.get(url, headers=headers, timeout=(8, 20))
+    response = httpclient.get(url, headers=headers, timeout=(8, 20))
     soup = BeautifulSoup(response.text, "html.parser")
     script_tag = soup.find("script", id="__PWS_INITIAL_PROPS__")
     if script_tag:

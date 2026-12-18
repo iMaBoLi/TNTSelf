@@ -3,6 +3,7 @@ import yt_dlp
 from urllib.parse import quote_plus
 from traceback import format_exc
 import requests
+from TNTSelf.functions import httpclient
 import json
 import asyncio
 import time
@@ -151,7 +152,7 @@ def yt_search(query, limit=10, COOKIES=None):
 def search_youtube(query, max_results=50):
     try:
         search_url = f"https://www.youtube.com/results?search_query={quote_plus(query)}&hl=en&gl=US"
-        response = requests.get(
+        response = httpclient.get(
             search_url, headers={"User-Agent": client.UAGS()}, timeout=(10, 25)
         )
         response.raise_for_status()
