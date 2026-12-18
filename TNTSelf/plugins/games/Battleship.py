@@ -53,12 +53,21 @@ def place_fleet(size, lengths):
                 ok = False
                 break
         if ok:
-            return sorted(cells)
+            return sorted(r * size + c for r, c in cells)
     raise RuntimeError("Could not place fleet")
 
 
 def board_size(game):
     return int(game["settings"]["size"].split("x")[0])
+
+
+def fleet_cells(game, pid):
+    """Ship cells of a player as flat indexes (row * size + column).
+
+    Games saved by an older version stored [row, column] pairs; convert those too.
+    """
+    size = board_size(game)
+    return [c[0] * size + c[1] if isinstance(c, (list, tuple)) else c for c in game["boards"][pid]["cells"]]
 
 
 def render(game):
@@ -67,7 +76,7 @@ def render(game):
     turn = str(game["turn"])
     other = str(game["player2"] if game["turn"] == game["player1"] else game["player1"])
     shots = set(game["shots"][turn])
-    enemy = set(game["boards"][other]["cells"])
+    enemy = set(fleet_cells(game, other))
     lines = []
     for r in range(size):
         row = []
@@ -76,12 +85,12 @@ def render(game):
             row.append("💥" if i in shots and i in enemy else "🌊" if i in shots else "⬜")
         lines.append("".join(row))
     p1, p2 = str(game["player1"]), str(game["player2"])
-    h1 = len(set(game["shots"][p1]) & set(game["boards"][p2]["cells"]))
-    h2 = len(set(game["shots"][p2]) & set(game["boards"][p1]["cells"]))
+    h1 = len(set(game["shots"][p1]) & set(fleet_cells(game, p2)))
+    h2 = len(set(game["shots"][p2]) & set(fleet_cells(game, p1)))
     text = strings["board"].format(
         game["settings"]["size"], mention(game["player1"]), mention(game["player2"]),
         mention(other), mention(game["turn"]), "\n".join(lines),
-        mention(p1), h1, len(game["boards"][p2]["cells"]), mention(p2), h2, len(game["boards"][p1]["cells"]))
+        mention(p1), h1, len(fleet_cells(game, p2)), mention(p2), h2, len(fleet_cells(game, p1)))
     return text + strings["turn"].format(mention(game["turn"]))
 
 
@@ -146,7 +155,7 @@ async def firebattle(event):
     if index in game["shots"][pid]:
         return await event.answer(strings["already"], alert=True)
     other = str(game["player2"] if event.sender_id == game["player1"] else game["player1"])
-    enemy = set(game["boards"][other]["cells"])
+    enemy = set(fleet_cells(game, other))
     game["shots"][pid].append(index)
     hit = index in enemy
     won = len(set(game["shots"][pid]) & enemy) >= len(enemy)
