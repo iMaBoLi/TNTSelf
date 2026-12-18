@@ -197,4 +197,5 @@ MIGRATED_PLUGINS = [
     "NetTools",
     "UrlTools",
     "Define",
+    "Unit",
 ]
