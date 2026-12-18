@@ -8,8 +8,10 @@ import re
 import secrets
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFile, ImageOps
 import pilgram
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 from TNTSelf import client
 from TNTSelf.compat import Button
