@@ -23,9 +23,7 @@ STRINGS = {
     "next": "Next ▶",
     "home": "⌂ Main Menu",
     "close": "✕ Close",
-    "switch_modern": "Switch to Modern panel",
-    "switch_classic": "Switch to Classic panel",
-    "self": "Self",
+        "self": "Self",
     "profile": "Profile",
     "activity": "Activity",
     "security": "Security",
@@ -124,6 +122,9 @@ STRINGS = {
     "page_8_name": "Dashboard",
     "page_8_desc": "System status, category overview and bulk controls",
     "page_9_name": "Backup & Presets",
+    "themes": "Themes & Font",
+    "page_10_name": "Themes",
+    "page_10_desc": "Ready-made looks and fonts for the whole panel",
     "page_9_desc": "Presets, snapshots, configuration export and reset",
     "category_profile": "Profile",
     "category_activity": "Activity",
@@ -193,7 +194,7 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 9
+PAGES_COUNT = 10
 
 PAGE_META = {
     1: "◆", 2: "◆", 3: "◆", 4: "◆", 5: "◆", 6: "◆", 7: "◆", 8: "◆", 9: "◆",
@@ -289,24 +290,18 @@ def _mention(event):
 def _onoff(event, enabled):
     return ICON_ON if enabled else ICON_OFF
 
-def _mode(event):
-    try:
-        db = _db(event)
-        return "modern" if db and db.get_key("PANEL_UI") == "modern" else "classic"
-    except Exception:
-        return "classic"
+def _th():
+    from TNTSelf import panelthemes
+    return panelthemes
 
-def _modern():
-    from TNTSelf import panelmodern
-    return panelmodern
+def _fx(event, text):
+    return _th().fx(event, text)
 
 def _fmt_label(event, label, active):
-    if _mode(event) == "modern":
-        return _modern().fmt_label(event, label, active)
-    return f"{_onoff(event, active)} │ {label}"
+    return _th().fmt_label(event, label, active)
 
 def _divider(event):
-    return [_button(event, "————", "Empty")]
+    return _th().divider(event)
 
 def _progress(enabled, total, length=10):
     if total <= 0:
@@ -337,19 +332,7 @@ def _category_stats(event):
             for key, (_, keys) in CATEGORY_KEYS.items()]
 
 def _header(event, page):
-    if _mode(event) == "modern":
-        return _modern().header(event, page)
-    enabled, disabled = _counts(event)
-    total = enabled + disabled
-    percent = round(enabled / total * 100) if total else 0
-    head = f"╭{'─' * 22}╮\n  ◆ **{_tx('home_title').upper()}**\n╰{'─' * 22}╯\n"
-    stats = (f"Status  ›  {_progress(enabled, total, 8)}  **{percent}%**\n"
-             f"Active  ›  **{enabled}**   ·   Inactive  ›  **{disabled}**")
-    if page == 0:
-        return f"{head}Account  ›  {_mention(event)}\n{stats}\n\n__{_tx('intro')}__"
-    icon = PAGE_META.get(page, "◆")
-    return (f"{head}{icon} **{_tx(f'page_{page}_name')}**\n__{_tx(f'page_{page}_desc')}__\n\n"
-            f"{stats}\n\n__{_tx('tap')}__")
+    return _th().header(event, page)
 
 def _button(event, label, data):
     # Inline messages are sent by the helper bot; bind actions to their creator.
@@ -357,11 +340,7 @@ def _button(event, label, data):
     return Button.inline(label, data=f"TP:{owner_id}:{data}")
 
 def _section(event, key):
-    label = f"━━ {_tx(key)} ━━"
-    if _mode(event) == "modern":
-        label = _tx(key)
-        label = _modern().fmt_section(event, label)
-    return [_button(event, label, "Empty")]
+    return [_button(event, _th().fmt_section(event, _tx(key)), "Empty")]
 
 def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=None):
     db = _db(event)
@@ -484,7 +463,7 @@ def _build_page(event, chatid, page):
         for font in getattr(client.functions, "FONTS", []):
             options.append((font, client.functions.create_font(now, font)))
         font_buttons = [_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options]
-        width = _modern().font_columns(event) if _mode(event) == "modern" else 2
+        width = _th().font_columns(event)
         rows += [font_buttons[i:i + width] for i in range(0, len(font_buttons), width)]
     elif page == 5:
         rows += _section(event, "edit_style")
@@ -509,6 +488,9 @@ def _build_page(event, chatid, page):
             rows.append([_button(event, f"✔ │ {_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
                          _button(event, f"✖ │ {_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
         rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:8")])
+    elif page == 10:
+        rows += _section(event, "themes")
+        rows += _th().themes_rows(event, chatid)
     elif page == 9:
         rows += _section(event, "presets")
         rows += _chunks([_button(event, _tx("preset_" + name), f"Preset:{name}:{chatid}:9") for name in PRESETS], 2)
@@ -523,33 +505,14 @@ def _build_page(event, chatid, page):
     return rows
 
 def _home_buttons(event, chatid):
-    if _mode(event) == "modern":
-        return _modern().home_buttons(event, chatid)
-    icons = {1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "", 8: "", 9: ""}
-    sections = [("❯ " + _tx(f'page_{page}_name'), page) for page in range(1, PAGES_COUNT + 1)]
-    event._panel_chatid, event._panel_page = int(chatid), 0
-    toggles = [_mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
-               for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
-    rows = _chunks(toggles, 2)
-    rows += _chunks([_button(event, label, f"Page:{chatid}:{page}") for label, page in sections], 2)
-    rows.append(_divider(event))
-    rows.append([_button(event, _tx("switch_modern"), f"UI:modern:{chatid}")])
-    return rows
+    return _th().home_buttons(event, chatid)
 
 
 def _nav(event, chatid, page):
-    if _mode(event) == "modern":
-        return _modern().nav(event, chatid, page)
-    indicator = [_button(event, f"{_tx('page_label')} {page}/{PAGES_COUNT}", "Empty")]
-    prev_page = page - 1 if page > 1 else PAGES_COUNT
-    next_page = page + 1 if page < PAGES_COUNT else 1
-    return [_divider(event),
-            [_button(event, _tx("previous"), f"Page:{chatid}:{prev_page}"),
-             _button(event, _tx("next"), f"Page:{chatid}:{next_page}")],
-            indicator + [_button(event, _tx("home"), f"Page:{chatid}:0")]]
+    return _th().nav(event, chatid, page)
 
 
-def _inline_only(rows):
+def _inline_only(rows, event=None):
     """Rebuild every keyboard item as an inline button to prevent mixed markup."""
     normalized = []
     for row in rows or []:
@@ -565,6 +528,8 @@ def _inline_only(rows):
             if data is None and getattr(raw, "url", None):
                 clean_row.append(raw)
                 continue
+            if event is not None:
+                label = _fx(event, label)
             clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty"))
         if clean_row:
             normalized.append(clean_row)
@@ -572,38 +537,17 @@ def _inline_only(rows):
 
 
 def _buttons(event, chatid, page):
-    modern = _mode(event) == "modern"
-    _ACTIVE_COLS["n"] = _modern().columns(event) if modern else None
+    _ACTIVE_COLS["n"] = _th().columns(event)
     try:
         rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
     finally:
         _ACTIVE_COLS["n"] = None
-    if not modern or _modern().show_close(event):
-        rows.append([_button(event, _tx("close"), "ClosePanel")])
-    return _inline_only(rows)
+    rows.append([_button(event, _th().close_label(event), "ClosePanel")])
+    return _inline_only(rows, event)
 
 
 def _render(event, page):
-    rendered = _header(event, page)
-    if _mode(event) == "modern":
-        return rendered + _modern().render_extra(event, page)
-    if page == 0:
-        lines = []
-        for key, enabled, total in _category_stats(event):
-            lines.append(f"{_tx('category_' + key)}  {_progress(enabled, total, 8)}  {enabled}/{total}")
-        if lines:
-            rendered += "\n\n**" + _tx("categories_overview") + "**\n" + "\n".join(lines)
-    if page == 8:
-        lines = []
-        for key, enabled, total in _category_stats(event):
-            lines.append(f"{_tx('category_' + key)}  {_progress(enabled, total, 8)}  {enabled}/{total}")
-        rendered += "\n\n" + _system_status(event)
-        if lines:
-            rendered += "\n\n**" + _tx("categories_overview") + "**\n" + "\n".join(lines)
-    if page == 9:
-        snap = (_db(event).get_key("PANEL_SNAPSHOT") or {}).get("_time")
-        rendered += "\n\n" + (_tx("snap_info", time=snap) if snap else _tx("snap_empty"))
-    return rendered
+    return _th().render_text(event, page)
 
 
 @client.Command(command="Panel")
@@ -641,12 +585,6 @@ async def panelpages(event):
     chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
     page = max(0, min(PAGES_COUNT, page))
     await event.edit(text=_render(event, page), buttons=_buttons(event, chatid, page))
-
-@client.Callback(data=r"^TP:(\d+):UI:(classic|modern):(-?\d+)$")
-async def panel_switch_ui(event):
-    ui, chatid = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3))
-    _db(event).set_key("PANEL_UI", ui)
-    await event.edit(text=_render(event, 0), buttons=_buttons(event, chatid, 0))
 
 @client.Callback(data=r"^TP:(\d+):Empty$")
 async def panel_empty(event):
@@ -699,9 +637,7 @@ async def setpanel(event):
     else:
         return await event.answer(_tx("invalid"), alert=True)
     page = panel_page
-    if _mode(event) == "modern" and not _modern().show_notice(event):
-        notice = ""
-    await event.edit(text=(notice + "\n\n" if notice else "") + _render(event, page), buttons=_buttons(event, panel_chatid, page))
+    await event.edit(text=(_fx(event, notice) + "\n\n" if notice else "") + _render(event, page), buttons=_buttons(event, panel_chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
 async def bulkaction(event):
@@ -714,7 +650,7 @@ async def bulkaction(event):
         db.set_key(key, state)
     label = _tx("category_" + category)
     notice = f"{_tx('enabled_all' if state == 'ON' else 'disabled_all')} {label}"
-    await event.edit(text=notice + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
+    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
 @client.Callback(data=r"^TP:(\d+):ViewConfig:(-?\d+):(\d+)$")
 async def viewconfig(event):
@@ -730,7 +666,7 @@ async def viewconfig(event):
         if value is not None:
             lines.append(f"• {key}: {value}")
     buttons = [[_button(event, _tx("back"), f"Page:{chatid}:{page}")]]
-    await event.edit(text="\n".join(lines)[:3900], buttons=buttons)
+    await event.edit(text=_fx(event, "\n".join(lines)[:3900]), buttons=_inline_only(buttons, event))
 
 
 
@@ -751,14 +687,14 @@ async def export_config(event):
         if value is not None:
             lines.append(f"{key} = {value}")
     await event.edit(text="CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
-                     buttons=[[_button(event, _tx("back"), f"Page:{chatid}:{page}")]])
+                     buttons=_inline_only([[_button(event, _tx("back"), f"Page:{chatid}:{page}")]], event))
 
 @client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
 async def resetask(event):
     chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    buttons = [[_button(event, _tx("yes_reset"), f"ResetConfirm:{chatid}:{page}"),
-                _button(event, _tx("cancel"), f"Page:{chatid}:{page}")]]
-    await event.edit(text=_tx("reset_warn"), buttons=buttons)
+    buttons = _inline_only([[_button(event, _tx("yes_reset"), f"ResetConfirm:{chatid}:{page}"),
+                _button(event, _tx("cancel"), f"Page:{chatid}:{page}")]], event)
+    await event.edit(text=_fx(event, _tx("reset_warn")), buttons=buttons)
 
 @client.Callback(data=r"^TP:(\d+):ResetConfirm:(-?\d+):(\d+)$")
 async def resetconfirm(event):
@@ -770,11 +706,11 @@ async def resetconfirm(event):
         db.set_key(key, list(default))
     for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
         db.set_key(key, None)
-    await event.edit(text=_tx("reset_done") + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+    await event.edit(text=_fx(event, _tx("reset_done")) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):ClosePanel$")
 async def closepanel(event):
-    await event.edit(text=_tx("closed"))
+    await event.edit(text=_fx(event, _tx("closed")))
 
 
 @client.Callback(data=r"^TP:(\d+):Preset:([a-z]+):(-?\d+):(\d+)$")
@@ -787,7 +723,7 @@ async def apply_preset(event):
     for key, value in PRESETS[name].items():
         db.set_key(key, value)
     notice = _tx("preset_applied", name=_tx("preset_" + name))
-    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):Snap:(save|restore|undo):(-?\d+):(\d+)$")
 async def snapshots(event):
@@ -807,7 +743,7 @@ async def snapshots(event):
             db.set_key("PANEL_UNDO", _snapshot(event))
         _restore(event, {k: v for k, v in source.items() if not k.startswith("_")})
         notice = _tx("snap_restored" if action == "restore" else "snap_undone")
-    await event.edit(text=notice + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
 
 @client.Command(command="PanelStatus")
@@ -836,4 +772,4 @@ async def panel_preset_cmd(event):
     await event.edit(_tx("preset_applied", name=_tx("preset_" + name)))
 
 
-from TNTSelf import panelmodern  # noqa: E402,F401  registers the modern panel style callbacks
+from TNTSelf import panelthemes  # noqa: E402,F401  registers the theme and font callbacks
