@@ -191,4 +191,5 @@ MIGRATED_PLUGINS = [
     "Trivia",
     "HigherOrLower",
     "BombPass",
+    "Notes",
 ]
