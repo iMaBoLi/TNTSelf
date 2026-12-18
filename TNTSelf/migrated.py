@@ -198,4 +198,5 @@ MIGRATED_PLUGINS = [
     "UrlTools",
     "Define",
     "Unit",
+    "Remind",
 ]
