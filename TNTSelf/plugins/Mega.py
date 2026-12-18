@@ -89,4 +89,4 @@ async def dlmega(event):
         client.LOGS.warning("DLMega failed: %s", type(error).__name__)
         await event.edit(client.getstrings(STRINGS)["dlerror"].format(str(error)[:200]))
     finally:
-        shutil.rmtree(folder, ignore_errors=True)
+        await asyncio.to_thread(shutil.rmtree, folder, ignore_errors=True)
