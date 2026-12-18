@@ -193,4 +193,5 @@ MIGRATED_PLUGINS = [
     "BombPass",
     "Notes",
     "Todo",
+    "Encode",
 ]
