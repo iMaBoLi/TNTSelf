@@ -68,7 +68,7 @@ async def _get_pdf(event):
     callback = event.progress(download=True)
     path = await event.reply_message.download_media(event.client.PATH, progress_callback=callback)
     try:
-        doc = fitz.open(path)
+        doc = await asyncio.to_thread(fitz.open, path)
         if doc.needs_pass:
             raise ValueError("The PDF is password protected")
     except Exception as exc:
@@ -140,7 +140,7 @@ async def pdftotext_convert(event):
     spec = (event.pattern_match.group(1) or "1").lower()
     try:
         if spec == "all":
-            text = "\n\n".join(f"--- Page {i + 1} ---\n{doc.load_page(i).get_text()}" for i in range(len(doc)))
+            text = await asyncio.to_thread(lambda: "\n\n".join(f"--- Page {i + 1} ---\n{doc.load_page(i).get_text()}" for i in range(len(doc))))
             if not text.strip():
                 return await event.edit(client.getstrings(STRINGS)["notext"].format("all"))
             out = event.client.PATH + f"PDFText-{secrets.token_hex(3)}.txt"
@@ -153,7 +153,7 @@ async def pdftotext_convert(event):
             return await event.delete()
         page = min(max(int(spec), 1), len(doc))
         await event.edit(client.getstrings(STRINGS)["extracting"].format(page))
-        text = doc.load_page(page - 1).get_text().strip()
+        text = (await asyncio.to_thread(lambda: doc.load_page(page - 1).get_text())).strip()
         if not text:
             return await event.edit(client.getstrings(STRINGS)["notext"].format(page))
         await event.edit(client.getstrings(STRINGS)["extracted"].format(page, text[:3500].replace("`", "'")))
