@@ -72,7 +72,7 @@ def shuffle(items: List[Any], count: int = 5) -> List[Any]:
     return items
 
 
-async def runcmd(cmd: str) -> Tuple[str, str]:
+async def runcmd(cmd: str, timeout: float = 1200) -> Tuple[str, str]:
     args = shlex.split(cmd)
     if not args:
         return "", "Empty command"
@@ -81,7 +81,18 @@ async def runcmd(cmd: str) -> Tuple[str, str]:
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
-    stdout, stderr = await process.communicate()
+    try:
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout)
+    except BaseException as exc:
+        # Timeout or cancellation: never leave a stuck child process behind.
+        try:
+            process.kill()
+            await process.wait()
+        except Exception:
+            pass
+        if isinstance(exc, asyncio.TimeoutError):
+            return "", f"Command timed out after {timeout:g}s"
+        raise
     return stdout.decode("utf-8", "replace").strip(), stderr.decode("utf-8", "replace").strip()
 
 
