@@ -3,21 +3,13 @@ import sys
 from traceback import format_exc
 
 from TNTSelf import client, config
-from TNTSelf.functions.i18n import localize_bot_text
 
 
 async def reload_plugins():
     """Re-register bot and userbot handlers after safely rebuilding modules."""
-    for telegram_client in [client.bot, *client.clients.values()]:
-        if not telegram_client:
-            continue
-        for handler, _ in list(telegram_client.list_event_handlers()):
-            telegram_client.remove_event_handler(handler)
-
+    client.clear_handlers()
     client.HELP.clear()
     client.COMMANDS.clear()
-    client._command_handlers.clear()
-    client._event_handlers.clear()
 
     prefixes = ("TNTSelf.events", "TNTSelf.functions", "TNTSelf.plugins", "TNTSelf.bot")
     for module_name in list(sys.modules):
@@ -55,11 +47,11 @@ async def reload_plugins():
 
 @client.BotCommand(pattern=r"/reload", onlyadmins=True)
 async def reloadself(event):
-    message = await event.reply(localize_bot_text("⏳ Reloading modules..."))
+    message = await event.reply("⏳ Reloading modules...")
     failures = await reload_plugins()
     if failures:
         await message.edit(
-            localize_bot_text(f"⚠️ Reload completed, but {len(failures)} module(s) failed. Details were sent to the log group.")
+            f"⚠️ Reload completed, but {len(failures)} module(s) failed. Details were sent to the log group."
         )
     else:
-        await message.edit(localize_bot_text("✅ Modules reloaded successfully."))
+        await message.edit("✅ Modules reloaded successfully.")

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 import os
 
 __NAME__ = "Copy Profile"
@@ -24,26 +23,23 @@ async def copyprofile(event):
     await event.edit(client.STRINGS["wait"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client(functions.users.GetFullUserRequest(event.userid))
-    uinfo = info.users[0]
-    fullinfo = info.full_user
+    uinfo = await event.client.get_users(event.userid)
+    fullinfo = await event.client.get_chat(event.userid)
     mention = client.functions.mention(uinfo)
     await event.edit(client.getstrings(STRINGS)["copying"].format(mention))
     fname = uinfo.first_name
     lname = uinfo.last_name or ""
-    bio = fullinfo.about or ""
-    await event.client(functions.account.UpdateProfileRequest(first_name=fname, last_name=lname, about=bio))
-    profile = fullinfo.profile_photo
+    bio = fullinfo.bio or ""
+    await event.client.update_profile(first_name=fname, last_name=lname, bio=bio)
+    profile = None
+    async for profile in event.client.get_chat_photos(event.userid, limit=1):
+        break
     if profile:
-        if profile.video_sizes:
-            vname = event.client.PATH + str(profile.id) + ".mp4"
-            video = await event.client.download_media(profile, vname)
-            upprof = await event.client.upload_file(video)
-            await event.client(functions.photos.UploadProfilePhotoRequest(video=upprof))
-            os.remove(vname)
-        else:
-            photo = await event.client.download_media(profile)
-            upprof = await event.client.upload_file(photo)
-            await event.client(functions.photos.UploadProfilePhotoRequest(file=upprof))
-            os.remove(photo)
+        path = await event.client.download_media(profile.file_id)
+        if path:
+            if str(path).lower().endswith((".mp4", ".mov")):
+                await event.client.set_profile_photo(video=path)
+            else:
+                await event.client.set_profile_photo(photo=path)
+            os.remove(path)
     await event.edit(client.getstrings(STRINGS)["copy"].format(mention))

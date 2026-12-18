@@ -58,9 +58,10 @@ async def checkself():
         async with semaphore:
             data = user_data(user_id)
             authorized = False
-            if telegram_client.is_connected():
+            if telegram_client.is_connected:
                 try:
-                    authorized = await telegram_client.is_user_authorized()
+                    await telegram_client.get_me()
+                    authorized = True
                 except Exception:
                     authorized = False
 

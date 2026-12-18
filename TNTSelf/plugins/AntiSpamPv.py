@@ -1,6 +1,5 @@
 from TNTSelf import client
-from telethon import functions
-from .Variebels import add_items
+from .Variebels import send_saved
 
 __NAME__ = "Anti Spam"
 __INFO__ = {
@@ -82,8 +81,8 @@ async def antipvwarn(event):
 @client.Command(command=r"SetSpamPvLimit (\d*)")
 async def setspamlimit(event):
     await event.edit(client.getstrings(STRINGS)["wait"])
-    limit = event.pattern_match.group(1)
-    if 3 > limit > 20:
+    limit = int(event.pattern_match.group(1))
+    if not 3 <= limit <= 20:
         return await event.edit(client.getstrings(STRINGS)["nolimit"].format(3, 20))
     event.client.DB.set_key("ANTISPAM_LIMIT", limit)
     await event.edit(client.getstrings(STRINGS)["limit"].format(limit))
@@ -126,10 +125,7 @@ async def antispam(event):
     if nwarns > limit:
         manti = event.client.DB.get_key("ANTISPAM_MEDIA")
         if swarn == "ON" and manti:
-            getmsg = await event.client.get_messages(int(manti["chat_id"]), ids=int(manti["msg_id"]))
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-            getmsg.text = getmsg.text.replace("{WARNS}", WARNSTEXT)
-            await event.reply(getmsg)
+            await send_saved(event, manti, user=event.sender, chat=event.chat, replace={"{WARNS}": WARNSTEXT})
         WARNS.update({event.sender_id: 0})
         umode = event.client.DB.get_key("ANTISPAMPV_TYPE") or "Mute"
         if umode == "Mute":
@@ -137,11 +133,8 @@ async def antispam(event):
             mutes.append(event.sender_id)
             event.client.DB.set_key("MUTEPV_USERS", mutes)
         else:
-            await event.client(functions.contacts.BlockRequest(event.sender_id))
+            await event.client.block_user(event.sender_id)
     else:
         wanti = event.client.DB.get_key("ANTISPAMWARN_MEDIA")
         if swarn == "ON" and wanti:
-            getmsg = await event.client.get_messages(int(wanti["chat_id"]), ids=int(wanti["msg_id"]))
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-            getmsg.text = getmsg.text.replace("WARNS", WARNSTEXT)
-            await event.reply(getmsg)
+            await send_saved(event, wanti, user=event.sender, chat=event.chat, replace={"WARNS": WARNSTEXT})

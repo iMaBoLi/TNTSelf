@@ -107,3 +107,4 @@ async def repeat(event):
         for repeat in repeats:
             if repeat in event.text:
                 await event.respond(repeat)
+                break

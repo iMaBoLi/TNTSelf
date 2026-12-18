@@ -1,71 +1,167 @@
-from TNTSelf import client
 import random
+
+from TNTSelf import client
 
 __NAME__ = "Edit Modes"
 __INFO__ = {
-    "Help": "To Setting Edit Modes For Your Texts!",
+    "Help": "Automatically restyle every text you send (bold, mono, small caps, bubble, wide, flip, ...).",
     "Commands": {
         "{CMD}E<Mode> <On-Off>": {
-            "Input": {
-                "<Mode>": "Edit Mode"
-            },
-            "Vars": client.functions.EDITS
-        }
-    }
+            "Help": "Turn an edit mode on / off.",
+            "Input": {"<Mode>": "Edit Mode"},
+            "Vars": client.functions.EDITS,
+        },
+        "{CMD}EModes": {"Help": "List all edit modes and show the active one."},
+        "{CMD}EPreview <Text>": {"Help": "Preview your text in every edit mode (or reply to a text)."},
+        "{CMD}EChat <On-Off>": {"Help": "Enable / disable edit modes only in THIS chat."},
+        "{CMD}EOnce <Mode> <Text>": {"Help": "Style one message only, without changing the active mode."},
+    },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "editmode": "**{STR} The Edit Mode** ( `{}` ) **Has Been {}!**"
+    "editmode": "**{STR} The Edit Mode** ( `{}` ) **Has Been {}!**",
 }
 
-PATTERN = ""
-for Mode in client.functions.EDITS:
-    PATTERN += Mode + "|"
-PATTERN = PATTERN[:-1]
+WRAPS = ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]
+_SMALL = dict(zip("abcdefghijklmnopqrstuvwxyz", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ"))
+_BUBBLE = {**{chr(97 + i): chr(0x24D0 + i) for i in range(26)}, **{chr(65 + i): chr(0x24B6 + i) for i in range(26)},
+           **{str(i): chr(0x2460 + i - 1) for i in range(1, 10)}, "0": "⓪"}
+_FLIP = dict(zip("abcdefghijklmnopqrstuvwxyz?!.,'()[]&_", "ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz¿¡˙'‘)(][⅋‾"))
+PATTERN = "|".join(client.functions.EDITS)
 
-@client.Command(command=f"E({PATTERN}) (On|Off)")
-async def editmodechanger(event):
-    await event.edit(client.STRINGS["wait"])
-    editmode = event.pattern_match.group(1).title()
-    change = event.pattern_match.group(2).upper()
-    showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
-    getMode = event.client.DB.get_key("EDIT_MODE")
-    if change == "ON":
-        event.client.DB.set_key("EDIT_MODE", editmode)
-    else:
-        if getMode == editmode:
-            event.client.DB.set_key("EDIT_MODE", None)
-    text = client.getstrings(STRINGS)["editmode"].format(editmode, showchange)
-    await event.edit(text)
 
-@client.Command(allowedits=False, checkCmd=True)
-async def editmodes(event):
-    if not event.raw_text: return
-    editmode = event.client.DB.get_key("EDIT_MODE") or ""
-    if editmode == "Random":
-        editmode = random.choice(list(client.functions.EDITS.keys()))
-    if editmode in ["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler", "Pre", "Quote"]:
-        emode = client.functions.EDITS[editmode]
-        await event.edit(emode + event.raw_text + emode)
-    elif editmode == "Hashtag":
-        newtext = event.raw_text.replace(" ", "_")
-        newtext = newtext.replace("\n", "_")
-        await event.edit("#" + newtext)
-    elif editmode == "Mention":
+def _wide(text):
+    return "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else ("\u3000" if c == " " else c) for c in text)
+
+
+def _title(text):
+    return " ".join(word[:1].upper() + word[1:].lower() for word in text.split(" "))
+
+
+TRANSFORMS = {
+    "Reverse": lambda t: t[::-1],
+    "Upper": str.upper,
+    "Lower": str.lower,
+    "Title": _title,
+    "SmallCaps": lambda t: "".join(_SMALL.get(c, _SMALL.get(c.lower(), c)) for c in t),
+    "Bubble": lambda t: "".join(_BUBBLE.get(c, c) for c in t),
+    "Wide": _wide,
+    "Flip": lambda t: "".join(_FLIP.get(c.lower(), c) for c in reversed(t)),
+    "Spaced": lambda t: " ".join(t.replace(" ", "   ")),
+    "Dotted": lambda t: "·".join(t),
+}
+
+
+def style_text(mode, text, event=None):
+    """Return the styled text for a mode (or None when the mode is unknown)."""
+    if mode == "Random":
+        mode = random.choice([m for m in client.functions.EDITS if m != "Random" and (event is not None or m != "Mention")])
+    if mode in WRAPS:
+        if mode == "Quote":
+            return "\n".join(f"> {line}" for line in text.split("\n"))
+        marker = client.functions.EDITS[mode]
+        return marker + text + marker
+    if mode in TRANSFORMS:
+        return TRANSFORMS[mode](text)
+    if mode == "Hashtag":
+        return "#" + text.replace(" ", "_").replace("\n", "_")
+    if mode == "Mention" and event is not None:
         if event.is_reply:
             userid = event.reply_message.sender_id
         elif event.is_private:
             userid = event.chat_id
         else:
             userid = event.sender_id
-        text = f"[{event.raw_text}](tg://user?id={userid})"
-        await event.edit(text)
-    elif editmode == "Mix":
-        newtext = ""
-        for word in event.raw_text.split(" "):
-            emode = random.choice(["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler"])
-            emode = client.functions.EDITS[emode]
-            newtext += f"{emode}{word}{emode} "
-        await event.edit(newtext)
-    
+        return f"[{text}](tg://user?id={userid})"
+    if mode == "Mix":
+        out = ""
+        for word in text.split(" "):
+            marker = client.functions.EDITS[random.choice(["Bold", "Mono", "Italic", "Underline", "Strike", "Spoiler"])]
+            out += f"{marker}{word}{marker} "
+        return out
+    return None
+
+
+def _ignored(event):
+    value = event.client.DB.get_key("EDITMODE_IGNORE")
+    return list(value) if isinstance(value, (list, tuple, set)) else []
+
+
+@client.Command(command=f"E({PATTERN}) (On|Off)")
+async def editmodechanger(event):
+    await event.edit(client.STRINGS["wait"])
+    editmode = event.pattern_match.group(1).title()
+    for key in client.functions.EDITS:  # keep CamelCase names such as SmallCaps
+        if key.lower() == editmode.lower():
+            editmode = key
+    change = event.pattern_match.group(2).upper()
+    showchange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
+    getMode = event.client.DB.get_key("EDIT_MODE")
+    if change == "ON":
+        event.client.DB.set_key("EDIT_MODE", editmode)
+    elif getMode == editmode:
+        event.client.DB.set_key("EDIT_MODE", None)
+    await event.edit(client.getstrings(STRINGS)["editmode"].format(editmode, showchange))
+
+
+@client.Command(command="EModes")
+async def listmodes(event):
+    active = event.client.DB.get_key("EDIT_MODE") or "None"
+    text = f"**🎨 Edit modes** — active: `{active}`\n\n"
+    sample = "Hello 123"
+    for mode in client.functions.EDITS:
+        preview = style_text(mode, sample, None) if mode not in ("Mention", "Random") else ""
+        text += f"• `{client.CMD}E{mode} On`" + (f"  →  {preview}" if preview else "") + "\n"
+    await event.edit(text[:4000])
+
+
+@client.Command(command=r"EPreview(?:\s+(.+))?")
+async def previewmodes(event):
+    text = (event.pattern_match.group(1) or "").strip()
+    if not text and event.reply_message:
+        text = (event.reply_message.raw_text or "").strip()
+    if not text:
+        return await event.edit("**⚠️ Type a text or reply to one.**")
+    text = text[:200]
+    lines = [f"**🎨 Preview:** `{text}`\n"]
+    for mode in client.functions.EDITS:
+        if mode in ("Random", "Mention", "Mix", "Quote"):
+            continue
+        lines.append(f"**{mode}:** {style_text(mode, text, None)}")
+    await event.edit("\n".join(lines)[:4000])
+
+
+@client.Command(command=r"EChat (On|Off)")
+async def chatswitch(event):
+    on = event.pattern_match.group(1).upper() == "ON"
+    ignored = [c for c in _ignored(event) if c != event.chat_id]
+    if not on:
+        ignored.append(event.chat_id)
+    event.client.DB.set_key("EDITMODE_IGNORE", ignored)
+    await event.edit("**• Edit modes in this chat:** " + ("`ON`" if on else "`OFF`"))
+
+
+@client.Command(command=rf"EOnce ({PATTERN}) (.+)")
+async def editonce(event):
+    mode = event.pattern_match.group(1)
+    mode = next((k for k in client.functions.EDITS if k.lower() == mode.lower()), mode)
+    styled = style_text(mode, event.pattern_match.group(2), event)
+    if styled is None:
+        return await event.edit("**⚠️ Unknown mode.**")
+    await event.edit(styled)
+
+
+@client.Command(allowedits=False, checkCmd=True)
+async def editmodes(event):
+    if not event.raw_text or event.chat_id in _ignored(event):
+        return
+    editmode = event.client.DB.get_key("EDIT_MODE") or ""
+    if not editmode:
+        return
+    styled = style_text(editmode, event.raw_text, event)
+    if styled and styled != event.raw_text:
+        try:
+            await event.edit(styled)
+        except Exception:
+            pass

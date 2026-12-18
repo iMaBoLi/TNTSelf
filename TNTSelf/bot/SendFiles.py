@@ -4,6 +4,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from TNTSelf import client
+from TNTSelf.compat import send_file
 from .common import redact_sensitive
 
 
@@ -18,7 +19,7 @@ async def sendfiles():
         json.dump(raw, stream, ensure_ascii=False, indent=2)
         path = Path(stream.name)
     try:
-        await client.bot.send_file(
+        await send_file(client.bot, 
             client.BACKFILES, str(path),
             caption="🗂 TNTSelf database snapshot (credentials redacted)",
         )

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import events
 import asyncio
 import random
 
@@ -113,29 +112,13 @@ async def action(event):
         else:
             event.client.loop.create_task(sendaction(event, acType))
 
-@client.on(events.UserUpdate)
+@client.UserAction()
 async def copyaction(event):
     if event.user_id == event.client.me.id: return
     cacMode = event.client.DB.get_key("COPYACTION_MODE") or "OFF"
     cacChats = event.client.DB.get_key("COPYACTION_CHATS") or []
     if cacMode == "ON" or event.chat_id in cacChats:
-        ACTIONS = {
-            "typing": event.typing,
-            "game": event.playing,
-            "photo": event.photo,
-            "audio": event.audio,
-            "video": event.video,
-            "file": event.document,
-            "sticker": event.sticker,
-            "contact": event.contact,
-            "location": event.geo,
-            "record-video": event.recording,
-            "record-audio": event.recording,
-            "record-round": event.round,
-        }
-        for action in ACTIONS:
-            if ACTIONS[action]:
-                event.client.loop.create_task(sendaction(event, action))
+        event.client.loop.create_task(sendaction(event, event.action))
 
 async def sendaction(event, action):
     async with event.client.action(event.chat_id, action.lower()):

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions, types
 from datetime import datetime
 from jdatetime import datetime as jdatetime
 import random
@@ -7,7 +6,9 @@ import re
 
 VARIEBELS = {
     "TIME": "Use For Replace With Time String ( Ex: 23:59 )",
+    "TIME12": "Use For Replace With 12-Hour Time String ( Ex: 11:59 PM )",
     "DATE": "Use For Replace With Date String ( Ex: 2222/22/22 )",
+    "GDATE": "Use For Replace With Gregorian Date String ( Ex: 2025/12/31 )",
     "DAY": "Use For Replace With Day Name",
     "MONTH": "Use For Replace With Month Name",
     "PART": "Use For Replace With Day Part",
@@ -36,9 +37,22 @@ for Var in VARIEBELS:
     client.HELP.update({Var: __INFO__})
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
-def get_day_part():
-    h, m = datetime.now().hour, datetime.now().minute
+
+def now_in(tz=None):
+    """Current time in the given IANA time zone (server local time when unset or invalid)."""
+    if tz:
+        try:
+            return datetime.now(ZoneInfo(str(tz)))
+        except Exception:
+            pass
+    return datetime.now()
+
+
+def get_day_part(now=None):
+    now = now or datetime.now()
+    h, m = now.hour, now.minute
     t = h * 60 + m
     for start, end, en in [
         (300, 720, "Morning"),
@@ -52,18 +66,20 @@ def get_day_part():
             return en
     return "Day"
 
-async def add_items(text, time=False, font=None, event=None, user=None, chat=None):
+async def add_items(text, time=False, font=None, event=None, user=None, chat=None, tz=None):
     VARS = {}
     NEWTEXT = text
     if time:
-        dtime = datetime.now()
-        jtime = jdatetime.now()
+        dtime = now_in(tz)
+        jtime = jdatetime.fromgregorian(datetime=dtime.replace(tzinfo=None))
         TIMEVARS = {
             "TIME": dtime.strftime("%H:%M"),
+            "TIME12": dtime.strftime("%I:%M %p"),
+            "GDATE": dtime.strftime("%Y/%m/%d"),
             "DATE": jtime.strftime("%Y") + "/" + jtime.strftime("%m") + "/" + jtime.strftime("%d"),
             "DAY": jtime.strftime("%A"),
             "MONTH": jtime.strftime("%B"),
-            "PART": get_day_part(),
+            "PART": get_day_part(dtime),
             "HEART": random.choice(client.functions.HEARTS),
         }
         if "RANDOM" in text:
@@ -93,19 +109,30 @@ async def add_items(text, time=False, font=None, event=None, user=None, chat=Non
         }
         VARS.update(USERVARS)
     if chat and event:
-        if isinstance(chat, types.Channel):
-            info = await event.client(functions.channels.GetFullChannelRequest(chat.id))
-        else:
-            info = await event.client(functions.messages.GetFullChatRequest(chat.id))
-        fullinfo = info.full_chat
+        try:
+            members = (await event.client.get_chat(chat.id)).members_count
+        except Exception:
+            members = getattr(chat, "members_count", None)
         CHATVARS = {
             "CHATTITLE": chat.title,
             "CHATMEN": client.functions.mention(chat),
             "CHATUSERNAME": (f"@{chat.username}" if chat.username else "---"),
-            "USERSCOUNT": getattr(fullinfo, "participants_count", None) or "---",
+            "USERSCOUNT": members or "---",
         }
         VARS.update(CHATVARS)
     if VARS:
-        for var in VARS:
+        # Longest names first so TIME12 / GDATE are not clobbered by TIME / DATE.
+        for var in sorted(VARS, key=lambda item: -len(str(item))):
             NEWTEXT = NEWTEXT.replace(str(var), str(VARS[var]))
     return NEWTEXT
+
+async def send_saved(event, info, reply=True, user=None, chat=None, replace=None):
+    """Send a saved template message (``{"chat_id", "msg_id"}``) with variables filled in."""
+    getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
+    if not getmsg or getattr(getmsg, "empty", False):
+        return None
+    text = getmsg.text or getmsg.caption or ""
+    text = await add_items(text, time=True, event=event, user=user, chat=chat)
+    for old, new in (replace or {}).items():
+        text = text.replace(old, new)
+    return await event.client.send_copy(event.chat_id, getmsg, text=text, reply_to=event.id if reply else None)

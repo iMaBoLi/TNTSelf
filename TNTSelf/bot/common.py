@@ -81,3 +81,159 @@ def redact_sensitive(value: Any, key: str = "") -> Any:
     if isinstance(value, list):
         return [redact_sensitive(item) for item in value]
     return value
+
+
+# ---------------------------------------------------------------------------
+# Admin-managed runtime configuration (stored in the global bot database).
+# ---------------------------------------------------------------------------
+import time as _time
+
+BASE_ADMINS = tuple(config.ADMINS)
+BASE_CHANNELS = tuple(config.CHANNELS)
+
+DEFAULT_SETTINGS = {
+    "maintenance": False,
+    "maintenance_text": "🛠 The bot is under maintenance. Please try again later.",
+    "registration": True,
+    "trial_minutes": 0,
+    "support": "",
+    "prices_text": "",
+    "welcome_extra": "",
+}
+AUDIT_LIMIT = 300
+
+
+def bot_settings() -> dict:
+    stored = client.DB.get_key("BOT_SETTINGS")
+    result = dict(DEFAULT_SETTINGS)
+    if isinstance(stored, dict):
+        result.update({k: v for k, v in stored.items() if k in DEFAULT_SETTINGS})
+    return result
+
+
+def save_bot_settings(settings: dict) -> None:
+    client.DB.set_key("BOT_SETTINGS", {k: settings.get(k, v) for k, v in DEFAULT_SETTINGS.items()})
+
+
+def banned_users() -> dict:
+    data = client.DB.get_key("BANNED_USERS")
+    return data if isinstance(data, dict) else {}
+
+
+def set_banned(user_id: int, reason: str | None) -> None:
+    data = banned_users()
+    if reason is None:
+        data.pop(str(int(user_id)), None)
+    else:
+        data[str(int(user_id))] = {"reason": reason, "at": int(_time.time())}
+    client.DB.set_key("BANNED_USERS", data)
+
+
+def is_banned(user_id: int) -> bool:
+    return str(int(user_id or 0)) in banned_users()
+
+
+def access_block_reason(user_id: int) -> str | None:
+    """Return a message when a non-admin user must be blocked, else None."""
+    user_id = int(user_id or 0)
+    if is_admin(user_id):
+        return None
+    if is_banned(user_id):
+        reason = banned_users().get(str(user_id), {}).get("reason") or ""
+        return "🚫 **You have been banned from this bot.**" + (f"\n\nReason: {reason}" if reason else "")
+    settings = bot_settings()
+    if settings["maintenance"]:
+        return settings["maintenance_text"]
+    return None
+
+
+def audit(admin_id: int, action: str, target: Any = "") -> None:
+    log = client.DB.get_key("ADMIN_AUDIT")
+    if not isinstance(log, list):
+        log = []
+    log.append({"t": int(_time.time()), "admin": int(admin_id or 0), "action": action, "target": str(target)})
+    client.DB.set_key("ADMIN_AUDIT", log[-AUDIT_LIMIT:])
+
+
+def all_users() -> list[tuple[int, dict]]:
+    """Every user record stored in the global database: [(user_id, data), ...]."""
+    users = []
+    for key in list(client.DB.cache):
+        if not str(key).isdecimal():
+            continue
+        value = client.DB.get_key(key)
+        if isinstance(value, dict) and ("Expires" in value or "Phone" in value or "Runned" in value):
+            users.append((int(key), value))
+    return users
+
+
+def apply_persistent_config() -> None:
+    """Merge admin-managed admins and channels into the live config lists."""
+    extra = client.DB.get_key("EXTRA_ADMINS")
+    if isinstance(extra, list):
+        for item in extra:
+            try:
+                item = int(item)
+            except (TypeError, ValueError):
+                continue
+            if item not in client.ADMINS:
+                client.ADMINS.append(item)
+    channels = client.DB.get_key("BOT_CHANNELS")
+    if isinstance(channels, list):
+        config.CHANNELS[:] = [str(c).lstrip("@") for c in channels if str(c).strip()]
+
+
+try:
+    apply_persistent_config()
+except Exception:  # database not ready; the admin panel retries on use
+    pass
+
+
+# ------------------------------------------------------- admin permissions ---
+ADMIN_PERMS = {
+    "users": "👥 Users",
+    "broadcast": "📢 Broadcast",
+    "bulk": "🧰 Bulk tools",
+    "settings": "⚙️ Settings & channels",
+    "database": "🗂 Database",
+    "system": "🖥 System & plugins",
+    "admins": "👮 Manage admins",
+}
+# Admin console route -> permission needed. Routes not listed are open to every admin.
+ROUTE_PERMS = {
+    "ul": "users", "ulx": "users", "find": "users", "ud": "users", "ua": "users",
+    "bc": "broadcast", "bcgo": "broadcast", "bccancel": "broadcast",
+    "bulk": "bulk", "bg": "bulk", "bggo": "bulk", "bstop": "bulk", "bstopok": "bulk",
+    "brst": "bulk", "brstok": "bulk", "bunv": "bulk", "bunvok": "bulk",
+    "set": "settings", "ch": "settings",
+    "db": "database", "k": "database", "kt": "database", "kv": "database", "ke": "database",
+    "kn": "database", "kd": "database", "kdo": "database",
+    "sys": "system",
+    "adm": "admins", "perm": "admins",
+}
+
+
+def admin_permissions() -> dict:
+    data = client.DB.get_key("ADMIN_PERMS")
+    return data if isinstance(data, dict) else {}
+
+
+def get_perms(user_id: int) -> list[str]:
+    """Permissions of an admin. Environment admins and admins never restricted hold all of them."""
+    user_id = int(user_id or 0)
+    if user_id in BASE_ADMINS:
+        return list(ADMIN_PERMS)
+    stored = admin_permissions().get(str(user_id))
+    if not isinstance(stored, list):
+        return list(ADMIN_PERMS)
+    return [p for p in stored if p in ADMIN_PERMS]
+
+
+def has_perm(user_id: int, perm: str | None) -> bool:
+    return perm is None or perm in get_perms(user_id)
+
+
+def set_perms(user_id: int, perms: list[str]) -> None:
+    data = admin_permissions()
+    data[str(int(user_id))] = [p for p in ADMIN_PERMS if p in perms]
+    client.DB.set_key("ADMIN_PERMS", data)

@@ -56,7 +56,8 @@ Create a `.env` file from `.env.example` and configure:
 |---|---:|---|
 | `API_ID` | Yes | Telegram API ID |
 | `API_HASH` | Yes | Telegram API hash |
-| `BOT_SESSION` | Yes | Manager bot Telethon StringSession |
+| `BOT_TOKEN` | Yes* | Manager bot token from @BotFather (preferred) |
+| `BOT_SESSION` | Yes* | Alternative to `BOT_TOKEN`: a Pyrogram or Telethon StringSession of the bot |
 | `DATABASE_URL` | Production | PostgreSQL connection URL |
 | `LOG_GROUP_ID` | Recommended | Private group for startup/runtime errors |
 | `SESSIONS_JSON` | No | Optional initial user sessions as a JSON object |
@@ -70,7 +71,7 @@ Create a `.env` file from `.env.example` and configure:
 Example initial sessions value:
 
 ```json
-{"User-123456789":"YOUR_TELETHON_STRING_SESSION"}
+{"User-123456789":"YOUR_STRING_SESSION"}
 ```
 
 New sessions installed through the manager bot are saved in PostgreSQL automatically and restored when the service restarts. You do not need to update `SESSIONS_JSON` after each installation.
@@ -121,8 +122,8 @@ The application runs as a background Telegram worker and does not need a public 
 
 Manager bot commands:
 
-- `/panel` — open the administrator panel.
-- `/user` — open a user's management panel.
+- `/panel` — open the full administrator console (statistics, users, selfs, broadcast, bulk tools, settings, admins, channels, database, system, command stats, audit log).
+- `/user [id]` — open a user's management card.
 - `/setting` — configure personal settings and time zone.
 - `/reload` — reload event handlers and plugins.
 - `/id` — show your Telegram user ID.
@@ -139,7 +140,7 @@ Administrator-only diagnostics:
 - `.STest` — measure server network performance.
 - `.Run` and `.Sh` — execute Python or shell commands on the host. These commands grant remote code execution and must only be available to trusted administrators.
 
-The manager bot supports English and Persian language preferences. Manager-bot and Self-account languages are configured separately, with per-user and per-account selections.
+The interface (manager bot and every plugin) is English only. Each plugin keeps its own texts in a `STRINGS` dict inside the plugin file.
 
 Sensitive admin actions and session/database exports are restricted to IDs in `ADMINS`.
 
@@ -155,13 +156,11 @@ The canonical release number is in `VERSION`. The package and Docker image use t
 - Third-party plugins may require their own API keys or external services.
 
 ## 1.18.0 additions (summary)
-- Central translations in `TNTSelf/locales/` (en/fa) with validation; `DEFAULT_LANGUAGE` env.
 - DB migrations, `.DBBackup` / `.DBBackups` / `.DBRestore`, `.Health` dashboard (admins only).
 - Plugin registry with duplicate-command detection; security fixes in `Quicks` and `Mega`.
 - Tests: `pip install pytest && pytest tests`; offline plugin load check: `python tools/smoke_load.py`.
 
 ### Scope of this release (honest status)
 The codebase is ~20k lines in 190 modules. This release is an incremental, verified upgrade; it is **not** a
-line-by-line rewrite of every plugin. Still outstanding: most plugin-level `STRINGS` (English literals and the
-`Help_fa` helper in `MainHelp`) have not yet been moved to `locales/`; no runtime plugin enable/disable/reload
+line-by-line rewrite of every plugin. Still outstanding: no runtime plugin enable/disable/reload
 UI; no Event-Bus/Hook API. Nothing was removed to achieve this. See `docs/COMPARISON.md`, `TEST_REPORT.md`.

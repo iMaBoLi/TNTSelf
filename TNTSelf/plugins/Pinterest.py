@@ -1,4 +1,5 @@
 from TNTSelf import client
+import asyncio
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import quote
@@ -33,7 +34,7 @@ def search_pinterest(query):
     headers = {
         "User-Agent": "Mozilla/5.0 (iPad; CPU OS 8_1_1 like Mac OS X) AppleWebKit/600.1.4 (KHTML, like Gecko) Version/8.0 Mobile/12B435 Safari/600.1.4"
     }
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers, timeout=(8, 20))
     soup = BeautifulSoup(response.text, "html.parser")
     script_tag = soup.find("script", id="__PWS_INITIAL_PROPS__")
     if script_tag:
@@ -51,30 +52,41 @@ async def pinterestsearch(event):
     await event.edit(client.STRINGS["wait"])
     sendtype = event.pattern_match.group(1)
     query = event.pattern_match.group(2)[:70].strip()
-    results = search_pinterest(query)
+    try:
+        results = await asyncio.to_thread(search_pinterest, query)
+    except Exception:
+        results = {}
     if not results:
         return await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
     await event.edit(client.getstrings(STRINGS)["downloading"].format(query))
     photos = []
-    for result in results:
-        pininfo = results[result]
-        token = secrets.token_hex(nbytes=5)
-        imagepath = event.client.PATH + f'PINTEREST-{token}-{result}.png'
-        imgurls = pininfo["images"]
-        bimage = max(imgurls.values(), key=lambda x: x["width"] + x["height"])
-        imageurl = bimage["url"]
-        await client.functions.download_file(imageurl, imagepath)
-        photos.append(imagepath)
-        if len(photos) >= 10:
-            break
-    if photos:
-        caption = client.getstrings(STRINGS)["caption"].format(query)
-        if "Png" in str(sendtype.title()):
-            await event.client.send_file(event.chat_id, photos, force_document=True)
-            await event.edit(caption)
+    try:
+        for result in results:
+            pininfo = results[result]
+            token = secrets.token_hex(nbytes=5)
+            imagepath = event.client.PATH + f'PINTEREST-{token}-{result}.png'
+            try:
+                imgurls = pininfo["images"]
+                bimage = max(imgurls.values(), key=lambda x: x["width"] + x["height"])
+                await client.functions.download_file(bimage["url"], imagepath)
+            except Exception:
+                if os.path.exists(imagepath):
+                    os.remove(imagepath)
+                continue
+            photos.append(imagepath)
+            if len(photos) >= 10:
+                break
+        if photos:
+            caption = client.getstrings(STRINGS)["caption"].format(query)
+            if "Png" in str(sendtype.title()):
+                await event.client.send_file(event.chat_id, photos, force_document=True)
+                await event.edit(caption)
+            else:
+                await event.client.send_file(event.chat_id, photos, caption=caption, force_document=False)
+                await event.delete()
         else:
-            await event.client.send_file(event.chat_id, photos, caption=caption, force_document=False)
-            await event.delete()
-    else:
-        text = client.getstrings(STRINGS)["notsearch"].format(query)
-        await event.edit(text)
+            await event.edit(client.getstrings(STRINGS)["notsearch"].format(query))
+    finally:
+        for path in photos:
+            if os.path.exists(path):
+                os.remove(path)

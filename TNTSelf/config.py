@@ -40,11 +40,12 @@ def _int_env(name, default):
 APIID = _int_env("API_ID", 0)
 APIHASH = os.getenv("API_HASH", "")
 BOT_SESSION = os.getenv("BOT_SESSION", "")
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 
 def validate():
-    missing = [name for name, value in (
-        ("API_ID", APIID), ("API_HASH", APIHASH), ("BOT_SESSION", BOT_SESSION)
-    ) if not value]
+    missing = [name for name, value in (("API_ID", APIID), ("API_HASH", APIHASH)) if not value]
+    if not (BOT_TOKEN or BOT_SESSION):
+        missing.append("BOT_TOKEN (or BOT_SESSION)")
     if missing:
         raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
 

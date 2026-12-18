@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import events, functions
 
 __NAME__ = "Auto Join"
 __INFO__ = {
@@ -25,15 +24,14 @@ async def autojoinmode(event):
     schange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(schange))
     
-@client.on(events.ChatAction())
+@client.MemberUpdate()
 async def autojoin(event):
     if event.user_left or event.user_kicked:
-        user = await event.get_user()
         ajoinmode = event.client.DB.get_key("AUTOJOIN_MODE") or "OFF"
-        if ajoinmode == "ON" and user.id == event.client.me.id:
+        if ajoinmode == "ON" and event.is_self:
             try:
                 chat = await event.get_chat()
-                await event.client(functions.channels.JoinChannelRequest(channel=chat.id))
+                await event.client.join_chat(chat.username or chat.id)
                 text = client.getstrings(STRINGS)["autojoin"].format(chat.id, (chat.username or chat.title))
                 await event.client.send_message(client.REALM, text)
             except:

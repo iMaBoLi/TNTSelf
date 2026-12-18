@@ -1,6 +1,5 @@
 from TNTSelf import client
-from telethon import functions
-from .Variebels import add_items
+from .Variebels import add_items, send_saved
 import random
 
 __NAME__ = "Comment"
@@ -92,7 +91,7 @@ async def getcomment(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     info = comments[event.chat_id]
     getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
 
 @client.Command(command="CommentList")
@@ -117,12 +116,10 @@ async def cleancommentlist(event):
     
 @client.Command(onlysudo=False, allowedits=False)
 async def autocomment(event):
-    if not event.is_group or not event.fwd_from or not event.fwd_from.saved_from_peer: return
+    if not event.is_group or not event.forward_origin or not getattr(event, "is_automatic_forward", False): return
     cmode = event.client.DB.get_key("COMMENT_MODE") or "OFF"
     comments = event.client.DB.get_key("COMMENT_CHATS") or {}
     if event.chat_id not in comments: return
     if cmode == "ON":
         info = comments[event.chat_id]
-        getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-        getmsg.text = await add_items(getmsg.text, time=True, event=event, chat=event.chat)
-        await event.reply(getmsg)
+        await send_saved(event, info, chat=event.chat)

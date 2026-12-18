@@ -36,7 +36,7 @@ async def delautomode(event):
 async def setautodeletesleep(event):
     await event.edit(client.STRINGS["wait"])
     sleep = int(event.pattern_match.group(1))
-    if 1 > sleep > 120:
+    if not 1 <= sleep <= 120:
         return await event.edit(client.getstrings(STRINGS)["nosleep"].format(1, 60))
     sleep = sleep * 60
     event.client.DB.set_key("AUTODELETE_SLEEP", sleep)
@@ -55,15 +55,14 @@ async def autodeleter():
     for sinclient in client.clients:
         sinclient = client.clients[sinclient]
         MSGS = sinclient.DB.get_key("AUTODELETE_MSGS") or {}
-        if not MSGS: return
-        for msg in MSGS:
+        if not MSGS: continue
+        for msg in list(MSGS):
             ltime = MSGS[msg]
             sleep = sinclient.DB.get_key("AUTODELETE_SLEEP") or 600
             if time.time() >= (ltime + int(sleep)):
                 info = msg.split(":")
                 try:
-                    getmsg = await sinclient.get_messages(int(info[0]), ids=int(info[1]))
-                    await getmsg.delete()
+                    await sinclient.delete_messages(int(info[0]), int(info[1]))
                 except:
                     pass
                 del MSGS[msg]

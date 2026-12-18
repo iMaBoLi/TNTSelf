@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions
 
 __NAME__ = "Del Contacts"
 __INFO__ = {
@@ -28,10 +27,10 @@ STRINGS = {
 @client.Command(command="DelContacts")
 async def delallcontacts(event):
     await event.edit(client.STRINGS["wait"])
-    contacts = await event.client(functions.contacts.GetContactsRequest(hash=0))
+    contacts = await event.client.get_contacts()
     count = 0
-    for contact in contacts.users:
-        await event.client(functions.contacts.DeleteContactsRequest(id=[contact.id]))
+    for contact in contacts:
+        await event.client.delete_contacts(contact.id)
         count += 1
     if not count:
         return await event.edit(client.getstrings(STRINGS)["notcon"])
@@ -41,11 +40,11 @@ async def delallcontacts(event):
 async def delcontacts(event):
     await event.edit(client.STRINGS["wait"])
     name = event.pattern_match.group(1)
-    contacts = await event.client(functions.contacts.GetContactsRequest(hash=0))
+    contacts = await event.client.get_contacts()
     count = 0
-    for contact in contacts.users:
+    for contact in contacts:
         if contact.first_name == name:
-            await event.client(functions.contacts.DeleteContactsRequest(id=[contact.id]))
+            await event.client.delete_contacts(contact.id)
             count += 1
     if not count:
         return await event.edit(client.getstrings(STRINGS)["notdel"].format(name))

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import events, functions
 
 __NAME__ = "Auto Leave"
 __INFO__ = {
@@ -25,15 +24,14 @@ async def autoleavemode(event):
     schange = client.STRINGS["On"] if change == "ON" else client.STRINGS["Off"]
     await event.edit(client.getstrings(STRINGS)["change"].format(schange))
     
-@client.on(events.ChatAction())
+@client.MemberUpdate()
 async def autoleave(event):
     if event.user_joined or event.added_by:
-        user = await event.get_user()
         aleavemode = event.client.DB.get_key("AUTOLEAVE_MODE") or "OFF"
-        if aleavemode == "ON" and user.id == event.client.me.id:
+        if aleavemode == "ON" and event.is_self:
             try:
                 chat = await event.get_chat()
-                await event.client(functions.channels.LeaveChannelRequest(channel=chat.id))
+                await event.client.leave_chat(chat.id)
                 text = client.getstrings(STRINGS)["autoleave"].format(chat.id, (chat.username or chat.title))
                 await event.client.send_message(client.REALM, text)
             except:

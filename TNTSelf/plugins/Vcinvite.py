@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import functions, types, errors
+from pyrogram import enums, raw
+from pyrogram.errors import FloodWait
 
 __NAME__ = "Invite VC"
 __INFO__ = {
@@ -23,24 +24,28 @@ STRINGS = {
 @client.Command(command="InviteVc")
 async def invitevc(event):
     await event.edit(client.STRINGS["wait"])
-    if event.chat.megagroup or event.chat.broadcast:
-        info = (await event.client(functions.channels.GetFullChannelRequest(event.chat_id))).full_chat
+    peer = await event.client.resolve_peer(event.chat_id)
+    if isinstance(peer, raw.types.InputPeerChannel):
+        info = (await event.client.invoke(raw.functions.channels.GetFullChannel(channel=peer))).full_chat
+    elif isinstance(peer, raw.types.InputPeerChat):
+        info = (await event.client.invoke(raw.functions.messages.GetFullChat(chat_id=peer.chat_id))).full_chat
     else:
-        info = (await event.client(functions.messages.GetFullChatRequest(event.chat_id))).full_chat
+        return await event.edit(client.getstrings(STRINGS)["notcall"])
     if not info.call:
         return await event.edit(client.getstrings(STRINGS)["notcall"])
     users = []
-    async for user in event.client.iter_participants(event.chat_id, filter=types.ChannelParticipantsRecent, limit=50):
-        users.append(user.id)
+    async for member in event.client.get_chat_members(event.chat_id, filter=enums.ChatMembersFilter.RECENT, limit=50):
+        if member.user and not member.user.is_bot and not member.user.is_self:
+            users.append(await event.client.resolve_peer(member.user.id))
     if not users:
         return await event.edit(client.getstrings(STRINGS)["notuser"])
     await event.edit(client.getstrings(STRINGS)["inviting"].format(len(users)))
     invited = 0
     try:
-        result = await event.client(functions.phone.InviteToGroupCallRequest(call=info.call, users=users))
-        invited += 1
-    except errors.FloodWaitError:
+        await event.client.invoke(raw.functions.phone.InviteToGroupCall(call=info.call, users=users))
+        invited = len(users)
+    except FloodWait:
         return await event.edit(client.getstrings(STRINGS)["notflood"])
     except:
         pass
-    await event.edit(client.getstrings(STRINGS)["invited"].format(len(invited)))
+    await event.edit(client.getstrings(STRINGS)["invited"].format(invited))

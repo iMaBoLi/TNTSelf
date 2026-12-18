@@ -1,6 +1,5 @@
 from TNTSelf import client
 from somnium import Somnium
-from telethon.tl.types import InputMediaWebPage
 
 STYLES = Somnium.Styles()
 

@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions
 import os
 
 __NAME__ = "Chat Stories"
@@ -34,20 +33,18 @@ async def getchStories(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client.get_entity(event.chatid)
-    ctype = "Channel" if (hasattr(info, "broadcast") and info.broadcast) else "Group"
+    info = await event.client.get_chat(event.chatid)
+    ctype = "Channel" if str(info.type).endswith("CHANNEL") else "Group"
     mention = client.functions.mention(info)
-    stories = await event.client(functions.stories.GetPeerStoriesRequest(peer=event.chatid))
-    stories = stories.stories.stories
+    stories = [s async for s in event.client.get_chat_stories(event.chatid)]
     if not stories:
         return await event.edit(client.getstrings(STRINGS)["not"].format(ctype, mention))
     await event.edit(client.getstrings(STRINGS)["sending"].format(ctype, mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.download_media(story.media, event.client.PATH)
+        sfile = await event.client.download_media(story, event.client.PATH)
         caption = client.getstrings(STRINGS)["caption"].format(str(numstory), ctype, mention)
-        upfile = await event.client.fast.upload(sfile)
-        await event.client.send_file(event.chat_id, upfile, caption=caption)        
+        await event.client.send_file(event.chat_id, sfile, caption=caption)
         os.remove(sfile)
         numstory += 1
     await event.edit(client.getstrings(STRINGS)["sended"].format(ctype, mention))
@@ -57,21 +54,18 @@ async def getpinchStories(event):
     await event.edit(client.STRINGS["wait"])
     if not event.chatid:
         return await event.edit(client.STRINGS["user"]["all"])
-    info = await event.client.get_entity(event.chatid)
-    ctype = "Channel" if (hasattr(info, "broadcast") and info.broadcast) else "Group"
+    info = await event.client.get_chat(event.chatid)
+    ctype = "Channel" if str(info.type).endswith("CHANNEL") else "Group"
     mention = client.functions.mention(info)
-    pinstories = await event.client(functions.stories.GetPinnedStoriesRequest(peer=event.chatid, offset_id=0, limit=100))
-    if not pinstories:
+    stories = [s async for s in event.client.get_pinned_stories(event.chatid, limit=100)]
+    if not stories:
         return await event.edit(client.getstrings(STRINGS)["notpin"].format(ctype, mention))
-    stories = await event.client(functions.stories.GetStoriesByIDRequest(peer=event.chatid, id=pinstories.pinned_to_top))
-    stories = stories.stories
     await event.edit(client.getstrings(STRINGS)["sendingpin"].format(ctype, mention))
     numstory = 1
     for story in stories:
-        sfile = await event.client.download_media(story.media, event.client.PATH)
-        caption = client.getstrings(STRINGS)["captionpin"].format(str(numstory), ctype, memtion)
-        upfile = await event.client.fast.upload(sfile)
-        await event.client.send_file(event.chat_id, upfile, caption=caption)
+        sfile = await event.client.download_media(story, event.client.PATH)
+        caption = client.getstrings(STRINGS)["captionpin"].format(str(numstory), ctype, mention)
+        await event.client.send_file(event.chat_id, sfile, caption=caption)
         os.remove(sfile)
         numstory += 1
     await event.edit(client.getstrings(STRINGS)["sendedpin"].format(ctype, mention))

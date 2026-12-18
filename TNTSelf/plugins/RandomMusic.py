@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions
+from pyrogram import raw
 import random
 
 __NAME__ = "Random Music"
@@ -30,9 +30,18 @@ async def autormusic():
         sinclient = client.clients[sinclient]
         rmusicmode = sinclient.DB.get_key("RMUSIC_MODE") or "OFF"
         if rmusicmode == "ON":
-            musics = await sinclient(functions.users.GetSavedMusicRequest(id=sinclient.me.id, offset=0, limit=100, hash=range(0, 999999999)))
-            rmusic = random.choice(musics.documents)
-            await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference), unsave=True))
-            await sinclient(functions.account.SaveMusicRequest(id=types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash, file_reference=rmusic.file_reference)))
+            try:
+                musics = await sinclient.invoke(raw.functions.users.GetSavedMusic(
+                    id=raw.types.InputUserSelf(), offset=0, limit=100, hash=0))
+                documents = getattr(musics, "documents", None)
+                if not documents:
+                    continue
+                rmusic = random.choice(documents)
+                doc = raw.types.InputDocument(id=rmusic.id, access_hash=rmusic.access_hash,
+                                              file_reference=rmusic.file_reference)
+                await sinclient.invoke(raw.functions.account.SaveMusic(id=doc, unsave=True))
+                await sinclient.invoke(raw.functions.account.SaveMusic(id=doc))
+            except Exception:
+                client.LOGS.warning("Random profile music failed", exc_info=True)
             
 client.scheduler.add_job(autormusic, "cron", minute="*/5")

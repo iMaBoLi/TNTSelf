@@ -51,7 +51,9 @@ async def getmonshipv(event):
     if not info:
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     getmsg = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
-    await event.respond(getmsg)
+    if not getmsg or getattr(getmsg, "empty", False):
+        return await event.edit(client.getstrings(STRINGS)["notsave"])
+    await event.client.send_copy(event.chat_id, getmsg)
     await event.delete()
 
 @client.Command(onlysudo=False)
@@ -61,7 +63,9 @@ async def monshipvsender(event):
     pmonshi = event.client.DB.get_key("MONSHIPV_MESSAGE") or {}
     if pmode == "ON" and pmonshi:
         messages = await event.client.get_messages(event.sender_id, limit=2)
-        if len(messages) == 1 or messages.total == 1:
+        if len(messages) == 1:
             getmsg = await event.client.get_messages(int(pmonshi["chat_id"]), ids=int(pmonshi["msg_id"]))
-            getmsg.text = await add_items(getmsg.text, time=True, event=event, user=event.sender, chat=event.chat)
-            await event.respond(getmsg)
+            if not getmsg or getattr(getmsg, "empty", False): return
+            value = getmsg.text or getmsg.caption or ""
+            text = await add_items(getattr(value, "markdown", value), time=True, event=event, user=event.sender, chat=event.chat)
+            await event.client.send_copy(event.chat_id, getmsg, text=text)

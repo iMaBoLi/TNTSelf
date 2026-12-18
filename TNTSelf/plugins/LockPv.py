@@ -1,5 +1,4 @@
 from TNTSelf import client
-from telethon import functions
 
 __NAME__ = "LockPv"
 __INFO__ = {
@@ -28,4 +27,4 @@ async def lockepv(event):
     if not event.is_private or event.is_white or event.is_sudo or event.is_bot: return
     mode = event.client.DB.get_key("LOVKPV_MODE") or "OFF"
     if mode == "ON":
-        await event.client(functions.contacts.BlockRequest(event.sender_id))
+        await event.client.block_user(event.sender_id)

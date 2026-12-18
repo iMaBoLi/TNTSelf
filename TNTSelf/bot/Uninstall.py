@@ -1,6 +1,7 @@
 from traceback import format_exc
 
 from TNTSelf import client, config
+from TNTSelf.Clients import shutdown
 from .common import save_sessions, user_data
 from .Menus import main_menu
 
@@ -19,7 +20,7 @@ async def uninstall_own(event):
 
 @client.Callback(data=r"UninstallUserSelf:(\d+)", onlysubs=False, onlyadmins=True)
 async def uninstall_user(event):
-    user_id = int(event.data_match.group(1).decode("utf-8"))
+    user_id = int(event.data_match.group(1))
     await uninstall_self(user_id, revoke_session=True)
     await event.edit(client.getstrings(STRINGS)["uninstalluser"].format(user_id=user_id))
 
@@ -38,19 +39,19 @@ async def uninstall_self(user_id, revoke_session=False):
         if custom_bot and custom_bot in client._extra_clients:
             client._extra_clients.remove(custom_bot)
             try:
-                await custom_bot.disconnect()
+                await shutdown(custom_bot)
             except Exception:
                 client.LOGS.exception("Could not disconnect custom bot for %s", user_id)
         try:
-            if telegram_client.is_connected():
+            if telegram_client.is_connected:
                 if revoke_session:
                     await telegram_client.log_out()
                 else:
-                    await telegram_client.disconnect()
+                    await shutdown(telegram_client)
         except Exception:
             client.LOGS.warning("Could not stop Telegram session for %s:\n%s", user_id, format_exc())
             try:
-                await telegram_client.disconnect()
+                await shutdown(telegram_client)
             except Exception:
                 pass
 

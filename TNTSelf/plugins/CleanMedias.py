@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types
+from pyrogram import enums
 
 __NAME__ = "Clean Medias"
 __INFO__ = {
@@ -36,20 +36,21 @@ async def cleanmedias(event):
     if not event.is_private:
         return await event.edit(client.STRINGS["only"]["Pv"])
     filter = event.pattern_match.group(1).title()
+    F = enums.MessagesFilter
     filters = {
-        "Photo": types.InputMessagesFilterPhotos,
-        "Video": types.InputMessagesFilterVideo,
-        "Gif": types.InputMessagesFilterGif,
-        "Voice": types.InputMessagesFilterVoice,
-        "Music": types.InputMessagesFilterMusic,
-        "File": types.InputMessagesFilterDocument,
-        "Contact": types.InputMessagesFilterContacts,
-        "Url": types.InputMessagesFilterUrl,
+        "Photo": F.PHOTO,
+        "Video": F.VIDEO,
+        "Gif": F.ANIMATION,
+        "Voice": F.VOICE_NOTE,
+        "Music": F.AUDIO,
+        "File": F.DOCUMENT,
+        "Contact": F.CONTACT,
+        "Url": F.URL,
     }
     addfilter = filters[filter]
     await event.edit(client.getstrings(STRINGS)["deleting"].format(filter))
     count = 0
-    async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=999999999):
+    async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=0):
         await message.delete()
         count += 1
     await event.edit(client.getstrings(STRINGS)["del"].format(count, filter))

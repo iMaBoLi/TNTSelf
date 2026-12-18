@@ -5,20 +5,28 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     CHROME_BIN=/usr/bin/chromium \
     CHROMEDRIVER=/usr/bin/chromedriver \
-    TNTSELF_VERSION=1.18.0 \
+    TNTSELF_VERSION=1.21.0 \
     TRANSFER_PART_SIZE_KB=512 \
     MAINPATH=/data/downloads/
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git build-essential gcc g++ pkg-config libffi-dev libssl-dev \
-    ffmpeg libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    ffmpeg fonts-dejavu-core fonts-liberation libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
     chromium chromium-driver \
+    tesseract-ocr tesseract-ocr-osd tesseract-ocr-eng tesseract-ocr-fas tesseract-ocr-ara \
+    tesseract-ocr-deu tesseract-ocr-fra tesseract-ocr-spa tesseract-ocr-rus tesseract-ocr-tur \
+    tesseract-ocr-ita tesseract-ocr-jpn tesseract-ocr-kor tesseract-ocr-chi-sim tesseract-ocr-hin \
+    tesseract-ocr-por tesseract-ocr-nld \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
-RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN uv pip install --system --no-cache -r requirements.txt \
+    && uv pip install --system --no-cache --no-deps mega.py \
+    && python -c "from Crypto.PublicKey import RSA; from mega import Mega"
 
 COPY . .
 

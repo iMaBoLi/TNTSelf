@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types
+from pyrogram import enums
 
 __NAME__ = "Search"
 __INFO__ = {
@@ -36,22 +36,23 @@ STRINGS = {
 async def searcher(event):
     await event.edit(client.STRINGS["wait"])
     query = str(event.pattern_match.group(2) or "")
+    F = enums.MessagesFilter
     filters = {
-        "All": None,
-        "Photo": types.InputMessagesFilterPhotos,
-        "Video": types.InputMessagesFilterVideo,
-        "Gif": types.InputMessagesFilterGif,
-        "Voice": types.InputMessagesFilterVoice,
-        "Music": types.InputMessagesFilterMusic,
-        "File": types.InputMessagesFilterDocument,
-        "Url": types.InputMessagesFilterUrl,
+        "All": F.EMPTY,
+        "Photo": F.PHOTO,
+        "Video": F.VIDEO,
+        "Gif": F.ANIMATION,
+        "Voice": F.VOICE_NOTE,
+        "Music": F.AUDIO,
+        "File": F.DOCUMENT,
+        "Url": F.URL,
     }
     filter = event.pattern_match.group(1).title()
     addfilter = filters[filter]
     text = client.getstrings(STRINGS)["result"].format((query or "---"), filter)
     count = 1
     async for message in event.client.iter_messages(event.chat_id, search=query, filter=addfilter, limit=40):
-        link = "https://t.me/c/" + message.chat_id + "/" + message.id
+        link = message.link or f"https://t.me/c/{str(message.chat.id).replace('-100', '')}/{message.id}"
         name = client.getstrings(STRINGS)["click"]
         text += f"**{count} -** [{name}]({link})\n"
         count += 1

@@ -40,7 +40,7 @@ async def banuser(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    if not event.checkAdmin(ban_users=True):
+    if not await event.checkAdmin(ban_users=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)
@@ -59,7 +59,7 @@ async def timerbanuser(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.is_reply:
         return await event.edit(client.STRINGS["user"]["reply"])
-    if not event.checkAdmin(ban_users=True):
+    if not await event.checkAdmin(ban_users=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     userid = event.reply_message.sender_id
     info = await event.client.get_entity(userid)
@@ -79,7 +79,7 @@ async def unbanuser(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     if not event.userid:
         return await event.edit(client.STRINGS["user"]["all"])
-    if not event.checkAdmin(ban_users=True):
+    if not await event.checkAdmin(ban_users=True):
         return await event.edit(client.getstrings(STRINGS)["notacs"])
     info = await event.client.get_entity(event.userid)
     mention = client.functions.mention(info)

@@ -1,10 +1,12 @@
 import time
 
-from telethon import Button, events, types
-from TNTSelf import client
+from pyrogram import filters
+from pyrogram.handlers import MessageHandler
+
+from TNTSelf import client, conversation
+from TNTSelf.compat import Button, markup
 from .Menus import main_menu
-from .common import user_data
-from TNTSelf.functions.i18n import localize_bot_text
+from .common import user_data, bot_settings, is_admin, audit
 
 
 STRINGS = {
@@ -20,18 +22,16 @@ STRINGS = {
 
 
 def _phone_keyboard(user_id=None):
-    return [[Button.request_phone(
-        localize_bot_text(STRINGS["share"], user_id),
-        resize=True,
-        single_use=True,
-    )]]
+    return [[Button.request_phone(STRINGS["share"])]]
 
 
 def _welcome(user):
-    return localize_bot_text(STRINGS["start"], user.id).format(
+    text = STRINGS["start"].format(
         name=client.functions.mention(user),
         user_id=user.id,
     )
+    extra = bot_settings().get("welcome_extra")
+    return text + (f"\n\n{extra}" if extra else "")
 
 
 @client.BotCommand(pattern=r"/start(?:\s+.*)?")
@@ -39,15 +39,19 @@ async def startbot(event):
     user = await event.get_sender()
     data = user_data(user.id)
     if not (data.get("PhoneVerified") and data.get("Phone")):
+        if not bot_settings()["registration"] and not is_admin(user.id):
+            return await event.respond("🔒 Registration is currently closed. Please try again later.")
         return await event.respond(
-            localize_bot_text(STRINGS["phone_title"], user.id) + "\n\n" +
-            localize_bot_text(STRINGS["phone_text"], user.id),
+            STRINGS["phone_title"] + "\n\n" +
+            STRINGS["phone_text"],
             buttons=_phone_keyboard(user.id),
         )
     await event.respond(_welcome(user), buttons=main_menu(user.id))
 
 
-async def _verify_shared_contact(event):
+async def _verify_shared_contact(app, event):
+    if conversation.waiting(event.chat_id, event.sender_id):
+        return
     if not event.is_private or event.out or not event.sender_id:
         return
     user_id = int(event.sender_id)
@@ -55,20 +59,19 @@ async def _verify_shared_contact(event):
     if data.get("PhoneVerified") and data.get("Phone"):
         return
 
-    media = getattr(event.message, "media", None)
-    if not isinstance(media, types.MessageMediaContact):
+    contact = event.contact
+    if contact is None:
         raw = (event.raw_text or "").strip()
         if raw and not raw.startswith("/"):
             await event.reply(
-                localize_bot_text(STRINGS["phone_only"], user_id),
+                STRINGS["phone_only"],
                 buttons=_phone_keyboard(user_id),
             )
         return
 
-    contact = media
     if contact.user_id != user_id:
         await event.reply(
-            localize_bot_text(STRINGS["phone_wrong"], user_id),
+            STRINGS["phone_wrong"],
             buttons=_phone_keyboard(user_id),
         )
         return
@@ -77,14 +80,22 @@ async def _verify_shared_contact(event):
     digits = phone.lstrip("+")
     if not digits.isdecimal() or not 7 <= len(digits) <= 15:
         await event.reply(
-            localize_bot_text(STRINGS["phone_wrong"], user_id),
+            STRINGS["phone_wrong"],
             buttons=_phone_keyboard(),
         )
         return
 
     data["Phone"] = phone if phone.startswith("+") else "+" + phone
+    if not bot_settings()["registration"] and not is_admin(user_id):
+        await event.reply("🔒 Registration is currently closed. Please try again later.")
+        return
+
     data["PhoneVerified"] = True
     data["PhoneVerifiedAt"] = int(time.time())
+    trial = int(bot_settings().get("trial_minutes") or 0)
+    if trial > 0 and not data.get("TrialGiven"):
+        data["Expires"] = max(0, int(data.get("Expires", 0))) + trial
+        data["TrialGiven"] = True
     client.DB.set_key(user_id, data)
 
     try:
@@ -95,19 +106,18 @@ async def _verify_shared_contact(event):
     user = await event.get_sender()
     await client.bot.send_message(
         user_id,
-        localize_bot_text(STRINGS["phone_saved"], user_id),
-        buttons=Button.clear(),
+        STRINGS["phone_saved"],
+        reply_markup=Button.clear(),
     )
     await client.bot.send_message(
         user_id,
         _welcome(user),
-        buttons=main_menu(user_id),
+        reply_markup=markup(main_menu(user_id)),
     )
 
 
-client.bot.add_event_handler(
-    _verify_shared_contact,
-    events.NewMessage(incoming=True),
+client.add_bot_handler(
+    MessageHandler(_verify_shared_contact, filters.private & filters.incoming & ~filters.regex(r"^/"))
 )
 
 

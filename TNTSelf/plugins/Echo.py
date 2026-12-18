@@ -1,5 +1,5 @@
 from TNTSelf import client
-from telethon import functions, types, Button
+from TNTSelf.compat import Button
 import asyncio, random
 import os
 
@@ -20,6 +20,12 @@ __INFO__ = {
         },
         "{CMD}CleanEchoList": {
             "Help": "To Clean Echo List"
+        },
+        "{CMD}SetEchoSleep <Seconds>": {
+            "Help": "To Set Delay Before Echo Repeats A User Message",
+            "Input": {
+                "<Seconds>": "Delay In Seconds ( 0 For Instant )"
+            }
         }
     }
 }
@@ -107,8 +113,7 @@ async def echofosh(event):
     sleep = event.client.DB.get_key("ECHO_SLEEP") or 0
     if ("All" in Echos[userid]) or ("Groups" in Echos[userid] and event.is_group) or ("Pvs" in Echos[userid] and event.is_private) or (str(event.chat_id) in Echos[userid]):
         await asyncio.sleep(int(sleep))
-        getmsg = await event.client.get_messages(event.chat_id, ids=event.id)
-        await event.respond(getmsg)
+        await event.client.send_copy(event.chat_id, event)
 
 @client.Inline(pattern="addecho\\:(.*)\\:(.*)")
 async def inlineecho(event):
@@ -129,14 +134,14 @@ async def addechos(event):
     userid = int(event.data_match.group(2).decode('utf-8'))
     where = event.data_match.group(3).decode('utf-8')
     userinfo = await event.client.get_entity(userid)
-    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
+    Echos = event.user.DB.get_key("ECHO_USERS") or {}
     if userid not in Echos:
         Echos.update({userid: []})
     if where in Echos[userid]:
         text = client.getstrings(STRINGS)["notall"].format(userinfo.first_name, where)
         return await event.answer(text, alert=True)
     Echos[userid].append(where)
-    event.client.user.DB.set_key("ECHO_USERS", Echos)
+    event.user.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["add"].format(client.functions.mention(userinfo), where)
     await event.edit(text=text)
 
@@ -144,7 +149,7 @@ async def addechos(event):
 async def delechoinline(event):
     userid = int(event.pattern_match.group(1))
     text = client.getstrings(STRINGS)["wheredel"]
-    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
+    Echos = event.user.DB.get_key("ECHO_USERS") or {}
     buttons = []
     for where in Echos[userid]:
         buttons.append(Button.inline(f"• {where} •", data=f"delechodel:{userid}:{where}"))
@@ -154,13 +159,13 @@ async def delechoinline(event):
 async def delechos(event):
     userid = int(event.data_match.group(1).decode('utf-8'))
     where = str(event.data_match.group(2).decode('utf-8'))
-    Echos = event.client.user.DB.get_key("ECHO_USERS") or {}
+    Echos = event.user.DB.get_key("ECHO_USERS") or {}
     uinfo = await event.client.get_entity(userid)
     mention = client.functions.mention(uinfo)
     Echos[userid].remove(where)
     if not Echos[userid]:
         del Echos[userid]
-    event.client.user.DB.set_key("ECHO_USERS", Echos)
+    event.user.DB.set_key("ECHO_USERS", Echos)
     text = client.getstrings(STRINGS)["del"].format(mention, where)
     await event.edit(text=text)
 

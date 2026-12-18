@@ -1,5 +1,6 @@
 from TNTSelf import client
-from telethon import Button, types
+from TNTSelf.compat import Button
+from TNTSelf import tl as types
 from urllib.parse import quote
 import asyncio
 import os
@@ -11,11 +12,10 @@ import requests
 __NAME__ = "Aparat"
 __INFO__ = {
     "Help": "Search Aparat, inspect video details and download available qualities.",
-    "Help_fa": "جستجو در آپارات، مشاهده جزئیات و دریافت ویدئو با کیفیت‌های موجود.",
     "Commands": {
-        "{CMD}SAparat <Text>": {"Help": "Search Aparat videos.", "Help_fa": "جستجوی ویدئو در آپارات.", "Input": {"<Text>": "Search query"}},
-        "{CMD}GAparat <Link>": {"Help": "Show video information.", "Help_fa": "نمایش اطلاعات ویدئو.", "Input": {"<Link>": "Aparat video URL"}},
-        "{CMD}DAparat <Link>": {"Help": "Open available download qualities.", "Help_fa": "نمایش کیفیت‌های قابل دانلود.", "Input": {"<Link>": "Aparat video URL"}},
+        "{CMD}SAparat <Text>": {"Help": "Search Aparat videos.", "Input": {"<Text>": "Search query"}},
+        "{CMD}GAparat <Link>": {"Help": "Show video information.", "Input": {"<Link>": "Aparat video URL"}},
+        "{CMD}DAparat <Link>": {"Help": "Open available download qualities.", "Input": {"<Link>": "Aparat video URL"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -145,26 +145,19 @@ async def aparat_picker(event):
     info = await asyncio.to_thread(_info, video_id)
     if not info:
         return await event.answer([event.builder.article("Aparat", text=client.getstrings(STRINGS)["invalid"])])
-    token = secrets.token_hex(5)
-    thumb = os.path.join(event.client.user.PATH, f"aparat-{token}.jpg")
-    try:
-        poster = info.get("big_poster") or info.get("small_poster")
-        if poster:
-            await _download(poster, thumb, event)
+    poster = info.get("big_poster") or info.get("small_poster")
+    if True:
         buttons = []
         for quality, url in sorted(_qualities(info).items(), key=lambda x: int(re.sub(r"\D", "", x[0]) or 0), reverse=True):
             label = quality.upper()
             buttons.append(Button.inline(f"⬇️ {label}", data=f"DownAparat:{chat_id}:{video_id}:{quality}"))
         rows = list(client.functions.chunks(buttons, 2)) if buttons else []
         rows.append([Button.url("↗️ Open Aparat", f"https://www.aparat.com/v/{video_id}")])
-        if thumb and os.path.exists(thumb):
-            result = event.builder.photo(thumb, text=_caption(info), buttons=rows)
+        if poster and str(poster).startswith("http"):
+            result = event.builder.photo(poster, text=_caption(info), buttons=rows)
         else:
             result = event.builder.article("Aparat video", text=_caption(info), buttons=rows)
         await event.answer([result], cache_time=30)
-    finally:
-        if os.path.exists(thumb):
-            os.remove(thumb)
 
 
 @client.Callback(data=r"DownAparat:(-?\d+):([A-Za-z0-9_-]+):([A-Za-z0-9]+)")
@@ -179,7 +172,7 @@ async def aparat_download(event):
     if not url:
         return await event.answer(client.getstrings(STRINGS)["failed"], alert=True)
     token = secrets.token_hex(5)
-    base = os.path.join(event.client.user.PATH, f"aparat-{token}")
+    base = os.path.join(event.user.PATH, f"aparat-{token}")
     filename = base + ".mp4"
     thumb = base + ".jpg"
     title = re.sub(r'[\\/:*?"<>|]+', "_", str(info.get("title") or video_id)).strip()[:90]
@@ -198,10 +191,9 @@ async def aparat_download(event):
         attrs = [types.DocumentAttributeVideo(
             duration=int(info.get("duration") or 0), w=1280, h=720, supports_streaming=True
         ), types.DocumentAttributeFilename(file_name=f"{title}-{quality}.mp4")]
-        upload = await event.client.user.fast.upload(filename, progress_callback=client.progress(event, upload=True))
-        await event.client.user.send_file(
-            chat_id, upload, thumb=thumb if thumb and os.path.exists(thumb) else None,
-            attributes=attrs, caption=caption,
+        await event.user.send_file(
+            chat_id, filename, thumb=thumb if thumb and os.path.exists(thumb) else None,
+            attributes=attrs, caption=caption, progress_callback=client.progress(event, upload=True),
         )
         await event.edit(client.getstrings(STRINGS)["done"])
     except Exception as exc:

@@ -43,5 +43,7 @@ async def autosign(event):
     smode = event.client.DB.get_key("SIGN_MODE") or "OFF"
     signtext = event.client.DB.get_key("SIGN_TEXT")
     if smode == "ON" and signtext:
-        newtext = signtext if not event.text else event.text + "\n\n" + signtext
+        current = event.text or event.caption
+        current = getattr(current, "markdown", current)
+        newtext = signtext if not current else current + "\n\n" + signtext
         await event.edit(newtext)
