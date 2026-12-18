@@ -18,7 +18,7 @@ PAGE_DESC = {10: "Ready-made looks and fonts for the whole panel"}
 BASE = {
     "name": "Ink", "title": "TNT Self · Control Center", "deco": "◆", "frame": "box", "divider": "─", "dlen": 22,
     "on": "✔", "off": "✖", "pos": "left", "sep": " │ ", "bullet": "", "case": "normal",
-    "sec": "━━ {} ━━", "home": "❯ {n}", "cols": 2, "hcols": 2, "fcols": 3,
+    "sec": "━━ {} ━━", "home": "❯ {n}", "layout": [2], "hcols": 2, "fcols": 3, "wrap": ("", ""),
     "prev": "◀ Previous", "next": "Next ▶", "homebtn": "⌂ Main Menu", "close": "✕ Close",
     "navdiv": "————", "pageind": "Page {}", "bar": ("▰", "▱"), "blen": 8,
     "kv": "{k}  ›  {v}", "words": ("Account", "Status", "Active", "Inactive"), "short": False,
@@ -44,75 +44,75 @@ EMOJI_ICONS = {
 }
 
 THEMES = {
-    "ink": _theme(name="Ink"),
-    "neon": _theme(name="Neon", on="◉", off="○", sep="  ", frame="sandwich", divider="═", sec="⚡ {} ⚡",
+    "ink": _theme(name="Ink", layout=[2]),
+    "neon": _theme(name="Neon", layout=[2, 2, 1], wrap=("‹ ", " ›"), on="◉", off="○", sep="  ", frame="sandwich", divider="═", sec="⚡ {} ⚡",
                    home="{i} {n}", icons=EMOJI_ICONS["neon"], prev="◀ Back", next="Next ▶", navdiv="═══════",
                    bar=("█", "░"), title="NEON CONTROL"),
-    "aurora": _theme(name="Aurora", on="🟢", off="🔴", sep="  ", frame="line", divider="┄", sec="✦ {} ✦",
+    "aurora": _theme(name="Aurora", layout=[1], pos="right", on="🟢", off="🔴", sep="  ", frame="line", divider="┄", sec="✦ {} ✦",
                      home="{i}  {n}", icons=EMOJI_ICONS["aurora"], navdiv="· · · · ·", prev="◀ Prev", next="Next ▶",
                      intro="Welcome to your control center. Choose a section and make it yours.",
                      tap="Tap a button to flip it. Green is on, red is off."),
-    "royal": _theme(name="Royal", on="◆", off="◇", sep="  ", frame="box", divider="═", dlen=18, case="title",
+    "royal": _theme(name="Royal", layout=[1, 2], pos="both", on="◆", off="◇", sep="  ", frame="box", divider="═", dlen=18, case="title",
                     sec="❖ {} ❖", home="♔ {n}", deco="♛", title="ROYAL COMMAND", navdiv="═ ◆ ═", prev="❮ Previous",
                     next="Next ❯", bar=("◆", "◇"), kv="{k} ❖ {v}", pagedeco="♛",
                     intro="Your realm, your rules. Select a chamber to manage.",
                     tap="Touch a button to grant or revoke it."),
-    "mono": _theme(name="Mono", on="■", off="□", sep="  ", frame="plain", deco="", sec="{}", home="{n}", cols=2,
+    "mono": _theme(name="Mono", layout=[3], pos="right", on="■", off="□", sep="  ", frame="plain", deco="", sec="{}", home="{n}",
                    prev="‹ Prev", next="Next ›", navdiv="──────", bar=("■", "□"), title="Panel", hint="{}",
                    intro="Choose a section.", tap="Tap to toggle."),
-    "retro": _theme(name="Retro", on="[x]", off="[ ]", sep=" ", frame="sandwich", divider="~", dlen=20, case="upper",
+    "retro": _theme(name="Retro", layout=[2], wrap=("<", ">"), on="[x]", off="[ ]", sep=" ", frame="sandwich", divider="~", dlen=20, case="upper",
                     sec="[ {} ]", home="> {n}", prev="<< PREV", next="NEXT >>", homebtn="[ MENU ]", close="[ EXIT ]",
                     navdiv="· · · ·", pageind="PAGE {}", bar=("█", "░"), kv="{k}: {v}", deco="*",
                     title="TNT SELF TERMINAL", hint="{}",
                     words=("USER", "STATUS", "ENABLED", "DISABLED"),
                     intro="SELECT A SECTION. CHANGES ARE SAVED INSTANTLY.", tap="PRESS A KEY TO TOGGLE."),
-    "blossom": _theme(name="Blossom", on="🌸", off="🥀", sep="  ", frame="line", divider="┄", sec="✿ {} ✿",
+    "blossom": _theme(name="Blossom", layout=[2, 1], wrap=("「", "」"), on="🌸", off="🥀", sep="  ", frame="line", divider="┄", sec="✿ {} ✿",
                       home="{i}  {n}", icons=EMOJI_ICONS["blossom"], bar=("✿", "·"), prev="‹ Back", next="Next ›",
                       navdiv="✿ ✿ ✿", deco="✿", pagedeco="✿",
                       intro="A gentle place for all your settings. Choose where to wander.",
                       tap="Tap a flower to bloom or wilt a setting."),
-    "ocean": _theme(name="Ocean", on="🔹", off="🔸", sep="  ", frame="sandwich", divider="≈", sec="≋ {} ≋",
+    "ocean": _theme(name="Ocean", layout=[1, 2], pos="right", on="🔹", off="🔸", sep="  ", frame="sandwich", divider="≈", sec="≋ {} ≋",
                     home="{i} {n}", icons=EMOJI_ICONS["ocean"], bar=("▰", "▱"), prev="◁ Ebb", next="Flow ▷",
                     navdiv="≈≈≈≈≈≈", deco="≋", title="OCEAN DECK", pagedeco="≋",
                     intro="Dive in. Pick a current to steer your account.",
                     tap="Tap to switch a setting. Blue is on, orange is off."),
-    "midnight": _theme(name="Midnight", on="☾", off="☆", sep="  ", frame="sandwich", divider="·", sec="☾ {} ☽",
+    "midnight": _theme(name="Midnight", layout=[2], wrap=("‹ ", " ›"), on="☾", off="☆", sep="  ", frame="sandwich", divider="·", sec="☾ {} ☽",
                        home="☽ {n}", bar=("▓", "░"), prev="‹ Earlier", next="Later ›", navdiv="· · ☾ · ·",
                        deco="☾", title="Midnight Panel", kv="{k} ☾ {v}", pagedeco="☾",
                        intro="The night is quiet. Choose a section to tune.", tap="Tap to light or dim a setting."),
-    "sunset": _theme(name="Sunset", on="🔥", off="🧊", sep="  ", frame="box", divider="━", sec="▸ {} ◂",
+    "sunset": _theme(name="Sunset", layout=[2, 1], pos="both", on="🔥", off="🧊", sep="  ", frame="box", divider="━", sec="▸ {} ◂",
                      home="{i} {n}", icons=EMOJI_ICONS["sunset"], bar=("▰", "▱"), navdiv="▬▬▬▬", deco="☀",
                      prev="◀ Previous", next="Next ▶", pagedeco="☀",
                      intro="Golden hour for your settings. Pick a section.", tap="Tap to heat up or chill a setting."),
-    "pixel": _theme(name="Pixel", on="▮", off="▯", sep=" ", frame="sandwich", divider="▀", dlen=18, case="upper",
+    "pixel": _theme(name="Pixel", layout=[2, 2, 1], wrap=("[", "]"), on="▮", off="▯", sep=" ", frame="sandwich", divider="▀", dlen=18, case="upper",
                     sec="▓▒░ {} ░▒▓", home="► {n}", bar=("█", "░"), prev="◄ PREV", next="NEXT ►", navdiv="▄▄▄▄▄▄",
                     homebtn="HOME", close="QUIT", pageind="LV {}", title="PIXEL PANEL", deco="▣", kv="{k} > {v}",
                     hint="{}", words=("PLAYER", "LEVEL", "ON", "OFF"),
                     intro="PRESS START. PICK A SECTION.", tap="TAP TO TOGGLE."),
-    "elegant": _theme(name="Elegant", on="✦", off="✧", sep="  ", frame="line", divider="┈", case="title",
+    "elegant": _theme(name="Elegant", layout=[1], pos="right", wrap=("❝ ", " ❞"), on="✦", off="✧", sep="  ", frame="line", divider="┈", case="title",
                       sec="─ {} ─", home="❧ {n}", deco="❦", prev="‹ Previous", next="Next ›", navdiv="· ❦ ·",
                       title="Control Center", kv="{k} ❧ {v}", pagedeco="❦",
                       intro="Refined control over every detail. Select a section.",
                       tap="Touch a setting to refine it."),
-    "candy": _theme(name="Candy", on="🍓", off="🍬", sep="  ", frame="line", divider="┄", sec="🍭 {} 🍭",
+    "candy": _theme(name="Candy", layout=[2, 1], wrap=("(", ")"), on="🍓", off="🍬", sep="  ", frame="line", divider="┄", sec="🍭 {} 🍭",
                     home="{i} {n}", icons=EMOJI_ICONS["candy"], bar=("●", "○"), navdiv="🍬 🍬 🍬", deco="🍭",
                     prev="‹ Back", next="Next ›", title="Sweet Panel", pagedeco="🍭",
                     intro="Sweet settings, one tap away. Choose a treat.",
                     tap="Tap a candy to turn a setting on."),
-    "matrix": _theme(name="Matrix", on="1", off="0", sep=" │ ", frame="plain", case="lower", sec="// {}",
+    "matrix": _theme(name="Matrix", layout=[3, 2], wrap=("<", ">"), on="1", off="0", sep=" │ ", frame="plain", case="lower", sec="// {}",
                      home="$ {n}", prev="< prev", next="next >", homebtn="~ home", close="x exit",
                      navdiv="01 01 01", pageind="page {}", bar=("▮", "▯"), kv="{k} :: {v}", deco=">",
                      title="tnt_self.sh", hint="{}", words=("user", "status", "active", "inactive"),
                      intro="// choose a module. changes save on tap.", tap="// tap to flip a bit."),
-    "cyber": _theme(name="Cyber", on="⟦✔⟧", off="⟦✖⟧", sep=" ", frame="box", divider="─", sec="⟦ {} ⟧",
+    "cyber": _theme(name="Cyber", layout=[2], wrap=("⟪ ", " ⟫"), on="⟦✔⟧", off="⟦✖⟧", sep=" ", frame="box", divider="─", sec="⟦ {} ⟧",
                     home="⟫ {n}", prev="⟪ Prev", next="Next ⟫", navdiv="▰▱▰▱▰▱", bar=("▰", "▱"), deco="◈",
                     title="CYBER DECK", case="upper", kv="{k} ⟫ {v}", pagedeco="◈",
                     intro="LINK ESTABLISHED. SELECT A MODULE.", tap="TAP TO TOGGLE A MODULE."),
-    "zen": _theme(name="Zen", on="◉", off="◌", sep="  ", frame="plain", divider="", case="title", sec="· {} ·",
-                  home="· {n}", cols=1, hcols=1, prev="‹", next="›", navdiv="· · ·", bar=("●", "○"), deco="○",
+    "zen": _theme(name="Zen", layout=[1], pos="right", on="◉", off="◌", sep="  ", frame="plain", divider="", case="title", sec="· {} ·",
+                  home="· {n}", hprev="‹", next="›", navdiv="· · ·", bar=("●", "○"), deco="○",
                   title="Calm Panel", kv="{k} · {v}", pagedeco="○", homebtn="Main Menu",
                   intro="Breathe. Choose one thing to adjust.", tap="Tap once to switch."),
-    "compact": _theme(name="Compact", on="✔", off="✖", sep=" ", frame="plain", cols=3, hcols=3, fcols=4, short=True,
+    "compact": _theme(name="Compact", layout=[3], on="✔", off="✖", sep=" ", frame="plain", hfshort=True,
                       sec="{}", home="{n}", blen=6, prev="◀", next="▶", homebtn="⌂", close="✕", navdiv="———",
                       hint="{}", title="TNT Self", intro="Pick a section.", tap="Tap to toggle."),
 }
@@ -198,8 +198,18 @@ def _case(text, mode):
     return {"upper": text.upper(), "lower": text.lower(), "title": text.title()}.get(mode, text)
 
 
-def columns(event):
-    return theme(event)["cols"]
+def layout(event):
+    return list(theme(event)["layout"])
+
+
+def chunk(items, pattern):
+    rows, i, n = [], 0, 0
+    while i < len(items):
+        size = max(1, pattern[n % len(pattern)])
+        rows.append(items[i:i + size])
+        i += size
+        n += 1
+    return rows
 
 
 def font_columns(event):
@@ -213,12 +223,15 @@ def icon(th, page):
 
 def fmt_label(event, label, active):
     th = theme(event)
-    label = _case(str(label), th["case"])
+    wl, wr = th["wrap"]
+    label = f"{wl}{_case(str(label), th['case'])}{wr}"
     if th["bullet"]:
         label = f"{th['bullet']} {label}"
     mark = th["on"] if active else th["off"]
     if th["pos"] == "right":
         return f"{label}{th['sep']}{mark}"
+    if th["pos"] == "both":
+        return f"{mark}{th['sep']}{label}{th['sep']}{mark}"
     return f"{mark}{th['sep']}{label}"
 
 
@@ -302,20 +315,35 @@ def divider(event):
     return [_mp()._button(event, theme(event)["navdiv"], "Empty")]
 
 
+HOME_GROUPS = (("Control", (1, 2, 3)), ("Appearance", (4, 5, 6, 7)), ("System", (8, 9)))
+
+
+def _rule(event):
+    return divider(event)
+
+
 def home_buttons(event, chatid):
     mp = _mp()
     th = theme(event)
     event._panel_chatid, event._panel_page = int(chatid), 0
     toggles = [mp._mode_button(event, key, default="ON" if key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE") else "OFF")
                for key in ("SELFALL", "ANTI_SPAM", "QUICK_MODE", "ONLINE_MODE")]
-    rows = mp._chunks(toggles, 2)
-    buttons = []
-    for page in range(1, mp.PAGES_COUNT + 1):
+    rows = [[mp._button(event, th["sec"].format(_case("Quick Toggles", th["case"])), "Empty")]]
+    rows += chunk(toggles, th["layout"])
+
+    def page_button(page):
         name = PAGE_NAMES.get(page) or mp._tx(f"page_{page}_name")
         label = th["home"].format(i=icon(th, page), n=_case(name, th["case"])).strip()
-        buttons.append(mp._button(event, label, f"Page:{chatid}:{page}"))
-    size = th["hcols"]
-    rows += [buttons[i:i + size] for i in range(0, len(buttons), size)]
+        return mp._button(event, label, f"Page:{chatid}:{page}")
+
+    for title, pages in HOME_GROUPS:
+        rows.append(_rule(event))
+        rows.append([mp._button(event, th["sec"].format(_case(title, th["case"])), "Empty")])
+        buttons = [page_button(page) for page in pages]
+        rows += [buttons[i:i + th["hcols"]] for i in range(0, len(buttons), th["hcols"])]
+    rows.append(_rule(event))
+    deco = th["pagedeco"]
+    rows.append([mp._button(event, f"{deco} {_case('Themes & Fonts', th['case'])} {deco}", f"Page:{chatid}:10")])
     return rows
 
 
@@ -339,12 +367,23 @@ def close_label(event):
 def themes_rows(event, chatid):
     mp = _mp()
     current = theme_id(event)
-    buttons = [mp._button(event, fmt_label(event, THEMES[tid]["name"], tid == current), f"Theme:{tid}:{chatid}")
-               for tid in THEME_ORDER]
-    size = 2
-    rows = [buttons[i:i + size] for i in range(0, len(buttons), size)]
+    buttons = []
+    for tid in THEME_ORDER:
+        t = THEMES[tid]
+        wl, wr = t["wrap"]
+        label = f"{wl}{t['name']}{wr}"
+        mark = t["on"] if tid == current else t["off"]
+        label = {"right": f"{label}{t['sep']}{mark}", "both": f"{mark}{t['sep']}{label}{t['sep']}{mark}"}.get(
+            t["pos"], f"{mark}{t['sep']}{label}")
+        if tid == current:
+            label = f"➤ {label}"
+        buttons.append(mp._button(event, label, f"Theme:{tid}:{chatid}"))
+    rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     rows.append(divider(event))
-    rows.append([mp._button(event, f"Font  ›  {FONTS[font_index(event)][0]}  (tap to change)", f"Font:{chatid}")])
+    th = theme(event)
+    deco = th["pagedeco"]
+    rows.append([mp._button(event, f"{deco} Font  ›  {FONTS[font_index(event)][0]} {deco}", f"Font:{chatid}")])
+    rows.append([mp._button(event, "Tap the font button to cycle through 10 fonts", "Empty")])
     return rows
 
 
@@ -364,3 +403,13 @@ async def font_next(event):
     chatid = int(event.data_match.group(2))
     _db(event).set_key("PANEL_FONT", (font_index(event) + 1) % len(FONTS))
     await event.edit(text=mp._render(event, 10), buttons=mp._buttons(event, chatid, 10))
+
+
+def notice(event, headline, detail="", active=True):
+    """A clear status line shown above the panel after a change, styled by the theme."""
+    th = theme(event)
+    mark = th["on"] if active else th["off"]
+    text = f"{mark}{th['sep']}{headline}"
+    if detail:
+        text += "\n" + th["hint"].format(detail)
+    return text + "\n" + (th["divider"] or "─") * 18

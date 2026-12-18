@@ -245,6 +245,65 @@ PRESETS = {
     "minimal": {key: ("ON" if key in ("SELFALL", "QUICK_MODE", "ANTI_SPAM") else "OFF") for key in BASE_BOOL_DEFAULTS},
 }
 
+MODE_INFO = {
+    "SELFALL": "Self commands work in every chat.",
+    "ONLINE_MODE": "Keeps your account showing as online.",
+    "QUICK_MODE": "Quick replies and shortcuts react to your triggers.",
+    "NAME_MODE": "Your profile name updates with the time on a schedule.",
+    "BIO_MODE": "Your bio updates with the time on a schedule.",
+    "RANDPROF_MODE": "Your profile photo and name change randomly.",
+    "SIMILAR_MODE": "Your name and photo mimic another user.",
+    "AUTO_MODE": "Automatic replies are sent to incoming messages.",
+    "SIGN_MODE": "A signature is added to every message you send.",
+    "EMOJI_MODE": "Emojis in your messages are converted automatically.",
+    "MEDIAPV_MODE": "Media from private chats is saved for you.",
+    "TIMER_MODE": "Self-destructing media is saved before it disappears.",
+    "MUTEPV_MODE": "Private chats from selected users stay silent.",
+    "LOVKPV_MODE": "Private chats are locked to the allowed users.",
+    "ANTI_SPAM": "Flooding in your chats is detected and stopped.",
+    "REPEAT_ALL": "Your messages are repeated back in chosen chats.",
+    "REACTION_ALL": "Reactions are added to incoming messages.",
+    "POKER_ALL": "Poker replies are sent in chosen chats.",
+    "ANTIFORWARD_MODE": "Forwarded messages are blocked or reported.",
+    "ANTIEDIT_MODE": "Edited messages are recorded and shown to you.",
+    "AUTODELETE_MODE": "Your sent messages delete themselves after a delay.",
+    "AUTOEDIT_MODE": "Your messages are edited automatically as you send them.",
+    "SMEDIT_MODE": "Smart edit tidies your text while you send it.",
+    "DELENEMY_MSGS": "Messages from enemies are removed on sight.",
+    "READALL_MODE": "All incoming messages are marked as read.",
+    "READMENTION_MODE": "Mentions are marked as read.",
+    "READPV_MODE": "Private messages are marked as read.",
+    "READGP_MODE": "Group messages are marked as read.",
+    "READCH_MODE": "Channel posts are marked as read.",
+    "RMUSIC_MODE": "A random music track is shared on schedule.",
+    "AUTOTR_MODE": "Your messages are translated automatically.",
+    "COMMENT_MODE": "A comment is posted under new channel posts.",
+    "LOVE_MODE": "Love messages are sent on schedule.",
+    "ALARM_MODE": "Alarms ring at the times you set.",
+    "WELCOME_MODE": "New members get a welcome message.",
+    "GOODBY_MODE": "Members who leave get a goodbye message.",
+    "AUTOJOIN_MODE": "You join links you receive automatically.",
+    "AUTOLEAVE_MODE": "You leave chats automatically when conditions match.",
+    "CHSIGN_MODE": "A signature is added to your channel posts.",
+    "ANTISPAMPV_MODE": "Spam in private chats is handled for you.",
+    "ANTISPAMPVWARN_MODE": "Spammers get a warning before action is taken.",
+    "COPYACTION_MODE": "Typing and other actions are copied from the chat.",
+    "ACTION_MODE": "A chat action is shown whenever you send messages.",
+    "TIME_FONT": "The clock in your name and bio uses this font.",
+    "EDIT_MODE": "Edited messages use this formatting.",
+    "ACTION_TYPE": "This is the action shown in chats.",
+    "ANTISPAMPV_TYPE": "This is how private spammers are handled.",
+}
+
+
+def _describe(key, active):
+    base = key.replace("_CHATS", "_MODE") if key.endswith("_CHATS") else key
+    text = MODE_INFO.get(key) or MODE_INFO.get(base) or ""
+    if not text:
+        return ""
+    return text if active else "Turned off: " + text[0].lower() + text[1:]
+
+
 def _account(event):
     return getattr(event, "user", None) or event.client
 
@@ -340,7 +399,12 @@ def _button(event, label, data):
     return Button.inline(label, data=f"TP:{owner_id}:{data}")
 
 def _section(event, key):
-    return [_button(event, _th().fmt_section(event, _tx(key)), "Empty")]
+    rows = []
+    if getattr(event, "_panel_secs", 0):
+        rows.append(_divider(event))
+    event._panel_secs = getattr(event, "_panel_secs", 0) + 1
+    rows.append([_button(event, _th().fmt_section(event, _tx(key)), "Empty")])
+    return rows
 
 def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=None):
     db = _db(event)
@@ -393,7 +457,7 @@ _ACTIVE_COLS = {"n": None}
 
 def _chunks(items, size=2):
     if size == 2 and _ACTIVE_COLS["n"]:
-        size = _ACTIVE_COLS["n"]
+        return _th().chunk(items, _ACTIVE_COLS["n"])
     return [items[i:i + size] for i in range(0, len(items), size)]
 
 def _system_status(event):
@@ -430,6 +494,7 @@ def _system_status(event):
 def _build_page(event, chatid, page):
     event._panel_chatid = int(chatid)
     event._panel_page = int(page)
+    event._panel_secs = 0
     rows = []
     if page == 1:
         rows += _section(event, "self")
@@ -537,7 +602,7 @@ def _inline_only(rows, event=None):
 
 
 def _buttons(event, chatid, page):
-    _ACTIVE_COLS["n"] = _th().columns(event)
+    _ACTIVE_COLS["n"] = _th().layout(event)
     try:
         rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
     finally:
@@ -605,12 +670,14 @@ async def setpanel(event):
         if value not in ("ON", "OFF"):
             return await event.answer(_tx("invalid"), alert=True)
         db.set_key(key, value)
-        notice = f"{_name(event, key)} · {_tx('on' if value == 'ON' else 'off')}"
+        on = value == "ON"
+        notice = _th().notice(event, f"**{_name(event, key)}** is now **{'ON' if on else 'OFF'}**", _describe(key, on), on)
     elif action in ("Mode", "ModeDel"):
         current = db.get_key(key)
         new_value = None if action == "ModeDel" and str(current) == value else value
         db.set_key(key, new_value)
-        notice = f"{_name(event, key)} · {new_value or 'OFF'}"
+        notice = _th().notice(event, f"**{_name(event, key)}** is now set to **{new_value}**" if new_value
+                              else f"**{_name(event, key)}** was cleared", _describe(key, bool(new_value)), bool(new_value))
     elif action == "Chat":
         chats = db.get_key(key) or []
         if not isinstance(chats, list):
@@ -623,17 +690,20 @@ async def setpanel(event):
         else:
             return await event.answer(_tx("invalid"), alert=True)
         db.set_key(key, chats)
+        added = value == "add"
         if key == "SELFCHATS":
-            notice = _tx("self_blocked" if value == "add" else "self_allowed")
+            notice = _th().notice(event, "**Self** is now **disabled** in this chat" if added else "**Self** is now **enabled** in this chat",
+                                  "Self commands " + ("will be ignored here." if added else "work here again."), not added)
         else:
-            notice = _tx("for_chat_on" if value == "add" else "for_chat_off")
+            notice = _th().notice(event, f"**{_name(event, key)}** is now **{'ON' if added else 'OFF'}**",
+                                  _describe(key, added), added)
     elif action == "ChatMode":
         chats = db.get_key(key) or {}
         if not isinstance(chats, dict):
             chats = {}
         chats[panel_chatid] = value
         db.set_key(key, chats)
-        notice = f"{_name(event, key)} · {value}"
+        notice = _th().notice(event, f"**{_name(event, key)}** is now set to **{value}** in this chat", _describe(key, True), True)
     else:
         return await event.answer(_tx("invalid"), alert=True)
     page = panel_page
