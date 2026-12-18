@@ -1,20 +1,17 @@
 import asyncio
-import glob
-import json
 import os
 import re
 import secrets
 import shutil
 import time
 
-import aiohttp
 import edge_tts
 
 from TNTSelf import client
 
 __NAME__ = "Speech"
 __INFO__ = {
-    "Help": "Free text to speech (300+ neural voices, 70+ languages) and speech to text (voice, audio, video). No API key needed.",
+    "Help": "Free text to speech (300+ neural voices, 70+ languages). No API key needed. Speech to text moved to the ToText plugin.",
     "Commands": {
         "{CMD}TTS <Text> [Options]": {
             "Help": "Convert text (or the replied text) to a voice message. Language is auto-detected unless set.",
@@ -30,13 +27,6 @@ __INFO__ = {
         },
         "{CMD}TTSInfo": {"Help": "Show the text to speech and speech to text defaults."},
         "{CMD}TTSReset": {"Help": "Reset the text to speech defaults."},
-        "{CMD}STT [Lang] [Options]": {
-            "Help": "Convert the replied voice / audio / video to text. Long media is split automatically.",
-            "Input": {"[Lang]": "fa en ar tr ru de fr es ... or a full code like en-GB", "[Options]": "file (send the result as a .txt file)"},
-            "Reply": ["Music", "Voice", "Video"],
-        },
-        "{CMD}STTLang <Lang>": {"Help": "Set the default speech to text language (default: fa)."},
-        "{CMD}STTLangs": {"Help": "Show the supported language shortcuts."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -48,24 +38,12 @@ STRINGS = {
     "tts_toolong": "**{STR} The text is too long (max {} characters).**",
     "tts_novoice": "**{STR} No voice was found for** ( `{}` )**. Send** `TTSVoices` **to see the list.**",
     "tts_error": "**{STR} The voice could not be generated:**\n\n`{}`",
-    "stt_converting": "**{STR} Converting speech to text** ( `{}` ) **...** `{}/{}`",
-    "stt_done": "**{STR} Speech converted to text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:**\n\n{}",
-    "stt_none": "**{STR} No speech was recognized.** Try another language, e.g. `STT en`.",
-    "stt_error": "**{STR} The convert is not completed:**\n\n`{}`",
-    "stt_toolarge": "**{STR} The file is too large (max {}MB).**",
-    "stt_noffmpeg": "**{STR} ffmpeg is not installed on this server.**",
     "set": "**{STR} Speech default** `{}` **=** `{}`",
     "badset": "**{STR} Invalid key/value.** Send `TTSInfo` to see the options.",
     "reset": "**{STR} Speech defaults were reset.**",
-    "stt_lang": "**{STR} Speech to text language:** ( `{}` )",
 }
 
 MAX_TEXT = 6000
-MAX_STT_MB = 150
-MAX_STT_SECONDS = 1800
-CHUNK_SECONDS = 45
-GOOGLE_STT = "http://www.google.com/speech-api/v2/recognize"
-GOOGLE_KEY = "AIzaSyBOti4mM-6x9WDnZIjIeyEU21OpBXqWBgw"  # public key used by Chromium's speech input
 DEFAULTS = {"voice": "auto", "gender": "female", "rate": 0, "pitch": 0, "volume": 0, "format": "voice"}
 LIMITS = {"rate": (-50, 100), "pitch": (-50, 50), "volume": (-50, 50)}
 LANGS = {
@@ -332,9 +310,8 @@ async def ttsset(event):
 async def ttsinfo(event):
     d = _defaults(event.client.DB)
     lines = ["**Text to speech defaults**\n"] + [f"- **{k}:** `{v}`" for k, v in d.items()]
-    lines.append(f"\n**Speech to text language:** `{event.client.DB.get_key('STT_LANG') or 'fa-IR'}`")
     lines.append("\n**TTS options:** `lang=fa` `voice=Farid` `male` `female` `rate=+20` `pitch=-5` `vol=+10` `mp3` `file`")
-    lines.append("**Examples:** `TTS سلام دنیا`  `TTS lang=en voice=Guy rate=+10 Hello`  `STT en`")
+    lines.append("**Examples:** `TTS سلام دنیا`  `TTS lang=en voice=Guy rate=+10 Hello`")
     await event.edit("\n".join(lines))
 
 
@@ -342,109 +319,3 @@ async def ttsinfo(event):
 async def ttsreset(event):
     event.client.DB.del_key("TTS_DEFAULTS")
     await event.edit(client.getstrings(STRINGS)["reset"])
-
-
-# ---- speech to text ------------------------------------------------------------------
-async def _recognize(session, flac, lang):
-    params = {"client": "chromium", "lang": lang, "key": GOOGLE_KEY, "maxresults": 1}
-    last = None
-    for attempt in range(3):
-        try:
-            async with session.post(GOOGLE_STT, params=params, data=flac,
-                                    headers={"Content-Type": "audio/x-flac; rate=16000"}) as resp:
-                body = await resp.text()
-                if resp.status != 200:
-                    raise RuntimeError(f"Recognition service answered HTTP {resp.status}")
-            for line in body.splitlines():
-                try:
-                    data = json.loads(line)
-                except ValueError:
-                    continue
-                for result in data.get("result") or []:
-                    alts = result.get("alternative") or []
-                    if alts and alts[0].get("transcript"):
-                        return alts[0]["transcript"]
-            return ""
-        except (aiohttp.ClientError, asyncio.TimeoutError, RuntimeError) as exc:
-            last = exc
-            await asyncio.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(str(last) or "Recognition service is unreachable")
-
-
-async def do_stt(event, raw):
-    if reply := event.checkReply(["Music", "Voice", "Video"]):
-        return await event.edit(reply)
-    size = event.reply_message.file.size or 0
-    if size > MAX_STT_MB * 1024 * 1024:
-        return await event.edit(client.getstrings(STRINGS)["stt_toolarge"].format(MAX_STT_MB))
-    if not shutil.which("ffmpeg"):
-        return await event.edit(client.getstrings(STRINGS)["stt_noffmpeg"])
-    lang = event.client.DB.get_key("STT_LANG") or "fa-IR"
-    as_file = False
-    for word in raw.split():
-        if word.lower() == "file":
-            as_file = True
-        elif _lang_code(word):
-            lang = _lang_code(word)
-    folder = _folder(event)
-    token = secrets.token_hex(5)
-    source = None
-    chunks = []
-    try:
-        callback = event.progress(download=True)
-        source = await event.reply_message.download_media(folder + f"STT-{token}", progress_callback=callback)
-        await _ffmpeg("-i", source, "-vn", "-t", str(MAX_STT_SECONDS), "-ac", "1", "-ar", "16000", "-c:a", "flac",
-                      "-f", "segment", "-segment_time", str(CHUNK_SECONDS), "-reset_timestamps", "1", folder + f"STT-{token}-%03d.flac")
-        chunks = sorted(glob.glob(folder + f"STT-{token}-*.flac"))
-        if not chunks:
-            raise RuntimeError("The media has no audio track.")
-        parts = []
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as session:
-            for index, chunk in enumerate(chunks, 1):
-                if index == 1 or index % 3 == 0:
-                    try:
-                        await event.edit(client.getstrings(STRINGS)["stt_converting"].format(lang, index, len(chunks)))
-                    except Exception:
-                        pass
-                with open(chunk, "rb") as stream:
-                    text = await _recognize(session, stream.read(), lang)
-                if text:
-                    parts.append(text.strip())
-        result = " ".join(parts).strip()
-        if not result:
-            return await event.edit(client.getstrings(STRINGS)["stt_none"])
-        if as_file or len(result) > 3300:
-            path = folder + f"STT-{token}.txt"
-            with open(path, "w", encoding="utf-8") as stream:
-                stream.write(result)
-            try:
-                await event.client.send_file(event.chat_id, path, caption=f"**Speech to text** ( `{lang}` )",
-                                             reply_to=event.reply_message.id, force_document=True)
-            finally:
-                _rm(path)
-            await event.delete()
-        else:
-            await event.edit(client.getstrings(STRINGS)["stt_done"].format(lang, f"`{result}`"))
-    finally:
-        _rm(source, *chunks)
-
-
-@client.Command(command=r"STT(?:\s+(.*))?", limitCmd=60)
-async def stt(event):
-    await event.edit(client.STRINGS["wait"])
-    asyncio.create_task(_guard(event, do_stt(event, (event.pattern_match.group(1) or "").strip()), "stt_error"))
-
-
-@client.Command(command=r"STTLang (\S+)")
-async def sttlang(event):
-    code = _lang_code(event.pattern_match.group(1))
-    if not code:
-        return await event.edit(client.getstrings(STRINGS)["badset"])
-    event.client.DB.set_key("STT_LANG", code)
-    await event.edit(client.getstrings(STRINGS)["stt_lang"].format(code))
-
-
-@client.Command(command="STTLangs")
-async def sttlangs(event):
-    lines = "  ".join(f"`{k}` {v}" for k, v in LANGS.items())
-    await event.edit(f"**Speech to text languages:**\n\n{lines}\n\nAny code like `en-GB` also works.\n**Example:** `STT en` or `STTLang fa`")
