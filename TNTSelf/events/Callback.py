@@ -5,6 +5,7 @@ from pyrogram import filters
 from pyrogram.errors import MessageNotModified
 from pyrogram.handlers import CallbackQueryHandler
 
+from TNTSelf.functions.registry import REGISTRY
 from TNTSelf.guard import guarded
 from TNTSelf import client, config
 from .BotCommand import checksub
@@ -60,6 +61,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
             except Exception:
                 error = format_exc()
                 client.LOGS.error("Callback handler failed:\n%s", error)
+                REGISTRY.record_runtime_error("callback:" + getattr(func, "__module__", "?").rsplit(".", 1)[-1], error)
                 try:
                     await event.answer(client.STRINGS["ErrorCallback"], show_alert=True)
                 except Exception:

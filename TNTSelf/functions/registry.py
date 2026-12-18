@@ -27,6 +27,7 @@ class PluginRegistry:
         self.records: dict[str, PluginRecord] = {}
         self.duplicates: list[tuple[str, str, str]] = []  # (pattern, first, second)
         self._owners: dict[str, str] = {}
+        self._digest: dict[tuple[str, str], int] = {}  # (plugin, summary line) -> count since last digest
 
     def record_load(self, name, path, ok, error="", started=None):
         started = started if started is not None else time.perf_counter()
@@ -54,6 +55,16 @@ class PluginRegistry:
         rec = self.records.setdefault(plugin, PluginRecord(plugin, ""))
         rec.runtime_errors += 1
         rec.last_runtime_error = str(error)[-500:]
+        lines = [ln.strip() for ln in str(error).strip().splitlines() if ln.strip()]
+        key = (plugin, (lines[-1] if lines else "unknown error")[:200])
+        if key in self._digest or len(self._digest) < 500:
+            self._digest[key] = self._digest.get(key, 0) + 1
+
+    def drain_digest(self):
+        """Return [(plugin, error line, count)] sorted by count and reset the counters."""
+        items = sorted(((p, e, n) for (p, e), n in self._digest.items()), key=lambda x: -x[2])
+        self._digest = {}
+        return items
 
     def summary(self):
         loaded = [r for r in self.records.values() if r.status == "loaded"]
