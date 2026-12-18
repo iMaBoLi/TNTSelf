@@ -5,6 +5,7 @@ from pyrogram import filters
 from pyrogram.errors import MessageNotModified
 from pyrogram.handlers import CallbackQueryHandler
 
+from TNTSelf.guard import guarded
 from TNTSelf import client, config
 from .BotCommand import checksub
 
@@ -53,7 +54,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 elif not await checksub(event):
                     return
                 event.pattern_match = event.data_match
-                await func(event)
+                await guarded(func(event))
             except MessageNotModified:
                 await event.answer()
             except Exception:

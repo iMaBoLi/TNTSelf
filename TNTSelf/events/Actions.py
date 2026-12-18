@@ -4,6 +4,7 @@ from traceback import format_exc
 from pyrogram import enums, filters, raw
 from pyrogram.handlers import ChatMemberUpdatedHandler, MessageHandler, RawUpdateHandler
 
+from TNTSelf.guard import guarded
 from TNTSelf import client
 
 
@@ -49,7 +50,7 @@ def _guard(func, label):
         try:
             event = await _adapt(app, update, label)
             if event is not None:
-                await func(event)
+                await guarded(func(event))
         except Exception:
             error = format_exc()
             client.LOGS.error("%s handler failed:\n%s", label, error)
@@ -152,7 +153,7 @@ def UserAction():
                     return
                 event = ActionEvent(app, chat_id, action=name)
                 event.user_id = user_id
-                await func(event)
+                await guarded(func(event))
             except Exception:
                 client.LOGS.error("UserAction handler failed:\n%s", format_exc())
         client.add_user_handler(RawUpdateHandler(wrapper))

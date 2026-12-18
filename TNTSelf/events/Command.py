@@ -6,6 +6,7 @@ from traceback import format_exc
 from pyrogram import enums, filters
 from pyrogram.handlers import EditedMessageHandler, MessageHandler
 
+from TNTSelf.guard import guarded
 from TNTSelf import client
 from TNTSelf.functions.registry import REGISTRY
 
@@ -82,7 +83,7 @@ def Command(
                 event.is_white = sender_id in (app.DB.get_key("WHITE_LIST") or [])
                 if not event.is_sudo and event.is_black:
                     return
-                await func(event)
+                await guarded(func(event))
             except Exception:
                 error = str(format_exc())
                 client.LOGS.error(error)
