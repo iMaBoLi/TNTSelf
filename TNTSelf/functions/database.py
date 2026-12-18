@@ -3,7 +3,11 @@ import os
 import sqlite3
 import time
 from pathlib import Path
-from threading import RLock
+import logging
+import queue
+from threading import RLock, Thread
+
+LOGS = logging.getLogger("TNTSelf")
 
 import psycopg2
 
@@ -15,8 +19,11 @@ class DATABASE:
         self.userid = str(userid)
         self.database_url = os.getenv("DATABASE_URL")
         self.is_postgres = bool(self.database_url)
-        self._lock = RLock()
+        self._lock = RLock()      # guards the database connection
+        self._clock = RLock()     # guards the in-memory cache only (never held during I/O)
         self._closed = False
+        self._queue = queue.Queue()
+        self._writer = None
         if not self.is_postgres and (os.getenv("RAILWAY_PROJECT_ID") or os.getenv("RAILWAY_ENVIRONMENT")):
             raise RuntimeError("DATABASE_URL is required on Railway; attach a PostgreSQL service")
         if self.is_postgres:
@@ -25,12 +32,7 @@ class DATABASE:
             last_error = None
             for attempt in range(attempts):
                 try:
-                    self.conn = psycopg2.connect(
-                        dsn,
-                        connect_timeout=max(1, int(os.getenv("DB_CONNECT_TIMEOUT", "5"))),
-                        sslmode=os.getenv("DB_SSLMODE", "require"),
-                        application_name="TNTSelf",
-                    )
+                    self.conn = self._pg_connect(dsn)
                     last_error = None
                     break
                 except psycopg2.OperationalError as exc:
@@ -51,6 +53,65 @@ class DATABASE:
         self.create_table()
         self.migrate()
         self.load_cache()
+        self._writer = Thread(target=self._write_loop, name=f"tnt-db-{self.userid}", daemon=True)
+        self._writer.start()
+
+    @staticmethod
+    def _pg_connect(dsn):
+        # Timeouts and keepalives make a dead connection fail fast instead of hanging forever.
+        return psycopg2.connect(
+            dsn,
+            connect_timeout=max(1, int(os.getenv("DB_CONNECT_TIMEOUT", "5"))),
+            sslmode=os.getenv("DB_SSLMODE", "require"),
+            application_name="TNTSelf",
+            keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=3,
+            options="-c statement_timeout=%d" % (int(os.getenv("DB_STATEMENT_TIMEOUT", "30")) * 1000),
+        )
+
+    def _reconnect(self):
+        if not self.is_postgres:
+            return
+        try:
+            self.conn.close()
+        except Exception:
+            pass
+        self.conn = self._pg_connect(self.database_url.replace("postgres://", "postgresql://", 1))
+
+    def _write_loop(self):
+        """Apply writes in order on a background thread so handlers never wait for the database."""
+        while True:
+            job = self._queue.get()
+            try:
+                if job is None:
+                    return
+                query, params = job
+                for attempt in range(5):
+                    try:
+                        with self._lock:
+                            self._execute(query, params).close()
+                            self.conn.commit()
+                        break
+                    except Exception as exc:
+                        LOGS.error("DB write failed (attempt %s): %s", attempt + 1, exc)
+                        try:
+                            with self._lock:
+                                try:
+                                    self.conn.rollback()
+                                except Exception:
+                                    pass
+                                if self.is_postgres:
+                                    self._reconnect()
+                        except Exception as inner:
+                            LOGS.error("DB reconnect failed: %s", inner)
+                        time.sleep(min(2 ** attempt, 15))
+            finally:
+                self._queue.task_done()
+
+    def flush(self, timeout=30):
+        """Wait until every queued write reached the database."""
+        deadline = time.monotonic() + timeout
+        while self._queue.unfinished_tasks and time.monotonic() < deadline:
+            time.sleep(0.02)
 
     def _execute(self, query, params=()):
         # Never reuse a cursor across Telegram event handlers. A shared cursor can
@@ -133,6 +194,7 @@ class DATABASE:
 
     def backup(self, name=None, all_users=True):
         """Write an atomic JSON snapshot; returns the file path."""
+        self.flush()
         with self._lock:
             if all_users:
                 cursor = self._execute("SELECT userid, key, value FROM TNTDB ORDER BY userid, key")
@@ -162,6 +224,7 @@ class DATABASE:
             if not (isinstance(row, list) and len(row) == 3 and all(isinstance(x, str) for x in row)):
                 raise ValueError("Corrupted backup file")
         conflict = "DO UPDATE SET value = excluded.value" if overwrite else "DO NOTHING"
+        self.flush()
         with self._lock:
             try:
                 for userid, key, value in rows:
@@ -183,6 +246,7 @@ class DATABASE:
             cursor = self._execute("SELECT key, value FROM TNTDB WHERE userid = ?", (self.userid,))
             rows = cursor.fetchall()
             cursor.close()
+        with self._clock:
             self.cache = {key: value for key, value in rows}
 
     @staticmethod
@@ -200,45 +264,30 @@ class DATABASE:
 
     def set_key(self, key, value):
         key, value = str(key), self._serialize(value)
-        with self._lock:
-            if self.is_postgres:
-                cursor = self._execute("""
-                    INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
-                    ON CONFLICT (userid, key) DO UPDATE SET value = EXCLUDED.value
-                """, (self.userid, key, value))
-            else:
-                cursor = self._execute("""
-                    INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
-                    ON CONFLICT(userid, key) DO UPDATE SET value = excluded.value
-                """, (self.userid, key, value))
-            cursor.close()
-            self.conn.commit()
+        with self._clock:
             self.cache[key] = value
+        self._queue.put(("""
+            INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?)
+            ON CONFLICT (userid, key) DO UPDATE SET value = excluded.value
+        """, (self.userid, key, value)))
         return True
 
     def get_key(self, key):
-        key = str(key)
-        with self._lock:
-            if key in self.cache:
-                return self._deserialize(self.cache[key])
-            cursor = self._execute("SELECT value FROM TNTDB WHERE userid = ? AND key = ?", (self.userid, key))
-            row = cursor.fetchone()
-            cursor.close()
-            if row is None:
-                return None
-            self.cache[key] = row[0]
-            return self._deserialize(row[0])
+        # The whole table for this user is loaded at start and every write goes through the cache,
+        # so a miss means "not set": no database round trip on the event loop.
+        with self._clock:
+            value = self.cache.get(str(key))
+        return None if value is None else self._deserialize(value)
 
     def del_key(self, key):
         key = str(key)
-        with self._lock:
-            cursor = self._execute("DELETE FROM TNTDB WHERE userid = ? AND key = ?", (self.userid, key))
-            cursor.close()
-            self.conn.commit()
+        with self._clock:
             self.cache.pop(key, None)
+        self._queue.put(("DELETE FROM TNTDB WHERE userid = ? AND key = ?", (self.userid, key)))
         return True
 
     def export_db(self):
+        self.flush()
         with self._lock:
             cursor = self._execute("SELECT userid, key, value FROM TNTDB")
             rows = cursor.fetchall()
@@ -249,11 +298,9 @@ class DATABASE:
             return result
 
     def flushall(self):
-        with self._lock:
-            cursor = self._execute("DELETE FROM TNTDB WHERE userid = ?", (self.userid,))
-            cursor.close()
-            self.conn.commit()
+        with self._clock:
             self.cache.clear()
+        self._queue.put(("DELETE FROM TNTDB WHERE userid = ?", (self.userid,)))
         return True
 
     def close(self):
@@ -261,4 +308,7 @@ class DATABASE:
             if self._closed:
                 return
             self._closed = True
+        self.flush(10)
+        self._queue.put(None)
+        with self._lock:
             self.conn.close()
