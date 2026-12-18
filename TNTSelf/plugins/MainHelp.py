@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import math
 import re
 from difflib import get_close_matches
@@ -348,7 +349,11 @@ def _home_buttons(event, categories):
     rows.append([Button.inline(close, data="CloseHelp")])
     return rows
 
-def _plugin_page(plugin, categories, page=1, event=None):
+def _plugin_page(plugin, categories, page=1, event=None, tmap=None):
+    def X(value):
+        value = str(value or "")
+        return tmap.get(value, value) if (tmap is not None and value) else value
+
     info = client.HELP.get(plugin)
     if not isinstance(info, dict):
         return _t("plugin_missing"), 1, 1
@@ -362,7 +367,7 @@ def _plugin_page(plugin, categories, page=1, event=None):
     divider = "⊱┈──────╌ ❈ ╌──────┈⊰"
     header = _card(event, plugin) if event is not None else f"**{plugin}**"
     lines = [header, f"{_t('breadcrumb')}  ›  {CATEGORY_ICONS.get(category, '🔹')} {label}  ›  {plugin}", divider,
-             "💠 " + _meta(info, "Help"), f"⌨️ {len(commands)} {_t('command_n')}  ·  📄 {page}/{total}", divider]
+             "💠 " + X(_meta(info, "Help")), f"⌨️ {len(commands)} {_t('command_n')}  ·  📄 {page}/{total}", divider]
     if not commands:
         lines.append(_t("no_commands"))
     for offset, (command, details) in enumerate(chunk, 1):
@@ -371,13 +376,13 @@ def _plugin_page(plugin, categories, page=1, event=None):
         lines.append(f"\n**{index}.** `{command}`")
         if not isinstance(details, dict):
             if details:
-                lines.append("   ┗ " + _localized(details))
+                lines.append("   ┗ " + X(_localized(details)))
             continue
         description = _meta(details, "Help")
         if description:
-            lines.append("   ┗ 💬 " + description)
+            lines.append("   ┗ 💬 " + X(description))
         for name, desc in (details.get("Input") or {}).items():
-            lines.append("   ┗ ✏️ " + str(name) + " → " + _localized(desc))
+            lines.append("   ┗ ✏️ " + str(name) + " → " + X(_localized(desc)))
         getid = details.get("Getid")
         if getid:
             getid_text = getid
@@ -394,25 +399,30 @@ def _plugin_page(plugin, categories, page=1, event=None):
         note = details.get("Note")
         if note:
             note_text = note
-            lines.append("   ┗ 📝 " + str(note_text or _t("note_fallback")))
+            lines.append("   ┗ 📝 " + X(note_text or _t("note_fallback")))
     lines.append("\n" + divider)
     return "\n".join(str(line) for line in lines if line is not None)[:3900], page, total
 
 def _plugin_text(plugin, categories):
     return _plugin_page(plugin, categories)[0]
 
-def _plugin_buttons(event, plugin, category, return_page, page, total):
+def _plugin_buttons(event, plugin, category, return_page, page, total, translated=False):
     favs = _favorites(event)
     is_fav = plugin in favs
     rows = []
     if total > 1:
         nav = []
+        route = "GetHelpTr" if translated else "GetHelpPage"
         if page > 1:
-            nav.append(Button.inline(_t("previous"), data=f"GetHelpPage:{plugin}:{category}:{return_page}:{page - 1}"))
+            nav.append(Button.inline(_t("previous"), data=f"{route}:{plugin}:{category}:{return_page}:{page - 1}"))
         nav.append(Button.inline(f"📄 {page}/{total}", data="HelpEmpty"))
         if page < total:
-            nav.append(Button.inline(_t("next"), data=f"GetHelpPage:{plugin}:{category}:{return_page}:{page + 1}"))
+            nav.append(Button.inline(_t("next"), data=f"{route}:{plugin}:{category}:{return_page}:{page + 1}"))
         rows.append(nav)
+    if translated:
+        rows.append([Button.inline("🔤 English", data=f"GetHelpPage:{plugin}:{category}:{return_page}:{page}")])
+    else:
+        rows.append([Button.inline("🌐 ترجمه به فارسی", data=f"GetHelpTr:{plugin}:{category}:{return_page}:{page}")])
     rows.append([Button.inline(_t("fav_del" if is_fav else "fav_add"), data=f"HelpFav:{plugin}:{category}:{return_page}")])
     rows.append([Button.inline(_t("back_button"), data=f"GetCategory:{category}:{return_page}"),
                  Button.inline(_t("home_button"), data="Help")])
@@ -581,6 +591,50 @@ async def getplugin_page(event):
         return await event.answer(_t("plugin_help_missing"), show_alert=True)
     text, page, total = _plugin_page(plugin, _category_data(), number, event)
     await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
+
+_TR_CACHE = {}
+
+
+class _Collect(dict):
+    def get(self, key, default=None):
+        self[key] = None
+        return default
+
+
+async def _translate_texts(texts):
+    todo = [t for t in texts if t not in _TR_CACHE]
+    gate = asyncio.Semaphore(5)
+
+    async def one(text):
+        async with gate:
+            try:
+                out, _ = await client.functions.tr_translate(text, "fa", "en")
+                _TR_CACHE[text] = (out or "").strip() or text
+            except Exception:
+                _TR_CACHE[text] = text
+
+    await asyncio.gather(*(one(t) for t in todo))
+    return {t: _TR_CACHE.get(t, t) for t in texts}
+
+
+@client.Callback(data=r"^GetHelpTr:([^:]+):([^:]+):(\d+):(\d+)$")
+async def getplugin_translated(event):
+    plugin = event.data_match.group(1)
+    category = event.data_match.group(2)
+    return_page = int(event.data_match.group(3))
+    number = int(event.data_match.group(4))
+    if plugin not in client.HELP:
+        return await event.answer(_t("plugin_help_missing"), show_alert=True)
+    categories = _category_data()
+    try:
+        await event.answer("⏳ ...")
+    except Exception:
+        pass
+    collector = _Collect()
+    _plugin_page(plugin, categories, number, event, collector)
+    tmap = await _translate_texts(list(collector))
+    text, page, total = _plugin_page(plugin, categories, number, event, tmap)
+    await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total, translated=True))
 
 @client.Callback(data=r"^GetCommands:(\d+)$")
 async def get_all_commands(event):
