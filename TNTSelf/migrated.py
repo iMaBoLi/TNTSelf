@@ -194,4 +194,5 @@ MIGRATED_PLUGINS = [
     "Notes",
     "Todo",
     "Encode",
+    "NetTools",
 ]
