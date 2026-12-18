@@ -1,11 +1,10 @@
 import asyncio
-import glob
 import secrets
 import shutil
 
-import aiohttp
 
 from TNTSelf import client
+from TNTSelf.functions import speechtools as st
 from TNTSelf.plugins import Speech
 
 __NAME__ = "Translate Voice"
@@ -16,7 +15,7 @@ __INFO__ = {
             "Help": "Transcribe the replied voice and translate the text. Target is the language to translate into, Source is the spoken language.",
             "Input": {
                 "[Target]": "Translate into: fa en ar tr ru de fr es ... or a language name (default: TVoiceLang)",
-                "[Source]": "Spoken language as `src>` or `from=xx`, e.g. `TVoice fa en>` or `TVoice from=en` (default: the STTLang setting)",
+                "[Source]": "Spoken language as `src>` or `from=xx`, e.g. `TVoice fa en>` or `TVoice from=en` (default: the ToTextLang setting)",
                 "[Options]": "file (send the result as a .txt file)  orig (show only the translation)",
             },
             "Reply": ["Music", "Voice", "Video"],
@@ -53,7 +52,7 @@ def _parse(raw, default_source, default_target):
         if low in ("file", "orig"):
             opts.add(low)
         elif low.startswith("from=") or low.endswith(">"):
-            code = Speech._lang_code(low.split("=", 1)[1] if "=" in low else low[:-1])
+            code = st.lang_code(low.split("=", 1)[1] if "=" in low else low[:-1])
             if not code:
                 return None, word, None
             source = code
@@ -69,10 +68,10 @@ async def _run(event, raw):
     S = client.getstrings(STRINGS)
     if reply := event.checkReply(["Music", "Voice", "Video"]):
         return await event.edit(reply)
-    if (event.reply_message.file.size or 0) > Speech.MAX_STT_MB * 1024 * 1024:
-        return await event.edit(client.getstrings(Speech.STRINGS)["stt_toolarge"].format(Speech.MAX_STT_MB))
+    if (event.reply_message.file.size or 0) > st.MAX_MEDIA_MB * 1024 * 1024:
+        return await event.edit("**{STR} The file is too large (max {}MB).**".replace("{STR}", client.STR).format(st.MAX_MEDIA_MB))
     if not shutil.which("ffmpeg"):
-        return await event.edit(client.getstrings(Speech.STRINGS)["stt_noffmpeg"])
+        return await event.edit("**" + client.STR + " ffmpeg is not installed on this server.**")
     db = event.client.DB
     default_source = db.get_key("STT_LANG") or "fa-IR"
     default_target = db.get_key("TVOICE_TARGET") or ("en" if default_source.startswith("fa") else "fa")
@@ -82,29 +81,16 @@ async def _run(event, raw):
     source, target = langs
     folder = Speech._folder(event)
     token = secrets.token_hex(5)
-    source_file, chunks = None, []
+    source_file = None
+
+    async def progress(done, total):
+        await event.edit(S["tv_converting"].format(source, done, total))
+
     try:
         callback = event.progress(download=True)
         source_file = await event.reply_message.download_media(folder + f"TV-{token}", progress_callback=callback)
-        await Speech._ffmpeg("-i", source_file, "-vn", "-t", str(Speech.MAX_STT_SECONDS), "-ac", "1", "-ar", "16000",
-                             "-c:a", "flac", "-f", "segment", "-segment_time", str(Speech.CHUNK_SECONDS),
-                             "-reset_timestamps", "1", folder + f"TV-{token}-%03d.flac")
-        chunks = sorted(glob.glob(folder + f"TV-{token}-*.flac"))
-        if not chunks:
-            raise RuntimeError("The media has no audio track.")
-        parts = []
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as session:
-            for index, chunk in enumerate(chunks, 1):
-                if index == 1 or index % 3 == 0:
-                    try:
-                        await event.edit(S["tv_converting"].format(source, index, len(chunks)))
-                    except Exception:
-                        pass
-                data = await asyncio.to_thread(lambda p=chunk: open(p, "rb").read())
-                text = await Speech._recognize(session, data, source)
-                if text:
-                    parts.append(text.strip())
-        original = " ".join(parts).strip()
+        segments, _ = await st.transcribe(source_file, source, folder, token, progress)
+        original = st.plain_text(segments).strip()
         if not original:
             return await event.edit(S["tv_none"])
         try:
@@ -130,7 +116,7 @@ async def _run(event, raw):
         else:
             await event.edit(S["tv_done"].format(source, target, original, translated))
     finally:
-        Speech._rm(source_file, *chunks)
+        Speech._rm(source_file)
 
 
 @client.Command(command=r"TVoice(?:\s+(.*))?", limitCmd=60)
