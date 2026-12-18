@@ -67,6 +67,8 @@ async def main():
     bot_failures = await _load_and_report(client.bot.PLUGINS, "Bot")
 
     await setup_selfs()
+    from TNTSelf import maintenance
+    maintenance.setup()
     client.scheduler.start()
     client.LOGS.info(
         "Startup complete | user plugin failures=%s | bot plugin failures=%s",
