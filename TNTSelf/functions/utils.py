@@ -96,6 +96,27 @@ async def runcmd(cmd: str, timeout: float = 1200) -> Tuple[str, str]:
     return stdout.decode("utf-8", "replace").strip(), stderr.decode("utf-8", "replace").strip()
 
 
+async def retry_async(factory, tries: int = 3, base_delay: float = 1.0, max_flood: float = 120):
+    """Await ``factory()`` again after a FloodWait or a network error.
+
+    ``factory`` must build a fresh coroutine each call, e.g. ``lambda: client.send_message(...)``.
+    Only use it for calls that are safe to repeat.
+    """
+    from pyrogram.errors import FloodWait
+    for attempt in range(1, max(1, tries) + 1):
+        try:
+            return await factory()
+        except FloodWait as exc:
+            wait = float(getattr(exc, "value", 0) or 0)
+            if attempt >= tries or wait > max_flood:
+                raise
+            await asyncio.sleep(wait + 1)
+        except (ConnectionError, TimeoutError, asyncio.TimeoutError, OSError):
+            if attempt >= tries:
+                raise
+            await asyncio.sleep(base_delay * 2 ** (attempt - 1))
+
+
 async def run_background(func: callable, *args, **kwargs) -> Any:
     return await asyncio.to_thread(func, *args, **kwargs)
 

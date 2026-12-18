@@ -24,6 +24,7 @@ def build_client(name, session_string=None, bot_token=None, workers=USER_WORKERS
         parse_mode=enums.ParseMode.MARKDOWN,
         workers=workers,
         skip_updates=True,
+        sleep_threshold=config.FLOOD_SLEEP_THRESHOLD,
     )
     if bot_token:
         kwargs["bot_token"] = bot_token
@@ -217,6 +218,7 @@ class MultiClients:
                 custom_bot = Client(
                     f"bot{telegram_client.me.id}", api_id=config.APIID, api_hash=config.APIHASH,
                     in_memory=True, parse_mode=enums.ParseMode.MARKDOWN, workers=8, skip_updates=True,
+                    sleep_threshold=config.FLOOD_SLEEP_THRESHOLD,
                     session_string=to_pyrogram(session, config.APIID, is_bot=True),
                 )
                 await boot(custom_bot, bot=True)
