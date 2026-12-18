@@ -570,7 +570,18 @@ def _install_extras():
             kwargs["file_name"] = target
         if progress or progress_callback:
             kwargs["progress"] = progress or progress_callback
-        return await original_download(self, message, **kwargs)
+        try:
+            return await original_download(self, message, **kwargs)
+        except Exception as exc:
+            if "FILE_REFERENCE_EXPIRED" not in str(exc) and type(exc).__name__ != "FileReferenceExpired":
+                raise
+            chat = getattr(message, "chat", None)
+            chat_id = getattr(chat, "id", None) or getattr(message, "chat_id", None)
+            message_id = getattr(message, "id", None)
+            if chat_id is None or message_id is None:
+                raise
+            fresh = await original_get_messages(self, chat_id, message_id)
+            return await original_download(self, fresh, **kwargs)
     Client.download_media = download_media
 
     async def iter_messages(self, chat_id, limit=None, search=None, filter=None, from_user=None, reverse=False,
