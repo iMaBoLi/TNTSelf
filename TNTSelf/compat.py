@@ -22,11 +22,35 @@ from pyrogram.types import (
 _MARKUPS = (InlineKeyboardMarkup, ReplyKeyboardMarkup, ReplyKeyboardRemove, ForceReply)
 
 
+def _auto_style(data):
+    """Pick a native Telegram button color from the callback data."""
+    low = str(data).lower()
+    if "close" in low:
+        return "danger"
+    if low in ("help",) or low.endswith(":0") and ":page:" in low:
+        return "success"
+    if low in ("helpempty", "empty") or ":empty" in low:
+        return None
+    return "primary"
+
+
+def _style_kwargs(style, data):
+    """Native colored buttons (Bot API 9.4); silently skipped on older Kurigram."""
+    if style is None:
+        style = _auto_style(data)
+    if not style or style == "default":
+        return {}
+    try:
+        return {"style": getattr(enums.ButtonStyle, str(style).upper())}
+    except AttributeError:
+        return {}
+
+
 class Button:
     """Small factory producing Kurigram buttons."""
 
     @staticmethod
-    def inline(text, data=None, **_ignored):
+    def inline(text, data=None, style=None, **_ignored):
         if data is None:
             data = text
         if isinstance(data, (bytes, bytearray, memoryview)):
@@ -34,7 +58,7 @@ class Button:
         data = str(data)
         if len(data.encode("utf-8")) > 64:
             raise ValueError("Callback data cannot exceed Telegram's 64-byte limit")
-        return InlineKeyboardButton(str(text), callback_data=data)
+        return InlineKeyboardButton(str(text), callback_data=data, **_style_kwargs(style, data))
 
     @staticmethod
     def url(text, url, **_ignored):

@@ -577,6 +577,26 @@ def _nav(event, chatid, page):
     return _th().nav(event, chatid, page)
 
 
+def _label_style(event, label, data):
+    """Green for ON toggles, red for OFF toggles and Close, blue for everything else."""
+    data = str(data or "")
+    if "Empty" in data:
+        return "default"
+    if "Close" in data:
+        return "danger"
+    if ":Set:" in data or ":Chat:" in data:
+        try:
+            th = _th().theme(event)
+            on, off = th["on"], th["off"]
+        except Exception:
+            return "primary"
+        if label.startswith(off) or label.endswith(off) or label.strip().endswith(off):
+            return "danger"
+        if label.startswith(on) or label.endswith(on):
+            return "success"
+    return "primary"
+
+
 def _inline_only(rows, event=None):
     """Rebuild every keyboard item as an inline button to prevent mixed markup."""
     normalized = []
@@ -595,7 +615,8 @@ def _inline_only(rows, event=None):
                 continue
             if event is not None:
                 label = _fx(event, label)
-            clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty"))
+            clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty",
+                                           style=_label_style(event, str(label), data)))
         if clean_row:
             normalized.append(clean_row)
     return normalized
