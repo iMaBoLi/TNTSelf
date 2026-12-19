@@ -22,15 +22,26 @@ from pyrogram.types import (
 _MARKUPS = (InlineKeyboardMarkup, ReplyKeyboardMarkup, ReplyKeyboardRemove, ForceReply)
 
 
+_DANGER = ("close", "cancel", "resign", "delete", "del", "remove", "stop", "reset", "decline", "quit", "clear", "pause")
+_SUCCESS = ("apply", "save", "add", "accept", "confirm", "join", "start", "yes", "export", "draw", "roll", "hold", "go")
+_PLAIN = ("empty", "mineopen", "memflip", "selectchess", "promochess")
+
+
 def _auto_style(data):
     """Pick a native Telegram button color from the callback data."""
     low = str(data).lower()
-    if "close" in low:
-        return "danger"
-    if low in ("help",) or low.endswith(":0") and ":page:" in low:
-        return "success"
-    if low in ("helpempty", "empty") or ":empty" in low:
+    if any(low.startswith(x) or f":{x}" in low[:24] for x in _PLAIN):
         return None
+    head = low.split(":", 2)
+    if head[0] == "tp" and len(head) > 2:
+        head = head[2:]
+    word = head[0]
+    if any(word.startswith(x) for x in _DANGER):
+        return "danger"
+    if word in ("help", "usershelp", "backbotmenu", "back", "lists") or low.endswith(":0") and ":page:" in low:
+        return "success"
+    if any(word.startswith(x) for x in _SUCCESS):
+        return "success"
     return "primary"
 
 
@@ -61,14 +72,15 @@ class Button:
         return InlineKeyboardButton(str(text), callback_data=data, **_style_kwargs(style, data))
 
     @staticmethod
-    def url(text, url, **_ignored):
-        return InlineKeyboardButton(str(text), url=url)
+    def url(text, url, style="primary", **_ignored):
+        return InlineKeyboardButton(str(text), url=url, **_style_kwargs(style, ""))
 
     @staticmethod
-    def switch_inline(text, query="", same_peer=False, **_ignored):
+    def switch_inline(text, query="", same_peer=False, style="primary", **_ignored):
+        extra = _style_kwargs(style, "")
         if same_peer:
-            return InlineKeyboardButton(str(text), switch_inline_query_current_chat=query)
-        return InlineKeyboardButton(str(text), switch_inline_query=query)
+            return InlineKeyboardButton(str(text), switch_inline_query_current_chat=query, **extra)
+        return InlineKeyboardButton(str(text), switch_inline_query=query, **extra)
 
     @staticmethod
     def request_phone(text, **_ignored):
