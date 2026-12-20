@@ -678,7 +678,7 @@ def _render(event, page):
     return _th().render_text(event, page)
 
 
-@client.Command(command="Panel")
+@client.Command(command="Panel2")
 async def panel(event):
     await event.edit(_tx("wait"))
     try:
@@ -691,7 +691,7 @@ async def panel(event):
         await event.edit(_tx("open_failed") + "\n" + str(exc)[:180])
 
 
-@client.Command(command="PanelPv")
+@client.Command(command="PanelPv2")
 async def panelpv(event):
     await event.edit(_tx("wait"))
     try:
