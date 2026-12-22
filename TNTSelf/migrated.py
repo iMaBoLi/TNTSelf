@@ -210,4 +210,5 @@ MIGRATED_PLUGINS = [
     "Dub",
     "AiHub",
     "Pollinations",
+    "PollinationsImage",
 ]
