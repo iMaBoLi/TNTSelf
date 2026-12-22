@@ -211,4 +211,5 @@ MIGRATED_PLUGINS = [
     "AiHub",
     "Pollinations",
     "PollinationsImage",
+    "OVH",
 ]
