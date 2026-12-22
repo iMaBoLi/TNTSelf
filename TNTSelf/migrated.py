@@ -213,4 +213,5 @@ MIGRATED_PLUGINS = [
     "PollinationsImage",
     "OVH",
     "OVHImage",
+    "OVHVision",
 ]
