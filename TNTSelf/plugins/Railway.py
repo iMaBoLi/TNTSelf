@@ -4,6 +4,9 @@ Talks to Railway's public GraphQL API the way `railway agent` in the official CL
 does (railwayapp/cli, src/commands/agent.rs): cloudAgentTaskDispatch starts a turn,
 cloudAgentTask is polled until it settles, cloudAgentTaskRespond answers approvals.
 Accounts, conversations and every message are kept in the per-user database.
+Conversations are shared by all accounts: whenever a new Railway session is needed
+(another account or project, a lost or failed agent, /RwNew), the saved history is
+handed to the new agent so it continues where the work stopped.
 """
 import asyncio
 import html
@@ -27,7 +30,8 @@ __INFO__ = {
         "{CMD}RwProject <Number> [Environment]": {"Help": "Optional: change the project (one is chosen or created automatically)."},
         "{CMD}Rw <Text>": {"Help": "Ask the agent. Reply to a message to include it."},
         "{CMD}RwChat <On/Off>": {"Help": "In this chat, send every message you write to the agent."},
-        "{CMD}RwNew": {"Help": "Start a new conversation."},
+        "{CMD}RwNew": {"Help": "Start a new conversation that remembers the previous one."},
+        "{CMD}RwNew Clean": {"Help": "Start a new conversation without any memory."},
         "{CMD}RwChats": {"Help": "List saved conversations."},
         "{CMD}RwOpen <Number>": {"Help": "Continue a saved conversation."},
         "{CMD}RwAllow": {"Help": "Approve the action the agent is waiting on."},
@@ -46,6 +50,9 @@ POLL_SECONDS = 3
 WAIT_LIMIT = 15 * 60
 CHUNK = 3500
 FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
+HANDOFF_ENTRIES = 30  # the API takes up to 32 context entries, one is kept for a quoted reply
+HANDOFF_CHARS = 16000
+HANDOFF_ENTRY_CHARS = 2000
 PROJECT_NAME = "TNTSelf Agent"  # the project made when there is no obvious one to use
 
 ME = "query { me { id name email } }"
@@ -126,47 +133,143 @@ def _set_account(db, name, **fields):
         db.set_key("RAILWAY_ACCOUNTS", accounts)
 
 
-def _chats(db, name):
-    return db.get_key(f"RAILWAY_CHATS_{name}") or []
+def _chats(db):
+    chats = db.get_key("RAILWAY_CHATS")
+    return _import_chats(db) if chats is None else chats
 
 
-def _chat(db, name, cid):
-    return next((chat for chat in _chats(db, name) if chat["id"] == cid), None)
+def _import_chats(db):
+    """Merge the conversations older versions saved separately for each account."""
+    prefix = "RAILWAY_CHATS_"
+    old = [(key[len(prefix):], chat) for key in list(db.cache) if key.startswith(prefix)
+           for chat in db.get_key(key) or []]
+    active = (db.get_key("RAILWAY_ACTIVE") or {}).get("name")
+    chats = []
+    for cid, (name, chat) in enumerate(sorted(old, key=lambda pair: pair[1]["created"]), 1):
+        rows = db.get_key(f"RAILWAY_LOG_{name}_{chat['id']}") or []
+        db.set_key(f"RAILWAY_LOG_{cid}", rows)
+        if name == active and _accounts(db).get(name, {}).get("chat") == chat["id"]:
+            db.set_key("RAILWAY_CHAT", cid)
+        chats.append({**chat, "id": cid, "account": name, "parent": None})
+    db.set_key("RAILWAY_CHATS", chats)
+    return chats
 
 
-def _set_chat(db, name, cid, **fields):
-    chats = _chats(db, name)
+def _chat(db, cid):
+    return next((chat for chat in _chats(db) if chat["id"] == cid), None)
+
+
+def _set_chat(db, cid, **fields):
+    chats = _chats(db)
     for chat in chats:
         if chat["id"] == cid:
             chat.update(fields)
-    db.set_key(f"RAILWAY_CHATS_{name}", chats)
+    db.set_key("RAILWAY_CHATS", chats)
 
 
-def _new_chat(db, name, account):
-    chats = _chats(db, name)
+def _new_chat(db, parent=None):
+    chats = _chats(db)
     cid = max((chat["id"] for chat in chats), default=0) + 1
-    chat = {"id": cid, "title": "", "created": int(time.time()),
-            "project_id": account["project_id"], "project": account["project"],
-            "env_id": account["env_id"], "env": account["env"],
+    chat = {"id": cid, "title": "", "created": int(time.time()), "parent": parent,
+            "account": None, "project_id": None, "project": "", "env_id": None, "env": "",
             "agent_id": None, "session_id": None, "task_id": None,
-            "logged_task": None, "pending": [], "asked": []}
-    db.set_key(f"RAILWAY_CHATS_{name}", chats + [chat])
-    _set_account(db, name, chat=cid)
+            "logged_task": None, "pending": [], "asked": [], "stale": False}
+    db.set_key("RAILWAY_CHATS", chats + [chat])
+    db.set_key("RAILWAY_CHAT", cid)
     return chat
 
 
-def _current_chat(db, name, account):
-    return _chat(db, name, account.get("chat")) or _new_chat(db, name, account)
+def _current_chat(db):
+    _chats(db)  # imports old conversations before the current one is looked up
+    return _chat(db, db.get_key("RAILWAY_CHAT"))
 
 
-def _history(db, name, cid):
-    return db.get_key(f"RAILWAY_LOG_{name}_{cid}") or []
+def _history(db, cid):
+    return db.get_key(f"RAILWAY_LOG_{cid}") or []
 
 
-def _log(db, name, cid, role, text):
-    rows = _history(db, name, cid)
+def _log(db, cid, role, text):
+    rows = _history(db, cid)
     rows.append({"role": role, "text": text, "ts": int(time.time())})
-    db.set_key(f"RAILWAY_LOG_{name}_{cid}", rows)
+    db.set_key(f"RAILWAY_LOG_{cid}", rows)
+
+
+# ---------------------------------------------------------------- continuity
+
+def _bind(db, cid, name, account):
+    """Point the conversation at this account and project, dropping a session it cannot continue."""
+    chat = _chat(db, cid)
+    moved = (chat["account"], chat["env_id"]) != (name, account["env_id"])
+    if not moved and not chat.get("stale"):
+        return
+    if moved and chat["account"]:
+        _log(db, cid, "system", f"Moved from account {chat['account']} ({chat['project']} · {chat['env']}) "
+                                f"to account {name} ({account['project']} · {account['env']}).")
+    _set_chat(db, cid, account=name, project_id=account["project_id"], project=account["project"],
+              env_id=account["env_id"], env=account["env"], agent_id=None, session_id=None,
+              task_id=None, logged_task=None, pending=[], asked=[], stale=False)
+
+
+async def _collect(db, cid):
+    """Save what happened to a request nobody was following (restart, timeout) before moving on."""
+    chat = _chat(db, cid)
+    account = _accounts(db).get(chat["account"])
+    task_id = chat["task_id"]
+    if not (account and task_id and chat["agent_id"] and chat["session_id"]) or chat["logged_task"] == task_id:
+        return
+    try:
+        task = (await _gql(account["token"], TASK, {
+            "cloudAgentId": chat["agent_id"], "sessionId": chat["session_id"],
+            "taskId": task_id}))["cloudAgentTask"]
+    except (aiohttp.ClientError, asyncio.TimeoutError, RailwayError):
+        task = None
+    status = (task or {}).get("status")
+    if status == "AWAITING_INPUT":
+        return  # the question is already in the history
+    if status in FINISHED:
+        _log(db, cid, "agent" if status == "COMPLETED" else "system",
+             task.get("text") or task.get("error") or status)
+        _set_chat(db, cid, logged_task=task_id)
+    else:
+        _log(db, cid, "system", "The result of the last request is unknown; it may still be running.")
+
+
+def _handoff(db, cid):
+    """Earlier turns as context entries: the original request and the newest messages."""
+    rows, seen = [], set()
+    chat = _chat(db, cid)
+    while chat and chat["id"] not in seen:
+        seen.add(chat["id"])
+        rows = _history(db, chat["id"]) + rows
+        chat = _chat(db, chat.get("parent"))
+    if not rows:
+        return []
+
+    def entry(row):
+        text = row["text"]
+        if len(text) > HANDOFF_ENTRY_CHARS:  # keep both ends: conclusions come last
+            half = HANDOFF_ENTRY_CHARS // 2
+            text = text[:half] + "\n[...]\n" + text[-half:]
+        return {"type": "message", "role": row["role"], "text": f"{_WHO.get(row['role'], 'System')}: {text}"}
+
+    intro = {"type": "message", "text": (
+        "Handoff: you are a new agent taking over ongoing work from an earlier conversation. "
+        "The messages below are its saved history, oldest first. Continue from where it stopped, "
+        "do not repeat finished steps, and check the current state before changing anything. "
+        "Files or services made under another account or project may not exist here.")}
+    first = next((row for row in rows if row["role"] == "user"), rows[0])
+    head = entry(first)
+    budget, recent = HANDOFF_CHARS - len(head["text"]), []
+    for row in reversed(rows):
+        item = entry(row)
+        budget -= len(item["text"])
+        if budget < 0 or len(recent) >= HANDOFF_ENTRIES - 2:
+            break
+        recent.append(item)
+    recent.reverse()
+    if not any(row is first for row in rows[len(rows) - len(recent):]):
+        recent.insert(0, head)
+    return [intro] + recent
 
 
 # ---------------------------------------------------------------- formatting
@@ -258,8 +361,8 @@ async def _note(event, text, reply=False):
 
 # ---------------------------------------------------------------- agent turns
 
-def _lock(app, name, cid):
-    return _LOCKS.setdefault((id(app), name, cid), asyncio.Lock())
+def _lock(app, cid):
+    return _LOCKS.setdefault((id(app), cid), asyncio.Lock())
 
 
 def _spawn(coroutine):
@@ -269,13 +372,13 @@ def _spawn(coroutine):
     task.add_done_callback(_RUNNING.discard)
 
 
-async def _background(app, status, name, cid, work):
-    async with _lock(app, name, cid):
+async def _background(app, status, cid, work):
+    async with _lock(app, cid):
         try:
             await work()
         except Exception as exc:
             client.LOGS.warning("Railway request failed: %s", _why(exc))
-            _log(app.DB, name, cid, "system", "Error: " + _why(exc))
+            _log(app.DB, cid, "system", "Error: " + _why(exc))
             await _show(status, "Railway: " + _why(exc))
 
 
@@ -285,39 +388,49 @@ async def _find_agent(token, env_id):
     return min(agents, key=lambda agent: agent["createdAt"])["id"] if agents else None
 
 
-async def _dispatch(token, db, name, cid, prompt, context):
-    chat = _chat(db, name, cid)
+async def _dispatch(token, db, cid, prompt, quoted):
+    history = _handoff(db, cid)
+    for index in range(len(history) - 1, 0, -1):
+        if history[index].get("role") == "user":
+            del history[index]  # the request being sent is the prompt itself
+            break
     for retry in (True, False):
-        agent_id = chat["agent_id"] or await _find_agent(token, chat["env_id"])
-        data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
-                "prompt": prompt, "interactive": True}
-        if agent_id:
-            data["cloudAgentId"] = agent_id
-        else:
-            data["agentName"] = AGENT_NAME
-        if chat["session_id"]:
-            data["sessionId"] = chat["session_id"]
-        else:
-            data["dashboardHandoff"] = True  # code changes get their own run on the dashboard
-        if context:
-            data["context"] = [{"type": "message", "text": context}]
+        chat = _chat(db, cid)
         try:
+            agent_id = chat["agent_id"] or await _find_agent(token, chat["env_id"])
+            data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
+                    "prompt": prompt, "interactive": True}
+            if agent_id:
+                data["cloudAgentId"] = agent_id
+            else:
+                data["agentName"] = AGENT_NAME
+            context = []
+            if chat["session_id"]:
+                data["sessionId"] = chat["session_id"]
+            else:
+                data["dashboardHandoff"] = True  # code changes get their own run on the dashboard
+                context = history if len(history) > 1 else []
+            if quoted:
+                context = context + [{"type": "message", "text": quoted}]
+            if context:
+                data["context"] = context
             handle = (await _gql(token, DISPATCH, {"input": data}))["cloudAgentTaskDispatch"]
         except RailwayError as exc:
-            if retry and "Cloud agent not found" in str(exc):
-                chat.update(agent_id=None, session_id=None)
+            # A refused session or agent is replaced once; an HTTP error may have started the task.
+            if retry and (chat["agent_id"] or chat["session_id"]) and "returned HTTP" not in str(exc):
+                _set_chat(db, cid, agent_id=None, session_id=None)
                 continue
             raise
         if not handle.get("dashboardRunUrl"):
-            _set_chat(db, name, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
+            _set_chat(db, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
                       task_id=handle["taskId"], pending=[])
         return handle
 
 
-async def _follow(app, status, token, name, cid, task_id, answered=()):
+async def _follow(app, status, token, cid, task_id, answered=()):
     """Poll a task until it finishes or needs the user, then show the result."""
     db = app.DB
-    chat = _chat(db, name, cid)
+    chat = _chat(db, cid)
     variables = {"cloudAgentId": chat["agent_id"], "sessionId": chat["session_id"], "taskId": task_id}
     started, failures, ticks, shown = time.monotonic(), 0, 0, ""
     while True:
@@ -360,10 +473,10 @@ async def _follow(app, status, token, name, cid, task_id, answered=()):
             answer = "\n".join(questions)
         if task.get("text"):
             answer = task["text"] + "\n\n" + answer
-        _set_chat(db, name, cid, pending=approvals, asked=[item["requestId"] for item in pending])
-        rows = _history(db, name, cid)
+        _set_chat(db, cid, pending=approvals, asked=[item["requestId"] for item in pending])
+        rows = _history(db, cid)
         if not rows or rows[-1]["text"] != answer:  # RwLast may show the same question again
-            _log(db, name, cid, "agent", answer)
+            _log(db, cid, "agent", answer)
         return await _show(status, answer)
 
     if task["status"] == "COMPLETED":
@@ -372,9 +485,10 @@ async def _follow(app, status, token, name, cid, task_id, answered=()):
         role, answer = "system", "Stopped."
     else:
         role, answer = "system", "The agent failed: " + (task.get("error") or "no reason given")
-    if _chat(db, name, cid).get("logged_task") != task_id:
-        _log(db, name, cid, role, answer)
-    _set_chat(db, name, cid, logged_task=task_id, pending=[], asked=[])
+    if _chat(db, cid).get("logged_task") != task_id:
+        _log(db, cid, role, answer)
+    failed = task["status"] == "FAILED"  # the next request starts a new agent with the history
+    _set_chat(db, cid, logged_task=task_id, pending=[], asked=[], stale=failed)
     await _show(status, answer)
 
 
@@ -388,34 +502,36 @@ async def _ask(event, prompt, context=None):
             account = await _ensure_project(app, name)
         except Exception as exc:
             return await _note(event, "Railway: could not prepare a project: " + _why(exc), reply=True)
-    cid = _current_chat(db, name, account)["id"]
-    waiting = _lock(app, name, cid).locked()
+    cid = (_current_chat(db) or _new_chat(db))["id"]
+    waiting = _lock(app, cid).locked()
     status = await _note(event, "Waiting for the previous answer…" if waiting else "Thinking…", reply=True)
 
     async def work():
-        chat = _chat(db, name, cid)
+        current = await _ensure_project(app, name)
+        await _collect(db, cid)
+        _bind(db, cid, name, current)
+        chat = _chat(db, cid)
         if not chat["title"]:
-            _set_chat(db, name, cid, title=" ".join(prompt.split())[:60])
+            _set_chat(db, cid, title=" ".join(prompt.split())[:60])
         quoted = "".join(f"> {line}\n" for line in context.split("\n")) + "\n" if context else ""
-        _log(db, name, cid, "user", quoted + prompt)
+        _log(db, cid, "user", quoted + prompt)
         answered = tuple(chat.get("asked") or ())
         try:
-            handle = await _dispatch(account["token"], db, name, cid, prompt, context)
+            handle = await _dispatch(current["token"], db, cid, prompt, context)
         except RailwayError:
             fresh = await _ensure_project(app, name, verify=True)
             if fresh["env_id"] == chat["env_id"]:
                 raise
-            _set_chat(db, name, cid, project_id=fresh["project_id"], project=fresh["project"],
-                      env_id=fresh["env_id"], env=fresh["env"], agent_id=None, session_id=None)
-            handle = await _dispatch(account["token"], db, name, cid, prompt, context)
+            _bind(db, cid, name, fresh)
+            handle = await _dispatch(fresh["token"], db, cid, prompt, context)
         if handle.get("dashboardRunUrl"):
             answer = ("This needs a code change, so Railway runs it on the agent dashboard:\n"
                       + handle["dashboardRunUrl"])
-            _log(db, name, cid, "agent", answer)
+            _log(db, cid, "agent", answer)
             return await _show(status, answer)
-        await _follow(app, status, account["token"], name, cid, handle["taskId"], answered)
+        await _follow(app, status, current["token"], cid, handle["taskId"], answered)
 
-    _spawn(_background(app, status, name, cid, work))
+    _spawn(_background(app, status, cid, work))
 
 
 def _replied_text(event):
@@ -499,7 +615,7 @@ def _select(db, name, project, env_name=None):
             return None
         env = project["envs"][0]
     _set_account(db, name, project_id=project["id"], project=project["name"],
-                 env_id=env["id"], env=env["name"], chat=None)
+                 env_id=env["id"], env=env["name"])
     return env
 
 
@@ -659,32 +775,32 @@ async def chat_message(event):
     await _ask(event, text, _replied_text(event))
 
 
-@client.Command(command="RwNew")
+@client.Command(command=r"RwNew(?:\s+(clean))?")
 async def new_chat(event):
-    name, account = _active(event.client.DB)
-    if not account:
-        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>")
-    if not account.get("env_id"):
-        try:
-            account = await _ensure_project(event.client, name)
-        except Exception as exc:
-            return await _note(event, "Railway: could not prepare a project: " + _why(exc))
-    chat = _new_chat(event.client.DB, name, account)
-    await _note(event, f"🆕 Conversation #{chat['id']} started.")
+    db = event.client.DB
+    previous = _current_chat(db)
+    clean = bool(event.pattern_match.group(1))
+    parent = None
+    if previous and not clean:
+        # An empty conversation has nothing to pass on, so link to what it was linked to.
+        parent = previous["id"] if _history(db, previous["id"]) else previous.get("parent")
+    chat = _new_chat(db, parent)
+    memory = " It remembers the earlier work." if parent else ""
+    await _note(event, f"🆕 Conversation #{chat['id']} started.{memory}")
 
 
 @client.Command(command="RwChats")
 async def chats_list(event):
     db = event.client.DB
-    name, account = _active(db)
-    chats = _chats(db, name) if account else []
+    chats = _chats(db)
     if not chats:
         return await _note(event, "No saved conversations.")
-    lines = [f"**Conversations of {name}**"]
+    lines = ["**Conversations**"]
     for chat in chats:
-        current = " 🟢" if chat["id"] == account.get("chat") else ""
-        lines.append(f"{chat['id']}. {chat['title'] or '(empty)'} · {chat['project']}/{chat['env']} "
-                     f"· {len(_history(db, name, chat['id']))} messages{current}")
+        current = " 🟢" if chat["id"] == db.get_key("RAILWAY_CHAT") else ""
+        where = f" · {chat['account']}: {chat['project']}/{chat['env']}" if chat["account"] else ""
+        lines.append(f"{chat['id']}. {chat['title'] or '(empty)'}{where} "
+                     f"· {len(_history(db, chat['id']))} messages{current}")
     lines.append(f"\nContinue: {client.CMD}RwOpen <Number>")
     await _show(event, "\n".join(lines))
 
@@ -692,28 +808,32 @@ async def chats_list(event):
 @client.Command(command=r"RwOpen\s+(\d+)")
 async def open_chat(event):
     db = event.client.DB
-    name, account = _active(db)
-    chat = _chat(db, name, int(event.pattern_match.group(1))) if account else None
+    _chats(db)
+    chat = _chat(db, int(event.pattern_match.group(1)))
     if not chat:
         return await _note(event, "No such conversation.")
-    _set_account(db, name, chat=chat["id"], project_id=chat["project_id"], project=chat["project"],
-                 env_id=chat["env_id"], env=chat["env"])
+    db.set_key("RAILWAY_CHAT", chat["id"])
+    name, _ = _active(db)
+    if name and chat["account"] == name:
+        _set_account(db, name, project_id=chat["project_id"], project=chat["project"],
+                     env_id=chat["env_id"], env=chat["env"])
     await _note(event, f"Continuing #{chat['id']}: {chat['title'] or '(empty)'}")
 
 
 def _current(db):
-    name, account = _active(db)
-    return name, account, (_chat(db, name, account.get("chat")) if account else None)
+    """The current conversation and the account that owns its running request."""
+    chat = _current_chat(db)
+    return (_accounts(db).get(chat["account"]) if chat else None), chat
 
 
 async def _decide(event, allow):
     app, db = event.client, event.client.DB
-    name, account, chat = _current(db)
+    account, chat = _current(db)
     pending = (chat or {}).get("pending") or []
-    if not pending:
+    if not account or not pending:
         return await _note(event, "Nothing is waiting for approval.")
     cid, task_id = chat["id"], chat["task_id"]
-    _set_chat(db, name, cid, pending=[])
+    _set_chat(db, cid, pending=[])
     status = await _note(event, "Approved, continuing…" if allow else "Rejected, continuing…")
     status = status or event
 
@@ -726,12 +846,12 @@ async def _decide(event, allow):
                 action = "DENY" if "DENY" in actions else "DECLINE"
             await _gql(account["token"], RESPOND, {"input": {
                 "taskId": task_id, "requestId": item["requestId"], "action": action}})
-            _log(db, name, cid, "system", ("Approved: " if allow else "Rejected: ")
+            _log(db, cid, "system", ("Approved: " if allow else "Rejected: ")
                  + str(item.get("message") or item.get("tool") or item["requestId"]))
-        await _follow(app, status, account["token"], name, cid, task_id,
+        await _follow(app, status, account["token"], cid, task_id,
                       tuple(item["requestId"] for item in pending))
 
-    _spawn(_background(app, status, name, cid, work))
+    _spawn(_background(app, status, cid, work))
 
 
 @client.Command(command="RwAllow")
@@ -746,8 +866,8 @@ async def deny_action(event):
 
 @client.Command(command="RwStop")
 async def stop(event):
-    _, account, chat = _current(event.client.DB)
-    if not chat or not chat.get("task_id"):
+    account, chat = _current(event.client.DB)
+    if not account or not chat.get("task_id"):
         return await _note(event, "Nothing to stop.")
     try:
         await _gql(account["token"], CANCEL, {"taskId": chat["task_id"]})
@@ -759,16 +879,16 @@ async def stop(event):
 @client.Command(command="RwLast")
 async def last(event):
     app = event.client
-    name, account, chat = _current(app.DB)
-    if not chat or not chat.get("task_id"):
+    account, chat = _current(app.DB)
+    if not account or not chat.get("task_id"):
         return await _note(event, "No request in this conversation yet.")
     status = await _note(event, "Fetching…")
     status = status or event
 
     async def work():
-        await _follow(app, status, account["token"], name, chat["id"], chat["task_id"])
+        await _follow(app, status, account["token"], chat["id"], chat["task_id"])
 
-    _spawn(_background(app, status, name, chat["id"], work))
+    _spawn(_background(app, status, chat["id"], work))
 
 
 # ---------------------------------------------------------------- HTML export
@@ -846,12 +966,11 @@ def _page(name, conversations):
 @client.Command(command=r"RwExport(?:\s+(all))?")
 async def export(event):
     app, db = event.client, event.client.DB
-    name, account, chat = _current(db)
-    if not account:
-        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>")
+    chat = _current_chat(db)
+    name = _active(db)[0] or "history"
     everything = bool(event.pattern_match.group(1))
-    chats = _chats(db, name) if everything else ([chat] if chat else [])
-    conversations = [(item, _history(db, name, item["id"])) for item in chats]
+    chats = _chats(db) if everything else ([chat] if chat else [])
+    conversations = [(item, _history(db, item["id"])) for item in chats]
     conversations = [pair for pair in conversations if pair[1]]
     if not conversations:
         return await _note(event, "There is no history to export." if everything
