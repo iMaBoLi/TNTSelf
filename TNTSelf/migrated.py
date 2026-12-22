@@ -227,4 +227,5 @@ MIGRATED_PLUGINS = [
     "Nvidia",
     "SambaNova",
     "ZAI",
+    "Cloudflare",
 ]
