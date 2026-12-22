@@ -1,0 +1,43 @@
+"""Google Gemini (free tier) through its OpenAI compatible API."""
+from TNTSelf import client
+from TNTSelf.functions import aihub
+from TNTSelf.plugins.ai.AiHub import export_chat
+
+
+def _is_chat(model):
+    name = model.lower()
+    return name.startswith(("gemini", "gemma")) and not any(
+        word in name for word in ("image", "tts", "live", "embed", "audio", "robotics", "computer"))
+
+
+class Gemini(aihub.ChatService):
+    async def fetch_models(self, token):
+        data = await aihub.http("GET", f"{self.base}/models", token=token, timeout=40)
+        names = [item["id"].removeprefix("models/") for item in data.get("data", [])]
+        return [name for name in names if self.filter_model(name)]
+
+
+service = Gemini(
+    __name__, "Gemini", "Gemini", "مدل‌های Gemini و Gemma گوگل با سهمیه رایگان.",
+    base="https://generativelanguage.googleapis.com/v1beta/openai",
+    key_url="https://aistudio.google.com/apikey",
+    key_steps=("با حساب گوگل وارد شو", "روی Create API key بزن", "کلید را کپی کن"),
+    limits="تعداد درخواست رایگان در دقیقه و روز محدود است.",
+    prefer=("gemini-3.5-flash-lite", "gemini-3.8-flash", "flash"), only=_is_chat,
+    key_db="GEMINI_APIKEY",  # keys saved by the old plugin keep working
+).register()
+
+
+# Command names of the old plugin.
+service.command(r"SetGeminiKey\s+(\S+)", service.set_key)
+
+
+@client.Command(command="ClearGemini")
+async def clear_gemini(event):
+    aihub.new_chat(event.client.DB)
+    await aihub.show(event, "گفتگوی جدید شروع شد.")
+
+
+@client.Command(command="ExportGemini")
+async def export_gemini(event):
+    await export_chat(event)
