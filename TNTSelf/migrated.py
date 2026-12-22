@@ -224,4 +224,5 @@ MIGRATED_PLUGINS = [
     "OpenRouter",
     "Mistral",
     "Cohere",
+    "Nvidia",
 ]
