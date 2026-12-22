@@ -142,6 +142,7 @@ MIGRATED_PLUGINS = [
     "MediaSave",
     "Shazam",
     "Music",
+    "Wallpaper",
     "CoverFile",
     "PdfToImage",
     "Unzip",
