@@ -215,4 +215,5 @@ MIGRATED_PLUGINS = [
     "OVHImage",
     "OVHVision",
     "OVHSpeech",
+    "Kilo",
 ]
