@@ -14,6 +14,7 @@ MIGRATED_PLUGINS = [
     "Userinfo",
     "DeleteMsg",
     "MainHelp",
+    "mainhelpv2",
     "CleanStickers",
     "CleanGifs",
     "GetUsers",

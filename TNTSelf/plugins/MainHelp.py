@@ -478,7 +478,7 @@ def _article(title, text, buttons=None, description=None):
     )
 
 
-@client.Command(command=r"Help ?(.*)?")
+@client.Command(command=r"Help(?:\s+(.*))?")
 async def help(event):
     query = (event.pattern_match.group(1) or "").strip()
     if query:
