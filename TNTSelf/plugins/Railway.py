@@ -1,0 +1,809 @@
+"""Railway Agent inside Telegram.
+
+Talks to Railway's public GraphQL API the way `railway agent` in the official CLI
+does (railwayapp/cli, src/commands/agent.rs): cloudAgentTaskDispatch starts a turn,
+cloudAgentTask is polled until it settles, cloudAgentTaskRespond answers approvals.
+Accounts, conversations and every message are kept in the per-user database.
+"""
+import asyncio
+import html
+import os
+import re
+import time
+
+import aiohttp
+
+from TNTSelf import client
+
+__NAME__ = "Railway"
+__INFO__ = {
+    "Help": "Use the Railway Agent as an AI assistant inside Telegram, with several accounts and saved history.",
+    "Commands": {
+        "{CMD}RwLogin <Token> [Name]": {"Help": "Add a Railway account (account token from railway.com/account/tokens)."},
+        "{CMD}RwAccounts": {"Help": "List saved accounts."},
+        "{CMD}RwUse <Name>": {"Help": "Switch the active account."},
+        "{CMD}RwLogout <Name>": {"Help": "Remove an account token (its chat history stays)."},
+        "{CMD}RwProjects": {"Help": "List the projects of the active account."},
+        "{CMD}RwProject <Number> [Environment]": {"Help": "Choose the project the agent works on."},
+        "{CMD}Rw <Text>": {"Help": "Ask the agent. Reply to a message to include it."},
+        "{CMD}RwChat <On/Off>": {"Help": "In this chat, send every message you write to the agent."},
+        "{CMD}RwNew": {"Help": "Start a new conversation."},
+        "{CMD}RwChats": {"Help": "List saved conversations."},
+        "{CMD}RwOpen <Number>": {"Help": "Continue a saved conversation."},
+        "{CMD}RwAllow": {"Help": "Approve the action the agent is waiting on."},
+        "{CMD}RwDeny": {"Help": "Reject the action the agent is waiting on."},
+        "{CMD}RwStop": {"Help": "Stop the running request."},
+        "{CMD}RwLast": {"Help": "Fetch the answer of the last request."},
+        "{CMD}RwExport [All]": {"Help": "Send the chat history as a themed HTML file."},
+    },
+}
+client.HELP.update({__NAME__: __INFO__})
+
+API = "https://backboard.railway.com/graphql/v2"
+AGENT_NAME = "railway-agent"  # the agent `railway agent` shares per environment
+MARK = "🚆"  # starts every message of this plugin, so chat mode never answers itself
+POLL_SECONDS = 3
+WAIT_LIMIT = 15 * 60
+CHUNK = 3500
+FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
+
+ME = "query { me { id name email } }"
+PROJECTS = """query {
+  me { workspaces { name projects(first: 500) { edges { node {
+    id name deletedAt environments { edges { node { id name canAccess } } } } } } } }
+  externalWorkspaces { name projects {
+    id name deletedAt environments { edges { node { id name canAccess } } } } }
+}"""
+AGENTS = """query($environmentId: ID!) {
+  cloudAgents(environmentId: $environmentId, mine: true) { id name createdAt }
+}"""
+DISPATCH = """mutation($input: CloudAgentTaskDispatchInput!) {
+  cloudAgentTaskDispatch(input: $input) { taskId cloudAgentId sessionId dashboardRunUrl }
+}"""
+TASK = """query($cloudAgentId: String!, $sessionId: String!, $taskId: String) {
+  cloudAgentTask(cloudAgentId: $cloudAgentId, sessionId: $sessionId, taskId: $taskId) {
+    status text error
+    pendingInteractions { requestId tool message actions }
+    progress { steps tools }
+  }
+}"""
+RESPOND = """mutation($input: CloudAgentTaskRespondInput!) {
+  cloudAgentTaskRespond(input: $input) { taskId outcome }
+}"""
+CANCEL = """mutation($taskId: String!) {
+  cloudAgentTaskCancel(taskId: $taskId) { taskId status }
+}"""
+
+_LOCKS = {}
+_RUNNING = set()
+
+
+class RailwayError(Exception):
+    pass
+
+
+async def _gql(token, query, variables=None):
+    headers = {"Authorization": f"Bearer {token}", "User-Agent": "TNTSelf"}
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=45), headers=headers) as session:
+        async with session.post(API, json={"query": query, "variables": variables or {}}) as response:
+            try:
+                data = await response.json(content_type=None)
+            except ValueError:
+                data = None
+            status = response.status
+    if isinstance(data, dict) and data.get("errors"):
+        raise RailwayError(data["errors"][0].get("message", "Unknown API error"))
+    if status >= 400 or not isinstance(data, dict):
+        raise RailwayError(f"Railway API returned HTTP {status}")
+    return data["data"]
+
+
+def _why(exc):
+    return (str(exc) or type(exc).__name__)[:600]
+
+
+# ---------------------------------------------------------------- storage
+
+def _accounts(db):
+    return db.get_key("RAILWAY_ACCOUNTS") or {}
+
+
+def _active(db):
+    accounts = _accounts(db)
+    name = (db.get_key("RAILWAY_ACTIVE") or {}).get("name")
+    return (name, accounts[name]) if name in accounts else (None, None)
+
+
+def _set_account(db, name, **fields):
+    accounts = _accounts(db)
+    if name in accounts:
+        accounts[name].update(fields)
+        db.set_key("RAILWAY_ACCOUNTS", accounts)
+
+
+def _chats(db, name):
+    return db.get_key(f"RAILWAY_CHATS_{name}") or []
+
+
+def _chat(db, name, cid):
+    return next((chat for chat in _chats(db, name) if chat["id"] == cid), None)
+
+
+def _set_chat(db, name, cid, **fields):
+    chats = _chats(db, name)
+    for chat in chats:
+        if chat["id"] == cid:
+            chat.update(fields)
+    db.set_key(f"RAILWAY_CHATS_{name}", chats)
+
+
+def _new_chat(db, name, account):
+    chats = _chats(db, name)
+    cid = max((chat["id"] for chat in chats), default=0) + 1
+    chat = {"id": cid, "title": "", "created": int(time.time()),
+            "project_id": account["project_id"], "project": account["project"],
+            "env_id": account["env_id"], "env": account["env"],
+            "agent_id": None, "session_id": None, "task_id": None,
+            "logged_task": None, "pending": [], "asked": []}
+    db.set_key(f"RAILWAY_CHATS_{name}", chats + [chat])
+    _set_account(db, name, chat=cid)
+    return chat
+
+
+def _current_chat(db, name, account):
+    return _chat(db, name, account.get("chat")) or _new_chat(db, name, account)
+
+
+def _history(db, name, cid):
+    return db.get_key(f"RAILWAY_LOG_{name}_{cid}") or []
+
+
+def _log(db, name, cid, role, text):
+    rows = _history(db, name, cid)
+    rows.append({"role": role, "text": text, "ts": int(time.time())})
+    db.set_key(f"RAILWAY_LOG_{name}_{cid}", rows)
+
+
+# ---------------------------------------------------------------- formatting
+
+def _inline(line):
+    """Bold, links and code spans of an already escaped line."""
+    codes = []
+
+    def keep(match):
+        codes.append(match[1])
+        return f"\x00{len(codes) - 1}\x00"
+
+    line = re.sub(r"`([^`\n]+)`", keep, line)
+    line = re.sub(r"\[([^\]\n]+)\]\((https?://[^\s)]+)\)", r'<a href="\2">\1</a>', line)
+    line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
+    return re.sub("\x00(\\d+)\x00", lambda m: f"<code>{codes[int(m[1])]}</code>", line)
+
+
+def _markup(text, web=False):
+    """The agent's Markdown as Telegram HTML, or as page HTML when ``web``."""
+    out, code = [], None
+
+    def block(lines):
+        body = html.escape("\n".join(lines))
+        return f'<pre dir="ltr"><code>{body}</code></pre>' if web else f"<pre>{body}</pre>"
+
+    for line in str(text).replace("\x00", "").split("\n"):
+        if line.lstrip().startswith("```"):
+            if code is None:
+                code = []
+            else:
+                out.append(block(code))
+                code = None
+            continue
+        if code is not None:
+            code.append(line)
+            continue
+        line = html.escape(line)
+        heading = re.match(r"^\s{0,3}#{1,6}\s+(.*)$", line)
+        if heading:
+            title = _inline(heading[1].replace("**", ""))
+            out.append(f'<h3 dir="auto">{title}</h3>' if web else f"<b>{title}</b>")
+            continue
+        line = _inline(re.sub(r"^(\s*)[-*]\s+", r"\1• ", line))
+        if web:
+            line = f'<div class="line" dir="auto">{line}</div>' if line.strip() else '<div class="gap"></div>'
+        out.append(line)
+    if code is not None:
+        out.append(block(code))
+    return ("" if web else "\n").join(out)
+
+
+def _split(text):
+    """Cut at line ends, closing and reopening a code block that is cut in two."""
+    chunks, lines, length, fence = [], [], 0, False
+    for raw in str(text).split("\n"):
+        for start in range(0, len(raw) or 1, 3000):
+            line = raw[start:start + 3000]
+            if lines and length + len(line) > CHUNK:
+                chunks.append("\n".join(lines + (["```"] if fence else [])))
+                lines, length = (["```"] if fence else []), 0
+            lines.append(line)
+            length += len(line) + 1
+            if line.lstrip().startswith("```"):
+                fence = not fence
+    chunks.append("\n".join(lines))
+    return chunks
+
+
+async def _put(send, chunk):
+    try:
+        return await send(f"{MARK} {_markup(chunk)}", parse_mode="html", link_preview=False)
+    except Exception:  # Telegram refused the formatting: send it as written.
+        return await send(f"{MARK} {chunk}"[:4096], parse_mode="")
+
+
+async def _show(message, text):
+    """Put an answer into ``message``, continuing in replies when it is long."""
+    chunks = _split(text)
+    await _put(message.edit, chunks[0])
+    for chunk in chunks[1:]:
+        await _put(message.reply, chunk)
+
+
+async def _note(event, text, reply=False):
+    send = event.reply if reply else event.edit
+    return await send(f"{MARK} {text}", parse_mode="")
+
+
+# ---------------------------------------------------------------- agent turns
+
+def _lock(app, name, cid):
+    return _LOCKS.setdefault((id(app), name, cid), asyncio.Lock())
+
+
+def _spawn(coroutine):
+    """Run a long request without holding a Telegram dispatcher worker."""
+    task = asyncio.create_task(coroutine)
+    _RUNNING.add(task)
+    task.add_done_callback(_RUNNING.discard)
+
+
+async def _background(app, status, name, cid, work):
+    async with _lock(app, name, cid):
+        try:
+            await work()
+        except Exception as exc:
+            client.LOGS.warning("Railway request failed: %s", _why(exc))
+            _log(app.DB, name, cid, "system", "Error: " + _why(exc))
+            await _show(status, "Railway: " + _why(exc))
+
+
+async def _find_agent(token, env_id):
+    data = await _gql(token, AGENTS, {"environmentId": env_id})
+    agents = [agent for agent in data["cloudAgents"] if agent["name"] == AGENT_NAME]
+    return min(agents, key=lambda agent: agent["createdAt"])["id"] if agents else None
+
+
+async def _dispatch(token, db, name, cid, prompt, context):
+    chat = _chat(db, name, cid)
+    for retry in (True, False):
+        agent_id = chat["agent_id"] or await _find_agent(token, chat["env_id"])
+        data = {"projectId": chat["project_id"], "environmentId": chat["env_id"],
+                "prompt": prompt, "interactive": True}
+        if agent_id:
+            data["cloudAgentId"] = agent_id
+        else:
+            data["agentName"] = AGENT_NAME
+        if chat["session_id"]:
+            data["sessionId"] = chat["session_id"]
+        else:
+            data["dashboardHandoff"] = True  # code changes get their own run on the dashboard
+        if context:
+            data["context"] = [{"type": "message", "text": context}]
+        try:
+            handle = (await _gql(token, DISPATCH, {"input": data}))["cloudAgentTaskDispatch"]
+        except RailwayError as exc:
+            if retry and "Cloud agent not found" in str(exc):
+                chat.update(agent_id=None, session_id=None)
+                continue
+            raise
+        if not handle.get("dashboardRunUrl"):
+            _set_chat(db, name, cid, agent_id=handle["cloudAgentId"], session_id=handle["sessionId"],
+                      task_id=handle["taskId"], pending=[])
+        return handle
+
+
+async def _follow(app, status, token, name, cid, task_id, answered=()):
+    """Poll a task until it finishes or needs the user, then show the result."""
+    db = app.DB
+    chat = _chat(db, name, cid)
+    variables = {"cloudAgentId": chat["agent_id"], "sessionId": chat["session_id"], "taskId": task_id}
+    started, failures, ticks, shown = time.monotonic(), 0, 0, ""
+    while True:
+        task, pending = None, []
+        try:
+            task = (await _gql(token, TASK, variables))["cloudAgentTask"]
+            failures = 0
+        except (aiohttp.ClientError, asyncio.TimeoutError, RailwayError):
+            failures += 1
+            if failures >= 5:
+                raise
+        if task:
+            pending = [item for item in task.get("pendingInteractions") or []
+                       if item["requestId"] not in answered]
+            if task["status"] in FINISHED or (task["status"] == "AWAITING_INPUT" and pending):
+                break
+        elapsed = int(time.monotonic() - started)
+        if elapsed > WAIT_LIMIT:
+            return await _show(status, f"Still working after {WAIT_LIMIT // 60} minutes. "
+                                       f"Send {client.CMD}RwLast later to get the answer.")
+        ticks += 1
+        if task and ticks % 3 == 0:
+            tools = (task.get("progress") or {}).get("tools") or []
+            text = f"{MARK} Working… {elapsed}s" + "".join(f"\n↳ {tool}" for tool in tools[-4:])
+            if text != shown:
+                shown = text
+                try:
+                    await status.edit(text, parse_mode="")
+                except Exception:
+                    pass
+        await asyncio.sleep(POLL_SECONDS)
+
+    if task["status"] == "AWAITING_INPUT":
+        approvals = [item for item in pending if {"ALLOW", "APPROVE"} & set(item.get("actions") or [])]
+        questions = [item.get("message") or item.get("tool") or "(no description)" for item in pending]
+        if approvals:
+            answer = ("The agent wants your approval:\n" + "\n".join(f"- {q}" for q in questions)
+                      + f"\n\n{client.CMD}RwAllow or {client.CMD}RwDeny")
+        else:
+            answer = "\n".join(questions)
+        if task.get("text"):
+            answer = task["text"] + "\n\n" + answer
+        _set_chat(db, name, cid, pending=approvals, asked=[item["requestId"] for item in pending])
+        rows = _history(db, name, cid)
+        if not rows or rows[-1]["text"] != answer:  # RwLast may show the same question again
+            _log(db, name, cid, "agent", answer)
+        return await _show(status, answer)
+
+    if task["status"] == "COMPLETED":
+        role, answer = "agent", task.get("text") or "(no response)"
+    elif task.get("error") == "The task was cancelled":
+        role, answer = "system", "Stopped."
+    else:
+        role, answer = "system", "The agent failed: " + (task.get("error") or "no reason given")
+    if _chat(db, name, cid).get("logged_task") != task_id:
+        _log(db, name, cid, role, answer)
+    _set_chat(db, name, cid, logged_task=task_id, pending=[], asked=[])
+    await _show(status, answer)
+
+
+async def _ask(event, prompt, context=None):
+    app, db = event.client, event.client.DB
+    name, account = _active(db)
+    if not account:
+        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>", reply=True)
+    if not account.get("env_id"):
+        return await _note(event, f"Choose a project first: {client.CMD}RwProjects", reply=True)
+    cid = _current_chat(db, name, account)["id"]
+    waiting = _lock(app, name, cid).locked()
+    status = await _note(event, "Waiting for the previous answer…" if waiting else "Thinking…", reply=True)
+
+    async def work():
+        chat = _chat(db, name, cid)
+        if not chat["title"]:
+            _set_chat(db, name, cid, title=" ".join(prompt.split())[:60])
+        quoted = "".join(f"> {line}\n" for line in context.split("\n")) + "\n" if context else ""
+        _log(db, name, cid, "user", quoted + prompt)
+        answered = tuple(chat.get("asked") or ())
+        handle = await _dispatch(account["token"], db, name, cid, prompt, context)
+        if handle.get("dashboardRunUrl"):
+            answer = ("This needs a code change, so Railway runs it on the agent dashboard:\n"
+                      + handle["dashboardRunUrl"])
+            _log(db, name, cid, "agent", answer)
+            return await _show(status, answer)
+        await _follow(app, status, account["token"], name, cid, handle["taskId"], answered)
+
+    _spawn(_background(app, status, name, cid, work))
+
+
+def _replied_text(event):
+    reply = getattr(event, "reply_to_message", None)
+    text = str((reply.text or reply.caption or "") if reply else "")
+    return None if not text or text.startswith(MARK) else text[:6000]
+
+
+# ---------------------------------------------------------------- accounts
+
+async def _projects(token):
+    data = await _gql(token, PROJECTS)
+    spaces = [(ws["name"], [edge["node"] for edge in ws["projects"]["edges"]])
+              for ws in data["me"]["workspaces"]]
+    spaces += [(ws["name"], ws.get("projects") or []) for ws in data.get("externalWorkspaces") or []]
+    found, seen = [], set()
+    for workspace, projects in spaces:
+        for project in projects:
+            if project.get("deletedAt") or project["id"] in seen:
+                continue
+            seen.add(project["id"])
+            envs = [{"id": edge["node"]["id"], "name": edge["node"]["name"]}
+                    for edge in project["environments"]["edges"] if edge["node"].get("canAccess", True)]
+            if envs:
+                found.append({"id": project["id"], "name": project["name"],
+                              "workspace": workspace, "envs": envs})
+    return found
+
+
+def _select(db, name, project, env_name=None):
+    wanted = (env_name or "production").strip().casefold()
+    env = next((e for e in project["envs"] if e["name"].casefold() == wanted), None)
+    if not env:
+        if env_name:
+            return None
+        env = project["envs"][0]
+    _set_account(db, name, project_id=project["id"], project=project["name"],
+                 env_id=env["id"], env=env["name"], chat=None)
+    return env
+
+
+@client.Command(command=r"RwLogin\s+(\S+)(?:\s+(\S+))?")
+async def login(event):
+    app, db, chat_id = event.client, event.client.DB, event.chat_id
+    token = str(event.pattern_match.group(1))
+    wanted = event.pattern_match.group(2)
+    try:
+        await event.delete()  # the message holds the token
+    except Exception:
+        pass
+    status = await app.send_message(chat_id, f"{MARK} Checking the token…")
+    name_rule = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
+    if wanted and not re.fullmatch(name_rule, str(wanted)):
+        return await status.edit(f"{MARK} The name must start with a letter and use only letters, digits, - and _.")
+    try:
+        me = (await _gql(token, ME))["me"]
+        accounts = _accounts(db)
+        if wanted:
+            name = str(wanted)
+        else:
+            base = re.sub(r"[^A-Za-z0-9_-]", "", me["email"].split("@")[0])[:28]
+            base = base if re.fullmatch(name_rule, base) else "account"
+            name, number = base, 2
+            while name in accounts and accounts[name].get("email") != me["email"]:
+                name, number = f"{base}{number}", number + 1
+        old = accounts.get(name, {})
+        if old.get("email") != me["email"]:
+            old = {}
+        accounts[name] = {**old, "token": token, "email": me["email"]}
+        db.set_key("RAILWAY_ACCOUNTS", accounts)
+        db.set_key("RAILWAY_ACTIVE", {"name": name})
+        text = f"✅ Logged in as {me['email']} (account: {name})."
+        try:
+            projects = await _projects(token)
+        except Exception:
+            projects = []  # logged in; the list can be loaded later with RwProjects
+        if accounts[name].get("env_id"):
+            text += f"\nProject: {accounts[name]['project']} · {accounts[name]['env']}"
+        elif len(projects) == 1:
+            env = _select(db, name, projects[0])
+            text += f"\nProject: {projects[0]['name']} · {env['name']}"
+        else:
+            text += f"\nNow choose a project: {client.CMD}RwProjects"
+        text += "\nThe agent uses your Railway Agent credits."
+        await status.edit(f"{MARK} {text}", parse_mode="")
+    except Exception as exc:
+        await status.edit(f"{MARK} Login failed: {_why(exc)}\n"
+                          "Use an account token (no workspace selected) from railway.com/account/tokens",
+                          parse_mode="")
+
+
+@client.Command(command="RwAccounts")
+async def accounts_list(event):
+    accounts = _accounts(event.client.DB)
+    if not accounts:
+        return await _note(event, f"No accounts. Add one: {client.CMD}RwLogin <token>")
+    active, _ = _active(event.client.DB)
+    lines = ["**Railway accounts**"]
+    for name, account in accounts.items():
+        project = f"{account['project']} · {account['env']}" if account.get("env_id") else "no project"
+        lines.append(f"{'🟢' if name == active else '⚪'} {name} ({account['email']}): {project}")
+    await _show(event, "\n".join(lines))
+
+
+@client.Command(command=r"RwUse\s+(\S+)")
+async def use(event):
+    name = str(event.pattern_match.group(1))
+    if name not in _accounts(event.client.DB):
+        return await _note(event, f"No account called {name}.")
+    event.client.DB.set_key("RAILWAY_ACTIVE", {"name": name})
+    await _note(event, f"Active account: {name}")
+
+
+@client.Command(command=r"RwLogout\s+(\S+)")
+async def logout(event):
+    db, name = event.client.DB, str(event.pattern_match.group(1))
+    accounts = _accounts(db)
+    if accounts.pop(name, None) is None:
+        return await _note(event, f"No account called {name}.")
+    db.set_key("RAILWAY_ACCOUNTS", accounts)
+    if (db.get_key("RAILWAY_ACTIVE") or {}).get("name") == name:
+        db.set_key("RAILWAY_ACTIVE", {"name": next(iter(accounts), None)})
+    await _note(event, f"Removed {name}. Its chat history is kept.")
+
+
+@client.Command(command="RwProjects")
+async def projects_list(event):
+    db = event.client.DB
+    name, account = _active(db)
+    if not account:
+        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>")
+    await _note(event, "Loading projects…")
+    try:
+        projects = await _projects(account["token"])
+    except Exception as exc:
+        return await _note(event, "Railway: " + _why(exc))
+    if not projects:
+        return await _note(event, "This account has no projects. Create one on railway.com first.")
+    _set_account(db, name, listing=projects)
+    lines = ["**Projects**"]
+    for number, project in enumerate(projects, 1):
+        envs = ", ".join(env["name"] for env in project["envs"])
+        current = " 🟢" if project["id"] == account.get("project_id") else ""
+        lines.append(f"{number}. {project['name']} ({project['workspace']}) · {envs}{current}")
+    lines.append(f"\nChoose: {client.CMD}RwProject <Number> [Environment]")
+    await _show(event, "\n".join(lines))
+
+
+@client.Command(command=r"RwProject\s+(\d+)(?:\s+(.+))?")
+async def project_select(event):
+    db = event.client.DB
+    name, account = _active(db)
+    number = int(event.pattern_match.group(1))
+    listing = (account or {}).get("listing") or []
+    if not 1 <= number <= len(listing):
+        return await _note(event, f"Run {client.CMD}RwProjects and pick a number from the list.")
+    project = listing[number - 1]
+    wanted = event.pattern_match.group(2)
+    env = _select(db, name, project, str(wanted) if wanted else None)
+    if not env:
+        return await _note(event, "That environment is not in this project.")
+    await _note(event, f"✅ Project: {project['name']} · {env['name']}")
+
+
+# ---------------------------------------------------------------- conversations
+
+@client.Command(command=r"Rw(?:\s+([\s\S]+))?")
+async def ask(event):
+    given = event.pattern_match.group(1)
+    context = _replied_text(event)
+    prompt = str(given).strip() if given else ""
+    if not prompt and context:
+        prompt, context = context, None
+    if not prompt:
+        return await _note(event, f"Usage: {client.CMD}Rw <your question>")
+    await _ask(event, prompt, context)
+
+
+@client.Command(command=r"RwChat\s+(on|off)")
+async def chat_mode(event):
+    db = event.client.DB
+    chats = db.get_key("RAILWAY_MODE") or []
+    enable = str(event.pattern_match.group(1)).lower() == "on"
+    chats = [chat for chat in chats if chat != event.chat_id] + ([event.chat_id] if enable else [])
+    db.set_key("RAILWAY_MODE", chats)
+    if not enable:
+        return await _note(event, "Chat mode is off here.")
+    await _note(event, "Chat mode is on: every message you write here goes to the Railway Agent, "
+                       "and everyone in this chat can see its answers.")
+
+
+@client.Command(allowedits=False)
+async def chat_message(event):
+    if event.chat_id not in (event.client.DB.get_key("RAILWAY_MODE") or []):
+        return
+    text = str(event.text or event.caption or "").strip()
+    if not text or text.startswith((client.CMD, MARK)):
+        return
+    if getattr(event, "forward_origin", None) or getattr(event, "forward_date", None):
+        return
+    await _ask(event, text, _replied_text(event))
+
+
+@client.Command(command="RwNew")
+async def new_chat(event):
+    name, account = _active(event.client.DB)
+    if not account or not account.get("env_id"):
+        return await _note(event, f"Choose an account and project first: {client.CMD}RwProjects")
+    chat = _new_chat(event.client.DB, name, account)
+    await _note(event, f"🆕 Conversation #{chat['id']} started.")
+
+
+@client.Command(command="RwChats")
+async def chats_list(event):
+    db = event.client.DB
+    name, account = _active(db)
+    chats = _chats(db, name) if account else []
+    if not chats:
+        return await _note(event, "No saved conversations.")
+    lines = [f"**Conversations of {name}**"]
+    for chat in chats:
+        current = " 🟢" if chat["id"] == account.get("chat") else ""
+        lines.append(f"{chat['id']}. {chat['title'] or '(empty)'} · {chat['project']}/{chat['env']} "
+                     f"· {len(_history(db, name, chat['id']))} messages{current}")
+    lines.append(f"\nContinue: {client.CMD}RwOpen <Number>")
+    await _show(event, "\n".join(lines))
+
+
+@client.Command(command=r"RwOpen\s+(\d+)")
+async def open_chat(event):
+    db = event.client.DB
+    name, account = _active(db)
+    chat = _chat(db, name, int(event.pattern_match.group(1))) if account else None
+    if not chat:
+        return await _note(event, "No such conversation.")
+    _set_account(db, name, chat=chat["id"], project_id=chat["project_id"], project=chat["project"],
+                 env_id=chat["env_id"], env=chat["env"])
+    await _note(event, f"Continuing #{chat['id']}: {chat['title'] or '(empty)'}")
+
+
+def _current(db):
+    name, account = _active(db)
+    return name, account, (_chat(db, name, account.get("chat")) if account else None)
+
+
+async def _decide(event, allow):
+    app, db = event.client, event.client.DB
+    name, account, chat = _current(db)
+    pending = (chat or {}).get("pending") or []
+    if not pending:
+        return await _note(event, "Nothing is waiting for approval.")
+    cid, task_id = chat["id"], chat["task_id"]
+    _set_chat(db, name, cid, pending=[])
+    status = await _note(event, "Approved, continuing…" if allow else "Rejected, continuing…")
+    status = status or event
+
+    async def work():
+        for item in pending:
+            actions = item.get("actions") or []
+            if allow:
+                action = "ALLOW" if "ALLOW" in actions else "APPROVE"
+            else:
+                action = "DENY" if "DENY" in actions else "DECLINE"
+            await _gql(account["token"], RESPOND, {"input": {
+                "taskId": task_id, "requestId": item["requestId"], "action": action}})
+            _log(db, name, cid, "system", ("Approved: " if allow else "Rejected: ")
+                 + str(item.get("message") or item.get("tool") or item["requestId"]))
+        await _follow(app, status, account["token"], name, cid, task_id,
+                      tuple(item["requestId"] for item in pending))
+
+    _spawn(_background(app, status, name, cid, work))
+
+
+@client.Command(command="RwAllow")
+async def allow_action(event):
+    await _decide(event, True)
+
+
+@client.Command(command="RwDeny")
+async def deny_action(event):
+    await _decide(event, False)
+
+
+@client.Command(command="RwStop")
+async def stop(event):
+    _, account, chat = _current(event.client.DB)
+    if not chat or not chat.get("task_id"):
+        return await _note(event, "Nothing to stop.")
+    try:
+        await _gql(account["token"], CANCEL, {"taskId": chat["task_id"]})
+    except Exception as exc:
+        return await _note(event, "Railway: " + _why(exc))
+    await _note(event, "⏹ Stop requested.")
+
+
+@client.Command(command="RwLast")
+async def last(event):
+    app = event.client
+    name, account, chat = _current(app.DB)
+    if not chat or not chat.get("task_id"):
+        return await _note(event, "No request in this conversation yet.")
+    status = await _note(event, "Fetching…")
+    status = status or event
+
+    async def work():
+        await _follow(app, status, account["token"], name, chat["id"], chat["task_id"])
+
+    _spawn(_background(app, status, name, chat["id"], work))
+
+
+# ---------------------------------------------------------------- HTML export
+
+PAGE_STYLE = """
+:root{--bg:#0b0a12;--card:#161426;--line:#2b2745;--text:#ece9fb;--muted:#9d97bd;--code:#0c0b16;--accent:#a78bfa}
+:root[data-theme=light]{--bg:#f5f3ff;--card:#fff;--line:#e4defc;--text:#211c3a;--muted:#6f6990;--code:#f1eefc;--accent:#6d28d9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);font:15px/1.75 Vazirmatn,Inter,"Segoe UI",Tahoma,sans-serif;background:var(--bg);
+ background-image:radial-gradient(900px 500px at 15% -10%,#7c3aed38,transparent),radial-gradient(800px 500px at 100% 0,#db277726,transparent);background-attachment:fixed}
+main{max-width:860px;margin:0 auto;padding:28px 16px 60px}
+header{padding:24px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#db2777);box-shadow:0 18px 50px #4c1d9555}
+header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.88}
+.bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;padding:12px 0;backdrop-filter:blur(10px)}
+.bar input,.bar button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.bar input{flex:1;min-width:0}.bar button{cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+nav a{color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 12px;background:var(--card)}
+h2{margin:30px 0 12px;font-size:17px}h2 small{color:var(--muted);font-weight:400;margin:0 8px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin:14px 0}
+.msg[hidden]{display:none}
+.msg .who{font-size:12px;color:var(--muted);margin:0 8px 4px}
+.bubble{max-width:88%;min-width:0;padding:12px 16px;border-radius:18px;border-top-left-radius:5px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.user{align-items:flex-end}
+.user .bubble{color:#fff;border:0;border-radius:18px;border-top-right-radius:5px;background:linear-gradient(135deg,#7c3aed,#c026d3)}
+.system{align-items:center}
+.system .bubble{font-size:13px;color:var(--muted);border-style:dashed;border-radius:999px}
+.line{white-space:pre-wrap}.gap{height:10px}
+h3{margin:8px 0 4px;font-size:16px}
+a{color:var(--accent)}.user a{color:#fff}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;background:#8b5cf62b;padding:1px 5px;border-radius:6px}
+pre{position:relative;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:34px 14px 12px;overflow-x:auto;text-align:left}
+pre code{background:none;padding:0}
+.copy{position:absolute;top:6px;right:8px;font-size:11px;color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+footer{margin-top:36px;text-align:center;color:var(--muted);font-size:12px}
+"""
+
+PAGE_SCRIPT = """
+document.querySelectorAll('time').forEach(t=>t.textContent=new Date(t.dataset.ts*1000).toLocaleString());
+document.getElementById('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==='light'?'dark':'light'};
+document.getElementById('search').oninput=e=>{const q=e.target.value.toLowerCase();
+document.querySelectorAll('.msg').forEach(m=>m.hidden=!m.textContent.toLowerCase().includes(q))};
+document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.textContent='Copy';b.className='copy';
+b.onclick=()=>navigator.clipboard.writeText(p.querySelector('code').textContent).then(()=>b.textContent='Copied');p.appendChild(b)});
+"""
+
+_WHO = {"user": "You", "agent": "Railway Agent", "system": "System"}
+
+
+def _page(name, conversations):
+    """``conversations`` is a list of (chat, messages)."""
+    total = sum(len(rows) for _, rows in conversations)
+    index, body = [], []
+    for chat, rows in conversations:
+        title = html.escape(chat["title"] or "(empty)")
+        index.append(f'<a href="#c{chat["id"]}" dir="auto">#{chat["id"]} {title}</a>')
+        body.append(f'<h2 id="c{chat["id"]}" dir="auto">{title}'
+                    f'<small>{html.escape(chat["project"])} · {html.escape(chat["env"])}</small></h2>')
+        for row in rows:
+            role = row["role"] if row["role"] in _WHO else "system"
+            body.append(f'<div class="msg {role}"><div class="who">{_WHO[role]} · '
+                        f'<time data-ts="{int(row["ts"])}"></time></div>'
+                        f'<div class="bubble">{_markup(row["text"], web=True)}</div></div>')
+    nav = f'<nav>{"".join(index)}</nav>' if len(conversations) > 1 else ""
+    return ('<!doctype html><html data-theme="dark"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>Railway Chat · {html.escape(name)}</title><style>{PAGE_STYLE}</style></head><body><main>'
+            f'<header><h1>🚆 Railway Agent</h1><p>Account: {html.escape(name)} · '
+            f'{len(conversations)} conversations · {total} messages</p></header>'
+            '<div class="bar"><input id="search" type="search" placeholder="Search messages…" dir="auto">'
+            f'<button id="theme" type="button">🌓</button></div>{nav}{"".join(body)}'
+            f'<footer>Exported by TNTSelf</footer></main><script>{PAGE_SCRIPT}</script></body></html>')
+
+
+@client.Command(command=r"RwExport(?:\s+(all))?")
+async def export(event):
+    app, db = event.client, event.client.DB
+    name, account, chat = _current(db)
+    if not account:
+        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>")
+    everything = bool(event.pattern_match.group(1))
+    chats = _chats(db, name) if everything else ([chat] if chat else [])
+    conversations = [(item, _history(db, name, item["id"])) for item in chats]
+    conversations = [pair for pair in conversations if pair[1]]
+    if not conversations:
+        return await _note(event, "There is no history to export." if everything
+                           else f"This conversation is empty. Try {client.CMD}RwExport all")
+    os.makedirs(app.PATH, exist_ok=True)
+    path = os.path.join(app.PATH, f"Railway-Chat-{name}-{int(time.time())}.html")
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(_page(name, conversations))
+        await app.send_file(event.chat_id, path, caption=f"{MARK} Railway chat history ({name})")
+        await event.delete()
+    except Exception as exc:
+        await _note(event, "Export failed: " + _why(exc))
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
