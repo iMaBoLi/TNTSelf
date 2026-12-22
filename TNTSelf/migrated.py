@@ -226,4 +226,5 @@ MIGRATED_PLUGINS = [
     "Cohere",
     "Nvidia",
     "SambaNova",
+    "ZAI",
 ]
