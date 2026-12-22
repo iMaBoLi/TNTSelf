@@ -228,4 +228,5 @@ MIGRATED_PLUGINS = [
     "SambaNova",
     "ZAI",
     "Cloudflare",
+    "CloudflareImage",
 ]
