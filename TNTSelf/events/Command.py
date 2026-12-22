@@ -31,7 +31,10 @@ def Command(
     if command:
         if not custom:
             CMD = client.CMD
-            pattern = f"(?i)^\\{CMD}{command}" if (userid or chatid) else f"(?i)^\\{CMD}{command}$"
+            # Commands taking a user/chat may have arguments, but the name must end there
+            # (otherwise .Mute also fires on .MutePv and .Spector on .SpectorList).
+            end = r"(?=\s|$)" if (userid or chatid) else "$"
+            pattern = f"(?i)^\\{CMD}{command}{end}"
         else:
             pattern = command
     if pattern and pattern not in client.COMMANDS:
