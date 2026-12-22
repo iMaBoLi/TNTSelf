@@ -24,7 +24,7 @@ __INFO__ = {
         "{CMD}RwUse <Name>": {"Help": "Switch the active account."},
         "{CMD}RwLogout <Name>": {"Help": "Remove an account token (its chat history stays)."},
         "{CMD}RwProjects": {"Help": "List the projects of the active account."},
-        "{CMD}RwProject <Number> [Environment]": {"Help": "Choose the project the agent works on."},
+        "{CMD}RwProject <Number> [Environment]": {"Help": "Optional: change the project (one is chosen or created automatically)."},
         "{CMD}Rw <Text>": {"Help": "Ask the agent. Reply to a message to include it."},
         "{CMD}RwChat <On/Off>": {"Help": "In this chat, send every message you write to the agent."},
         "{CMD}RwNew": {"Help": "Start a new conversation."},
@@ -46,6 +46,7 @@ POLL_SECONDS = 3
 WAIT_LIMIT = 15 * 60
 CHUNK = 3500
 FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
+PROJECT_NAME = "TNTSelf Agent"  # the project made when there is no obvious one to use
 
 ME = "query { me { id name email } }"
 PROJECTS = """query {
@@ -53,6 +54,10 @@ PROJECTS = """query {
     id name deletedAt environments { edges { node { id name canAccess } } } } } } } }
   externalWorkspaces { name projects {
     id name deletedAt environments { edges { node { id name canAccess } } } } }
+}"""
+WORKSPACES = "query { me { workspaces { id name } } }"
+CREATE_PROJECT = """mutation($input: ProjectCreateInput!) {
+  projectCreate(input: $input) { id name environments { edges { node { id name canAccess } } } }
 }"""
 AGENTS = """query($environmentId: ID!) {
   cloudAgents(environmentId: $environmentId, mine: true) { id name createdAt }
@@ -379,7 +384,10 @@ async def _ask(event, prompt, context=None):
     if not account:
         return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>", reply=True)
     if not account.get("env_id"):
-        return await _note(event, f"Choose a project first: {client.CMD}RwProjects", reply=True)
+        try:
+            account = await _ensure_project(app, name)
+        except Exception as exc:
+            return await _note(event, "Railway: could not prepare a project: " + _why(exc), reply=True)
     cid = _current_chat(db, name, account)["id"]
     waiting = _lock(app, name, cid).locked()
     status = await _note(event, "Waiting for the previous answer…" if waiting else "Thinking…", reply=True)
@@ -391,7 +399,15 @@ async def _ask(event, prompt, context=None):
         quoted = "".join(f"> {line}\n" for line in context.split("\n")) + "\n" if context else ""
         _log(db, name, cid, "user", quoted + prompt)
         answered = tuple(chat.get("asked") or ())
-        handle = await _dispatch(account["token"], db, name, cid, prompt, context)
+        try:
+            handle = await _dispatch(account["token"], db, name, cid, prompt, context)
+        except RailwayError:
+            fresh = await _ensure_project(app, name, verify=True)
+            if fresh["env_id"] == chat["env_id"]:
+                raise
+            _set_chat(db, name, cid, project_id=fresh["project_id"], project=fresh["project"],
+                      env_id=fresh["env_id"], env=fresh["env"], agent_id=None, session_id=None)
+            handle = await _dispatch(account["token"], db, name, cid, prompt, context)
         if handle.get("dashboardRunUrl"):
             answer = ("This needs a code change, so Railway runs it on the agent dashboard:\n"
                       + handle["dashboardRunUrl"])
@@ -410,6 +426,53 @@ def _replied_text(event):
 
 # ---------------------------------------------------------------- accounts
 
+def _envs(project):
+    return [{"id": edge["node"]["id"], "name": edge["node"]["name"]}
+            for edge in project["environments"]["edges"] if edge["node"].get("canAccess", True)]
+
+
+async def _create_project(token):
+    """Create the agent's project in the first workspace that accepts it."""
+    error = RailwayError("This account has no workspace to create a project in")
+    for workspace in (await _gql(token, WORKSPACES))["me"]["workspaces"]:
+        try:
+            project = (await _gql(token, CREATE_PROJECT, {"input": {
+                "name": PROJECT_NAME, "workspaceId": workspace["id"]}}))["projectCreate"]
+        except RailwayError as exc:
+            error = exc
+            continue
+        return {"id": project["id"], "name": project["name"],
+                "workspace": workspace["name"], "envs": _envs(project)}
+    raise error
+
+
+async def _ensure_project(app, name, verify=False):
+    """The account with a usable project, choosing or creating one when needed.
+
+    ``verify`` also replaces a saved project that was deleted or is no longer accessible.
+    """
+    db = app.DB
+    async with _LOCKS.setdefault((id(app), "project", name), asyncio.Lock()):
+        account = _accounts(db)[name]
+        if account.get("env_id") and not verify:
+            return account
+        projects = await _projects(account["token"])
+        if any(env["id"] == account.get("env_id") for project in projects for env in project["envs"]):
+            return account
+        project = next((p for p in projects if p["name"] == PROJECT_NAME), None)
+        if not project and len(projects) == 1:
+            project = projects[0]
+        if not project:
+            try:
+                project = await _create_project(account["token"])
+            except RailwayError:
+                if not projects:
+                    raise
+                project = projects[0]  # e.g. the plan allows no more projects
+        _select(db, name, project)
+        return _accounts(db)[name]
+
+
 async def _projects(token):
     data = await _gql(token, PROJECTS)
     spaces = [(ws["name"], [edge["node"] for edge in ws["projects"]["edges"]])
@@ -421,8 +484,7 @@ async def _projects(token):
             if project.get("deletedAt") or project["id"] in seen:
                 continue
             seen.add(project["id"])
-            envs = [{"id": edge["node"]["id"], "name": edge["node"]["name"]}
-                    for edge in project["environments"]["edges"] if edge["node"].get("canAccess", True)]
+            envs = _envs(project)
             if envs:
                 found.append({"id": project["id"], "name": project["name"],
                               "workspace": workspace, "envs": envs})
@@ -473,16 +535,10 @@ async def login(event):
         db.set_key("RAILWAY_ACTIVE", {"name": name})
         text = f"✅ Logged in as {me['email']} (account: {name})."
         try:
-            projects = await _projects(token)
-        except Exception:
-            projects = []  # logged in; the list can be loaded later with RwProjects
-        if accounts[name].get("env_id"):
-            text += f"\nProject: {accounts[name]['project']} · {accounts[name]['env']}"
-        elif len(projects) == 1:
-            env = _select(db, name, projects[0])
-            text += f"\nProject: {projects[0]['name']} · {env['name']}"
-        else:
-            text += f"\nNow choose a project: {client.CMD}RwProjects"
+            account = await _ensure_project(app, name, verify=True)
+            text += f"\nProject: {account['project']} · {account['env']}"
+        except Exception as exc:
+            text += f"\nNo project yet ({_why(exc)}). It is retried with your next message."
         text += "\nThe agent uses your Railway Agent credits."
         await status.edit(f"{MARK} {text}", parse_mode="")
     except Exception as exc:
@@ -537,7 +593,7 @@ async def projects_list(event):
     except Exception as exc:
         return await _note(event, "Railway: " + _why(exc))
     if not projects:
-        return await _note(event, "This account has no projects. Create one on railway.com first.")
+        return await _note(event, "This account has no projects yet. One is created with your next message.")
     _set_account(db, name, listing=projects)
     lines = ["**Projects**"]
     for number, project in enumerate(projects, 1):
@@ -606,8 +662,13 @@ async def chat_message(event):
 @client.Command(command="RwNew")
 async def new_chat(event):
     name, account = _active(event.client.DB)
-    if not account or not account.get("env_id"):
-        return await _note(event, f"Choose an account and project first: {client.CMD}RwProjects")
+    if not account:
+        return await _note(event, f"No Railway account yet: {client.CMD}RwLogin <token>")
+    if not account.get("env_id"):
+        try:
+            account = await _ensure_project(event.client, name)
+        except Exception as exc:
+            return await _note(event, "Railway: could not prepare a project: " + _why(exc))
     chat = _new_chat(event.client.DB, name, account)
     await _note(event, f"🆕 Conversation #{chat['id']} started.")
 
