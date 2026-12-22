@@ -1,910 +1,675 @@
+"""Panel 2: an automation centre for Self settings.
+
+Panel 1 is a grid of on/off switches split into pages. Panel 2 is built around
+what is happening right now:
+
+* a live home screen that lists only what is running, pending and conflicting;
+* a card per setting with temporary switching (auto revert) and daily windows;
+* scenes (saved setups) with a preview of every change before it is applied;
+* a change timeline with per-change undo;
+* search and text commands, so no page browsing is needed.
+"""
 from __future__ import annotations
 
+import re
 import time
 from datetime import datetime
-from TNTSelf.compat import Button
+from zoneinfo import ZoneInfo
+
 from TNTSelf import client
+from TNTSelf.compat import Button
+from TNTSelf.plugins.MainPanel import (
+    BASE_BOOL_DEFAULTS, CATEGORY_KEYS, MODE_INFO, PRESETS, STRINGS as V1,
+)
 
-# ============================================================================
-# STRINGS - Localization dictionary for all panel text
-# ============================================================================
-STRINGS = {
-    "home_title": "TNT Self · Control Center",
-    "account": "Account",
-    "settings": "Settings",
-    "enabled": "Enabled",
-    "disabled": "Disabled",
-    "wait": "Please wait...",
-    "open_failed": "Could not open the panel. Try PanelPv in Saved Messages.",
-    "saved_failed": "Could not open the panel in Saved Messages.",
-    "on": "ON",
-    "off": "OFF",
-    "intro": "Welcome back. Pick a section below and every change is saved the moment you tap it.",
-    "personal": "Your personal Telegram control center",
-    "tap": "Tap any button to switch it on or off. Changes apply instantly.",
-    "previous": "◀ Previous",
-    "next": "Next ▶",
-    "home": "⌂ Main Menu",
-    "close": "✕ Close",
-    "self": "Self",
-    "profile": "Profile",
-    "activity": "Activity",
-    "security": "Security",
-    "automation": "Repeat & Reaction",
-    "message_handling": "Message Handling",
-    "extra": "Extra Modules",
-    "antispam_type": "AntiSpam Type",
-    "time_font": "Time Font",
-    "edit_style": "Edit Style",
-    "action_targets": "Action Targets",
-    "action_type": "Action Type",
-    "filters": "Private Filters",
-    "dashboard": "Bulk Controls",
-    "backup": "Backup & Reset",
-    "view_config": "View Current Config",
-    "reset_all": "Reset All To Default",
-    "reset_warn": "Reset ALL settings to their defaults? This cannot be undone.",
-    "yes_reset": "Yes, reset",
-    "cancel": "Cancel",
-    "reset_done": "All settings were reset to their defaults.",
-    "config_title": "Current configuration",
-    "back": "↩ Back",
-    "closed": "✦ Control panel closed. Send Panel to open it again.",
-    "enabled_all": "Enabled all settings in",
-    "disabled_all": "Disabled all settings in",
-    "self_allowed": "Self is enabled in this chat",
-    "self_blocked": "Self is disabled in this chat",
-    "for_chat_on": "Enabled for this chat",
-    "for_chat_off": "Disabled for this chat",
-    "not_found": "This setting is no longer available.",
-    "invalid": "Invalid panel action.",
-    "mode_SELFCHATS": "Self in this chat",
-    "mode_SELFALL": "Self in all chats",
-    "mode_NAME_MODE": "Name",
-    "mode_BIO_MODE": "Bio",
-    "mode_RANDPROF_MODE": "Random profile",
-    "mode_SIMILAR_MODE": "Similar",
-    "mode_SIGN_MODE": "Sign",
-    "mode_EMOJI_MODE": "Emoji",
-    "mode_ONLINE_MODE": "Online",
-    "mode_QUICK_MODE": "Quick replies",
-    "mode_AUTO_MODE": "Auto",
-    "mode_TIMER_MODE": "Timer save",
-    "mode_MEDIAPV_MODE": "Media save",
-    "mode_MUTEPV_MODE": "Mute private",
-    "mode_LOVKPV_MODE": "Lock private",
-    "mode_ANTI_SPAM": "Anti spam",
-    "mode_REPEAT_ALL": "Repeat",
-    "mode_REACTION_ALL": "Reaction",
-    "mode_POKER_ALL": "Poker",
-    "mode_ANTIFORWARD_MODE": "Anti forward",
-    "mode_ANTIEDIT_MODE": "Anti edit",
-    "mode_AUTODELETE_MODE": "Auto delete",
-    "mode_AUTOEDIT_MODE": "Auto edit",
-    "mode_SMEDIT_MODE": "Smart edit",
-    "mode_DELENEMY_MSGS": "Delete enemy messages",
-    "mode_READALL_MODE": "Mark all read",
-    "mode_READMENTION_MODE": "Mark mentions read",
-    "mode_READPV_MODE": "Mark private read",
-    "mode_READGP_MODE": "Mark groups read",
-    "mode_READCH_MODE": "Mark channels read",
-    "mode_RMUSIC_MODE": "Random music",
-    "mode_AUTOTR_MODE": "Auto translate",
-    "mode_COMMENT_MODE": "Comment",
-    "mode_LOVE_MODE": "Love",
-    "mode_ALARM_MODE": "Alarm",
-    "mode_WELCOME_MODE": "Welcome",
-    "mode_GOODBY_MODE": "Goodbye",
-    "mode_AUTOJOIN_MODE": "Auto join",
-    "mode_AUTOLEAVE_MODE": "Auto leave",
-    "mode_CHSIGN_MODE": "Channel sign",
-    "mode_ANTISPAMPV_MODE": "Anti-spam private",
-    "mode_ANTISPAMPVWARN_MODE": "Anti-spam warning",
-    "mode_COPYACTION_MODE": "Copy action all",
-    "mode_ACTION_MODE": "Send action all",
-    "page_1_name": "General",
-    "page_1_desc": "Core Self, profile and activity settings",
-    "page_2_name": "Automation",
-    "page_2_desc": "Repeats, reactions, message handling and read settings",
-    "page_3_name": "Extra",
-    "page_3_desc": "Extra modules and anti-spam settings",
-    "page_4_name": "Time Font",
-    "page_4_desc": "Choose a font and preview the clock",
-    "page_5_name": "Edit Style",
-    "page_5_desc": "Choose formatting for edited messages",
-    "page_6_name": "Actions",
-    "page_6_desc": "Manage actions and their target chats",
-    "page_7_name": "Filters",
-    "page_7_desc": "Manage media and private-message filters",
-    "page_8_name": "Dashboard",
-    "page_8_desc": "System status, category overview and bulk controls",
-    "page_9_name": "Backup & Presets",
-    "themes": "Themes & Font",
-    "page_10_name": "Themes",
-    "page_10_desc": "Ready-made looks and fonts for the whole panel",
-    "page_9_desc": "Presets, snapshots, configuration export and reset",
-    "category_profile": "Profile",
-    "category_activity": "Activity",
-    "category_security": "Security",
-    "category_automation": "Automation",
-    "category_extra": "Extra",
-    "mute": "Mute",
-    "block": "Block",
-    "random_font": "Random",
-    "random_font2": "Random 2",
-    "copy_action": "Copy Action",
-    "copy_action_all": "Copy Action All",
-    "send_action": "Action",
-    "send_action_all": "Action All",
-    "bulk_enable": "Enable all",
-    "bulk_disable": "Disable all",
-    "inline_unavailable": "Inline panel is unavailable. Try PanelPv in Saved Messages.",
-    "inline_unavailable_short": "Inline panel is unavailable.",
-    "meta_help": "Interactive control center for Self settings, automation, filters and appearance.",
-    "meta_panel": "Open the control panel in the current chat.",
-    "meta_panelpv": "Open the control panel in Saved Messages if inline mode is unavailable.",
-    "mode_REPEAT_CHATS": "Repeat in this chat",
-    "mode_REACTION_CHATS": "Reaction in this chat",
-    "mode_POKER_CHATS": "Poker in this chat",
-    "export_config": "Export Configuration",
-    "presets": "Quick presets",
-    "snapshots": "Snapshots",
-    "preset_focus": "Focus",
-    "preset_privacy": "Max privacy",
-    "preset_social": "Social",
-    "preset_minimal": "Minimal",
-    "snap_save": "Save snapshot",
-    "snap_restore": "Restore snapshot",
-    "snap_undo": "↩ Undo last change",
-    "preset_applied": "Preset applied: {name}",
-    "snap_saved": "Snapshot saved ({time})",
-    "snap_restored": "Snapshot restored",
-    "snap_undone": "↩ Previous settings restored",
-    "snap_none": "No snapshot found.",
-    "snap_info": "Last snapshot: {time}",
-    "snap_empty": "No snapshot saved yet.",
-    "search_settings": "Active now",
-    "status_block": "System",
-    "uptime": "Uptime",
-    "version": "Version",
-    "plugins_loaded": "Plugins loaded",
-    "plugins_failed": "Failed plugins",
-    "dup_cmds": "Duplicate commands",
-    "rt_errors": "Runtime errors",
-    "categories_overview": "Category overview",
-    "refresh": "Refresh",
-    "status_ok": "All systems operational",
-    "status_warn": "Attention needed",
-    "page_label": "Page"
-}
-
-__NAME__ = "Panel"
+__NAME__ = "Panel2"
 __INFO__ = {
-    "Help": STRINGS["meta_help"],
+    "Help": "Automation centre: live status, timers, daily schedules, scenes and undo.",
     "Commands": {
-        "{CMD}Panel": {"Help": STRINGS["meta_panel"]},
-        "{CMD}PanelPv": {"Help": STRINGS["meta_panelpv"]},
-        "{CMD}PanelStatus": {"Help": "Text summary of every enabled mode, grouped by category."},
-        "{CMD}PanelPreset <Name>": {"Help": "Apply a preset: focus, privacy, social, minimal (undo from the panel).", 
-                                    "Input": {"<Name>": "Preset name"}},
+        "{CMD}Panel2": {"Help": "Open the live automation centre."},
+        "{CMD}Panel2 <setting>": {"Help": "Open the card of one setting.", "Input": {"<setting>": "Name or part of it"}},
+        "{CMD}Panel2 on <setting> [30m|2h|1d]": {"Help": "Turn a setting on, optionally only for a while."},
+        "{CMD}Panel2 off <setting> [30m|2h|1d]": {"Help": "Turn a setting off, optionally only for a while."},
+        "{CMD}Panel2 window <HH:MM-HH:MM> <setting>": {"Help": "Keep a setting on during a daily time window."},
+        "{CMD}Panel2 save <name>": {"Help": "Save the current setup as a scene."},
+        "{CMD}Panel2 run <name>": {"Help": "Apply a scene."},
+        "{CMD}Panel2 drop <name>": {"Help": "Delete one of your scenes."},
+        "{CMD}Panel2 undo": {"Help": "Undo the last change made here."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 10
+TZ = ZoneInfo("Asia/Tehran")
+TIMERS, RULES, HISTORY, SCENES = "P2_TIMERS", "P2_RULES", "P2_HISTORY", "P2_SCENES"
+DURATIONS = (15, 60, 480, 1440)
+WINDOWS = (("Night", "23:00", "07:00"), ("Work", "09:00", "17:00"), ("Evening", "18:00", "23:00"))
 
-PAGE_META = {
-    1: "◆", 2: "◆", 3: "◆", 4: "◆", 5: "◆", 6: "◆", 7: "◆", 8: "◆", 9: "◆",
+PER_CHAT = (
+    ("SELFCHATS", "Self commands here"),
+    ("REPEAT_CHATS", "Repeat here"),
+    ("REACTION_CHATS", "Reaction here"),
+    ("POKER_CHATS", "Poker here"),
+    ("READ_CHATS", "Mark read here"),
+    ("COPYACTION_CHATS", "Copy action here"),
+    ("ACTION_CHATS", "Send action here"),
+)
+CHOICES = {
+    "TIME_FONT": ("Clock font", 1),
+    "EDIT_MODE": ("Edit style", ""),
+    "ACTION_TYPE": ("Chat action", "random"),
+    "ANTISPAMPV_TYPE": ("Anti-spam action", "Mute"),
 }
-
-# ============================================================================
-# DEFAULTS - Base configuration defaults
-# ============================================================================
-BASE_BOOL_DEFAULTS = {
-    "SELFALL": "ON", "ONLINE_MODE": "OFF", "QUICK_MODE": "ON", "NAME_MODE": "OFF", "BIO_MODE": "OFF", "RANDPROF_MODE": "OFF",
-    "SIMILAR_MODE": "OFF", "AUTO_MODE": "OFF", "SIGN_MODE": "OFF", "EMOJI_MODE": "OFF", "MEDIAPV_MODE": "OFF",
-    "TIMER_MODE": "OFF", "MUTEPV_MODE": "OFF", "LOVKPV_MODE": "OFF", "ANTI_SPAM": "ON",
-    "REPEAT_ALL": "OFF", "REACTION_ALL": "OFF", "POKER_ALL": "OFF",
-    "ANTIFORWARD_MODE": "OFF", "ANTIEDIT_MODE": "OFF", "AUTODELETE_MODE": "OFF", "AUTOEDIT_MODE": "OFF",
-    "SMEDIT_MODE": "OFF", "DELENEMY_MSGS": "OFF", "READALL_MODE": "OFF", "READMENTION_MODE": "OFF",
-    "READPV_MODE": "OFF", "READGP_MODE": "OFF", "READCH_MODE": "OFF",
-    "RMUSIC_MODE": "OFF", "AUTOTR_MODE": "OFF", "COMMENT_MODE": "OFF", "LOVE_MODE": "OFF", "ALARM_MODE": "OFF",
-    "WELCOME_MODE": "OFF", "GOODBY_MODE": "OFF", "AUTOJOIN_MODE": "OFF", "AUTOLEAVE_MODE": "OFF",
-    "CHSIGN_MODE": "OFF", "ANTISPAMPV_MODE": "OFF", "ANTISPAMPVWARN_MODE": "OFF",
-    "COPYACTION_MODE": "OFF", "ACTION_MODE": "OFF",
-}
-
-LIST_DEFAULTS = {
-    "SELFCHATS": [], "REPEAT_CHATS": [], "REACTION_CHATS": [], "POKER_CHATS": [],
-    "READ_CHATS": [], "COPYACTION_CHATS": [], "ACTION_CHATS": [],
-}
-
-# ============================================================================
-# CATEGORY KEYS - Organization of settings by category
-# ============================================================================
-CATEGORY_KEYS = {
-    "profile": ("", ["NAME_MODE", "BIO_MODE", "RANDPROF_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
-    "activity": ("", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
-    "security": ("", ["ANTI_SPAM", "ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]),
-    "automation": ("", ["REPEAT_ALL", "REACTION_ALL", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
-    "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
-}
-
-PANEL_DECO, PANEL_LINE = "·", "─────────────────────"
-ICON_ON, ICON_OFF = "✔", "✖"
-
-MODE_NAMES = {}
-MODE_ICONS = {
-    "ANTI": "", "MUTE": "", "LOCK": "", "READ": "", "AUTO": "",
-    "QUICK": "", "TIME": "", "TIMER": "", "LOVE": "", "REACTION": "",
-    "EDIT": "", "REPEAT": "", "POKER": "", "FILTER": "", "WELCOME": "",
-    "GOODBY": "", "ACTION": "", "SIGN": "", "RANDPROF": "", "BIO": "", "NAME": "",
-}
-
-# ============================================================================
-# PRESETS - Pre-configured settings bundles
-# ============================================================================
-PRESETS = {
-    "focus": {"SELFALL": "ON", "ANTI_SPAM": "ON", "READMENTION_MODE": "ON", "ONLINE    "ONLINE_MODE": "OFF", "WELCOME_MODE": "OFF", "REPEAT_ALL": "OFF",
-              "REACTION_ALL": "OFF", "POKER_ALL": "OFF", "RMUSIC_MODE": "OFF",
-              "ALARM_MODE": "OFF", "QUICK_MODE": "ON"},
-    "privacy": {"SELFALL": "ON", "ANTI_SPAM": "ON", "ANTIFORWARD_MODE": "ON", "ANTIEDIT_MODE": "ON",
-                "ANTISPAMPV_MODE": "ON", "ANTISPAMPVWARN_MODE": "ON", "DELENEMY_MSGS": "ON",
-                "MUTEPV_MODE": "ON", "ONLINE_MODE": "OFF", "READALL_MODE": "OFF"},
-    "social": {"SELFALL": "ON", "QUICK_MODE": "ON", "REACTION_ALL": "ON", "WELCOME_MODE": "ON",
-               "GOODBY_MODE": "ON", "LOVE_MODE": "ON", "RMUSIC_MODE": "ON", "ONLINE_MODE": "ON",
-               "ANTI_SPAM": "ON"},
-    "minimal": {key: ("ON" if key in ("SELFALL", "QUICK_MODE", "ANTI_SPAM") else "OFF") for key in BASE_BOOL_DEFAULTS},
-}
-
-# ============================================================================
-# MODE_INFO - Descriptions for each mode/setting
-# ============================================================================
-MODE_INFO = {
-    "SELFALL": "Self commands work in every chat.",
-    "ONLINE_MODE": "Keeps your account showing as online.",
-    "QUICK_MODE": "Quick replies and shortcuts react to your triggers.",
-    "NAME_MODE": "Your profile name updates with the time on a schedule.",
-    "BIO_MODE": "Your bio updates with the time on a schedule.",
-    "RANDPROF_MODE": "Your profile photo and name change randomly.",
-    "SIMILAR_MODE": "Your name and photo mimic another user.",
-    "AUTO_MODE": "Automatic replies are sent to incoming messages.",
-    "SIGN_MODE": "A signature is added to every message you send.",
-    "EMOJI_MODE": "Emojis in your messages are converted automatically.",
-    "MEDIAPV_MODE": "Media from private chats is saved for you.",
-    "TIMER_MODE": "Self-destructing media is saved before it disappears.",
-    "MUTEPV_MODE": "Private chats from selected users stay silent.",
-    "LOVKPV_MODE": "Private chats are locked to the allowed users.",
-    "ANTI_SPAM": "Flooding in your chats is detected and stopped.",
-    "REPEAT_ALL": "Your messages are repeated back in chosen chats.",
-    "REACTION_ALL": "Reactions are added to incoming messages.",
-    "POKER_ALL": "Poker replies are sent in chosen chats.",
-    "ANTIFORWARD_MODE": "Forwarded messages are blocked or reported.",
-    "ANTIEDIT_MODE": "Edited messages are recorded and shown to you.",
-    "AUTODELETE_MODE": "Your sent messages delete themselves after a delay.",
-    "AUTOEDIT_MODE": "Your messages are edited automatically as you send them.",
-    "SMEDIT_MODE": "Smart edit tidies your text while you send it.",
-    "DELENEMY_MSGS": "Messages from enemies are removed on sight.",
-    "READALL_MODE": "All incoming messages are marked as read.",
-    "READMENTION_MODE": "Mentions are marked as read.",
-    "READPV_MODE": "Private messages are marked as read.",
-    "READGP_MODE": "Group messages are marked as read.",
-    "READCH_MODE": "Channel posts are marked as read.",
-    "RMUSIC_MODE": "A random music track is shared on schedule.",
-    "AUTOTR_MODE": "Your messages are translated automatically.",
-    "COMMENT_MODE": "A comment is posted under new channel posts.",
-    "LOVE_MODE": "Love messages are sent on schedule.",
-    "ALARM_MODE": "Alarms ring at the times you set.",
-    "WELCOME_MODE": "New members get a welcome message.",
-    "GOODBY_MODE": "Members who leave get a goodbye message.",
-    "AUTOJOIN_MODE": "You join links you receive automatically.",
-    "AUTOLEAVE_MODE": "You leave chats automatically when conditions match.",
-    "CHSIGN_MODE": "A signature is added to your channel posts.",
-    "ANTISPAMPV_MODE": "Spam in private chats is handled for you.",
-    "ANTISPAMPVWARN_MODE": "Spammers get a warning before action is taken.",
-    "COPYACTION_MODE": "Typing and other actions are copied from the chat.",
-    "ACTION_MODE": "A chat action is shown whenever you send messages.",
-    "TIME_FONT": "The clock in your name and bio uses this font.",
-    "EDIT_MODE": "Edited messages use this formatting.",
-    "ACTION_TYPE": "This is the action shown in chats.",
-    "ANTISPAMPV_TYPE": "This is how private spammers are handled.",
-}
+CHOICE_KEYS = tuple(CHOICES)
 
 
-def _describe(key, active):
-    base = key.replace("_CHATS", "_MODE") if key.endswith("_CHATS") else key
-    text = MODE_INFO.get(key) or MODE_INFO.get(base) or ""
-    if not text:
-        return ""
-    return text if active else "Turned off: " + text[0].lower() + text[1:]
-
-
-def _account(event):
-    return getattr(event, "user", None) or event.client
-
-
-def _db(event):
-    account = _account(event)
-    return getattr(account, "DB", None) or getattr(event.client, "DB", None)
-
-
-def _tx(key, **values):
-    text = STRINGS.get(key, key)
-    return text.format(**values) if values else text
-
-
-def _snapshot(event):
-    db = _db(event)
-    data = {key: db.get_key(key) for key in list(_defaults(event)) + list(LIST_DEFAULTS)
-            + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"]}
-    return {k: v for k, v in data.items() if v is not None}
-
-
-def _restore(event, data):
-    db = _db(event)
-    defaults = {**_defaults(event), **{k: list(v) for k, v in LIST_DEFAULTS.items()}}
-    for key in list(defaults) + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"]:
-        if key in data:
-            db.set_key(key, data[key])
-        elif key in defaults:
-            db.set_key(key, defaults[key])
-        else:
-            db.set_key(key, None)
-
-
-def _name(event, key):
-    return _tx("mode_" + key)
-
-
-def _icon(key):
-    for token, icon in MODE_ICONS.items():
-        if token in key:
-            return icon
-    return ""
-
-
-def _mention(event):
-    account = _account(event)
-    me = getattr(account, "me", None)
-    return client.functions.mention(me) if me else "—"
-
-
-def _onoff(event, enabled):
-    return "✔" if enabled else "✖"
-
-
-def _th():
-    from TNTSelf import panelthemes
-    return panelthemes
-
-
-def _fx(event, text):
-    return _th().fx(event, text)
-
-
-def _fmt_label(event, label, active):
-    return _th().fmt_label(event, label, active)
-
-
-def _divider(event):
-    return _th().divider(event)
-
-
-def _progress(enabled, total, length=10):
-    if total <= 0:
-        return "▱" * length
-    filled = max(0, min(length, round(enabled / total * length)))
-    return "▰" * filled + "▱" * (length - filled)
-
-
-def _defaults(event):
-    keys = dict(BASE_BOOL_DEFAULTS)
-    for key in getattr(client.functions, "PVFILTERS", []):
-        keys[key] = "OFF"
+# ------------------------------------------------------------------ model
+def _keys():
+    keys = list(BASE_BOOL_DEFAULTS)
+    keys += [k for k in getattr(client.functions, "PVFILTERS", []) if k not in keys]
     return keys
 
 
-def _counts(event):
-    db = _db(event)
-    enabled = disabled = 0
-    for key, default in _defaults(event).items():
-        value = (db.get_key(key) if db else None) or default
-        if value == "ON":
-            enabled += 1
-        else:
-            disabled += 1
-    return enabled, disabled
+def _label(key):
+    if key.startswith("FILTERPV_"):
+        return "Block private " + key.split("_", 1)[1].lower()
+    return V1.get("mode_" + key, key)
 
 
-def _category_stats(event):
-    db = _db(event)
-    return [(key, sum(1 for item in keys if ((db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF")) == "ON"), len(keys))
-            for key, (_, keys) in CATEGORY_KEYS.items()]
+def _about(key):
+    if key.startswith("FILTERPV_"):
+        return f"Private messages containing {key.split('_', 1)[1].lower()} are filtered."
+    return MODE_INFO.get(key, "")
 
 
-def _header(event, page):
-    return _th().header(event, page)
+def _db(app):
+    return app.DB
 
 
-def _button(event, label, data):
-    # Inline messages are sent by the helper bot; bind actions to their creator.
-    owner_id = int(getattr(event, "sender_id", 0) or 0)
-    return Button.inline(label, data=f"TP:{owner_id}:{data}")
+def _get(app, key):
+    return _db(app).get_key(key) or BASE_BOOL_DEFAULTS.get(key, "OFF")
 
 
-def _section(event, key):
+def _is_on(app, key):
+    return _get(app, key) == "ON"
+
+
+def _load(app, key, kind):
+    value = _db(app).get_key(key)
+    return value if isinstance(value, kind) else kind()
+
+
+def _apply(app, changes, why):
+    """Write several settings at once and record what really changed."""
+    db, done = _db(app), []
+    for key, value in changes.items():
+        old = db.get_key(key)
+        if old is None or old == "":
+            old = BASE_BOOL_DEFAULTS.get(key, "OFF") if key in _keys() else None
+        if str(old) == str(value):
+            continue
+        db.set_key(key, value)
+        done.append([key, old, value])
+    if done:
+        history = _load(app, HISTORY, list)
+        history.insert(0, {"t": int(time.time()), "why": why, "changes": done})
+        db.set_key(HISTORY, history[:25])
+    return len(done)
+
+
+def _undo(app, index=0):
+    history = _load(app, HISTORY, list)
+    if not 0 <= index < len(history):
+        return 0
+    entry = history.pop(index)
+    for key, old, _new in entry["changes"]:
+        _db(app).set_key(key, old)
+    _db(app).set_key(HISTORY, history)
+    return len(entry["changes"])
+
+
+def _switch(app, key, state, minutes=0):
+    """Turn a setting on/off; with ``minutes`` it goes back to the previous state later."""
+    timers = _load(app, TIMERS, dict)
+    previous = timers[key]["back"] if key in timers else _get(app, key)
+    timers.pop(key, None)
+    if minutes:
+        timers[key] = {"until": int(time.time()) + minutes * 60, "back": previous}
+    _db(app).set_key(TIMERS, timers)
+    _apply(app, {key: state}, f"{_label(key)} {state.lower()}" + (f" for {_span(minutes * 60)}" if minutes else ""))
+
+
+def _span(seconds):
+    seconds = max(0, int(seconds))
+    days, rest = divmod(seconds, 86400)
+    hours, rest = divmod(rest, 3600)
+    minutes = (rest + 59) // 60
+    if minutes == 60:
+        hours, minutes = hours + 1, 0
+    parts = [f"{days}d" if days else "", f"{hours}h" if hours else "", f"{minutes}m" if minutes else ""]
+    return " ".join(p for p in parts if p) or "0m"
+
+
+def _minutes(text):
+    match = re.fullmatch(r"(\d{1,4})([mhd])", text.strip().lower())
+    if not match:
+        return 0
+    return int(match.group(1)) * {"m": 1, "h": 60, "d": 1440}[match.group(2)]
+
+
+def _norm(text):
+    return re.sub(r"[^a-z0-9]", "", str(text).lower())
+
+
+def _find(query):
+    wanted = _norm(query)
+    if not wanted:
+        return []
+    keys = _keys()
+    exact = [k for k in keys if wanted in (_norm(_label(k)), _norm(k), _norm(k.replace("_MODE", "")))]
+    if exact:
+        return exact
+    found = [k for k in keys if wanted in _norm(_label(k)) or wanted in _norm(k)]
+    if found:
+        return found
+    words = [w for w in query.lower().split() if len(w) > 2]
+    return [k for k in keys if words and all(w in _about(k).lower() for w in words)]
+
+
+def _add_rule(app, key, start, end):
+    rules = [r for r in _load(app, RULES, list) if not (r["key"] == key and r["on"] == start and r["off"] == end)]
+    rules.append({"key": key, "on": start, "off": end})
+    _db(app).set_key(RULES, rules[-20:])
+    now = datetime.now(TZ).strftime("%H:%M")
+    inside = start <= now < end if start < end else (now >= start or now < end)
+    _switch(app, key, "ON" if inside else "OFF")
+
+
+def _warnings(app):
+    notes = []
+    if _is_on(app, "READALL_MODE") and any(_is_on(app, k) for k in ("READPV_MODE", "READGP_MODE", "READCH_MODE", "READMENTION_MODE")):
+        notes.append("'Mark all read' already covers the other read switches.")
+    if _is_on(app, "ANTISPAMPVWARN_MODE") and not _is_on(app, "ANTISPAMPV_MODE"):
+        notes.append("Anti-spam warning does nothing while anti-spam private is off.")
+    if _is_on(app, "AUTOEDIT_MODE") and _is_on(app, "SMEDIT_MODE"):
+        notes.append("Auto edit and Smart edit both rewrite your messages.")
+    if _is_on(app, "NAME_MODE") and _is_on(app, "RANDPROF_MODE"):
+        notes.append("Name clock and Random profile both change your name.")
+    if _is_on(app, "SIMILAR_MODE") and (_is_on(app, "NAME_MODE") or _is_on(app, "BIO_MODE")):
+        notes.append("Similar mode can be overwritten by the name/bio clock.")
+    if _is_on(app, "AUTOJOIN_MODE") and _is_on(app, "AUTOLEAVE_MODE"):
+        notes.append("Auto join and Auto leave are both on.")
+    return notes
+
+
+def _scenes(app):
+    """Built-in scenes first, then the user's own. Each is (name, changes, own)."""
+    items = [(name.title(), changes, False) for name, changes in PRESETS.items()]
+    items += [(name, changes, True) for name, changes in _load(app, SCENES, dict).items()]
+    return items
+
+
+def _diff(app, changes):
+    return [(k, v) for k, v in changes.items() if k in _keys() and _get(app, k) != v]
+
+
+def _save_scene(app, name):
+    scenes = _load(app, SCENES, dict)
+    scenes[name[:24]] = {key: _get(app, key) for key in _keys()}
+    _db(app).set_key(SCENES, scenes)
+
+
+# ------------------------------------------------------------------ views
+# Every view returns (text, rows). ``o`` is the owner id, ``c`` the chat id (0 = unknown).
+def _btn(o, c, label, *parts, style="primary"):
+    return Button.inline(label, data=":".join(["TP", str(o), "P2", str(c), *map(str, parts)]), style=style)
+
+
+def _grid(buttons, width=2):
+    return [buttons[i:i + width] for i in range(0, len(buttons), width)]
+
+
+def _home_row(o, c):
+    return [_btn(o, c, "Dashboard", "home", style="success"), _btn(o, c, "Close", "close", style="danger")]
+
+
+def view_home(app, o, c):
+    timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
+    keys = _keys()
+    active = [k for k in keys if _is_on(app, k)]
+    lines = ["**AUTOMATION CENTRE**", f"`{datetime.now(TZ):%H:%M}`  ·  {len(active)} of {len(keys)} running", ""]
+    lines.append("**Running now**")
+    for key in active[:14]:
+        tail = f"  ⏳ {_span(timers[key]['until'] - time.time())} left" if key in timers else ""
+        lines.append(f"🟢 {_label(key)}{tail}")
+    if len(active) > 14:
+        lines.append(f"…and {len(active) - 14} more")
+    if not active:
+        lines.append("Nothing. Your account is quiet.")
+    paused = [(k, t) for k, t in timers.items() if not _is_on(app, k)]
+    if paused:
+        lines += ["", "**Paused for a while**"]
+        lines += [f"⏸ {_label(k)} back in {_span(t['until'] - time.time())}" for k, t in paused[:6]]
+    if rules:
+        lines += ["", f"**Daily windows:** {len(rules)}"]
+    warnings = _warnings(app)
+    if warnings:
+        lines += ["", "**Needs attention**"] + [f"⚠️ {w}" for w in warnings]
+    lines += ["", "Tap a running item to manage it, or search for any setting."]
+
+    rows = _grid([_btn(o, c, f"🟢 {_label(k)}", "card", keys.index(k), style="success") for k in active[:8]])
+    rows.append([Button.switch_inline("🔎 Find any setting", query="P2F ", same_peer=True)])
+    rows.append([_btn(o, c, "🎬 Scenes", "scenes"), _btn(o, c, "⏰ Schedule", "sched")])
+    rows.append([_btn(o, c, "🕘 Timeline", "hist"), _btn(o, c, "💬 This chat", "chat")])
+    rows.append([_btn(o, c, "🎛 Styles", "styles"), _btn(o, c, "🗺 All areas", "areas")])
+    rows.append([_btn(o, c, "⟳ Refresh", "home"), _btn(o, c, "Close", "close", style="danger")])
+    return "\n".join(lines), rows
+
+
+def view_card(app, o, c, index):
+    keys = _keys()
+    key = keys[index]
+    on = _is_on(app, key)
+    timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
+    lines = [f"**{_label(key).upper()}**", "🟢 Running" if on else "⚪ Stopped", "", _about(key)]
+    if key in timers:
+        lines += ["", f"⏳ Goes back to **{timers[key]['back']}** in {_span(timers[key]['until'] - time.time())}"]
+    own = [r for r in rules if r["key"] == key]
+    if own:
+        lines += ["", "**Daily windows**"] + [f"• on from {r['on']} to {r['off']}" for r in own]
+    last = next((h for h in _load(app, HISTORY, list) if any(ch[0] == key for ch in h["changes"])), None)
+    if last:
+        lines += ["", f"Last change: {datetime.fromtimestamp(last['t'], TZ):%d %b %H:%M} ({last['why']})"]
+    word = _label(key).lower()
+    lines += ["", f"Quick command: `{client.CMD}Panel2 {'off' if on else 'on'} {word} 1h`"]
+
+    target = "OFF" if on else "ON"
+    rows = [[_btn(o, c, "■ Stop" if on else "▶ Start", "set", index, target, 0, style="danger" if on else "success")]]
+    rows.append([_btn(o, c, f"{'Pause' if on else 'Run'} {_span(m * 60)}", "set", index, target, m) for m in DURATIONS[:2]])
+    rows.append([_btn(o, c, f"{'Pause' if on else 'Run'} {_span(m * 60)}", "set", index, target, m) for m in DURATIONS[2:]])
+    rows.append([_btn(o, c, f"⏰ {name}", "win", index, i) for i, (name, _s, _e) in enumerate(WINDOWS)])
+    if own:
+        rows.append([_btn(o, c, "Remove its windows", "unwin", index, style="danger")])
+    if key in timers:
+        rows.append([_btn(o, c, "Keep current state (cancel timer)", "keep", index)])
+    rows.append(_home_row(o, c))
+    return "\n".join(lines), rows
+
+
+def view_areas(app, o, c):
+    lines = ["**ALL AREAS**", ""]
     rows = []
-    if getattr(event, "_panel_secs", 0):
-        rows.append(_divider(event))
-    event._panel_secs = getattr(event, "_panel_secs", 0) + 1
-    rows.append([_button(event, _th().fmt_section(event, _tx(key)), "Empty")])
-    return rows
+    areas = _areas()
+    for i, (name, keys) in enumerate(areas):
+        running = sum(_is_on(app, k) for k in keys)
+        lines.append(f"**{name}**  {'●' * running}{'○' * (len(keys) - running)}")
+        rows.append(_btn(o, c, f"{name} {running}/{len(keys)}", "area", i))
+    return "\n".join(lines), _grid(rows) + [_home_row(o, c)]
 
 
-def _mode_button(event, key, value_type="Turn", value=None, default="OFF", show=None):
-    db = _db(event)
-    current = db.get_key(key) if db else None
-    current = default if current is None else current
-    label = show or _name(event, key)
-    if value_type == "Turn":
-        target = "OFF" if current == "ON" else "ON"
-        active = current == "ON"
-        action = "Turn"
-    elif value_type == "Mode":
-        active = str(current) == str(value)
-        target = value
-        action = "Mode"
-    elif value_type == "ModeDel":
-        active = str(current) == str(value)
-        target = value
-        action = "ModeDel"
+def _areas():
+    areas = [(name.title(), list(keys)) for name, (_icon, keys) in CATEGORY_KEYS.items()]
+    filters_ = [k for k in _keys() if k.startswith("FILTERPV_")]
+    if filters_:
+        areas.append(("Filters", filters_))
+    return areas
+
+
+def view_area(app, o, c, index):
+    name, members = _areas()[index]
+    keys = _keys()
+    lines = [f"**{name.upper()}**", ""]
+    lines += [f"{'🟢' if _is_on(app, k) else '⚪'} **{_label(k)}**: {_about(k)}" for k in members]
+    lines += ["", "Open a setting to control it."]
+    rows = _grid([_btn(o, c, f"{'🟢' if _is_on(app, k) else '⚪'} {_label(k)}", "card", keys.index(k),
+                       style="success" if _is_on(app, k) else "default") for k in members])
+    rows.append([_btn(o, c, "Stop everything here", "areaoff", index, style="danger")])
+    rows.append([_btn(o, c, "‹ Areas", "areas")])
+    rows.append(_home_row(o, c))
+    return "\n".join(lines)[:3900], rows
+
+
+def view_scenes(app, o, c):
+    lines = ["**SCENES**", "A scene is a whole setup applied in one go.", ""]
+    rows = []
+    for i, (name, changes, own) in enumerate(_scenes(app)):
+        count = len(_diff(app, changes))
+        lines.append(f"{'⭐' if own else '🎬'} **{name}**: " + ("active now" if not count else f"{count} change(s)"))
+        rows.append(_btn(o, c, f"{'⭐' if own else '🎬'} {name}", "scene", i))
+    lines += ["", f"Name your own: `{client.CMD}Panel2 save Sleep`"]
+    rows = _grid(rows) + [[_btn(o, c, "＋ Save current setup", "snap", style="success")], _home_row(o, c)]
+    return "\n".join(lines), rows
+
+
+def view_scene(app, o, c, index):
+    name, changes, own = _scenes(app)[index]
+    diff = _diff(app, changes)
+    lines = [f"**SCENE: {name}**", ""]
+    if diff:
+        lines.append("Applying it will:")
+        lines += [f"{'▶ start' if v == 'ON' else '■ stop'} {_label(k)}" for k, v in diff[:30]]
+        if len(diff) > 30:
+            lines.append(f"…and {len(diff) - 30} more")
     else:
-        raise ValueError("Unsupported panel button type")
-    chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
-    page = getattr(event, "_panel_page", 1)
-    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{target}:{action}:{chatid}:{page}")
-
-
-def _chat_button(event, key, chatid, default=None, show=None):
-    db = _db(event)
-    chats = (db.get_key(key) if db else None) or default or []
-    try:
-        contains = int(chatid) in [int(x) for x in chats]
-    except (TypeError, ValueError):
-        contains = False
-    adding = not contains
-    active = adding if key == "SELFCHATS" else contains
-    label = show or _name(event, key)
-    target = "add" if adding else "del"
-    panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
-    panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{target}:Chat:{panel_chatid}:{panel_page}")
-
-
-def _chatmode_button(event, key, chatid, value, default=None, show=None):
-    db = _db(event)
-    chats = (db.get_key(key) if db else None) or default or {}
-    active = str(chats.get(int(chatid), "")) == str(value) if isinstance(chats, dict) else False
-    label = show or f"{_name(event, key)} · {value}"
-    panel_chatid = getattr(event, "_panel_chatid", getattr(event, "chat_id", 0))
-    panel_page = getattr(event, "_panel_page", 1)
-    return _button(event, _fmt_label(event, label, active), f"Set:{key}:{value}:ChatMode:{panel_chatid}:{panel_page}")
-
-
-_ACTIVE_COLS = {"n": None}
-
-
-def _chunks(items, size=2):
-    if size == 2 and _ACTIVE_COLS["n"]:
-        return _th().chunk(items, _ACTIVE_COLS["n"])
-    return [items[i:i + size] for i in range(0, len(items), size)]
-
-
-def _system_status(event):
-    lines = []
-    try:
-        from TNTSelf.functions.registry import REGISTRY
-        summary = REGISTRY.summary()
-    except Exception:
-        summary = None
-    try:
-        started = getattr(_account(event), "START_TIME", None) or getattr(client, "START_TIME", None)
-        uptime = client.functions.convert_time(time.time() - started) if started else "—"
-    except Exception:
-        uptime = "—"
-    try:
-        from pathlib import Path
-        version = (Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip()
-    except Exception:
-        version = "—"
-    lines.append(f"**{_tx('status_block')}**")
-    lines.append(f"{_tx('uptime')}: **{uptime}**")
-    lines.append(f"{_tx('version')}: **{version}**")
-    healthy = True
-    if summary:
-        lines.append(f"{_tx('plugins_loaded')}: **{summary['loaded']}/{summary['total']}**")
-        lines.append(f"{_tx('plugins_failed')}: **{summary['failed']}**")
-        lines.append(f"{_tx('dup_cmds')}: **{summary['duplicates']}**")
-        lines.append(f"{_tx('rt_errors')}: **{summary['runtime_errors']}**")
-        healthy = not summary["failed"] and not summary["runtime_errors"]
-    lines.append("")
-    lines.append((_tx("status_ok")) if healthy else (_tx("status_warn")))
-    return "\n".join(lines)
-
-
-def _build_page(event, chatid, page):
-    event._panel_chatid = int(chatid)
-    event._panel_page = int(page)
-    event._panel_secs = 0
+        lines.append("Your setup already matches this scene.")
     rows = []
-    if page == 1:
-        rows += _section(event, "self")
-        rows.append([_chat_button(event, "SELFCHATS", chatid, []), _mode_button(event, "SELFALL", default="ON")])
-        rows += _section(event, "profile")
-        rows += _chunks([_mode_button(event, key) for key in ("NAME_MODE", "BIO_MODE", "RANDPROF_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE")])
-        rows += _section(event, "activity")
-        rows += _chunks([_mode_button(event, key, default="ON" if key == "QUICK_MODE" else "OFF")        _mode_button(event, key, default="ON" if key == "QUICK_MODE" else "OFF") for key in ("ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE")])
-        rows += _section(event, "security")
-        rows.append([_mode_button(event, "ANTI_SPAM", default="ON")])
-    elif page == 2:
-        rows += _section(event, "automation")
-        for key in ("REPEAT", "REACTION", "POKER"):
-            rows.append([_chat_button(event, key + "_CHATS", chatid, []), _mode_button(event, key + "_ALL")])
-        rows += _section(event, "message_handling")
-        keys = ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]
-        controls = [_mode_button(event, key) for key in keys]
-        controls.insert(5, _chat_button(event, "READ_CHATS", chatid, []))
-        rows += _chunks(controls, 2)
-    elif page == 3:
-        rows += _section(event, "extra")
-        keys = ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]
-        rows += _chunks([_mode_button(event, key) for key in keys], 2)
-        rows += _section(event, "antispam_type")
-        rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", _tx("mute")),
-                     _mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Block", "Mute", _tx("block"))])
-    elif page == 4:
-        rows += _section(event, "time_font")
-        now = datetime.now().strftime("%H:%M")
-        options = [("random", _tx("random_font")), ("random2", _tx("random_font2"))]
-        for font in getattr(client.functions, "FONTS", []):
-            options.append((font, client.functions.create_font(now, font)))
-        font_buttons = [_mode_button(event, "TIME_FONT", "Mode", value, 1, label) for value, label in options]
-        width = _th().font_columns(event)
-        rows += [font_buttons[i:i + width] for i in range(0, len(font_buttons), width)]
-    elif page == 5:
-        rows += _section(event, "edit_style")
-        rows += _chunks([_mode_button(event, "EDIT_MODE", "ModeDel", value, "", value.title()) for value in getattr(client.functions, "EDITS", {})], 2)
-    elif page == 6:
-        rows += _section(event, "action_targets")
-        rows.append([_chat_button(event, "COPYACTION_CHATS", chatid, [], _tx("copy_action")),
-                     _mode_button(event, "COPYACTION_MODE", default="OFF", show=_tx("copy_action_all"))])
-        rows.append([_chat_button(event, "ACTION_CHATS", chatid, [], _tx("send_action")),
-                     _mode_button(event, "ACTION_MODE", default="OFF", show=_tx("send_action_all"))])
-        rows += _section(event, "action_type")
-        actions = getattr(client.functions, "ACTIONS", [])
-        rows += _chunks([_mode_button(event, "ACTION_TYPE", "Mode", action, "random", action.replace("record-", "Rec ").title()) for action in actions], 3)
-    elif page == 7:
-        rows += _section(event, "filters")
-        filters = getattr(client.functions, "PVFILTERS", [])
-        rows += _chunks([_mode_button(event, key, default="OFF", show=key.split("_")[-1].title()) for key in filters], 2)
-    elif page == 8:
-        rows += _section(event, "dashboard")
-        for key in CATEGORY_KEYS:
-            title = _tx("category_" + key)
-            rows.append([_button(event, f"✔ │ {_tx('bulk_enable')} {title}", f"Bulk:{key}:ON:{chatid}:8"),
-                         _button(event, f"✖ │ {_tx('bulk_disable')} {title}", f"Bulk:{key}:OFF:{chatid}:8")])
-        rows.append([_button(event, _tx("refresh"), f"Page:{chatid}:8")])
-    elif page == 10:
-        rows += _section(event, "themes")
-        rows += _th().themes_rows(event, chatid)
-    elif page == 9:
-        rows += _section(event, "presets")
-        rows += _chunks([_button(event, _tx("preset_" + name), f"Preset:{name}:{chatid}:9") for name in PRESETS], 2)
-        rows += _section(event, "snapshots")
-        rows.append([_button(event, _tx("snap_save"), f"Snap:save:{chatid}:9"),
-                     _button(event, _tx("snap_restore"), f"Snap:restore:{chatid}:9")])
-        rows.append([_button(event, _tx("snap_undo"), f"Snap:undo:{chatid}:9")])
-        rows += _section(event, "backup")
-        rows.append([_button(event, _tx("view_config"), f"ViewConfig:{chatid}:9"),
-                     _button(event, _tx("export_config"), f"ExportConfig:{chatid}:9")])
-        rows.append([_button(event, _tx("reset_all"), f"ResetAsk:{chatid}:9")])
-    return rows
+    if diff:
+        rows.append([_btn(o, c, f"Apply {len(diff)} change(s)", "run", index, style="success")])
+    if own:
+        rows.append([_btn(o, c, "Delete scene", "drop", index, style="danger")])
+    rows.append([_btn(o, c, "‹ Scenes", "scenes")])
+    rows.append(_home_row(o, c))
+    return "\n".join(lines), rows
 
 
-def _home_buttons(event, chatid):
-    return _th().home_buttons(event, chatid)
+def view_sched(app, o, c):
+    timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
+    lines = ["**SCHEDULE**", f"Time zone: {TZ.key}", "", "**Countdowns**"]
+    lines += [f"⏳ {_label(k)} → {t['back']} in {_span(t['until'] - time.time())}" for k, t in timers.items()] or ["None"]
+    lines += ["", "**Daily windows**"]
+    lines += [f"{i}. {_label(r['key'])}: {r['on']} to {r['off']}" for i, r in enumerate(rules, 1)] or ["None"]
+    lines += ["", f"Custom window: `{client.CMD}Panel2 window 01:00-08:30 anti spam`"]
+    rows = _grid([_btn(o, c, f"✕ window {i + 1}", "delwin", i, style="danger") for i in range(len(rules))], 3)
+    rows.append(_home_row(o, c))
+    return "\n".join(lines)[:3900], rows
 
 
-def _nav(event, chatid, page):
-    return _th().nav(event, chatid, page)
+def view_hist(app, o, c):
+    history = _load(app, HISTORY, list)
+    lines = ["**TIMELINE**", ""]
+    rows = []
+    for i, entry in enumerate(history[:8]):
+        lines.append(f"**{i + 1}.** `{datetime.fromtimestamp(entry['t'], TZ):%d/%m %H:%M}` {entry['why']}")
+        for key, old, new in entry["changes"][:4]:
+            label = CHOICES[key][0] if key in CHOICES else _label(key)
+            lines.append(f"      {label}: {old if old not in (None, '') else '-'} → {new if new not in (None, '') else '-'}")
+        rows.append(_btn(o, c, f"↩ Undo {i + 1}", "undo", i))
+    if not history:
+        lines.append("No changes yet.")
+    return "\n".join(lines)[:3900], _grid(rows, 4) + [_home_row(o, c)]
 
 
-def _label_style(event, label, data):
-    """Green for ON toggles, red for OFF toggles and Close, blue for everything else."""
-    data = str(data or "")
-    if "Empty" in data:
-        return "default"
-    if "Close" in data:
-        return "danger"
-    if ":Set:" in data or ":Chat:" in data:
-        try:
-            th = _th().theme(event)
-            on, off = th["on"], th["off"]
-        except Exception:
-            return "primary"
-        if label.startswith(off) or label.endswith(off) or label.strip().endswith(off):
-            return "danger"
-        if label.startswith(on) or label.endswith(on):
-            return "success"
-    return "primary"
+def _in_chat(app, key, chat):
+    return chat in [int(x) for x in _load(app, key, list)]
 
 
-def _inline_only(rows, event=None):
-    """Rebuild every keyboard item as an inline button to prevent mixed markup."""
-    normalized = []
-    for row in rows or []:
-        if not isinstance(row, (list, tuple)):
-            row = [row]
-        clean_row = []
-        for item in row:
-            raw = item[0] if isinstance(item, tuple) and item else item
-            label = getattr(raw, "text", None)
-            data = getattr(raw, "callback_data", None)
-            if label is None:
-                continue
-            if data is None and getattr(raw, "url", None):
-                clean_row.append(raw)
-                continue
-            if event is not None:
-                label = _fx(event, label)
-            clean_row.append(Button.inline(str(label), data=data if data is not None else b"Empty",
-                                           style=_label_style(event, str(label), data)))
-        if clean_row:
-            normalized.append(clean_row)
-    return normalized
+def view_chat(app, o, c):
+    if not c:
+        return (f"**THIS CHAT**\n\nSend `{client.CMD}Panel2` inside the chat you want to set up.", [_home_row(o, c)])
+    lines = ["**THIS CHAT**", f"`{c}`", ""]
+    rows = []
+    for i, (key, label) in enumerate(PER_CHAT):
+        listed = _in_chat(app, key, c)
+        on = not listed if key == "SELFCHATS" else listed
+        lines.append(f"{'🟢' if on else '⚪'} {label}")
+        rows.append(_btn(o, c, f"{'🟢' if on else '⚪'} {label}", "chatset", i, style="success" if on else "default"))
+    return "\n".join(lines), _grid(rows) + [_home_row(o, c)]
 
 
-def _buttons(event, chatid, page):
-    _ACTIVE_COLS["n"] = _th().layout(event)
+def _options(key):
+    f = client.functions
+    if key == "TIME_FONT":
+        now = datetime.now(TZ).strftime("%H:%M")
+        return [("random", "Random"), ("random2", "Mixed")] + [(str(n), f.create_font(now, n)) for n in getattr(f, "FONTS", {})]
+    if key == "EDIT_MODE":
+        return [("", "Off")] + [(name, name) for name in getattr(f, "EDITS", {})]
+    if key == "ACTION_TYPE":
+        return [(a, a.replace("record-", "rec ").title()) for a in getattr(f, "ACTIONS", [])]
+    return [("Mute", "Mute"), ("Block", "Block")]
+
+
+def _choice(app, key):
+    value = app.DB.get_key(key)
+    return CHOICES[key][1] if value is None or value == "" else value
+
+
+def view_styles(app, o, c):
+    lines = ["**STYLES**", "How things look and behave when they run.", ""]
+    rows = []
+    for i, key in enumerate(CHOICE_KEYS):
+        shown = dict(_options(key)).get(str(_choice(app, key)), _choice(app, key)) or "Off"
+        lines.append(f"**{CHOICES[key][0]}:** {shown}")
+        rows.append(_btn(o, c, CHOICES[key][0], "style", i))
+    return "\n".join(lines), _grid(rows) + [_home_row(o, c)]
+
+
+def view_style(app, o, c, index):
+    key = CHOICE_KEYS[index]
+    current = str(_choice(app, key))
+    buttons = [_btn(o, c, ("● " if value == current else "") + label, "pick", index, n,
+                    style="success" if value == current else "default")
+               for n, (value, label) in enumerate(_options(key))]
+    rows = _grid(buttons, 3) + [[_btn(o, c, "‹ Styles", "styles")], _home_row(o, c)]
+    return f"**{CHOICES[key][0].upper()}**\n\n{MODE_INFO.get(key, '')}", rows
+
+
+# ------------------------------------------------------------------ callbacks
+def _perform(app, c, action, args):
+    """Run a button action and return (view function, view args, toast)."""
+    keys = _keys()
+    nums = [int(a) if re.fullmatch(r"\d+", a) else a for a in args]
+    if action == "home":
+        return view_home, (), ""
+    if action == "card":
+        return view_card, (nums[0],), ""
+    if action == "set":
+        index, state, minutes = nums
+        _switch(app, keys[index], state, minutes)
+        return view_card, (index,), "Done"
+    if action == "keep":
+        timers = _load(app, TIMERS, dict)
+        timers.pop(keys[nums[0]], None)
+        app.DB.set_key(TIMERS, timers)
+        return view_card, (nums[0],), "Timer cancelled"
+    if action == "win":
+        _name, start, end = WINDOWS[nums[1]]
+        _add_rule(app, keys[nums[0]], start, end)
+        return view_card, (nums[0],), f"Daily window {start}-{end} added"
+    if action == "unwin":
+        app.DB.set_key(RULES, [r for r in _load(app, RULES, list) if r["key"] != keys[nums[0]]])
+        return view_card, (nums[0],), "Windows removed"
+    if action == "delwin":
+        rules = _load(app, RULES, list)
+        if nums[0] < len(rules):
+            rules.pop(nums[0])
+            app.DB.set_key(RULES, rules)
+        return view_sched, (), "Removed"
+    if action == "areas":
+        return view_areas, (), ""
+    if action == "area":
+        return view_area, (nums[0],), ""
+    if action == "areaoff":
+        name, members = _areas()[nums[0]]
+        count = _apply(app, {k: "OFF" for k in members}, f"stopped all in {name}")
+        return view_area, (nums[0],), f"{count} stopped"
+    if action == "scenes":
+        return view_scenes, (), ""
+    if action == "scene":
+        return view_scene, (nums[0],), ""
+    if action == "run":
+        name, changes, _own = _scenes(app)[nums[0]]
+        count = _apply(app, dict(_diff(app, changes)), f"scene {name}")
+        return view_home, (), f"{name}: {count} change(s)"
+    if action == "drop":
+        name, _changes, own = _scenes(app)[nums[0]]
+        if own:
+            scenes = _load(app, SCENES, dict)
+            scenes.pop(name, None)
+            app.DB.set_key(SCENES, scenes)
+        return view_scenes, (), "Deleted"
+    if action == "snap":
+        name = f"My scene {len(_load(app, SCENES, dict)) + 1}"
+        _save_scene(app, name)
+        return view_scenes, (), f"Saved as {name}"
+    if action == "sched":
+        return view_sched, (), ""
+    if action == "hist":
+        return view_hist, (), ""
+    if action == "undo":
+        return view_hist, (), f"Reverted {_undo(app, nums[0])} change(s)"
+    if action == "chat":
+        return view_chat, (), ""
+    if action == "chatset":
+        key, label = PER_CHAT[nums[0]]
+        chats = [int(x) for x in _load(app, key, list)]
+        chats = [x for x in chats if x != c] if c in chats else chats + [c]
+        app.DB.set_key(key, chats)
+        return view_chat, (), f"Updated: {label}"
+    if action == "styles":
+        return view_styles, (), ""
+    if action == "style":
+        return view_style, (nums[0],), ""
+    if action == "pick":
+        key = CHOICE_KEYS[nums[0]]
+        value = _options(key)[nums[1]][0]
+        _apply(app, {key: value}, f"{CHOICES[key][0]} changed")
+        return view_style, (nums[0],), "Saved"
+    return view_home, (), ""
+
+
+@client.Callback(data=r"^TP:(\d+):P2:(-?\d+):([a-z]+)((?::[A-Za-z0-9]+)*)$")
+async def panel2_callback(event):
+    owner, chat = int(event.data_match.group(1)), int(event.data_match.group(2))
+    action = str(event.data_match.group(3))
+    args = [a for a in str(event.data_match.group(4)).split(":") if a]
+    if action == "close":
+        return await event.edit(f"Automation centre closed. Send {client.CMD}Panel2 to reopen it.")
+    app = event.user
     try:
-        rows = _home_buttons(event, chatid) if page == 0 else _build_page(event, chatid, page) + _nav(event, chatid, page)
-    finally:
-        _ACTIVE_COLS["n"] = None
-    rows.append([_button(event, _th().close_label(event), "ClosePanel")])
-    return _inline_only(rows, event)
+        view, params, toast = _perform(app, chat, action, args)
+        text, rows = view(app, owner, chat, *params)
+    except (IndexError, ValueError):
+        return await event.answer("This button is out of date. Open the panel again.", alert=True)
+    if toast:
+        await event.answer(toast)
+    await event.edit(text, buttons=rows)
 
 
-def _render(event, page):
-    return _th().render_text(event, page)
+@client.Inline(pattern=r"^P2:(-?\d+):(-?\d+)$")
+async def panel2_inline(event):
+    chat, index = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
+    app, owner = event.user, event.sender_id
+    if 0 <= index < len(_keys()):
+        text, rows = view_card(app, owner, chat, index)
+    else:
+        text, rows = view_home(app, owner, chat)
+    await event.answer([event.builder.article("Automation centre", text=text, buttons=rows)], cache_time=0)
 
 
-@client.Command(command="Panel2")
-async def panel(event):
-    await event.edit(_tx("wait"))
+@client.Inline(pattern=r"^P2F(?:\s+(.*))?$")
+async def panel2_search(event):
+    query = (event.pattern_match.group(1) or "").strip()
+    app, owner, keys = event.user, event.sender_id, _keys()
+    matches = _find(query) if query else sorted(keys, key=lambda k: not _is_on(app, k))
+    results = []
+    for key in matches[:25]:
+        text, rows = view_card(app, owner, 0, keys.index(key))
+        results.append(event.builder.article(f"{'🟢' if _is_on(app, key) else '⚪'} {_label(key)}",
+                                             text=text, buttons=rows, description=_about(key)[:90]))
+    if not results:
+        results.append(event.builder.article("No setting matches", text="No setting matches that search."))
+    await event.answer(results, cache_time=0)
+
+
+# ------------------------------------------------------------------ command
+def _command_text(app, query):
+    """Handle the text form of the panel. Returns a reply, or None to open the UI."""
+    word, _, rest = query.partition(" ")
+    word, rest = word.lower(), rest.strip()
+    if word in ("on", "off") and rest:
+        name, _, tail = rest.rpartition(" ")
+        minutes = _minutes(tail) if name else 0
+        found = _find(name if minutes else rest)
+        if len(found) != 1:
+            return _ambiguous(rest, found)
+        _switch(app, found[0], word.upper(), minutes)
+        return f"**{_label(found[0])}** is now **{word.upper()}**" + (f" for {_span(minutes * 60)}." if minutes else ".")
+    if word == "window" and rest:
+        match = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)\s+(.+)", rest)
+        if not match:
+            return f"Use: `{client.CMD}Panel2 window 23:00-07:00 <setting>`"
+        start = f"{int(match[1]):02d}:{match[2]}"
+        end = f"{int(match[3]):02d}:{match[4]}"
+        if start == end:
+            return "Start and end must differ."
+        found = _find(match[5])
+        if len(found) != 1:
+            return _ambiguous(match[5], found)
+        _add_rule(app, found[0], start, end)
+        return f"**{_label(found[0])}** will be on every day from **{start}** to **{end}**."
+    if word == "save" and rest:
+        _save_scene(app, rest)
+        return f"Scene **{rest[:24]}** saved."
+    if word in ("run", "drop") and rest:
+        match = next((s for s in _scenes(app) if _norm(s[0]) == _norm(rest)), None)
+        if not match:
+            return "Scenes: " + ", ".join(f"`{s[0]}`" for s in _scenes(app))
+        name, changes, own = match
+        if word == "run":
+            return f"Scene **{name}** applied: {_apply(app, dict(_diff(app, changes)), 'scene ' + name)} change(s)."
+        if not own:
+            return "Built-in scenes cannot be deleted."
+        scenes = _load(app, SCENES, dict)
+        scenes.pop(name, None)
+        app.DB.set_key(SCENES, scenes)
+        return f"Scene **{name}** deleted."
+    if word == "undo":
+        return f"Reverted {_undo(app)} change(s)."
+    return None
+
+
+def _ambiguous(query, found):
+    if not found:
+        return f"No setting matches `{query}`."
+    return "Which one? " + ", ".join(f"`{_label(k)}`" for k in found[:12])
+
+
+@client.Command(command=r"Panel2(?:\s+(.+))?")
+async def panel2(event):
+    query = (event.pattern_match.group(1) or "").strip()
+    app, index = event.client, -1
+    if query:
+        reply = _command_text(app, query)
+        if reply:
+            return await event.edit(reply)
+        found = _find(query)
+        if len(found) != 1:
+            return await event.edit(_ambiguous(query, found))
+        index = _keys().index(found[0])
+    await event.edit(client.STRINGS["wait"])
     try:
-        result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
-        if not result:
-            return await event.edit(_tx("inline_unavailable"))
+        result = await app.inline_query(client.bot.me.username, f"P2:{event.chat_id}:{index}")
         await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        await event.edit(_tx("open_failed") + "\n" + str(exc)[:180])
+        text = view_home(app, app.me.id, event.chat_id)[0] if index < 0 else view_card(app, app.me.id, 0, index)[0]
+        await event.edit(f"{text}\n\n⚠️ Buttons unavailable: {str(exc)[:120]}")
 
 
-@client.Command(command="PanelPv2")
-async def panelpv(event):
-    await event.edit(_tx("wait"))
-    try:
-        result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
-        if not result:
-            return await event.edit(_tx("inline_unavailable_short"))
-        await result[0].click(event.client.me.id)
-        await event.delete()
-    except Exception as exc:
-        await event.edit(_tx("saved_failed") + "\n" + str(exc)[:180])
+# ------------------------------------------------------------------ scheduler
+_FIRED = set()
 
 
-@client.Inline(pattern=r"Panel:(-?\d+):(\d+)")
-async def inlinepanel(event):
-    page = max(0, min(PAGES_COUNT, int(event.pattern_match.group(2))))
-    chatid = int(event.pattern_match.group(1))
-    await event.answer([event.builder.article("TNT SELF · Control Center", text=_render(event, page), buttons=_buttons(event, chatid, page))])
+async def panel2_tick():
+    now = datetime.now(TZ)
+    clock, stamp = now.strftime("%H:%M"), now.strftime("%Y%m%d%H%M")
+    for uid, app in list(client.clients.items()):
+        try:
+            timers = _load(app, TIMERS, dict)
+            expired = [k for k, t in timers.items() if t["until"] <= time.time()]
+            if expired:
+                changes = {k: timers.pop(k)["back"] for k in expired}
+                app.DB.set_key(TIMERS, timers)
+                _apply(app, changes, "timer finished")
+            for rule in _load(app, RULES, list):
+                for edge, state in (("on", "ON"), ("off", "OFF")):
+                    mark = (uid, rule["key"], edge, stamp)
+                    if rule[edge] == clock and mark not in _FIRED:
+                        _FIRED.add(mark)
+                        _apply(app, {rule["key"]: state}, f"daily window {rule['on']}-{rule['off']}")
+        except Exception:
+            client.LOGS.warning("Panel2 schedule failed for %s", uid, exc_info=True)
+    for mark in [m for m in _FIRED if m[3] != stamp]:
+        _FIRED.discard(mark)
 
 
-@client.Callback(data=r"^TP:(\d+):Page:(-?\d+):(\d+)$")
-async def panelpages(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    page = max(0, min(PAGES_COUNT, page))
-    await event.edit(text=_render(event, page), buttons=_buttons(event, chatid, page))
-
-
-@client.Callback(data=r"^TP:(\d+):Empty$")
-async def panel_empty(event):
-    await event.answer()
-
-
-@client.Callback(data=r"^TP:(\d+):Set:([^:]+):([^:]*):([^:]+):(-?\d+):(\d+)$")
-async def setpanel(event):
-    key, value, action, panel_chatid, panel_page = [event.data_match.group(i).decode("utf-8") for i in (2, 3, 4, 5, 6)]
-    panel_chatid, panel_page = int(panel_chatid), max(0, min(PAGES_COUNT, int(panel_page)))
-    allowed = set(_defaults(event)) | {
-        "SELFCHATS", "REPEAT_CHATS", "REACTION_CHATS", "POKER_CHATS", "READ_CHATS",
-        "COPYACTION_CHATS", "ACTION_CHATS", "TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE",
-    }
-    if key not in allowed:
-        return await event.answer(_tx("not_found"), alert=True)
-    db = _db(event)
-    if action == "Turn":
-        if value not in ("ON", "OFF"):
-            return await event.answer(_tx("invalid"), alert=True)
-        db.set_key(key, value)
-        on = value == "ON"
-        notice = _th().notice(event, f"**{_name(event, key)}** is now **{'ON' if on else 'OFF'}**", _describe(key, on), on)
-    elif action in ("Mode", "ModeDel"):
-        current = db.get_key(key)
-        new_value = None if action == "ModeDel" and str(current) == value else value
-        db.set_key(key, new_value)
-        notice = _th().notice(event, f"**{_name(event, key)}** is now set to **{new_value}**" if new_value
-                              else f"**{_name(event, key)}** was cleared", _describe(key, bool(new_value)), bool(new_value))
-    elif action == "Chat":
-        chats = db.get_key(key) or []
-        if not isinstance(chats, list):
-            chats = list(chats) if isinstance(chats, (tuple, set)) else []
-        chatid = panel_chatid
-        if value == "add" and chatid not in chats:
-            chats.append(chatid)
-        elif value == "del":
-            chats = [item for item in chats if int(item) != chatid]
-        else:
-            return await event.answer(_tx("invalid"), alert=True)
-        db.set_key(key, chats)
-        added = value == "add"
-        if key == "SELFCHATS":
-            notice = _th().notice(event, "**Self** is now **disabled** in this chat" if added else "**Self** is now **enabled** in this chat",
-                                  "Self commands " + ("will be ignored here." if added else "work here again."), not added)
-        else:
-            notice = _th().notice(event, f"**{_name(event, key)}** is now **{'ON' if added else 'OFF'}**",
-                                  _describe(key, added), added)
-    elif action == "ChatMode":
-        chats = db.get_key(key) or {}
-        if not isinstance(chats, dict):
-            chats = {}
-        chats[panel_chatid] = value
-        db.set_key(key, chats)
-        notice = _th().notice(event, f"**{_name(event, key)}** is now set to **{value}** in this chat", _describe(key, True), True)
-    else:
-        return await event.answer(_tx("invalid"), alert=True)
-    page = panel_page
-    await event.edit(text=(_fx(event, notice) + "\n\n" if notice else "") + _render(event, page), buttons=_buttons(event, panel_chatid, page))
-
-
-@client.Callback(data=r"^TP:(\d+):Bulk:([a-z]+):(ON|OFF):(-?\d+):(\d+)$")
-async def bulkaction(event):
-    category, state = event.data_match.group(2).decode("utf-8"), event.data_match.group(3).decode("utf-8")
-    panel_chatid, panel_page = int(event.data_match.group(4)), int(event.data_match.group(5))
-    if category not in CATEGORY_KEYS:
-        return await event.answer(_tx("invalid"), alert=True)
-    db = _db(event)
-    for key in CATEGORY_KEYS[category][1]:
-        db.set_key(key, state)
-    label = _tx("category_" + category)
-    notice = f"{_tx('enabled_all' if state == 'ON' else 'disabled_all')} {label}"
-    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
-
-
-@client.Callback(data=r"^TP:(\d+):ViewConfig:(-?\d+):(\d+)$")
-async def viewconfig(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    db = _db(event)
-    lines = [_tx("config_title"), ""]
-    for key, default in _defaults(event).items():
-        value = db.get_key(key)
-        lines.append(f"• {key}: {value if value is not None else default}")
-        lines.append(f"• {key}: {value if value is not None else default}")
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
-        value = db.get_key(key)
-        if value is not None:
-            lines.append(f"• {key}: {value}")
-    buttons = [[_button(event, _tx("back"), f"Page:{chatid}:{page}")]]
-    await event.edit(text=_fx(event, "\n".join(lines)[:3900]), buttons=_inline_only(buttons, event))
-
-
-@client.Callback(data=r"^TP:(\d+):ExportConfig:(-?\d+):(\d+)$")
-async def export_config(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    db = _db(event)
-    lines = [_tx("config_title"), ""]
-    for key, default in _defaults(event).items():
-        value = db.get_key(key)
-        lines.append(f"{key} = {value if value is not None else default}")
-        lines.append(f"{key} = {value if value is not None else default}")
-    for key in LIST_DEFAULTS:
-        value = db.get_key(key)
-        lines.append(f"{key} = {value if value is not None else []}")
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
-        value = db.get_key(key)
-        if value is not None:
-            lines.append(f"{key} = {value}")
-    await event.edit(text="CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
-                     buttons=_inline_only([[_button(event, _tx("back"), f"Page:{chatid}:{page}")]], event))
-
-
-@client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$async def resetconfirm(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    db = _db(event)
-    for key, default in _defaults(event).items():
-        db.set_key(key, default)
-    for key, default in LIST_DEFAULTS.items():
-        db.set_key(key, list(default))
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
-        db.set_key(key, None)
-    await event.edit(text=_fx(event, _tx("reset_done")) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
-
-
-@client.Callback(data=r"^TP:(\d+):ClosePanel$")
-async def closepanel(event):
-    await event.edit(text=_fx(event, _tx("closed")))
-
-
-@client.Callback(data=r"^TP:(\d+):Preset:([a-z]+):(-?\d+):(\d+)$")
-async def apply_preset(event):
-    name, chatid, page = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3)), int(event.data_match.group(4))
-    if name not in PRESETS:
-        return await event.answer(_tx("invalid"), alert=True)
-    db = _db(event)
-    db.set_key("PANEL_UNDO", _snapshot(event))
-    for key, value in PRESETS[name].items():
-        db.set_key(key, value)
-    notice = _tx("preset_applied", name=_tx("preset_" + name))
-    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
-
-
-@client.Callback(data=r"^TP:(\d+):Snap:(save|restore|undo):(-?\d+):(\d+)$")
-async def snapshots(event):
-    action, chatid, page = event.data_match.group(2).decode("utf-8"), int(event.data_match.group(3)), int(event.data_match.group(4))
-    db = _db(event)
-    if action == "save":
-        stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
-        data = _snapshot(event)
-        data["_time"] = stamp
-        db.set_key("PANEL_SNAPSHOT", data)
-        notice = _tx("snap_saved", time=stamp)
-    else:
-        source = db.get_key("PANEL_SNAPSHOT" if action == "restore" else "PANEL_UNDO")
-        if not isinstance(source, dict) or not source:
-            return await event.answer(_tx("snap_none"), alert=True)
-        if action == "restore":
-            db.set_key("PANEL_UNDO", _snapshot(event))
-        _restore(event, {k: v for k, v in source.items() if not k.startswith("_")})
-        notice = _tx("snap_restored" if action == "restore" else "snap_undone")
-    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
-
-
-@client.Command(command="PanelStatus")
-async def panel_status(event):
-    db = _db(event)
-    lines = ["**" + _tx("search_settings") + "**", ""]
-    total = 0
-    for key, (_, keys) in CATEGORY_KEYS.items():
-        active = [_name(event, item) for item in keys if ((db.get_key(item) if db else None) or BASE_BOOL_DEFAULTS.get(item, "OFF")) == "ON"]
-        total += len(active)
-        if active:
-            lines.append(f"**{_tx('category_' + key)}**\n   " + " · ".join(active))
-    lines.append("")
-    lines.append(f"{_progress(total, sum(len(k) for _, k in CATEGORY_KEYS.values()))}  **{total}**")
-    await event.edit("\n".join(lines)[:3900])
-
-
-@client.Command(command=r"PanelPreset\s+([A-Za-z]+)")
-async def panel_preset_cmd(event):
-    name = event.pattern_match.group(1).lower()
-    if name not in PRESETS:
-        return await event.edit(_tx("invalid") + ": " + " / ".join(PRESETS))
-    db = _db(event)
-    db.set_key("PANEL_UNDO", _snapshot(event))
-    for key, value in PRESETS[name].items():
-        db.set_key(key, value)
-    await event.edit(_tx("preset_applied", name=_tx("preset_" + name)))
-
-
-from TNTSelf import panelthemes  # noqa: E402,F401  registers the theme and font callbacks```
+client.scheduler.add_job(panel2_tick, "interval", seconds=30, id="panel2_tick", replace_existing=True)

@@ -72,6 +72,7 @@ MIGRATED_PLUGINS = [
     "Spector",
     "Quicks",
     "MainPanel",
+    "mainpanelv2",
     "MainManage",
     "Action",
     "Torob",
