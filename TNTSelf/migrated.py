@@ -225,4 +225,5 @@ MIGRATED_PLUGINS = [
     "Mistral",
     "Cohere",
     "Nvidia",
+    "SambaNova",
 ]
