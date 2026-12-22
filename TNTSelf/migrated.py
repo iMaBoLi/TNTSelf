@@ -39,7 +39,7 @@ MIGRATED_PLUGINS = [
     "CommonChats",
     "UserStatus",
     "UserMsgs",
-    "AiImage",
+    "Dream",
     "Searcher",
     "CleanMedias",
     "ChatInfo",
