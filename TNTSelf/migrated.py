@@ -222,4 +222,5 @@ MIGRATED_PLUGINS = [
     "Groq",
     "GroqSpeech",
     "OpenRouter",
+    "Mistral",
 ]
