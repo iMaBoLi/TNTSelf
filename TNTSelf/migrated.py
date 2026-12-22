@@ -220,4 +220,5 @@ MIGRATED_PLUGINS = [
     "HordeImage",
     "Mlvoca",
     "Groq",
+    "GroqSpeech",
 ]
