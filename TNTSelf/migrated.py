@@ -208,4 +208,5 @@ MIGRATED_PLUGINS = [
     "TranslateVoice",
     "Subtitle",
     "Dub",
+    "AiHub",
 ]

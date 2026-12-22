@@ -63,7 +63,7 @@ client.BACKFILES = config.BACKFILES
 client.REALM = config.REALM
 client.LOGS = LOGS
 def _plugin_path(name):
-    for sub in ("", "games/"):
+    for sub in ("", "games/", "ai/"):
         if os.path.exists(f"TNTSelf/plugins/{sub}{name}.py"):
             return f"TNTSelf/plugins/{sub}{name}.py"
     return f"TNTSelf/plugins/{name}.py"
