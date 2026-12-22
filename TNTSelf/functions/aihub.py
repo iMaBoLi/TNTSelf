@@ -14,6 +14,7 @@ import time
 from urllib.parse import quote
 
 import aiohttp
+from pyrogram import enums
 
 from TNTSelf import client
 
@@ -80,7 +81,8 @@ async def show(event, text):
     text = text or "-"
     await event.edit(text[:4000], parse_mode="", link_preview=False)
     for start in range(4000, len(text), 4000):
-        await event.client.send_message(event.chat_id, text[start:start + 4000], parse_mode="")
+        await event.client.send_message(event.chat_id, text[start:start + 4000],
+                                        parse_mode=enums.ParseMode.DISABLED)
 
 
 def spawn(event, work):
@@ -234,7 +236,8 @@ class Service:
         self._default = None
         chat_id = event.chat_id
         await event.delete()  # the command message contains the key
-        await event.client.send_message(chat_id, f"کلید {self.name} ذخیره شد.", parse_mode="")
+        await event.client.send_message(chat_id, f"کلید {self.name} ذخیره شد.",
+                                        parse_mode=enums.ParseMode.DISABLED)
 
     async def del_key(self, event):
         event.client.DB.del_key(self.key_db)
