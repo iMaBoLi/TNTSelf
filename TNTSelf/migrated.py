@@ -141,6 +141,7 @@ MIGRATED_PLUGINS = [
     "PvMonshi",
     "MediaSave",
     "Shazam",
+    "Music",
     "CoverFile",
     "PdfToImage",
     "Unzip",

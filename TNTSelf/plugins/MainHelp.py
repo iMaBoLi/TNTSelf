@@ -115,7 +115,7 @@ CATEGORY_SEEDS = {
               "Gemini", "Ai Image", "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
               "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len", "Notes", "Todo", "Encode", "Net Tools", "Url Tools", "Define", "Unit", "Remind",
               "To Text", "Translate Voice"],
-    "Usage": ["Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
+    "Usage": ["Music", "Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info"],
     "Convert": ["Convert Video", "Gif Text", "Convert Photo", "Photo Lab", "Filter Video", "Collage Studio", "Combine Photo",
