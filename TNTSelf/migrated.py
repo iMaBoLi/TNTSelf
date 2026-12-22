@@ -217,4 +217,5 @@ MIGRATED_PLUGINS = [
     "OVHSpeech",
     "Kilo",
     "Horde",
+    "HordeImage",
 ]
