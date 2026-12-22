@@ -209,4 +209,5 @@ MIGRATED_PLUGINS = [
     "Subtitle",
     "Dub",
     "AiHub",
+    "Pollinations",
 ]
