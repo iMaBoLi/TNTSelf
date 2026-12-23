@@ -10,8 +10,10 @@ from urllib.parse import unquote, urlparse
 
 import yt_dlp
 from PIL import Image
+from pyrogram import raw
 from pytgcalls import PyTgCalls
-from pytgcalls.types import AudioQuality, ChatUpdate, MediaStream, StreamEnded, VideoQuality
+from pytgcalls.types import AudioQuality, ChatUpdate, MediaStream, StreamEnded
+from pytgcalls.types.raw import VideoParameters
 
 from TNTSelf import client
 from TNTSelf.compat import Button
@@ -19,47 +21,125 @@ from TNTSelf.functions.youtube import yt_search
 
 __NAME__ = "Voice Chat"
 __INFO__ = {
-    "Help": "Play Music And Video In Voice Chats (YouTube, Links, Telegram Media)!",
+    "Help": "To Play Music And Video In Voice Chats ( YouTube, Links, Telegram Media )!",
     "Commands": {
-        "{CMD}Play <query/link/reply>": {"Help": "Play audio (YouTube search/link/playlist, direct link, t.me link or replied media)"},
-        "{CMD}VPlay <query/link/reply>": {"Help": "Play with video (also photos, gifs, stickers)"},
-        "{CMD}PlayForce <query/link/reply>": {"Help": "Play right now, keep the rest of the queue"},
-        "{CMD}PlaySearch <query>": {"Help": "Search YouTube and list results"},
-        "{CMD}PlayPick <number>": {"Help": "Play a search result (add V for video: .PlayPick 2 V)"},
-        "{CMD}PlayLast <count>": {"Help": "Queue the last media of this chat"},
-        "{CMD}PlayFrom <@channel> <count>": {"Help": "Queue the last media of a channel"},
-        "{CMD}Player": {"Help": "Control panel with buttons"},
-        "{CMD}Skip <count>": {"Help": "Skip to the next item"},
-        "{CMD}Pause": {"Help": "Pause"},
-        "{CMD}Resume": {"Help": "Resume"},
-        "{CMD}Stop": {"Help": "Stop and leave the voice chat"},
-        "{CMD}VcMute": {"Help": "Mute the player"},
-        "{CMD}VcUnmute": {"Help": "Unmute the player"},
-        "{CMD}Volume <1-200>": {"Help": "Set volume"},
-        "{CMD}Seek <mm:ss>": {"Help": "Jump to a time"},
-        "{CMD}Forward <seconds>": {"Help": "Go forward"},
-        "{CMD}Rewind <seconds>": {"Help": "Go back"},
-        "{CMD}Replay": {"Help": "Restart the current item"},
-        "{CMD}Loop <off/one/all/number>": {"Help": "Repeat mode"},
-        "{CMD}Shuffle": {"Help": "Shuffle the queue"},
-        "{CMD}Queue": {"Help": "Show the queue"},
-        "{CMD}Now": {"Help": "Current item and position"},
-        "{CMD}RemoveQ <number>": {"Help": "Remove from the queue"},
-        "{CMD}MoveQ <from> <to>": {"Help": "Move an item in the queue"},
-        "{CMD}ClearQ": {"Help": "Clear the queue"},
-        "{CMD}Effect <name/off>": {"Help": "Audio effects (no name: list them)"},
-        "{CMD}Sleep <minutes>": {"Help": "Stop after some minutes (0 cancels)"},
-        "{CMD}PlSave <name>": {"Help": "Save the queue as a playlist"},
-        "{CMD}PlLoad <name>": {"Help": "Load a saved playlist"},
-        "{CMD}PlList": {"Help": "List saved playlists"},
-        "{CMD}PlDel <name>": {"Help": "Delete a saved playlist"},
-        "{CMD}PlayPublic <on/off>": {"Help": "Let members of this group use Play, VPlay, Queue, Now, VoteSkip"},
-        "{CMD}VoteSkip": {"Help": "Members vote to skip"},
+        "{CMD}Play <query/link/reply>": {"Help": "To Play Media ( Videos And Video Links Play With Picture, A Search Plays Audio )"},
+        "{CMD}VPlay <query/link/reply>": {"Help": "To Play With Video ( Also Photos, Gifs And Stickers )"},
+        "{CMD}APlay <query/link/reply>": {"Help": "To Play Only The Sound"},
+        "{CMD}PlayForce <query/link/reply>": {"Help": "To Play Right Now And Keep The Queue ( Also VPlayForce, APlayForce )"},
+        "{CMD}Video <on/off>": {"Help": "To Turn The Picture Of The Current Item On Or Off"},
+        "{CMD}VQuality <360/480/720>": {"Help": "To Set The Video Quality ( Lower Is Smoother )"},
+        "{CMD}PlaySearch <query>": {"Help": "To Search YouTube And List The Results"},
+        "{CMD}PlayPick <number>": {"Help": "To Play A Search Result ( Add V For Video: PlayPick 2 V )"},
+        "{CMD}PlayLast <count>": {"Help": "To Queue The Last Media Of This Chat"},
+        "{CMD}PlayFrom <@channel> <count>": {"Help": "To Queue The Last Media Of A Channel"},
+        "{CMD}Player": {"Help": "To Get The Control Panel"},
+        "{CMD}Skip <count>": {"Help": "To Skip To The Next Item"},
+        "{CMD}Previous": {"Help": "To Play The Previous Item Again"},
+        "{CMD}Jump <number>": {"Help": "To Jump To An Item Of The Queue"},
+        "{CMD}Pause": {"Help": "To Pause"},
+        "{CMD}Resume": {"Help": "To Resume"},
+        "{CMD}Stop": {"Help": "To Stop And Leave The Voice Chat"},
+        "{CMD}VcMute": {"Help": "To Mute The Player"},
+        "{CMD}VcUnmute": {"Help": "To Unmute The Player"},
+        "{CMD}Volume <1-200>": {"Help": "To Set The Volume"},
+        "{CMD}Seek <mm:ss>": {"Help": "To Jump To A Time"},
+        "{CMD}Forward <seconds>": {"Help": "To Go Forward"},
+        "{CMD}Rewind <seconds>": {"Help": "To Go Back"},
+        "{CMD}Replay": {"Help": "To Restart The Current Item"},
+        "{CMD}Loop <off/one/all/number>": {"Help": "To Set The Repeat Mode"},
+        "{CMD}Shuffle": {"Help": "To Shuffle The Queue"},
+        "{CMD}AutoPlay <on/off>": {"Help": "To Keep Playing Similar Songs When The Queue Ends"},
+        "{CMD}Queue": {"Help": "To See The Queue"},
+        "{CMD}Now": {"Help": "To See The Current Item And Position"},
+        "{CMD}History": {"Help": "To See The Recently Played Items"},
+        "{CMD}RemoveQ <number>": {"Help": "To Remove An Item From The Queue"},
+        "{CMD}MoveQ <from> <to>": {"Help": "To Move An Item In The Queue"},
+        "{CMD}ClearQ": {"Help": "To Clear The Queue"},
+        "{CMD}Effect <name/off>": {"Help": "To Set An Audio Effect ( No Name: List Them )"},
+        "{CMD}Sleep <minutes>": {"Help": "To Stop After Some Minutes ( 0 Cancels )"},
+        "{CMD}Grab": {"Help": "To Get The File Of The Current Item In The Chat"},
+        "{CMD}VcTitle <text>": {"Help": "To Change The Voice Chat Title"},
+        "{CMD}Fav": {"Help": "To Add The Current Item To Favorites"},
+        "{CMD}FavList": {"Help": "To See Your Favorites"},
+        "{CMD}FavPlay <number>": {"Help": "To Play A Favorite ( No Number: All )"},
+        "{CMD}FavDel <number>": {"Help": "To Delete A Favorite"},
+        "{CMD}PlSave <name>": {"Help": "To Save The Queue As A Playlist"},
+        "{CMD}PlLoad <name>": {"Help": "To Load A Saved Playlist"},
+        "{CMD}PlList": {"Help": "To List The Saved Playlists"},
+        "{CMD}PlDel <name>": {"Help": "To Delete A Saved Playlist"},
+        "{CMD}PlayPublic <on/off>": {"Help": "To Let Members Of This Group Use Play, Queue, Now And VoteSkip"},
+        "{CMD}VoteSkip": {"Help": "To Vote For Skipping ( For Members )"},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
+STRINGS = {
+    "nothing": "**{STR} Nothing Is Playing!**",
+    "now": "**{STR} {} {} :** ( `{}` )\n\n`{}`\n\n**{STR} Requested By :** ( `{}` )\n**{STR} Queue :** ( `{}` )\n**{STR} Loop :** ( `{}` )\n**{STR} Volume :** ( `{}` )\n**{STR} Effect :** ( `{}` )\n**{STR} AutoPlay :** ( `{}` )",
+    "cantplay": "**{STR} Could Not Play :** ( `{}` )\n\n`{}`",
+    "memberlimit": "**{STR} You Already Have** ( `{}` ) **Items In The Queue!**",
+    "full": "**{STR} The Queue Is Full!**",
+    "added": "**{STR} Added To Queue** ( `#{}` ) **:** ( `{}` ) {}",
+    "onlygroup": "**{STR} The Voice Chat Commands Only Work In Groups And Channels!**",
+    "nomedia": "**{STR} No Playable Media Was Found!**",
+    "cantmedia": "**{STR} This Media Can Not Be Played!** ( Animated .tgs Stickers Are Not Supported )",
+    "usage": "**{STR} Reply To A Media Or Send A Name Or Link :** `.Play <query>`",
+    "error": "**{STR} Error :** `{}`",
+    "results": "**{STR} Search Results :**\n\n{}\n\n**{STR} Use** `.PlayPick <number>` **( Add** `V` **For Video )**",
+    "badnumber": "**{STR} The Number Is Not Valid!**",
+    "public": "**{STR} The Public Player For This Chat Has Been {}!**",
+    "votes": "**{STR} Skip Votes :** ( `{}/{}` )",
+    "skipping": "**{STR} Skipping . . .**",
+    "queue": "**{STR} Now Playing :** ( `{}` )\n\n{}",
+    "emptyqueue": "**{STR} The Queue Is Empty!**",
+    "finished": "**{STR} The Queue Finished And I Left The Voice Chat!**",
+    "paused": "**{STR} The Player Has Been Paused!**",
+    "resumed": "**{STR} The Player Has Been Resumed!**",
+    "stopped": "**{STR} Stopped And Left The Voice Chat!**",
+    "muted": "**{STR} The Player Has Been Muted!**",
+    "unmuted": "**{STR} The Player Has Been Unmuted!**",
+    "volume": "**{STR} The Volume Is :** ( `{}` )",
+    "noseek": "**{STR} Can Not Seek In This Item!**",
+    "loop": "**{STR} The Loop Mode Was Set To** ( `{}` )",
+    "shuffled": "**{STR} The Queue Has Been Shuffled!** ( `{}` )",
+    "removed": "**{STR} Removed From Queue :** ( `{}` )",
+    "moved": "**{STR} Moved To** ( `#{}` ) **:** ( `{}` )",
+    "cleared": "**{STR} The Queue Has Been Cleared!**",
+    "effects": "**{STR} The Effects :**\n\n{} `off`",
+    "effect": "**{STR} The Effect Was Set To** ( `{}` )",
+    "speednote": "\n**{STR} The Speed Effects Only Work On Audio!**",
+    "sleep": "**{STR} The Sleep Timer Was Set To** ( `{}` )",
+    "plsaved": "**{STR} The Playlist** ( `{}` ) **Has Been Saved With** ( `{}` ) **Items!**",
+    "plnotfound": "**{STR} The Playlist Is Not Found!**",
+    "plempty": "**{STR} There Is No Saved Playlist!**",
+    "pllist": "**{STR} The Playlists :**\n\n{}",
+    "pldel": "**{STR} The Playlist** ( `{}` ) **Has Been Deleted!**",
+    "quality": "**{STR} The Video Quality Was Set To** ( `{}p` )",
+    "novideo": "**{STR} This Item Has No Picture!**",
+    "noaudio": "**{STR} This Item Has No Sound, The Picture Can Not Be Turned Off!**",
+    "video": "**{STR} The Video Has Been {}!**",
+    "noprevious": "**{STR} There Is No Previous Item!**",
+    "history": "**{STR} Recently Played :**\n\n{}",
+    "autoplay": "**{STR} The AutoPlay For This Chat Has Been {}!**",
+    "nograb": "**{STR} A Live Stream Can Not Be Sent!**",
+    "vctitle": "**{STR} The Voice Chat Title Was Set To** ( `{}` )",
+    "nocall": "**{STR} The Voice Chat Is Not Found In This Chat!**",
+    "favadd": "**{STR} Added To Favorites :** ( `{}` )",
+    "favexists": "**{STR} This Item Is Already In Favorites!**",
+    "favfull": "**{STR} The Favorites Limit Is** ( `{}` )",
+    "favempty": "**{STR} Your Favorites List Is Empty!**",
+    "favlist": "**{STR} Your Favorites :**\n\n{}",
+    "favdel": "**{STR} Removed From Favorites :** ( `{}` )",
+}
+
 PLAYLIST_KEY = "VC_PLAYLISTS"
+FAV_KEY = "VC_FAVS"
+QUALITY_KEY = "VC_QUALITY"
+AUTOPLAY_KEY = "VC_AUTOPLAY"
+QUALITIES = {"360": (640, 360, 24), "480": (854, 480, 24), "720": (1280, 720, 30)}
+MAX_HISTORY = 20
+MAX_FAVS = 50
 PUBLIC_KEY = "VC_PUBLIC"
 MAX_QUEUE = 100
 MAX_DURATION = 3 * 3600
@@ -106,6 +186,7 @@ CALLS = {}  # user_id -> PyTgCalls
 CALL_LOCKS = {}
 SESSIONS = {}  # (user_id, chat_id) -> Session
 SEARCHES = {}  # (user_id, chat_id) -> entries
+HISTORY = {}  # (user_id, chat_id) -> played items, newest last
 
 
 class Session:
@@ -128,6 +209,7 @@ class Session:
         self.notice = None
         self.votes = set()
         self.dead = False
+        self.skip_history = False
 
     @property
     def folder(self):
@@ -148,6 +230,33 @@ class Session:
 
 
 # ------------------------------------------------------------------ helpers
+def tr(key, *args):
+    return client.getstrings(STRINGS)[key].format(*args)
+
+
+def state(enabled):
+    return client.STRINGS["On"] if enabled else client.STRINGS["Off"]
+
+
+def quality(app):
+    value = str(app.DB.get_key(QUALITY_KEY) or "480")
+    return value if value in QUALITIES else "480"
+
+
+def saved(item):
+    """A copy of an item without runtime data, safe to store or replay."""
+    return {key: value for key, value in item.items() if not key.startswith("_") and not key.startswith("by")}
+
+
+def numbered(items):
+    return "\n".join(f"**{number} -** `{item['title']}` ( `{clock(item['duration'])}` )"
+                     for number, item in enumerate(items, 1))
+
+
+def autoplay_on(app, chat_id):
+    return chat_id in (app.DB.get_key(AUTOPLAY_KEY) or [])
+
+
 def clock(seconds):
     if not seconds:
         return "--:--"
@@ -259,15 +368,18 @@ def ydl_options(app, clients=None, **extra):
 
 def fetch_online(app, url, video, folder):
     """Blocking. Returns (path_or_stream_url, info, is_live)."""
-    fmt = "bestvideo[height<=720]+bestaudio/best[height<=720]/best" if video else "bestaudio/best"
+    height = quality(app)
+    fmt = f"bestvideo[height<={height}]+bestaudio/best[height<={height}]/best" if video else "bestaudio/best"
+    # H.264 is far cheaper to decode live than VP9 or AV1.
+    sort = {"format_sort": [f"res:{height}", "vcodec:h264"]} if video else {}
     last = None
     for clients in CLIENT_SETS:
         try:
-            options = ydl_options(app, clients, format=fmt)
+            options = ydl_options(app, clients, format=fmt, **sort)
             with yt_dlp.YoutubeDL(options) as ydl:
                 info = ydl.extract_info(url, download=False)
             if info.get("is_live"):
-                options["format"] = "best[height<=720]/best"
+                options["format"] = f"best[height<={height}]/best"
                 with yt_dlp.YoutubeDL(options) as ydl:
                     info = ydl.extract_info(url, download=False)
                 return info["url"], info, True
@@ -289,9 +401,10 @@ def fetch_online(app, url, video, folder):
     raise RuntimeError(str(last)[:300])
 
 
-async def has_audio(path):
+async def has_stream(path, kind):
+    """kind: "a" for audio, "V" for real video (cover art does not count)."""
     process = await asyncio.create_subprocess_exec(
-        "ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", path,
+        "ffprobe", "-v", "error", "-select_streams", kind, "-show_entries", "stream=index", "-of", "csv=p=0", path,
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
     )
     output, _ = await asyncio.wait_for(process.communicate(), 30)
@@ -346,7 +459,13 @@ async def resolve(session, item, status=None):
     if item["_image"] and os.path.isfile(path) and extension != ".png":
         path = await asyncio.to_thread(to_png, path)
     item["_headers"] = headers
-    item["_audio"] = True if item.get("_live") else await has_audio(path)
+    item["_audio"] = True if item.get("_live") else await has_stream(path, "a")
+    if item.get("_live") or item["_image"]:
+        item["_hasvideo"] = True
+    else:
+        item["_hasvideo"] = await has_stream(path, "V")
+    if item["video"] and not item["_hasvideo"]:
+        item["video"] = False
     item["_path"] = path
 
 
@@ -361,11 +480,12 @@ async def start_stream(session, offset=0):
         audio_filter, speed = EFFECTS[session.effect]
         if speed == 1.0 or not item["video"]:
             parameters.append(f"--audio ---mid -af {audio_filter}")
+    # REQUIRED: fail loudly instead of silently dropping the picture.
     stream = MediaStream(
         item["_path"],
         AudioQuality.HIGH,
-        VideoQuality.HD_720p,
-        video_flags=MediaStream.Flags.AUTO_DETECT if item["video"] else MediaStream.Flags.IGNORE,
+        VideoParameters(*QUALITIES[quality(session.app)]),
+        video_flags=MediaStream.Flags.REQUIRED if item["video"] else MediaStream.Flags.IGNORE,
         headers=item.get("_headers"),
         ffmpeg_parameters=" ".join(parameters) or None,
     )
@@ -398,7 +518,7 @@ async def image_timer(session, item):
 def now_text(session):
     item = session.current
     if not item:
-        return "**• Nothing is playing.**"
+        return tr("nothing")
     total = item["duration"]
     position = session.position()
     if item.get("_live"):
@@ -408,12 +528,11 @@ def now_text(session):
         bar = f"{clock(position)} {'━' * filled}●{'─' * (14 - filled)} {clock(total)}"
     else:
         bar = clock(position)
-    state = "Paused" if session.paused else "Playing"
-    return (
-        f"**• {state} {'Video' if item['video'] else 'Audio'}:** `{item['title']}`\n\n`{bar}`\n\n"
-        f"**• Requested By:** `{item.get('by') or 'Owner'}`\n"
-        f"**• Queue:** `{len(session.queue)}`  **Loop:** `{session.loop}`  **Volume:** `{session.volume}`"
-        f"  **Effect:** `{session.effect or 'off'}`"
+    kind = f"Video {quality(session.app)}p" if item["video"] else "Audio"
+    return tr(
+        "now", "Paused" if session.paused else "Playing", kind, item["title"], bar,
+        item.get("by") or "Owner", len(session.queue), session.loop, session.volume,
+        session.effect or "off", state(autoplay_on(session.app, session.chat_id)),
     )
 
 
@@ -452,9 +571,16 @@ async def advance(session, ended=None, force=False, status=None):
             if session.loop == "all":
                 session.queue.append(dict(previous))
                 session.queue[-1].pop("_path", None)
+            if not session.skip_history:
+                history = HISTORY.setdefault((session.app.me.id, session.chat_id), [])
+                history.append(saved(previous))
+                del history[:-MAX_HISTORY]
             remove_file(previous)
+        session.skip_history = False
         session.votes.clear()
         item = previous if again else (session.queue.pop(0) if session.queue else None)
+        if not item and previous and autoplay_on(session.app, session.chat_id):
+            item = await similar(session, previous)
         while item:
             session.current = item
             session.started = 0
@@ -469,7 +595,7 @@ async def advance(session, ended=None, force=False, status=None):
                 if session.dead:
                     return
                 remove_file(item)
-                await announce(session, f"**• Can't Play:** `{item['title']}`\n\n`{type(error).__name__}: {str(error)[:300]}`")
+                await announce(session, tr("cantplay", item["title"], f"{type(error).__name__}: {str(error)[:300]}"))
                 item = session.queue.pop(0) if session.queue else None
         if not item:
             session.current = None
@@ -482,6 +608,50 @@ async def advance(session, ended=None, force=False, status=None):
             except Exception:
                 pass
         await announce(session, now_text(session))
+
+
+async def similar(session, previous):
+    """AutoPlay: a YouTube result related to the last title that was not played yet."""
+    history = HISTORY.get((session.app.me.id, session.chat_id)) or []
+    played = {item["title"].lower() for item in history}
+    played.add(previous["title"].lower())
+    try:
+        entries = await search(session.app, previous["title"], 10)
+    except Exception as error:
+        client.LOGS.debug("AutoPlay search failed: %s", error)
+        return None
+    fresh = [entry for entry in entries
+             if clean(entry.get("title")).lower() not in played and (entry.get("duration") or 0) <= 900]
+    return entry_item(random.choice(fresh), previous["video"]) if fresh else None
+
+
+async def set_video(session, enabled):
+    """Switch the picture of the current item. Returns an error key or None."""
+    async with session.lock:
+        item = session.current
+        if not item or session.dead:
+            return "nothing"
+        position = session.position()
+        if not enabled:
+            if not item.get("_audio", True):
+                return "noaudio"
+            item["video"] = False
+        elif item.get("_hasvideo"):
+            item["video"] = True
+        elif item["kind"] == "yt":
+            # Only the sound was downloaded: fetch again with the picture.
+            fresh = {key: value for key, value in item.items() if not key.startswith("_")}
+            fresh["video"] = True
+            await resolve(session, fresh)
+            if not fresh["video"]:
+                remove_file(fresh)
+                return "novideo"
+            remove_file(item)
+            item.clear()
+            item.update(fresh)
+        else:
+            return "novideo"
+        await start_stream(session, position)
 
 
 async def restart(session, offset):
@@ -525,10 +695,10 @@ async def enqueue(event, items, force=False, status=None):
         mine = sum(1 for item in session.queue if item.get("by_id") == event.sender_id)
         items = items[:max(0, MEMBER_LIMIT - mine)]
         if not items:
-            return await say(event, f"**• You already have {MEMBER_LIMIT} items in the queue.**")
+            return await say(event, tr("memberlimit", MEMBER_LIMIT))
     items = items[:MAX_QUEUE - len(session.queue)]
     if not items:
-        return await say(event, "**• The queue is full.**")
+        return await say(event, tr("full"))
     if force:
         session.queue[:0] = items
     else:
@@ -540,12 +710,15 @@ async def enqueue(event, items, force=False, status=None):
         return await advance(session, status=status)
     number = len(session.queue) - len(items) + 1
     extra = f" (+{len(items) - 1} more)" if len(items) > 1 else ""
-    await status.edit(f"**• Added To Queue #{number}:** `{items[0]['title']}`{extra}")
+    await status.edit(tr("added", number, items[0]["title"], extra))
 
 
 # ------------------------------------------------------------------ building items
-def media_item(message, video):
-    """Queue item for a Telegram message, or None if it can't be played."""
+def media_item(message, video=None):
+    """Queue item for a Telegram message, or None if it can't be played.
+
+    video: True or False to force it, None to show the picture when there is one.
+    """
     if not message or not message.media:
         return None
     kind = message.media.value
@@ -553,7 +726,8 @@ def media_item(message, video):
     if kind not in ("audio", "voice", "video", "video_note", "animation", "document", "photo", "sticker"):
         return None
     name = getattr(media, "file_name", None)
-    visual_only = kind in ("photo", "sticker", "animation")
+    silent = kind in ("photo", "sticker", "animation")
+    picture = kind in ("video", "video_note")
     if kind in ("audio", "voice"):
         video = False
     elif kind == "sticker" and media.is_animated:
@@ -564,16 +738,23 @@ def media_item(message, video):
         if mime.startswith("audio/") or extension in AUDIO_EXT:
             video = False
         elif mime.startswith("image/") or extension in IMAGE_EXT:
-            visual_only = True
-        elif not (mime.startswith("video/") or extension in VIDEO_EXT):
+            silent = True
+        elif mime.startswith("video/") or extension in VIDEO_EXT:
+            picture = True
+        else:
             return None
+    if silent:
+        if video is False:
+            return None
+        video = True
+    elif video is None:
+        video = picture
     if (getattr(media, "file_size", 0) or 0) > client.MAX_SIZE:
         return None
     title = getattr(media, "title", None) or name or getattr(message, "caption", None) or kind.replace("_", " ").title()
     if getattr(media, "performer", None):
         title = f"{media.performer} - {title}"
-    return make_item("tg", message.chat.id, title, getattr(media, "duration", 0),
-                     video or visual_only, msg_id=message.id)
+    return make_item("tg", message.chat.id, title, getattr(media, "duration", 0), video, msg_id=message.id)
 
 
 def entry_item(entry, video):
@@ -616,18 +797,19 @@ async def items_from_text(event, text, video):
             if owner and ("list=" in text or "/playlist" in text):
                 entries = await asyncio.to_thread(playlist_entries, app, text)
                 if entries:
-                    return [entry_item(entry, video) for entry in entries]
-            return [make_item("yt", text, "YouTube", 0, video)]
+                    return [entry_item(entry, video is not False) for entry in entries]
+            return [make_item("yt", text, "YouTube", 0, video is not False)]
         if not owner:
             raise ValueError("Members can only use YouTube links.")
         path = urlparse(text).path
         extension = os.path.splitext(path)[1].lower()
         if extension in AUDIO_EXT + VIDEO_EXT + IMAGE_EXT:
             name = unquote(os.path.basename(path))
-            video = extension in IMAGE_EXT or (video and extension not in AUDIO_EXT)
-            return [make_item("url", text, name, 0, video)]
-        return [make_item("yt", text, host, 0, video)]
-    return [entry_item((await search(app, text, 1))[0], video)]
+            picture = extension in IMAGE_EXT or (video is not False and extension not in AUDIO_EXT)
+            return [make_item("url", text, name, 0, picture)]
+        return [make_item("yt", text, host, 0, video is not False)]
+    # A plain search is a music request unless VPlay was used.
+    return [entry_item((await search(app, text, 1))[0], bool(video))]
 
 
 # ------------------------------------------------------------------ commands
@@ -649,34 +831,34 @@ def requester(event, items):
 async def need_group(event):
     if event.chat_id < 0:
         return False
-    await event.edit("**• Voice chat commands only work in groups and channels.**")
+    await event.edit(tr("onlygroup"))
     return True
 
 
 async def active(event):
     session = session_of(event.client, event.chat_id)
     if not session or not session.current:
-        await say(event, "**• Nothing is playing.**")
+        await say(event, tr("nothing"))
         return None
     return session
 
 
-async def queue_from(event, chat, count, video=False):
+async def queue_from(event, chat, count):
     status = await event.edit(client.STRINGS["wait"])
     items = []
     async for message in event.client.get_chat_history(chat, limit=500):
         if message.media and message.media.value in ("audio", "voice", "video", "video_note", "document"):
-            item = media_item(message, video or message.media.value in ("video", "video_note"))
+            item = media_item(message)
             if item:
                 items.append(item)
         if len(items) >= max(1, min(count, 30)):
             break
     if not items:
-        return await status.edit("**• No playable media found.**")
+        return await status.edit(tr("nomedia"))
     await enqueue(event, items[::-1], status=status)
 
 
-@client.Command(command=r"(V?Play)(Force)?(?:\s+([\s\S]+))?", onlysudo=False, allowedits=False)
+@client.Command(command=r"((?:V|A)?Play)(Force)?(?:\s+([\s\S]+))?", onlysudo=False, allowedits=False)
 async def play(event):
     if event.chat_id >= 0:
         if is_owner(event):
@@ -684,7 +866,7 @@ async def play(event):
         return
     if not allowed(event):
         return
-    video = event.pattern_match.group(1).lower() == "vplay"
+    video = {"vplay": True, "aplay": False}.get(event.pattern_match.group(1).lower())
     force = bool(event.pattern_match.group(2)) and is_owner(event)
     text = (event.pattern_match.group(3) or "").strip()
     try:
@@ -694,14 +876,14 @@ async def play(event):
         elif event.is_reply and event.reply_message:
             item = media_item(event.reply_message, video)
             if not item:
-                return await say(event, "**• This media can't be played.** (animated .tgs stickers are not supported)")
+                return await say(event, tr("cantmedia"))
             status, items = await say(event, client.STRINGS["wait"]), [item]
         else:
-            return await say(event, "**• Reply to a media or send a name or link:** `.Play <query>`")
+            return await say(event, tr("usage"))
         await enqueue(event, requester(event, items), force=force, status=status)
     except Exception as error:
         client.LOGS.warning("Voice chat request failed: %s", error)
-        await say(event, f"**• Error:** `{str(error)[:300]}`")
+        await say(event, tr("error", str(error)[:300]))
 
 
 @client.Command(command=r"PlaySearch\s+([\s\S]+)")
@@ -712,11 +894,11 @@ async def play_search(event):
     try:
         entries = await search(event.client, event.pattern_match.group(1).strip(), 10)
     except ValueError as error:
-        return await event.edit(f"**• {error}**")
+        return await event.edit(tr("error", error))
     SEARCHES[(event.client.me.id, event.chat_id)] = entries
-    lines = [f"`{number}.` {clean(entry.get('title'))} ({clock(entry.get('duration'))})"
+    lines = [f"**{number} -** `{clean(entry.get('title'))}` ( `{clock(entry.get('duration'))}` )"
              for number, entry in enumerate(entries, 1)]
-    await event.edit("**• Results:**\n\n" + "\n".join(lines) + "\n\n`.PlayPick <number>` (add `V` for video)")
+    await event.edit(tr("results", "\n".join(lines)))
 
 
 @client.Command(command=r"PlayPick\s+(\d+)(\s+v)?")
@@ -726,7 +908,7 @@ async def play_pick(event):
     entries = SEARCHES.get((event.client.me.id, event.chat_id)) or []
     number = int(event.pattern_match.group(1))
     if not 1 <= number <= len(entries):
-        return await event.edit("**• Invalid number. Use `.PlaySearch` first.**")
+        return await event.edit(tr("badnumber"))
     await enqueue(event, [entry_item(entries[number - 1], bool(event.pattern_match.group(2)))])
 
 
@@ -746,7 +928,7 @@ async def play_from(event):
     try:
         await queue_from(event, chat, int(event.pattern_match.group(2) or 10))
     except Exception as error:
-        await event.edit(f"**• Error:** `{str(error)[:300]}`")
+        await event.edit(tr("error", str(error)[:300]))
 
 
 @client.Command(command=r"PlayPublic\s+(on|off)")
@@ -758,7 +940,7 @@ async def play_public(event):
     if enabled:
         chats.append(event.chat_id)
     event.client.DB.set_key(PUBLIC_KEY, chats)
-    await event.edit(f"**• Public player is now {'On' if enabled else 'Off'} in this chat.**")
+    await event.edit(tr("public", state(enabled)))
 
 
 @client.Command(command=r"VoteSkip", onlysudo=False, allowedits=False)
@@ -770,8 +952,8 @@ async def vote_skip(event):
         return
     session.votes.add(event.sender_id)
     if len(session.votes) < VOTES_NEEDED and not is_owner(event):
-        return await say(event, f"**• Skip votes:** `{len(session.votes)}/{VOTES_NEEDED}`")
-    await say(event, "**• Skipping.**")
+        return await say(event, tr("votes", len(session.votes), VOTES_NEEDED))
+    await say(event, tr("skipping"))
     await advance(session, force=True)
 
 
@@ -782,14 +964,10 @@ async def show_queue(event):
     session = await active(event)
     if not session:
         return
-    lines = [f"**• Now:** `{session.current['title']}`", ""]
-    lines += [f"`{number}.` {item['title']} ({clock(item['duration'])})"
-              for number, item in enumerate(session.queue[:20], 1)]
+    listing = numbered(session.queue[:20]) if session.queue else tr("emptyqueue")
     if len(session.queue) > 20:
-        lines.append(f"... and {len(session.queue) - 20} more")
-    if not session.queue:
-        lines.append("The queue is empty.")
-    await say(event, "\n".join(lines))
+        listing += f"\n... +{len(session.queue) - 20}"
+    await say(event, tr("queue", session.current["title"], listing))
 
 
 @client.Command(command=r"Now", onlysudo=False, allowedits=False)
@@ -808,9 +986,9 @@ async def skip(event):
         return
     del session.queue[:max(0, int(event.pattern_match.group(1) or 1) - 1)]
     status = await event.edit(client.STRINGS["wait"])
-    if not session.queue and session.loop != "all":
+    if not session.queue and session.loop != "all" and not autoplay_on(event.client, event.chat_id):
         await destroy(session)
-        return await status.edit("**• Queue finished, left the voice chat.**")
+        return await status.edit(tr("finished"))
     await advance(session, force=True, status=status)
 
 
@@ -821,16 +999,16 @@ async def pause_resume(event):
         return
     pause = event.pattern_match.group(1).lower() == "pause"
     await toggle_pause(session, pause)
-    await event.edit(f"**• {'Paused' if pause else 'Resumed'}.**")
+    await event.edit(tr("paused" if pause else "resumed"))
 
 
 @client.Command(command=r"Stop")
 async def stop(event):
     session = session_of(event.client, event.chat_id)
     if not session:
-        return await event.edit("**• Nothing is playing.**")
+        return await event.edit(tr("nothing"))
     await destroy(session)
-    await event.edit("**• Stopped and left the voice chat.**")
+    await event.edit(tr("stopped"))
 
 
 @client.Command(command=r"(VcMute|VcUnmute)")
@@ -842,7 +1020,7 @@ async def mute(event):
     calls = await get_calls(event.client)
     await (calls.mute if muted else calls.unmute)(event.chat_id)
     session.muted = muted
-    await event.edit(f"**• {'Muted' if muted else 'Unmuted'}.**")
+    await event.edit(tr("muted" if muted else "unmuted"))
 
 
 @client.Command(command=r"Volume(?:\s+(\d+))?")
@@ -852,7 +1030,7 @@ async def volume(event):
         return
     if event.pattern_match.group(1):
         await set_volume(session, int(event.pattern_match.group(1)))
-    await event.edit(f"**• Volume:** `{session.volume}`")
+    await event.edit(tr("volume", session.volume))
 
 
 @client.Command(command=r"Seek\s+([\d:]+)")
@@ -862,7 +1040,7 @@ async def seek_to(event):
         return
     seconds = parse_time(event.pattern_match.group(1))
     if seconds is None or not await seek(session, seconds):
-        return await event.edit("**• Can't seek here.**")
+        return await event.edit(tr("noseek"))
     await event.edit(now_text(session))
 
 
@@ -875,7 +1053,7 @@ async def jump(event):
     if event.pattern_match.group(1).lower() == "rewind":
         step = -step
     if not await seek(session, session.position() + step):
-        return await event.edit("**• Can't seek here.**")
+        return await event.edit(tr("noseek"))
     await event.edit(now_text(session))
 
 
@@ -896,7 +1074,7 @@ async def loop(event):
     if mode.isdigit():
         mode = int(mode) or "off"
     session.loop = mode
-    await event.edit(f"**• Loop:** `{mode}`")
+    await event.edit(tr("loop", mode))
 
 
 @client.Command(command=r"Shuffle")
@@ -904,7 +1082,7 @@ async def shuffle(event):
     session = await active(event)
     if session:
         random.shuffle(session.queue)
-        await event.edit(f"**• Shuffled {len(session.queue)} items.**")
+        await event.edit(tr("shuffled", len(session.queue)))
 
 
 @client.Command(command=r"RemoveQ\s+(\d+)")
@@ -914,9 +1092,9 @@ async def remove_queue(event):
         return
     number = int(event.pattern_match.group(1))
     if not 1 <= number <= len(session.queue):
-        return await event.edit("**• Invalid number.**")
+        return await event.edit(tr("badnumber"))
     item = session.queue.pop(number - 1)
-    await event.edit(f"**• Removed:** `{item['title']}`")
+    await event.edit(tr("removed", item["title"]))
 
 
 @client.Command(command=r"MoveQ\s+(\d+)\s+(\d+)")
@@ -926,10 +1104,10 @@ async def move_queue(event):
         return
     source, target = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if not (1 <= source <= len(session.queue) and 1 <= target <= len(session.queue)):
-        return await event.edit("**• Invalid number.**")
+        return await event.edit(tr("badnumber"))
     item = session.queue.pop(source - 1)
     session.queue.insert(target - 1, item)
-    await event.edit(f"**• Moved to #{target}:** `{item['title']}`")
+    await event.edit(tr("moved", target, item["title"]))
 
 
 @client.Command(command=r"ClearQ")
@@ -937,7 +1115,7 @@ async def clear_queue(event):
     session = await active(event)
     if session:
         session.queue.clear()
-        await event.edit("**• Queue cleared.**")
+        await event.edit(tr("cleared"))
 
 
 @client.Command(command=r"Effect(?:\s+(\w+))?")
@@ -945,7 +1123,7 @@ async def effect(event):
     name = (event.pattern_match.group(1) or "").lower()
     if name != "off" and name not in EFFECTS:
         names = " ".join(f"`{key}`" for key in EFFECTS)
-        return await event.edit(f"**• Effects:** {names} `off`")
+        return await event.edit(tr("effects", names))
     session = await active(event)
     if not session:
         return
@@ -954,8 +1132,8 @@ async def effect(event):
     await restart(session, position)
     note = ""
     if session.effect and session.current and session.current["video"] and EFFECTS[session.effect][1] != 1.0:
-        note = "\nSpeed effects only apply to audio items."
-    await event.edit(f"**• Effect:** `{name}`{note}")
+        note = tr("speednote")
+    await event.edit(tr("effect", name) + note)
 
 
 async def sleep_timer(session, minutes):
@@ -971,7 +1149,7 @@ async def sleep(event):
     minutes = int(event.pattern_match.group(1))
     cancel(session.sleeper)
     session.sleeper = asyncio.create_task(sleep_timer(session, minutes)) if minutes else None
-    await event.edit(f"**• Sleep timer:** `{f'{minutes} minutes' if minutes else 'off'}`")
+    await event.edit(tr("sleep", f"{minutes} Minutes" if minutes else "Off"))
 
 
 # ------------------------------------------------------------------ saved playlists
@@ -982,12 +1160,9 @@ async def playlist_save(event):
         return
     name = event.pattern_match.group(1).lower()
     playlists = event.client.DB.get_key(PLAYLIST_KEY) or {}
-    playlists[name] = [
-        {key: value for key, value in item.items() if not key.startswith("_") and not key.startswith("by")}
-        for item in [session.current] + session.queue
-    ]
+    playlists[name] = [saved(item) for item in [session.current] + session.queue]
     event.client.DB.set_key(PLAYLIST_KEY, playlists)
-    await event.edit(f"**• Playlist** `{name}` **saved** ({len(playlists[name])} items).")
+    await event.edit(tr("plsaved", name, len(playlists[name])))
 
 
 @client.Command(command=r"PlLoad\s+(\S+)")
@@ -996,7 +1171,7 @@ async def playlist_load(event):
         return
     items = (event.client.DB.get_key(PLAYLIST_KEY) or {}).get(event.pattern_match.group(1).lower())
     if not items:
-        return await event.edit("**• Playlist not found.**")
+        return await event.edit(tr("plnotfound"))
     await enqueue(event, [dict(item) for item in items])
 
 
@@ -1004,17 +1179,189 @@ async def playlist_load(event):
 async def playlist_list(event):
     playlists = event.client.DB.get_key(PLAYLIST_KEY) or {}
     if not playlists:
-        return await event.edit("**• No saved playlists.**")
-    await event.edit("**• Playlists:**\n\n" + "\n".join(f"`{name}` ({len(items)})" for name, items in playlists.items()))
+        return await event.edit(tr("plempty"))
+    listing = "\n".join(f"**{client.STR} -** `{name}` ( `{len(items)}` )" for name, items in playlists.items())
+    await event.edit(tr("pllist", listing))
 
 
 @client.Command(command=r"PlDel\s+(\S+)")
 async def playlist_delete(event):
     playlists = event.client.DB.get_key(PLAYLIST_KEY) or {}
-    if playlists.pop(event.pattern_match.group(1).lower(), None) is None:
-        return await event.edit("**• Playlist not found.**")
+    name = event.pattern_match.group(1).lower()
+    if playlists.pop(name, None) is None:
+        return await event.edit(tr("plnotfound"))
     event.client.DB.set_key(PLAYLIST_KEY, playlists)
-    await event.edit("**• Playlist deleted.**")
+    await event.edit(tr("pldel", name))
+
+
+# ------------------------------------------------------------------ video, history, favorites
+@client.Command(command=r"Video\s+(on|off)")
+async def video_switch(event):
+    session = await active(event)
+    if not session:
+        return
+    enabled = event.pattern_match.group(1).lower() == "on"
+    await event.edit(client.STRINGS["wait"])
+    try:
+        failed = await set_video(session, enabled)
+    except Exception as error:
+        return await event.edit(tr("error", str(error)[:300]))
+    await event.edit(tr(failed) if failed else tr("video", state(enabled)))
+
+
+@client.Command(command=r"VQuality(?:\s+(360|480|720))?")
+async def video_quality(event):
+    value = event.pattern_match.group(1)
+    if value:
+        event.client.DB.set_key(QUALITY_KEY, value)
+        session = session_of(event.client, event.chat_id)
+        if session and session.current and session.current["video"]:
+            await restart(session, session.position())
+    await event.edit(tr("quality", quality(event.client)))
+
+
+@client.Command(command=r"AutoPlay\s+(on|off)")
+async def autoplay(event):
+    if await need_group(event):
+        return
+    enabled = event.pattern_match.group(1).lower() == "on"
+    chats = [chat for chat in event.client.DB.get_key(AUTOPLAY_KEY) or [] if chat != event.chat_id]
+    if enabled:
+        chats.append(event.chat_id)
+    event.client.DB.set_key(AUTOPLAY_KEY, chats)
+    await event.edit(tr("autoplay", state(enabled)))
+
+
+@client.Command(command=r"Previous")
+async def previous_item(event):
+    if await need_group(event):
+        return
+    history = HISTORY.get((event.client.me.id, event.chat_id))
+    if not history:
+        return await event.edit(tr("noprevious"))
+    session = session_of(event.client, event.chat_id, create=True)
+    item = history.pop()
+    if session.current:
+        session.queue.insert(0, saved(session.current))
+        session.skip_history = True
+    session.queue.insert(0, item)
+    status = await event.edit(client.STRINGS["wait"])
+    await advance(session, force=True, status=status)
+
+
+@client.Command(command=r"Jump\s+(\d+)")
+async def jump_queue(event):
+    session = await active(event)
+    if not session:
+        return
+    number = int(event.pattern_match.group(1))
+    if not 1 <= number <= len(session.queue):
+        return await event.edit(tr("badnumber"))
+    del session.queue[:number - 1]
+    status = await event.edit(client.STRINGS["wait"])
+    await advance(session, force=True, status=status)
+
+
+@client.Command(command=r"History")
+async def show_history(event):
+    history = HISTORY.get((event.client.me.id, event.chat_id))
+    if not history:
+        return await event.edit(tr("noprevious"))
+    await event.edit(tr("history", numbered(history[::-1])))
+
+
+@client.Command(command=r"Grab")
+async def grab(event):
+    session = await active(event)
+    if not session:
+        return
+    item = session.current
+    if item.get("_live") or not item.get("_path") or not os.path.isfile(item["_path"]):
+        return await event.edit(tr("nograb"))
+    await event.edit(client.STRINGS["wait"])
+    app, path = event.client, item["_path"]
+    if item.get("_image"):
+        send = app.send_photo
+    elif item.get("_hasvideo"):
+        send = app.send_video
+    else:
+        send = app.send_audio
+    try:
+        await send(event.chat_id, path, caption=f"**{client.STR} {item['title']}**")
+    except Exception as error:
+        return await event.edit(tr("error", str(error)[:300]))
+    await event.delete()
+
+
+@client.Command(command=r"VcTitle\s+([\s\S]+)")
+async def vc_title(event):
+    if await need_group(event):
+        return
+    title = event.pattern_match.group(1).strip()[:64]
+    app = event.client
+    try:
+        peer = await app.resolve_peer(event.chat_id)
+        if isinstance(peer, raw.types.InputPeerChannel):
+            full = await app.invoke(raw.functions.channels.GetFullChannel(channel=peer))
+        else:
+            full = await app.invoke(raw.functions.messages.GetFullChat(chat_id=peer.chat_id))
+        if not full.full_chat.call:
+            return await event.edit(tr("nocall"))
+        await app.invoke(raw.functions.phone.EditGroupCallTitle(call=full.full_chat.call, title=title))
+    except Exception as error:
+        return await event.edit(tr("error", str(error)[:300]))
+    await event.edit(tr("vctitle", title))
+
+
+@client.Command(command=r"Fav")
+async def fav_add(event):
+    session = await active(event)
+    if not session:
+        return
+    favorites = event.client.DB.get_key(FAV_KEY) or []
+    item = saved(session.current)
+    if any(fav["kind"] == item["kind"] and fav["ref"] == item["ref"] and fav.get("msg_id") == item.get("msg_id")
+           for fav in favorites):
+        return await event.edit(tr("favexists"))
+    if len(favorites) >= MAX_FAVS:
+        return await event.edit(tr("favfull", MAX_FAVS))
+    favorites.append(item)
+    event.client.DB.set_key(FAV_KEY, favorites)
+    await event.edit(tr("favadd", item["title"]))
+
+
+@client.Command(command=r"FavList")
+async def fav_list(event):
+    favorites = event.client.DB.get_key(FAV_KEY) or []
+    if not favorites:
+        return await event.edit(tr("favempty"))
+    await event.edit(tr("favlist", numbered(favorites)))
+
+
+@client.Command(command=r"FavPlay(?:\s+(\d+))?")
+async def fav_play(event):
+    if await need_group(event):
+        return
+    favorites = event.client.DB.get_key(FAV_KEY) or []
+    if not favorites:
+        return await event.edit(tr("favempty"))
+    number = event.pattern_match.group(1)
+    if number:
+        if not 1 <= int(number) <= len(favorites):
+            return await event.edit(tr("badnumber"))
+        favorites = [favorites[int(number) - 1]]
+    await enqueue(event, [dict(item) for item in favorites])
+
+
+@client.Command(command=r"FavDel\s+(\d+)")
+async def fav_delete(event):
+    favorites = event.client.DB.get_key(FAV_KEY) or []
+    number = int(event.pattern_match.group(1))
+    if not 1 <= number <= len(favorites):
+        return await event.edit(tr("badnumber"))
+    item = favorites.pop(number - 1)
+    event.client.DB.set_key(FAV_KEY, favorites)
+    await event.edit(tr("favdel", item["title"]))
 
 
 # ------------------------------------------------------------------ control panel
@@ -1023,13 +1370,15 @@ def panel(user_id, chat_id, session):
         return Button.inline(label, data=f"TP:{user_id}:VC:{action}:{chat_id}")
 
     if not session or not session.current:
-        return "**• Nothing is playing.**", [[button("Refresh", "ref")]]
+        return tr("nothing"), [[button("🔄 Refresh", "ref")]]
     rows = [
-        [button("Replay", "replay"), button("Resume" if session.paused else "Pause", "pause"), button("Skip", "skip")],
-        [button("-30s", "b30"), button("-10s", "b10"), button("+10s", "f10"), button("+30s", "f30")],
-        [button("Vol -", "vd"), button("Unmute" if session.muted else "Mute", "mute"), button("Vol +", "vu")],
-        [button(f"Loop: {session.loop}", "loop"), button("Shuffle", "shuf")],
-        [button("Refresh", "ref"), button("Stop", "stop")],
+        [button("⏮ Previous", "prev"), button("▶️ Resume" if session.paused else "⏸ Pause", "pause"),
+         button("Next ⏭", "skip")],
+        [button("⏪ 30s", "b30"), button("◀️ 10s", "b10"), button("10s ▶️", "f10"), button("30s ⏩", "f30")],
+        [button("🔉 Vol -", "vd"), button("🔊 Unmute" if session.muted else "🔇 Mute", "mute"), button("Vol + 🔊", "vu")],
+        [button(f"🎬 Video {state(session.current['video'])}", "video")],
+        [button(f"🔁 Loop : {session.loop}", "loop"), button("🔀 Shuffle", "shuf"), button("🔂 Replay", "replay")],
+        [button("🔄 Refresh", "ref"), button("⏹ Stop", "stop")],
     ]
     return now_text(session), rows
 
@@ -1070,9 +1419,21 @@ async def player_callback(event):
             session.loop = {"off": "one", "one": "all"}.get(session.loop, "off")
         elif action == "shuf":
             random.shuffle(session.queue)
-        elif action in ("skip", "replay", "b10", "b30", "f10", "f30"):
-            await event.answer("Please wait...")
-            if action == "skip":
+        elif action in ("skip", "replay", "b10", "b30", "f10", "f30", "video", "prev"):
+            await event.answer("Please Wait . . .")
+            if action == "video":
+                try:
+                    await set_video(session, not session.current["video"])
+                except Exception as error:
+                    client.LOGS.warning("Voice chat video switch failed: %s", error)
+            elif action == "prev":
+                history = HISTORY.get((event.user.me.id, chat_id))
+                if history:
+                    item = history.pop()
+                    session.queue[:0] = [item, saved(session.current)]
+                    session.skip_history = True
+                    await advance(session, force=True)
+            elif action == "skip":
                 await advance(session, force=True)
             elif action == "replay":
                 await restart(session, 0)

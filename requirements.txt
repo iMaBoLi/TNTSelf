@@ -45,6 +45,8 @@ tenacity>=8.2
 kurigram>=2.2.28,<3
 tgcrypto>=1.2
 pyzipper>=0.3.6
+fonttools
+regex
 psycopg2-binary>=2.9,<3
 
 git+https://github.com/yt-dlp/yt-dlp
