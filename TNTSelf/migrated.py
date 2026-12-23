@@ -241,4 +241,6 @@ MIGRATED_PLUGINS = [
     "Birthdays",
     "EsmFamil",
     "WordGuess",
+    "VoiceChat",
+    "QuoteSticker",
 ]
