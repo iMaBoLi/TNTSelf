@@ -11,6 +11,8 @@ from TNTSelf import client
 from TNTSelf.functions.registry import REGISTRY
 
 MCIDS = OrderedDict()
+# (compiled pattern, handler) of every command, so .Do can run one on request.
+HANDLERS = []
 
 
 def Command(
@@ -100,6 +102,8 @@ def Command(
                     client.LOGS.exception("Could not forward command error")
 
         flt = filters.regex(pattern) if pattern else filters.all
+        if pattern:
+            HANDLERS.append((re.compile(pattern), wrapper))
         client.add_user_handler(MessageHandler(wrapper, flt))
         if allowedits:
             client.add_user_handler(EditedMessageHandler(wrapper, flt))

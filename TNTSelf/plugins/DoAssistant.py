@@ -1,0 +1,96 @@
+"""``.Do``: turn a plain-language request into a TNTSelf command, then run it after confirmation."""
+import re
+import time
+
+from TNTSelf import client
+from TNTSelf.events.Command import HANDLERS
+from TNTSelf.functions import aiassist, aihub
+
+__NAME__ = "Do Assistant"
+client.HELP.update({__NAME__: {
+    "Help": "Give orders in plain language; AI picks the right command.",
+    "Commands": {
+        "{CMD}Do <Request>": {
+            "Help": "Suggest the command for your request, e.g. Do هوای تهران چطوره",
+            "Note": "Nothing runs until you confirm. Reply to a message if the command needs one."
+        },
+        "{CMD}DoOk": {"Help": "Run the suggested command (within 5 minutes)."},
+    },
+}})
+
+PENDING = {}
+TTL = 300
+
+
+def plugin_list():
+    return "\n".join(f"{name}: {info.get('Help', '')}"[:120] for name, info in client.HELP.items()
+                     if name != __NAME__)
+
+
+def command_list(names):
+    rows = []
+    for name in names:
+        for command, info in client.HELP[name].get("Commands", {}).items():
+            extra = "; ".join(f"{key} {value}" for key, value in (info.get("Input") or {}).items())
+            rows.append(f"{command.replace('{CMD}', client.CMD)} : {info.get('Help', '')} {extra}".strip())
+    return "\n".join(rows)[:12000]
+
+
+def find_handler(text):
+    for pattern, handler in HANDLERS:
+        match = pattern.search(text)
+        if match:
+            return match, handler
+    return None, None
+
+
+async def suggest(db, request):
+    picked, _ = await aiassist.ask(
+        db, "From the plugin list choose at most 4 plugins that can do the user's request. "
+            "Answer only with their exact names, one per line, or NONE.\n\n" + plugin_list(),
+        f"Request: {request}")
+    lowered = picked.lower()
+    names = [name for name in client.HELP
+             if name != __NAME__ and re.search(rf"(?m)^\W*(\d+\W+)?{re.escape(name.lower())}\W*$", lowered)][:4]
+    if not names:
+        return None
+    answer, _ = await aiassist.ask(
+        db, "Write the single command that fulfils the user's request, using only the commands below. "
+            "Replace <...> with real values and keep <On-Off> values as On or Off. "
+            "Answer with the command line only, or NONE.\n\n" + command_list(names),
+        f"Request: {request}")
+    for line in answer.splitlines():
+        line = line.strip().strip("`").strip()
+        if line.startswith(client.CMD) and not line.lower().startswith(f"{client.CMD}do") and find_handler(line)[0]:
+            return line
+    return None
+
+
+@client.Command(command=r"Do\s+([\s\S]+)")
+async def do_request(event):
+    request = event.pattern_match.group(1).strip()
+    reply, key = event.reply_message, (event.client.me.id, event.chat_id)
+    await event.edit("در حال پیدا کردن دستور...")
+
+    async def work():
+        command = await suggest(event.client.DB, request)
+        if not command:
+            return await aihub.show(event, "دستور مناسبی پیدا نشد. راهنما: .Help")
+        PENDING[key] = (command, reply, time.time())
+        await aihub.show(event, f"دستور پیشنهادی:\n\n{command}\n\nبرای اجرا: {client.CMD}DoOk")
+
+    aihub.spawn(event, work())
+
+
+@client.Command(command="DoOk", allowedits=False)
+async def do_confirm(event):
+    command, reply, created = PENDING.pop((event.client.me.id, event.chat_id), (None, None, 0))
+    if not command or time.time() - created > TTL:
+        return await event.edit("دستوری برای اجرا وجود ندارد.")
+    reply = event.reply_message or reply
+    match, handler = find_handler(command)
+    message = await event.client.edit_message_text(event.chat_id, event.id, command, parse_mode=None)
+    message.reply_to_message = reply
+    message.reply_to_message_id = reply.id if reply else None
+    message.matches = [match]
+    await handler(event.client, message)

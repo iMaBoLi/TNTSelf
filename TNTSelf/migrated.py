@@ -243,4 +243,9 @@ MIGRATED_PLUGINS = [
     "WordGuess",
     "VoiceChat",
     "QuoteSticker",
+    "Summary",
+    "Guard",
+    "DoAssistant",
+    "Hokm",
+    "Mafia",
 ]
