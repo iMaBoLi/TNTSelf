@@ -12,10 +12,10 @@ class OpenRouter(aihub.ChatService):
 
 
 OpenRouter(
-    __name__, "ORouter", "AI OpenRouter", "ده‌ها شرکت در یک درگاه؛ اینجا فقط مدل‌های رایگان نمایش داده می‌شوند.",
+    __name__, "ORouter", "AI OpenRouter", "Dozens of providers behind one gateway; only free models are shown.",
     base="https://openrouter.ai/api/v1",
     key_url="https://openrouter.ai/settings/keys",
-    key_steps=("ثبت نام کن", "روی Create Key بزن", "کلید را کپی کن"),
-    limits="مدل‌های رایگان سقف درخواست روزانه دارند.",
+    key_steps=("Sign up", "Click Create Key", "Copy the key"),
+    limits="Free models have a daily request cap.",
     prefer=("openrouter/free",),
 ).register()

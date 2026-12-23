@@ -50,16 +50,16 @@ async def http(method, url, token=None, json=None, data=None, params=None, timeo
                 except ValueError:
                     body = (await response.text())[:300]
     except asyncio.TimeoutError:
-        raise AIError("سرویس در زمان مقرر جواب نداد. دوباره امتحان کن.")
+        raise AIError("Service did not respond in time. Try again.")
     except aiohttp.ClientError as exc:
-        raise AIError(f"اتصال به سرویس برقرار نشد: {type(exc).__name__}")
+        raise AIError(f"Could not connect to service: {type(exc).__name__}")
     if status >= 400:
-        reason = {401: "کلید نامعتبر است.", 403: "دسترسی رد شد (کلید یا منطقه).",
-                  404: "مدل یا آدرس پیدا نشد. مدل دیگری انتخاب کن.",
-                  429: "محدودیت استفاده رایگان. کمی بعد دوباره امتحان کن."}.get(status, "")
+        reason = {401: "Invalid API key.", 403: "Access denied (key or region).",
+                  404: "Model or endpoint not found. Pick another model.",
+                  429: "Free-tier rate limit. Try again later."}.get(status, "")
         raise AIError(f"HTTP {status} {reason}\n{_detail(body)}".strip())
     if body is None or isinstance(body, str):
-        raise AIError("پاسخ سرویس قابل خواندن نبود.")
+        raise AIError("Service response could not be read.")
     return body
 
 
@@ -91,12 +91,12 @@ def spawn(event, work):
         try:
             await asyncio.wait_for(work, 30 * 60)
         except asyncio.TimeoutError:
-            await show(event, "زمان درخواست تمام شد.")
+            await show(event, "Request timed out.")
         except AIError as exc:
-            await show(event, f"خطا: {exc}")
+            await show(event, f"Error: {exc}")
         except Exception as exc:
             client.LOGS.exception("AI request failed")
-            await show(event, f"خطا: {type(exc).__name__}: {str(exc)[:300]}")
+            await show(event, f"Error: {type(exc).__name__}: {str(exc)[:300]}")
 
     task = asyncio.get_running_loop().create_task(runner())
     _TASKS.add(task)
@@ -172,7 +172,7 @@ class Service:
     def token(self, db):
         value = db.get_key(self.key_db)
         if self.key_url and not value:
-            raise AIError(f"اول کلید رایگان را تنظیم کن. راهنما: .{self.cmd}Help")
+            raise AIError(f"Set your free API key first. Help: .{self.cmd}Help")
         return value
 
     def filter_model(self, model_id):
@@ -190,7 +190,7 @@ class Service:
             return list(self.static_models)
         found = await self.fetch_models(self.token(db))
         if not found:
-            raise AIError("سرویس هیچ مدلی برنگرداند.")
+            raise AIError("Service returned no models.")
         return found
 
     async def model(self, db):
@@ -212,7 +212,7 @@ class Service:
 
     def register(self):
         SERVICES[self.cmd] = self
-        commands = {f"{{CMD}}{self.cmd}Help": {"Help": "Complete usage guide (Persian)."}}
+        commands = {f"{{CMD}}{self.cmd}Help": {"Help": "Complete usage guide."}}
         commands.update(self.main_commands())
         if self.key_url:
             usage = " ".join(f"<{part}>" for part in self.key_parts)
@@ -236,12 +236,12 @@ class Service:
         self._default = None
         chat_id = event.chat_id
         await event.delete()  # the command message contains the key
-        await event.client.send_message(chat_id, f"کلید {self.name} ذخیره شد.",
+        await event.client.send_message(chat_id, f"{self.name} key saved.",
                                         parse_mode=enums.ParseMode.DISABLED)
 
     async def del_key(self, event):
         event.client.DB.del_key(self.key_db)
-        await show(event, f"کلید {self.name} حذف شد.")
+        await show(event, f"{self.name} key removed.")
 
     async def list_command(self, event):
         async def work():
@@ -249,14 +249,14 @@ class Service:
             db = event.client.DB
             found = [m for m in await self.models(db) if query in m.lower()]
             if not found:
-                return await show(event, "مدلی پیدا نشد.")
+                return await show(event, "No models found.")
             db.set_key(f"AI_LIST_{self.cmd}", found)
-            current = db.get_key(self.model_key) or "پیش‌فرض"
+            current = db.get_key(self.model_key) or "default"
             rows = [f"{number}. {model}" for number, model in enumerate(found, 1)]
-            await show(event, f"مدل‌های {self.name} (فعلی: {current})\n\n" + "\n".join(rows)
-                       + f"\n\nانتخاب: .{self.cmd}Model شماره")
+            await show(event, f"{self.name} models (current: {current})\n\n" + "\n".join(rows)
+                       + f"\n\nSelect: .{self.cmd}Model <number>")
 
-        await event.edit("در حال دریافت مدل‌ها ...")
+        await event.edit("Fetching models...")
         spawn(event, work())
 
     async def model_command(self, event):
@@ -264,40 +264,40 @@ class Service:
             db = event.client.DB
             value = (event.pattern_match.group(1) or "").strip()
             if not value:
-                return await show(event, f"مدل فعلی: {await self.model(db)}\nلیست: .{self.cmd}Models")
+                return await show(event, f"Current model: {await self.model(db)}\nList: .{self.cmd}Models")
             if value.isdigit():
                 listed = db.get_key(f"AI_LIST_{self.cmd}") or await self.models(db)
                 if not 1 <= int(value) <= len(listed):
-                    return await show(event, f"شماره نادرست است. لیست: .{self.cmd}Models")
+                    return await show(event, f"Invalid number. List: .{self.cmd}Models")
                 chosen = listed[int(value) - 1]
             else:
                 chosen = next((m for m in await self.models(db) if m.lower() == value.lower()), None)
                 if not chosen:
-                    return await show(event, f"این مدل در لیست نیست. لیست: .{self.cmd}Models")
+                    return await show(event, f"Model not in list. List: .{self.cmd}Models")
             db.set_key(self.model_key, chosen)
-            await show(event, f"مدل {self.name}: {chosen}")
+            await show(event, f"{self.name} model: {chosen}")
 
         await event.edit("...")
         spawn(event, work())
 
     def guide(self):
         c = "." + self.cmd
-        lines = [f"راهنمای {self.name}", self.about, ""]
+        lines = [f"{self.name} guide", self.about, ""]
         if self.key_url:
             usage = " ".join(f"<{part}>" for part in self.key_parts)
-            lines += ["گرفتن کلید رایگان:", f"آدرس: {self.key_url}"]
+            lines += ["Get a free key:", f"URL: {self.key_url}"]
             lines += [f"{number}. {step}" for number, step in enumerate(self.key_steps, 1)]
-            lines += [f"ثبت کلید: {c}Key {usage}", "(پیام حاوی کلید خودکار حذف می‌شود)", f"حذف کلید: {c}DelKey", ""]
+            lines += [f"Save key: {c}Key {usage}", "(the message with the key is deleted automatically)", f"Remove key: {c}DelKey", ""]
         else:
-            lines += ["کلید لازم ندارد.", ""]
-        lines += ["استفاده:"] + self.usage()
-        lines += ["", "انتخاب مدل:", f"{c}Models  لیست مدل‌ها", f"{c}Models qwen  جستجو در لیست",
-                  f"{c}Model 2  انتخاب با شماره یا نام", f"{c}Model  نمایش مدل فعلی"]
+            lines += ["No key required.", ""]
+        lines += ["Usage:"] + self.usage()
+        lines += ["", "Model selection:", f"{c}Models  list models", f"{c}Models qwen  search in list",
+                  f"{c}Model 2  select by number or name", f"{c}Model  show current model"]
         if self.limits:
-            lines += ["", "محدودیت‌ها: " + self.limits]
-        lines += ["", "تاریخچه (مشترک بین همه چت‌ها و سرویس‌ها):", ".AiNew  گفتگوی جدید",
-                  ".AiChats  لیست گفتگوها", ".AiOpen 3  ادامه گفتگوی شماره ۳", ".AiExport  دریافت فایل گفتگو",
-                  "", "همه سرویس‌ها: .AiHelp"]
+            lines += ["", "Limits: " + self.limits]
+        lines += ["", "History (shared across all chats and services):", ".AiNew  new chat",
+                  ".AiOpen 3  continue chat #3", ".AiExport  export chat file",
+                  "", "All services: .AiHelp"]
         return "\n".join(lines)
 
     async def help_command(self, event):
@@ -335,8 +335,8 @@ class ChatService(Service):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"{c} سلام، خودت را معرفی کن", f"ریپلای روی یک پیام + {c} خلاصه‌اش کن",
-                f"ریپلای روی یک پیام + {c}  (متن همان پیام پرسیده می‌شود)"]
+        return [f"{c} Hello, introduce yourself", f"Reply to a message + {c} summarize it",
+                f"Reply to a message + {c}  (the message text is asked)"]
 
     async def ask_command(self, event):
         question = (event.pattern_match.group(1) or "").strip()
@@ -345,7 +345,7 @@ class ChatService(Service):
         if quoted:
             question = f"{question}\n\n{quoted}" if question else quoted
         if not question:
-            return await show(event, f"متن سوال را بنویس. راهنما: .{self.cmd}Help")
+            return await show(event, f"Write your question. Help: .{self.cmd}Help")
 
         async def work():
             db = event.client.DB
@@ -354,11 +354,11 @@ class ChatService(Service):
                 answer = await self.complete(token, model, context(db, question))
                 answer = re.sub(r"<think>[\s\S]*?</think>", "", str(answer or "")).strip()
                 if not answer:
-                    raise AIError("پاسخ خالی بود. مدل دیگری انتخاب کن.")
+                    raise AIError("Empty response. Try another model.")
                 remember(db, question, answer, f"{self.name} / {model}")
             await show(event, f"{self.name} | {model}\n\n{answer}")
 
-        await event.edit(f"{self.name}: در حال فکر کردن ...")
+        await event.edit(f"{self.name}: thinking...")
         spawn(event, work())
 
 
@@ -378,14 +378,14 @@ class ImageService(Service):
     def usage(self):
         c = "." + self.cmd
         return [f"{c} a red fox in the snow, detailed, cinematic",
-                f"ریپلای روی یک متن + {c}", "متن انگلیسی معمولا نتیجه بهتری می‌دهد."]
+                f"Reply to text + {c}", "English prompts usually give better results."]
 
     async def draw_command(self, event):
         prompt = (event.pattern_match.group(1) or "").strip()
         if not prompt and event.reply_message:
             prompt = (event.reply_message.raw_text or "").strip()
         if not prompt:
-            return await show(event, f"توضیح عکس را بنویس. راهنما: .{self.cmd}Help")
+            return await show(event, f"Describe the image. Help: .{self.cmd}Help")
 
         async def work():
             from PIL import Image
@@ -401,15 +401,15 @@ class ImageService(Service):
                 try:
                     Image.open(source).convert("RGB").save(target, quality=95)
                 except OSError:
-                    raise AIError("سرویس عکس معتبری برنگرداند.")
+                    raise AIError("Service returned no valid image.")
                 await event.client.send_file(event.chat_id, target,
                                              caption=f"{self.name} | {model}\n{prompt[:800]}")
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
-            remember(db, f"[درخواست عکس] {prompt}", "[عکس ساخته و ارسال شد]", f"{self.name} / {model}")
+            remember(db, f"[image request] {prompt}", "[image generated and sent]", f"{self.name} / {model}")
             await event.delete()
 
-        await event.edit(f"{self.name}: در حال ساخت عکس ...")
+        await event.edit(f"{self.name}: generating image...")
         spawn(event, work())
 
 
@@ -434,9 +434,9 @@ class MediaService(Service):
         reply = event.reply_message
         name = self.filename(reply) if reply else None
         if not name:
-            return await show(event, f"این دستور را روی {self.wanted} ریپلای کن. راهنما: .{self.cmd}Help")
+            return await show(event, f"Reply to {self.wanted}. Help: .{self.cmd}Help")
         if (reply.file and reply.file.size or 0) > 20 * 1024 * 1024:
-            return await show(event, "حجم فایل بیشتر از ۲۰ مگابایت است.")
+            return await show(event, "File larger than 20 MB.")
         text = (event.pattern_match.group(1) or "").strip()
 
         async def work():
@@ -449,11 +449,11 @@ class MediaService(Service):
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
             if not answer:
-                raise AIError("پاسخ خالی بود.")
+                raise AIError("Empty response.")
             remember(db, question, answer, f"{self.name} / {model}")
             await show(event, f"{self.name} | {model}\n\n{answer}")
 
-        await event.edit(f"{self.name}: در حال پردازش ...")
+        await event.edit(f"{self.name}: processing...")
         spawn(event, work())
 
 
@@ -472,7 +472,7 @@ class VisionService(MediaService):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"ریپلای روی عکس + {c}  (توضیح عکس)", f"ریپلای روی عکس + {c} متن داخل عکس چیست؟"]
+        return [f"Reply to photo + {c}  (describe image)", f"Reply to photo + {c} what text is in the image?"]
 
     async def process(self, token, model, path, text):
         from PIL import Image
@@ -483,7 +483,7 @@ class VisionService(MediaService):
         picture.save(target, quality=90)
         with open(target, "rb") as stream:
             encoded = base64.b64encode(stream.read()).decode()
-        question = text or "این عکس را به فارسی توضیح بده."
+        question = text or "Describe this image."
         data = await http("POST", f"{self.base}/chat/completions", token=token, json={
             "model": model,
             "messages": [{"role": "user", "content": [
@@ -492,7 +492,7 @@ class VisionService(MediaService):
             ]}],
         }, timeout=180)
         answer = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
-        return f"[عکس] {question}", re.sub(r"<think>[\s\S]*?</think>", "", answer).strip()
+        return f"[image] {question}", re.sub(r"<think>[\s\S]*?</think>", "", answer).strip()
 
 
 class SttService(MediaService):
@@ -515,8 +515,8 @@ class SttService(MediaService):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"ریپلای روی ویس، آهنگ یا ویدیو + {c}", f"{c} fa  (تعیین زبان فایل، اختیاری)",
-                "متن در تاریخچه ذخیره می‌شود؛ بعدش مثلا .OVH خلاصه‌اش کن"]
+        return [f"Reply to voice, music or video + {c}", f"{c} fa  (set file language, optional)",
+                "Text is saved to history; then e.g. .OVH summarize it"]
 
     async def process(self, token, model, path, text):
         with open(path, "rb") as stream:
@@ -525,8 +525,8 @@ class SttService(MediaService):
             form.add_field("model", model)
             if re.fullmatch("[a-z]{2}", text.lower()):
                 form.add_field("language", text.lower())
-            data = await http("POST", f"{self.base}/audio/transcriptions", token=token, data=form, timeout=300)
-        return "[تبدیل صدا به متن]", (data.get("text") or "").strip()
+        data = await http("POST", f"{self.base}/audio/transcriptions", token=token, data=form, timeout=300)
+        return "[speech to text]", (data.get("text") or "").strip()
 
 
 def url_quote(text):

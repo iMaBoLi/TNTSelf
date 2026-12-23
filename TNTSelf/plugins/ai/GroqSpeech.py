@@ -2,10 +2,10 @@
 from TNTSelf.functions import aihub
 
 aihub.SttService(
-    __name__, "GroqStt", "AI Groq Speech", "تبدیل ویس به متن با Whisper روی Groq. کلید آن با .Groq مشترک است.",
+    __name__, "GroqStt", "AI Groq Speech", "Speech to text with Whisper on Groq. Shares its key with .Groq.",
     base="https://api.groq.com/openai/v1",
     key_url="https://console.groq.com/keys",
-    key_steps=("ثبت نام کن", "روی Create API Key بزن", "اگر کلید Groq را قبلا ثبت کرده‌ای لازم نیست"),
-    limits="پلن رایگان محدودیت دقیقه صدا در ساعت و روز دارد.",
+    key_steps=("Sign up", "Click Create API Key", "Not needed if you already registered the Groq key"),
+    limits="The free plan limits audio minutes per hour and day.",
     prefer=("turbo",), key_db="AI_KEY_Groq",
 ).register()

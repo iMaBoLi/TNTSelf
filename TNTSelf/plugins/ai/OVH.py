@@ -2,8 +2,8 @@
 from TNTSelf.functions import aihub
 
 aihub.ChatService(
-    __name__, "OVH", "AI OVH", "مدل‌های متن‌باز روی OVHcloud (GPT-OSS، Llama، Qwen، Mistral و ...).",
+    __name__, "OVH", "AI OVH", "Open-source models on OVHcloud (GPT-OSS, Llama, Qwen, Mistral and more).",
     base="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-    limits="بدون کلید حدود ۲ درخواست در دقیقه برای هر مدل.",
+    limits="Without a key, about 2 requests per minute per model.",
     prefer=("gpt-oss-120b", "llama-3_3", "mistral-small"),
 ).register()

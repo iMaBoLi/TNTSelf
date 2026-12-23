@@ -18,11 +18,11 @@ class Gemini(aihub.ChatService):
 
 
 service = Gemini(
-    __name__, "Gemini", "Gemini", "مدل‌های Gemini و Gemma گوگل با سهمیه رایگان.",
+    __name__, "Gemini", "Gemini", "Google Gemini and Gemma models with free quota.",
     base="https://generativelanguage.googleapis.com/v1beta/openai",
     key_url="https://aistudio.google.com/apikey",
-    key_steps=("با حساب گوگل وارد شو", "روی Create API key بزن", "کلید را کپی کن"),
-    limits="تعداد درخواست رایگان در دقیقه و روز محدود است.",
+    key_steps=("Sign in with a Google account", "Click Create API key", "Copy the key"),
+    limits="Free requests per minute and day are limited.",
     prefer=("gemini-3.5-flash-lite", "gemini-3.8-flash", "flash"), only=_is_chat,
     key_db="GEMINI_APIKEY",  # keys saved by the old plugin keep working
 ).register()
@@ -35,7 +35,7 @@ service.command(r"SetGeminiKey\s+(\S+)", service.set_key)
 @client.Command(command="ClearGemini")
 async def clear_gemini(event):
     aihub.new_chat(event.client.DB)
-    await aihub.show(event, "گفتگوی جدید شروع شد.")
+    await aihub.show(event, "New chat started.")
 
 
 @client.Command(command="ExportGemini")

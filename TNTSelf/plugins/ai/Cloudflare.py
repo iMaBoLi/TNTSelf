@@ -2,9 +2,9 @@
 from TNTSelf.functions import aihub
 
 API = "https://api.cloudflare.com/client/v4/accounts"
-KEY_STEPS = ("وارد داشبورد Cloudflare شو و به Workers AI برو",
-             "Use REST API را بزن و یک Workers AI API Token بساز",
-             "Account ID و توکن را کپی کن")
+KEY_STEPS = ("Open the Cloudflare dashboard and go to Workers AI",
+             "Click Use REST API and create a Workers AI API Token",
+             "Copy the Account ID and token")
 
 
 async def model_names(account, task):
@@ -24,9 +24,9 @@ class Cloudflare(aihub.ChatService):
 
 
 Cloudflare(
-    __name__, "CF", "AI Cloudflare", "مدل‌های Workers AI شرکت Cloudflare.",
+    __name__, "CF", "AI Cloudflare", "Cloudflare Workers AI models.",
     key_url="https://dash.cloudflare.com/?to=/:account/ai/workers-ai", key_steps=KEY_STEPS,
     key_parts=("AccountID", "Token"),
-    limits="روزی ۱۰ هزار Neuron رایگان (مشترک با .CFImg).",
+    limits="10,000 free Neurons per day (shared with .CFImg).",
     prefer=("llama-3.3", "gpt-oss", "llama"),
 ).register()

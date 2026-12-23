@@ -2,10 +2,10 @@
 from TNTSelf.functions import aihub
 
 aihub.ChatService(
-    __name__, "ZAI", "AI ZAI", "مدل‌های رایگان GLM Flash شرکت Z.ai.",
+    __name__, "ZAI", "AI ZAI", "Free GLM Flash models from Z.ai.",
     base="https://api.z.ai/api/paas/v4",
     key_url="https://z.ai/manage-apikey/apikey-list",
-    key_steps=("ثبت نام کن", "یک API key بساز", "کلید را کپی کن"),
+    key_steps=("Sign up", "Create an API key", "Copy the key"),
     static_models=("glm-4.7-flash", "glm-4.5-flash"),  # the models listed as Free on their pricing page
-    limits="فقط همین دو مدل رایگان‌اند و درخواست همزمان محدود است.",
+    limits="Only these two models are free and concurrent requests are limited.",
 ).register()

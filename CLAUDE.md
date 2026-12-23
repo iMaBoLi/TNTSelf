@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-Rules for any AI agent working in this repo. Branch: `railway`. Push changes directly to it.
-
 ## Token efficiency (from drona23/claude-token-efficient)
 - Read existing files before writing. Do not re-read unless changed.
 - Thorough in reasoning, concise in output.
@@ -18,10 +16,6 @@ Rules for any AI agent working in this repo. Branch: `railway`. Push changes dir
 - Re-run as `rtk bypass <cmd>` only when the result is unusable: empty when output was expected, contradicting its exit code, or garbled.
 - `rtk gain` shows tokens saved.
 
-## Workflow
-- When a request has several changes, push them step by step: one commit and one push to `railway` per change, in order, before starting the next. Never batch unrelated changes into one push.
-- Commits end with a blank line, then: `Co-authored-by: Railway <68434857+railway-app[bot]@users.noreply.github.com>`
-- Never commit secrets or tokens.
 
 ## Speed (answer fast, no extra work)
 - Answer directly and quickly. Do the requested change, commit, push, then stop.
