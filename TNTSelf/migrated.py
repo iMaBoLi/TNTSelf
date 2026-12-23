@@ -148,7 +148,7 @@ MIGRATED_PLUGINS = [
     "Wallpaper",
     "CoverFile",
     "PdfToImage",
-    "Unzip",
+    "Archive",
     "UploadSite",
     "WebShot",
     "Speech",
@@ -236,4 +236,9 @@ MIGRATED_PLUGINS = [
     "DotsBoxes",
     "PcBuilder",
     "mainpanelv4",
+    "Ledger",
+    "PrayerTimes",
+    "Birthdays",
+    "EsmFamil",
+    "WordGuess",
 ]

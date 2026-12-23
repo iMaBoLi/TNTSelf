@@ -76,25 +76,31 @@ _recent = {}
 
 
 def users(db):
-    return db.get_key("ECHO_USERS") or {}
+    # The database stores JSON, which turns integer keys into strings.
+    raw = db.get_key("ECHO_USERS") or {}
+    if isinstance(raw, list):  # older tools stored a plain list of ids
+        raw = {key: ["All"] for key in raw}
+    return {int(key): value for key, value in raw.items()}
 
 
 def options(db, userid):
-    saved = (db.get_key("ECHO_OPTS") or {}).get(userid) or {}
+    saved = (db.get_key("ECHO_OPTS") or {}).get(str(userid)) or {}
     return {**DEFAULTS, **saved}
 
 
 def save_options(db, userid, opts):
     data = db.get_key("ECHO_OPTS") or {}
-    data[userid] = opts
+    data[str(userid)] = opts
     db.set_key("ECHO_OPTS", data)
 
 
 def remove_user(db, userid):
-    for db_key in ("ECHO_USERS", "ECHO_OPTS"):
-        data = db.get_key(db_key) or {}
-        if data.pop(userid, None) is not None:
-            db.set_key(db_key, data)
+    echos = users(db)
+    if echos.pop(userid, None) is not None:
+        db.set_key("ECHO_USERS", echos)
+    opts = db.get_key("ECHO_OPTS") or {}
+    if opts.pop(str(userid), None) is not None:
+        db.set_key("ECHO_OPTS", opts)
 
 
 def time_left(opts):
