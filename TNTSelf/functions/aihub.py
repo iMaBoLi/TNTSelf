@@ -18,7 +18,7 @@ from pyrogram import enums
 
 from TNTSelf import client
 
-SERVICES = {}  # command -> service, used by the AiHelp command
+SERVICES = {}
 CONTEXT_MESSAGES = 20
 CONTEXT_CHARS = 16000
 NOT_CHAT = ("embed", "whisper", "tts", "guard", "rerank", "diffusion", "moderation", "ocr", "transcri",
@@ -32,10 +32,7 @@ class AIError(Exception):
     pass
 
 
-# ---------------------------------------------------------------- helpers
-
 async def http(method, url, token=None, json=None, data=None, params=None, timeout=120, raw=False):
-    """One request. Returns parsed JSON, or (bytes, content type) when raw."""
     headers = {"User-Agent": "TNTSelf"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -77,7 +74,6 @@ def _detail(body):
 
 
 async def show(event, text):
-    """Edit the command message, continuing in new messages when the text is long."""
     text = text or "-"
     await event.edit(text[:4000], parse_mode="", link_preview=False)
     for start in range(4000, len(text), 4000):
@@ -86,7 +82,6 @@ async def show(event, text):
 
 
 def spawn(event, work):
-    """Run a request in the background so it does not hold a dispatcher worker."""
     async def runner():
         try:
             await asyncio.wait_for(work, 30 * 60)
@@ -103,8 +98,6 @@ def spawn(event, work):
     task.add_done_callback(_TASKS.discard)
 
 
-# ---------------------------------------------------------------- shared history
-
 def chats(db):
     return db.get_key("AI_CHATS") or []
 
@@ -115,7 +108,6 @@ def current_chat(db):
 
 
 def new_chat(db):
-    """The next message starts a new conversation; old ones stay saved."""
     db.del_key("AI_CHAT")
 
 
@@ -138,7 +130,6 @@ def remember(db, question, answer, by):
 
 
 def context(db, question):
-    """The newest part of the current conversation plus the new question."""
     messages, size = [], len(question)
     for row in reversed(history(db, current_chat(db))[-CONTEXT_MESSAGES:]):
         size += len(row["text"])
@@ -150,11 +141,7 @@ def context(db, question):
     return messages + [{"role": "user", "content": question}]
 
 
-# ---------------------------------------------------------------- services
-
 class Service:
-    """Common commands of a service: help, key, models."""
-
     kind = ""
     example = ""
 
@@ -168,7 +155,6 @@ class Service:
         self.model_key = model_key or f"AI_MODEL_{cmd}"
         self._default = None
 
-    # ---- keys and models
     def token(self, db):
         value = db.get_key(self.key_db)
         if self.key_url and not value:
@@ -181,7 +167,6 @@ class Service:
         return not any(word in model_id.lower() for word in NOT_CHAT)
 
     async def fetch_models(self, token):
-        """OpenAI compatible model list."""
         data = await http("GET", f"{self.base}/models", token=token, timeout=40)
         return [item["id"] for item in data.get("data", data) if self.filter_model(item["id"])]
 
@@ -202,12 +187,10 @@ class Service:
             self._default = next((m for word in self.prefer for m in found if word.lower() in m.lower()), found[0])
         return self._default
 
-    # ---- commands
     def command(self, pattern, func, **kwargs):
         async def handler(event):
             await func(event)
-
-        handler.__module__ = self.module  # the registry and error reports name the plugin
+        handler.__module__ = self.module
         client.Command(command=pattern, **kwargs)(handler)
 
     def register(self):
@@ -235,7 +218,7 @@ class Service:
         event.client.DB.set_key(self.key_db, values[0] if len(values) == 1 else values)
         self._default = None
         chat_id = event.chat_id
-        await event.delete()  # the command message contains the key
+        await event.delete()
         await event.client.send_message(chat_id, f"{self.name} key saved.",
                                         parse_mode=enums.ParseMode.DISABLED)
 
@@ -255,7 +238,6 @@ class Service:
             rows = [f"{number}. {model}" for number, model in enumerate(found, 1)]
             await show(event, f"{self.name} models (current: {current})\n\n" + "\n".join(rows)
                        + f"\n\nSelect: .{self.cmd}Model <number>")
-
         await event.edit("Fetching models...")
         spawn(event, work())
 
@@ -276,7 +258,6 @@ class Service:
                     return await show(event, f"Model not in list. List: .{self.cmd}Models")
             db.set_key(self.model_key, chosen)
             await show(event, f"{self.name} model: {chosen}")
-
         await event.edit("...")
         spawn(event, work())
 
@@ -303,7 +284,6 @@ class Service:
     async def help_command(self, event):
         await show(event, self.guide())
 
-    # filled by the subclasses
     def main_commands(self):
         return {}
 
@@ -318,7 +298,6 @@ class ChatService(Service):
     kind = "AI chat"
 
     async def complete(self, token, model, messages):
-        """OpenAI compatible chat completion."""
         data = await http("POST", f"{self.base}/chat/completions", token=token,
                           json={"model": model, "messages": messages}, timeout=180)
         content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content")
@@ -366,7 +345,6 @@ class ImageService(Service):
     kind = "AI image"
 
     async def generate(self, event, token, model, prompt):
-        """Return the image bytes."""
         raise NotImplementedError
 
     def main_commands(self):
@@ -389,7 +367,6 @@ class ImageService(Service):
 
         async def work():
             from PIL import Image
-
             db = event.client.DB
             token, model = self.token(db), await self.model(db)
             content = await self.generate(event, token, model, prompt)
@@ -414,8 +391,6 @@ class ImageService(Service):
 
 
 class MediaService(Service):
-    """A service that reads the replied media and answers with text."""
-
     wanted = ""
 
     def filename(self, reply):
@@ -476,7 +451,6 @@ class VisionService(MediaService):
 
     async def process(self, token, model, path, text):
         from PIL import Image
-
         target = path + ".small.jpg"
         picture = Image.open(path).convert("RGB")
         picture.thumbnail((1280, 1280))

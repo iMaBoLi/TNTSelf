@@ -3,54 +3,71 @@ from pyrogram import enums
 
 __NAME__ = "Clean Medias"
 __INFO__ = {
-    "Help": "To Clean Medias In Pvs!",
+    "Help": "Clean media, links and system messages from a chat.",
     "Commands": {
         "{CMD}Clean<Type>s": {
-            "Help": "Clean Medias",
-            "Input": {
-                "<Type>": "Media Type"
-            },
-            "Vars": [
-                "Photo",
-                "Video",
-                "Gif",
-                "Voice",
-                "Music",
-                "File",
-                "Contact",
-                "Url"
-            ]
-        }
-    }
+            "Help": "Clean one media type",
+            "Input": {"<Type>": "Media type"},
+            "Vars": ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url", "Sticker", "System"],
+        },
+        "{CMD}CleanAll": {
+            "Help": "Clean every media, link and system message in this chat",
+        },
+    },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "deleting": "**{STR} Deleting Messages Of** ( `{}` ) **Medias In This Chat ...**",
-    "del": "**{STR} The** ( `{}` ) **Messages Of** ( `{}` ) **Medias Was Deleted!**",
+    "deleting": "**{STR} Deleting** ( `{}` ) **messages in this chat ...**",
+    "del": "**{STR} Deleted** ( `{}` ) **messages of type** ( `{}` ).",
+    "all": "**{STR} Cleaning all media, links and system messages in this chat ...**",
+    "all_done": "**{STR} Deleted** ( `{}` ) **messages in total.**",
 }
 
-@client.Command(command="Clean(Photo|Video|Gif|Voice|Music|File|Contact|Url)s")
+FILTERS = {
+    "Photo": enums.MessagesFilter.PHOTO,
+    "Video": enums.MessagesFilter.VIDEO,
+    "Gif": enums.MessagesFilter.ANIMATION,
+    "Voice": enums.MessagesFilter.VOICE_NOTE,
+    "Music": enums.MessagesFilter.AUDIO,
+    "File": enums.MessagesFilter.DOCUMENT,
+    "Contact": enums.MessagesFilter.CONTACT,
+    "Url": enums.MessagesFilter.URL,
+    "Sticker": enums.MessagesFilter.STICKER,
+    "System": enums.MessagesFilter.CHAT_PHOTO,
+}
+
+ALL_TYPES = ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url", "Sticker", "System"]
+
+
+@client.Command(command="Clean(Photo|Video|Gif|Voice|Music|File|Contact|Url|Sticker|System)s")
 async def cleanmedias(event):
     await event.edit(client.STRINGS["wait"])
-    if not event.is_private:
-        return await event.edit(client.STRINGS["only"]["Pv"])
-    filter = event.pattern_match.group(1).title()
-    F = enums.MessagesFilter
-    filters = {
-        "Photo": F.PHOTO,
-        "Video": F.VIDEO,
-        "Gif": F.ANIMATION,
-        "Voice": F.VOICE_NOTE,
-        "Music": F.AUDIO,
-        "File": F.DOCUMENT,
-        "Contact": F.CONTACT,
-        "Url": F.URL,
-    }
-    addfilter = filters[filter]
-    await event.edit(client.getstrings(STRINGS)["deleting"].format(filter))
+    filter_name = event.pattern_match.group(1).title()
+    addfilter = FILTERS[filter_name]
+    await event.edit(client.getstrings(STRINGS)["deleting"].format(filter_name))
     count = 0
     async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=0):
-        await message.delete()
-        count += 1
-    await event.edit(client.getstrings(STRINGS)["del"].format(count, filter))
+        try:
+            await message.delete()
+            count += 1
+        except Exception:
+            pass
+    await event.edit(client.getstrings(STRINGS)["del"].format(count, filter_name))
+
+
+@client.Command(command="CleanAll")
+async def cleanall(event):
+    await event.edit(client.STRINGS["wait"])
+    await event.edit(client.getstrings(STRINGS)["all"])
+    total = 0
+    for name in ALL_TYPES:
+        addfilter = FILTERS[name]
+        async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=0):
+            try:
+                await message.delete()
+                total += 1
+            except Exception:
+                pass
+    # also sweep service/system messages by id range is not possible; rely on filters above
+    await event.edit(client.getstrings(STRINGS)["all_done"].format(total))

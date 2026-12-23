@@ -1,127 +1,162 @@
 from TNTSelf import client
 import asyncio
-import wikipedia
+import aiohttp
+import html
 
 __NAME__ = "Wikipedia"
 __INFO__ = {
-    "Help": "To Search A Note On Wikipedia!",
+    "Help": "Search and read Wikipedia articles in any language.",
     "Commands": {
-        "{CMD}SWiki <Text>": {
-            "Help": "To Search On Wikipedia",
-            "Input": {"<Text>": "Text For Search"},
-            "Note": "Start the text with a language code to search another edition, for example `fr:Paris`."
+        "{CMD}Wiki <Query>": {
+            "Help": "Search Wikipedia and show a summary with image.",
+            "Input": {"<Query>": "Article title or search terms"},
+            "Note": "Prefix with a language code, e.g. `fr:Paris` or `fa:تهران`.",
         },
-        "{CMD}RWiki <Lang>": {
-            "Help": "To Get A Random Article",
-            "Input": {"<Lang>": "Optional language code (default en)"}
+        "{CMD}WikiSearch <Query>": {
+            "Help": "List matching article titles.",
         },
-        "{CMD}WikiOther <Text>": {
-            "Help": "To List Other Matching Articles",
-            "Input": {"<Text>": "Text For Search"}
-        }
-    }
+        "{CMD}WikiRandom [Lang]": {
+            "Help": "Get a random article.",
+            "Input": {"[Lang]": "Language code (default en)"},
+        },
+        "{CMD}WikiLangs": {
+            "Help": "List supported language codes.",
+        },
+    },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "not": "**{STR} The Wikipedia For** ( `{}` ) **Is Not Found!**",
-    "info": "**{STR} Query:** ( `{}` )\n\n**{STR} Title:** ( `{}` )\n\n`{}`\n\n**[{STR} Read More]({})**",
-    "random": "**{STR} Random Article:** ( `{}` )\n\n`{}`\n\n**[{STR} Read More]({})**",
-    "disamb": "**{STR} The Query** ( `{}` ) **Is Ambiguous. Did You Mean:**\n\n{}",
-    "other": "**{STR} Matches For** ( `{}` )**:**\n\n{}",
-    "error": "**{STR} Wikipedia Error:** `{}`",
+    "not": "**{STR} No article found for** ( `{}` ).",
+    "info": "**{STR} {}**\n\n{}\n\n**[{STR} Read more]({})**",
+    "random": "**{STR} Random article:** ( `{}` )\n\n{}\n\n**[{STR} Read more]({})**",
+    "search": "**{STR} Matches for** ( `{}` )**:**\n\n{}",
+    "error": "**{STR} Wikipedia error:** `{}`",
+    "langs": "**{STR} Common language codes:**\n\n{}",
 }
 
-SUMMARY_LIMIT = 1500
+SUMMARY_LIMIT = 1800
+LANGS = {
+    "en": "English", "fa": "Persian", "fr": "French", "de": "German", "es": "Spanish",
+    "it": "Italian", "ru": "Russian", "ar": "Arabic", "tr": "Turkish", "ja": "Japanese",
+    "zh": "Chinese", "pt": "Portuguese", "nl": "Dutch", "pl": "Polish", "sv": "Swedish",
+}
 
-
-def _safe(value):
-    return str(value).replace("`", "'")
+API = "https://{lang}.wikipedia.org/api/rest_v1"
 
 
 def split_lang(text):
-    """`fr:Paris` -> ("fr", "Paris"); plain text uses English."""
     head, sep, tail = text.partition(":")
     if sep and 2 <= len(head) <= 3 and head.isalpha() and tail.strip():
         return head.lower(), tail.strip()
     return "en", text.strip()
 
 
-def _lookup(query, lang):
-    wikipedia.set_lang(lang)
-    results = wikipedia.search(query, results=8)
-    if not results:
-        return "none", None
-    ambiguous = []
-    for title in results[:5]:
+def _safe(value):
+    return str(value).replace("`", "'")
+
+
+async def _fetch_summary(lang, title):
+    url = f"{API.format(lang=lang)}/page/summary/{title}"
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url, headers={"User-Agent": "TNTSelf"}) as r:
+            if r.status == 404:
+                return None
+            if r.status >= 400:
+                raise Exception(f"HTTP {r.status}")
+            return await r.json()
+
+
+async def _search(lang, query):
+    url = f"https://{lang}.wikipedia.org/w/api.php"
+    params = {"action": "opensearch", "search": query, "limit": 10, "namespace": 0, "format": "json"}
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url, params=params, headers={"User-Agent": "TNTSelf"}) as r:
+            if r.status >= 400:
+                return []
+            data = await r.json()
+            return data[1] if isinstance(data, list) and len(data) > 1 else []
+
+
+async def _random(lang):
+    url = f"{API.format(lang=lang)}/page/random/summary"
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url, headers={"User-Agent": "TNTSelf"}) as r:
+            if r.status >= 400:
+                return None
+            return await r.json()
+
+
+def _clean(text):
+    text = html.unescape(text or "")
+    if len(text) > SUMMARY_LIMIT:
+        text = text[:SUMMARY_LIMIT].rsplit(" ", 1)[0] + " ..."
+    return text
+
+
+@client.Command(command="Wiki (.+)")
+async def wiki(event):
+    await event.edit(client.STRINGS["wait"])
+    lang, query = split_lang(event.pattern_match.group(1).strip())
+    try:
+        data = await _fetch_summary(lang, query)
+    except Exception as exc:
+        return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
+    if not data or data.get("type") == "disambiguation":
+        # try search first result
         try:
-            page = wikipedia.page(title, auto_suggest=False)
-            summary = page.summary
-            if len(summary) > SUMMARY_LIMIT:
-                summary = summary[:SUMMARY_LIMIT].rsplit(" ", 1)[0] + " ..."
-            return "ok", (page.title, summary, page.url)
-        except wikipedia.exceptions.DisambiguationError as exc:
-            ambiguous = ambiguous or exc.options[:8]
-        except wikipedia.exceptions.PageError:
-            continue
-    return ("disamb", ambiguous) if ambiguous else ("none", None)
+            results = await _search(lang, query)
+        except Exception:
+            results = []
+        if results:
+            try:
+                data = await _fetch_summary(lang, results[0])
+            except Exception:
+                data = None
+        if not data:
+            return await event.edit(client.getstrings(STRINGS)["not"].format(_safe(query)))
+    title = data.get("title", query)
+    extract = _clean(data.get("extract", ""))
+    url = (data.get("content_urls") or {}).get("desktop", {}).get("page", f"https://{lang}.wikipedia.org/wiki/{title}")
+    thumb = (data.get("thumbnail") or {}).get("source")
+    text = client.getstrings(STRINGS)["info"].format(_safe(title), extract, _safe(title), url)
+    if thumb:
+        text = f"{text}\n\n![thumb]({thumb})"
+    await event.edit(text)
 
 
-def _random(lang):
-    wikipedia.set_lang(lang)
-    for _ in range(5):
-        try:
-            page = wikipedia.page(wikipedia.random(1), auto_suggest=False)
-            return page.title, page.summary[:SUMMARY_LIMIT], page.url
-        except (wikipedia.exceptions.PageError, wikipedia.exceptions.DisambiguationError):
-            continue
-    return None
-
-
-@client.Command(command="SWiki (.+)")
+@client.Command(command="WikiSearch (.+)")
 async def wikisearch(event):
     await event.edit(client.STRINGS["wait"])
     lang, query = split_lang(event.pattern_match.group(1).strip())
     try:
-        status, data = await asyncio.to_thread(_lookup, query, lang)
-    except Exception as exc:
-        return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
-    if status == "ok":
-        title, summary, url = data
-        return await event.edit(client.getstrings(STRINGS)["info"].format(_safe(query), _safe(title), _safe(summary), url))
-    if status == "disamb":
-        options = "\n".join(f"• `{_safe(option)}`" for option in data)
-        return await event.edit(client.getstrings(STRINGS)["disamb"].format(_safe(query), options))
-    await event.edit(client.getstrings(STRINGS)["not"].format(_safe(query)))
-
-
-@client.Command(command="RWiki ?([a-zA-Z]{2,3})?")
-async def wikirandom(event):
-    await event.edit(client.STRINGS["wait"])
-    lang = (event.pattern_match.group(1) or "en").lower()
-    try:
-        data = await asyncio.to_thread(_random, lang)
-    except Exception as exc:
-        return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
-    if not data:
-        return await event.edit(client.getstrings(STRINGS)["not"].format("random"))
-    await event.edit(client.getstrings(STRINGS)["random"].format(_safe(data[0]), _safe(data[1]), data[2]))
-
-
-@client.Command(command="WikiOther (.+)")
-async def wikiother(event):
-    await event.edit(client.STRINGS["wait"])
-    lang, query = split_lang(event.pattern_match.group(1).strip())
-
-    def search():
-        wikipedia.set_lang(lang)
-        return wikipedia.search(query, results=10)
-
-    try:
-        results = await asyncio.to_thread(search)
+        results = await _search(lang, query)
     except Exception as exc:
         return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
     if not results:
         return await event.edit(client.getstrings(STRINGS)["not"].format(_safe(query)))
-    rows = "\n".join(f"**{i}.** `{_safe(title)}`" for i, title in enumerate(results, 1))
-    await event.edit(client.getstrings(STRINGS)["other"].format(_safe(query), rows))
+    rows = "\n".join(f"**{i}.** `{_safe(t)}`" for i, t in enumerate(results, 1))
+    await event.edit(client.getstrings(STRINGS)["search"].format(_safe(query), rows))
+
+
+@client.Command(command="WikiRandom ?([a-zA-Z]{2,3})?")
+async def wikirandom(event):
+    await event.edit(client.STRINGS["wait"])
+    lang = (event.pattern_match.group(1) or "en").lower()
+    try:
+        data = await _random(lang)
+    except Exception as exc:
+        return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
+    if not data:
+        return await event.edit(client.getstrings(STRINGS)["not"].format("random"))
+    title = data.get("title", "random")
+    extract = _clean(data.get("extract", ""))
+    url = (data.get("content_urls") or {}).get("desktop", {}).get("page", "")
+    await event.edit(client.getstrings(STRINGS)["random"].format(_safe(title), extract, _safe(title), url))
+
+
+@client.Command(command="WikiLangs")
+async def wikilangs(event):
+    await event.edit(client.STRINGS["wait"])
+    rows = "\n".join(f"`{code}` - {name}" for code, name in LANGS.items())
+    await event.edit(client.getstrings(STRINGS)["langs"].format(rows))
