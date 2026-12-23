@@ -8,6 +8,8 @@ import random
 import re
 import secrets
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 __NAME__ = "Quick"
 __INFO__ = {
@@ -17,7 +19,7 @@ __INFO__ = {
             "Help": "To Turn On-Off Quicks"
         },
         "{CMD}AddQuick '<CMD>' <Answers>": {
-            "Help": "To Add Quick To Quicks ( Use , To Split Answers, Enable Variables In Panel: name first last username id chat date time count reply text )",
+            "Help": "To Add Quick To Quicks ( Use , To Split Answers, Enable Variables In Panel: name first last username id chat date time day count reply text rand:1-100 pick:a|b )",
             "Input": {
                 "<CMD>": "Command For Quick",
                 "<Answers>": "Answers For Quick"
@@ -64,6 +66,30 @@ __INFO__ = {
                 "<Seconds>": "Cooldown Seconds ( 0 - 86400 )"
             }
         },
+        "{CMD}QuickHours <CMD> <HH-HH>": {
+            "Help": "To Answer Only Between Two Hours ( Tehran ), 'off' To Disable"
+        },
+        "{CMD}QuickReact <CMD> <Emoji>": {
+            "Help": "To Also React To The Trigger Message, 'off' To Disable"
+        },
+        "{CMD}QuickExcept <CMD>": {
+            "Help": "To Turn A Quick Off Or On Again In This Chat Only"
+        },
+        "{CMD}RenameQuick <Old> => <New>": {
+            "Help": "To Change The Trigger Of A Quick"
+        },
+        "{CMD}CopyQuick <Old> => <New>": {
+            "Help": "To Copy A Quick To A New Trigger"
+        },
+        "{CMD}TestQuick <Text>": {
+            "Help": "To See Which Quicks A Text Would Trigger In This Chat"
+        },
+        "{CMD}SearchQuick <Text>": {
+            "Help": "To Search Commands And Answers"
+        },
+        "{CMD}ResetQuickStats": {
+            "Help": "To Reset Usage Counters ( Also Re-enables Limited Quicks )"
+        },
         "{CMD}QuickStats": {
             "Help": "To Getting Quicks Usage Statistics"
         },
@@ -108,19 +134,31 @@ STRINGS = {
     "badfile": "**{STR} The File Is Not A Valid Quicks Export!**",
     "needfile": "**{STR} Please Reply To The Exported JSON File!**",
     "badregex": "**{STR} Invalid Regex Pattern:** ( `{}` )",
+    "set": "**{STR} {} Of** ( `{}` ) **Was Set To** ( `{}` )",
+    "badhours": "**{STR} Use Hours Like** ( `9-17` ) **Or** ( `off` )",
+    "except": "**{STR} The Quick** ( `{}` ) **Is Now {} In This Chat!**",
+    "renamed": "**{STR} {}** ( `{}` ) **To** ( `{}` ) **( {} Quick(s) )**",
+    "matches": "**{STR} {}:**\n\n{}",
+    "reset": "**{STR} Quicks Counters Were Reset!**",
 }
 
 # --------------------------------------------------------------------------
 # Constants / helpers
 # --------------------------------------------------------------------------
 MAX_SLEEP = 60.0
-FINDERS = {"Yes": "Contains", "No": "Exact", "Start": "Starts", "Regex": "Regex"}
+FINDERS = {"Yes": "Contains", "No": "Exact", "Start": "Starts", "End": "Ends", "Word": "Word", "Regex": "Regex"}
 DEFAULTS = {
     "Person": "Sudo", "Where": "All", "Type": "Normal", "Finder": "Yes", "Sleep": 0,
     "Case": "No", "Cooldown": 0, "Vars": "No", "Paused": False, "Hits": 0,
     "Reply": None, "chatid": None, "DO": False,
+    "Chance": 100, "DelAfter": 0, "Limit": 0, "Hours": "", "React": "", "Except": [],
 }
 COOLDOWNS = [0, 5, 10, 30, 60, 300, 3600]
+CHANCES = [100, 75, 50, 25, 10]
+DELETES = [0, 5, 15, 30, 60, 300]
+LIMITS = [0, 1, 5, 10, 50, 100]
+TEHRAN = ZoneInfo("Asia/Tehran")
+_tasks = set()
 _last_hit = {}
 _regex_cache = {}
 
@@ -175,6 +213,10 @@ def match_text(info, text):
         return text == cmd
     if mode == "Start":
         return text.startswith(cmd)
+    if mode == "End":
+        return text.endswith(cmd)
+    if mode == "Word":
+        return bool(re.search(rf"(?<!\w){re.escape(cmd)}(?!\w)", text))
     return cmd in text
 
 
@@ -226,9 +268,49 @@ async def render(event, info, text):
         "{reply}": reply,
         "{text}": event.text or "",
     }
+    values["{day}"] = datetime.now(TEHRAN).strftime("%A")
+
+    def dynamic(match):
+        kind, arg = match.group(1), match.group(2)
+        if kind == "pick":
+            return random.choice(arg.split("|"))
+        low, _, high = arg.partition("-")
+        if low.isdigit() and high.isdigit():
+            return str(random.randint(*sorted((int(low), int(high)))))
+        return match.group(0)
+
+    text = re.sub(r"\{(rand|pick):([^{}]*)\}", dynamic, text)
     for key, value in values.items():
         text = text.replace(key, value)
     return text
+
+
+def in_hours(spec, hour):
+    try:
+        start, end = (int(x) for x in str(spec).split("-"))
+    except ValueError:
+        return True
+    return start <= hour < end if start < end else hour >= start or hour < end
+
+
+def extra_ok(event, info):
+    """Chance, hours, usage limit and per-chat exceptions."""
+    if event.chat_id in info["Except"]:
+        return False
+    if info["Hours"] and not in_hours(info["Hours"], datetime.now(TEHRAN).hour):
+        return False
+    if 0 < _num(info["Limit"]) <= int(info["Hits"]):
+        return False
+    return random.uniform(0, 100) < _num(info["Chance"], 100)
+
+
+async def delete_later(messages, delay):
+    await asyncio.sleep(delay)
+    for message in messages:
+        try:
+            await message.delete()
+        except Exception:
+            pass
 
 
 def should_run(event, info):
@@ -255,23 +337,34 @@ async def run_quick(event, info):
     kind = info["Type"]
     answers = info["Answers"]
     sleep = _sleep_seconds(info["Sleep"])
+    sent = []
 
     async def say(text, target=None):
         text = await render(event, info, text)
         if sudo:
-            return await event.respond(text)
-        return await (target or event).reply(text)
+            message = await event.respond(text)
+        else:
+            message = await (target or event).reply(text)
+        sent.append(message)
+        return message
+
+    if info["React"] and kind != "Draft" and not (sudo and kind in ("Normal", "Multi", "Media")):
+        try:
+            await event.client.send_reaction(event.chat_id, event.id, info["React"])
+        except Exception:
+            pass
 
     if kind == "Normal":
         if sudo:
             await event.delete()
         await say(answers)
     elif kind == "Random":
-        choice = random.choice(split_answers(answers))
+        choice = await render(event, info, random.choice(split_answers(answers)))
         if sudo:
-            await event.edit(await render(event, info, choice))
+            await event.edit(choice)
+            sent.append(event)
         else:
-            await event.reply(await render(event, info, choice))
+            sent.append(await event.reply(choice))
     elif kind == "Multi":
         if sudo:
             await event.delete()
@@ -284,9 +377,9 @@ async def run_quick(event, info):
         if not sudo:
             target = await event.reply(await render(event, info, parts[0]))
             parts = parts[1:]
-            if not parts:
-                return
-            await asyncio.sleep(sleep)
+            if parts:
+                await asyncio.sleep(sleep)
+        sent.append(target)
         for answer in parts:
             await target.edit(await render(event, info, answer))
             await asyncio.sleep(sleep)
@@ -294,14 +387,20 @@ async def run_quick(event, info):
         getmsg = await event.client.get_messages(int(answers["chat_id"]), ids=int(answers["msg_id"]))
         if sudo:
             await event.delete()
-            await event.client.send_copy(event.chat_id, getmsg)
+            sent.append(await event.client.send_copy(event.chat_id, getmsg))
         else:
-            await event.client.send_copy(event.chat_id, getmsg, reply_to=event.id)
+            sent.append(await event.client.send_copy(event.chat_id, getmsg, reply_to=event.id))
     elif kind == "Draft":
         if sudo:
             await event.delete()
         text = await render(event, info, answers)
         await event.client.invoke(raw.functions.messages.SaveDraft(peer=await event.client.resolve_peer(event.chat_id), message=text))
+
+    delay = _num(info["DelAfter"])
+    if delay > 0 and sent:
+        task = asyncio.create_task(delete_later(sent, delay))
+        _tasks.add(task)
+        task.add_done_callback(_tasks.discard)
 
 
 def status_of(info):
@@ -348,6 +447,8 @@ async def quicksupdate(event):
             continue
         if event.checkSpam():
             return
+        if not extra_ok(event, info):
+            continue
         if not cooldown_ok(quick, info, event.chat_id):
             continue
         try:
@@ -398,6 +499,9 @@ def get_buttons(event, quick):
         sleeps = [0, 0.2, 0.5, 1, 1.5, 2, 3, 4, 5]
         buttons += section("💤 Sleep : ⤵️", [(s, s) for s in sleeps], lambda v: str(info["Sleep"]) == str(v), "Sleep", 3)
     buttons += section("⏳ Cooldown : ⤵️", [(f"{c}s", c) for c in COOLDOWNS], lambda v: str(info["Cooldown"]) == str(v), "Cooldown", 4)
+    buttons += section("🎲 Chance : ⤵️", [(f"{c}%", c) for c in CHANCES], lambda v: str(info["Chance"]) == str(v), "Chance", 3)
+    buttons += section("🗑 Delete Answer After : ⤵️", [(f"{c}s", c) for c in DELETES], lambda v: str(info["DelAfter"]) == str(v), "DelAfter", 3)
+    buttons += section("🔢 Max Uses : ⤵️", [(c or "∞", c) for c in LIMITS], lambda v: str(info["Limit"]) == str(v), "Limit", 3)
     buttons.append([Button.inline("📥 Save ✅", data=f"SaveQuick:{quick}"), Button.inline(client.STRINGS["inline"]["Delete"], data=f"DelQuick:{quick}")])
     return buttons
 
@@ -410,6 +514,7 @@ async def _new_quick(event, cmd, answers, qtype):
     QName = f"Quick-{secrets.token_hex(nbytes=5)}"
     replyuser = event.reply_message.sender_id if event.is_reply else None
     info = dict(DEFAULTS)
+    info["Except"] = []
     info.update({"Command": cmd, "Answers": answers, "chatid": event.chat_id, "Reply": replyuser, "Type": qtype})
     quicks[QName] = info
     event.client.DB.set_key("QUICK_LIST", quicks)
@@ -630,6 +735,98 @@ async def cleanquicklist(event):
     await event.edit(client.getstrings(STRINGS)["cleanquick"])
 
 
+async def _set_field(event, cmd, field, value, label):
+    quicks, found = _find(event, cmd)
+    if not found:
+        return await event.edit(client.getstrings(STRINGS)["notin"].format(cmd))
+    for q in found:
+        norm(quicks[q])[field] = value
+    event.client.DB.set_key("QUICK_LIST", quicks)
+    await event.edit(client.getstrings(STRINGS)["set"].format(label, cmd, value or "Off"))
+
+
+@client.Command(command="QuickHours ([\\s\\S]+) (\\S+)")
+async def quickhours(event):
+    cmd, spec = event.pattern_match.group(1).strip("'"), event.pattern_match.group(2).lower()
+    if spec != "off":
+        match = re.fullmatch(r"(\d{1,2})-(\d{1,2})", spec)
+        if not match or not all(0 <= int(x) <= 24 for x in match.groups()):
+            return await event.edit(client.getstrings(STRINGS)["badhours"])
+    await _set_field(event, cmd, "Hours", "" if spec == "off" else spec, "Hours")
+
+
+@client.Command(command="QuickReact ([\\s\\S]+) (\\S+)")
+async def quickreact(event):
+    cmd, emoji = event.pattern_match.group(1).strip("'"), event.pattern_match.group(2)
+    await _set_field(event, cmd, "React", "" if emoji.lower() == "off" else emoji, "Reaction")
+
+
+@client.Command(command="QuickExcept ([\\s\\S]+)")
+async def quickexcept(event):
+    cmd = event.pattern_match.group(1)
+    quicks, found = _find(event, cmd)
+    if not found:
+        return await event.edit(client.getstrings(STRINGS)["notin"].format(cmd))
+    off = not any(event.chat_id in norm(quicks[q])["Except"] for q in found)
+    for q in found:
+        chats = [c for c in norm(quicks[q])["Except"] if c != event.chat_id]
+        quicks[q]["Except"] = chats + [event.chat_id] if off else chats
+    event.client.DB.set_key("QUICK_LIST", quicks)
+    await event.edit(client.getstrings(STRINGS)["except"].format(cmd, "Off" if off else "On"))
+
+
+@client.Command(command="(Rename|Copy)Quick ([\\s\\S]+?) => ([\\s\\S]+)")
+async def renamequick(event):
+    action = event.pattern_match.group(1).lower()
+    old, new = event.pattern_match.group(2).strip(), event.pattern_match.group(3).strip()[:50]
+    quicks, found = _find(event, old)
+    if not found:
+        return await event.edit(client.getstrings(STRINGS)["notin"].format(old))
+    for q in found:
+        if action == "rename":
+            quicks[q]["Command"] = new
+        else:
+            clone = dict(norm(quicks[q]))
+            clone.update(Command=new, Hits=0, Except=list(clone["Except"]))
+            quicks[f"Quick-{secrets.token_hex(nbytes=5)}"] = clone
+    event.client.DB.set_key("QUICK_LIST", quicks)
+    done = "Renamed" if action == "rename" else "Copied"
+    await event.edit(client.getstrings(STRINGS)["renamed"].format(done, old, new, len(found)))
+
+
+@client.Command(command="TestQuick ([\\s\\S]+)")
+async def testquick(event):
+    text = event.pattern_match.group(1)
+    lines = []
+    for info in get_quicks(event.client.DB).values():
+        norm(info)
+        if info["DO"] and match_text(info, text):
+            state = "Paused" if info["Paused"] else ("Off Here" if event.chat_id in info["Except"] else "Would Match")
+            lines.append(f"• `{info['Command']}` ( {info['Person']} - {info['Type']} ) : {state}")
+    await event.edit(client.getstrings(STRINGS)["matches"].format("Test Result", "\n".join(lines[:40]) or "-"))
+
+
+@client.Command(command="SearchQuick ([\\s\\S]+)")
+async def searchquick(event):
+    word = event.pattern_match.group(1).lower()
+    lines = [
+        f"• `{i['Command']}` → `{str(i['Answers'] if i.get('Type') != 'Media' else 'Media')[:60]}`"
+        for i in get_quicks(event.client.DB).values()
+        if i.get("DO") and (word in i["Command"].lower()
+                            or (i.get("Type") != "Media" and word in str(i["Answers"]).lower()))
+    ]
+    await event.edit(client.getstrings(STRINGS)["matches"].format("Found", "\n".join(lines[:40]) or "-"))
+
+
+@client.Command(command="ResetQuickStats")
+async def resetquickstats(event):
+    quicks = get_quicks(event.client.DB)
+    for info in quicks.values():
+        info["Hits"] = 0
+    event.client.DB.set_key("QUICK_LIST", quicks)
+    await event.edit(client.getstrings(STRINGS)["reset"])
+
+
 # --------------------------------------------------------------------------
 # Inline panels
 # --------------------------------------------------------------------------
@@ -650,7 +847,7 @@ async def setqucik(event):
     Mode = event.data_match.group(1).decode('utf-8')
     quick = event.data_match.group(2).decode('utf-8')
     change = event.data_match.group(3).decode('utf-8')
-    if Mode not in ("Person", "Where", "Type", "Finder", "Case", "Vars", "Sleep", "Cooldown"):
+    if Mode not in ("Person", "Where", "Type", "Finder", "Case", "Vars", "Sleep", "Cooldown", "Chance", "DelAfter", "Limit"):
         return
     quicks = get_quicks(event.user.DB)
     if quick not in quicks:

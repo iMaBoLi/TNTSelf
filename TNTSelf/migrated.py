@@ -232,4 +232,8 @@ MIGRATED_PLUGINS = [
     "ZAI",
     "Cloudflare",
     "CloudflareImage",
+    "Mobile",
+    "DotsBoxes",
+    "PcBuilder",
+    "mainpanelv4",
 ]
