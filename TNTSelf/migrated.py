@@ -74,6 +74,7 @@ MIGRATED_PLUGINS = [
     "Quicks",
     "MainPanel",
     "mainpanelv2",
+    "mainpanelv3",
     "MainManage",
     "Action",
     "Torob",
