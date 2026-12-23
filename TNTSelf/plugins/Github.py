@@ -1,10 +1,11 @@
-import os, re
+import os, re, secrets
 from urllib.parse import quote
 import aiohttp
 from TNTSelf import client
+from TNTSelf.compat import Button
 
 __NAME__="Github"
-__INFO__={"Help":"Search GitHub repositories, inspect repositories/users and download source archives.","Commands":{"{CMD}GitSearch <Query>":{"Help":"Search repositories."},"{CMD}GitRepo <Owner/Repo>":{"Help":"Show repository details."},"{CMD}GitUser <Username>":{"Help":"Show GitHub user profile."},"{CMD}GitDown <Owner/Repo> [Branch]":{"Help":"Download repository ZIP archive."}}}
+__INFO__={"Help":"Search GitHub repositories, inspect repositories/users and download source archives.","Commands":{"{CMD}GitSearch <Query>":{"Help":"Search repositories."},"{CMD}GitRepo <Owner/Repo>":{"Help":"Show repository details."},"{CMD}GitUser <Username>":{"Help":"Show GitHub user profile."},"{CMD}GitDown <Owner/Repo or Link>":{"Help":"Choose a branch from buttons and get its ZIP with full repository info."},"{CMD}GitDown <Owner/Repo> <Branch>":{"Help":"Download the ZIP of one branch directly."}}}
 client.HELP.update({__NAME__:__INFO__})
 API="https://api.github.com"
 HEAD={"Accept":"application/vnd.github+json","User-Agent":"TNTSelf"}
@@ -71,31 +72,201 @@ async def gitsearch(event):
         await event.edit("\n".join(lines),link_preview=False)
     except Exception as e: await event.edit("Search failed: "+str(e)[:160])
 
+# ------------------------------------------------------------------ branch download
+PAGE = 8
+SESSIONS = {}  # token -> data of an open branch panel
+
+
+def _clean(text, limit):
+    """Make third-party text safe for a Markdown caption and keep it short."""
+    text = " ".join(re.sub(r"[*_`~|\[\]]", " ", str(text or "")).split())
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+async def _optional(url):
+    try:
+        return await _get(url)
+    except Exception:
+        return None
+
+
+def _error(e):
+    if getattr(e, "status", None) in (403, 429):
+        return "GitHub rate limit reached. Try again later."
+    return "Repository download failed: " + str(e)[:160]
+
+
+async def _branches(full):
+    names = []
+    for page in range(1, 4):
+        data = await _get(f"{API}/repos/{full}/branches?per_page=100&page={page}")
+        names += [x["name"] for x in data or []]
+        if len(data or []) < 100:
+            return names, False
+    return names, True
+
+
+async def _caption(info, branch, size, count):
+    full = info["full_name"]
+    langs = await _optional(f"{API}/repos/{full}/languages") or {}
+    commit = await _optional(f"{API}/repos/{full}/commits/{quote(branch)}")
+    release = await _optional(f"{API}/repos/{full}/releases/latest")
+    total = sum(langs.values())
+    top = sorted(langs.items(), key=lambda x: x[1], reverse=True)[:4]
+    language = " · ".join(f"{n} {v * 100 / total:.1f}%" for n, v in top) if total else "Unknown"
+    license_name = (info.get("license") or {}).get("name") or "None"
+    state = [n for n, on in (("Fork", info.get("fork")), ("Archived", info.get("archived"))) if on]
+    lines = [
+        f"📦 `{full}`" + (f" ({', '.join(state)})" if state else ""),
+        _clean(info.get("description"), 180) or "No description",
+        "",
+        f"👤 Owner: `{info['owner']['login']}`",
+        f"🌿 Branch: `{_clean(branch, 60)}` (default: `{_clean(info['default_branch'], 40)}`, total: {count})",
+        f"⭐ {info['stargazers_count']:,} · 🍴 {info['forks_count']:,} · 👁 {info.get('subscribers_count', 0):,} · 🐛 {info['open_issues_count']:,}",
+        f"💻 {language}",
+        f"📄 License: {_clean(license_name, 50)}",
+        f"🗂 Repo Size: {client.functions.convert_bytes(info.get('size', 0) * 1024)} · ZIP: {client.functions.convert_bytes(size)}",
+        f"🗓 Created: `{info['created_at'][:10]}` · Pushed: `{(info.get('pushed_at') or info['updated_at'])[:10]}`",
+    ]
+    if info.get("topics"):
+        lines.append("🏷 " + _clean(", ".join(info["topics"][:8]), 120))
+    if release:
+        lines.append(f"🚀 Release: `{_clean(release.get('tag_name'), 30)}` ({(release.get('published_at') or '')[:10]})")
+    if commit:
+        data = commit["commit"]
+        message = (data.get("message") or "").splitlines()
+        lines += ["", f"🔨 Last Commit: `{commit['sha'][:8]}` ({data['author']['date'][:10]})",
+                  f"✍️ {_clean(data['author']['name'], 40)}: {_clean(message[0] if message else '', 90)}"]
+    lines += ["", f"[Open on GitHub]({info['html_url']})"]
+    return "\n".join(lines)
+
+
+async def _send_zip(app, status, chat_id, info, branch, count, reply_to=None):
+    """Download one branch and send it. Returns an error text, or None on success."""
+    full = info["full_name"]
+    name = re.sub(r"[^\w.-]+", "-", f"{info['name']}-{branch}")[:80]
+    folder = app.PATH + f"git-{secrets.token_hex(4)}/"
+    path = folder + name + ".zip"
+    try:
+        os.makedirs(folder, exist_ok=True)
+        url = f"https://codeload.github.com/{full}/zip/refs/heads/{quote(branch)}"
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=900), headers=HEAD) as s:
+            async with s.get(url) as r:
+                if r.status != 200:
+                    return "Branch not found or the download is not possible."
+                size = 0
+                with open(path, "wb") as f:
+                    async for chunk in r.content.iter_chunked(65536):
+                        size += len(chunk)
+                        if size > client.MAX_SIZE:
+                            return "The repository is larger than the upload limit."
+                        f.write(chunk)
+        caption = await _caption(info, branch, size, count)
+        await app.send_file(chat_id, path, caption=caption, force_document=True, reply_to=reply_to,
+                            progress_callback=client.progress(status, upload=True))
+    except Exception as e:
+        return _error(e)
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+        if os.path.isdir(folder):
+            os.rmdir(folder)
+
+
+def _panel(owner, token, page=0):
+    data = SESSIONS[token]
+    info, names = data["info"], data["branches"]
+    pages = max(1, (len(names) + PAGE - 1) // PAGE)
+    page = max(0, min(page, pages - 1))
+
+    def button(label, action, value=0):
+        return Button.inline(label, data=f"TP:{owner}:GD:{action}:{token}:{value}")
+
+    rows = []
+    for index in range(page * PAGE, min((page + 1) * PAGE, len(names))):
+        mark = "⭐ " if names[index] == info["default_branch"] else "🌿 "
+        rows.append([button(mark + names[index][:50], "get", index)])
+    if pages > 1:
+        rows.append([button("«", "page", (page - 1) % pages),
+                     Button.inline(f"{page + 1}/{pages}", data="Empty"),
+                     button("»", "page", (page + 1) % pages)])
+    rows.append([button(client.STRINGS["inline"]["Close"], "close")])
+    count = f"{len(names)}+" if data["more"] else len(names)
+    text = (f"📦 **GitHub Download**\n\n`{info['full_name']}`\n⭐ {info['stargazers_count']:,} · "
+            f"🌿 Branches: {count}\n\n**Select a branch:**")
+    return text, rows
+
+
 @client.Command(command=r"GitDown\s+(.+)")
 async def gitdown(event):
     await event.edit(client.STRINGS["wait"])
-    parts=event.pattern_match.group(1).split()
-    owner,repo=_repo(parts[0])
-    if not owner:return await event.edit("Usage: GitDown owner/repository [branch]")
-    path=event.client.PATH+f"{owner}-{repo}.zip"
+    parts = event.pattern_match.group(1).split()
+    owner, repo = _repo(parts[0])
+    if not owner:
+        return await event.edit("Usage: GitDown owner/repository [branch]")
+    tree = re.search(r"/tree/([^?#]+)", parts[0])
+    branch = parts[1] if len(parts) > 1 else (tree.group(1).rstrip("/") if tree else None)
+    reply_to = event.reply_message.id if event.is_reply else None
     try:
-        d=await _get(f"{API}/repos/{owner}/{repo}")
-        if not d:return await event.edit("Repository not found.")
-        branch=parts[1] if len(parts)>1 else d["default_branch"]
-        url=f"https://codeload.github.com/{owner}/{repo}/zip/refs/heads/{branch}"
-        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=120)) as s:
-            async with s.get(url) as r:
-                if r.status!=200: return await event.edit("Branch not found or the download is not possible.")
-                size=0
-                with open(path,"wb") as f:
-                    async for chunk in r.content.iter_chunked(65536):
-                        size+=len(chunk)
-                        if size>client.MAX_SIZE:
-                            f.close();os.remove(path)
-                            return await event.edit("The repository is larger than the upload limit.")
-                        f.write(chunk)
-        await event.client.send_file(event.chat_id,path,caption=f"📦 **{d['full_name']} · {branch}**\n⭐ {d['stargazers_count']:,}")
+        info = await _get(f"{API}/repos/{owner}/{repo}")
+        if not info:
+            return await event.edit("Repository not found or it is private.")
+        names, more = await _branches(info["full_name"])
+        if not names:
+            return await event.edit("This repository has no branches.")
+        if branch or len(names) == 1:
+            count = f"{len(names)}+" if more else len(names)
+            error = await _send_zip(event.client, event, event.chat_id, info, branch or names[0], count, reply_to)
+            return await (event.edit(error) if error else event.delete())
+        default = info["default_branch"]
+        names.sort(key=lambda n: n != default)
+        token = secrets.token_hex(4)
+        SESSIONS[token] = {"user": event.client.me.id, "chat": event.chat_id, "reply_to": reply_to,
+                           "info": info, "branches": names, "more": more}
+        while len(SESSIONS) > 50:
+            SESSIONS.pop(next(iter(SESSIONS)))
+        result = await event.client.inline_query(client.bot.me.username, f"gitdown:{token}")
+        await result[0].click(event.chat_id, reply_to=reply_to)
         await event.delete()
-    except Exception as e: await event.edit("Repository download failed: "+str(e)[:160])
+    except Exception as e:
+        await event.edit(_error(e))
+
+
+@client.Inline(pattern=r"^gitdown:([0-9a-f]+)$")
+async def inlinegitdown(event):
+    token = event.pattern_match.group(1)
+    if SESSIONS.get(token, {}).get("user") != event.sender_id:
+        return
+    text, rows = _panel(event.sender_id, token)
+    await event.answer([event.builder.article("TNTSelf - GitHub", text=text, buttons=rows)], cache_time=0)
+
+
+@client.Callback(data=r"^TP:(\d+):GD:([a-z]+):([0-9a-f]+):(\d+)$")
+async def gitcallback(event):
+    owner = int(event.data_match.group(1))
+    action = event.data_match.group(2).decode("utf-8")
+    token = event.data_match.group(3).decode("utf-8")
+    value = int(event.data_match.group(4))
+    if action == "close":
+        SESSIONS.pop(token, None)
+        return await event.edit("GitHub panel closed.")
+    data = SESSIONS.get(token)
+    if not data or data["user"] != owner:
+        return await event.edit("This panel expired. Send GitDown again.")
+    if action == "page":
+        text, rows = _panel(owner, token, value)
+        return await event.edit(text=text, buttons=rows)
+    if data.get("busy"):
+        return await event.answer("A download is already running.", show_alert=True)
+    data["busy"] = True
+    try:
+        branch = data["branches"][value]
+        await event.answer()
+        await event.edit(client.STRINGS["wait"])
+        count = f"{len(data['branches'])}+" if data["more"] else len(data["branches"])
+        error = await _send_zip(event.user, event, data["chat"], data["info"], branch, count, data["reply_to"])
+        text, rows = _panel(owner, token, value // PAGE)
+        status = error or f"✅ Sent branch `{branch}`"
+        await event.edit(text=f"{text}\n\n{status}", buttons=rows)
     finally:
-        if os.path.exists(path):os.remove(path)
+        data["busy"] = False
