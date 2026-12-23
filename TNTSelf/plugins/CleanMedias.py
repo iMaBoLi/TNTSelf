@@ -33,11 +33,21 @@ FILTERS = {
     "File": enums.MessagesFilter.DOCUMENT,
     "Contact": enums.MessagesFilter.CONTACT,
     "Url": enums.MessagesFilter.URL,
-    "Sticker": enums.MessagesFilter.STICKER,
+    "Sticker": enums.MessagesFilter.DOCUMENT,
     "System": enums.MessagesFilter.CHAT_PHOTO,
 }
 
 ALL_TYPES = ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url", "Sticker", "System"]
+
+
+def _wanted(filter_name, message):
+    """Stickers are documents in Pyrogram filters, so narrow them manually."""
+    sticker = getattr(message, "sticker", None) is not None
+    if filter_name == "Sticker":
+        return sticker
+    if filter_name == "File":
+        return getattr(message, "document", None) is not None and not sticker
+    return True
 
 
 @client.Command(command="Clean(Photo|Video|Gif|Voice|Music|File|Contact|Url|Sticker|System)s")
@@ -48,6 +58,8 @@ async def cleanmedias(event):
     await event.edit(client.getstrings(STRINGS)["deleting"].format(filter_name))
     count = 0
     async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=0):
+        if not _wanted(filter_name, message):
+            continue
         try:
             await message.delete()
             count += 1
@@ -64,6 +76,8 @@ async def cleanall(event):
     for name in ALL_TYPES:
         addfilter = FILTERS[name]
         async for message in event.client.iter_messages(event.chat_id, filter=addfilter, limit=0):
+            if not _wanted(name, message):
+                continue
             try:
                 await message.delete()
                 total += 1
