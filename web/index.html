@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Railway Agent</title>
+<style>
+:root{--bg:#0b0a12;--card:#161426;--line:#2b2745;--text:#ece9fb;--muted:#9d97bd;--code:#0c0b16;--accent:#a78bfa}
+:root[data-theme=light]{--bg:#f5f3ff;--card:#fff;--line:#e4defc;--text:#211c3a;--muted:#6f6990;--code:#f1eefc;--accent:#6d28d9}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;color:var(--text);background:var(--bg);font:15px/1.7 Vazirmatn,Inter,"Segoe UI",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+.primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+#signin{height:100%;display:grid;place-content:center;gap:10px;width:min(320px,90vw);margin:auto}
+#app{display:grid;grid-template-columns:300px minmax(0,1fr);height:100%}
+aside{border-right:1px solid var(--line);padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+aside h2{font-size:12px;text-transform:uppercase;color:var(--muted);margin:12px 0 0}
+.row{display:flex;gap:6px}.row>:first-child{flex:1;min-width:0}
+.item{text-align:left;overflow:hidden}.item small{display:block;color:var(--muted)}.item.on{border-color:var(--accent)}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+header b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#log{flex:1;overflow-y:auto;padding:14px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin:0 auto 14px;max-width:820px}
+.who{font-size:12px;color:var(--muted)}.who button{font-size:11px;padding:0 6px;margin-left:6px}
+.bubble{max-width:92%;min-width:0;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.user{align-items:flex-end}.user .bubble{background:#7c3aed;border-color:#7c3aed;color:#fff}.user a{color:#fff}
+.system .bubble{font-size:13px;color:var(--muted);border-style:dashed}
+.line{white-space:pre-wrap}.gap{height:10px}h3{margin:8px 0 4px;font-size:16px}a{color:var(--accent)}
+code{font-family:Consolas,monospace;font-size:13px;background:#8b5cf62b;padding:1px 5px;border-radius:6px}
+pre{position:relative;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:32px 12px 10px;overflow-x:auto;text-align:left}
+pre code{background:none;padding:0}.copy{position:absolute;top:5px;right:6px;font-size:11px;padding:0 8px}
+footer{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+textarea{resize:none;width:100%}
+#note{position:fixed;right:12px;bottom:110px;max-width:min(420px,90vw);background:var(--card);border:1px solid var(--accent);border-radius:12px;padding:10px 14px}
+#menu{display:none}
+@media(max-width:720px){#app{grid-template-columns:1fr}#menu{display:block}
+aside{position:fixed;inset:0 15% 0 0;background:var(--bg);z-index:3;transform:translateX(-105%)}aside.open{transform:none}}
+</style>
+</head>
+<body>
+<form id="signin" hidden>
+  <h1>Railway Agent</h1>
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
+  <button class="primary">Sign in</button>
+</form>
+<div id="app" hidden>
+  <aside id="side">
+    <h2>Accounts</h2>
+    <div id="accounts" style="display:contents"></div>
+    <form id="add" style="display:contents">
+      <input id="token" type="password" placeholder="Account token" autocomplete="off" required>
+      <div class="row"><input id="name" placeholder="Name (optional)"><button>Add</button></div>
+      <small><a href="https://railway.com/account/tokens" target="_blank" rel="noopener">Create a token</a></small>
+    </form>
+    <h2>Project</h2>
+    <button id="load">Load projects</button>
+    <select id="project" hidden></select>
+    <h2>Conversations</h2>
+    <button id="new">New (remembers previous)</button>
+    <button id="clean">New clean</button>
+    <div id="chats" style="display:contents"></div>
+    <h2>Site</h2>
+    <button id="theme">Theme</button>
+    <button id="signout">Sign out</button>
+  </aside>
+  <main>
+    <header>
+      <button id="menu">Menu</button>
+      <b id="title" dir="auto"></b>
+      <input id="search" type="search" placeholder="Search" dir="auto">
+      <button id="export">Export</button>
+      <button id="exportall">Export all</button>
+    </header>
+    <div id="log"></div>
+    <footer>
+      <div id="live" class="who"></div>
+      <div class="row" id="approve" hidden><span>The agent wants your approval.</span><button id="allow" class="primary">Allow</button><button id="deny">Deny</button></div>
+      <div class="row" id="quotebar" hidden><small id="quote" dir="auto"></small><button id="unquote">Remove quote</button></div>
+      <textarea id="text" rows="2" dir="auto" placeholder="Ask the Railway Agent (Ctrl+Enter to send)"></textarea>
+      <div class="row"><span></span><button id="last">Check result</button><button id="stop">Stop</button><button id="send" class="primary">Send</button></div>
+    </footer>
+  </main>
+</div>
+<div id="note" hidden dir="auto"></div>
+<script>
+const $ = id => document.getElementById(id);
+const who = {user: 'You', agent: 'Railway Agent', system: 'System'};
+let quote = '', drawn = '', timer, noteTimer;
+
+function note(text) {
+  $('note').textContent = text;
+  $('note').hidden = false;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => $('note').hidden = true, 7000);
+}
+
+function show(signedIn) {
+  $('app').hidden = !signedIn;
+  $('signin').hidden = signedIn;
+}
+
+async function api(path, body) {
+  const response = await fetch('/api/' + path, body === undefined ? {} : {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Requested-With': 'railway-web'},
+    body: JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && path !== 'signin') show(false);
+  if (!response.ok) throw new Error(data.error || 'HTTP ' + response.status);
+  return data;
+}
+
+async function act(path, body) {
+  try {
+    const data = await api(path, body);
+    if (data.note) note(data.note);
+    await refresh();
+    return data;
+  } catch (error) {
+    note(error.message);
+  }
+}
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function item(title, detail, on, click) {
+  const button = el('button', title, 'item' + (on ? ' on' : ''));
+  button.dir = 'auto';
+  button.append(el('small', detail));
+  button.onclick = click;
+  return button;
+}
+
+function setQuote(text) {
+  quote = text;
+  $('quote').textContent = text.slice(0, 120);
+  $('quotebar').hidden = !text;
+}
+
+function search() {
+  const q = $('search').value.toLowerCase();
+  document.querySelectorAll('.msg').forEach(m => m.hidden = !m.textContent.toLowerCase().includes(q));
+}
+
+function draw(s) {
+  $('accounts').replaceChildren(...s.accounts.map(a => {
+    const row = el('div', '', 'row');
+    const detail = a.email + ' | ' + (a.env ? a.project + ' / ' + a.env : 'no project');
+    const remove = el('button', 'Remove');
+    remove.onclick = () => confirm('Remove account ' + a.name + '?') && act('remove', {name: a.name});
+    row.append(item(a.name, detail, a.name === s.active, () => act('use', {name: a.name})), remove);
+    return row;
+  }));
+  $('chats').replaceChildren(...[...s.chats].reverse().map(c => item(
+    '#' + c.id + ' ' + (c.title || '(empty)'),
+    (c.account ? c.account + ': ' + c.project + '/' + c.env + ' | ' : '') + c.count + ' messages' + (c.busy ? ' | working' : ''),
+    s.current && c.id === s.current.id,
+    () => { $('side').classList.remove('open'); setQuote(''); act('open', {id: c.id}); })));
+
+  const current = s.current;
+  const messages = current ? current.messages : [];
+  $('title').textContent = current ? '#' + current.id + ' ' + current.title : 'New conversation';
+  const key = JSON.stringify([current && current.id, messages.length]);
+  if (key !== drawn) {
+    drawn = key;
+    $('log').replaceChildren(...messages.map(m => {
+      const box = el('div', '', 'msg ' + (who[m.role] ? m.role : 'system'));
+      const head = el('div', (who[m.role] || 'System') + ' | ' + new Date(m.ts * 1000).toLocaleString(), 'who');
+      const reply = el('button', 'Reply');
+      reply.onclick = () => { setQuote(m.text); $('text').focus(); };
+      head.append(reply);
+      const bubble = el('div', '', 'bubble');
+      bubble.innerHTML = m.html; // escaped by the server
+      bubble.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+      bubble.querySelectorAll('pre').forEach(pre => {
+        const copy = el('button', 'Copy', 'copy');
+        copy.onclick = () => navigator.clipboard.writeText(pre.querySelector('code').textContent)
+          .then(() => copy.textContent = 'Copied');
+        pre.append(copy);
+      });
+      box.append(head, bubble);
+      return box;
+    }));
+    search();
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+  const live = current && current.live;
+  $('live').textContent = live ? [live.text, ...live.tools].join(' | ') : '';
+  $('approve').hidden = !(current && current.pending && !live);
+  $('send').disabled = !!live;
+  $('stop').disabled = !live && !(current && current.pending);
+  $('last').disabled = !!live || !(current && current.has_task);
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  try {
+    const state = await api('state');
+    show(true);
+    draw(state);
+    const live = state.chats.some(c => c.busy);
+    timer = setTimeout(refresh, live ? 2000 : 15000);
+  } catch (error) {
+    if (!$('app').hidden) timer = setTimeout(refresh, 5000);
+    else show(false);
+  }
+}
+
+async function send() {
+  const text = $('text').value.trim();
+  if ((!text && !quote) || $('send').disabled) return;
+  if (await act('ask', {text, quote})) {
+    $('text').value = '';
+    setQuote('');
+  }
+}
+
+$('signin').onsubmit = async e => {
+  e.preventDefault();
+  if (await act('signin', {password: $('password').value})) $('password').value = '';
+};
+$('add').onsubmit = async e => {
+  e.preventDefault();
+  if (await act('accounts', {token: $('token').value, name: $('name').value})) e.target.reset();
+};
+$('load').onclick = async () => {
+  try {
+    const {projects} = await api('projects');
+    const options = [new Option('Choose project and environment', '')];
+    projects.forEach(p => p.envs.forEach(env => options.push(
+      new Option(p.name + ' (' + p.workspace + ') / ' + env.name, JSON.stringify({id: p.id, env: env.name})))));
+    $('project').replaceChildren(...options);
+    $('project').hidden = false;
+    if (!projects.length) note('No projects yet. One is created with your next message.');
+  } catch (error) {
+    note(error.message);
+  }
+};
+$('project').onchange = e => e.target.value && act('project', JSON.parse(e.target.value));
+$('new').onclick = () => { setQuote(''); act('new', {}); };
+$('clean').onclick = () => { setQuote(''); act('new', {clean: true}); };
+$('send').onclick = send;
+$('text').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); };
+$('allow').onclick = () => act('decide', {allow: true});
+$('deny').onclick = () => act('decide', {allow: false});
+$('stop').onclick = () => act('stop', {});
+$('last').onclick = () => act('last', {});
+$('unquote').onclick = () => setQuote('');
+$('search').oninput = search;
+$('export').onclick = () => location.href = '/api/export';
+$('exportall').onclick = () => location.href = '/api/export?all=1';
+$('menu').onclick = () => $('side').classList.toggle('open');
+$('theme').onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  localStorage.theme = root.dataset.theme;
+};
+$('signout').onclick = async () => { await api('signout', {}); clearTimeout(timer); show(false); };
+document.documentElement.dataset.theme = localStorage.theme || 'dark';
+refresh();
+</script>
+</body>
+</html>
