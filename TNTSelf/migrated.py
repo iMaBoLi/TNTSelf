@@ -8,6 +8,7 @@ MIGRATED_PLUGINS = [
     "Coins",
     "Wrapped",
     "Watch",
+    "Suggest",
     "Info",
     "Len",
     "Ping",
