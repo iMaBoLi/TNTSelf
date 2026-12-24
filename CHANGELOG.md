@@ -1,0 +1,19 @@
+# Changelog
+
+## 2.0.0
+
+- 2026-12-24: uvloop event loop across the whole project
+- 2026-12-24: AI Secretary, Anti Delete, Channel Mirror and Price Alert
+- 2026-12-24: Time Capsule, Reply Suggestions, Word Watch and Wrapped cards
+- 2026-12-24: Game coins, leaderboard, daily reward, badges and bets
+- 2026-12-24: One text theme for every outgoing message
+- 2026-12-23: Chat Summary, Group Guard, Do Assistant, Hokm and Mafia
+- 2026-12-23: Voice Chat player and Quote Sticker
+- 2026-12-23: Ledger, Prayer Times, Birthdays, Esm Famil and Word Guess
+- 2026-12-22: 20+ AI plugins with a shared engine and chat history
+- 2026-12-18: To Text, Translate Voice, Subtitle and Dub
+- 2026-12-18: Faster, non-blocking core with timeouts and FloodWait handling
+
+## 1.21.0
+
+- 2026-12-13: Previous release. See the git history for older changes.
