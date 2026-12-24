@@ -25,7 +25,7 @@ Archive Birthdays CarPrice Collage CommonChats Define DoAssistant DotPhoto Dub E
 FakeLocation GifText Guard Ledger MarketPrices Mobile Music NetTools Notes Ocr PcBuilder PhotoLab
 PrayerTimes QuoteSticker RandomProfile Remind Speech Subtitle Summary TikTok Title ToText Todo
 TranslateVoice Unit UnixTime UrlTools UserMsgs UserStatus VoiceChat WalletCheck Wallpaper WebShot
-XPost Coins Wrapped Watch Suggest Capsule mainhelpv2 mainhelpv3 mainmanagev2 mainpanelv2 mainpanelv3 mainpanelv4
+XPost Coins Wrapped Watch Suggest Capsule Secretary AntiDelete Mirror PriceAlert mainhelpv2 mainhelpv3 mainmanagev2 mainpanelv2 mainpanelv3 mainpanelv4
 """.split())
 
 
