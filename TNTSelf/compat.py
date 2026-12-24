@@ -374,7 +374,7 @@ def _install_message():
         "reply_message": property(lambda self: self.reply_to_message),
         "out": property(lambda self: bool(self.outgoing)),
         "is_private": property(lambda self: bool(self.chat and self.chat.type == enums.ChatType.PRIVATE)),
-        "is_group": property(lambda self: bool(self.chat and self.chat.type in (enums.ChatType.GROUP, enums.ChatType.SUPERGROUP))),
+        "is_group": property(lambda self: bool(self.chat and self.chat.type in (enums.ChatType.GROUP, enums.ChatType.SUPERGROUP, enums.ChatType.FORUM))),
         "is_channel": property(lambda self: bool(self.chat and self.chat.type == enums.ChatType.CHANNEL)),
     }
     for name, prop in props.items():

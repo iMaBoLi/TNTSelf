@@ -9,6 +9,7 @@ from pyrogram import enums
 from pyrogram.types import LinkPreviewOptions
 
 from TNTSelf import client
+from TNTSelf.functions import realm
 from TNTSelf.theme import untouched
 
 __NAME__ = "Watch"
@@ -119,7 +120,9 @@ async def deliver(app, dest, text):
                 return await client.bot.send_message(app.me.id, text, **options)
             except Exception as exc:
                 client.LOGS.warning("Watch alert through the bot failed: %s", exc)
-        await app.send_message(app.REALM if dest in ("Bot", "Realm", "Saved") else dest, text, **options)
+        if dest in ("Bot", "Realm", "Saved"):
+            return await realm.send(app, "alerts", "send_message", text, **options)
+        await app.send_message(dest, text, **options)
 
 
 @client.Command(onlysudo=False)

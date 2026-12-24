@@ -1,4 +1,4 @@
-"""Turn incoming private voice messages into text without a command."""
+"""Turn incoming private voice and video messages into text without a command."""
 import asyncio
 import os
 import secrets
@@ -6,12 +6,13 @@ import secrets
 from pyrogram import enums
 
 from TNTSelf import client
+from TNTSelf.functions import realm
 from TNTSelf.functions import speechtools as st
 from TNTSelf.theme import untouched
 
 __NAME__ = "Auto Voice"
 __INFO__ = {
-    "Help": "To Setting Auto Voice To Text For Private Chats!",
+    "Help": "To Setting Auto Voice And Video Message To Text For Private Chats!",
     "Commands": {
         "{CMD}AutoVoice <On-Off>": {"Help": "To Turn On-Off Auto Voice", "Note": "The Language Is The One Set With ToTextLang (Default: Fa)"},
         "{CMD}AutoVoiceReply <On-Off>": {"Help": "To Turn On-Off Reply Voice Text In The Chat (Off: Send To Realm Chat)"},
@@ -52,7 +53,8 @@ async def convert(app, event, reply):
     source = None
     try:
         async with LIMIT:
-            source = await app.download_media(event.voice.file_id, file_name=folder + f"AV-{token}.ogg")
+            media, ext = (event.voice, "ogg") if event.voice else (event.video_note, "mp4")
+            source = await app.download_media(media.file_id, file_name=folder + f"AV-{token}.{ext}")
             lang = app.DB.get_key("STT_LANG") or "fa-IR"
             segments, _ = await st.transcribe(source, lang, folder, token)
         if not segments:
@@ -64,7 +66,7 @@ async def convert(app, event, reply):
                                        reply_to_message_id=event.id, parse_mode=enums.ParseMode.DISABLED)
             else:
                 name = event.from_user.first_name or str(event.from_user.id)
-                await app.send_message(app.REALM, client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
+                await realm.send(app, "voice", "send_message", client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
                                        parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
         client.LOGS.warning("Auto voice failed: %s", str(exc)[:500])
@@ -75,12 +77,13 @@ async def convert(app, event, reply):
 @client.Command(onlysudo=False, allowedits=False)
 async def autovoice_watch(event):
     user = event.from_user
-    if event.out or not event.voice or not event.is_private or not user or user.is_bot or user.is_self:
+    media = event.voice or event.video_note
+    if event.out or not media or not event.is_private or not user or user.is_bot or user.is_self:
         return
     settings = load(event.client)
     if not settings["on"] or event.chat_id in settings["ignored"]:
         return
-    if (event.voice.file_size or 0) > st.MAX_MEDIA_MB * 1024 * 1024:
+    if (media.file_size or 0) > st.MAX_MEDIA_MB * 1024 * 1024:
         return
     task = asyncio.create_task(convert(event.client, event, settings["reply"]))
     TASKS.add(task)

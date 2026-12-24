@@ -6,7 +6,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}SetRealm": {
             "Help": "To Set Realm",
-            "Note": "Send In Groups"
+            "Note": "Send In Groups. In A Topic Group Anti Delete, Auto Voice, Secretary And Alerts Get Their Own Topics"
         }
     }
 }

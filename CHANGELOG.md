@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.0
+
+- 2026-12-24: In a topic group realm, Anti Delete, Auto Voice, Secretary and alerts each get their own topic
+- 2026-12-24: Auto Voice also converts video messages
+- 2026-12-24: Topic groups count as groups, so group commands work in them
+
 ## 2.1.3
 
 - 2026-12-24: Saved content and reports go to the realm chat of each account (Anti Delete, Auto Voice, Secretary, Suggest, Watch, Price Alert, Capsule, Reminders, Birthdays, Ledger, Cover)
