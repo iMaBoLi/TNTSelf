@@ -276,6 +276,7 @@ def _home_view():
         [_btn("📢 Broadcast", "bc"), _btn("🧰 Bulk Tools", "bulk")],
         [Button.inline("🎟 Codes", data="SHA:codes:0"), Button.inline("🤝 Referrals", data="SHA:ref"),
          Button.inline("🎫 Tickets", data="SHA:tickets:0")],
+        [Button.inline("🛒 Store & Sales", data="SHM:home")],
         [_btn("⚙️ Bot Settings", "set"), _btn("👮 Admins & Access", "adm")],
         [_btn("📡 Required Channels", "ch"), _btn("🚫 Banned List", "ul:ban:0")],
         [_btn("🗂 Database", "db"), _btn("🖥 System", "sys")],
@@ -421,6 +422,8 @@ async def _user_card(event, uid, new_message=False):
     )
     if data.get("Discount"):
         text += f"\n🏷 Discount: `{data['Discount']['percent']}%` (`{data['Discount']['code']}`)"
+    if data.get("Balance"):
+        text += f"\n👛 Wallet: `{data['Balance']:,}`"
     if data.get("Referrer"):
         text += f"\n🤝 Invited By: `{data['Referrer']}`"
     if banned:

@@ -2,6 +2,7 @@ import asyncio
 import time
 
 from TNTSelf import client
+from TNTSelf.compat import Button, markup
 from .Menus import convert_expire
 from .Uninstall import uninstall_self
 from .common import user_data
@@ -11,6 +12,10 @@ STRINGS = {
     "ending": "**֍ Your Subscription Is Running Low:** `{expire}`",
     "revoked": "**֍ The Telegram Session Was Disconnected Or Revoked. Self Has Been Stopped; Reinstall It To Reconnect.**",
 }
+
+
+def _renew():
+    return markup([[Button.inline("🛒 Renew Now", data="BuyExpire", color="green")]])
 
 
 async def checkexpires():
@@ -23,7 +28,7 @@ async def checkexpires():
         if expires <= 0:
             await uninstall_self(user_id, revoke_session=False)
             try:
-                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"])
+                await client.bot.send_message(user_id, client.getstrings(STRINGS, user_id=user_id)["ended"], reply_markup=_renew())
             except Exception:
                 client.LOGS.warning("Could not notify user %s about expiry", user_id)
             continue
@@ -45,7 +50,8 @@ async def checkexpires():
             try:
                 await client.bot.send_message(
                     user_id,
-                    client.getstrings(STRINGS, user_id=user_id)["ending"].format(expire=convert_expire(data["Expires"]))
+                    client.getstrings(STRINGS, user_id=user_id)["ending"].format(expire=convert_expire(data["Expires"])),
+                    reply_markup=_renew(),
                 )
             except Exception:
                 client.LOGS.warning("Could not send expiry reminder to %s", user_id)
