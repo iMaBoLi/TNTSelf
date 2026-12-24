@@ -124,7 +124,7 @@ def _rm(*paths):
 def _caption(t):
     link = t.get("webpage_url") or t.get("url") or ""
     text = (f"**֍ {t.get('title')}**\n\n**֍ Artist:** `{t.get('uploader') or '-'}`\n"
-            f"**▶️ Plays:** `{_num(t.get('view_count'))}`  **❤️** `{_num(t.get('like_count'))}`  **🔁** `{_num(t.get('repost_count'))}`\n"
+            f"**֍ Plays:** `{_num(t.get('view_count'))}`  **Likes:** `{_num(t.get('like_count'))}`  **Reposts:** `{_num(t.get('repost_count'))}`\n"
             f"**֍ Duration:** `{_tstr(t.get('duration'))}`")
     genres = t.get("genres") or ([t["genre"]] if t.get("genre") else [])
     if genres:
@@ -273,9 +273,9 @@ async def do_track(event, text):
     caption = _caption(t)
     if t.get("tags"):
         tags = t["tags"] if isinstance(t["tags"], list) else []
-        caption += "\n\n**#️⃣ Tags:** " + " ".join("#" + re.sub(r"\W", "", x) for x in tags[:8] if re.sub(r"\W", "", x))
+        caption += "\n\n**֍ Tags:** " + " ".join("#" + re.sub(r"\W", "", x) for x in tags[:8] if re.sub(r"\W", "", x))
     if t.get("description"):
-        caption += f"\n\n**📝** {str(t['description'])[:350]}"
+        caption += f"\n\n**֍ About:** {str(t['description'])[:350]}"
     thumb = await _fetch(_hq(t.get("thumbnail")), _folder(event) + f"SCI-{secrets.token_hex(4)}.jpg") if t.get("thumbnail") else None
     try:
         if thumb:

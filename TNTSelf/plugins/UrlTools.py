@@ -88,9 +88,9 @@ async def short(event):
     await event.edit(client.STRINGS["wait"])
     try:
         result = await asyncio.to_thread(shorten, link, event.pattern_match.group(2))
-        await event.edit(hbold(f"🔗 SHORT LINK\n\n{result}\n\nOriginal: {link}"[:4000]), parse_mode="html", link_preview=False)
+        await event.edit(hbold(f"🔗 SHORT LINK\n\n{result}\n\n֍ Original: {link}"[:4000]), parse_mode="html", link_preview=False)
     except Exception as exc:
-        await event.edit(hbold("❌ Could Not Shorten The Link: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Could Not Shorten The Link: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Unshort(?: (\S+))?", limitCmd=20)
@@ -104,10 +104,10 @@ async def unshort(event):
         lines = ["🔎 LINK TRACE", ""]
         for index, (status, url) in enumerate(hops, 1):
             lines.append(f"{index}. [{status}] {url}")
-        lines += ["", f"🏁 Final: {hops[-1][1]}", f"↪️ Redirects: {len(hops) - 1}"]
+        lines += ["", f"֍ Final: {hops[-1][1]}", f"֍ Redirects: {len(hops) - 1}"]
         await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html", link_preview=False)
     except Exception as exc:
-        await event.edit(hbold("❌ Could Not Open The Link: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Could Not Open The Link: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"CleanUrl(?: (\S+))?")

@@ -13,7 +13,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Leave Mode Has Been {}!**",
-    "autoleave": "**{STR} The Auto Leave Leaved You From New Joined Chat!**\n\n**ChatID:** ( `{}` )\n**Username:** ( `{}` )"
+    "autoleave": "**{STR} The Auto Leave Leaved You From New Joined Chat!**\n\n**֍ ChatID:** ( `{}` )\n**֍ Username:** ( `{}` )"
 }
 
 @client.Command(command="AutoLeave (On|Off)")

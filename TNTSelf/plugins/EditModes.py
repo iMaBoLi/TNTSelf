@@ -129,7 +129,7 @@ async def previewmodes(event):
     for mode in client.functions.EDITS:
         if mode in ("Random", "Mention", "Mix", "Quote"):
             continue
-        lines.append(f"**{mode}:** {style_text(mode, text, None)}")
+        lines.append(f"**֍ {mode}:** {style_text(mode, text, None)}")
     await event.edit("\n".join(lines)[:4000])
 
 

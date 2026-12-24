@@ -270,13 +270,13 @@ async def ttsvoices(event):
             code = item["Locale"].split("-")[0]
             langs[code] = langs.get(code, 0) + 1
         line = "  ".join(f"`{k}`({v})" for k, v in sorted(langs.items()))
-        return await event.edit(f"**֍ {len(voices)} Voices, {len(langs)} Languages:**\n\n{line}\n\n**Example:** `TTSVoices fa`")
+        return await event.edit(f"**֍ {len(voices)} Voices, {len(langs)} Languages:**\n\n{line}\n\n**֍ Example:** `TTSVoices fa`")
     found = [v for v in voices if query in v["ShortName"].lower() or query in v["Locale"].lower() or query == v["Gender"].lower()]
     if not found:
         return await event.edit(client.getstrings(STRINGS)["tts_novoice"].format(query))
     lines = [f"`{v['ShortName']}` ({v['Gender'][0]})" for v in found[:60]]
     more = f"\n\n+{len(found) - 60} More, Narrow The Search." if len(found) > 60 else ""
-    await event.edit(f"**֍ {len(found)} Voices For** `{query}`**:**\n\n" + "\n".join(lines) + more + "\n\n**Use:** `TTS voice=<name> text`")
+    await event.edit(f"**֍ {len(found)} Voices For** `{query}`**:**\n\n" + "\n".join(lines) + more + "\n\n**֍ Use:** `TTS voice=<name> text`")
 
 
 @client.Command(command=r"TTSSet (\w+) (\S+)")
@@ -310,8 +310,8 @@ async def ttsset(event):
 async def ttsinfo(event):
     d = _defaults(event.client.DB)
     lines = ["**Text To Speech Defaults**\n"] + [f"- **{k}:** `{v}`" for k, v in d.items()]
-    lines.append("\n**TTS Options:** `lang=fa` `voice=Farid` `male` `female` `rate=+20` `pitch=-5` `vol=+10` `mp3` `file`")
-    lines.append("**Examples:** `TTS Hello World`  `TTS lang=en voice=Guy rate=+10 Hello`")
+    lines.append("\n**֍ TTS Options:** `lang=fa` `voice=Farid` `male` `female` `rate=+20` `pitch=-5` `vol=+10` `mp3` `file`")
+    lines.append("**֍ Examples:** `TTS Hello World`  `TTS lang=en voice=Guy rate=+10 Hello`")
     await event.edit("\n".join(lines))
 
 

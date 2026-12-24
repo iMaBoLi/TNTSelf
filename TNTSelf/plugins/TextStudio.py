@@ -34,8 +34,8 @@ async def text_info(event):
     unique = len({word.casefold() for word in tokens})
     top = Counter(word.casefold() for word in tokens if len(word) > 2).most_common(5)
     reading = max(1, round(len(tokens) / 200)) if tokens else 0
-    lines = ["**֍ TEXT ANALYTICS**", "🔤 Characters: " + str(len(value)), "🧩 Without Spaces: " + str(len(re.sub(r"\s", "", value))), "📝 Words: " + str(len(words)), "🔁 Unique Words: " + str(unique), "📄 Lines: " + str(len(value.splitlines())), "💾 UTF-8 Size: " + str(len(value.encode("utf-8"))) + " bytes", "⏱ Reading Time: " + str(reading) + " min"]
-    if top: lines.append("🔥 Top Words: " + ", ".join(f"{word} ({count})" for word, count in top))
+    lines = ["**֍ TEXT ANALYTICS**", "**֍ Characters:** " + str(len(value)), "**֍ Without Spaces:** " + str(len(re.sub(r"\s", "", value))), "**֍ Words:** " + str(len(words)), "**֍ Unique Words:** " + str(unique), "**֍ Lines:** " + str(len(value.splitlines())), "**֍ UTF-8 Size:** " + str(len(value.encode("utf-8"))) + " bytes", "**֍ Reading Time:** " + str(reading) + " min"]
+    if top: lines.append("**֍ Top Words:** " + ", ".join(f"{word} ({count})" for word, count in top))
     await event.edit("\n".join(lines))
 
 @client.Command(command="TextClean")

@@ -127,8 +127,8 @@ async def _slice(event, mode, a, b, album=False):
             raise ValueError("ZIP Exceeds The Configured Upload Size Limit.")
         note = ""
         if mode == "insta":
-            note = ("\n📱 Post In Numeric Order, Tile 1 First (It Appears Bottom-right).")
-        caption = ((f"**֍ Photo Split Into {len(tiles)} Tiles ({rows}×{columns}).**\n📐 Processed Size: {size[0]}×{size[1]}\n📦 ZIP Contains Every Numbered Tile." + note))
+            note = ("\n**֍ Post In Numeric Order, Tile 1 First (It Appears Bottom-right).**")
+        caption = ((f"**֍ Photo Split Into {len(tiles)} Tiles ({rows}×{columns}).**\n**֍ Processed Size:** {size[0]}×{size[1]}\n**֍ ZIP Contains Every Numbered Tile.**" + note))
         await event.client.send_file(event.chat_id, str(preview), caption=caption, reply_to=reply.id)
         if album:
             ordered = sorted(tiles, key=lambda t: t[1])[:30]

@@ -148,22 +148,22 @@ def kind_of(post):
 
 def info_text(post, short=False):
     who = f"{post['name']} ( @{post['handle']} )" if post["handle"] else post["name"] or "-"
-    lines = ["**TikTok " + ("Slideshow" if post["images"] else "Video") + "**", "", f"**Author:** {who}",
-             f"**Date:** `{post['date']}`" + (f"  **Region:** `{post['region']}`" if post["region"] else "")]
+    lines = ["**TikTok " + ("Slideshow" if post["images"] else "Video") + "**", "", f"**֍ Author:** {who}",
+             f"**֍ Date:** `{post['date']}`" + (f"  **֍ Region:** `{post['region']}`" if post["region"] else "")]
     if post["duration"]:
-        lines.append(f"**Duration:** `{human_time(post['duration'])}`")
+        lines.append(f"**֍ Duration:** `{human_time(post['duration'])}`")
     if post["images"]:
-        lines.append(f"**Photos:** `{len(post['images'])}`")
+        lines.append(f"**֍ Photos:** `{len(post['images'])}`")
     stats = [f"{label}: `{num(v)}`" for label, v in post["stats"].items() if v is not None and (not short or label in ("Views", "Likes", "Comments", "Shares"))]
     if stats:
-        lines.append("**Stats:** " + "  ".join(stats))
+        lines.append("**֍ Stats:** " + "  ".join(stats))
     music = post["music"]
     if music["title"]:
-        lines.append(f"**Sound:** `{clip(music['title'], 60)}`" + (f" - `{clip(music['author'], 40)}`" if music["author"] else ""))
+        lines.append(f"**֍ Sound:** `{clip(music['title'], 60)}`" + (f" - `{clip(music['author'], 40)}`" if music["author"] else ""))
     sizes = {k: v for k, v in post["sizes"].items() if v}
     if sizes and not short:
         names = {"hd": "HD", "sd": "SD", "wm": "WM"}
-        lines.append("**Sizes:** " + "  ".join(f"{names[k]}: `{int(v) / 1048576:.1f} MB`" for k, v in sizes.items()))
+        lines.append("**֍ Sizes:** " + "  ".join(f"{names[k]}: `{int(v) / 1048576:.1f} MB`" for k, v in sizes.items()))
     if post["text"]:
         lines += ["", clip(post["text"], 400 if short else 2000)]
     lines += ["", post["link"]]
@@ -171,7 +171,7 @@ def info_text(post, short=False):
 
 
 def short_summary(post):
-    return f"**Author:** ( `@{post['handle'] or post['name'] or '-'}` )\n**Text:** ( `{clip(post['text'], 80) or '-'}` )"
+    return f"**֍ Author:** ( `@{post['handle'] or post['name'] or '-'}` )\n**֍ Text:** ( `{clip(post['text'], 80) or '-'}` )"
 
 
 # ---------------------------------------------------------------- delivery
@@ -257,7 +257,7 @@ async def deliver(sender, user, chat_id, reply_to, post, action, as_file=False, 
             if not post["avatar"]:
                 return "Author Photo"
             path = await fetch(post["avatar"], "avatar.jpg")
-            await sender.send_file(chat_id, path, caption=f"**{post['name']}** ( @{post['handle']} )", reply_to=reply_to, force_document=as_file)
+            await sender.send_file(chat_id, path, caption=f"**֍ {post['name']}** ( @{post['handle']} )", reply_to=reply_to, force_document=as_file)
         elif action == "all":
             if post["images"]:
                 await send_photos()
@@ -430,11 +430,11 @@ async def ttuser(event):
         if not user:
             return await event.edit(strings["empty"])
         lines = [f"**{user.get('nickname')}** ( @{user.get('uniqueId')} )" + (" ✔️" if user.get("verified") else ""), "",
-                 f"**Followers:** `{num(stats.get('followerCount'))}`  **Following:** `{num(stats.get('followingCount'))}`",
-                 f"**Likes:** `{num(stats.get('heartCount'))}`  **Videos:** `{num(stats.get('videoCount'))}`  **Friends:** `{num(stats.get('friendCount'))}`",
-                 f"**Created:** `{tt_date(user.get('createTime'))}`"]
+                 f"**֍ Followers:** `{num(stats.get('followerCount'))}`  **Following:** `{num(stats.get('followingCount'))}`",
+                 f"**֍ Likes:** `{num(stats.get('heartCount'))}`  **Videos:** `{num(stats.get('videoCount'))}`  **Friends:** `{num(stats.get('friendCount'))}`",
+                 f"**֍ Created:** `{tt_date(user.get('createTime'))}`"]
         if user.get("region"):
-            lines.append(f"**Region:** `{user['region']}`")
+            lines.append(f"**֍ Region:** `{user['region']}`")
         if user.get("privateAccount"):
             lines.append("**֍ Private Account**")
         if user.get("signature"):

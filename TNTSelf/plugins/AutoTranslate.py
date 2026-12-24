@@ -77,7 +77,7 @@ async def trstatus(event):
     db = _db(event)
     ignored = _ignored(event)
     lang = db.get_key("AUTOTR_LANG") or "fa"
-    text = (f"**֍ Auto Translate**\n\n**Mode:** `{db.get_key('AUTOTR_MODE') or 'OFF'}`\n"
+    text = (f"**֍ Auto Translate**\n\n**֍ Mode:** `{db.get_key('AUTOTR_MODE') or 'OFF'}`\n"
             f"**Language:** `{lang}` ({client.functions.TRLANGS.get(lang, '?').title()})\n"
             f"**Style:** `{(db.get_key('AUTOTR_STYLE') or 'REPLACE').title()}`\n"
             f"**This Chat:** `{'OFF' if event.chat_id in ignored else 'ON'}`\n"

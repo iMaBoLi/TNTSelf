@@ -116,7 +116,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "change": "**{STR} The Quicks Mode Has Been {}!**",
     "notin": "**{STR} The Command** ( `{}` ) **Not In Quicks Command Lists!**",
-    "quickpage": "**{STR} Select And Setting This Quick Answer:**\n\n**Command:** ( `{}` )\n**Answer:** ( `{}` )",
+    "quickpage": "**{STR} Select And Setting This Quick Answer:**\n\n**֍ Command:** ( `{}` )\n**֍ Answer:** ( `{}` )",
     "setquick": "**{STR} The {} Setting Was Set To** ( `{}` )",
     "savequick": "**{STR} The Quick Answer Was Saved!**\n\n**{STR} Person:** ( `{}` )\n**{STR} Where:** ( `{}` )\n**{STR} Type:** ( `{}` )\n**{STR} Find:** ( `{}` )\n**{STR} Sleep:** ( `{}` )\n**{STR} Case:** ( `{}` )\n**{STR} Cooldown:** ( `{}` )\n**{STR} Variables:** ( `{}` )\n\n**{STR} Command:** ( `{}` )\n\n**{STR} Answer(s):** ( `{}` )",
     "delquick": "**{STR} The Quick** ( `{}` ) **From List** ( `{} -> {} -> {}` ) **Has Been Deleted!**",
@@ -485,24 +485,24 @@ def get_buttons(event, quick):
     persons = [("Sudo", "Sudo"), ("Others", "Others")]
     if info["Reply"]:
         persons.append(("Replyed User", f"USER{info['Reply']}"))
-    buttons += section("🙎 Person : ⤵️", persons, lambda v: info["Person"] == v, "Person", 2)
+    buttons += section("**֍ Person :** ⤵️", persons, lambda v: info["Person"] == v, "Person", 2)
     wheres = [("All", "All"), ("Pv", "Pv"), ("Groups", "Groups"), ("Here", f"CHAT{info['chatid']}")]
-    buttons += section("🛸 Place : ⤵️", wheres, lambda v: info["Where"] == v, "Where", 2)
+    buttons += section("**֍ Place :** ⤵️", wheres, lambda v: info["Where"] == v, "Where", 2)
     multi = len(split_answers(info["Answers"])) > 1 if info["Type"] != "Media" else False
     if info["Type"] != "Media":
         types = ["Normal", "Multi", "Edit", "Random", "Draft"] if multi else ["Normal", "Draft"]
-        buttons += section("💡 Type : ⤵️", [(t, t) for t in types], lambda v: info["Type"] == v, "Type", 3)
-    buttons += section("🔎 Find : ⤵️", [(l, v) for v, l in FINDERS.items()], lambda v: info["Finder"] == v, "Finder", 2)
-    buttons += section("🔠 Case Sensitive : ⤵️", [("Yes", "Yes"), ("No", "No")], lambda v: info["Case"] == v, "Case", 2)
+        buttons += section("**֍ Type :** ⤵️", [(t, t) for t in types], lambda v: info["Type"] == v, "Type", 3)
+    buttons += section("**֍ Find :** ⤵️", [(l, v) for v, l in FINDERS.items()], lambda v: info["Finder"] == v, "Finder", 2)
+    buttons += section("**֍ Case Sensitive :** ⤵️", [("Yes", "Yes"), ("No", "No")], lambda v: info["Case"] == v, "Case", 2)
     if info["Type"] != "Media":
-        buttons += section("🧩 Variables : ⤵️", [("Yes", "Yes"), ("No", "No")], lambda v: info["Vars"] == v, "Vars", 2)
+        buttons += section("**֍ Variables :** ⤵️", [("Yes", "Yes"), ("No", "No")], lambda v: info["Vars"] == v, "Vars", 2)
     if multi and info["Type"] != "Media":
         sleeps = [0, 0.2, 0.5, 1, 1.5, 2, 3, 4, 5]
-        buttons += section("💤 Sleep : ⤵️", [(s, s) for s in sleeps], lambda v: str(info["Sleep"]) == str(v), "Sleep", 3)
-    buttons += section("⏳ Cooldown : ⤵️", [(f"{c}s", c) for c in COOLDOWNS], lambda v: str(info["Cooldown"]) == str(v), "Cooldown", 4)
-    buttons += section("🎲 Chance : ⤵️", [(f"{c}%", c) for c in CHANCES], lambda v: str(info["Chance"]) == str(v), "Chance", 3)
-    buttons += section("🗑 Delete Answer After : ⤵️", [(f"{c}s", c) for c in DELETES], lambda v: str(info["DelAfter"]) == str(v), "DelAfter", 3)
-    buttons += section("🔢 Max Uses : ⤵️", [(c or "∞", c) for c in LIMITS], lambda v: str(info["Limit"]) == str(v), "Limit", 3)
+        buttons += section("**֍ Sleep :** ⤵️", [(s, s) for s in sleeps], lambda v: str(info["Sleep"]) == str(v), "Sleep", 3)
+    buttons += section("**֍ Cooldown :** ⤵️", [(f"{c}s", c) for c in COOLDOWNS], lambda v: str(info["Cooldown"]) == str(v), "Cooldown", 4)
+    buttons += section("**֍ Chance :** ⤵️", [(f"{c}%", c) for c in CHANCES], lambda v: str(info["Chance"]) == str(v), "Chance", 3)
+    buttons += section("**֍ Delete Answer After :** ⤵️", [(f"{c}s", c) for c in DELETES], lambda v: str(info["DelAfter"]) == str(v), "DelAfter", 3)
+    buttons += section("**֍ Max Uses :** ⤵️", [(c or "∞", c) for c in LIMITS], lambda v: str(info["Limit"]) == str(v), "Limit", 3)
     buttons.append([Button.inline("📥 Save ✅", data=f"SaveQuick:{quick}"), Button.inline(client.STRINGS["inline"]["Delete"], data=f"DelQuick:{quick}")])
     return buttons
 

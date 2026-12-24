@@ -22,13 +22,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "trx_status": "**{STR} Transaction:** `{hash}`\n**Status:** `{status}`\n**Type:** `{type}`\n**Time:** `{time}`\n**From:** `{owner}`\n**To:** `{to}`\n**Amount:** `{amount}`\n**Fee:** `{fee}` TRX\n**Block:** `{block}`",
+    "trx_status": "**{STR} Transaction:** `{hash}`\n**֍ Status:** `{status}`\n**֍ Type:** `{type}`\n**֍ Time:** `{time}`\n**֍ From:** `{owner}`\n**֍ To:** `{to}`\n**֍ Amount:** `{amount}`\n**֍ Fee:** `{fee}` TRX\n**֍ Block:** `{block}`",
     "trx_not_found": "**֍ Transaction Not Found.**",
-    "addr_status": "**{STR} Address:** `{}`\n**Balance:** `{}` TRX{}\n**Bandwidth Free Left:** `{}`\n**Created:** `{}`",
-    "tokens": "\n\n**TRC20 Tokens:**\n{}",
+    "addr_status": "**{STR} Address:** `{}`\n**֍ Balance:** `{}` TRX{}\n**֍ Bandwidth Free Left:** `{}`\n**֍ Created:** `{}`",
+    "tokens": "\n\n**֍ TRC20 Tokens:**\n{}",
     "addr_not_found": "**֍ Address Not Found Or Not Activated Yet.**",
     "missing_input": "**֍ Please Provide A Valid `{}`.**",
-    "price": "**{STR} TRX Price:** `${}`\n**24h Change:** `{}%`",
+    "price": "**{STR} TRX Price:** `${}`\n**֍ 24h Change:** `{}%`",
     "error": "**֍ Request Failed: `{}`**",
 }
 

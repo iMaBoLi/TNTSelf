@@ -188,7 +188,7 @@ def render_gold(data):
         out += ["", "**" + ("World Market") + "**"] + world
     b = data.get("gold_17_transfer")
     if b:
-        out += ["", ("📌 Melted-gold Bubble: ") + _toman(b["price"]) + (" T")]
+        out += ["", ("**֍ Melted-gold Bubble:** ") + _toman(b["price"]) + (" T")]
     return "\n".join(out + ["", _stamp()])
 
 
@@ -201,7 +201,7 @@ def render_coin(data):
         line = f"{emoji} **{en}**: {_fmt(row)}"
         bubble = data.get(BUBBLES.get(slug, ""))
         if bubble:
-            line += f"\n   💨 Bubble: {_toman(bubble['price'])}"
+            line += f"\n   **֍ Bubble:** {_toman(bubble['price'])}"
         out.append(line)
     old = _lines(data, [("sekee_down", "📜", "Emami (Pre-86)"), ("nim_down", "📜", "Half (Pre-86)"),
                         ("rob_down", "📜", "Quarter (Pre-86)")])

@@ -25,13 +25,13 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "spector": "**֍ Welcome To Spector Menu:**\n\n    **{STR} Select Options Below To Manage Spector Modes:**\n    **{STR} User:** ( {} )",
-    "specsendmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Sended Message** ( {} ) **Now!**\n    ( `{}` )",
-    "speceditmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Edited Message** ( {} ) **Now!**\n    ( `{}` )", 
-    "specstatus": "**{STR} User** ( {} - `{}` )\n    **➛ Is {} Now!**\n    ( `{}` )",
-    "specaction": "**{STR} User** ( {} - `{}` )\n    **➛ Is {} {} Now!**\n    ( `{}` )",
-    "specreadpv": "**{STR} User** ( {} - `{}` )\n    **➛ Is Read Your Pv Now!**\n    ( `{}` )",
-    "specjoingroup": "**{STR} User** ( {} - `{}` )\n    **➛ Is Joined To Group** ( `{}` - `{}` ) **Now!**\n    ( `{}` )",
-    "specleavegroup": "**{STR} User** ( {} - `{}` )\n    **➛ Is Leaved From Group** ( `{}` - `{}` ) **Now!**\n    ( `{}` )",
+    "specsendmessage": "**{STR} User** ( {} - `{}` )\n    **֍ Is Sended Message** ( {} ) **Now!**\n    ( `{}` )",
+    "speceditmessage": "**{STR} User** ( {} - `{}` )\n    **֍ Is Edited Message** ( {} ) **Now!**\n    ( `{}` )", 
+    "specstatus": "**{STR} User** ( {} - `{}` )\n    **֍ Is {} Now!**\n    ( `{}` )",
+    "specaction": "**{STR} User** ( {} - `{}` )\n    **֍ Is {} {} Now!**\n    ( `{}` )",
+    "specreadpv": "**{STR} User** ( {} - `{}` )\n    **֍ Is Read Your Pv Now!**\n    ( `{}` )",
+    "specjoingroup": "**{STR} User** ( {} - `{}` )\n    **֍ Is Joined To Group** ( `{}` - `{}` ) **Now!**\n    ( `{}` )",
+    "specleavegroup": "**{STR} User** ( {} - `{}` )\n    **֍ Is Leaved From Group** ( `{}` - `{}` ) **Now!**\n    ( `{}` )",
     "closespector": "**{STR} The Spector Panel Successfuly Closed!**",
 }
 

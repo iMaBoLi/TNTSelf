@@ -153,7 +153,7 @@ async def p_pd(event, name, back="pa"):
         if record.error:
             lines.append(f"\n❌ `{record.error[:300]}`")
         if record.runtime_errors:
-            lines.append(f"\n⚠️ Runtime Errors: `{record.runtime_errors}`\n`{record.last_runtime_error[-300:]}`")
+            lines.append(f"\n**֍ Runtime Errors:** `{record.runtime_errors}`\n`{record.last_runtime_error[-300:]}`")
     help_name = next((k for k, v in client.HELP.items() if v is not None and k.replace(" ", "").lower() == name.lower()), None)
     if help_name:
         info = client.HELP[help_name]
@@ -201,11 +201,11 @@ def _changelog(limit=12):
 
 
 async def p_up(event):
-    lines = [f"**֍ Latest Updates**\n\n🔖 Version: `{client.__version__}`"]
+    lines = [f"**֍ Latest Updates**\n\n**֍ Version:** `{client.__version__}`"]
     sha = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")[:7]
     message = (os.environ.get("RAILWAY_GIT_COMMIT_MESSAGE") or "").splitlines()
     if sha:
-        lines.append(f"🚀 Deployed Commit: `{sha}`" + (f" — {message[0][:90]}" if message else ""))
+        lines.append(f"**֍ Deployed Commit:** `{sha}`" + (f" — {message[0][:90]}" if message else ""))
     rows = await asyncio.to_thread(_git_log) or await asyncio.to_thread(_changelog)
     lines.append("")
     if rows:
@@ -268,10 +268,10 @@ async def p_hc(event):
     checks.append(f"{'✅' if not REGISTRY.duplicates else '⚠️'} Duplicate Commands: `{len(REGISTRY.duplicates)}`")
     errors_total = sum(r.runtime_errors for r in REGISTRY.records.values())
     checks.append(f"{'✅' if not errors_total else '⚠️'} Runtime Errors: `{errors_total}`")
-    checks.append(f"🚫 Banned Users: `{len(banned_users())}`")
+    checks.append(f"**֍ Banned Users:** `{len(banned_users())}`")
     try:
         import psutil
-        checks.append(f"💾 RAM: `{psutil.virtual_memory().percent}%` · CPU `{psutil.cpu_percent(interval=None)}%`")
+        checks.append(f"**֍ RAM:** `{psutil.virtual_memory().percent}%` · CPU `{psutil.cpu_percent(interval=None)}%`")
     except Exception:
         pass
     await _show(event, "**֍ Health Check**\n\n" + "\n".join(checks), [[_btn("🔄 Again", "hc")], _home()])

@@ -88,11 +88,11 @@ def play_view(game):
     lines = [f"**֍ {title} {game['day']}**", ""]
     if game["news"]:
         lines += [game["news"], ""]
-    lines.append("**Alive:**")
+    lines.append("**֍ Alive:**")
     lines += [f"▪️ {name_of(game, u)}" for u in game["alive"]]
     dead = [u for u in game["names"] if u not in game["alive"]]
     if dead:
-        lines += ["", "**Out:**"]
+        lines += ["", "**֍ Out:**"]
         lines += [f"▫️ {game['names'][u]} ({ROLES[game['roles'][u]][0]})" for u in dead]
     rows = [[button(game, "My Role", "role")]]
     if game["phase"] == "night":

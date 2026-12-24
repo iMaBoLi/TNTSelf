@@ -24,7 +24,7 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**֍ Pig Dice** (Goal: {})\n\n{}\n\n**Turn Total:** `{}`\n**Last Roll:** {}\n**{STR} Turn:** {}",
+    "board": "**֍ Pig Dice** (Goal: {})\n\n{}\n\n**֍ Turn Total:** `{}`\n**֍ Last Roll:** {}\n**{STR} Turn:** {}",
     "win": "**֍ Pig Dice Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
 }
 

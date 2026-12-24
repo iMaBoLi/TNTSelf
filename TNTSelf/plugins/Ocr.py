@@ -37,12 +37,12 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "noengine": "**{STR} The OCR Engine (Tesseract) Is Not Installed On This Server!**\nRedeploy With The Latest Dockerfile.",
     "notlang": "**{STR} The Entered Language Is Not Installed!** ( `{}` )\nUse `OcrLangs`.",
-    "notcom": "**{STR} The Extract Text Not Completed!**\n**Error:** ( `{}` )",
+    "notcom": "**{STR} The Extract Text Not Completed!**\n**֍ Error:** ( `{}` )",
     "notresult": "**{STR} No Text Was Found In This Image!**\nTry `Ocr hard` For Low Quality Photos.",
-    "result": "**{STR} Text Extracted!**\n**Language:** `{}` · **Confidence:** `{}` · **Words:** `{}`\n\n{}",
+    "result": "**{STR} Text Extracted!**\n**֍ Language:** `{}` · **Confidence:** `{}` · **Words:** `{}`\n\n{}",
     "langs": "**{STR} Installed OCR Languages** (`{}`):\n\n{}",
     "setlang": "**{STR} The Default OCR Language:** ( `{}` )",
-    "info": "**{STR} OCR Engine**\n\n**Version:** `{}`\n**Languages:** `{}`\n**Default:** `{}`",
+    "info": "**{STR} OCR Engine**\n\n**֍ Version:** `{}`\n**֍ Languages:** `{}`\n**֍ Default:** `{}`",
 }
 
 ALIASES = {
@@ -344,7 +344,7 @@ async def ocrlangs(event):
     available = await asyncio.to_thread(installed_langs)
     rows = " ".join(f"`{x}`" for x in available)
     short = ", ".join(f"`{k}`={v}" for k, v in list(ALIASES.items())[:14])
-    await event.edit(strings["langs"].format(len(available), rows) + f"\n\n**Shortcuts:** {short}")
+    await event.edit(strings["langs"].format(len(available), rows) + f"\n\n**֍ Shortcuts:** {short}")
 
 
 @client.Command(command="OcrInfo")

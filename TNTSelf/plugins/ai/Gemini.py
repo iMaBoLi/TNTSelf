@@ -18,7 +18,7 @@ class Gemini(aihub.ChatService):
 
 
 service = Gemini(
-    __name__, "Gemini", "Gemini", "Google Gemini And Gemma Models With Free Quota.",
+    __name__, "Gemini", "AI Gemini", "Google Gemini And Gemma Models With Free Quota.",
     base="https://generativelanguage.googleapis.com/v1beta/openai",
     key_url="https://aistudio.google.com/apikey",
     key_steps=("Sign In With A Google Account", "Click Create API Key", "Copy The Key"),
@@ -35,7 +35,7 @@ service.command(r"SetGeminiKey\s+(\S+)", service.set_key)
 @client.Command(command="ClearGemini")
 async def clear_gemini(event):
     aihub.new_chat(event.client.DB)
-    await aihub.show(event, "New Chat Started.")
+    await aihub.show(event, f"A New Chat Has Been Started.\n\n֍ Previous Chats: {client.CMD}AiChats")
 
 
 @client.Command(command="ExportGemini")

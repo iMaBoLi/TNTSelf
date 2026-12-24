@@ -34,8 +34,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "notcom": "**{STR} The Remove Background Not Completed!**\n**Error:** ( `{}` )",
-    "caption": "**{STR} Background Removed!**\n**Mode:** `{}` · **Subject:** `{}%` Of The Image",
+    "notcom": "**{STR} The Remove Background Not Completed!**\n**֍ Error:** ( `{}` )",
+    "caption": "**{STR} Background Removed!**\n**֍ Mode:** `{}` · **Subject:** `{}%` Of The Image",
     "badcolor": "**{STR} Invalid Color.** Use A Name (`white`) Or Hex (`#ffffff`).",
     "setback": "**{STR} Background Image Saved!**",
     "noback": "**{STR} No Background Saved.** Use `SetRmBgBack` On A Photo First.",

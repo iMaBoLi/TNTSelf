@@ -496,7 +496,7 @@ async def ytthumb(event):
     thumb = await fetch_thumb(info["id"], _path(event), info)
     if not thumb:
         return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
-    await event.client.send_file(event.chat_id, thumb, caption=f'**{info["title"]}**')
+    await event.client.send_file(event.chat_id, thumb, caption=f'**֍ {info["title"]}**')
     _cleanup(thumb)
     await event.delete()
 
@@ -739,7 +739,7 @@ async def _do_sub(event, link, lang):
         langs = sorted(set(list((info.get("subtitles") or {}).keys()) + list((info.get("automatic_captions") or {}).keys())))
         return await event.edit(f"**֍ No Subtitle For** `{lang}`\n**֍ Available:** `{', '.join(langs[:40]) or 'None'}`")
     try:
-        await event.client.send_file(event.chat_id, files[0], caption=f"**֍ {info.get('title')}**\n**Lang:** `{lang}`", force_document=True)
+        await event.client.send_file(event.chat_id, files[0], caption=f"**֍ {info.get('title')}**\n**֍ Lang:** `{lang}`", force_document=True)
         await event.delete()
     finally:
         _cleanup(*files)

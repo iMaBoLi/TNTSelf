@@ -29,7 +29,7 @@ async def gitrepo(event):
     try:
         d=await _get(f"{API}/repos/{owner}/{repo}")
         if not d:return await event.edit("**֍ Repository Not Found Or It Is Private.**")
-        text=(f"**֍ {d['full_name']}**\n\n⭐ Stars: **{d['stargazers_count']:,}** · 🍴 Forks: **{d['forks_count']:,}**\n"
+        text=(f"**֍ {d['full_name']}**\n\n**֍ Stars:** **{d['stargazers_count']:,}** · 🍴 Forks: **{d['forks_count']:,}**\n"
               f"👁 Watchers: **{d['watchers_count']:,}** · 🐛 Issues: **{d['open_issues_count']:,}**\n"
               f"🌿 Branch: `{d['default_branch']}` · 💻 {d.get('language') or 'Unknown'}\n"
               f"🗓 Updated: `{d['updated_at'][:10]}`\n\n{(d.get('description') or 'No Description')[:700]}\n\n[Open Repository]({d['html_url']})")
@@ -121,22 +121,22 @@ async def _caption(info, branch, size, count):
         f"📦 `{full}`" + (f" ({', '.join(state)})" if state else ""),
         _clean(info.get("description"), 180) or "No Description",
         "",
-        f"👤 Owner: `{info['owner']['login']}`",
-        f"🌿 Branch: `{_clean(branch, 60)}` (Default: `{_clean(info['default_branch'], 40)}`, Total: {count})",
+        f"**֍ Owner:** `{info['owner']['login']}`",
+        f"**֍ Branch:** `{_clean(branch, 60)}` (Default: `{_clean(info['default_branch'], 40)}`, Total: {count})",
         f"⭐ {info['stargazers_count']:,} · 🍴 {info['forks_count']:,} · 👁 {info.get('subscribers_count', 0):,} · 🐛 {info['open_issues_count']:,}",
         f"💻 {language}",
-        f"📄 License: {_clean(license_name, 50)}",
-        f"🗂 Repo Size: {client.functions.convert_bytes(info.get('size', 0) * 1024)} · ZIP: {client.functions.convert_bytes(size)}",
-        f"🗓 Created: `{info['created_at'][:10]}` · Pushed: `{(info.get('pushed_at') or info['updated_at'])[:10]}`",
+        f"**֍ License:** {_clean(license_name, 50)}",
+        f"**֍ Repo Size:** {client.functions.convert_bytes(info.get('size', 0) * 1024)} · ZIP: {client.functions.convert_bytes(size)}",
+        f"**֍ Created:** `{info['created_at'][:10]}` · Pushed: `{(info.get('pushed_at') or info['updated_at'])[:10]}`",
     ]
     if info.get("topics"):
         lines.append("🏷 " + _clean(", ".join(info["topics"][:8]), 120))
     if release:
-        lines.append(f"🚀 Release: `{_clean(release.get('tag_name'), 30)}` ({(release.get('published_at') or '')[:10]})")
+        lines.append(f"**֍ Release:** `{_clean(release.get('tag_name'), 30)}` ({(release.get('published_at') or '')[:10]})")
     if commit:
         data = commit["commit"]
         message = (data.get("message") or "").splitlines()
-        lines += ["", f"🔨 Last Commit: `{commit['sha'][:8]}` ({data['author']['date'][:10]})",
+        lines += ["", f"**֍ Last Commit:** `{commit['sha'][:8]}` ({data['author']['date'][:10]})",
                   f"✍️ {_clean(data['author']['name'], 40)}: {_clean(message[0] if message else '', 90)}"]
     lines += ["", f"[Open On GitHub]({info['html_url']})"]
     return "\n".join(lines)
@@ -194,7 +194,7 @@ def _panel(owner, token, page=0):
     rows.append([button(client.STRINGS["inline"]["Close"], "close")])
     count = f"{len(names)}+" if data["more"] else len(names)
     text = (f"**֍ GitHub Download**\n\n`{info['full_name']}`\n⭐ {info['stargazers_count']:,} · "
-            f"🌿 Branches: {count}\n\n**Select A Branch:**")
+            f"🌿 Branches: {count}\n\n**֍ Select A Branch:**")
     return text, rows
 
 

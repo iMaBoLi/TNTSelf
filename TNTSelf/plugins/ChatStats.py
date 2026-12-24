@@ -17,20 +17,20 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "stats": """
 **{STR} {} Stats:** ( {} )\n
-**  • Today Messages:** ( `{}` )
-**  • My Messages:** ( `{}` )\n
-**  • Service Messages:** ( `{}` )\n
-**  • Medias:** ( `{}` )
-**      - Photo:** ( `{}` )
-**      - Video:** ( `{}` )
-**      - File:** ( `{}` )
-**      - Music:** ( `{}` )
-**      - Voice:** ( `{}` )
-**      - Gif:** ( `{}` )
-**      - Sticker:** ( `{}` )\n
-**  • Reactions:** ( `{}` )
+**  ֍ Today Messages:** ( `{}` )
+**  ֍ My Messages:** ( `{}` )\n
+**  ֍ Service Messages:** ( `{}` )\n
+**  ֍ Medias:** ( `{}` )
+**      ֍ Photo:** ( `{}` )
+**      ֍ Video:** ( `{}` )
+**      ֍ File:** ( `{}` )
+**      ֍ Music:** ( `{}` )
+**      ֍ Voice:** ( `{}` )
+**      ֍ Gif:** ( `{}` )
+**      ֍ Sticker:** ( `{}` )\n
+**  ֍ Reactions:** ( `{}` )
 {}
-**  • Users:**
+**  ֍ Users:**
 {}
     """,
 }

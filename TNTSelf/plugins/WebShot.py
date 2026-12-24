@@ -525,8 +525,8 @@ async def shotset(event):
 async def shotinfo(event):
     d = _defaults(event.client.DB)
     lines = ["**֍ Screenshot Defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
-    lines.append("\n**Options:** `mobile` `tablet` `dark` `clean` `full` `photo` `jpg` `webp` `pdf` `hide=css` `wait=css` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
-    lines.append("**Example:** `WebShot example.com mobile dark full scale=2`")
+    lines.append("\n**֍ Options:** `mobile` `tablet` `dark` `clean` `full` `photo` `jpg` `webp` `pdf` `hide=css` `wait=css` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
+    lines.append("**֍ Example:** `WebShot example.com mobile dark full scale=2`")
     await event.edit("\n".join(lines))
 
 
@@ -542,8 +542,8 @@ async def shotdebug(event):
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
     lines = ["**֍ Screenshot Self-test**\n",
-             f"**Browser:** `{binary or 'NOT FOUND'}`",
-             f"**Driver:** `{driver_path or 'Not Set (Selenium Manager)'}`"]
+             f"**֍ Browser:** `{binary or 'NOT FOUND'}`",
+             f"**֍ Driver:** `{driver_path or 'Not Set (Selenium Manager)'}`"]
 
     def test():
         opts = {"width": 800, "height": 600, "scale": 1, "mobile": False, "tablet": False, "dark": False}
@@ -558,8 +558,8 @@ async def shotdebug(event):
     try:
         async with _CAPTURE_LOCK:
             version, body = await asyncio.wait_for(asyncio.to_thread(test), 90)
-        lines.append(f"**Chrome:** `{version}`")
-        lines.append("**Result:** ✅ Browser Works" if body == "ok" else f"**Result:** ⚠️ Unexpected Page `{body}`")
+        lines.append(f"**֍ Chrome:** `{version}`")
+        lines.append("**֍ Result:** ✅ Browser Works" if body == "ok" else f"**֍ Result:** ⚠️ Unexpected Page `{body}`")
     except Exception as exc:
-        lines.append("**Result:** ❌ `" + (_clean_error(exc) if not isinstance(exc, asyncio.TimeoutError) else "timeout") + "`")
+        lines.append("**֍ Result:** ❌ `" + (_clean_error(exc) if not isinstance(exc, asyncio.TimeoutError) else "timeout") + "`")
     await event.edit("\n".join(lines)[:4000])

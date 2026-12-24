@@ -222,7 +222,7 @@ async def guard(event, coro):
         client.LOGS.exception("Shazam failed")
         frames = traceback.extract_tb(e.__traceback__)
         where = f"{os.path.basename(frames[-1].filename)}:{frames[-1].lineno} in {frames[-1].name}" if frames else "unknown"
-        await event.edit(f"**֍ Shazam Error:**\n`{type(e).__name__}: {_clean(e)[-300:]}`\n\n**Where:** `{where}`")
+        await event.edit(f"**֍ Shazam Error:**\n`{type(e).__name__}: {_clean(e)[-300:]}`\n\n**֍ Where:** `{where}`")
 
 
 def _start(event, coro):

@@ -695,7 +695,7 @@ def _cmd_text(index):
         lines.append(f"📌 {details['Note']}")
     if details.get("Vars"):
         vars_ = " ".join(map(str, list(details["Vars"])[:20]))
-        lines.append(f"📍 Variables: {vars_}")
+        lines.append(f"**֍ Variables:** {vars_}")
     warning = _warn(item)
     if warning:
         lines += ["", warning]
@@ -703,7 +703,7 @@ def _cmd_text(index):
                 if other["plugin"] == item["plugin"] and other["syntax"] != item["syntax"]]
     siblings = list(dict.fromkeys(siblings))[:6]
     if siblings:
-        lines += ["", "**Goes With:** " + ", ".join(f"`{name}`" for name in siblings)]
+        lines += ["", "**֍ Goes With:** " + ", ".join(f"`{name}`" for name in siblings)]
     return "\n".join(lines)[:3900]
 
 
@@ -742,7 +742,7 @@ def view_composer(app, o, token):
         "",
     ]
     if missing:
-        lines.append("⚠️ Still Needed: " + ", ".join(f"`{token}`" for token in missing))
+        lines.append("**֍ Still Needed:** " + ", ".join(f"`{token}`" for token in missing))
     else:
         lines.append("✅ Complete. Tap The Command Above To Copy It, Then Send It.")
     lines.append(f"Context: {_ctx_line(ctx)}")
@@ -804,7 +804,7 @@ def view_playbook(app, o, pb_id):
         "",
     ]
     if next_step:
-        lines.append(f"**Next:** {next_step['title']}")
+        lines.append(f"**֍ Next:** {next_step['title']}")
     else:
         lines.append("**֍ All Steps Are Complete.**")
     lines.append("")
@@ -1035,7 +1035,7 @@ def _make_reply(app, rest, ctx):
         f"`{composed}`",
     ]
     if missing:
-        lines += ["", "⚠️ Still Needed: " + ", ".join(f"`{token}`" for token in missing)]
+        lines += ["", "**֍ Still Needed:** " + ", ".join(f"`{token}`" for token in missing)]
         lines.append(f"Add Them In Order: `{client.CMD}Help3 Make {item['name']} <values>`")
     else:
         lines += ["", "Everything Is Filled. Send It When Ready."]

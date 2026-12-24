@@ -897,7 +897,7 @@ def view_card(app, o, c, index):
     entry = overrides.get(key) if isinstance(overrides, dict) else None
     timer_until = _int(entry.get("until"), 0) if isinstance(entry, dict) else 0
     if timer_until > now:
-        lines += ["", f"⏳ Timer: Forces **{entry.get('v')}**, Returns To Lower Layers In {_span(timer_until - now)}"]
+        lines += ["", f"**֍ Timer:** Forces **{entry.get('v')}**, Returns To Lower Layers In {_span(timer_until - now)}"]
     if own_rules:
         lines += ["", "**Daily Windows**"]
         for rule in own_rules:
@@ -1013,7 +1013,7 @@ def view_forecast(app, o, c):
             lines.append(f"⏳ {_label(key)} → {entry.get('v')} · {_span(until - now)} Left")
         lines.append("")
     if rules:
-        lines.append(f"**Daily Windows:** {len(rules)}")
+        lines.append(f"**֍ Daily Windows:** {len(rules)}")
         for rule in rules[:8]:
             lines.append(f"• {rule.get('start')}–{rule.get('end')} {rule.get('value')} · "
                          f"{_label(rule.get('key'))} ({_days_label(rule.get('days'))})")
@@ -1135,7 +1135,7 @@ def view_styles(app, o, c):
         title = CHOICES[key][0]
         current = _choice(app, key)
         shown = dict(_options(key)).get(str(current), str(current)) or "Off"
-        lines.append(f"**{title}:** {shown}")
+        lines.append(f"**֍ {title}:** {shown}")
         rows.append(_btn(o, c, f"{title} · {shown}"[:60], "styl", i))
     rows = _grid(rows)
     rows += _foot(o, c)

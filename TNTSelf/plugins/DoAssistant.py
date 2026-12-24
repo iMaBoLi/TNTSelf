@@ -71,14 +71,14 @@ async def suggest(db, request):
 async def do_request(event):
     request = event.pattern_match.group(1).strip()
     reply, key = event.reply_message, (event.client.me.id, event.chat_id)
-    await event.edit("**֍ Finding The Command...**")
+    await event.edit("**֍ Finding The Command . . .**")
 
     async def work():
         command = await suggest(event.client.DB, request)
         if not command:
-            return await aihub.show(event, "No Suitable Command Was Found. Guide: .Help")
+            return await aihub.show(event, f"No Suitable Command Was Found.\n\n֍ Guide: {client.CMD}Help")
         PENDING[key] = (command, reply, time.time())
-        await aihub.show(event, f"Suggested Command:\n\n{command}\n\nTo Run It: {client.CMD}DoOk")
+        await aihub.show(event, f"Suggested Command\n\n{command}\n\n֍ Run It: {client.CMD}DoOk")
 
     aihub.spawn(event, work())
 

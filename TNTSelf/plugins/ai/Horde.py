@@ -20,7 +20,7 @@ async def horde(method, path, json=None):
                     raise aihub.AIError(f"HTTP {response.status}: {(data or {}).get('message', '')}"[:300])
                 return data
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
-        raise aihub.AIError(f"Could Not Connect To AI Horde: {type(exc).__name__}")
+        raise aihub.AIError(f"Could Not Connect To AI Horde ( {type(exc).__name__} )")
 
 
 async def model_names(kind):

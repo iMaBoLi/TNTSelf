@@ -30,9 +30,9 @@ async def weather(event):
     try:
         data = await asyncio.to_thread(_fetch, city)
         lines = [f"🌤 WEATHER · {data['name']}", "",
-                 f"🌡 Temperature: {data['temp']}°C · Feels Like: {data['feels']}°C",
-                 f"☁️ Conditions: {data['desc']}",
-                 f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
+                 f"֍ Temperature: {data['temp']}°C · Feels Like: {data['feels']}°C",
+                 f"֍ Conditions: {data['desc']}",
+                 f"֍ Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
                  "", "📅 3-DAY FORECAST"]
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
         await event.edit(hbold("\n".join(lines)), parse_mode="html")

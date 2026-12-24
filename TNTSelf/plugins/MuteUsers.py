@@ -27,10 +27,10 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Mute/UnMute Users!**",
     "muteuser": "**{STR} The User** ( {} ) **Was Muted In This Chat!**",
-    "errormute": "**{STR} The User** ( {} ) **Is Not Muted!**\n**Error:** ( `{}` )",
+    "errormute": "**{STR} The User** ( {} ) **Is Not Muted!**\n**֍ Error:** ( `{}` )",
     "tmuteuser": "**{STR} The User** ( {} ) **Was Muted For** ( `{}` ) **In This Chat!**",
     "unmuteuser": "**{STR} The User** ( {} ) **Was UnMuted In This Chat!**",
-    "errorunabn": "**{STR} The User** ( {} ) **Is Not UnMuted!**\n**Error:** ( `{}` )"
+    "errorunabn": "**{STR} The User** ( {} ) **Is Not UnMuted!**\n**֍ Error:** ( `{}` )"
 }
 
 @client.Command(command="Mute", userid=True)

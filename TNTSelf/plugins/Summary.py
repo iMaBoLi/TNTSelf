@@ -27,7 +27,7 @@ def author(message):
 async def summary(event):
     count = min(max(int(event.pattern_match.group(1) or 100), 10), 500)
     chat_id, skip = event.chat_id, event.id
-    await event.edit("**֍ Summarizing...**")
+    await event.edit("**֍ Summarizing The Chat . . .**")
 
     async def work():
         rows, size = [], 0
@@ -44,7 +44,7 @@ async def summary(event):
         if not rows:
             return await aihub.show(event, "No Text Message Was Found To Summarize.")
         answer, by = await aiassist.ask(event.client.DB, SYSTEM, "\n".join(reversed(rows)))
-        await aihub.show(event, f"Summary Of The Last {len(rows)} Messages ({by})\n\n{answer}")
+        await aihub.show(event, f"Chat Summary\n֍ Messages: {len(rows)}\n֍ Service: {by}\n\n{answer}")
 
     aihub.spawn(event, work())
 
@@ -55,6 +55,6 @@ async def summaryai(event):
     cmd = next((c for c, s in aihub.SERVICES.items()
                 if c.lower() == name and isinstance(s, aihub.ChatService)), None)
     if not cmd:
-        return await aihub.show(event, "The Service Was Not Found. List: .AiHelp")
+        return await aihub.show(event, f"The Service Was Not Found.\n\n֍ All Services: {client.CMD}AiHelp")
     event.client.DB.set_key("AI_ASSIST", cmd)
-    await aihub.show(event, f"Summary And Assistant Service: {cmd}")
+    await aihub.show(event, f"The Summary And Assistant Service Has Been Set.\n\n֍ Service: {cmd}")

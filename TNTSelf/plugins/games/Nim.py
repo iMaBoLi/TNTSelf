@@ -22,8 +22,8 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**֍ Nim Sticks**\n\n{} ✖ {}\n\n{}\n\n**Sticks Left:** `{}`\n**{STR} Turn:** {}",
-    "win": "**֍ Nim Sticks Is Ended!**\n\n{} ✖ {}\n\n**֍ Winner:** {}\n**Moves:** `{}`",
+    "board": "**֍ Nim Sticks**\n\n{} ✖ {}\n\n{}\n\n**֍ Sticks Left:** `{}`\n**{STR} Turn:** {}",
+    "win": "**֍ Nim Sticks Is Ended!**\n\n{} ✖ {}\n\n**֍ Winner:** {}\n**֍ Moves:** `{}`",
 }
 
 STORE = Store("NIM_GAMES")

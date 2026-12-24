@@ -40,7 +40,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "color": "**{STR} The Color** ( `{}` ) **Added To Your Photo!**",
     "badcolor": "**{STR} Unknown Color** ( `{}` )**! Use A Name From** `.SColorList` **Or A Hex Like** `#ff8800`**.**",
-    "list": "**{STR} Color Names:**\n\n{}\n\n**Or Any Hex:** `#rrggbb`",
+    "list": "**{STR} Color Names:**\n\n{}\n\n**֍ Or Any Hex:** `#rrggbb`",
     "error": "**{STR} Could Not Edit The Photo:** `{}`",
 }
 

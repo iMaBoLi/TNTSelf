@@ -99,9 +99,9 @@ def remember(game, user, uid):
 
 
 def lobby_view(game):
-    lines = ["**֍ Word Guess Game**", "", f"👑 Host: {person(game, game['host'])}"]
+    lines = ["**֍ Word Guess Game**", "", f"**֍ Host:** {person(game, game['host'])}"]
     if game["settings"]["mode"] == "Duel":
-        lines.append(f"👤 Opponent: {person(game, game['guest']) if game['guest'] else '⏳ Waiting'}")
+        lines.append(f"**֍ Opponent:** {person(game, game['guest']) if game['guest'] else '⏳ Waiting'}")
     lines += ["", "Solo: Host Only · Group: Everyone · Duel: Two Players In Turns · Daily: The Shared Word Of Today"]
     options = [button(game, f"{label}: {game['settings'][key]}", "opt", i)
                for i, (key, label, _) in enumerate(SETTINGS)]
@@ -214,7 +214,7 @@ def finish(game, uid, won):
             streak = row["streak"]
     if not won:
         return f"😔 Game Over. {answer}"
-    note = f"🎉 {person(game, uid)} Found The Word! {answer}\n⭐ Points: `{points}` · 🔥 Win Streak: `{streak}`"
+    note = f"🎉 {person(game, uid)} Found The Word! {answer}\n**֍ Points:** `{points}` · 🔥 Win Streak: `{streak}`"
     if daily:
         squares = "\n".join("".join(marks(g, game["word"])[::-1]) for g, _ in game["guesses"])
         note += f"\n\n{squares}"

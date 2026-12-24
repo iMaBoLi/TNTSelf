@@ -237,15 +237,15 @@ def find_link(event, arg):
 def info_text(post, short=False):
     where = "X" if post["src"] == "x" else "Facebook"
     who = f"{post['name']} ( @{post['handle']} )" if post["handle"] and post["src"] == "x" else post["name"] or "-"
-    lines = [f"**֍ {where} Post**", "", f"**Author:** {who}" + (" ✔️" if post["verified"] else ""),
-             f"**Date:** `{post['date']}`"]
+    lines = [f"**֍ {where} Post**", "", f"**֍ Author:** {who}" + (" ✔️" if post["verified"] else ""),
+             f"**֍ Date:** `{post['date']}`"]
     if post["lang"]:
-        lines[-1] += f"  **Lang:** `{post['lang']}`"
+        lines[-1] += f"  **֍ Lang:** `{post['lang']}`"
     if post["replying_to"]:
-        lines.append(f"**Reply To:** `@{post['replying_to']}`")
+        lines.append(f"**֍ Reply To:** `@{post['replying_to']}`")
     stats = [f"{label}: `{num(v)}`" for label, v in post["stats"].items() if v is not None]
     if stats:
-        lines.append("**Stats:** " + "  ".join(stats))
+        lines.append("**֍ Stats:** " + "  ".join(stats))
     media = post["media"]
     if media:
         photos = sum(1 for m in media if m["type"] == "photo")
@@ -257,11 +257,11 @@ def info_text(post, short=False):
             part.append(f"{videos} Video")
         durations = [m["duration"] for m in media if m.get("duration")]
         extra = f" ( {human_time(durations[0])} )" if durations else ""
-        lines.append("**Media:** `" + ", ".join(part) + "`" + extra)
+        lines.append("**֍ Media:** `" + ", ".join(part) + "`" + extra)
     if post["text"]:
         lines += ["", clip(post["text"], 500 if short else 2500)]
     if post["poll"] and not short:
-        lines += ["", "**Poll:**"] + [f"• {label}: `{num(count)}`" for label, count in post["poll"]]
+        lines += ["", "**֍ Poll:**"] + [f"• {label}: `{num(count)}`" for label, count in post["poll"]]
     if post["quote"] and not short:
         lines += ["", f"**Quote ( @{post['quote']['handle']} ):**", clip(post["quote"]["text"], 600)]
     lines += ["", post.get("link") or post["url"]]
@@ -270,7 +270,7 @@ def info_text(post, short=False):
 
 def short_summary(post):
     who = f"@{post['handle']}" if post["handle"] and post["src"] == "x" else post["name"] or "-"
-    return f"**Author:** ( `{who}` )\n**Text:** ( `{clip(post['text'], 80) or '-'}` )"
+    return f"**֍ Author:** ( `{who}` )\n**֍ Text:** ( `{clip(post['text'], 80) or '-'}` )"
 
 
 # ---------------------------------------------------------------- delivery
@@ -344,7 +344,7 @@ async def deliver(sender, user, chat_id, reply_to, post, action, as_file=False, 
                 return "avatar"
             path = await http_download(post["avatar"].replace("_normal.", "_400x400."), folder + f"{token}-avatar.jpg")
             created.append(path)
-            await sender.send_file(chat_id, path, caption=f"**{post['name']}** ( @{post['handle']} )", reply_to=reply_to, force_document=as_file)
+            await sender.send_file(chat_id, path, caption=f"**֍ {post['name']}** ( @{post['handle']} )", reply_to=reply_to, force_document=as_file)
             return None
         if action == "audio":
             if not videos:
@@ -544,14 +544,14 @@ async def xuser(event):
             return await event.edit(strings["error"].format("The Account Was Not Found"))
         lines = [f"**{user.get('name')}** ( @{user.get('screen_name')} )" + (" ✔️" if (user.get("verification") or {}).get("verified") else ""),
                  "",
-                 f"**Followers:** `{num(user.get('followers'))}`  **Following:** `{num(user.get('following'))}`",
-                 f"**Posts:** `{num(user.get('tweets'))}`  **Likes:** `{num(user.get('likes'))}`  **Media:** `{num(user.get('media_count'))}`",
-                 f"**Joined:** `{human_date(user.get('joined'))}`"]
+                 f"**֍ Followers:** `{num(user.get('followers'))}`  **Following:** `{num(user.get('following'))}`",
+                 f"**֍ Posts:** `{num(user.get('tweets'))}`  **Likes:** `{num(user.get('likes'))}`  **Media:** `{num(user.get('media_count'))}`",
+                 f"**֍ Joined:** `{human_date(user.get('joined'))}`"]
         if user.get("location"):
-            lines.append(f"**Location:** `{user['location']}`")
+            lines.append(f"**֍ Location:** `{user['location']}`")
         if user.get("website"):
             website = user["website"]
-            lines.append(f"**Website:** {website.get('url') if isinstance(website, dict) else website}")
+            lines.append(f"**֍ Website:** {website.get('url') if isinstance(website, dict) else website}")
         if user.get("protected"):
             lines.append("**֍ Protected Account**")
         if user.get("description"):

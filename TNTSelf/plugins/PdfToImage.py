@@ -31,7 +31,7 @@ STRINGS = {
     "extracted": "**{STR} The Text Of Page** ( `{}` ) **For PDF File:**\n\n`{}`",
     "notext": "**{STR} No Text Found On Page** ( `{}` )**.** The PDF May Be Scanned — Try `Ocr` On The Page Image.",
     "bad": "**{STR} Could Not Open The PDF:** `{}`",
-    "info": "**֍ PDF Info**\n\n**Pages:** `{}`\n**Size:** `{}`\n**Title:** `{}`\n**Author:** `{}`\n**Creator:** `{}`\n**Encrypted:** `{}`\n**Page Size:** `{}`",
+    "info": "**֍ PDF Info**\n\n**֍ Pages:** `{}`\n**֍ Size:** `{}`\n**֍ Title:** `{}`\n**֍ Author:** `{}`\n**֍ Creator:** `{}`\n**֍ Encrypted:** `{}`\n**֍ Page Size:** `{}`",
     "pdfdone": "**{STR} The PDF Is Created!** ( `{}` Pages )",
     "queued": "**{STR} Photo Added To The PDF Queue.** Total: `{}`",
     "empty": "**{STR} The PDF Queue Is Empty.**",

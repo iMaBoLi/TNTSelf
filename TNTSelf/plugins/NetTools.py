@@ -89,16 +89,16 @@ async def ipinfo(event):
         conn = data.get("connection") or {}
         zone = data.get("timezone") or {}
         lines = [f"🌐 IP INFO · {data['ip']}", "",
-                 f"🏳️ Country: {data.get('country', '?')} ( {data.get('country_code', '?')} ) {data.get('flag', {}).get('emoji', '')}",
-                 f"🏙 Region / City: {data.get('region', '?')} / {data.get('city', '?')}",
-                 f"📍 Location: {data.get('latitude')}, {data.get('longitude')}",
-                 f"🏢 Provider: {conn.get('isp') or conn.get('org') or '?'}",
-                 f"🔢 ASN: {conn.get('asn', '?')}",
-                 f"🕒 Time Zone: {zone.get('id', '?')} ( UTC{zone.get('utc', '')} )",
-                 f"📮 Type: {data.get('type', '?')}"]
+                 f"֍ Country: {data.get('country', '?')} ( {data.get('country_code', '?')} ) {data.get('flag', {}).get('emoji', '')}",
+                 f"֍ Region / City: {data.get('region', '?')} / {data.get('city', '?')}",
+                 f"֍ Location: {data.get('latitude')}, {data.get('longitude')}",
+                 f"֍ Provider: {conn.get('isp') or conn.get('org') or '?'}",
+                 f"֍ ASN: {conn.get('asn', '?')}",
+                 f"֍ Time Zone: {zone.get('id', '?')} ( UTC{zone.get('utc', '')} )",
+                 f"֍ Type: {data.get('type', '?')}"]
         await event.edit(hbold("\n".join(lines)), parse_mode="html")
     except Exception as exc:
-        await event.edit(hbold("❌ Lookup Failed: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Dns (\S+)(?: (\S+))?", limitCmd=20)
@@ -106,7 +106,7 @@ async def dns(event):
     name = clean_host(event.pattern_match.group(1))
     kind = (event.pattern_match.group(2) or "A").upper()
     if not name or kind not in DNS_TYPES:
-        return await event.edit(hbold("❌ Use: Dns example.com [" + "/".join(DNS_TYPES) + "]"), parse_mode="html")
+        return await event.edit(hbold("֍ Use: Dns example.com [" + "/".join(DNS_TYPES) + "]"), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(fetch_dns, name, kind)
@@ -120,7 +120,7 @@ async def dns(event):
             lines.append(f"• {item.get('data')}  ( TTL {item.get('TTL')} )")
         await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")
     except Exception as exc:
-        await event.edit(hbold("❌ DNS Lookup Failed: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ DNS Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"SslInfo (\S+)", limitCmd=20)
@@ -139,13 +139,13 @@ async def sslinfo(event):
         left = (end - datetime.now(timezone.utc)).days
         names = [v for k, v in cert.get("subjectAltName", ()) if k == "DNS"][:6]
         lines = [f"🔒 SSL · {host}", "",
-                 f"📛 Subject: {subject.get('commonName', '?')}",
-                 f"🏛 Issuer: {issuer.get('organizationName', '?')} ( {issuer.get('commonName', '?')} )",
-                 f"📅 Valid From: {begin:%Y-%m-%d}", f"⏳ Expires: {end:%Y-%m-%d} ( {left} Days Left )",
-                 f"🔐 Protocol: {version}", f"🌍 Names: {', '.join(names)}"]
+                 f"֍ Subject: {subject.get('commonName', '?')}",
+                 f"֍ Issuer: {issuer.get('organizationName', '?')} ( {issuer.get('commonName', '?')} )",
+                 f"֍ Valid From: {begin:%Y-%m-%d}", f"֍ Expires: {end:%Y-%m-%d} ( {left} Days Left )",
+                 f"֍ Protocol: {version}", f"֍ Names: {', '.join(names)}"]
         await event.edit(hbold("\n".join(lines)), parse_mode="html")
     except Exception as exc:
-        await event.edit(hbold("❌ Could Not Read The Certificate: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Could Not Read The Certificate: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Port (\S+) (\d{1,5})", limitCmd=20)
@@ -153,7 +153,7 @@ async def port(event):
     host = clean_host(event.pattern_match.group(1))
     number = int(event.pattern_match.group(2))
     if not host or not 1 <= number <= 65535:
-        return await event.edit(hbold("❌ Use: Port example.com 443"), parse_mode="html")
+        return await event.edit(hbold("֍ Use: Port example.com 443"), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         ms = await asyncio.to_thread(check_port, host, number)

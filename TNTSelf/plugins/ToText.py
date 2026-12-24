@@ -117,4 +117,4 @@ async def totextlang(event):
 @client.Command(command="ToTextLangs")
 async def totextlangs(event):
     lines = "  ".join(f"`{k}` {v}" for k, v in st.LANGS.items())
-    await event.edit(f"**֍ Speech To Text Languages:**\n\n{lines}\n\nAny Code Like `en-GB` Also Works.\n**Example:** `ToText en` Or `ToTextLang fa`")
+    await event.edit(f"**֍ Speech To Text Languages:**\n\n{lines}\n\nAny Code Like `en-GB` Also Works.\n**֍ Example:** `ToText en` Or `ToTextLang fa`")

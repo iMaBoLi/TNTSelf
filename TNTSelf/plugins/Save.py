@@ -167,7 +167,7 @@ async def saveinfo(event):
         return await event.edit(client.getstrings(STRINGS)["notin"].format(name))
     info = saves[name] if isinstance(saves[name], dict) else {}
     when = time.strftime("%Y-%m-%d %H:%M", time.localtime(info["date"])) if info.get("date") else "?"
-    await event.edit(f"**֍ {name}**\n\n**Type:** `{info.get('type', '?')}`\n**Saved:** `{when}`\n"
+    await event.edit(f"**֍ {name}**\n\n**֍ Type:** `{info.get('type', '?')}`\n**֍ Saved:** `{when}`\n"
                      f"**Chat:** `{info.get('chat_id', '?')}`  **Msg:** `{info.get('msg_id', '?')}`")
 
 

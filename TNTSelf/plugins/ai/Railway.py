@@ -24,7 +24,7 @@ __NAME__ = "Railway"
 __INFO__ = {
     "Help": "Use The Railway Agent As An AI Assistant Inside Telegram, With Several Accounts And Saved History.",
     "Commands": {
-        "{CMD}RwLogin <Token> [Name]": {"Help": "Add A Railway Account (Account Token From railway.com/Account/Tokens)."},
+        "{CMD}RwLogin <Token> [Name]": {"Help": "Add A Railway Account (Account Token From railway.com/account/tokens)."},
         "{CMD}RwAccounts": {"Help": "List Saved Accounts."},
         "{CMD}RwUse <Name>": {"Help": "Switch The Active Account."},
         "{CMD}RwLogout <Name>": {"Help": "Remove An Account Token (Its Chat History Stays)."},
@@ -74,11 +74,11 @@ AGENTS = """query($environmentId: ID!) {
 DISPATCH = """mutation($input: CloudAgentTaskDispatchInput!) {
   cloudAgentTaskDispatch(input: $input) { taskId cloudAgentId sessionId dashboardRunUrl }
 }"""
-TASK = """Query($cloudAgentId: String!, $sessionId: String!, $taskId: String) {
-  CloudAgentTask(CloudAgentId: $cloudAgentId, SessionId: $sessionId, TaskId: $taskId) {
-    Status Text Error
-    PendingInteractions { requestId tool message actions }
-    Progress { steps tools }
+TASK = """query($cloudAgentId: String!, $sessionId: String!, $taskId: String) {
+  cloudAgentTask(cloudAgentId: $cloudAgentId, sessionId: $sessionId, taskId: $taskId) {
+    status text error
+    pendingInteractions { requestId tool message actions }
+    progress { steps tools }
   }
 }"""
 RESPOND = """mutation($input: CloudAgentTaskRespondInput!) {
@@ -356,10 +356,14 @@ async def _show(message, text):
         await _put(message.reply, chunk)
 
 
+def _html(text):
+    """A themed note that still starts with MARK, so chat mode recognises it."""
+    return hbold(text).replace("<b>", f"<b>{MARK} ", 1)
+
+
 async def _note(event, text, reply=False):
     send = event.reply if reply else event.edit
-    head, sep, tail = str(text).partition("\n")
-    return await send(f"<b>{MARK} {escape(head, quote=False)}</b>{sep}{escape(tail, quote=False)}", parse_mode="html")
+    return await send(_html(text), parse_mode="html")
 
 
 # ---------------------------------------------------------------- agent turns
@@ -420,7 +424,7 @@ async def _dispatch(token, db, cid, prompt, quoted):
             handle = (await _gql(token, DISPATCH, {"input": data}))["cloudAgentTaskDispatch"]
         except RailwayError as exc:
             # A refused session or agent is replaced once; an HTTP error may have started the task.
-            if retry and (chat["agent_id"] or chat["session_id"]) and "returned HTTP" not in str(exc):
+            if retry and (chat["agent_id"] or chat["session_id"]) and "Returned HTTP" not in str(exc):
                 _set_chat(db, cid, agent_id=None, session_id=None)
                 continue
             raise
@@ -457,7 +461,7 @@ async def _follow(app, status, token, cid, task_id, answered=()):
         ticks += 1
         if task and ticks % 3 == 0:
             tools = (task.get("progress") or {}).get("tools") or []
-            text = f"{MARK} Working… {elapsed}s" + "".join(f"\n↳ {tool}" for tool in tools[-4:])
+            text = f"{MARK} ֍ Working . . . {elapsed}s" + "".join(f"\n↳ {tool}" for tool in tools[-4:])
             if text != shown:
                 shown = text
                 try:
@@ -507,7 +511,7 @@ async def _ask(event, prompt, context=None):
             return await _note(event, "Railway: Could Not Prepare A Project: " + _why(exc), reply=True)
     cid = (_current_chat(db) or _new_chat(db))["id"]
     waiting = _lock(app, cid).locked()
-    status = await _note(event, "Waiting For The Previous Answer…" if waiting else "Thinking…", reply=True)
+    status = await _note(event, "Waiting For The Previous Answer . . ." if waiting else "Thinking . . .", reply=True)
 
     async def work():
         current = await _ensure_project(app, name)
@@ -631,10 +635,10 @@ async def login(event):
         await event.delete()  # the message holds the token
     except Exception:
         pass
-    status = await app.send_message(chat_id, f"**֍ {MARK} Checking The Token…**")
+    status = await app.send_message(chat_id, f"**{MARK} ֍ Checking The Token . . .**")
     name_rule = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
     if wanted and not re.fullmatch(name_rule, str(wanted)):
-        return await status.edit(f"**֍ {MARK} The Name Must Start With A Letter And Use Only Letters, Digits, - And _.**")
+        return await status.edit(f"**{MARK} ֍ The Name Must Start With A Letter And Use Only Letters, Digits, - And _.**")
     try:
         me = (await _gql(token, ME))["me"]
         accounts = _accounts(db)
@@ -652,17 +656,17 @@ async def login(event):
         accounts[name] = {**old, "token": token, "email": me["email"]}
         db.set_key("RAILWAY_ACCOUNTS", accounts)
         db.set_key("RAILWAY_ACTIVE", {"name": name})
-        text = f"✅ Logged In As {me['email']} (Account: {name})."
+        text = f"Logged In As {me['email']} ( Account: {name} )."
         try:
             account = await _ensure_project(app, name, verify=True)
-            text += f"\nProject: {account['project']} · {account['env']}"
+            text += f"\n\n֍ Project: {account['project']} · {account['env']}"
         except Exception as exc:
             text += f"\nNo Project Yet ({_why(exc)}). It Is Retried With Your Next Message."
         text += "\nThe Agent Uses Your Railway Agent Credits."
-        await status.edit(f"{MARK} {text}", parse_mode="")
+        await status.edit(_html(text), parse_mode="html")
     except Exception as exc:
-        await status.edit(hbold(f"{MARK} Login Failed: {_why(exc)}\n"
-                          "Use An Account Token (No Workspace Selected) From railway.com/Account/Tokens"),
+        await status.edit(_html(f"Login Failed: {_why(exc)}\n"
+                          "Use An Account Token (No Workspace Selected) From railway.com/account/tokens"),
                           parse_mode="html")
 
 
@@ -706,7 +710,7 @@ async def projects_list(event):
     name, account = _active(db)
     if not account:
         return await _note(event, f"No Railway Account Yet: {client.CMD}RwLogin <token>")
-    await _note(event, "Loading Projects…")
+    await _note(event, "Loading The Projects . . .")
     try:
         projects = await _projects(account["token"])
     except Exception as exc:
@@ -719,7 +723,7 @@ async def projects_list(event):
         envs = ", ".join(env["name"] for env in project["envs"])
         current = " 🟢" if project["id"] == account.get("project_id") else ""
         lines.append(f"{number}. {project['name']} ({project['workspace']}) · {envs}{current}")
-    lines.append(f"\nChoose: {client.CMD}RwProject <Number> [Environment]")
+    lines.append(f"\n֍ Choose: {client.CMD}RwProject <Number> [Environment]")
     await _show(event, "\n".join(lines))
 
 
@@ -749,7 +753,7 @@ async def ask(event):
     if not prompt and context:
         prompt, context = context, None
     if not prompt:
-        return await _note(event, f"Usage: {client.CMD}Rw <your question>")
+        return await _note(event, f"Usage: {client.CMD}Rw <Your Question>")
     await _ask(event, prompt, context)
 
 
@@ -789,7 +793,7 @@ async def new_chat(event):
         parent = previous["id"] if _history(db, previous["id"]) else previous.get("parent")
     chat = _new_chat(db, parent)
     memory = " It Remembers The Earlier Work." if parent else ""
-    await _note(event, f"🆕 Conversation #{chat['id']} started.{memory}")
+    await _note(event, f"🆕 Conversation #{chat['id']} Started.{memory}")
 
 
 @client.Command(command="RwChats")
@@ -804,7 +808,7 @@ async def chats_list(event):
         where = f" · {chat['account']}: {chat['project']}/{chat['env']}" if chat["account"] else ""
         lines.append(f"{chat['id']}. {chat['title'] or '(Empty)'}{where} "
                      f"· {len(_history(db, chat['id']))} Messages{current}")
-    lines.append(f"\nContinue: {client.CMD}RwOpen <Number>")
+    lines.append(f"\n֍ Continue: {client.CMD}RwOpen <Number>")
     await _show(event, "\n".join(lines))
 
 
@@ -820,7 +824,7 @@ async def open_chat(event):
     if name and chat["account"] == name:
         _set_account(db, name, project_id=chat["project_id"], project=chat["project"],
                      env_id=chat["env_id"], env=chat["env"])
-    await _note(event, f"Continuing #{chat['id']}: {chat['title'] or '(empty)'}")
+    await _note(event, f"Continuing #{chat['id']}: {chat['title'] or '(Empty)'}")
 
 
 def _current(db):
@@ -837,7 +841,7 @@ async def _decide(event, allow):
         return await _note(event, "Nothing Is Waiting For Approval.")
     cid, task_id = chat["id"], chat["task_id"]
     _set_chat(db, cid, pending=[])
-    status = await _note(event, "Approved, Continuing…" if allow else "Rejected, Continuing…")
+    status = await _note(event, "Approved, Continuing . . ." if allow else "Rejected, Continuing . . .")
     status = status or event
 
     async def work():
@@ -885,7 +889,7 @@ async def last(event):
     account, chat = _current(app.DB)
     if not account or not chat.get("task_id"):
         return await _note(event, "No Request In This Conversation Yet.")
-    status = await _note(event, "Fetching…")
+    status = await _note(event, "Getting The Answer . . .")
     status = status or event
 
     async def work():
@@ -946,7 +950,7 @@ def _page(name, conversations):
     total = sum(len(rows) for _, rows in conversations)
     index, body = [], []
     for chat, rows in conversations:
-        title = html.escape(chat["title"] or "(empty)")
+        title = html.escape(chat["title"] or "(Empty)")
         index.append(f'<a href="#c{chat["id"]}" dir="auto">#{chat["id"]} {title}</a>')
         body.append(f'<h2 id="c{chat["id"]}" dir="auto">{title}'
                     f'<small>{html.escape(chat["project"])} · {html.escape(chat["env"])}</small></h2>')
@@ -960,8 +964,8 @@ def _page(name, conversations):
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>Railway Chat · {html.escape(name)}</title><style>{PAGE_STYLE}</style></head><body><main>'
             f'<header><h1>🚆 Railway Agent</h1><p>Account: {html.escape(name)} · '
-            f'{len(conversations)} conversations · {total} messages</p></header>'
-            '<div class="bar"><input id="search" type="search" placeholder="Search messages…" dir="auto">'
+            f'{len(conversations)} Conversations · {total} Messages</p></header>'
+            '<div class="bar"><input id="search" type="search" placeholder="Search Messages…" dir="auto">'
             f'<button id="theme" type="button">🌓</button></div>{nav}{"".join(body)}'
             f'<footer>Exported by TNTSelf</footer></main><script>{PAGE_SCRIPT}</script></body></html>')
 
@@ -983,7 +987,7 @@ async def export(event):
     try:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(_page(name, conversations))
-        await app.send_file(event.chat_id, path, caption=f"**֍ {MARK} Railway Chat History ({name})**")
+        await app.send_file(event.chat_id, path, caption=f"**{MARK} ֍ Railway Chat History ( {name} )**")
         await event.delete()
     except Exception as exc:
         await _note(event, "Export Failed: " + _why(exc))

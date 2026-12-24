@@ -57,7 +57,7 @@ STRINGS = {
     "noalerts": "**{STR} You Have No Price Alerts!**",
     "maxalerts": "**{STR} Alert Limit Reached ( {} )!**",
     "alertdel": "**{STR} Alert Deleted:** `{}`",
-    "alerthit": "**{STR} Price Alert!**\n\n`{}`\n**Price:** `{}`\n**Target:** `{}`\n{}",
+    "alerthit": "**{STR} Price Alert!**\n\n`{}`\n**֍ Price:** `{}`\n**֍ Target:** `{}`\n{}",
 }
 
 BASE = "https://www.mobile.ir"

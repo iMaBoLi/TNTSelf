@@ -50,8 +50,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "status": "**{STR} Time Manager**\n\n{name}\n\n{bio}\n\n**Time Zone:** `{tz}`\n**Quiet Hours:** `{quiet}`\n**Font:** `{font}`",
-    "kind": "**{icon} {title}** — {mode}\n• Items: `{items}`\n• Every: `{interval}` Min · Order: `{order}`\n• Updates: `{count}` · Last: {last}\n• Next: {next}{extra}",
+    "status": "**{STR} Time Manager**\n\n{name}\n\n{bio}\n\n**֍ Time Zone:** `{tz}`\n**֍ Quiet Hours:** `{quiet}`\n**֍ Font:** `{font}`",
+    "kind": "**{icon} {title}** — {mode}\n**֍ Items:** `{items}`\n**֍ Every:** `{interval}` Min · Order: `{order}`\n**֍ Updates:** `{count}` · Last: {last}\n**֍ Next:** {next}{extra}",
     "interval": "**{STR} The {} Interval Is Now** `{}` **Minute(s)!**",
     "badinterval": "**{STR} Send A Number Of Minutes Between 1 And 1440!**",
     "order": "**{STR} The {} Order Is Now** `{}`**!**",

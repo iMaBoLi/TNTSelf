@@ -67,7 +67,7 @@ async def remind(event):
         await event.client.send_message("me", hbold(f"⏰ REMINDER\n\n{text}"[:4000]), schedule_date=target,
                                         parse_mode="html")
     except Exception as exc:
-        return await event.edit(hbold("❌ Could Not Schedule The Reminder: " + str(exc)[:150]), parse_mode="html")
+        return await event.edit(hbold("֍ Could Not Schedule The Reminder: " + str(exc)[:150]), parse_mode="html")
     left = target - now
     hours, rest = divmod(int(left.total_seconds()), 3600)
     await event.edit(hbold(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Saved Messages."),
@@ -79,7 +79,7 @@ async def reminders(event):
     try:
         items = await event.client.get_scheduled_messages("me")
     except Exception as exc:
-        return await event.edit(hbold("❌ Could Not Read Reminders: " + str(exc)[:150]), parse_mode="html")
+        return await event.edit(hbold("֍ Could Not Read Reminders: " + str(exc)[:150]), parse_mode="html")
     items = [m for m in items if (m.text or "").startswith("⏰ REMINDER")]
     if not items:
         return await event.edit(hbold("📭 There Are No Waiting Reminders."), parse_mode="html")

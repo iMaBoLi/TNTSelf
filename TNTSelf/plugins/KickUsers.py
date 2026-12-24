@@ -15,7 +15,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Kick Users!**",
     "kickuser": "**{STR} The User** ( {} ) **Was Kicked In This Chat!**",
-    "errorkick": "**{STR} The User** ( {} ) **Is Not Kicked!**\n**Error:** ( `{}` )"
+    "errorkick": "**{STR} The User** ( {} ) **Is Not Kicked!**\n**֍ Error:** ( `{}` )"
 }
 
 @client.Command(command="Kick", userid=True)

@@ -30,7 +30,7 @@ class HordeImage(aihub.ImageService):
             position = data.get("queue_position")
             if turn % 3 == 0 and position != shown:
                 shown = position
-                await event.edit(f"**֍ {self.name}: Queue Position {position}, About {data.get('wait_time', 0)} Seconds**")
+                await event.edit(f"**֍ {self.name} Is Waiting In The Queue**\n\n**֍ Position:** `{position}`\n**֍ Wait:** `{data.get('wait_time', 0)}` Seconds")
         await horde("DELETE", f"/generate/status/{job}")
         raise aihub.AIError("The AI Horde Queue Is Too Long. Try Again Later.")
 

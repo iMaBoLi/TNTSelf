@@ -133,7 +133,7 @@ async def datediff(event):
         return await event.edit(themed(_bad()))
     days = abs((b - a).days)
     y, m, d = _span(a, b)
-    await event.edit(f"**֍ {a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` Years, `{m}` Months, `{d}` Days")
+    await event.edit(f"**֍ {a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**֍ Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**֍ Span:** `{y}` Years, `{m}` Months, `{d}` Days")
 
 
 @client.Command(command=r"DateAdd\s+(\S+)\s+([+-]?\d+)")
@@ -159,5 +159,5 @@ async def age(event):
     nxt = born.replace(year=today.year) if not (born.month == 2 and born.day == 29) else date(today.year, 3, 1)
     if nxt < today:
         nxt = nxt.replace(year=today.year + 1) if not (born.month == 2 and born.day == 29) else date(today.year + 1, 3, 1)
-    await event.edit(f"**֍ Age:** `{y}` Years, `{m}` Months, `{d}` Days\n**Days Lived:** `{(today - born).days}`\n"
+    await event.edit(f"**֍ Age:** `{y}` Years, `{m}` Months, `{d}` Days\n**֍ Days Lived:** `{(today - born).days}`\n"
                      f"**Next Birthday:** In `{(nxt - today).days}` Days ({DAYS_EN[nxt.weekday()]})\n\n" + _fmt_all(born))

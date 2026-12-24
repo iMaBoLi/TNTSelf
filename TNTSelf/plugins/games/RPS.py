@@ -138,7 +138,7 @@ async def pickrps(event):
         save_games(event, games)
         text = client.getstrings(STRINGS)["win"].format(*args, mention(leader))
         return await event.edit(text=themed(text))
-    last = "**֍ Draw!**" if c1 == c2 else f"**Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
+    last = "**֍ Draw!**" if c1 == c2 else f"**֍ Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
     text = f"{mention(p1)} : {NAMES[c1]}\n{mention(p2)} : {NAMES[c2]}\n\n{last}\n\n"
     game["round"] += 1
     game["picks"] = {}

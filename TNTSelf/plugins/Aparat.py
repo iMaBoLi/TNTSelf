@@ -35,7 +35,7 @@ STRINGS = {
         "**֍ Uploader:** {}\n"
         "**֍ Views:** {}  ·  ❤️ **Likes:** {}\n"
         "**֍ Duration:** {}\n"
-        "🔗 [Watch On Aparat]({})"
+        "**֍** [Watch On Aparat]({})"
     ),
     "description": "\n\n**֍ Description:** {}",
     "result": (

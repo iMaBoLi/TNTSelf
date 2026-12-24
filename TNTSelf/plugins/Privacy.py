@@ -140,7 +140,7 @@ async def privitem(event):
         rows.append([Button.inline(f"{MODE_ICON['Nobody']} Nobody {client.STRINGS['inline']['On'] if current == 'Nobody' else client.STRINGS['inline']['Off']}",
                                    data=f"SetPrivacy:{name}:Nobody")])
     rows.append([Button.inline(client.STRINGS["inline"]["Back"], data="PrivMenu")] + _close_row())
-    await event.edit(text=f"{ICONS.get(name, '•')} **{PRIVACYS[name]}**\n\n**Current:** `{current}`\n\nWho Can See / Use This?", buttons=rows)
+    await event.edit(text=f"{ICONS.get(name, '•')} **{PRIVACYS[name]}**\n\n**֍ Current:** `{current}`\n\nWho Can See / Use This?", buttons=rows)
 
 
 @client.Callback(data="SetPrivacy:(.*):(.*)")
@@ -227,7 +227,7 @@ async def privset(event):
     name = SETTING_ALIAS.get(event.pattern_match.group(1).lower())
     mode = MODE_ALIAS.get(event.pattern_match.group(2).lower())
     if not name or name not in PRKEYS or not mode:
-        return await event.edit("**֍ Usage:** `PrivSet <Setting> <Everybody|Contacts|Nobody>`\n**Settings:** " + ", ".join(f"`{n}`" for n in PRKEYS))
+        return await event.edit("**֍ Usage:** `PrivSet <Setting> <Everybody|Contacts|Nobody>`\n**֍ Settings:** " + ", ".join(f"`{n}`" for n in PRKEYS))
     try:
         mode = await _apply(event.client, name, mode)
     except Exception as exc:

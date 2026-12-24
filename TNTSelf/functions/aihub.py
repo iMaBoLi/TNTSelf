@@ -11,6 +11,7 @@ import re
 import shutil
 import tempfile
 import time
+from html import escape
 from urllib.parse import quote
 
 import aiohttp
@@ -48,16 +49,16 @@ async def http(method, url, token=None, json=None, data=None, params=None, timeo
                 except ValueError:
                     body = (await response.text())[:300]
     except asyncio.TimeoutError:
-        raise AIError("Service Did Not Respond In Time. Try Again.")
+        raise AIError("The Service Did Not Respond In Time. Try Again.")
     except aiohttp.ClientError as exc:
-        raise AIError(f"Could Not Connect To Service: {type(exc).__name__}")
+        raise AIError(f"Could Not Connect To The Service ( {type(exc).__name__} )")
     if status >= 400:
-        reason = {401: "Invalid API Key.", 403: "Access Denied (Key Or Region).",
-                  404: "Model Or Endpoint Not Found. Pick Another Model.",
-                  429: "Free-tier Rate Limit. Try Again Later."}.get(status, "")
+        reason = {401: "The API Key Is Invalid.", 403: "Access Is Denied. Check Your Key Or Region.",
+                  404: "The Model Was Not Found. Choose Another Model.",
+                  429: "The Free Plan Limit Was Reached. Try Again Later."}.get(status, "")
         raise AIError(f"HTTP {status} {reason}\n{_detail(body)}".strip())
     if body is None or isinstance(body, str):
-        raise AIError("Service Response Could Not Be Read.")
+        raise AIError("The Service Response Could Not Be Read.")
     return body
 
 
@@ -74,6 +75,15 @@ def _detail(body):
     return str(body or "")[:300]
 
 
+def answer_text(name, model, answer):
+    """Layout shared by every AI answer: title, model line, then the untouched answer."""
+    return f"{name}\n֍ Model: {model}\n\n{answer}"
+
+
+async def fail(event, reason):
+    await show(event, f"AI Request Failed\n\n֍ Reason: {reason}")
+
+
 async def show(event, text):
     text = text or "-"
     await event.edit(hbold(text[:4000]), parse_mode="html", link_preview=False)
@@ -87,12 +97,12 @@ def spawn(event, work):
         try:
             await asyncio.wait_for(work, 30 * 60)
         except asyncio.TimeoutError:
-            await show(event, "**֍ Request Timed Out.**")
+            await fail(event, "The Request Timed Out.")
         except AIError as exc:
-            await show(event, f"**֍ Error: {exc}**")
+            await fail(event, exc)
         except Exception as exc:
             client.LOGS.exception("AI request failed")
-            await show(event, f"Error: {type(exc).__name__}: {str(exc)[:300]}")
+            await fail(event, f"{type(exc).__name__}: {str(exc)[:300]}")
 
     task = asyncio.get_running_loop().create_task(runner())
     _TASKS.add(task)
@@ -159,7 +169,7 @@ class Service:
     def token(self, db):
         value = db.get_key(self.key_db)
         if self.key_url and not value:
-            raise AIError(f"Set Your Free API Key First. Help: .{self.cmd}Help")
+            raise AIError(f"Save Your Free API Key First. Guide: {client.CMD}{self.cmd}Help")
         return value
 
     def filter_model(self, model_id):
@@ -176,7 +186,7 @@ class Service:
             return list(self.static_models)
         found = await self.fetch_models(self.token(db))
         if not found:
-            raise AIError("Service Returned No Models.")
+            raise AIError("The Service Returned No Models.")
         return found
 
     async def model(self, db):
@@ -196,17 +206,17 @@ class Service:
 
     def register(self):
         SERVICES[self.cmd] = self
-        commands = {f"{{CMD}}{self.cmd}Help": {"Help": "Complete Usage Guide."}}
+        commands = {f"{{CMD}}{self.cmd}Help": {"Help": "To Show The Complete Guide."}}
         commands.update(self.main_commands())
         if self.key_url:
             usage = " ".join(f"<{part}>" for part in self.key_parts)
-            commands[f"{{CMD}}{self.cmd}Key {usage}"] = {"Help": "Save Your Free API Key (The Message Is Deleted)."}
-            commands[f"{{CMD}}{self.cmd}DelKey"] = {"Help": "Remove The Saved Key."}
+            commands[f"{{CMD}}{self.cmd}Key {usage}"] = {"Help": "To Save Your Free API Key ( The Message Is Deleted )."}
+            commands[f"{{CMD}}{self.cmd}DelKey"] = {"Help": "To Remove The Saved Key."}
             pattern = self.cmd + "Key" + r"\s+(\S+)" * len(self.key_parts)
             self.command(pattern, self.set_key)
             self.command(self.cmd + "DelKey", self.del_key)
-        commands[f"{{CMD}}{self.cmd}Models [Search]"] = {"Help": "List The Available Models."}
-        commands[f"{{CMD}}{self.cmd}Model <Number/Name>"] = {"Help": "Choose The Model."}
+        commands[f"{{CMD}}{self.cmd}Models [Search]"] = {"Help": "To List The Available Models."}
+        commands[f"{{CMD}}{self.cmd}Model <Number/Name>"] = {"Help": "To Choose The Model."}
         self.command(self.cmd + r"Models(?:\s+(.+))?", self.list_command)
         self.command(self.cmd + r"Model(?:\s+(.+))?", self.model_command)
         self.command(self.cmd + "Help", self.help_command)
@@ -220,12 +230,11 @@ class Service:
         self._default = None
         chat_id = event.chat_id
         await event.delete()
-        await event.client.send_message(chat_id, f"**֍ {self.name} Key Saved.**",
-                                        parse_mode=enums.ParseMode.DISABLED)
+        await event.client.send_message(chat_id, f"**֍ The {self.name} Key Has Been Saved.**")
 
     async def del_key(self, event):
         event.client.DB.del_key(self.key_db)
-        await show(event, f"{self.name} Key Removed.")
+        await show(event, f"The {self.name} Key Has Been Removed.")
 
     async def list_command(self, event):
         async def work():
@@ -233,13 +242,13 @@ class Service:
             db = event.client.DB
             found = [m for m in await self.models(db) if query in m.lower()]
             if not found:
-                return await show(event, "**֍ No Models Found.**")
+                return await show(event, "No Model Was Found.")
             db.set_key(f"AI_LIST_{self.cmd}", found)
-            current = db.get_key(self.model_key) or "default"
+            current = db.get_key(self.model_key) or "Default"
             rows = [f"{number}. {model}" for number, model in enumerate(found, 1)]
-            await show(event, f"{self.name} Models (Current: {current})\n\n" + "\n".join(rows)
-                       + f"\n\nSelect: .{self.cmd}Model <number>")
-        await event.edit("**֍ Fetching Models...**")
+            await show(event, f"{self.name} Models\n֍ Current: {current}\n\n" + "\n".join(rows)
+                       + f"\n\n֍ Select: {client.CMD}{self.cmd}Model <Number>")
+        await event.edit("**֍ Getting The Models . . .**")
         spawn(event, work())
 
     async def model_command(self, event):
@@ -247,39 +256,41 @@ class Service:
             db = event.client.DB
             value = (event.pattern_match.group(1) or "").strip()
             if not value:
-                return await show(event, f"**֍ Current Model: {await self.model(db)}**\nList: .{self.cmd}Models")
+                return await show(event, f"{self.name}\n֍ Current Model: {await self.model(db)}\n֍ All Models: {client.CMD}{self.cmd}Models")
             if value.isdigit():
                 listed = db.get_key(f"AI_LIST_{self.cmd}") or await self.models(db)
                 if not 1 <= int(value) <= len(listed):
-                    return await show(event, f"**֍ Invalid Number. List: .{self.cmd}Models**")
+                    return await show(event, f"The Number Is Not Valid.\n\n֍ All Models: {client.CMD}{self.cmd}Models")
                 chosen = listed[int(value) - 1]
             else:
                 chosen = next((m for m in await self.models(db) if m.lower() == value.lower()), None)
                 if not chosen:
-                    return await show(event, f"**֍ Model Not In List. List: .{self.cmd}Models**")
+                    return await show(event, f"This Model Is Not In The List.\n\n֍ All Models: {client.CMD}{self.cmd}Models")
             db.set_key(self.model_key, chosen)
-            await show(event, f"{self.name} Model: {chosen}")
-        await event.edit("...")
+            await show(event, f"The {self.name} Model Has Been Changed.\n\n֍ Model: {chosen}")
+        await event.edit(client.STRINGS["wait"])
         spawn(event, work())
 
     def guide(self):
-        c = "." + self.cmd
-        lines = [f"{self.name} Guide", self.about, ""]
+        c = client.CMD + self.cmd
+        lines = [f"{self.name} Guide", "", self.about, ""]
         if self.key_url:
             usage = " ".join(f"<{part}>" for part in self.key_parts)
-            lines += ["Get A Free Key:", f"URL: {self.key_url}"]
+            lines += [f"֍ Get A Free Key: {self.key_url}"]
             lines += [f"{number}. {step}" for number, step in enumerate(self.key_steps, 1)]
-            lines += [f"Save Key: {c}Key {usage}", "(The Message With The Key Is Deleted Automatically)", f"Remove Key: {c}DelKey", ""]
+            lines += ["", f"֍ Save Key: {c}Key {usage}", "( The Message With The Key Is Deleted Automatically )",
+                      f"֍ Remove Key: {c}DelKey", ""]
         else:
-            lines += ["No Key Required.", ""]
-        lines += ["Usage:"] + self.usage()
-        lines += ["", "Model Selection:", f"{c}Models  List Models", f"{c}Models Qwen  Search In List",
-                  f"{c}Model 2  Select By Number Or Name", f"{c}Model  Show Current Model"]
+            lines += ["֍ Key: Not Required", ""]
+        lines += ["֍ Usage:"] + [f"• {row}" for row in self.usage()]
+        lines += ["", "֍ Models:", f"• {c}Models  ( List )", f"• {c}Models Qwen  ( Search )",
+                  f"• {c}Model 2  ( Select By Number Or Name )", f"• {c}Model  ( Current Model )"]
         if self.limits:
-            lines += ["", "Limits: " + self.limits]
-        lines += ["", "History (Shared Across All Chats And Services):", ".AiNew  New Chat",
-                  ".AiOpen 3  Continue Chat #3", ".AiExport  Export Chat File",
-                  "", "All Services: .AiHelp"]
+            lines += ["", "֍ Limits: " + self.limits]
+        lines += ["", "֍ Chat History: Shared Across All Chats And Services",
+                  f"• {client.CMD}AiNew  ( New Chat )", f"• {client.CMD}AiOpen 3  ( Continue Chat 3 )",
+                  f"• {client.CMD}AiExport  ( Get The Chat File )", "",
+                  f"֍ All Services: {client.CMD}AiHelp"]
         return "\n".join(lines)
 
     async def help_command(self, event):
@@ -308,15 +319,15 @@ class ChatService(Service):
         return content
 
     def main_commands(self):
-        return {f"{{CMD}}{self.cmd} <Text>": {"Help": f"Ask {self.name}. Reply To A Message To Include It."}}
+        return {f"{{CMD}}{self.cmd} <Text>": {"Help": f"To Ask {self.name} ( Reply To A Message To Include It )."}}
 
     def register_main(self):
         self.command(self.cmd + r"(?:\s+([\s\S]+))?", self.ask_command)
 
     def usage(self):
-        c = "." + self.cmd
+        c = client.CMD + self.cmd
         return [f"{c} Hello, Introduce Yourself", f"Reply To A Message + {c} Summarize It",
-                f"Reply To A Message + {c}  (The Message Text Is Asked)"]
+                f"Reply To A Message + {c}  ( The Message Text Is Asked )"]
 
     async def ask_command(self, event):
         question = (event.pattern_match.group(1) or "").strip()
@@ -325,7 +336,7 @@ class ChatService(Service):
         if quoted:
             question = f"{question}\n\n{quoted}" if question else quoted
         if not question:
-            return await show(event, f"**֍ Write Your Question. Help: .{self.cmd}Help**")
+            return await show(event, f"Write Your Question.\n\n֍ Guide: {client.CMD}{self.cmd}Help")
 
         async def work():
             db = event.client.DB
@@ -334,11 +345,11 @@ class ChatService(Service):
                 answer = await self.complete(token, model, context(db, question))
                 answer = re.sub(r"<think>[\s\S]*?</think>", "", str(answer or "")).strip()
                 if not answer:
-                    raise AIError("Empty Response. Try Another Model.")
+                    raise AIError("The Answer Was Empty. Try Another Model.")
                 remember(db, question, answer, f"{self.name} / {model}")
-            await show(event, f"{self.name} | {model}\n\n{answer}")
+            await show(event, answer_text(self.name, model, answer))
 
-        await event.edit(f"**֍ {self.name}: Thinking...**")
+        await event.edit(f"**֍ {self.name} Is Thinking . . .**")
         spawn(event, work())
 
 
@@ -349,13 +360,13 @@ class ImageService(Service):
         raise NotImplementedError
 
     def main_commands(self):
-        return {f"{{CMD}}{self.cmd} <Prompt>": {"Help": f"Create An Image With {self.name}."}}
+        return {f"{{CMD}}{self.cmd} <Prompt>": {"Help": f"To Create An Image With {self.name}."}}
 
     def register_main(self):
         self.command(self.cmd + r"(?:\s+([\s\S]+))?", self.draw_command)
 
     def usage(self):
-        c = "." + self.cmd
+        c = client.CMD + self.cmd
         return [f"{c} A Red Fox In The Snow, Detailed, Cinematic",
                 f"Reply To Text + {c}", "English Prompts Usually Give Better Results."]
 
@@ -364,7 +375,7 @@ class ImageService(Service):
         if not prompt and event.reply_message:
             prompt = (event.reply_message.raw_text or "").strip()
         if not prompt:
-            return await show(event, f"**֍ Describe The Image. Help: .{self.cmd}Help**")
+            return await show(event, f"Describe The Image You Want.\n\n֍ Guide: {client.CMD}{self.cmd}Help")
 
         async def work():
             from PIL import Image
@@ -379,15 +390,17 @@ class ImageService(Service):
                 try:
                     Image.open(source).convert("RGB").save(target, quality=95)
                 except OSError:
-                    raise AIError("Service Returned No Valid Image.")
+                    raise AIError("The Service Returned No Valid Image.")
                 await event.client.send_file(event.chat_id, target,
-                                             caption=f"{self.name} | {model}\n{prompt[:800]}")
+                                             parse_mode="html",
+                                             caption=(f"<b>֍ {escape(self.name)}</b>\n<b>֍ Model:</b> {escape(model)}\n"
+                                                      f"<b>֍ Prompt:</b> {escape(prompt[:800])}"))
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
             remember(db, f"[Image Request] {prompt}", "[Image Generated And Sent]", f"{self.name} / {model}")
             await event.delete()
 
-        await event.edit(f"**֍ {self.name}: Generating Image...**")
+        await event.edit(f"**֍ {self.name} Is Creating The Image . . .**")
         spawn(event, work())
 
 
@@ -401,7 +414,7 @@ class MediaService(Service):
         raise NotImplementedError
 
     def main_commands(self):
-        return {f"{{CMD}}{self.cmd}{self.example}": {"Help": f"Reply To {self.wanted}.", "Reply": [self.wanted]}}
+        return {f"{{CMD}}{self.cmd}{self.example}": {"Help": f"To Process {self.wanted} ( By Reply ).", "Reply": [self.wanted]}}
 
     def register_main(self):
         self.command(self.cmd + r"(?:\s+([\s\S]+))?", self.media_command)
@@ -410,9 +423,9 @@ class MediaService(Service):
         reply = event.reply_message
         name = self.filename(reply) if reply else None
         if not name:
-            return await show(event, f"**֍ Reply To {self.wanted}. Help: .{self.cmd}Help**")
+            return await show(event, f"Reply To {self.wanted}.\n\n֍ Guide: {client.CMD}{self.cmd}Help")
         if (reply.file and reply.file.size or 0) > 20 * 1024 * 1024:
-            return await show(event, "**֍ File Larger Than 20 MB.**")
+            return await show(event, "The File Is Larger Than 20 MB.")
         text = (event.pattern_match.group(1) or "").strip()
 
         async def work():
@@ -425,11 +438,11 @@ class MediaService(Service):
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
             if not answer:
-                raise AIError("Empty Response.")
+                raise AIError("The Answer Was Empty.")
             remember(db, question, answer, f"{self.name} / {model}")
-            await show(event, f"{self.name} | {model}\n\n{answer}")
+            await show(event, answer_text(self.name, model, answer))
 
-        await event.edit(f"**֍ {self.name}: Processing...**")
+        await event.edit(f"**֍ {self.name} Is Processing The File . . .**")
         spawn(event, work())
 
 
@@ -447,7 +460,7 @@ class VisionService(MediaService):
         return None
 
     def usage(self):
-        c = "." + self.cmd
+        c = client.CMD + self.cmd
         return [f"Reply To Photo + {c}  (Describe Image)", f"Reply To Photo + {c} What Text Is In The Image?"]
 
     async def process(self, token, model, path, text):
@@ -489,9 +502,9 @@ class SttService(MediaService):
         return "whisper" in model_id.lower()
 
     def usage(self):
-        c = "." + self.cmd
+        c = client.CMD + self.cmd
         return [f"Reply To Voice, Music Or Video + {c}", f"{c} Fa  (Set File Language, Optional)",
-                "Text Is Saved To History; Then e.g. .OVH Summarize It"]
+                f"The Text Is Saved To The History. Then Try {client.CMD}OVH Summarize It"]
 
     async def process(self, token, model, path, text):
         with open(path, "rb") as stream:

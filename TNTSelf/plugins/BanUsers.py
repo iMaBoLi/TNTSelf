@@ -27,10 +27,10 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Ban/UnBan Users!**",
     "banuser": "**{STR} The User** ( {} ) **Was Banned In This Chat!**",
-    "errorban": "**{STR} The User** ( {} ) **Is Not Banned!**\n**Error:** ( `{}` )",
+    "errorban": "**{STR} The User** ( {} ) **Is Not Banned!**\n**֍ Error:** ( `{}` )",
     "tbanuser": "**{STR} The User** ( {} ) **Was Banned For** ( `{}` ) **In This Chat!**",
     "unbanuser": "**{STR} The User** ( {} ) **Was UnBanned In This Chat!**",
-    "errorunabn": "**{STR} The User** ( {} ) **Is Not UnBanned!**\n**Error:** ( `{}` )"
+    "errorunabn": "**{STR} The User** ( {} ) **Is Not UnBanned!**\n**֍ Error:** ( `{}` )"
 }
 
 @client.Command(command="Ban", userid=True)

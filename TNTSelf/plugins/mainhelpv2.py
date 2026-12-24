@@ -314,7 +314,7 @@ def view_cmd(app, o, index, token="0", page=0):
     if details.get("Note"):
         lines += ["", f"📌 {details['Note']}"]
     if details.get("Vars"):
-        lines += ["", "**Variables:** " + " ".join(map(str, list(details["Vars"])[:25]))]
+        lines += ["", "**֍ Variables:** " + " ".join(map(str, list(details["Vars"])[:25]))]
     runs = _runs(item["name"])
     lines += ["", f"Used {runs} Time(s) Since Restart" if runs else "You Have Not Used This Since The Last Restart."]
     rows = []

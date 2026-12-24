@@ -15,7 +15,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Downlaod Timer Medias Has Been {}!**",
-    "caption": "**{STR} The Timer Media Was Saved!**\n\n**User:** ( {} )\n**Timer:** ( `{}` )"
+    "caption": "**{STR} The Timer Media Was Saved!**\n\n**֍ User:** ( {} )\n**֍ Timer:** ( `{}` )"
 }
 
 MEDIA_ATTRS = ("photo", "video", "video_note", "voice", "animation", "audio", "sticker", "document")

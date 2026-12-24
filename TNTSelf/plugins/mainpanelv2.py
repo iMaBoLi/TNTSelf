@@ -251,7 +251,7 @@ def view_home(app, o, c):
         lines += ["", "**Paused For A While**"]
         lines += [f"⏸ {_label(k)} Back In {_span(t['until'] - time.time())}" for k, t in paused[:6]]
     if rules:
-        lines += ["", f"**Daily Windows:** {len(rules)}"]
+        lines += ["", f"**֍ Daily Windows:** {len(rules)}"]
     warnings = _warnings(app)
     if warnings:
         lines += ["", "**Needs Attention**"] + [f"⚠️ {w}" for w in warnings]
@@ -428,7 +428,7 @@ def view_styles(app, o, c):
     rows = []
     for i, key in enumerate(CHOICE_KEYS):
         shown = dict(_options(key)).get(str(_choice(app, key)), _choice(app, key)) or "Off"
-        lines.append(f"**{CHOICES[key][0]}:** {shown}")
+        lines.append(f"**֍ {CHOICES[key][0]}:** {shown}")
         rows.append(_btn(o, c, CHOICES[key][0], "style", i))
     return "\n".join(lines), _grid(rows) + [_home_row(o, c)]
 

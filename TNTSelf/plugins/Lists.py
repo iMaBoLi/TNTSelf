@@ -17,7 +17,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "main": "**֍ Dear** ( {} )\n\n    **✾ Please Select The List You Want:**",
+    "main": "**֍ Dear** ( {} )\n\n    **֍ Please Select The List You Want:**",
     "emptylist": "✾ The List Of Your {} Was Empty!",
     "getlist": "**֍ The List Of Your {}:**\n\n",
     "cleanlist": "**֍ The List Of Your {} Has Been Cleaned!**",

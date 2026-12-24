@@ -184,13 +184,13 @@ async def birthdayinfo(event):
         return await event.edit("**֍ Not Found!**")
     days, year = upcoming(item)
     lines = [f"**֍ {item['name']}**", "", f"📅 {item['d']} {MONTHS[item['m'] - 1]} {item['y'] or ''}",
-             f"♈ Sign: {SIGNS[item['m'] - 1]}", f"⏳ Next Birthday In: {days} Days",
-             f"📆 Next Birthday: {WEEKDAYS[occurrence(item, year).weekday()]}"]
+             f"**֍ Sign:** {SIGNS[item['m'] - 1]}", f"**֍ Next Birthday In:** {days} Days",
+             f"**֍ Next Birthday:** {WEEKDAYS[occurrence(item, year).weekday()]}"]
     if item["y"]:
         born = jdatetime.date(item["y"], item["m"], item["d"]).togregorian()
         lived = (today() - born).days
-        lines += [f"🎈 Next Age: {year - item['y']}", f"🌤 Born On: {WEEKDAYS[born.weekday()]}",
-                  f"🕰 Days Lived: {lived:,}", f"🏁 Days Until Day {(lived // 1000 + 1) * 1000:,}: {1000 - lived % 1000}"]
+        lines += [f"**֍ Next Age:** {year - item['y']}", f"**֍ Born On:** {WEEKDAYS[born.weekday()]}",
+                  f"**֍ Days Lived:** {lived:,}", f"🏁 Days Until Day {(lived // 1000 + 1) * 1000:,}: {1000 - lived % 1000}"]
     await event.edit("\n".join(lines))
 
 

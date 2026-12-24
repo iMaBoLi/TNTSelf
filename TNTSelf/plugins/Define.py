@@ -69,7 +69,7 @@ async def define(event):
             lines.append(f"🔊 {audio}")
         await event.edit("\n".join(lines).strip()[:4000], parse_mode="", link_preview=False)
     except Exception as exc:
-        await event.edit(hbold("❌ Dictionary Is Unavailable: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Dictionary Is Unavailable: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Synonyms(?: (.+))?", limitCmd=20)
@@ -95,9 +95,9 @@ async def synonyms(event):
             return await event.edit(hbold(f"📭 No Synonyms Or Antonyms Listed For {word}."), parse_mode="html")
         lines = [f"🔁 {word}", ""]
         if syn:
-            lines.append("Synonyms: " + ", ".join(syn))
+            lines.append("֍ Synonyms: " + ", ".join(syn))
         if ant:
-            lines.append("Antonyms: " + ", ".join(ant))
+            lines.append("֍ Antonyms: " + ", ".join(ant))
         await event.edit("\n".join(lines)[:4000], parse_mode="")
     except Exception as exc:
-        await event.edit(hbold("❌ Dictionary Is Unavailable: " + str(exc)[:150]), parse_mode="html")
+        await event.edit(hbold("֍ Dictionary Is Unavailable: " + str(exc)[:150]), parse_mode="html")

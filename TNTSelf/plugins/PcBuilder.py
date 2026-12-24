@@ -186,7 +186,7 @@ def problems(build):
 
 def summary(build):
     lines = [f"{TITLES[c]}: `{build.get(c, '-')}`" for c in ORDER]
-    lines += ["", f"⚡ Estimated Draw: `{watts(build)}W` · Recommended PSU: `{recommended_psu(build)}W+`"]
+    lines += ["", f"**֍ Estimated Draw:** `{watts(build)}W` · Recommended PSU: `{recommended_psu(build)}W+`"]
     errors, warnings = problems(build)
     lines += [f"❌ {e}" for e in errors] + [f"⚠️ {w}" for w in warnings]
     if not errors and len(build) == len(ORDER):
@@ -293,7 +293,7 @@ async def pccheck(event):
             unknown.append(text.strip())
     reply = f"**֍ Compatibility Check**\n\n{summary(build)}"
     if unknown:
-        reply += "\n\n❔ Unknown: " + ", ".join(f"`{u}`" for u in unknown)
+        reply += "\n\n**֍ Unknown:** " + ", ".join(f"`{u}`" for u in unknown)
     await event.edit(reply)
 
 

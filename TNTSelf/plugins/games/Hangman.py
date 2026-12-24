@@ -25,7 +25,7 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**֍ Hangman Duel**\n\n{}\n\n`{}`\n\n**Wrong:** `{}/{}` {}\n**{STR} Turn:** {}",
+    "board": "**֍ Hangman Duel**\n\n{}\n\n`{}`\n\n**֍ Wrong:** `{}/{}` {}\n**{STR} Turn:** {}",
     "end": "**֍ Hangman Duel Is Ended!**\n\n{}\n\nThe Word Was: `{}`\n\n{}",
 }
 

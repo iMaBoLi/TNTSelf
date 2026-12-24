@@ -13,7 +13,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Auto Join Mode Has Been {}!**",
-    "autojoin": "**{STR} The Auto Join Joined You To Leaved Chat!**\n\n**ChatID:** ( `{}` )\n**Username:** ( `{}` )"
+    "autojoin": "**{STR} The Auto Join Joined You To Leaved Chat!**\n\n**֍ ChatID:** ( `{}` )\n**֍ Username:** ( `{}` )"
 }
 
 @client.Command(command="AutoJoin (On|Off)")

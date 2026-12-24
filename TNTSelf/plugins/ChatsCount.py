@@ -15,18 +15,18 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "count": """
 **{STR} Account Chats:**\n
-**   • All Chats:** ( `{}` )\n
-**   • Privates:** ( `{}` )
-**   • Bots:** ( `{}` )\n
-**   • SuperGroups:** ( `{}` )
-**   • Groups:** ( `{}` )
-**   • Groups Admin:** 
-**      - Creator:** ( `{}` )
-**      - Admin:** ( `{}` )\n
-**   • Channels:** ( `{}` )
-**   • Channels Admin:** 
-**      - Creator:** ( `{}` )
-**      - Admin:** ( `{}` )
+**   ֍ All Chats:** ( `{}` )\n
+**   ֍ Privates:** ( `{}` )
+**   ֍ Bots:** ( `{}` )\n
+**   ֍ SuperGroups:** ( `{}` )
+**   ֍ Groups:** ( `{}` )
+**   ֍ Groups Admin:** 
+**      ֍ Creator:** ( `{}` )
+**      ֍ Admin:** ( `{}` )\n
+**   ֍ Channels:** ( `{}` )
+**   ֍ Channels Admin:** 
+**      ֍ Creator:** ( `{}` )
+**      ֍ Admin:** ( `{}` )
 """,
 }
 

@@ -115,18 +115,18 @@ def _track_card(track):
     album = track.get("album") or {}
     lines = [f"**֍ {track['title']}**", f"**֍ {_artists(track)}**", ""]
     if album.get("title"):
-        lines.append(f"💿 Album: `{album['title']}`")
-    lines.append(f"⏱ Length: `{_clock(track.get('duration'))}`")
+        lines.append(f"**֍ Album:** `{album['title']}`")
+    lines.append(f"**֍ Length:** `{_clock(track.get('duration'))}`")
     if track.get("release_date"):
-        lines.append(f"📅 Released: `{track['release_date']}`")
+        lines.append(f"**֍ Released:** `{track['release_date']}`")
     if track.get("track_position"):
         lines.append(f"#️⃣ Track: `{track['track_position']}`  Disc: `{track.get('disk_number', 1)}`")
     if track.get("bpm"):
-        lines.append(f"🥁 BPM: `{track['bpm']:.0f}`")
+        lines.append(f"**֍ BPM:** `{track['bpm']:.0f}`")
     if track.get("rank"):
-        lines.append(f"📈 Popularity: `{min(100, track['rank'] // 10000)}/100`")
+        lines.append(f"**֍ Popularity:** `{min(100, track['rank'] // 10000)}/100`")
     if track.get("isrc"):
-        lines.append(f"🆔 ISRC: `{track['isrc']}`")
+        lines.append(f"**֍ ISRC:** `{track['isrc']}`")
     if track.get("explicit_lyrics"):
         lines.append("🔞 Explicit Lyrics")
     if track.get("link"):
@@ -309,7 +309,7 @@ def view_track(o, token, track):
 async def view_artist(o, token, artist_id):
     artist, top = await asyncio.gather(_deezer(f"/artist/{artist_id}"), _list(f"/artist/{artist_id}/top", limit=5))
     lines = [f"**֍ {artist['name']}**", "",
-             f"❤️ Fans: `{artist.get('nb_fan', 0):,}`", f"💿 Albums: `{artist.get('nb_album', 0)}`", "", "**֍ Top Songs**"]
+             f"**֍ Fans:** `{artist.get('nb_fan', 0):,}`", f"**֍ Albums:** `{artist.get('nb_album', 0)}`", "", "**֍ Top Songs**"]
     lines += [f"{n}. {t['title']}" for n, t in enumerate(top, 1)]
     if artist.get("link"):
         lines.append(f"\n[Open On Deezer]({artist['link']})")

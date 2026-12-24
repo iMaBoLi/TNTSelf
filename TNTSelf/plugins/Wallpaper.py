@@ -256,7 +256,7 @@ def _caption(item):
     author = re.sub(r"[\[\]`*_]", " ", item["author"]).strip()
     lines = [f"**֍ {title}**", f"{item['source']}{size}"]
     if author:
-        lines.append(f"👤 {author}")
+        lines.append(f"**֍ Author:** {author}")
     lines.append(f"[Source Page]({item['page']})")
     return "\n".join(lines)
 

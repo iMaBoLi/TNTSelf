@@ -141,23 +141,23 @@ async def report(event):
         return await event.edit("**֍ Use:** `Today`, `Week`, `Month`, `Year` Or `1405/09`")
     income = sum(r["amount"] for r in rows if r["kind"] == "in")
     spent = sum(r["amount"] for r in rows if r["kind"] == "out")
-    lines = [f"**֍ Ledger · {title}**", "", f"💰 Income: `{money(income)}`", f"💸 Expense: `{money(spent)}`",
-             f"🧮 Balance: `{money(income - spent)}`", f"🔢 Records: `{len(rows)}`"]
+    lines = [f"**֍ Ledger · {title}**", "", f"**֍ Income:** `{money(income)}`", f"**֍ Expense:** `{money(spent)}`",
+             f"**֍ Balance:** `{money(income - spent)}`", f"**֍ Records:** `{len(rows)}`"]
     totals = {}
     for r in rows:
         if r["kind"] == "out":
             totals[r["cat"]] = totals.get(r["cat"], 0) + r["amount"]
     if totals:
-        lines += ["", "**Expenses By Category:**"]
+        lines += ["", "**֍ Expenses By Category:**"]
         for name, value in sorted(totals.items(), key=lambda x: -x[1])[:12]:
             share = value * 100 / spent
             bar = "▰" * round(share / 10) + "▱" * (10 - round(share / 10))
             lines.append(f"{bar} {share:.0f}% · {name}: `{money(value)}`")
         biggest = max((r for r in rows if r["kind"] == "out"), key=lambda r: r["amount"])
-        lines += ["", f"🏔 Biggest: `{money(biggest['amount'])}` · {biggest['cat']} {biggest['note']}"]
+        lines += ["", f"**֍ Biggest:** `{money(biggest['amount'])}` · {biggest['cat']} {biggest['note']}"]
     budgets = event.client.DB.get_key("LEDGER_BUDGET") or {}
     if budgets:
-        lines += ["", "**This Month Budgets:**"]
+        lines += ["", "**֍ This Month Budgets:**"]
         for key, limit in budgets.items():
             used = month_spent(records(event.client), None if key == "*" else key)
             lines.append(f"• {'Total' if key == '*' else key}: `{money(used)}` / `{money(limit)}`")
@@ -282,7 +282,7 @@ async def showdebts(event):
         lines += [f"   · {h}" for h in item["history"][-3:]]
     mine = sum(i["balance"] for i in data.values() if i["balance"] > 0)
     owe = -sum(i["balance"] for i in data.values() if i["balance"] < 0)
-    lines += ["", f"📥 To Receive: `{money(mine)}` · 📤 To Pay: `{money(owe)}`"]
+    lines += ["", f"**֍ To Receive:** `{money(mine)}` · 📤 To Pay: `{money(owe)}`"]
     await event.edit("\n".join(lines)[:4000])
 
 
@@ -349,8 +349,8 @@ async def dong(event):
         if len(paid) < 2:
             return await event.edit(usage)
         total = sum(paid.values())
-        lines = ["**֍ Dong**", "", f"💵 Total: `{money(total)}` · 👥 `{len(paid)}`",
-                 f"➗ Share: `{money(total // len(paid))}`", ""]
+        lines = ["**֍ Dong**", "", f"**֍ Total:** `{money(total)}` · 👥 `{len(paid)}`",
+                 f"**֍ Share:** `{money(total // len(paid))}`", ""]
         result = transfers(paid)
         lines += [f"**֍ {a}** Pays **{b}**: `{money(v)}`" for a, b, v in result] or ["✅ Everyone Is Even."]
     else:
@@ -360,6 +360,6 @@ async def dong(event):
         if not total or len(names) < 2:
             return await event.edit(usage)
         share, extra = divmod(total, len(names))
-        lines = ["**֍ Dong**", "", f"💵 Total: `{money(total)}`", ""]
+        lines = ["**֍ Dong**", "", f"**֍ Total:** `{money(total)}`", ""]
         lines += [f"• **{n}**: `{money(share + (1 if i < extra else 0))}`" for i, n in enumerate(names)]
     await event.edit("\n".join(lines)[:4000])

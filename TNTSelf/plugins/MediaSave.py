@@ -14,7 +14,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "change": "**{STR} The Save Media Has Been {}!**",
-    "caption": "**{STR} The Media Was Saved!**\n\n**User:** ( {} )"
+    "caption": "**{STR} The Media Was Saved!**\n\n**֍ User:** ( {} )"
 }
 
 @client.Command(command="MSave (On|Off)")

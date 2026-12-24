@@ -34,9 +34,9 @@ async def appinfo(event):
         free = "Free" if data.get("free") else f"{data.get('price', '—')} {data.get('currency', '')}"
         url = data.get("url") or "https://play.google.com/store/apps/details?id=" + appid
         head = (f"**֍ {_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
-                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} Reviews\n"
-                f"⬇️ {data.get('installs', '—')} Installs · 💳 {free}\n"
-                f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")
+                f"**֍ Rating:** {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} Reviews\n"
+                f"**֍ Installs:** {data.get('installs', '—')} · {free}\n"
+                f"**֍ Genre:** {_clean(data.get('genre', '—'))} · {_clean(data.get('developer', '—'))}\n\n")
         tail = f"\n\n[App Page]({url})"
         # Telegram caption limit is 1024 characters.
         room = max(0, 1024 - len(head) - len(tail) - 1)

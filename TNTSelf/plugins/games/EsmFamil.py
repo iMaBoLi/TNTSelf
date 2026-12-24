@@ -68,7 +68,7 @@ def categories(game):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**֍ Esm Famil Game**", "", f"👑 Host: {name_of(game, game['host'])}",
+    lines = ["**֍ Esm Famil Game**", "", f"**֍ Host:** {name_of(game, game['host'])}",
              f"👥 Players ({len(game['players'])}/{MAX_PLAYERS}):"]
     lines += [f"▪️ {name_of(game, uid)}" for uid in game["players"]]
     lines += ["", "📚 " + ", ".join(categories(game)), "",
@@ -84,7 +84,7 @@ def lobby_view(game):
 def play_view(game):
     left = max(0, int(game["ends"] - time.time()))
     lines = [f"**֍ Round {game['round']} Of {game['settings']['rounds']}**", "",
-             f"🔤 Letter: **《 {game['letter']} 》**", f"⏱ Time Left At The Last Update: `{left}` Seconds",
+             f"**֍ Letter:** **《 {game['letter']} 》**", f"**֍ Time Left At The Last Update:** `{left}` Seconds",
              "📚 " + ", ".join(categories(game)), ""]
     for uid in game["players"]:
         count = sum(1 for v in game["answers"].get(uid, {}).values() if v)
@@ -130,12 +130,12 @@ def review_view(game):
     last = game["round"] >= int(game["settings"]["rounds"])
     lines = [f"**֍ Results Of Round {game['round']} · Letter {game['letter']}**"]
     for category in categories(game):
-        lines.append(f"\n**{category}:**")
+        lines.append(f"\n**֍ {category}:**")
         for uid in game["players"]:
             word = game["answers"].get(uid, {}).get(category) or "-"
             mark = "🚫 " if game["votes"].get((uid, category)) else ""
             lines.append(f"▫️ {game['players'][uid]}: {mark}{word} `{points[uid][category]}`")
-    lines.append("\n**Points Of This Round:**")
+    lines.append("\n**֍ Points Of This Round:**")
     lines += [f"{name_of(game, uid)}: `{sum(points[uid].values())}` (Previous Total `{game['scores'][uid]}`)"
               for uid in game["players"]]
     lines.append("\nTap A Category To Reject A Wrong Answer. Votes Of Half Of The Other Players Are Enough.")

@@ -29,4 +29,4 @@ async def ask(db, system, prompt):
         except Exception as exc:
             client.LOGS.warning("AI assist via %s failed: %s", service.name, exc)
             last = f"{service.name}: {str(exc)[:200]}"
-    raise aihub.AIError(f"No AI Service Answered ({last})")
+    raise aihub.AIError(f"No AI Service Answered ( {last} )")

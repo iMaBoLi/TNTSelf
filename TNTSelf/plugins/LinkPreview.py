@@ -69,7 +69,7 @@ async def link_info(event):
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(_fetch, raw)
-        text = f"**֍ WEB PAGE PREVIEW**\n\n📰 Title: {data['title'] or '—'}\n📝 Description: {data['description'] or '—'}\n🔗 Canonical: {data['canonical']}"
+        text = f"**֍ WEB PAGE PREVIEW**\n\n**֍ Title:** {data['title'] or '—'}\n**֍ Description:** {data['description'] or '—'}\n**֍ Canonical:** {data['canonical']}"
         image_url = data["image"]
         buttons = [[Button.url("🖼 Open Preview Image", image_url)]] if image_url and urlparse(image_url).scheme in ("http", "https") else []
         buttons.append([Button.url("🌍 Open Website", data["url"])])

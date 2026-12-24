@@ -56,7 +56,7 @@ def tval(game, hand):
 
 
 def table(game):
-    lines = [f"🎯 Target: **{game['settings']['target']}**"]
+    lines = [f"**֍ Target:** **{game['settings']['target']}**"]
     for key in ("player1", "player2"):
         hand = game["hands"][str(game[key])]
         mark = " ✋" if str(game[key]) in game["stood"] else ""

@@ -169,7 +169,7 @@ async def sahar(event):
         data = await timings(city, now.date())
         t = data["timings"]
         lines = [title(city, now.date(), data), "",
-                 f"🍽 Suhoor (Imsak): `{t['Imsak'][:5]}`", f"🌅 Fajr Azan: `{t['Fajr'][:5]}`",
+                 f"🍽 Suhoor (Imsak): `{t['Imsak'][:5]}`", f"**֍ Fajr Azan:** `{t['Fajr'][:5]}`",
                  f"🥣 Iftar (Maghrib Azan): `{t['Maghrib'][:5]}`"]
         upcoming = await next_time(city, ["Fajr", "Maghrib"])
         if upcoming:

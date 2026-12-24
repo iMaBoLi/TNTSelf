@@ -3,7 +3,7 @@ from TNTSelf import client
 from TNTSelf.theme import Raw
 
 __NAME__="Get Content"
-__INFO__={"Help":"Fetch A Telegram Post By Public Or Private Message Link, Including Media.","Commands":{"{CMD}GetContent <Link>":{"Help":"Fetch A Telegram Post.","Input":{"<Link>":"t.me/Channel/123 Or t.me/C/123/456"}}}}
+__INFO__={"Help":"Fetch A Telegram Post By Public Or Private Message Link, Including Media.","Commands":{"{CMD}GetContent <Link>":{"Help":"Fetch A Telegram Post.","Input":{"<Link>":"t.me/Channel/123 Or t.me/c/123/456"}}}}
 client.HELP.update({__NAME__:__INFO__})
 
 @client.Command(command=r"GetContent\s+(https?://\S+)")

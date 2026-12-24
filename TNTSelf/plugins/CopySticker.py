@@ -38,7 +38,7 @@ STRINGS = {
     "created": "**{STR} The New StickerSet Created And Stickers Is Added!**\n\n**{STR} Title:** ( {} )\n**{STR} Short Name:** ( `{}` )\n**{STR} Copied:** ( `{}` / `{}` )",
     "added": "**{STR} The Sticker Was Added To** ( {} )**!**",
     "addfail": "**{STR} Could Not Add The Sticker:** `{}`",
-    "info": "**{STR} Sticker Info**\n\n**Emoji:** {}\n**Set:** {}\n**Set Short Name:** `{}`\n**Stickers In Set:** `{}`\n**Type:** `{}`\n**Size:** `{}`",
+    "info": "**{STR} Sticker Info**\n\n**֍ Emoji:** {}\n**֍ Set:** {}\n**֍ Set Short Name:** `{}`\n**֍ Stickers In Set:** `{}`\n**֍ Type:** `{}`\n**֍ Size:** `{}`",
     "error": "**{STR} Copy Failed:** `{}`",
 }
 

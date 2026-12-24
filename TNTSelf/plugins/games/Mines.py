@@ -23,7 +23,7 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**֍ Mines Duel**\n\n{} ✖ {}\n\n**Safe Cells Left:** `{}`\n**{STR} Turn:** {}",
+    "board": "**֍ Mines Duel**\n\n{} ✖ {}\n\n**֍ Safe Cells Left:** `{}`\n**{STR} Turn:** {}",
     "lose": "**֍ Mines Duel Is Ended!**\n\n{} Opened A Mine!\n\n**֍ Winner:** {}",
     "clear": "**֍ Mines Duel Is Ended!**\n\nAll Safe Cells Are Open!\n\n**֍ It's A Draw!**",
 }

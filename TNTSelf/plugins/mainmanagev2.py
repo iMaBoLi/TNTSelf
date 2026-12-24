@@ -611,7 +611,7 @@ def view_person(db, owner, uid):
         "**֍ PERSON DOSSIER**",
         "",
         f"{_who(uid)} · `{uid}`",
-        "🏷 Tags: " + (", ".join("#" + tag for tag in tags) if tags else "none"),
+        "**֍ Tags:** " + (", ".join("#" + tag for tag in tags) if tags else "none"),
         "",
         "**Memberships**",
     ]

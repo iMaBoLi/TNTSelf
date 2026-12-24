@@ -57,14 +57,18 @@ LEADING_EMOJI = re.compile(
     "^(?:[\U0001F000-\U0001FAFF\u2139\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF][\uFE0F\u200D]*)+ *")
 
 
+SUB_LABEL = re.compile(r"(?m)^([ \t]*)(֍ [^:\n&]{1,40}:)")
+
+
 def hbold(text):
-    """Themed bold first line for messages whose content must not be parsed as Markdown (send with parse_mode="html")."""
+    """Themed bold first line and bold sub-line labels for messages whose content must not be parsed as Markdown (send with parse_mode="html")."""
     text = str(text)
     if text.startswith("**"):
         text = text.replace("**", "", 2)
     head, sep, tail = text.removeprefix("֍ ").partition("\n")
     head = LEADING_EMOJI.sub("", head)
-    return f"<b>֍ {escape(head, quote=False)}</b>{sep}{escape(tail, quote=False)}"
+    tail = SUB_LABEL.sub(r"\1<b>\2</b>", escape(tail, quote=False))
+    return f"<b>֍ {escape(head, quote=False)}</b>{sep}{tail}"
 
 
 def themed(text):

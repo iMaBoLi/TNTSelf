@@ -226,8 +226,8 @@ async def torobsearch(event):
         corrected = (payload.get("spellcheck") or {}).get("corrected_query")
         header = f"<b>🛍 Torob Search Results</b>\n🔎 {escape(query)}"
         if corrected and str(corrected).casefold() != query.casefold():
-            header += "\n💡 Did You Mean: " + escape(str(corrected))
-        header += f"\n📦 Total Matches: {count}"
+            header += "\n**֍ Did You Mean:** " + escape(str(corrected))
+        header += f"\n**֍ Total Matches:** {count}"
 
         cards, buttons, first_image = [], [], None
         for index, (item, details) in enumerate(zip(products, details_list), 1):

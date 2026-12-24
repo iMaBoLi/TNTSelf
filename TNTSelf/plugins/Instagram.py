@@ -402,10 +402,10 @@ def _caption(media, link=None):
     if len(text) > 600:
         text = text[:600] + "…"
     cap = f"**֍ Instagram:** {link or ''}\n**֍ Publisher:** {who}\n"
-    cap += f"**❤️** `{media['likes']}`  **💬** `{media['comments']}`"
+    cap += f"**֍ Likes:** `{media['likes']}`  **Comments:** `{media['comments']}`"
     if media["views"]:
-        cap += f"  **👁** `{media['views']}`"
-    cap += f"\n**🕒** `{_ago(media['time'])}`"
+        cap += f"  **Views:** `{media['views']}`"
+    cap += f"\n**֍ Posted:** `{_ago(media['time'])}`"
     if text:
         cap += f"\n\n{text}"
     return cap[:1020]
@@ -519,7 +519,7 @@ async def handle_pic(event, username):
         return await event.edit(_err("notuser"))
     path = await download(pic, _path(event, f"inpic{int(time.time())}.jpg"))
     try:
-        await event.client.send_file(event.chat_id, path, caption=f"**👤 @{username}**")
+        await event.client.send_file(event.chat_id, path, caption=f"**֍ @{username}**")
     finally:
         os.remove(path)
     await event.delete()

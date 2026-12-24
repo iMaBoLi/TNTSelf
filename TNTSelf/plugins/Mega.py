@@ -29,9 +29,9 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "logincom": "**{STR} The Mega Account Details Has Been Saved!**\n\n**{STR} Email:** ( `{}` )\n**{STR} Password:** ( `{}` )",
-    "loginerror": "**{STR} The Mega Account Is Not Valid!**\n**Error:** ( `{}` )",
+    "loginerror": "**{STR} The Mega Account Is Not Valid!**\n**֍ Error:** ( `{}` )",
     "dlstart": "**{STR} Downloading The Mega File . . .**",
-    "dlerror": "**{STR} The Mega Download Failed!**\n**Error:** ( `{}` )",
+    "dlerror": "**{STR} The Mega Download Failed!**\n**֍ Error:** ( `{}` )",
     "dldone": "**{STR} The Mega File Has Been Downloaded!**",
     "invalidlink": "**{STR} The Entered Mega Link Is Not Valid!**",
 }

@@ -206,7 +206,7 @@ async def logomargin(event):
 async def logoinfo(event):
     opacity, margin = _opts(event.client)
     saved = "✅" if event.client.DB.get_key("LOGO_FILE") else "❌"
-    await event.edit(f"**֍ Logo**\n\n**Saved:** {saved}\n**Opacity:** `{opacity}%`\n**Margin:** `{margin}px`")
+    await event.edit(f"**֍ Logo**\n\n**֍ Saved:** {saved}\n**֍ Opacity:** `{opacity}%`\n**֍ Margin:** `{margin}px`")
 
 
 async def _check_inputs(event):

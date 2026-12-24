@@ -449,7 +449,7 @@ GROUPS = {
     "creative": ("🧪 Creative", sorted(EXTRA_FILTERS)),
 }
 MAX_CHAIN = 5
-PANEL_TEXT = ("**֍ Photo Lab**\n\n**Group:** `{group}`  **Page:** `{page}/{pages}`\n**Strength:** `{strength}%`\n"
+PANEL_TEXT = ("**֍ Photo Lab**\n\n**֍ Group:** `{group}`  **Page:** `{page}/{pages}`\n**֍ Strength:** `{strength}%`\n"
               "**Chain:** {chain}\n\nTap Filters To Add Them To The Chain, Then Press Apply.")
 
 
@@ -580,7 +580,7 @@ async def photolab_apply(event):
                     current = _apply(current, n, strength)
                 current.save(output, "JPEG", quality=94, optimize=True)
         await asyncio.to_thread(work)
-        await event.user.send_file(job["chatid"], output, caption="🔗 " + " → ".join(chain) + (f" · {strength}%" if strength < 100 else ""),
+        await event.user.send_file(job["chatid"], output, caption="**֍ Chain:** " + " → ".join(chain) + (f" · {strength}%" if strength < 100 else ""),
                                    force_document=job.get("asfile", False), reply_to=job.get("reply_to"))
         await event.edit("**֍ Done. Press Apply Again To Try Another Variation, Or Cancel To Finish.**",
                          buttons=lab_panel(_view(job), token)[1])

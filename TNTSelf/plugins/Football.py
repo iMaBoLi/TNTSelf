@@ -302,7 +302,7 @@ def render_summary(info):
     if info["venue"]:
         out.append(f"🏟 {info['venue']}")
     if info["attendance"]:
-        out.append(("👥 Attendance: ") + f"{info['attendance']:,}")
+        out.append(("**֍ Attendance:** ") + f"{info['attendance']:,}")
     if info["events"]:
         out.extend(["", "**" + ("Key Events") + "**"])
         for clock, kind, text in info["events"][:18]:

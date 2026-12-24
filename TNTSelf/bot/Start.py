@@ -10,7 +10,7 @@ from .common import user_data, bot_settings, is_admin, audit
 
 
 STRINGS = {
-    "start": "**֍ Hello, {name}!**\n\nWelcome To **TNT Self**.\n\n🆔 ID: `{user_id}`",
+    "start": "**֍ Hello, {name}!**\n\nWelcome To **TNT Self**.\n\n**֍ ID:** `{user_id}`",
     "userid": "**֍ Your ID: `{user_id}`**",
     "phone_title": "**֍ One Quick Step Before You Begin**",
     "phone_text": "**֍ To Unlock The Manager, Share Your Own Telegram Phone Number Using The Button Below.**\n\n🔒 Your Number Is Stored In The Bot Database. Typed Phone Numbers Are Not Accepted.",

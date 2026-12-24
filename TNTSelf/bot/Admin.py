@@ -307,21 +307,21 @@ async def r_stats(event):
     lines = [
         "**֍ Statistics**",
         "",
-        f"👥 Total Users: `{len(users)}`",
-        f"✅ Verified: `{len(verified)}`   ❔ Unverified: `{len(users) - len(verified)}`",
-        f"🟡 Active Subscriptions: `{len(now_active)}`",
-        f"🟢 Running Selfs: `{sum(1 for uid, _ in users if _is_running(uid))}` (Connected Sessions: `{len(client.clients)}`)",
-        f"⚪️ Expired: `{expired}`",
-        f"🚫 Banned: `{len(banned_users())}`",
-        f"🕒 Total Remaining Time: `{convert_expire(total_minutes)}`",
-        f"👮 Admins: `{len(client.ADMINS)}`   📡 Channels: `{len(config.CHANNELS)}`",
+        f"**֍ Total Users:** `{len(users)}`",
+        f"**֍ Verified:** `{len(verified)}`   ❔ Unverified: `{len(users) - len(verified)}`",
+        f"**֍ Active Subscriptions:** `{len(now_active)}`",
+        f"**֍ Running Selfs:** `{sum(1 for uid, _ in users if _is_running(uid))}` (Connected Sessions: `{len(client.clients)}`)",
+        f"**֍ Expired:** `{expired}`",
+        f"**֍ Banned:** `{len(banned_users())}`",
+        f"**֍ Total Remaining Time:** `{convert_expire(total_minutes)}`",
+        f"**֍ Admins:** `{len(client.ADMINS)}`   📡 Channels: `{len(config.CHANNELS)}`",
         "",
         "**Runtime**",
-        f"⏱ Uptime: `{_fmt_dur(time.time() - client.START_TIME)}`",
+        f"**֍ Uptime:** `{_fmt_dur(time.time() - client.START_TIME)}`",
         f"🐍 Python `{platform.python_version()}` · TNTSelf `{client.__version__}`",
-        f"🗄 DB: `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}` · Schema `{client.DB.schema_version()}` · Rows `{rows}` · Owners `{owners}`",
-        f"🔌 Plugins: `{len(client.PLUGINS)}` User / `{len(client.bot.PLUGINS)}` Bot",
-        f"⌨️ Registered Commands: `{len(client.COMMANDS)}`",
+        f"**֍ DB:** `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}` · Schema `{client.DB.schema_version()}` · Rows `{rows}` · Owners `{owners}`",
+        f"**֍ Plugins:** `{len(client.PLUGINS)}` User / `{len(client.bot.PLUGINS)}` Bot",
+        f"**֍ Registered Commands:** `{len(client.COMMANDS)}`",
     ]
     try:
         import psutil
@@ -329,7 +329,7 @@ async def r_stats(event):
         memory = psutil.virtual_memory()
         lines += [
             f"💾 RAM (Bot): `{_fmt_size(process.memory_info().rss)}` · System `{memory.percent}%`",
-            f"🧠 CPU: `{psutil.cpu_percent(interval=None)}%` · Threads `{process.num_threads()}`",
+            f"**֍ CPU:** `{psutil.cpu_percent(interval=None)}%` · Threads `{process.num_threads()}`",
         ]
     except Exception:
         pass
@@ -702,7 +702,7 @@ async def r_ke(event, uid, index):
 
 
 async def r_kn(event, uid):
-    key = await _ask_text(event, "➕ New Key Name:")
+    key = await _ask_text(event, "**֍ New Key Name:**")
     if not key:
         return
     raw = await _ask_text(event, f"Value For `{key}` (JSON Or Plain Text):")
@@ -833,7 +833,7 @@ async def r_bggo(event):
 
 
 async def r_bstop(event):
-    await _confirm(event, "bstopok", "bulk", "⏹ Stop All Running Selfs:", len(client.clients))
+    await _confirm(event, "bstopok", "bulk", "**֍ Stop All Running Selfs:**", len(client.clients))
 
 
 async def r_bstopok(event):
@@ -846,7 +846,7 @@ async def r_bstopok(event):
 
 
 async def r_brst(event):
-    await _confirm(event, "brstok", "bulk", "🔄 Restart All Running Selfs:", len(client.clients))
+    await _confirm(event, "brstok", "bulk", "**֍ Restart All Running Selfs:**", len(client.clients))
 
 
 async def r_brstok(event):
@@ -859,11 +859,11 @@ async def r_brstok(event):
         else:
             bad += 1
     audit(event.sender_id, "restart_all", f"{ok}/{bad}")
-    await _show(event, f"✅ Restarted: `{ok}` · failed: `{bad}`", [[_btn("⬅️ Bulk Tools", "bulk")]])
+    await _show(event, f"**֍ Restarted:** `{ok}` · failed: `{bad}`", [[_btn("⬅️ Bulk Tools", "bulk")]])
 
 
 async def r_bunv(event):
-    await _confirm(event, "bunvok", "bulk", "🧹 Delete Unverified User Records:", len(_audience("unv")))
+    await _confirm(event, "bunvok", "bulk", "**֍ Delete Unverified User Records:**", len(_audience("unv")))
 
 
 async def r_bunvok(event):
@@ -941,7 +941,7 @@ def _extra_admins() -> list[int]:
 async def r_adm(event, action=None, target=None, perm=None):
     admin = event.sender_id
     if action == "add":
-        value = await _ask_int(event, "👮 Numeric ID Of The New Admin:", 1)
+        value = await _ask_int(event, "**֍ Numeric ID Of The New Admin:**", 1)
         if value is None:
             return
         extra = _extra_admins()
@@ -1103,7 +1103,7 @@ async def _restore(event, name):
     try:
         applied = await loop.run_in_executor(None, client.DB.restore, name, True)
     except Exception as exc:
-        return await _show(event, f"❌ Restore Failed: `{type(exc).__name__}: {exc}`", [[_btn("⬅️ Back", "db")]])
+        return await _show(event, f"**֍ Restore Failed:** `{type(exc).__name__}: {exc}`", [[_btn("⬅️ Back", "db")]])
     for telegram_client in client.clients.values():
         db = getattr(telegram_client, "DB", None)
         if db:
@@ -1163,7 +1163,7 @@ async def r_sys(event, action=None, arg=None):
     if action == "ping":
         start = time.perf_counter()
         await client.bot.get_me()
-        lines = [f"🏓 Bot API: `{(time.perf_counter() - start) * 1000:.0f} ms`"]
+        lines = [f"**֍ Bot API:** `{(time.perf_counter() - start) * 1000:.0f} ms`"]
         for uid, telegram_client in list(client.clients.items())[:15]:
             start = time.perf_counter()
             try:

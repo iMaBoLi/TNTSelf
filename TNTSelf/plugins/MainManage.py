@@ -12,7 +12,7 @@ STRINGS = {
     "close": "✕ Close",
     "on": "ON",
     "off": "OFF",
-    "error": "❌ Operation Failed: {reason}",
+    "error": "֍ Operation Failed: {reason}",
     "info_title": "**֍ USER INFORMATION**",
     "mention": "Mention",
     "id": "ID",
@@ -329,7 +329,7 @@ async def inline_manage(event):
         await event.answer([event.builder.article("TNTSelf · Manage", text=text, buttons=buttons)])
     except Exception as exc:
         client.LOGS.warning("Manage inline failed for user %s: %s", userid, exc)
-        await event.answer([event.builder.article("TNTSelf · Manage", text=_t("error", reason=str(exc)[:120]))])
+        await event.answer([event.builder.article("TNTSelf · Manage", text=themed(_t("error", reason=str(exc)[:120])))])
 
 
 @client.Callback(data=r"^SetUser:(-?\d+):(\d+):(WHITE_LIST|BLACK_LIST|LOVE_LIST|ECHO_USERS|MUTEPV_USERS):(add|del)$")
@@ -383,7 +383,7 @@ async def get_user_info(event):
             (_t("dc_id"), getattr(user, "dc_id", unknown)),
             (_t("bio"), getattr(full, "bio", None) or unknown),
         ]
-        message = _t("info_title") + "\n\n" + "\n".join(f"**{label}:** {value}" for label, value in values)
+        message = _t("info_title") + "\n\n" + "\n".join(f"**֍ {label}:** {value}" for label, value in values)
         photo = getattr(full, "photo", None)
         if photo:
             await event.user.send_photo(chatid, photo.big_file_id, caption=message)
