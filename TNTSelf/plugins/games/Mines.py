@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMines": {
             "Help": "To Play Mines Duel",
-            "Note": "Before starting the host sets the grid size, number of mines and who goes first. Players take turns opening cells; whoever opens a mine loses."
+            "Note": "Before Starting The Host Sets The Grid Size, Number Of Mines And Who Goes First. Players Take Turns Opening Cells; Whoever Opens A Mine Loses."
         }
     }
 }

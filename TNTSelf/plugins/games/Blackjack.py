@@ -11,8 +11,8 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMBlackjack": {
             "Help": "To Play Blackjack Duel",
-            "Note": "Before starting the host sets the target number (21 by default), the starting cards and who goes first. Draw cards to get closest to the target without going over. Hit to draw, Stand to stop. Going over loses."
-                    "Going over 21 loses."
+            "Note": "Before Starting The Host Sets The Target Number (21 By Default), The Starting Cards And Who Goes First. Draw Cards To Get Closest To The Target Without Going Over. Hit To Draw, Stand To Stop. Going Over Loses."
+                    "Going Over 21 Loses."
         }
     }
 }

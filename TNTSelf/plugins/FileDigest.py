@@ -6,8 +6,8 @@ from pathlib import Path
 from TNTSelf import client
 
 __NAME__ = "File Digest"
-__INFO__ = {"Help": "Inspect a replied file and calculate cryptographic hashes.", 
-"Commands": {"{CMD}FileInfo": {"Help": "Show file name, size, MIME type, SHA-256 and MD5."}}}
+__INFO__ = {"Help": "Inspect A Replied File And Calculate Cryptographic Hashes.", 
+"Commands": {"{CMD}FileInfo": {"Help": "Show File Name, Size, MIME Type, SHA-256 And MD5."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 
@@ -29,25 +29,25 @@ def _hash_file(path):
 async def file_info(event):
     reply = event.reply_message
     if not reply or not getattr(reply, "media", None):
-        return await event.edit("Reply to a document or media file.")
+        return await event.edit("**֍ Reply To A Document Or Media File.**")
     declared_size = getattr(getattr(reply, "file", None), "size", None)
     if declared_size and declared_size > 100 * 1024 * 1024:
-        return await event.edit("Maximum supported file size is 100 MB.")
+        return await event.edit("**֍ Maximum Supported File Size Is 100 MB.**")
     await event.edit(client.STRINGS["wait"])
     path = None
     try:
         path = await reply.download_media(file=event.client.PATH)
-        if not path or not os.path.isfile(path): raise RuntimeError("Download failed")
+        if not path or not os.path.isfile(path): raise RuntimeError("Download Failed")
         size = os.path.getsize(path)
         if size > 100 * 1024 * 1024:
-            return await event.edit("Maximum supported file size is 100 MB.")
+            return await event.edit("**֍ Maximum Supported File Size Is 100 MB.**")
         sha256, md5 = await asyncio.to_thread(_hash_file, path)
         name = Path(path).name
         mime = mimetypes.guess_type(name)[0] or "application/octet-stream"
         text = f"🧾 **FILE REPORT**\n\n📄 Name: {name}\n📦 Size: {_size(size)}\n🧩 MIME: {mime}\n\n🔐 **SHA-256**\n{sha256}\n\n🔏 **MD5**\n{md5}"
         await event.edit(text)
     except Exception as exc:
-        await event.edit(("File inspection failed: ") + str(exc)[:200])
+        await event.edit(("File Inspection Failed: ") + str(exc)[:200])
     finally:
         if path and os.path.isfile(path):
             try: os.remove(path)

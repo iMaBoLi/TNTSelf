@@ -18,8 +18,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "sites": "**❃ Select Which Site You Want To Get News:**",
-    "services": "**❃ Select Which Category You Want To Get News:**\n\n**{STR} Site:** ( `{}` )",
+    "sites": "**֍ Select Which Site You Want To Get News:**",
+    "services": "**֍ Select Which Category You Want To Get News:**\n\n**{STR} Site:** ( `{}` )",
     "notnews": "**{STR} The News For Site** ( `{}` ) **And Service** ( `{}` ) **Is Not Founded!**",
     "newsinfo": "**{STR} Title:** ( `{}` )\n**{STR} Publish Time:** ( `{}` )\n\n**{STR} Summary:** ( `{}` )\n\n\n**[{STR} Get Full Content]({})**",
     "sendnews": "**__{STR} The News From Site**__ ( `{}` ) **__And Service**__ ( `{}` ) **__Is Sended!**__",

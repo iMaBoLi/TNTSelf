@@ -21,17 +21,17 @@ from TNTSelf.plugins.mainpanelv3 import TZ, _about, _areas, _defaults, _find, _l
 
 __NAME__ = "Panel4"
 __INFO__ = {
-    "Help": "Scene panel: save and apply whole setups, undo, pins, locks and daily scenes.",
+    "Help": "Scene Panel: Save And Apply Whole Setups, Undo, Pins, Locks And Daily Scenes.",
     "Commands": {
-        "{CMD}Panel4": {"Help": "Open the scene panel."},
-        "{CMD}Panel4 save <name>": {"Help": "Save the current settings as a scene."},
-        "{CMD}Panel4 apply <name>": {"Help": "Apply a scene."},
-        "{CMD}Panel4 delete <name>": {"Help": "Delete a scene."},
-        "{CMD}Panel4 daily <HH:MM> <name>": {"Help": "Apply a scene every day at this time ( Tehran )."},
-        "{CMD}Panel4 nodaily <name>": {"Help": "Remove the daily time of a scene."},
-        "{CMD}Panel4 pin <setting>": {"Help": "Pin or unpin a setting on the dashboard."},
-        "{CMD}Panel4 lock <setting>": {"Help": "Lock or unlock a setting."},
-        "{CMD}Panel4 undo": {"Help": "Revert the last change made by Panel 4."},
+        "{CMD}Panel4": {"Help": "Open The Scene Panel."},
+        "{CMD}Panel4 save <name>": {"Help": "Save The Current Settings As A Scene."},
+        "{CMD}Panel4 apply <name>": {"Help": "Apply A Scene."},
+        "{CMD}Panel4 delete <name>": {"Help": "Delete A Scene."},
+        "{CMD}Panel4 daily <HH:MM> <name>": {"Help": "Apply A Scene Every Day At This Time ( Tehran )."},
+        "{CMD}Panel4 nodaily <name>": {"Help": "Remove The Daily Time Of A Scene."},
+        "{CMD}Panel4 pin <setting>": {"Help": "Pin Or Unpin A Setting On The Dashboard."},
+        "{CMD}Panel4 lock <setting>": {"Help": "Lock Or Unlock A Setting."},
+        "{CMD}Panel4 undo": {"Help": "Revert The Last Change Made By Panel 4."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -151,9 +151,9 @@ def view_home(app, o):
     scenes = _scenes(app)
     active = [n for n in _scene_names(app) if _values_of(app, n) and not _diff(app, _values_of(app, n))]
     daily = sorted((s["daily"], n) for n, s in scenes.items() if s.get("daily"))
-    lines = ["**P4 · SCENES**", f"**{on}/{len(state)}** switches ON",
-             f"Matching scene: **{', '.join(active) or 'none'}**",
-             f"Saved scenes: **{len(scenes)}/{MAX_SCENES}** · Locked: **{len(app.DB.get_key(LOCKS) or [])}**"]
+    lines = ["**P4 · SCENES**", f"**{on}/{len(state)}** Switches ON",
+             f"Matching Scene: **{', '.join(active) or 'none'}**",
+             f"Saved Scenes: **{len(scenes)}/{MAX_SCENES}** · Locked: **{len(app.DB.get_key(LOCKS) or [])}**"]
     if daily:
         lines += ["", "**Daily**"] + [f"⏰ `{t}` › {n}" for t, n in daily[:6]]
     pins = [k for k in app.DB.get_key(PINS) or [] if k in state]
@@ -167,8 +167,8 @@ def view_home(app, o):
 
 
 def view_scenes(app, o):
-    lines = ["**SCENES**", "Tap a scene to preview it.", "",
-             f"Save the current setup: `{client.CMD}Panel4 save <name>`"]
+    lines = ["**SCENES**", "Tap A Scene To Preview It.", "",
+             f"Save The Current Setup: `{client.CMD}Panel4 Save <name>`"]
     buttons = [_btn(o, f"🎬 {n}", "scene", i) for i, n in enumerate(_scene_names(app))]
     rows = [buttons[i:i + 2] for i in range(0, len(buttons), 2)]
     free = next(f"Scene {i}" for i in range(1, MAX_SCENES + 2) if f"Scene {i}" not in _scenes(app))
@@ -182,7 +182,7 @@ def view_scene(app, o, index):
     changes = _diff(app, _values_of(app, name))
     saved = _scenes(app).get(name)
     lines = [f"**SCENE · {name}**", f"Daily: `{(saved or {}).get('daily') or '-'}`", "",
-             f"Applying changes **{len(changes)}** switch(es):"]
+             f"Applying Changes **{len(changes)}** Switch(Es):"]
     lines += [f"{'▶' if v == 'ON' else '■'} {_label(k)} → {v}" for k, v in list(changes.items())[:25]]
     if len(changes) > 25:
         lines.append(f"…and {len(changes) - 25} more")
@@ -202,7 +202,7 @@ def view_areas(app, o):
     rows = [[_btn(o, f"{title} · {sum(state[k] == 'ON' for k in keys)}/{len(keys)}", "area", i)]
             for i, (title, keys) in enumerate(_areas())]
     rows.append(_foot(o))
-    return "**ALL SETTINGS**\n\nPick an area.", rows
+    return "**ALL SETTINGS**\n\nPick An Area.", rows
 
 
 def view_area(app, o, index, page=0):
@@ -228,7 +228,7 @@ def view_history(app, o):
         stamp = datetime.fromtimestamp(entry["t"], TZ)
         lines.append(f"`{stamp:%d %b %H:%M}` {entry['why']} ({len(entry['old'])})")
     if len(lines) == 2:
-        lines.append("Nothing recorded yet.")
+        lines.append("Nothing Recorded Yet.")
     return "\n".join(lines), [[_btn(o, "↩️ Undo last", "undo")], _foot(o)]
 
 
@@ -289,12 +289,12 @@ async def panel4_callback(event):
     owner = int(event.data_match.group(1))
     action = event.data_match.group(2).decode("utf-8")
     if action == "close":
-        return await event.edit(f"Panel closed. Send {client.CMD}Panel4 to reopen it.")
+        return await event.edit(f"**֍ Panel Closed. Send {client.CMD}Panel4 To Reopen It.**")
     try:
         text, rows, toast = _perform(event.user, owner, action,
                                      int(event.data_match.group(3)), int(event.data_match.group(4)))
     except (IndexError, KeyError, StopIteration, TypeError):
-        return await event.answer("This button is out of date. Open the panel again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open The Panel Again.", alert=True)
     if toast:
         await event.answer(toast[:190])
     await event.edit(text, buttons=rows)
@@ -313,7 +313,7 @@ def _command_text(app, word, rest):
         name = _clean_name(rest)
         if not name:
             return "Give the scene a name."
-        return f"Scene **{name}** saved." if _save_scene(app, name) else "Scene limit reached."
+        return f"Scene **{name}** Saved." if _save_scene(app, name) else "Scene limit reached."
     if word in ("apply", "delete", "nodaily", "daily"):
         stamp = ""
         if word == "daily":
@@ -324,17 +324,17 @@ def _command_text(app, word, rest):
         if not name:
             return "No scene has that name."
         if word == "apply":
-            return f"**{name}** applied: {_apply(app, _diff(app, _values_of(app, name)), f'Scene {name}')} change(s)."
+            return f"**{name}** Applied: {_apply(app, _diff(app, _values_of(app, name)), f'Scene {name}')} Change(s)."
         scenes = _scenes(app)
         if word == "delete":
             if scenes.pop(name, None) is None:
                 return "Built-in scenes cannot be deleted."
             app.DB.set_key(SCENES, scenes)
-            return f"Scene **{name}** deleted."
+            return f"Scene **{name}** Deleted."
         scene = scenes.setdefault(name, {"values": _values_of(app, name), "daily": ""})
         scene["daily"] = stamp
         app.DB.set_key(SCENES, scenes)
-        return f"**{name}** will run daily at `{stamp}`." if stamp else f"Daily run of **{name}** removed."
+        return f"**{name}** Will Run Daily At `{stamp}`." if stamp else f"Daily Run Of **{name}** Removed."
     if word in ("pin", "lock"):
         found = _find(rest)
         if len(found) != 1:

@@ -16,13 +16,13 @@ from bs4 import BeautifulSoup
 
 __NAME__ = "UrlUpload"
 __INFO__ = {
-    "Help": "Inspect a URL, follow safe redirects, detect the real file and upload it with a custom name.",
+    "Help": "Inspect A URL, Follow Safe Redirects, Detect The Real File And Upload It With A Custom Name.",
     "Commands": {
         "{CMD}Upload <Link> <Name>": {
-            "Help": "Download a direct file link or resolve a common webpage download target.",
+            "Help": "Download A Direct File Link Or Resolve A Common Webpage Download Target.",
             "Input": {
-                "<Link>": "HTTP or HTTPS URL",
-                "<Name>": "Optional custom filename; extension is detected automatically",
+                "<Link>": "HTTP Or HTTPS URL",
+                "<Name>": "Optional Custom Filename; Extension Is Detected Automatically",
             },
         },
     },
@@ -30,16 +30,16 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "invlink": "**{STR} The entered URL is invalid or unsafe:** ( `{}` )",
-    "badstatus": "**{STR} The server returned:** ( `{}` )",
-    "toobig": "**{STR} File size exceeds the 2 GB limit:** ( `{}` )",
-    "downloading": "**{STR} Inspecting and downloading file...**\n\n**{STR} Name:** ( `{}` )",
+    "invlink": "**{STR} The Entered URL Is Invalid Or Unsafe:** ( `{}` )",
+    "badstatus": "**{STR} The Server Returned:** ( `{}` )",
+    "toobig": "**{STR} File Size Exceeds The 2 GB Limit:** ( `{}` )",
+    "downloading": "**{STR} Inspecting And Downloading File...**\n\n**{STR} Name:** ( `{}` )",
     "progress": "\n\n`{}%` - `{}` / `{}` - `{}/s`",
-    "uploading": "**{STR} Download completed in** ( `{}` )\n\n**{STR} Uploading...**",
-    "error": "**{STR} Could not download or upload this URL:**\n\n`{}`",
-    "caption": "**{STR} Name:** ( `{}` )\n**{STR} Size:** ( `{}` )\n\n**{STR} Downloaded in:** ( `{}` )\n**{STR} Uploaded in:** ( `{}` )",
-    "done": "**{STR} File downloaded and sent successfully!**",
-    "webpage": "**{STR} This page does not expose a downloadable file. Send a direct file URL instead.**",
+    "uploading": "**{STR} Download Completed In** ( `{}` )\n\n**{STR} Uploading...**",
+    "error": "**{STR} Could Not Download Or Upload This URL:**\n\n`{}`",
+    "caption": "**{STR} Name:** ( `{}` )\n**{STR} Size:** ( `{}` )\n\n**{STR} Downloaded In:** ( `{}` )\n**{STR} Uploaded In:** ( `{}` )",
+    "done": "**{STR} File Downloaded And Sent Successfully!**",
+    "webpage": "**{STR} This Page Does Not Expose A Downloadable File. Send A Direct File URL Instead.**",
 }
 MAX_SIZE = 2 * 1024 * 1024 * 1024
 CHUNK = 512 * 1024
@@ -74,22 +74,22 @@ def _folder(event):
 async def _validate_url(url):
     parsed = urlsplit(url)
     if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Only HTTP and HTTPS URLs are supported.")
+        raise ValueError("Only HTTP And HTTPS URLs Are Supported.")
     if parsed.username or parsed.password:
-        raise ValueError("URLs containing credentials are not accepted.")
+        raise ValueError("URLs Containing Credentials Are Not Accepted.")
     host = parsed.hostname.rstrip(".")
     port = parsed.port or (443 if parsed.scheme.lower() == "https" else 80)
     try:
         records = await asyncio.get_running_loop().getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except Exception as exc:
-        raise ValueError("The host could not be resolved.") from exc
+        raise ValueError("The Host Could Not Be Resolved.") from exc
     addresses = {record[4][0].split("%", 1)[0] for record in records}
     if not addresses:
-        raise ValueError("The host has no public address.")
+        raise ValueError("The Host Has No Public Address.")
     for address in addresses:
         ip = ipaddress.ip_address(address)
         if not ip.is_global:
-            raise ValueError("Private, local and reserved network addresses are blocked.")
+            raise ValueError("Private, Local And Reserved Network Addresses Are Blocked.")
     return url
 
 
@@ -148,7 +148,7 @@ async def _open_file(session, initial_url):
             location = response.headers.get("Location")
             response.release()
             if not location:
-                raise ValueError("The server returned an invalid redirect.")
+                raise ValueError("The Server Returned An Invalid Redirect.")
             current = urljoin(current, location)
             continue
         if response.status >= 400:
@@ -160,14 +160,14 @@ async def _open_file(session, initial_url):
             body = await response.content.read(MAX_PAGE_BYTES + 1)
             response.release()
             if len(body) > MAX_PAGE_BYTES:
-                raise ValueError("The landing page is too large to inspect.")
+                raise ValueError("The Landing Page Is Too Large To Inspect.")
             target = _extract_download_target(body, current)
             if not target or target == current:
-                raise LookupError("No downloadable file was found on this page.")
+                raise LookupError("No Downloadable File Was Found On This Page.")
             current = target
             continue
         return response, str(response.url)
-    raise ValueError("Too many redirects or nested download pages.")
+    raise ValueError("Too Many Redirects Or Nested Download Pages.")
 
 
 async def _safe_edit(event, value):
@@ -219,7 +219,7 @@ async def urlupload(event):
                     if done == len(chunk):
                         prefix = chunk[:512].lstrip().lower()
                         if prefix.startswith((b"<!doctype html", b"<html", b"<head", b"<body")):
-                            raise LookupError("The server returned a webpage instead of a file.")
+                            raise LookupError("The Server Returned A Webpage Instead Of A File.")
                     output.write(chunk)
                     now = time.time()
                     if now - last_update >= 3:
@@ -231,7 +231,7 @@ async def urlupload(event):
             response = None
 
         if not done:
-            raise ValueError("The downloaded file is empty.")
+            raise ValueError("The Downloaded File Is Empty.")
         download_time = _duration(time.time() - started)
         await _safe_edit(event, strings["uploading"].format(download_time))
         upload_started = time.time()

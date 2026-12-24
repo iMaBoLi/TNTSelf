@@ -8,11 +8,11 @@ from TNTSelf.functions import speechtools as st
 
 __NAME__ = "Subtitle"
 __INFO__ = {
-    "Help": "Burn subtitles under a video for free: speech is recognised automatically, optionally translated, and styled with a glass button panel (themes, size, position, languages).",
+    "Help": "Burn Subtitles Under A Video For Free: Speech Is Recognised Automatically, Optionally Translated, And Styled With A Glass Button Panel (Themes, Size, Position, Languages).",
     "Commands": {
         "{CMD}Sub [Lang]": {
-            "Help": "Open the subtitle panel for the replied video. Pick a theme and settings with the buttons, then press Apply (as many times as you like).",
-            "Input": {"[Lang]": "Spoken language of the video: fa en ar tr ru de fr es ... (default: ToTextLang)"},
+            "Help": "Open The Subtitle Panel For The Replied Video. Pick A Theme And Settings With The Buttons, Then Press Apply (As Many Times As You Like).",
+            "Input": {"[Lang]": "Spoken Language Of The Video: Fa En Ar Tr Ru De Fr Es ... (Default: ToTextLang)"},
             "Reply": ["Video"],
         },
     },
@@ -21,21 +21,21 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "panel": ("**{STR} Subtitle Studio**\n\n**{STR} Theme:** `{}`\n**{STR} Size:** `{}`   **Position:** `{}`\n"
-              "**{STR} Spoken language:** `{}`\n**{STR} Translate to:** `{}`   **Both languages:** `{}`\n"
-              "**{STR} Bold:** `{}`   **Send .srt too:** `{}`\n\n__Choose the style, then press Apply.__"),
-    "expired": "This panel expired. Send the command again.",
-    "working": "Working on it ...",
-    "cancel": "**{STR} Subtitle panel closed.**",
-    "badvideo": "**{STR} Reply to a video first.**",
-    "toolong": "**{STR} The video is too long (max {} minutes).**",
-    "toolarge": "**{STR} The file is too large (max {}MB).**",
-    "recognizing": "**{STR} Recognizing speech** ( `{}` ) **...** `{}/{}`",
-    "translating": "**{STR} Translating to** ( `{}` ) **...**",
-    "burning": "**{STR} Burning the subtitles into the video ...**",
-    "none": "**{STR} No speech was recognized.** Pick the right spoken language in the panel and press Apply again.",
-    "failed": "**{STR} Subtitle failed:**\n\n`{}`",
-    "done": "**{STR} Subtitles added** ( `{}` )",
-    "busy": "This video is already being processed.",
+              "**{STR} Spoken Language:** `{}`\n**{STR} Translate To:** `{}`   **Both Languages:** `{}`\n"
+              "**{STR} Bold:** `{}`   **Send .srt Too:** `{}`\n\n__Choose The Style, Then Press Apply.__"),
+    "expired": "This Panel Expired. Send The Command Again.",
+    "working": "Working On It ...",
+    "cancel": "**{STR} Subtitle Panel Closed.**",
+    "badvideo": "**{STR} Reply To A Video First.**",
+    "toolong": "**{STR} The Video Is Too Long (Max {} Minutes).**",
+    "toolarge": "**{STR} The File Is Too Large (Max {}MB).**",
+    "recognizing": "**{STR} Recognizing Speech** ( `{}` ) **...** `{}/{}`",
+    "translating": "**{STR} Translating To** ( `{}` ) **...**",
+    "burning": "**{STR} Burning The Subtitles Into The Video ...**",
+    "none": "**{STR} No Speech Was Recognized.** Pick The Right Spoken Language In The Panel And Press Apply Again.",
+    "failed": "**{STR} Subtitle Failed:**\n\n`{}`",
+    "done": "**{STR} Subtitles Added** ( `{}` )",
+    "busy": "This Video Is Already Being Processed.",
 }
 
 KEY = "SUB_JOBS"
@@ -134,7 +134,7 @@ async def burn(source, ass_path, output, width, height, preview_at=None):
         await st.ffmpeg("-i", source, "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
                         "-c:a", "copy", "-movflags", "+faststart", output, timeout=3600)
     if not os.path.isfile(output) or os.path.getsize(output) < 500:
-        raise RuntimeError("ffmpeg produced an empty file")
+        raise RuntimeError("ffmpeg Produced An Empty File")
 
 
 # ---- panel -----------------------------------------------------------------------------
@@ -154,14 +154,14 @@ def panel(job, token):
     rows.append([btn(o["size"] == s, s, "size", s) for s in SIZES])
     rows.append([btn(o["pos"] == p, POSITIONS[p][0], "pos", p) for p in POSITIONS])
     rows.append(sep())
-    rows.append([Button.inline("🗣 Spoken language", f"SBSet:{token}:noop:x")])
+    rows.append([Button.inline("🗣 Spoken Language", f"SBSet:{token}:noop:x")])
     for i in range(0, len(SOURCES), 4):
         rows.append([btn(o["source"] == c, c, "source", c) for c in SOURCES[i:i + 4]])
-    rows.append([Button.inline("🌐 Translate to", f"SBSet:{token}:noop:x")])
+    rows.append([Button.inline("🌐 Translate To", f"SBSet:{token}:noop:x")])
     for i in range(0, len(TARGETS), 4):
         rows.append([btn(o["target"] == c, "🚫 Off" if c == "off" else c, "target", c) for c in TARGETS[i:i + 4]])
     rows.append(sep())
-    rows.append([Button.inline(f"🔤 Both langs: {yn(o['dual'])}", f"SBSet:{token}:dual:x"),
+    rows.append([Button.inline(f"🔤 Both Langs: {yn(o['dual'])}", f"SBSet:{token}:dual:x"),
                  Button.inline(f"🅱️ Bold: {yn(o['bold'])}", f"SBSet:{token}:bold:x"),
                  Button.inline(f"📄 .srt: {yn(o['srt'])}", f"SBSet:{token}:srt:x")])
     rows.append([Button.inline("🖼 Preview", f"SBPrev:{token}"), Button.inline("✅ Apply", f"SBApply:{token}"),
@@ -196,7 +196,7 @@ async def sub(event):
         video = await reply.download_media(event.client.PATH + f"Sub-{token}-src", progress_callback=event.progress(download=True))
         info = await st.probe(video)
         if not info["has_video"]:
-            raise RuntimeError("The file has no video track.")
+            raise RuntimeError("The File Has No Video Track.")
         if info["duration"] > st.MAX_SECONDS:
             st.rm(video)
             return await event.edit(S["toolong"].format(MAX_MINUTES))
@@ -282,7 +282,7 @@ async def sub_preview(event):
         at = first["start"] + 0.1
         cues = [dict(cues[len(segs) // 3], start=0, end=3600)]
     else:
-        sample = ["سلام، این یک نمونه زیرنویس است", "Hello, this is a subtitle sample"]
+        sample = ["Hello, This Is A Subtitle Sample", "Hello, this is a subtitle sample"]
         cues = [{"start": 0, "end": 3600, "lines": sample if o["dual"] or o["target"] == "off" else sample[:1]}]
         at = min(max(job["dur"] * 0.3, 0.0), max(job["dur"] - 0.5, 0.0))
     ass = job["file"] + f".{secrets.token_hex(2)}.ass"

@@ -5,24 +5,24 @@ import aiohttp
 
 __NAME__ = "Upload Site"
 __INFO__ = {
-    "Help": "To upload your files to various upload sites!",
+    "Help": "To Upload Your Files To Various Upload Sites!",
     "Commands": {
-        "{CMD}UPFileio": {"Help": "To upload on Fileio (link expires after the first download)", "Reply": ["Media"]},
-        "{CMD}UPX0at": {"Help": "To upload on X0at", "Reply": ["Media"]},
-        "{CMD}UPTransfer": {"Help": "To upload on Transfer.sh", "Reply": ["Media"]},
-        "{CMD}UPCatbox": {"Help": "To upload on Catbox (permanent, up to 200MB)", "Reply": ["Media"]},
-        "{CMD}UPLitterbox": {"Help": "To upload on Litterbox (temporary, 72 hours)", "Reply": ["Media"]},
-        "{CMD}UP0x0": {"Help": "To upload on 0x0.st", "Reply": ["Media"]},
-        "{CMD}UPDropbox": {"Help": "To upload on Dropbox (needs a token saved with SetUPKey)", "Reply": ["Media"]},
-        "{CMD}UPMega": {"Help": "Not available: Mega has no anonymous API. The file goes to a working host instead.", "Reply": ["Media"]},
-        "{CMD}UPAnonFiles": {"Help": "Not available: AnonFiles is closed. The file goes to a working host instead.", "Reply": ["Media"]},
-        "{CMD}UPGoogleDrive": {"Help": "Not available without OAuth. The file goes to a working host instead.", "Reply": ["Media"]},
-        "{CMD}UPOneDrive": {"Help": "Not available without OAuth. The file goes to a working host instead.", "Reply": ["Media"]},
-        "{CMD}UPWeTransfer": {"Help": "Not available: WeTransfer has no public upload API. The file goes to a working host instead.", "Reply": ["Media"]},
-        "{CMD}UPSites": {"Help": "To list upload sites with their limits"},
+        "{CMD}UPFileio": {"Help": "To Upload On Fileio (Link Expires After The First Download)", "Reply": ["Media"]},
+        "{CMD}UPX0at": {"Help": "To Upload On X0at", "Reply": ["Media"]},
+        "{CMD}UPTransfer": {"Help": "To Upload On Transfer.sh", "Reply": ["Media"]},
+        "{CMD}UPCatbox": {"Help": "To Upload On Catbox (Permanent, Up To 200MB)", "Reply": ["Media"]},
+        "{CMD}UPLitterbox": {"Help": "To Upload On Litterbox (Temporary, 72 Hours)", "Reply": ["Media"]},
+        "{CMD}UP0x0": {"Help": "To Upload On 0x0.st", "Reply": ["Media"]},
+        "{CMD}UPDropbox": {"Help": "To Upload On Dropbox (Needs A Token Saved With SetUPKey)", "Reply": ["Media"]},
+        "{CMD}UPMega": {"Help": "Not Available: Mega Has No Anonymous API. The File Goes To A Working Host Instead.", "Reply": ["Media"]},
+        "{CMD}UPAnonFiles": {"Help": "Not Available: AnonFiles Is Closed. The File Goes To A Working Host Instead.", "Reply": ["Media"]},
+        "{CMD}UPGoogleDrive": {"Help": "Not Available Without OAuth. The File Goes To A Working Host Instead.", "Reply": ["Media"]},
+        "{CMD}UPOneDrive": {"Help": "Not Available Without OAuth. The File Goes To A Working Host Instead.", "Reply": ["Media"]},
+        "{CMD}UPWeTransfer": {"Help": "Not Available: WeTransfer Has No Public Upload API. The File Goes To A Working Host Instead.", "Reply": ["Media"]},
+        "{CMD}UPSites": {"Help": "To List Upload Sites With Their Limits"},
         "{CMD}SetUPKey Dropbox <Token>": {
-            "Help": "To save the Dropbox access token",
-            "Input": {"<Token>": "Dropbox access token"}
+            "Help": "To Save The Dropbox Access Token",
+            "Input": {"<Token>": "Dropbox Access Token"}
         }
     }
 }
@@ -111,7 +111,7 @@ async def upload_to(site, file, db):
     elif site == "dropbox":
         token = db.get_key("DROPBOX_TOKEN")
         if not token:
-            raise RuntimeError("no token")
+            raise RuntimeError("No Token")
         args = json.dumps({"path": f"/{name}", "mode": "add", "autorename": True})
         headers = {"Authorization": f"Bearer {token}", "Dropbox-API-Arg": args, "Content-Type": "application/octet-stream"}
         async with aiohttp.ClientSession(timeout=TIMEOUT) as session:
@@ -126,9 +126,9 @@ async def upload_to(site, file, db):
                     raise RuntimeError(f"HTTP {response.status}")
                 return (await response.json())["url"]
     else:
-        raise RuntimeError("unknown site")
+        raise RuntimeError("Unknown Site")
     if not link.startswith("http"):
-        raise RuntimeError(link[:60] or "empty answer")
+        raise RuntimeError(link[:60] or "Empty Answer")
     return link
 
 

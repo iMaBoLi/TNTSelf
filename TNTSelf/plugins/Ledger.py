@@ -138,7 +138,7 @@ def select(rows, period):
 async def report(event):
     rows, title = select(records(event.client), event.pattern_match.group(1) or "month")
     if rows is None:
-        return await event.edit("**❌ Use:** `Today`, `Week`, `Month`, `Year` or `1405/09`")
+        return await event.edit("**❌ Use:** `Today`, `Week`, `Month`, `Year` Or `1405/09`")
     income = sum(r["amount"] for r in rows if r["kind"] == "in")
     spent = sum(r["amount"] for r in rows if r["kind"] == "out")
     lines = [f"📒 **Ledger · {title}**", "", f"💰 Income: `{money(income)}`", f"💸 Expense: `{money(spent)}`",
@@ -219,7 +219,7 @@ async def ledgerexport(event):
                 # A leading formula sign would be executed by spreadsheet apps.
                 safe = [("'" + v) if v[:1] in "=+-@" else v for v in (r["cat"], r["note"])]
                 writer.writerow([r["id"], r["date"], "income" if r["kind"] == "in" else "expense", r["amount"], *safe])
-        await event.client.send_file("me", path, caption="📒 Ledger Export", force_document=True)
+        await event.client.send_file("me", path, caption="**֍ 📒 Ledger Export**", force_document=True)
         await event.edit("**✅ The CSV Was Sent To Your Saved Messages.**")
     finally:
         if os.path.exists(path):
@@ -248,7 +248,7 @@ async def adddebt(event):
     name, rest = await person_and_rest(event, event.pattern_match.group(2))
     amount = amount_of(rest[0]) if rest else None
     if not name or not amount:
-        return await event.edit("**❌ Use:** `.Lend Ali 500k note` or reply with `.Lend 500k`")
+        return await event.edit("**❌ Use:** `.Lend Ali 500k note` Or Reply With `.Lend 500k`")
     data = debts(event.client)
     item = data.get(name) or {"balance": 0, "history": []}
     item["balance"] += amount if lend else -amount
@@ -265,10 +265,10 @@ async def adddebt(event):
 
 def debt_line(name, balance):
     if balance > 0:
-        return f"🟢 **{name}** owes you `{money(balance)}`"
+        return f"🟢 **{name}** Owes You `{money(balance)}`"
     if balance < 0:
-        return f"🔴 you owe **{name}** `{money(-balance)}`"
-    return f"✅ **{name}** is settled."
+        return f"🔴 You Owe **{name}** `{money(-balance)}`"
+    return f"✅ **{name}** Is Settled."
 
 
 @client.Command(command=r"Debts")
@@ -336,7 +336,7 @@ def transfers(paid):
 @client.Command(command=r"Dong(?:\s+([\s\S]+))?")
 async def dong(event):
     raw = (event.pattern_match.group(1) or "").strip()
-    usage = "**❌ Use:** `.Dong 900k Ali Reza Sara` or one `Name Paid` per line after `.Dong`"
+    usage = "**❌ Use:** `.Dong 900k Ali Reza Sara` Or One `Name Paid` Per Line After `.Dong`"
     if "\n" in event.text:
         paid = {}
         for line in raw.splitlines():
@@ -352,7 +352,7 @@ async def dong(event):
         lines = ["🧾 **Dong**", "", f"💵 Total: `{money(total)}` · 👥 `{len(paid)}`",
                  f"➗ Share: `{money(total // len(paid))}`", ""]
         result = transfers(paid)
-        lines += [f"➡️ **{a}** pays **{b}**: `{money(v)}`" for a, b, v in result] or ["✅ Everyone is even."]
+        lines += [f"➡️ **{a}** Pays **{b}**: `{money(v)}`" for a, b, v in result] or ["✅ Everyone Is Even."]
     else:
         words = raw.split()
         total = amount_of(words[0]) if words else None

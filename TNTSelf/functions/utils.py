@@ -129,7 +129,7 @@ def chunks(elements: List[Any], size: int) -> Generator[List[Any], None, None]:
 
 def chunker(elements: List[Any], sizes: List[int]) -> List[List[Any]]:
     if not sizes or any(int(size) <= 0 for size in sizes):
-        raise ValueError("sizes must contain positive integers")
+        raise ValueError("Sizes Must Contain Positive Integers")
     result, index, offset = [], 0, 0
     while offset < len(elements):
         size = int(sizes[index % len(sizes)])

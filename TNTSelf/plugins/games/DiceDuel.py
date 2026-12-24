@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMDice": {
             "Help": "To Play Dice Duel",
-            "Note": "Before starting the host sets the number of dice, dice sides and rounds (best of). Each round both players roll; the higher total wins the round and a tie is rolled again. First to win the majority of rounds wins."
+            "Note": "Before Starting The Host Sets The Number Of Dice, Dice Sides And Rounds (Best Of). Each Round Both Players Roll; The Higher Total Wins The Round And A Tie Is Rolled Again. First To Win The Majority Of Rounds Wins."
         }
     }
 }

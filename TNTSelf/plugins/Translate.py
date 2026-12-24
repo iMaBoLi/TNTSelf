@@ -6,14 +6,14 @@ from TNTSelf import client
 
 __NAME__ = "Translate"
 __INFO__ = {
-    "Help": "Translate texts between 100+ languages (no key needed): replied messages, typed texts, several languages at once, language detection and round-trip check.",
+    "Help": "Translate Texts Between 100+ Languages (No Key Needed): Replied Messages, Typed Texts, Several Languages At Once, Language Detection And Round-trip Check.",
     "Commands": {
-        "{CMD}TR <Lang> [Text]": {"Help": "Translate the replied message (or the typed text) into a language code/name, e.g. TR fa  |  TR persian Hello. Use `en>fa` to force the source language."},
-        "{CMD}TR <Lang1,Lang2,...> [Text]": {"Help": "Translate into several languages at once, e.g. TR fa,ar,tr"},
-        "{CMD}TRDetect [Text]": {"Help": "Detect the language of the replied / typed text."},
-        "{CMD}TRBack <Lang> [Text]": {"Help": "Translate and translate back to the original language (quality check)."},
-        "{CMD}TRSend <Lang> [Text]": {"Help": "Translate and send the result as a NEW message (the replied message stays untouched)."},
-        "{CMD}TRLangs [Search]": {"Help": "Send the complete supported language list, or search in it."},
+        "{CMD}TR <Lang> [Text]": {"Help": "Translate The Replied Message (Or The Typed Text) Into A Language Code/Name, e.g. TR Fa  |  TR Persian Hello. Use `en>fa` To Force The Source Language."},
+        "{CMD}TR <Lang1,Lang2,...> [Text]": {"Help": "Translate Into Several Languages At Once, e.g. TR Fa,Ar,Tr"},
+        "{CMD}TRDetect [Text]": {"Help": "Detect The Language Of The Replied / Typed Text."},
+        "{CMD}TRBack <Lang> [Text]": {"Help": "Translate And Translate Back To The Original Language (Quality Check)."},
+        "{CMD}TRSend <Lang> [Text]": {"Help": "Translate And Send The Result As A NEW Message (The Replied Message Stays Untouched)."},
+        "{CMD}TRLangs [Search]": {"Help": "Send The Complete Supported Language List, Or Search In It."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -58,13 +58,13 @@ def _parse(arg):
 async def _run(event, arg, back=False, send=False):
     parsed = _parse(arg or "en")
     if not parsed:
-        return await event.edit("⚠️ **Unsupported language.** Use a code or name (see `TRLangs`).")
+        return await event.edit("⚠️ **Unsupported Language.** Use A Code Or Name (See `TRLangs`).")
     source, targets, rest = parsed
     text = await _source_text(event, rest)
     if not text:
-        return await event.edit("⚠️ **Reply to a text message or type the text after the language.**")
+        return await event.edit("⚠️ **Reply To A Text Message Or Type The Text After The Language.**")
     if len(text) > MAX_LEN:
-        return await event.edit("⚠️ **Text is too long.**")
+        return await event.edit("⚠️ **Text Is Too Long.**")
     await event.edit(client.STRINGS["wait"])
     lines, detected = [], None
     try:
@@ -77,7 +77,7 @@ async def _run(event, arg, back=False, send=False):
                 row += f"\n\n🔁 **Back → {_name(det)}**\n{again}"
             lines.append(row)
     except Exception as exc:
-        return await event.edit("❌ **Translation failed:** `" + str(exc)[:180] + "`")
+        return await event.edit("❌ **Translation Failed:** `" + str(exc)[:180] + "`")
     head = f"🔎 **{_name(detected)}**" + (" → " + ", ".join(f"`{c}`" for c in targets)) + "\n\n" if len(targets) > 1 or back else ""
     result = (head + "\n\n".join(lines))[:4000]
     if send and event.reply_message:
@@ -105,13 +105,13 @@ async def translate_send(event):
 async def translate_detect(event):
     text = await _source_text(event, event.pattern_match.group(1))
     if not text:
-        return await event.edit("⚠️ **Reply to a text message or type a text.**")
+        return await event.edit("⚠️ **Reply To A Text Message Or Type A Text.**")
     await event.edit(client.STRINGS["wait"])
     try:
         code = await client.functions.tr_detect(text)
     except Exception as exc:
-        return await event.edit("❌ **Detection failed:** `" + str(exc)[:180] + "`")
-    await event.edit(f"🔎 **Detected language:** {_name(code)} (`{code}`)")
+        return await event.edit("❌ **Detection Failed:** `" + str(exc)[:180] + "`")
+    await event.edit(f"🔎 **Detected Language:** {_name(code)} (`{code}`)")
 
 
 @client.Command(command=r"TRLangs(?:\s+(.+))?")
@@ -120,7 +120,7 @@ async def translate_languages(event):
     query = (event.pattern_match.group(1) or "").strip().lower()
     items = sorted((k, v) for k, v in langs.items() if not query or query in k.lower() or query in str(v).lower())
     if not items:
-        return await event.edit("⚠️ **No language matched.**")
+        return await event.edit("⚠️ **No Language Matched.**")
     if query:
         return await event.edit("📚 **Languages:**\n\n" + "\n".join(f"`{k}` — {v.title()}" for k, v in items[:60]))
     path = None
@@ -128,7 +128,7 @@ async def translate_languages(event):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as stream:
             stream.write("\n".join(f"{v.title()} -> {k}" for k, v in items))
             path = stream.name
-        await event.client.send_file(event.chat_id, path, caption="📚 Supported languages")
+        await event.client.send_file(event.chat_id, path, caption="**֍ 📚 Supported Languages**")
         await event.delete()
     finally:
         if path and os.path.isfile(path):

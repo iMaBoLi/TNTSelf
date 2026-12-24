@@ -59,12 +59,12 @@ def parse_positive_minutes(value: Any) -> int:
     raw = str(value or "").strip().replace(",", "").replace(" ", "")
     match = re.fullmatch(r"(\d+)(?:\*(\d+))?", raw)
     if not match:
-        raise ValueError("Enter minutes as a positive integer or multiplication, e.g. 1440*5.")
+        raise ValueError("Enter Minutes As A Positive Integer Or Multiplication, e.g. 1440*5.")
     left = int(match.group(1))
     right = int(match.group(2) or 1)
     result = left * right
     if left < 1 or right < 1 or result < 1:
-        raise ValueError("The result must be greater than zero.")
+        raise ValueError("The Result Must Be Greater Than Zero.")
     return result
 
 
@@ -140,7 +140,7 @@ def access_block_reason(user_id: int) -> str | None:
         return None
     if is_banned(user_id):
         reason = banned_users().get(str(user_id), {}).get("reason") or ""
-        return "🚫 **You have been banned from this bot.**" + (f"\n\nReason: {reason}" if reason else "")
+        return "🚫 **You Have Been Banned From This Bot.**" + (f"\n\nReason: {reason}" if reason else "")
     settings = bot_settings()
     if settings["maintenance"]:
         return settings["maintenance_text"]

@@ -19,9 +19,9 @@ class CloudflareImage(aihub.ImageService):
 
 
 CloudflareImage(
-    __name__, "CFImg", "AI Cloudflare Image", "ساخت عکس با Workers AI. کلید آن با .CF مشترک است.",
+    __name__, "CFImg", "AI Cloudflare Image", "Image Generation With Workers AI. It Shares The Key With .CF.",
     key_url="https://dash.cloudflare.com/?to=/:account/ai/workers-ai", key_steps=KEY_STEPS,
     key_parts=("AccountID", "Token"), key_db="AI_KEY_CF",
-    limits="روزی ۱۰ هزار Neuron رایگان (مشترک با .CF). بعضی مدل‌ها ورودی عکس لازم دارند و کار نمی‌کنند.",
+    limits="10,000 Free Neurons Per Day (Shared With .CF). Some Models Need An Input Image And Do Not Work.",
     prefer=("flux-1-schnell", "flux"),
 ).register()

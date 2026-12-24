@@ -22,19 +22,19 @@ from TNTSelf.functions import httpclient
 
 __NAME__ = "Music"
 __INFO__ = {
-    "Help": "Search music and artists, see song info and lyrics, download tagged MP3 files.",
+    "Help": "Search Music And Artists, See Song Info And Lyrics, Download Tagged MP3 Files.",
     "Commands": {
-        "{CMD}Music <text>": {"Help": "Search songs and browse them with buttons."},
-        "{CMD}MArtist <name>": {"Help": "Artist profile: top songs, albums and similar artists."},
-        "{CMD}MAlbum <name>": {"Help": "Search albums and download a whole album."},
-        "{CMD}MInfo [text]": {"Help": "Full song information (or reply to a music).", "Reply": ["Music"]},
-        "{CMD}MLyrics [text]": {"Help": "Lyrics of a song (or reply to a music).", "Reply": ["Music"]},
-        "{CMD}MDown <text or Deezer link>": {"Help": "Download the best matching song with cover and tags."},
-        "{CMD}MPreview <text>": {"Help": "Send a 30 second preview of a song."},
-        "{CMD}MTop": {"Help": "World top songs chart."},
-        "{CMD}MFav": {"Help": "Your favourite songs."},
-        "{CMD}MHistory": {"Help": "Your last downloads."},
-        "{CMD}MQuality <128|192|320>": {"Help": "MP3 bitrate for downloads."},
+        "{CMD}Music <text>": {"Help": "Search Songs And Browse Them With Buttons."},
+        "{CMD}MArtist <name>": {"Help": "Artist Profile: Top Songs, Albums And Similar Artists."},
+        "{CMD}MAlbum <name>": {"Help": "Search Albums And Download A Whole Album."},
+        "{CMD}MInfo [text]": {"Help": "Full Song Information (Or Reply To A Music).", "Reply": ["Music"]},
+        "{CMD}MLyrics [text]": {"Help": "Lyrics Of A Song (Or Reply To A Music).", "Reply": ["Music"]},
+        "{CMD}MDown <text or Deezer link>": {"Help": "Download The Best Matching Song With Cover And Tags."},
+        "{CMD}MPreview <text>": {"Help": "Send A 30 Second Preview Of A Song."},
+        "{CMD}MTop": {"Help": "World Top Songs Chart."},
+        "{CMD}MFav": {"Help": "Your Favourite Songs."},
+        "{CMD}MHistory": {"Help": "Your Last Downloads."},
+        "{CMD}MQuality <128|192|320>": {"Help": "MP3 Bitrate For Downloads."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -54,10 +54,10 @@ class MusicError(Exception):
 async def _json(url, params=None):
     response = await httpclient.aget(url, params=params, timeout=(10, 30))
     if response.status_code != 200:
-        raise MusicError(f"The music service answered {response.status_code}. Try again.")
+        raise MusicError(f"The Music Service Answered {response.status_code}. Try Again.")
     data = response.json()
     if isinstance(data, dict) and data.get("error"):
-        raise MusicError("Not found on the music service.")
+        raise MusicError("Not Found On The Music Service.")
     return data
 
 
@@ -79,7 +79,7 @@ async def _first_track(query):
         return await _track(link.group(1))
     found = await _list("/search", q=query, limit=1)
     if not found:
-        raise MusicError(f"Nothing found for `{query[:80]}`.")
+        raise MusicError(f"Nothing Found For `{query[:80]}`.")
     return await _track(found[0]["id"])
 
 
@@ -128,9 +128,9 @@ def _track_card(track):
     if track.get("isrc"):
         lines.append(f"🆔 ISRC: `{track['isrc']}`")
     if track.get("explicit_lyrics"):
-        lines.append("🔞 Explicit lyrics")
+        lines.append("🔞 Explicit Lyrics")
     if track.get("link"):
-        lines.append(f"\n[Open on Deezer]({track['link']})")
+        lines.append(f"\n[Open On Deezer]({track['link']})")
     cover = _cover(track)
     # An invisible link makes Telegram show the cover art above the text.
     return (f"[\u200b]({cover})" if cover else "") + "\n".join(lines)
@@ -159,7 +159,7 @@ def _search_audio(query, duration):
         fallback = fallback or url
     if fallback:
         return fallback
-    raise MusicError("No downloadable source was found for this song.")
+    raise MusicError("No Downloadable Source Was Found For This Song.")
 
 
 def _fetch_audio(url, base, quality):
@@ -202,7 +202,7 @@ async def _download(app, chat, track, reply_to=None):
             await asyncio.to_thread(_fetch_audio, url, base, quality)
         path = base + ".mp3"
         if not os.path.exists(path):
-            raise MusicError("The download did not produce an audio file.")
+            raise MusicError("The Download Did Not Produce An Audio File.")
         cover = None
         if _cover(track):
             try:
@@ -228,7 +228,7 @@ async def _download(app, chat, track, reply_to=None):
 
 async def _preview(app, chat, track):
     if not track.get("preview"):
-        raise MusicError("This song has no preview.")
+        raise MusicError("This Song Has No Preview.")
     folder = os.path.join(app.PATH, "music", secrets.token_hex(5))
     try:
         path = await client.functions.download_file(track["preview"], os.path.join(folder, "preview.mp3"))
@@ -309,10 +309,10 @@ def view_track(o, token, track):
 async def view_artist(o, token, artist_id):
     artist, top = await asyncio.gather(_deezer(f"/artist/{artist_id}"), _list(f"/artist/{artist_id}/top", limit=5))
     lines = [f"**👤 {artist['name']}**", "",
-             f"❤️ Fans: `{artist.get('nb_fan', 0):,}`", f"💿 Albums: `{artist.get('nb_album', 0)}`", "", "**Top songs**"]
+             f"❤️ Fans: `{artist.get('nb_fan', 0):,}`", f"💿 Albums: `{artist.get('nb_album', 0)}`", "", "**Top Songs**"]
     lines += [f"{n}. {t['title']}" for n, t in enumerate(top, 1)]
     if artist.get("link"):
-        lines.append(f"\n[Open on Deezer]({artist['link']})")
+        lines.append(f"\n[Open On Deezer]({artist['link']})")
     picture = artist.get("picture_xl")
     rows = [
         [_btn(o, "🔥 Top songs", "top", token, artist_id), _btn(o, "💿 Albums", "albs", token, artist_id)],
@@ -349,25 +349,25 @@ async def music_callback(event):
     owner, action = int(event.data_match.group(1)), str(event.data_match.group(2))
     token, value = event.data_match.group(3), event.data_match.group(4)
     if action == "close":
-        return await event.edit("Music panel closed.")
+        return await event.edit("**֍ Music Panel Closed.**")
     state = _STATE.get(str(token))
     if not state or value is None:
-        return await event.answer("This search expired. Run the command again.", alert=True)
+        return await event.answer("This Search Expired. Run The Command Again.", alert=True)
     token, value, app, chat = str(token), int(value), event.user, state["chat"]
     try:
         if action == "down":
-            await event.answer("Downloading, this can take a minute…")
+            await event.answer("Downloading, This Can Take A Minute…")
             return await _download(app, chat, await _track(value))
         if action == "prev":
-            await event.answer("Sending preview…")
+            await event.answer("Sending Preview…")
             return await _preview(app, chat, await _track(value))
         if action == "fav":
             track = await _track(value)
             _push(app, "MUSIC_FAVS", {"id": value, "name": f"{track['artist']['name']} - {track['title']}"})
-            return await event.answer("Added to favourites")
+            return await event.answer("Added To Favourites")
         if action == "all":
             tracks = await _list(f"/album/{value}/tracks", limit=30)
-            await event.answer(f"Downloading {len(tracks)} songs, one by one…", alert=True)
+            await event.answer(f"Downloading {len(tracks)} Songs, One By One…", alert=True)
             failed = 0
             for item in tracks:
                 try:
@@ -375,7 +375,7 @@ async def music_callback(event):
                 except Exception:
                     failed += 1
                     client.LOGS.warning("Album track download failed", exc_info=True)
-            return await app.send_message(chat, f"Album finished: {len(tracks) - failed} sent, {failed} failed.")
+            return await app.send_message(chat, f"**֍ Album Finished: {len(tracks) - failed} sent, {failed} Failed.**")
         await event.answer()
         if action == "list":
             text, rows = view_list(owner, token, value)
@@ -414,7 +414,7 @@ async def music_callback(event):
         await app.send_message(chat, f"⚠️ {error}")
     except Exception as error:
         client.LOGS.exception("Music action failed")
-        await app.send_message(chat, f"⚠️ Music error: {type(error).__name__}: {str(error)[:200]}")
+        await app.send_message(chat, f"⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}")
 
 
 @client.Inline(pattern=r"^MU:(list|art):([0-9a-f]+)$")
@@ -422,7 +422,7 @@ async def music_inline(event):
     mode, token = event.pattern_match.group(1), str(event.pattern_match.group(2))
     state = _STATE.get(token)
     if not state:
-        return await event.answer([event.builder.article("Expired", text="This search expired.")], cache_time=0)
+        return await event.answer([event.builder.article("Expired", text="**֍ This Search Expired.**")], cache_time=0)
     if mode == "art":
         text, rows = await view_artist(event.sender_id, token, state["items"][0]["id"])
     else:
@@ -433,7 +433,7 @@ async def music_inline(event):
 # ------------------------------------------------------------------ commands
 async def _open(event, kind, title, items, mode="list"):
     if not items:
-        raise MusicError("Nothing found.")
+        raise MusicError("Nothing Found.")
     token = _new_state(event.chat_id, kind, title, items)
     try:
         result = await event.client.inline_query(client.bot.me.username, f"MU:{mode}:{token}")
@@ -443,7 +443,7 @@ async def _open(event, kind, title, items, mode="list"):
         client.LOGS.warning("Music inline panel failed", exc_info=True)
         lines = [f"**{title}**", ""]
         lines += [f"• [{i.get('title') or i.get('name')}]({i.get('link', '')})" for i in items[:10]]
-        lines.append(f"\nDownload with `{client.CMD}MDown <name or link>`")
+        lines.append(f"\nDownload With `{client.CMD}MDown <name or link>`")
         await event.edit("\n".join(lines), link_preview=False)
 
 
@@ -456,7 +456,7 @@ async def _run(event, work):
         await event.edit(f"⚠️ {error}")
     except Exception as error:
         client.LOGS.exception("Music command failed")
-        await event.edit(f"⚠️ Music error: {type(error).__name__}: {str(error)[:200]}")
+        await event.edit(f"⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}")
 
 
 async def _query_from(event):
@@ -471,7 +471,7 @@ async def _query_from(event):
         name = name or os.path.splitext(audio.file_name or "")[0]
         if name:
             return name
-    raise MusicError("Write a song name, or reply to a music that has a title.")
+    raise MusicError("Write A Song Name, Or Reply To A Music That Has A Title.")
 
 
 @client.Command(command=r"Music(?:\s+(.+))?")
@@ -520,7 +520,7 @@ async def music_lyrics(event):
         track = await _first_track(query)
         found = await _lyrics(track["artist"]["name"], track["title"], track.get("duration"))
         if not found:
-            raise MusicError("No lyrics found for this song.")
+            raise MusicError("No Lyrics Found For This Song.")
         text = f"**📝 {track['title']}** — {track['artist']['name']}\n\n{found['plainLyrics']}"
         await event.edit(text[:4000])
         for start in range(4000, len(text), 4000):
@@ -550,7 +550,7 @@ async def music_preview(event):
 async def _show_saved(event, key, title):
     items = _saved(event.client, key)
     if not items:
-        return await event.edit(f"{title}: nothing yet.")
+        return await event.edit(f"{title}: Nothing Yet.")
     lines = [f"**{title}**", ""]
     lines += [f"{n}. {e['name']}\n   `{client.CMD}MDown https://www.deezer.com/track/{e['id']}`" for n, e in enumerate(items[:20], 1)]
     await event.edit("\n".join(lines)[:4000], link_preview=False)
@@ -569,4 +569,4 @@ async def music_history(event):
 @client.Command(command=r"MQuality\s+(128|192|320)")
 async def music_quality(event):
     event.client.DB.set_key("MUSIC_QUALITY", int(event.pattern_match.group(1)))
-    await event.edit(f"Download quality is now **{event.pattern_match.group(1)} kbps**.")
+    await event.edit(f"Download Quality Is Now **{event.pattern_match.group(1)} kbps**.")

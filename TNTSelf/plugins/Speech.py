@@ -11,36 +11,36 @@ from TNTSelf import client
 
 __NAME__ = "Speech"
 __INFO__ = {
-    "Help": "Free text to speech (300+ neural voices, 70+ languages). No API key needed. Speech to text moved to the ToText plugin.",
+    "Help": "Free Text To Speech (300+ Neural Voices, 70+ Languages). No API Key Needed. Speech To Text Moved To The ToText Plugin.",
     "Commands": {
         "{CMD}TTS <Text> [Options]": {
-            "Help": "Convert text (or the replied text) to a voice message. Language is auto-detected unless set.",
+            "Help": "Convert Text (Or The Replied Text) To A Voice Message. Language Is Auto-detected Unless Set.",
             "Input": {
-                "<Text>": "Text to speak",
-                "[Options]": "lang=fa voice=Farid male female rate=+20 pitch=-5 vol=+10 mp3 file (options go before the text)",
+                "<Text>": "Text To Speak",
+                "[Options]": "Lang=Fa Voice=Farid Male Female Rate=+20 Pitch=-5 Vol=+10 Mp3 File (Options Go Before The Text)",
             },
             "Reply": ["Text"],
         },
-        "{CMD}TTSVoices [Lang/Name]": {"Help": "List the available voices, e.g. TTSVoices fa"},
+        "{CMD}TTSVoices [Lang/Name]": {"Help": "List The Available Voices, e.g. TTSVoices Fa"},
         "{CMD}TTSSet <Key> <Value>": {
-            "Help": "Set defaults. Keys: voice (auto or name), gender (female|male), rate (-50..100), pitch (-50..50), volume (-50..50), format (voice|mp3).",
+            "Help": "Set Defaults. Keys: Voice (Auto Or Name), Gender (Female|Male), Rate (-50..100), Pitch (-50..50), Volume (-50..50), Format (Voice|Mp3).",
         },
-        "{CMD}TTSInfo": {"Help": "Show the text to speech and speech to text defaults."},
-        "{CMD}TTSReset": {"Help": "Reset the text to speech defaults."},
+        "{CMD}TTSInfo": {"Help": "Show The Text To Speech And Speech To Text Defaults."},
+        "{CMD}TTSReset": {"Help": "Reset The Text To Speech Defaults."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "tts_wait": "**{STR} Generating the voice ...**",
+    "tts_wait": "**{STR} Generating The Voice ...**",
     "tts_done": "**{STR} Voice:** ( `{}` )",
-    "tts_empty": "**{STR} Send a text or reply to a text message.** e.g. `TTS lang=en Hello world`",
-    "tts_toolong": "**{STR} The text is too long (max {} characters).**",
-    "tts_novoice": "**{STR} No voice was found for** ( `{}` )**. Send** `TTSVoices` **to see the list.**",
-    "tts_error": "**{STR} The voice could not be generated:**\n\n`{}`",
-    "set": "**{STR} Speech default** `{}` **=** `{}`",
-    "badset": "**{STR} Invalid key/value.** Send `TTSInfo` to see the options.",
-    "reset": "**{STR} Speech defaults were reset.**",
+    "tts_empty": "**{STR} Send A Text Or Reply To A Text Message.** e.g. `TTS lang=en Hello world`",
+    "tts_toolong": "**{STR} The Text Is Too Long (Max {} Characters).**",
+    "tts_novoice": "**{STR} No Voice Was Found For** ( `{}` )**. Send** `TTSVoices` **To See The List.**",
+    "tts_error": "**{STR} The Voice Could Not Be Generated:**\n\n`{}`",
+    "set": "**{STR} Speech Default** `{}` **=** `{}`",
+    "badset": "**{STR} Invalid Key/Value.** Send `TTSInfo` To See The Options.",
+    "reset": "**{STR} Speech Defaults Were Reset.**",
 }
 
 MAX_TEXT = 6000
@@ -191,7 +191,7 @@ def _parse_tts(text, defaults):
 async def _ffmpeg(*args):
     exe = shutil.which("ffmpeg")
     if not exe:
-        raise RuntimeError("ffmpeg is not installed")
+        raise RuntimeError("ffmpeg Is Not Installed")
     proc = await asyncio.create_subprocess_exec(exe, "-y", "-loglevel", "error", *args,
                                                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
     _, err = await proc.communicate()
@@ -234,7 +234,7 @@ async def do_tts(event, raw):
                                         volume=f"{opts['volume']:+d}%")
             await asyncio.wait_for(comm.save(mp3), 90)
         if not os.path.exists(mp3) or os.path.getsize(mp3) < 200:
-            raise RuntimeError("The service returned no audio.")
+            raise RuntimeError("The Service Returned No Audio.")
         caption = client.getstrings(STRINGS)["tts_done"].format(voice)
         kwargs = {"reply_to": event.reply_message.id} if event.reply_message else {}
         send_path, as_voice = mp3, False
@@ -270,13 +270,13 @@ async def ttsvoices(event):
             code = item["Locale"].split("-")[0]
             langs[code] = langs.get(code, 0) + 1
         line = "  ".join(f"`{k}`({v})" for k, v in sorted(langs.items()))
-        return await event.edit(f"**{len(voices)} voices, {len(langs)} languages:**\n\n{line}\n\n**Example:** `TTSVoices fa`")
+        return await event.edit(f"**{len(voices)} voices, {len(langs)} Languages:**\n\n{line}\n\n**Example:** `TTSVoices fa`")
     found = [v for v in voices if query in v["ShortName"].lower() or query in v["Locale"].lower() or query == v["Gender"].lower()]
     if not found:
         return await event.edit(client.getstrings(STRINGS)["tts_novoice"].format(query))
     lines = [f"`{v['ShortName']}` ({v['Gender'][0]})" for v in found[:60]]
     more = f"\n\n+{len(found) - 60} more, narrow the search." if len(found) > 60 else ""
-    await event.edit(f"**{len(found)} voices for** `{query}`**:**\n\n" + "\n".join(lines) + more + "\n\n**Use:** `TTS voice=<name> text`")
+    await event.edit(f"**{len(found)} Voices For** `{query}`**:**\n\n" + "\n".join(lines) + more + "\n\n**Use:** `TTS voice=<name> text`")
 
 
 @client.Command(command=r"TTSSet (\w+) (\S+)")
@@ -309,9 +309,9 @@ async def ttsset(event):
 @client.Command(command="TTSInfo")
 async def ttsinfo(event):
     d = _defaults(event.client.DB)
-    lines = ["**Text to speech defaults**\n"] + [f"- **{k}:** `{v}`" for k, v in d.items()]
-    lines.append("\n**TTS options:** `lang=fa` `voice=Farid` `male` `female` `rate=+20` `pitch=-5` `vol=+10` `mp3` `file`")
-    lines.append("**Examples:** `TTS سلام دنیا`  `TTS lang=en voice=Guy rate=+10 Hello`")
+    lines = ["**Text To Speech Defaults**\n"] + [f"- **{k}:** `{v}`" for k, v in d.items()]
+    lines.append("\n**TTS Options:** `lang=fa` `voice=Farid` `male` `female` `rate=+20` `pitch=-5` `vol=+10` `mp3` `file`")
+    lines.append("**Examples:** `TTS Hello World`  `TTS lang=en voice=Guy rate=+10 Hello`")
     await event.edit("\n".join(lines))
 
 

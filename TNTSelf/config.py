@@ -12,9 +12,9 @@ def _json_env(name, default):
     try:
         value = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise RuntimeError(f"{name} must contain valid JSON") from exc
+        raise RuntimeError(f"{name} Must Contain Valid JSON") from exc
     if not isinstance(value, dict):
-        raise RuntimeError(f"{name} must be a JSON object")
+        raise RuntimeError(f"{name} Must Be A JSON Object")
     return value
 
 
@@ -34,7 +34,7 @@ def _int_env(name, default):
     try:
         return int(raw)
     except ValueError as exc:
-        raise RuntimeError(f"{name} must be an integer") from exc
+        raise RuntimeError(f"{name} Must Be An Integer") from exc
 
 
 APIID = _int_env("API_ID", 0)
@@ -47,7 +47,7 @@ def validate():
     if not (BOT_TOKEN or BOT_SESSION):
         missing.append("BOT_TOKEN (or BOT_SESSION)")
     if missing:
-        raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
+        raise RuntimeError("Missing Required Environment Variables: " + ", ".join(missing))
 
 
 def _int_list(value, default):
@@ -56,7 +56,7 @@ def _int_list(value, default):
     try:
         return [int(item.strip()) for item in value.split(",") if item.strip()]
     except ValueError as exc:
-        raise RuntimeError("ADMINS must be comma-separated integers") from exc
+        raise RuntimeError("ADMINS Must Be Comma-separated Integers") from exc
 
 
 ADMINS = _int_list(os.getenv("ADMINS"), [7674936166, 7784093730, 6565468407])

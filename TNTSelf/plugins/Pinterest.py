@@ -26,7 +26,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notsearch": "**{STR} The Pinterest Images For Query** ( `{}` ) **Is Not Founded!**",
     "downloading": "**{STR} Downloading Pinterest Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
-    "caption": "**{STR} The Pinterest Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
+    "caption": "**{STR} The Pinterest Images For Query** ( `{}` ) **Downloaded And Sent Successfully!**",
 }
 
 def search_pinterest(query):

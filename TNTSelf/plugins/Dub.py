@@ -10,36 +10,36 @@ from TNTSelf.plugins import Speech
 
 __NAME__ = "Dub"
 __INFO__ = {
-    "Help": "Dub a video, music or voice message into another language for free: speech is recognised, translated and spoken again with a neural voice, matched to the original timing.",
+    "Help": "Dub A Video, Music Or Voice Message Into Another Language For Free: Speech Is Recognised, Translated And Spoken Again With A Neural Voice, Matched To The Original Timing.",
     "Commands": {
         "{CMD}Dub <Lang> [Options]": {
-            "Help": "Dub the replied video / music / voice into the target language (en fa ar tr ru de fr es ja ko zh ... or a language name).",
+            "Help": "Dub The Replied Video / Music / Voice Into The Target Language (En Fa Ar Tr Ru De Fr Es Ja Ko Zh ... Or A Language Name).",
             "Input": {
-                "<Lang>": "Language to dub into",
-                "[Options]": "from=xx or xx> (spoken language, default: ToTextLang)  voice=Name  male | female  mix (keep the original sound quietly)  file (send as a document)",
+                "<Lang>": "Language To Dub Into",
+                "[Options]": "From=Xx Or Xx> (Spoken Language, Default: ToTextLang)  Voice=Name  Male | Female  Mix (Keep The Original Sound Quietly)  File (Send As A Document)",
             },
             "Reply": ["Music", "Voice", "Video"],
         },
-        "{CMD}DubLang <Lang>": {"Help": "Set the default language to dub into."},
+        "{CMD}DubLang <Lang>": {"Help": "Set The Default Language To Dub Into."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "recognizing": "**{STR} Dub 1/4: recognizing speech** ( `{}` ) **...** `{}/{}`",
-    "translating": "**{STR} Dub 2/4: translating to** ( `{}` ) **...**",
-    "speaking": "**{STR} Dub 3/4: speaking with** ( `{}` ) **...** `{}/{}`",
-    "mixing": "**{STR} Dub 4/4: mixing the new voice ...**",
-    "done": "**{STR} Dubbed into** ( `{}` ) **with** ( `{}` )",
-    "none": "**{STR} No speech was recognized.** Set the spoken language, e.g. `Dub en from=fa`.",
-    "novoice": "**{STR} No voice was found for** ( `{}` ). Send `TTSVoices` to see the list.",
-    "error": "**{STR} The dubbing is not completed:**\n\n`{}`",
-    "bad": "**{STR} Unknown language** ( `{}` ). Send `TRLangs` to see the list.",
-    "usage": "**{STR} Send the target language,** e.g. `Dub en` **or** `Dub fa from=en`.",
-    "toolong": "**{STR} The media is too long for dubbing (max {} minutes).**",
-    "toomany": "**{STR} Too many speech segments for one dub (max {}).** Use a shorter media.",
-    "toolarge": "**{STR} The file is too large (max {}MB).**",
-    "set": "**{STR} Default dub language:** ( `{}` )",
+    "recognizing": "**{STR} Dub 1/4: Recognizing Speech** ( `{}` ) **...** `{}/{}`",
+    "translating": "**{STR} Dub 2/4: Translating To** ( `{}` ) **...**",
+    "speaking": "**{STR} Dub 3/4: Speaking With** ( `{}` ) **...** `{}/{}`",
+    "mixing": "**{STR} Dub 4/4: Mixing The New Voice ...**",
+    "done": "**{STR} Dubbed Into** ( `{}` ) **With** ( `{}` )",
+    "none": "**{STR} No Speech Was Recognized.** Set The Spoken Language, e.g. `Dub en from=fa`.",
+    "novoice": "**{STR} No Voice Was Found For** ( `{}` ). Send `TTSVoices` To See The List.",
+    "error": "**{STR} The Dubbing Is Not Completed:**\n\n`{}`",
+    "bad": "**{STR} Unknown Language** ( `{}` ). Send `TRLangs` To See The List.",
+    "usage": "**{STR} Send The Target Language,** e.g. `Dub en` **Or** `Dub fa from=en`.",
+    "toolong": "**{STR} The Media Is Too Long For Dubbing (Max {} Minutes).**",
+    "toomany": "**{STR} Too Many Speech Segments For One Dub (Max {}).** Use A Shorter Media.",
+    "toolarge": "**{STR} The File Is Too Large (Max {}MB).**",
+    "set": "**{STR} Default Dub Language:** ( `{}` )",
 }
 MAX_SECONDS = 900
 MAX_SEGMENTS = 250
@@ -87,11 +87,11 @@ async def _speak(text, voice, path):
                 await asyncio.wait_for(edge_tts.Communicate(text, voice).save(path), 60)
             if os.path.exists(path) and os.path.getsize(path) > 200:
                 return
-            raise RuntimeError("The voice service returned no audio.")
+            raise RuntimeError("The Voice Service Returned No Audio.")
         except Exception as exc:
             last = exc
             await asyncio.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(f"Voice generation failed: {str(last)[:150]}")
+    raise RuntimeError(f"Voice Generation Failed: {str(last)[:150]}")
 
 
 def build_filter(items, mix):
@@ -141,7 +141,7 @@ async def run_dub(event, raw):
         files.append(media)
         info = await st.probe(media)
         if not info["has_audio"]:
-            raise RuntimeError("The media has no audio track.")
+            raise RuntimeError("The Media Has No Audio Track.")
         if info["duration"] > MAX_SECONDS:
             return await event.edit(S["toolong"].format(MAX_SECONDS // 60))
         async with st.HEAVY:
@@ -210,7 +210,7 @@ async def run_dub(event, raw):
                 args += ["-map", "[out]", "-c:a", "libmp3lame", "-q:a", "3"]
             await st.ffmpeg(*args, out, timeout=3600)
             if not os.path.isfile(out) or os.path.getsize(out) < 500:
-                raise RuntimeError("ffmpeg produced an empty file")
+                raise RuntimeError("ffmpeg Produced An Empty File")
         caption = S["done"].format(target, voice)
         await event.client.send_file(event.chat_id, out, caption=caption, reply_to=event.reply_message.id,
                                      supports_streaming=(ext == "mp4"), voice_note=(ext == "ogg" and not opts["file"]),

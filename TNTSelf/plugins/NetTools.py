@@ -79,7 +79,7 @@ async def ipinfo(event):
     raw = event.pattern_match.group(1)
     target = clean_host(raw) if raw else ""
     if raw and not target:
-        return await event.edit("❌ Invalid IP or domain.", parse_mode="")
+        return await event.edit("❌ Invalid IP Or Domain.", parse_mode="")
     await event.edit(client.STRINGS["wait"])
     try:
         if target and not re.match(r"^[\d.:a-fA-F]+$", target):
@@ -93,11 +93,11 @@ async def ipinfo(event):
                  f"📍 Location: {data.get('latitude')}, {data.get('longitude')}",
                  f"🏢 Provider: {conn.get('isp') or conn.get('org') or '?'}",
                  f"🔢 ASN: {conn.get('asn', '?')}",
-                 f"🕒 Time zone: {zone.get('id', '?')} ( UTC{zone.get('utc', '')} )",
+                 f"🕒 Time Zone: {zone.get('id', '?')} ( UTC{zone.get('utc', '')} )",
                  f"📮 Type: {data.get('type', '?')}"]
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ Lookup failed: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ Lookup Failed: " + str(exc)[:150], parse_mode="")
 
 
 @client.Command(command=r"Dns (\S+)(?: (\S+))?", limitCmd=20)
@@ -110,23 +110,23 @@ async def dns(event):
     try:
         data = await asyncio.to_thread(fetch_dns, name, kind)
         if data.get("Status") == 3:
-            return await event.edit(f"❌ The domain {name} does not exist.", parse_mode="")
+            return await event.edit(f"❌ The Domain {name} Does Not Exist.", parse_mode="")
         answers = [a for a in data.get("Answer", []) if a.get("type") == DNS_TYPES[kind]] or data.get("Answer", [])
         if not answers:
-            return await event.edit(f"📭 No {kind} records for {name}.", parse_mode="")
+            return await event.edit(f"📭 No {kind} Records For {name}.", parse_mode="")
         lines = [f"🧭 DNS · {name} · {kind}", ""]
         for item in answers[:20]:
             lines.append(f"• {item.get('data')}  ( TTL {item.get('TTL')} )")
         await event.edit("\n".join(lines)[:4000], parse_mode="")
     except Exception as exc:
-        await event.edit("❌ DNS lookup failed: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ DNS Lookup Failed: " + str(exc)[:150], parse_mode="")
 
 
 @client.Command(command=r"SslInfo (\S+)", limitCmd=20)
 async def sslinfo(event):
     host = clean_host(event.pattern_match.group(1))
     if not host:
-        return await event.edit("❌ Invalid domain.", parse_mode="")
+        return await event.edit("❌ Invalid Domain.", parse_mode="")
     await event.edit(client.STRINGS["wait"])
     try:
         cert, version = await asyncio.to_thread(fetch_ssl, host)
@@ -140,11 +140,11 @@ async def sslinfo(event):
         lines = [f"🔒 SSL · {host}", "",
                  f"📛 Subject: {subject.get('commonName', '?')}",
                  f"🏛 Issuer: {issuer.get('organizationName', '?')} ( {issuer.get('commonName', '?')} )",
-                 f"📅 Valid from: {begin:%Y-%m-%d}", f"⏳ Expires: {end:%Y-%m-%d} ( {left} days left )",
+                 f"📅 Valid From: {begin:%Y-%m-%d}", f"⏳ Expires: {end:%Y-%m-%d} ( {left} Days Left )",
                  f"🔐 Protocol: {version}", f"🌍 Names: {', '.join(names)}"]
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ Could not read the certificate: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ Could Not Read The Certificate: " + str(exc)[:150], parse_mode="")
 
 
 @client.Command(command=r"Port (\S+) (\d{1,5})", limitCmd=20)
@@ -156,6 +156,6 @@ async def port(event):
     await event.edit(client.STRINGS["wait"])
     try:
         ms = await asyncio.to_thread(check_port, host, number)
-        await event.edit(f"🟢 {host}:{number} is open ( {ms} ms )", parse_mode="")
+        await event.edit(f"🟢 {host}:{number} Is Open ( {ms} ms )", parse_mode="")
     except Exception as exc:
-        await event.edit(f"🔴 {host}:{number} is closed or unreachable ( {str(exc)[:80]} )", parse_mode="")
+        await event.edit(f"🔴 {host}:{number} Is Closed Or Unreachable ( {str(exc)[:80]} )", parse_mode="")

@@ -28,28 +28,28 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Manage2"
 __INFO__ = {
-    "Help": "People Console: a cockpit for lists, tags, notes, timelines, bulk cleanup and audits.",
+    "Help": "People Console: A Cockpit For Lists, Tags, Notes, Timelines, Bulk Cleanup And Audits.",
     "Commands": {
-        "{CMD}Manage2": {"Help": "Open the People Console dashboard."},
+        "{CMD}Manage2": {"Help": "Open The People Console Dashboard."},
         "{CMD}Manage2 <id|@username>": {
-            "Help": "Open one person's dossier directly.",
-            "Input": {"<id|@username>": "User ID or username"},
+            "Help": "Open One Person's Dossier Directly.",
+            "Input": {"<id|@username>": "User ID Or Username"},
         },
         "{CMD}Manage2 tag <target> <tags>": {
-            "Help": "Set or change tags for a user, e.g. tag @user +vip -warn or tag 123 vip,warn.",
-            "Input": {"<target>": "Reply target, user ID or @username", "<tags>": "Tags, or +tag / -tag"},
+            "Help": "Set Or Change Tags For A User, e.g. Tag @user +Vip -warn Or Tag 123 Vip,Warn.",
+            "Input": {"<target>": "Reply Target, User ID Or @username", "<tags>": "Tags, Or +Tag / -tag"},
         },
         "{CMD}Manage2 find <query>": {
-            "Help": "Search people by ID, tag or note text.",
-            "Input": {"<query>": "Text to search for"},
+            "Help": "Search People By ID, Tag Or Note Text.",
+            "Input": {"<query>": "Text To Search For"},
         },
-        "{CMD}Manage2 audit": {"Help": "Show list conflicts, orphan notes and orphan tags."},
+        "{CMD}Manage2 audit": {"Help": "Show List Conflicts, Orphan Notes And Orphan Tags."},
         "{CMD}M2Tag [tags]": {
-            "Help": "Show or edit tags for a user (reply / ID / @username, or current private chat).",
-            "Getid": "Reply, user ID or @username. Use +tag / -tag to add or remove, '-' to clear.",
+            "Help": "Show Or Edit Tags For A User (Reply / ID / @username, Or Current Private Chat).",
+            "Getid": "Reply, User ID Or @username. Use +Tag / -tag To Add Or Remove, '-' To Clear.",
         },
-        "{CMD}M2Find <query>": {"Help": "Search people by ID, tag or note text."},
-        "{CMD}M2Audit": {"Help": "Show the people audit as text."},
+        "{CMD}M2Find <query>": {"Help": "Search People By ID, Tag Or Note Text."},
+        "{CMD}M2Audit": {"Help": "Show The People Audit As Text."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -486,41 +486,41 @@ def view_home(db, owner):
     recent = _recent(db)
     lines = [
         "**👥 PEOPLE CONSOLE**",
-        "Lists, notes, tags and history for the people you manage.",
+        "Lists, Notes, Tags And History For The People You Manage.",
         "",
         f"White **{counts['white']}** · Black **{counts['black']}** · Love **{counts['love']}**",
-        f"Echo **{counts['echo']}** · Mute private **{counts['mutepv']}**",
-        f"Notes **{len(notes)}** · Tagged people **{len(tags_map)}**",
-        f"Health **{score}/100** · Audit findings **{len(findings)}**",
+        f"Echo **{counts['echo']}** · Mute Private **{counts['mutepv']}**",
+        f"Notes **{len(notes)}** · Tagged People **{len(tags_map)}**",
+        f"Health **{score}/100** · Audit Findings **{len(findings)}**",
     ]
     cloud = Counter(tag for tags in tags_map.values() for tag in tags)
     if cloud:
         top = sorted(cloud.items(), key=lambda item: (-item[1], item[0]))[:6]
-        lines.append("Top tags: " + " · ".join(f"#{tag} ({number})" for tag, number in top))
+        lines.append("Top Tags: " + " · ".join(f"#{tag} ({number})" for tag, number in top))
     if findings:
         first = findings[0]
         lines.append(f"{_SEV_ICON.get(first['sev'], '•')} {first['msg']} — {_who(first['uid'])}")
-    lines.append(f"Tip: `{client.CMD}Manage2 <id>` opens a dossier, `{client.CMD}M2Tag` edits tags.")
+    lines.append(f"Tip: `{client.CMD}Manage2 <id>` opens a dossier, `{client.CMD}M2Tag` Edits Tags.")
     rows = [
         [_btn(owner, "🗂 Lists", "lists", style="success"), _btn(owner, "🏷 Tags", "tags")],
         [_btn(owner, "🔍 Audit", "audit"), _btn(owner, "⟳ Refresh", "home")],
-        [Button.switch_inline("🔎 Search people", query="M2F ", same_peer=True)],
+        [Button.switch_inline("🔎 Search People", query="M2F ", same_peer=True)],
     ]
     if recent:
-        lines += ["", "**Recent people**"]
+        lines += ["", "**Recent People**"]
         rows += _grid([_btn(owner, f"👤 {uid}", "u", uid) for uid in recent[:4]], 2)
     rows.append([_btn(owner, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
 
 
 def view_lists(db, owner):
-    lines = ["**🗂 LISTS**", "Open a list to inspect people, select users or move them in bulk.", ""]
+    lines = ["**🗂 LISTS**", "Open A List To Inspect People, Select Users Or Move Them In Bulk.", ""]
     buttons = []
     for label, (key, title) in KINDS.items():
         ids = _list_ids(db, key)
         lines.append(f"• **{title}**: {len(ids)}")
         buttons.append(_btn(owner, f"{title} · {len(ids)}", "lst", label, 0))
-    lines += ["", "Membership toggles are also on every person dossier."]
+    lines += ["", "Membership Toggles Are Also On Every Person Dossier."]
     rows = _grid(buttons, 2)
     rows.append([_btn(owner, "🏠 Home", "home")])
     rows = _foot(owner, *rows, refresh=("lists",))
@@ -536,9 +536,9 @@ def view_list(db, owner, label, page=0):
     page = max(0, min(_int(page), pages - 1))
     chunk = ids[page * PAGE:(page + 1) * PAGE]
     selected = _sel_get(owner, label)
-    lines = [f"**🗂 {title}**", f"{len(ids)} member(s) · {len(selected)} selected · page {page + 1}/{pages}", ""]
+    lines = [f"**🗂 {title}**", f"{len(ids)} Member(s) · {len(selected)} Selected · Page {page + 1}/{pages}", ""]
     if not ids:
-        lines.append("This list is empty.")
+        lines.append("This List Is Empty.")
     for number, uid in enumerate(chunk, page * PAGE + 1):
         mark = "☑" if uid in selected else "☐"
         lines.append(f"{number}. {mark} {_who(uid)} · `{uid}`")
@@ -552,7 +552,7 @@ def view_list(db, owner, label, page=0):
         if extra:
             lines.append("   " + " · ".join(extra))
     if selected:
-        lines += ["", f"Selected: {len(selected)} user(s). Tap Bulk actions to move or remove them."]
+        lines += ["", f"Selected: {len(selected)} User(s). Tap Bulk Actions To Move Or Remove Them."]
     rows = []
     per_user = []
     for uid in chunk:
@@ -584,9 +584,9 @@ def view_bulk(db, owner, label, page=0):
     if ids:
         shown = ", ".join(f"`{uid}`" for uid in ids[:20])
         lines.append("Users: " + shown + (" ..." if len(ids) > 20 else ""))
-        lines += ["", "Move removes each user from the source list and adds them to the target list."]
+        lines += ["", "Move Removes Each User From The Source List And Adds Them To The Target List."]
     else:
-        lines.append("No users selected. Go back to the list and tap the ☐ buttons first.")
+        lines.append("No Users Selected. Go Back To The List And Tap The ☐ Buttons First.")
     rows = []
     if ids:
         rows.append([_btn(owner, f"🗑 Remove from {title}", "bop", label, "rm", page, style="danger")])
@@ -619,15 +619,15 @@ def view_person(db, owner, uid):
         mark = "✅" if label in memberships else "⬜"
         lines.append(f"{mark} {title}")
     lines += ["", "**Note**",
-              note[:300] if note else f"No note saved. Use `{client.CMD}MNote <text>` on this user."]
+              note[:300] if note else f"No Note Saved. Use `{client.CMD}MNote <text>` On This User."]
     lines += ["", "**Timeline**"]
     if logs:
         for entry in logs[:6]:
             kind = entry.get("k") or "event"
             lines.append(f"• `{_fmt_time(entry.get('t'))}` [{kind}] {str(entry.get('x') or '')[:110]}")
     else:
-        lines.append("• No events recorded by the console yet.")
-    lines += ["", "Tap membership or tag buttons below to change them instantly."]
+        lines.append("• No Events Recorded By The Console Yet.")
+    lines += ["", "Tap Membership Or Tag Buttons Below To Change Them Instantly."]
     rows = []
     membership_buttons = []
     for label, (key, title) in KINDS.items():
@@ -659,13 +659,13 @@ def view_tags(db, owner, page=0):
     pages = max(1, (len(cloud) + TAG_PAGE - 1) // TAG_PAGE)
     page = max(0, min(_int(page), pages - 1))
     chunk = cloud[page * TAG_PAGE:(page + 1) * TAG_PAGE]
-    lines = ["**🏷 TAGS**", f"{len(cloud)} tag(s) across {len(tags_map)} people · page {page + 1}/{pages}", ""]
+    lines = ["**🏷 TAGS**", f"{len(cloud)} Tag(s) Across {len(tags_map)} People · Page {page + 1}/{pages}", ""]
     if not cloud:
-        lines.append("No tags yet. Add some with `" + client.CMD + "M2Tag @user vip,warn`.")
+        lines.append("No Tags Yet. Add Some With `" + client.CMD + "M2Tag @user Vip,Warn`.")
     for tag, number in chunk:
         users = sorted(uid for uid, values in tags_map.items() if tag in values)
         sample = ", ".join(str(uid) for uid in users[:5]) + (" ..." if len(users) > 5 else "")
-        lines.append(f"• **#{tag}** · {number} user(s): {sample}")
+        lines.append(f"• **#{tag}** · {number} User(s): {sample}")
     buttons = []
     for tag, number in chunk:
         token = _tag_token(owner, tag)
@@ -690,9 +690,9 @@ def view_tag(db, owner, tag, page=0):
     page = max(0, min(_int(page), pages - 1))
     chunk = users[page * PAGE:(page + 1) * PAGE]
     token = _tag_token(owner, tag)
-    lines = ["**🏷 #" + tag + "**", f"{len(users)} user(s) · page {page + 1}/{pages}", ""]
+    lines = ["**🏷 #" + tag + "**", f"{len(users)} User(s) · Page {page + 1}/{pages}", ""]
     if not users:
-        lines.append("Nobody carries this tag right now.")
+        lines.append("Nobody Carries This Tag Right Now.")
     for number, uid in enumerate(chunk, page * PAGE + 1):
         note = _note(db, uid)
         line = f"{number}. {_who(uid)} · `{uid}`"
@@ -721,9 +721,9 @@ def view_audit(db, owner, page=0):
     pages = max(1, (len(findings) + PAGE - 1) // PAGE)
     page = max(0, min(_int(page), pages - 1))
     chunk = findings[page * PAGE:(page + 1) * PAGE]
-    lines = ["**🔍 PEOPLE AUDIT**", f"Health **{score}/100** · {len(findings)} finding(s) · page {page + 1}/{pages}", ""]
+    lines = ["**🔍 PEOPLE AUDIT**", f"Health **{score}/100** · {len(findings)} Finding(s) · Page {page + 1}/{pages}", ""]
     if not findings:
-        lines.append("Everything looks consistent: no conflicts, orphan notes or orphan tags.")
+        lines.append("Everything Looks Consistent: No Conflicts, Orphan Notes Or Orphan Tags.")
     for number, finding in enumerate(chunk, page * PAGE + 1):
         icon = _SEV_ICON.get(finding["sev"], "•")
         lines.append(f"{number}. {icon} {finding['msg']} — {_who(finding['uid'])}")
@@ -859,11 +859,11 @@ async def manage2_callback(event):
     action = str(event.data_match.group(2))
     args = [part for part in str(event.data_match.group(3) or "").split(":") if part]
     if action == "close":
-        return await event.edit(f"People Console closed. Send {client.CMD}Manage2 to reopen it.")
+        return await event.edit(f"**֍ People Console Closed. Send {client.CMD}Manage2 To Reopen It.**")
     try:
         text, rows, toast = _route(_db(event), owner, action, args)
     except (IndexError, KeyError, ValueError, TypeError):
-        return await event.answer("This button is out of date. Open Manage2 again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open Manage2 Again.", alert=True)
     if toast:
         await event.answer(toast)
     await event.edit(text, buttons=rows)
@@ -923,8 +923,8 @@ async def manage2_find_inline(event):
             f"User {uid}", text=text, buttons=rows, description=desc[:90]))
     if not results:
         if query:
-            text = (f"**No people match**\n\n`{query[:100]}`\n\n"
-                    f"Try an ID, a tag or words from a note.")
+            text = (f"**No People Match**\n\n`{query[:100]}`\n\n"
+                    f"Try An ID, A Tag Or Words From A Note.")
             rows = _foot(owner, [_btn(owner, "🏠 Home", "home")])
         else:
             text, rows = view_home(db, owner)
@@ -966,15 +966,15 @@ async def _open_inline(app, event, query):
     try:
         result = await app.inline_query(client.bot.me.username, query)
         if not result:
-            return await event.edit("The helper bot returned no inline result.")
+            return await event.edit("**֍ The Helper Bot Returned No Inline Result.**")
         if event.is_reply:
             await result[0].click(event.chat_id, reply_to=event.reply_message.id)
         else:
             await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        await event.edit(f"Could not open the People Console: {str(exc)[:140]}\n"
-                         f"Open it with `{client.CMD}Manage2`.")
+        await event.edit(f"**֍ Could Not Open The People Console: {str(exc)[:140]}\n"
+                         f"Open It With `{client.CMD}Manage2`.**")
 
 
 @client.Command(command=r"Manage2(?:\s+(.+))?")
@@ -989,17 +989,17 @@ async def manage2_cmd(event):
     rest = rest.strip()
     if word == "tag":
         if not rest:
-            return await event.edit(f"Usage: `{client.CMD}Manage2 tag <target> <tags>`\n"
-                                    f"Example: `{client.CMD}Manage2 tag @user +vip -warn`")
+            return await event.edit(f"Usage: `{client.CMD}Manage2 Tag <target> <tags>`\n"
+                                    f"Example: `{client.CMD}Manage2 Tag @user +Vip -warn`")
         uid, tags_text = await _split_target(event, rest)
         if not uid:
-            return await event.edit("No user target. Reply to a user or use `@username` / numeric ID.")
+            return await event.edit("**֍ No User Target. Reply To A User Or Use `@username` / Numeric ID.**")
         if not tags_text:
-            return await event.edit(f"🏷 Tags for {_who(uid)}: {_tags_line(db, uid)}\n\n"
-                                    f"Add tags: `{client.CMD}M2Tag {uid} +vip -warn`")
+            return await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+                                    f"Add Tags: `{client.CMD}M2Tag {uid} +Vip -warn`**")
         out = _apply_tags(db, uid, tags_text)
-        return await event.edit(f"🏷 Tags for {_who(uid)}: {_tags_line(db, uid)}\n\n"
-                                f"Saved {len(out or [])} tag(s).")
+        return await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+                                f"Saved {len(out or [])} Tag(s).**")
     if word == "find":
         if not rest:
             return await _open_inline(event.client, event, "M2:home")
@@ -1022,8 +1022,8 @@ async def manage2_cmd(event):
 async def _find_reply(event, db, query):
     found = _search_people(db, query, limit=15)
     if not found:
-        return await event.edit(f"**🔎 No people match** `{query[:100]}`\n\n"
-                                f"Search checks IDs, tags and note text.")
+        return await event.edit(f"**🔎 No People Match** `{query[:100]}`\n\n"
+                                f"Search Checks IDs, Tags And Note Text.")
     lines = [f"**🔎 Search: {query[:60]}**", f"{len(found)} match(es)", ""]
     for uid, _score in found:
         tags = _tags(db, uid)
@@ -1034,7 +1034,7 @@ async def _find_reply(event, db, query):
         if note:
             line += " · " + note[:50]
         lines.append(line)
-    lines += ["", f"Open a dossier: `{client.CMD}Manage2 <id>` · console: `{client.CMD}Manage2`"]
+    lines += ["", f"Open A Dossier: `{client.CMD}Manage2 <id>` · console: `{client.CMD}Manage2`"]
     await event.edit("\n".join(lines)[:4000])
 
 
@@ -1052,15 +1052,15 @@ async def m2_audit_cmd(event):
     db = _db(event)
     findings = _audit(db)
     score = _health(findings)
-    lines = ["**🔍 PEOPLE AUDIT**", f"Health score: **{score}/100** · {len(findings)} finding(s)", ""]
+    lines = ["**🔍 PEOPLE AUDIT**", f"Health Score: **{score}/100** · {len(findings)} finding(s)", ""]
     if not findings:
-        lines.append("No conflicts or orphans found. Every list looks consistent.")
+        lines.append("No Conflicts Or Orphans Found. Every List Looks Consistent.")
     for finding in findings[:25]:
         icon = _SEV_ICON.get(finding["sev"], "•")
         lines.append(f"• {icon} {finding['msg']} — {_who(finding['uid'])}")
     if len(findings) > 25:
-        lines.append(f"... and {len(findings) - 25} more.")
-    lines += ["", f"Open the full console with `{client.CMD}Manage2`."]
+        lines.append(f"... And {len(findings) - 25} More.")
+    lines += ["", f"Open The Full Console With `{client.CMD}Manage2`."]
     await event.edit("\n".join(lines)[:4000])
 
 
@@ -1070,12 +1070,12 @@ async def m2_tag_cmd(event):
     db = _db(event)
     uid, tags_text = await _split_target(event, raw)
     if not uid:
-        return await event.edit("No user target. Reply to a user or use `@username` / numeric ID.")
+        return await event.edit("**֍ No User Target. Reply To A User Or Use `@username` / Numeric ID.**")
     if not tags_text:
         return await event.edit(
-            f"🏷 Tags for {_who(uid)}: {_tags_line(db, uid)}\n\n"
-            f"Set: `{client.CMD}M2Tag {uid} vip, warn`\n"
-            f"Add/remove: `{client.CMD}M2Tag {uid} +vip -warn`\n"
+            f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+            f"Set: `{client.CMD}M2Tag {uid} Vip, Warn`**\n"
+            f"Add/Remove: `{client.CMD}M2Tag {uid} +Vip -warn`\n"
             f"Clear: `{client.CMD}M2Tag {uid} -`")
     out = _apply_tags(db, uid, tags_text)
-    await event.edit(f"🏷 Tags for {_who(uid)}: {_tags_line(db, uid)}\n\nSaved {len(out or [])} tag(s).")
+    await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\nSaved {len(out or [])} Tag(s).**")

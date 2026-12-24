@@ -7,7 +7,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}MyInfo": {
             "Help": "To Get Full Info Of Your Account",
-            "Note": "Shows ID, name, username, phone, bio, premium state, data center, profile photo count and your profile photo."
+            "Note": "Shows ID, Name, Username, Phone, Bio, Premium State, Data Center, Profile Photo Count And Your Profile Photo."
         },
         "{CMD}MyId": {"Help": "To Get ID Of Your Account"},
         "{CMD}MyName": {"Help": "To Get Name Of Your Account"},
@@ -17,13 +17,13 @@ __INFO__ = {
         "{CMD}MyProfile": {"Help": "To Get Current Profile Picture Of Your Account"},
         "{CMD}MyPhotos": {
             "Help": "To Get All Profile Pictures Of Your Account",
-            "Note": "Sends up to 30 of your profile pictures as albums."
+            "Note": "Sends Up To 30 Of Your Profile Pictures As Albums."
         },
         "{CMD}MyLink": {"Help": "To Get Link Of Your Account"},
         "{CMD}MyDC": {"Help": "To Get Data Center Of Your Account"},
         "{CMD}MyStatus": {
             "Help": "To Get Badges Of Your Account",
-            "Note": "Premium, verified, scam, fake, restricted and deleted flags."
+            "Note": "Premium, Verified, Scam, Fake, Restricted And Deleted Flags."
         },
     }
 }
@@ -54,7 +54,7 @@ STRINGS = {
                "   **{STR} Fake:** ( `{fake}` )\n"
                "   **{STR} Restricted:** ( `{restricted}` )\n"
                "   **{STR} Deleted:** ( `{deleted}` )"),
-    "notprof": "**{STR} You Profile Photos iS Empty!**",
+    "notprof": "**{STR} You Profile Photos IS Empty!**",
     "profile": "**{STR} Your Current Profile!**",
     "photos": "**{STR} Your Profile Photos:** ( `{}` )",
     "failed": "**{STR} Could Not Get Your Info:** `{}`",

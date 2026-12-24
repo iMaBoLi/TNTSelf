@@ -13,7 +13,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMChess": {
             "Help": "To Play Chess Game",
-            "Note": "Tap a piece to see its legal moves, then tap a ✅ square. Pawns can promote to any piece, and castling and en passant work. Players can resign or offer a draw from the buttons below the board."
+            "Note": "Tap A Piece To See Its Legal Moves, Then Tap A ✅ Square. Pawns Can Promote To Any Piece, And Castling And En Passant Work. Players Can Resign Or Offer A Draw From The Buttons Below The Board."
         }
     }
 }

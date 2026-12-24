@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMRPS": {
             "Help": "To Play Rock Paper Scissors",
-            "Note": "Before starting the host sets the rounds (best of) and whether the extra Lizard and Spock moves are enabled. Both players pick in secret each round."
+            "Note": "Before Starting The Host Sets The Rounds (Best Of) And Whether The Extra Lizard And Spock Moves Are Enabled. Both Players Pick In Secret Each Round."
         }
     }
 }

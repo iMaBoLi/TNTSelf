@@ -68,7 +68,7 @@ class Button:
             data = bytes(data).decode("utf-8", "replace")
         data = str(data)
         if len(data.encode("utf-8")) > 64:
-            raise ValueError("Callback data cannot exceed Telegram's 64-byte limit")
+            raise ValueError("Callback Data Cannot Exceed Telegram's 64-byte Limit")
         return InlineKeyboardButton(str(text), callback_data=data, **_style_kwargs(style, data))
 
     @staticmethod
@@ -337,7 +337,7 @@ async def _msg_edit(self, text=None, buttons=None, file=None, parse_mode=None, l
     if mode is not None:
         kwargs["parse_mode"] = mode
     if file is not None:
-        raise NotImplementedError("Editing media is not supported through message.edit()")
+        raise NotImplementedError("Editing Media Is Not Supported Through message.edit()")
     if text is None:
         return await self._client.edit_message_reply_markup(self.chat.id, self.id, kwargs["reply_markup"])
     if self.media and not self.web_page:

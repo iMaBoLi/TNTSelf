@@ -18,20 +18,20 @@ __INFO__ = {
     "Commands": {
         "{CMD}Phone <Name>": {
             "Help": "To Get Overview And Price Range Of A Phone",
-            "Input": {"<Name>": "Model Name ( Like: galaxy s24 )"},
+            "Input": {"<Name>": "Model Name ( Like: Galaxy S24 )"},
         },
         "{CMD}PhoneSpecs <Name>": {"Help": "To Get The Full Specifications Of A Phone"},
         "{CMD}PhoneSpec <Name> / <Section>": {
             "Help": "To Get One Section Of The Specifications",
-            "Input": {"<Section>": "Persian Section Name ( Like: دوربین , باتری )"},
+            "Input": {"<Section>": "Persian Section Name As Shown On Mobile.ir"},
         },
         "{CMD}PhoneSearch <Name>": {"Help": "To List The Models That Match A Name"},
         "{CMD}PhonePrice <Name>": {"Help": "To List Shop Prices Of A Phone ( Cheapest First )"},
         "{CMD}PhoneTorob <Name>": {"Help": "To See Torob Market Prices"},
         "{CMD}PhoneBudget <Max> or <Min-Max>": {
             "Help": "To Find Phones In A Price Range",
-            "Input": {"<Max>": "Price In Million Toman ( Like: 30 or 20-40 )"},
-            "Note": "A brand can be added at the end: PhoneBudget 20-40 samsung",
+            "Input": {"<Max>": "Price In Million Toman ( Like: 30 Or 20-40 )"},
+            "Note": "A Brand Can Be Added At The End: PhoneBudget 20-40 Samsung",
         },
         "{CMD}PhoneBrand <Brand>": {"Help": "To See The Latest Prices Of A Brand"},
         "{CMD}PhoneNew": {"Help": "To See The Latest Updated Phone Prices"},
@@ -81,7 +81,7 @@ def clean(text):
 
 
 def money(value):
-    return f"{int(value):,} تومان"
+    return f"{int(value):,} Toman"
 
 
 def fit(lines):
@@ -126,7 +126,7 @@ def parse_page(page):
         info["price"] = clean(match.group(1))
     match = re.search(r"<span>([\d.]+)</span> از <span>10</span>\s*</strong>\s*\(<span>(\d+)</span>", page)
     if match:
-        info["rating"] = f"{match.group(1)}/10 ({match.group(2)} رای)"
+        info["rating"] = f"{match.group(1)}/10 ({match.group(2)} Votes)"
     match = re.search(r'src="(//s\.mobile\.ir/Static/cache/prd/\d+-main[^"]+)"', page)
     if match:
         info["image"] = "https:" + match.group(1)

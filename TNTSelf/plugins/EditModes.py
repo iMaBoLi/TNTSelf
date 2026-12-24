@@ -4,17 +4,17 @@ from TNTSelf import client
 
 __NAME__ = "Edit Modes"
 __INFO__ = {
-    "Help": "Automatically restyle every text you send (bold, mono, small caps, bubble, wide, flip, ...).",
+    "Help": "Automatically Restyle Every Text You Send (Bold, Mono, Small Caps, Bubble, Wide, Flip, ...).",
     "Commands": {
         "{CMD}E<Mode> <On-Off>": {
-            "Help": "Turn an edit mode on / off.",
+            "Help": "Turn An Edit Mode On / Off.",
             "Input": {"<Mode>": "Edit Mode"},
             "Vars": client.functions.EDITS,
         },
-        "{CMD}EModes": {"Help": "List all edit modes and show the active one."},
-        "{CMD}EPreview <Text>": {"Help": "Preview your text in every edit mode (or reply to a text)."},
-        "{CMD}EChat <On-Off>": {"Help": "Enable / disable edit modes only in THIS chat."},
-        "{CMD}EOnce <Mode> <Text>": {"Help": "Style one message only, without changing the active mode."},
+        "{CMD}EModes": {"Help": "List All Edit Modes And Show The Active One."},
+        "{CMD}EPreview <Text>": {"Help": "Preview Your Text In Every Edit Mode (Or Reply To A Text)."},
+        "{CMD}EChat <On-Off>": {"Help": "Enable / Disable Edit Modes Only In THIS Chat."},
+        "{CMD}EOnce <Mode> <Text>": {"Help": "Style One Message Only, Without Changing The Active Mode."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -108,7 +108,7 @@ async def editmodechanger(event):
 @client.Command(command="EModes")
 async def listmodes(event):
     active = event.client.DB.get_key("EDIT_MODE") or "None"
-    text = f"**🎨 Edit modes** — active: `{active}`\n\n"
+    text = f"**🎨 Edit Modes** — Active: `{active}`\n\n"
     sample = "Hello 123"
     for mode in client.functions.EDITS:
         preview = style_text(mode, sample, None) if mode not in ("Mention", "Random") else ""
@@ -122,7 +122,7 @@ async def previewmodes(event):
     if not text and event.reply_message:
         text = (event.reply_message.raw_text or "").strip()
     if not text:
-        return await event.edit("**⚠️ Type a text or reply to one.**")
+        return await event.edit("**⚠️ Type A Text Or Reply To One.**")
     text = text[:200]
     lines = [f"**🎨 Preview:** `{text}`\n"]
     for mode in client.functions.EDITS:
@@ -139,7 +139,7 @@ async def chatswitch(event):
     if not on:
         ignored.append(event.chat_id)
     event.client.DB.set_key("EDITMODE_IGNORE", ignored)
-    await event.edit("**• Edit modes in this chat:** " + ("`ON`" if on else "`OFF`"))
+    await event.edit("**֍ Edit Modes In This Chat:** " + ("`ON`" if on else "`OFF`"))
 
 
 @client.Command(command=rf"EOnce ({PATTERN}) (.+)")
@@ -148,7 +148,7 @@ async def editonce(event):
     mode = next((k for k in client.functions.EDITS if k.lower() == mode.lower()), mode)
     styled = style_text(mode, event.pattern_match.group(2), event)
     if styled is None:
-        return await event.edit("**⚠️ Unknown mode.**")
+        return await event.edit("**⚠️ Unknown Mode.**")
     await event.edit(styled)
 
 

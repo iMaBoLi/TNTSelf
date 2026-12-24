@@ -12,7 +12,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMReact": {
             "Help": "To Play Reaction Race",
-            "Note": "Before starting the host sets the rounds (best of) and the random wait range. After the wait a button turns green; the first player to press it wins the round. Pressing early loses the round."
+            "Note": "Before Starting The Host Sets The Rounds (Best Of) And The Random Wait Range. After The Wait A Button Turns Green; The First Player To Press It Wins The Round. Pressing Early Loses The Round."
         }
     }
 }

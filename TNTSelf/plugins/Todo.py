@@ -59,7 +59,7 @@ async def todoadd(event):
 async def todo(event):
     tasks = event.client.DB.get_key(KEY) or []
     if not tasks:
-        return await event.edit("📭 The list is empty. Add a task with TodoAdd.", parse_mode="")
+        return await event.edit("📭 The List Is Empty. Add A Task With TodoAdd.", parse_mode="")
     await event.edit(render(tasks), parse_mode="")
 
 
@@ -68,7 +68,7 @@ async def tododone(event):
     tasks = event.client.DB.get_key(KEY) or []
     number = int(event.pattern_match.group(1))
     if number < 1 or number > len(tasks):
-        return await event.edit(f"❌ Task not found. You have {len(tasks)} tasks.", parse_mode="")
+        return await event.edit(f"❌ Task Not Found. You Have {len(tasks)} Tasks.", parse_mode="")
     tasks[number - 1]["done"] = not tasks[number - 1]["done"]
     event.client.DB.set_key(KEY, tasks)
     await event.edit(render(tasks), parse_mode="")
@@ -79,10 +79,10 @@ async def tododel(event):
     tasks = event.client.DB.get_key(KEY) or []
     number = int(event.pattern_match.group(1))
     if number < 1 or number > len(tasks):
-        return await event.edit(f"❌ Task not found. You have {len(tasks)} tasks.", parse_mode="")
+        return await event.edit(f"❌ Task Not Found. You Have {len(tasks)} Tasks.", parse_mode="")
     tasks.pop(number - 1)
     event.client.DB.set_key(KEY, tasks)
-    await event.edit(render(tasks) if tasks else "🗑 Task deleted. The list is empty now.", parse_mode="")
+    await event.edit(render(tasks) if tasks else "🗑 Task Deleted. The List Is Empty Now.", parse_mode="")
 
 
 @client.Command(command=r"TodoClean")
@@ -90,11 +90,11 @@ async def todoclean(event):
     tasks = event.client.DB.get_key(KEY) or []
     left = [t for t in tasks if not t["done"]]
     event.client.DB.set_key(KEY, left)
-    await event.edit(f"🧹 {len(tasks) - len(left)} done tasks deleted. {len(left)} left.", parse_mode="")
+    await event.edit(f"🧹 {len(tasks) - len(left)} Done Tasks Deleted. {len(left)} Left.", parse_mode="")
 
 
 @client.Command(command=r"TodoClear")
 async def todoclear(event):
     count = len(event.client.DB.get_key(KEY) or [])
     event.client.DB.set_key(KEY, [])
-    await event.edit(f"🗑 {count} tasks deleted.", parse_mode="")
+    await event.edit(f"🗑 {count} Tasks Deleted.", parse_mode="")

@@ -9,31 +9,31 @@ from TNTSelf.plugins import Speech
 
 __NAME__ = "Translate Voice"
 __INFO__ = {
-    "Help": "Convert a voice / audio / video message to text and translate it in one step (free, no API key). Builds on the Speech plugin.",
+    "Help": "Convert A Voice / Audio / Video Message To Text And Translate It In One Step (Free, No API Key). Builds On The Speech Plugin.",
     "Commands": {
         "{CMD}TVoice [Target] [Source] [Options]": {
-            "Help": "Transcribe the replied voice and translate the text. Target is the language to translate into, Source is the spoken language.",
+            "Help": "Transcribe The Replied Voice And Translate The Text. Target Is The Language To Translate Into, Source Is The Spoken Language.",
             "Input": {
-                "[Target]": "Translate into: fa en ar tr ru de fr es ... or a language name (default: TVoiceLang)",
-                "[Source]": "Spoken language as `src>` or `from=xx`, e.g. `TVoice fa en>` or `TVoice from=en` (default: the ToTextLang setting)",
-                "[Options]": "file (send the result as a .txt file)  orig (show only the translation)",
+                "[Target]": "Translate Into: Fa En Ar Tr Ru De Fr Es ... Or A Language Name (Default: TVoiceLang)",
+                "[Source]": "Spoken Language As `src>` Or `from=xx`, e.g. `TVoice fa en>` Or `TVoice from=en` (Default: The ToTextLang Setting)",
+                "[Options]": "File (Send The Result As A .txt File)  Orig (Show Only The Translation)",
             },
             "Reply": ["Music", "Voice", "Video"],
         },
-        "{CMD}TVoiceLang <Lang>": {"Help": "Set the default language the voice is translated into."},
+        "{CMD}TVoiceLang <Lang>": {"Help": "Set The Default Language The Voice Is Translated Into."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "tv_converting": "**{STR} Converting speech to text** ( `{}` ) **...** `{}/{}`",
-    "tv_translating": "**{STR} Translating to** ( `{}` ) **...**",
-    "tv_done": "**{STR} Voice translated!**\n\n**{STR} From:** ( `{}` )  **To:** ( `{}` )\n\n**{STR} Text:**\n{}\n\n**{STR} Translation:**\n{}",
-    "tv_done_short": "**{STR} Voice translated!**\n\n**{STR} From:** ( `{}` )  **To:** ( `{}` )\n\n{}",
-    "tv_none": "**{STR} No speech was recognized.** Set the spoken language, e.g. `TVoice fa en>`.",
-    "tv_error": "**{STR} The voice could not be translated:**\n\n`{}`",
-    "tv_bad": "**{STR} Unknown language** ( `{}` ). Send `TRLangs` to see the list.",
-    "tv_set": "**{STR} Voice translation target:** ( `{}` )",
+    "tv_converting": "**{STR} Converting Speech To Text** ( `{}` ) **...** `{}/{}`",
+    "tv_translating": "**{STR} Translating To** ( `{}` ) **...**",
+    "tv_done": "**{STR} Voice Translated!**\n\n**{STR} From:** ( `{}` )  **To:** ( `{}` )\n\n**{STR} Text:**\n{}\n\n**{STR} Translation:**\n{}",
+    "tv_done_short": "**{STR} Voice Translated!**\n\n**{STR} From:** ( `{}` )  **To:** ( `{}` )\n\n{}",
+    "tv_none": "**{STR} No Speech Was Recognized.** Set The Spoken Language, e.g. `TVoice fa en>`.",
+    "tv_error": "**{STR} The Voice Could Not Be Translated:**\n\n`{}`",
+    "tv_bad": "**{STR} Unknown Language** ( `{}` ). Send `TRLangs` To See The List.",
+    "tv_set": "**{STR} Voice Translation Target:** ( `{}` )",
 }
 MAX_INLINE = 3000
 
@@ -69,9 +69,9 @@ async def _run(event, raw):
     if reply := event.checkReply(["Music", "Voice", "Video"]):
         return await event.edit(reply)
     if (event.reply_message.file.size or 0) > st.MAX_MEDIA_MB * 1024 * 1024:
-        return await event.edit("**{STR} The file is too large (max {}MB).**".replace("{STR}", client.STR).format(st.MAX_MEDIA_MB))
+        return await event.edit("**{STR} The File Is Too Large (Max {}MB).**".replace("{STR}", client.STR).format(st.MAX_MEDIA_MB))
     if not shutil.which("ffmpeg"):
-        return await event.edit("**" + client.STR + " ffmpeg is not installed on this server.**")
+        return await event.edit("**" + client.STR + " ffmpeg Is Not Installed On This Server.**")
     db = event.client.DB
     default_source = db.get_key("STT_LANG") or "fa-IR"
     default_target = db.get_key("TVOICE_TARGET") or ("en" if default_source.startswith("fa") else "fa")
@@ -106,7 +106,7 @@ async def _run(event, raw):
             body = translated if only_translation else f"[{source}]\n{original}\n\n[{target}]\n{translated}"
             await asyncio.to_thread(lambda: open(path, "w", encoding="utf-8").write(body))
             try:
-                await event.client.send_file(event.chat_id, path, caption=f"**Voice translation** ( `{source}` > `{target}` )",
+                await event.client.send_file(event.chat_id, path, caption=f"**Voice Translation** ( `{source}` > `{target}` )",
                                              reply_to=event.reply_message.id, force_document=True)
             finally:
                 Speech._rm(path)

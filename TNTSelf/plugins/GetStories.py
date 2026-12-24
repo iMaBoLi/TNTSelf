@@ -2,7 +2,7 @@ import os
 from TNTSelf import client
 
 __NAME__="Get Stories"
-__INFO__={"Help":"Fetch accessible active or pinned stories for a user.","Commands":{"{CMD}GetStories":{"Help":"Fetch active stories.","Getid":"Reply to a user or provide user ID/username."},"{CMD}GetPinStories":{"Help":"Fetch pinned stories.","Getid":"Reply to a user or provide user ID/username."}}}
+__INFO__={"Help":"Fetch Accessible Active Or Pinned Stories For A User.","Commands":{"{CMD}GetStories":{"Help":"Fetch Active Stories.","Getid":"Reply To A User Or Provide User ID/Username."},"{CMD}GetPinStories":{"Help":"Fetch Pinned Stories.","Getid":"Reply To A User Or Provide User ID/Username."}}}
 client.HELP.update({__NAME__:__INFO__})
 
 async def _send_stories(event,peer,story_ids=None,pinned=False):
@@ -18,7 +18,7 @@ async def _send_stories(event,peer,story_ids=None,pinned=False):
             path=await event.client.download_media(story,file=event.client.PATH)
             if not path: continue
             files.append(path)
-            await event.client.send_file(event.chat_id,path,caption=f"📖 Story {sent+1}")
+            await event.client.send_file(event.chat_id,path,caption=f"**֍ 📖 Story {sent+1}**")
             sent+=1
         return sent
     finally:
@@ -33,8 +33,8 @@ async def getstories(event):
     if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
     try:
         count=await _send_stories(event,event.userid)
-        await event.edit(f"Available stories: **{count}**")
-    except Exception as exc: await event.edit("Could not fetch stories: "+str(exc)[:200])
+        await event.edit(f"Available Stories: **{count}**")
+    except Exception as exc: await event.edit("Could Not Fetch Stories: "+str(exc)[:200])
 
 @client.Command(command="GetPinStories",userid=True)
 async def getpinstories(event):
@@ -42,5 +42,5 @@ async def getpinstories(event):
     if not event.userid: return await event.edit(client.STRINGS["user"]["all"])
     try:
         count=await _send_stories(event,event.userid,pinned=True)
-        await event.edit(f"Available pinned stories: **{count}**")
-    except Exception as exc: await event.edit("Could not fetch pinned stories: "+str(exc)[:200])
+        await event.edit(f"Available Pinned Stories: **{count}**")
+    except Exception as exc: await event.edit("Could Not Fetch Pinned Stories: "+str(exc)[:200])

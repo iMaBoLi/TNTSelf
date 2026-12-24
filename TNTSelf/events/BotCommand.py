@@ -81,7 +81,7 @@ def BotCommand(pattern=None, onlyadmins=False, onlysubs=False, **kwargs):
                 # /start is the only entry point before contact verification.
                 if not is_start and not (info.get("PhoneVerified") and info.get("Phone")):
                     await event.reply(
-                        "🔐 **Access is locked.**\n\nSend /start and share your phone number with Telegram's contact button to unlock the bot."
+                        "🔐 **Access Is Locked.**\n\nSend /start And Share Your Phone Number With Telegram's Contact Button To Unlock The Bot."
                     )
                     return
 
@@ -103,7 +103,7 @@ def BotCommand(pattern=None, onlyadmins=False, onlysubs=False, **kwargs):
                 try:
                     await client.bot.send_message(
                         client.REALM,
-                        f"**• Error In Bot Commands!**\n\n**• UserID:** ( `{event.sender_id}` )\n\n`{error[-3500:]}`",
+                        f"**֍ Error In Bot Commands!**\n\n**֍ UserID:** ( `{event.sender_id}` )\n\n`{error[-3500:]}`",
                     )
                 except Exception:
                     client.LOGS.exception("Could not forward bot command error")

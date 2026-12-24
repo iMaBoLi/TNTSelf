@@ -8,24 +8,24 @@ from TNTSelf import client
 
 __NAME__ = "Instagram"
 __INFO__ = {
-    "Help": "Download any public Instagram content (posts, reels, IGTV, carousels, profile pictures, latest posts) WITHOUT logging in. Stories/highlights need an optional session.",
-    "Help_fa": "دانلود همه‌ی محتوای عمومی اینستاگرام (پست، ریلز، آیجی‌تی‌وی، آلبوم، عکس پروفایل، آخرین پست‌ها) بدون نیاز به لاگین. استوری و هایلایت فقط با سشن اختیاری.",
+    "Help": "Download Any Public Instagram Content (Posts, Reels, IGTV, Carousels, Profile Pictures, Latest Posts) WITHOUT Logging In. Stories/Highlights Need An Optional Session.",
+    "Help_fa": "Download All Public Instagram Content (Posts, Reels, IGTV, Albums, Profile Photo, Latest Posts) Without Login. Stories And Highlights Need An Optional Session.",
     "Commands": {
         "{CMD}IN <Link|Username>": {
-            "Help": "Smart download: post / reel / tv / story / highlight link, or a username (profile info).",
-            "Help_fa": "دانلود هوشمند: لینک پست، ریلز، استوری، هایلایت یا یوزرنیم.",
+            "Help": "Smart Download: Post / Reel / Tv / Story / Highlight Link, Or A Username (Profile Info).",
+            "Help_fa": "Smart Download: Post, Reel, Story, Highlight Link Or Username.",
         },
-        "{CMD}INPost <Link>": {"Help": "Download a post / reel / IGTV.", "Help_fa": "دانلود پست، ریلز یا آی‌جی‌تی‌وی."},
-        "{CMD}INStory <Link|Username>": {"Help": "Download story (needs session).", "Help_fa": "دانلود استوری (نیازمند سشن)."},
-        "{CMD}INHigh <Link>": {"Help": "Download a highlight (needs session).", "Help_fa": "دانلود هایلایت (نیازمند سشن)."},
-        "{CMD}INUser <Username>": {"Help": "Profile information.", "Help_fa": "اطلاعات پروفایل."},
-        "{CMD}INPic <Username>": {"Help": "Full size profile picture.", "Help_fa": "عکس پروفایل با کیفیت بالا."},
-        "{CMD}INPosts <Username> [Count]": {"Help": "Download the latest public posts (max 12).", "Help_fa": "دانلود آخرین پست‌های عمومی (تا ۱۲ تا)."},
-        "{CMD}INAudio <Link>": {"Help": "Extract the audio of a reel/video as MP3.", "Help_fa": "استخراج صدای ریلز به صورت MP3."},
-        "{CMD}INCaption <Link>": {"Help": "Get caption, hashtags and mentions of a post.", "Help_fa": "دریافت کپشن، هشتگ‌ها و منشن‌های پست."},
-        "{CMD}INThumb <Link>": {"Help": "Get the cover image of a post/reel.", "Help_fa": "دریافت کاور پست یا ریلز."},
-        "{CMD}INLogin <SesID>": {"Help": "(Optional) Save a session id for stories/highlights.", "Help_fa": "(اختیاری) ذخیره سشن برای استوری و هایلایت."},
-        "{CMD}INLogout": {"Help": "Delete the saved session.", "Help_fa": "حذف سشن ذخیره‌شده."},
+        "{CMD}INPost <Link>": {"Help": "Download A Post / Reel / IGTV.", "Help_fa": "Download A Post, Reel Or IGTV."},
+        "{CMD}INStory <Link|Username>": {"Help": "Download Story (Needs Session).", "Help_fa": "Download Stories (Needs A Session)."},
+        "{CMD}INHigh <Link>": {"Help": "Download A Highlight (Needs Session).", "Help_fa": "Download Highlights (Needs A Session)."},
+        "{CMD}INUser <Username>": {"Help": "Profile Information.", "Help_fa": "Profile Information."},
+        "{CMD}INPic <Username>": {"Help": "Full Size Profile Picture.", "Help_fa": "High Quality Profile Photo."},
+        "{CMD}INPosts <Username> [Count]": {"Help": "Download The Latest Public Posts (Max 12).", "Help_fa": "Download The Latest Public Posts (Up To 12)."},
+        "{CMD}INAudio <Link>": {"Help": "Extract The Audio Of A Reel/Video As MP3.", "Help_fa": "Extract The Audio Of A Reel As MP3."},
+        "{CMD}INCaption <Link>": {"Help": "Get Caption, Hashtags And Mentions Of A Post.", "Help_fa": "Get The Caption, Hashtags And Mentions Of A Post."},
+        "{CMD}INThumb <Link>": {"Help": "Get The Cover Image Of A Post/Reel.", "Help_fa": "Get The Cover Of A Post Or Reel."},
+        "{CMD}INLogin <SesID>": {"Help": "(Optional) Save A Session Id For Stories/Highlights.", "Help_fa": "(Optional) Save A Session For Stories And Highlights."},
+        "{CMD}INLogout": {"Help": "Delete The Saved Session.", "Help_fa": "Delete The Saved Session."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -152,7 +152,7 @@ async def _get_json(url, headers=None, sessionid=None):
     try:
         return json.loads(text)
     except ValueError:
-        raise InstaError("non-json response")
+        raise InstaError("Non-json Response")
 
 
 async def _fetch_graphql(code, sessionid=None):
@@ -163,12 +163,12 @@ async def _fetch_graphql(code, sessionid=None):
         async with s.post("https://www.instagram.com/graphql/query", data=data, headers=headers,
                           cookies={"sessionid": sessionid} if sessionid else None) as r:
             if r.status != 200:
-                raise InstaError(f"graphql HTTP {r.status}")
+                raise InstaError(f"Graphql HTTP {r.status}")
             js = await r.json(content_type=None)
     d = (js or {}).get("data") or {}
     node = d.get("xdt_shortcode_media") or d.get("shortcode_media")
     if not node:
-        raise InstaError("graphql empty")
+        raise InstaError("Graphql Empty")
     return node
 
 
@@ -208,29 +208,29 @@ async def _fetch_embed(code):
     async with _session() as s:
         async with s.get(f"https://www.instagram.com/p/{code}/embed/captioned/", headers={"User-Agent": WEB_UA}) as r:
             if r.status != 200:
-                raise InstaError(f"embed HTTP {r.status}")
+                raise InstaError(f"Embed HTTP {r.status}")
             page = await r.text()
     node = parse_embed(page)
     if not node:
-        raise InstaError("embed empty")
+        raise InstaError("Embed Empty")
     return node
 
 
 async def _fetch_ytdlp(code):
     exe = shutil.which("yt-dlp")
     if not exe:
-        raise InstaError("yt-dlp missing")
+        raise InstaError("yt-dlp Missing")
     proc = await asyncio.create_subprocess_exec(exe, "-J", "--no-warnings", f"https://www.instagram.com/p/{code}/",
                                                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
     out, _ = await asyncio.wait_for(proc.communicate(), 60)
     if proc.returncode != 0 or not out:
-        raise InstaError("yt-dlp failed")
+        raise InstaError("yt-dlp Failed")
     info = json.loads(out)
     entries = info.get("entries") or [info]
     items = [{"type": "video" if e.get("ext") in ("mp4", "mov", "webm") else "photo", "url": e.get("url"), "thumb": e.get("thumbnail"),
               "duration": e.get("duration"), "width": e.get("width"), "height": e.get("height")} for e in entries if e.get("url")]
     if not items:
-        raise InstaError("yt-dlp empty")
+        raise InstaError("yt-dlp Empty")
     return {"id": str(info.get("id", "")), "code": code, "user": info.get("uploader_id") or info.get("channel") or "",
             "fullname": info.get("uploader") or "", "caption": info.get("description") or "", "likes": info.get("like_count") or 0,
             "comments": info.get("comment_count") or 0, "views": info.get("view_count") or 0, "time": info.get("timestamp") or 0, "items": items}
@@ -249,11 +249,11 @@ def shortcode_to_pk(code):
 async def _fetch_mobile(code, sessionid):
     """Mobile API: reliable from datacenter IPs, but needs the optional session."""
     if not sessionid:
-        raise InstaError("no session")
+        raise InstaError("No Session")
     js = await _get_json(f"https://i.instagram.com/api/v1/media/{shortcode_to_pk(code)}/info/", {"User-Agent": APP_UA}, sessionid)
     items = (js or {}).get("items") or []
     if not items:
-        raise InstaError("mobile empty")
+        raise InstaError("Mobile Empty")
     return items[0]
 
 
@@ -290,7 +290,7 @@ async def _fetch_mirror(code):
                 return node
         except Exception:
             continue
-    raise InstaError("mirrors empty")
+    raise InstaError("Mirrors Empty")
 
 
 async def get_post(code, sessionid=None):
@@ -381,7 +381,7 @@ async def download(url, path):
     async with _session() as s:
         async with s.get(url, headers={"User-Agent": WEB_UA}) as r:
             if r.status != 200:
-                raise InstaError(f"download HTTP {r.status}")
+                raise InstaError(f"Download HTTP {r.status}")
             with open(path, "wb") as f:
                 async for chunk in r.content.iter_chunked(1 << 16):
                     f.write(chunk)
@@ -448,13 +448,13 @@ async def send_media(event, media, caption):
 def _err(error):
     key = str(error)
     if key == "nosession":
-        return "**⚠️ استوری و هایلایت فقط با سشن قابل دانلود است.**\nاز `INLogin <SessionID>` استفاده کنید."
+        return "**⚠️ Stories And Highlights Need A Session.**\nUse `INLogin <SessionID>`."
     if key == "nostory":
-        return "**⚠️ استوری فعالی پیدا نشد.**"
+        return "**⚠️ No Active Story Was Found.**"
     if key == "notuser":
-        return "**⚠️ کاربر پیدا نشد.**"
-    hint = "\n\n💡 اینستاگرام IP سرور را محدود کرده. با `INLogin <SessionID>` یک سشن (اختیاری) ذخیره کنید تا از API موبایل استفاده شود." if re.search(r"403|429|empty|missing|no session", key) else ""
-    return f"**❌ دریافت نشد.** پست خصوصی/حذف‌شده است یا اینستاگرام درخواست را محدود کرده.\n`{key[:200]}`{hint}"
+        return "**⚠️ The User Was Not Found.**"
+    hint = "\n\n💡 Instagram Limited The Server IP. Save An Optional Session With `INLogin <SessionID>` To Use The Mobile API." if re.search(r"403|429|empty|missing|no session", key) else ""
+    return f"**❌ Could Not Download.** The Post Is Private Or Deleted, Or Instagram Limited The Request.\n`{key[:200]}`{hint}"
 
 
 def _sid(event):
@@ -471,14 +471,14 @@ async def run(event, coro):
 # ----------------------------------------------------------------- actions
 async def handle_post(event, code, link):
     media = await get_post(code, _sid(event))
-    await event.edit(f"**⬇️ Downloading** ( `{len(media['items'])}` ) **file(s) ...**")
+    await event.edit(f"**⬇️ Downloading** ( `{len(media['items'])}` ) **File(s) ...**")
     await send_media(event, media, _caption(media, link))
     await event.delete()
 
 
 async def handle_stories(event, target):
     stories = await get_stories(target, _sid(event))
-    await event.edit(f"**⬇️ Downloading** ( `{len(stories)}` ) **story ...**")
+    await event.edit(f"**⬇️ Downloading** ( `{len(stories)}` ) **Story ...**")
     for media in stories:
         await send_media(event, media, _caption(media))
     await event.delete()
@@ -531,9 +531,9 @@ async def handle_posts(event, username, count):
         return await event.edit(_err("notuser"))
     edges = (user.get("edge_owner_to_timeline_media") or {}).get("edges") or []
     if user.get("is_private"):
-        return await event.edit("**🔒 این حساب خصوصی است.**")
+        return await event.edit("**🔒 This Account Is Private.**")
     if not edges:
-        return await event.edit("**⚠️ پستی پیدا نشد (یا اینستاگرام لیست پست‌ها را بدون لاگین نمی‌دهد).**")
+        return await event.edit("**⚠️ No Post Was Found (Or Instagram Does Not List Posts Without Login).**")
     for edge in edges[:count]:
         node = edge["node"]
         code = node.get("shortcode")
@@ -550,10 +550,10 @@ async def handle_audio(event, code):
     media = await get_post(code, _sid(event))
     video = next((i for i in media["items"] if i["type"] == "video"), None)
     if not video:
-        return await event.edit("**⚠️ این پست ویدیو ندارد.**")
+        return await event.edit("**⚠️ This Post Has No Video.**")
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        return await event.edit("**❌ ffmpeg نصب نیست.**")
+        return await event.edit("**❌ FFmpeg Is Not Installed.**")
     stamp = int(time.time() * 1000)
     src, dst = _path(event, f"inaud{stamp}.mp4"), _path(event, f"inaud{stamp}.mp3")
     try:
@@ -562,9 +562,9 @@ async def handle_audio(event, code):
                                                     stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         await proc.wait()
         if not os.path.exists(dst):
-            return await event.edit("**❌ استخراج صدا ناموفق بود.**")
+            return await event.edit("**❌ Audio Extraction Failed.**")
         attrs = [types.DocumentAttributeAudio(duration=int(video.get("duration") or 0), title=f"{media['user']} - {code}", performer=media["user"])]
-        await event.client.send_file(event.chat_id, dst, caption=f"**🎵 Audio of** `{code}`", attributes=attrs)
+        await event.client.send_file(event.chat_id, dst, caption=f"**🎵 Audio Of** `{code}`", attributes=attrs)
     finally:
         for p in (src, dst):
             if os.path.exists(p):
@@ -613,7 +613,7 @@ async def instasmart(event):
     elif kind == "user":
         _start(event, handle_user(event, value))
     else:
-        await event.edit("**⚠️ لینک یا یوزرنیم نامعتبر است.**")
+        await event.edit("**⚠️ The Link Or Username Is Invalid.**")
 
 
 @client.Command(command=r"INPost (.*)")
@@ -622,7 +622,7 @@ async def instapostdl(event):
     text = event.pattern_match.group(1)
     kind, value = parse_target(text)
     if kind != "post":
-        return await event.edit("**⚠️ لینک پست/ریلز نامعتبر است.**")
+        return await event.edit("**⚠️ The Post Or Reel Link Is Invalid.**")
     _start(event, handle_post(event, value, text.strip()))
 
 
@@ -633,7 +633,7 @@ async def instastorydl(event):
     if kind == "user":
         kind, value = "story", (value, None)
     if kind != "story":
-        return await event.edit("**⚠️ لینک استوری یا یوزرنیم نامعتبر است.**")
+        return await event.edit("**⚠️ The Story Link Or Username Is Invalid.**")
     _start(event, handle_stories(event, (kind, value)))
 
 
@@ -642,7 +642,7 @@ async def instahighlight(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "highlight":
-        return await event.edit("**⚠️ لینک هایلایت نامعتبر است.**")
+        return await event.edit("**⚠️ The Highlight Link Is Invalid.**")
     _start(event, handle_stories(event, (kind, value)))
 
 
@@ -679,7 +679,7 @@ async def instaaudio(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ لینک نامعتبر است.**")
+        return await event.edit("**⚠️ The Link Is Invalid.**")
     _start(event, handle_audio(event, value))
 
 
@@ -688,7 +688,7 @@ async def instacaption(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ لینک نامعتبر است.**")
+        return await event.edit("**⚠️ The Link Is Invalid.**")
     _start(event, handle_caption(event, value))
 
 
@@ -697,7 +697,7 @@ async def instathumb(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ لینک نامعتبر است.**")
+        return await event.edit("**⚠️ The Link Is Invalid.**")
     _start(event, handle_thumb(event, value))
 
 
@@ -709,12 +709,12 @@ async def instalogin(event):
         js = await _get_json("https://i.instagram.com/api/v1/accounts/current_user/?edit=true", {"User-Agent": APP_UA}, sessionid)
         name = js["user"]["username"]
     except Exception:
-        return await event.edit("**❌ Session ID نامعتبر است.**")
+        return await event.edit("**❌ The Session ID Is Invalid.**")
     event.client.DB.set_key(SESSION_KEY, sessionid)
-    await event.edit(f"**✅ سشن حساب** `{name}` **ذخیره شد. (فقط برای استوری/هایلایت)**")
+    await event.edit(f"**✅ The Session Of** `{name}` **Was Saved. (Only For Stories And Highlights)**")
 
 
 @client.Command(command=r"INLogout")
 async def instalogout(event):
     event.client.DB.del_key(SESSION_KEY)
-    await event.edit("**✅ سشن اینستاگرام حذف شد.**")
+    await event.edit("**✅ The Instagram Session Was Deleted.**")

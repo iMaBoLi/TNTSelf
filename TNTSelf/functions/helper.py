@@ -58,7 +58,7 @@ async def create_progress(event, current, total, start, download=False, upload=F
     eta_ms = max(0, int((total - current) / speed * 1000)) if speed else 0
     bar = "▰" * int(percent // 5) + "▱" * (20 - int(percent // 5))
     safe_name = os.path.basename(filename) if filename else ""
-    file_label = f"**• File Name:** ( `{safe_name}` )\n\n" if safe_name else ""
+    file_label = f"**֍ File Name:** ( `{safe_name}` )\n\n" if safe_name else ""
     text = client.STRINGS["progress"]["Text"].format(
         mode, file_label, bar, round(percent, 2),
         client.functions.convert_bytes(current),

@@ -10,15 +10,15 @@ __INFO__ = {
     "Commands": {
         "{CMD}TronWallet <Address>": {
             "Help": "To Get TRX Balance And The Last 10 Transactions Of A Tron Wallet",
-            "Input": {"<Address>": "Tron wallet address starting with T"}
+            "Input": {"<Address>": "Tron Wallet Address Starting With T"}
         },
         "{CMD}TronTokenTxs <Address>": {
             "Help": "To Get The Last 10 TRC20 Token Transfers Of A Tron Wallet ( Like USDT )",
-            "Input": {"<Address>": "Tron wallet address starting with T"}
+            "Input": {"<Address>": "Tron Wallet Address Starting With T"}
         },
         "{CMD}TonWallet <Address>": {
             "Help": "To Get TON Balance And The Last 10 Transactions Of A TON Wallet",
-            "Input": {"<Address>": "TON wallet address ( EQ..., UQ... Or Raw 0:... )"}
+            "Input": {"<Address>": "TON Wallet Address ( EQ..., UQ... Or Raw 0:... )"}
         }
     }
 }
@@ -28,9 +28,9 @@ STRINGS = {
     "tron": "**{STR} Tron Wallet:** `{}`\n**{STR} Balance:** `{}` TRX\n\n**{STR} Last {} Transactions:**\n{}",
     "tokens": "**{STR} Last {} TRC20 Transfers Of** `{}`**:**\n\n{}",
     "ton": "**{STR} TON Wallet:** `{}`\n**{STR} Balance:** `{}` TON\n**{STR} State:** `{}`\n\n**{STR} Last {} Transactions:**\n{}",
-    "notx": "No transactions found.",
-    "badaddr": "❌ Please provide a valid `{}`.",
-    "error": "❌ Request failed: `{}`",
+    "notx": "**֍ No Transactions Found.**",
+    "badaddr": "**֍ ❌ Please Provide A Valid `{}`.**",
+    "error": "**֍ ❌ Request Failed: `{}`**",
 }
 
 TRON_API = "https://api.trongrid.io/v1"
@@ -161,5 +161,5 @@ async def tonwallet(event):
             direction, amount, peer = "⚙️ Call", 0, "-"
         fee = int(tx.get("fee", 0)) / 1_000_000_000
         rows.append(f"**{i}.** {direction} `{amount / 1_000_000_000:,.4f}` TON · {when((tx.get('utime') or 0) * 1000)}"
-                    f"\n    {short(peer)} · fee `{fee:.4f}` · `{str(tx.get('transaction_id', {}).get('hash', ''))[:12]}…`")
+                    f"\n    {short(peer)} · Fee `{fee:.4f}` · `{str(tx.get('transaction_id', {}).get('hash', ''))[:12]}…`")
     await event.edit(strings["ton"].format(address, f"{balance:,.4f}", result.get("state", "?"), LIMIT, "\n".join(rows) or strings["notx"]))

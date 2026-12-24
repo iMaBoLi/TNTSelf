@@ -3,7 +3,7 @@ from googlesearch import search as GSearch
 from TNTSelf import client
 
 __NAME__ = "Google Search"
-__INFO__ = {"Help": "Search the web and return clickable results with concise descriptions.", "Commands": {"{CMD}SGoogle <Text>": {"Help": "Search Google for a query."}}}
+__INFO__ = {"Help": "Search The Web And Return Clickable Results With Concise Descriptions.", "Commands": {"{CMD}SGoogle <Text>": {"Help": "Search Google For A Query."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 def _search(query):
@@ -21,7 +21,7 @@ async def google(event):
     try:
         results = await asyncio.to_thread(_search, query)
         if not results:
-            return await event.edit("No results found.")
+            return await event.edit("**֍ No Results Found.**")
         lines = ["🔎 **GOOGLE SEARCH**", ""]
         for index, item in enumerate(results, 1):
             url = item["url"].replace(")", "%29")
@@ -31,4 +31,4 @@ async def google(event):
             lines.append("")
         await event.edit("\n".join(lines)[:3900], link_preview=False)
     except Exception as exc:
-        await event.edit("Search failed: " + _clean(exc)[:160])
+        await event.edit("Search Failed: " + _clean(exc)[:160])

@@ -5,7 +5,7 @@ from urllib.parse import quote
 from TNTSelf import client
 
 __NAME__ = "Weather"
-__INFO__ = {"Help": "Show current weather and a three-day forecast for a city.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get current conditions and forecast."}}}
+__INFO__ = {"Help": "Show Current Weather And A Three-day Forecast For A City.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get Current Conditions And Forecast."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 def _fetch(city):
@@ -29,11 +29,11 @@ async def weather(event):
     try:
         data = await asyncio.to_thread(_fetch, city)
         lines = [f"🌤 WEATHER · {data['name']}", "",
-                 f"🌡 Temperature: {data['temp']}°C · Feels like: {data['feels']}°C",
+                 f"🌡 Temperature: {data['temp']}°C · Feels Like: {data['feels']}°C",
                  f"☁️ Conditions: {data['desc']}",
                  f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
                  "", "📅 3-DAY FORECAST"]
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ City not found or weather service unavailable: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ City Not Found Or Weather Service Unavailable: " + str(exc)[:150], parse_mode="")

@@ -11,13 +11,13 @@ from TNTSelf import client
 
 __NAME__ = "Guard"
 client.HELP.update({__NAME__: {
-    "Help": "Group protection. The account must be an admin with delete and ban rights.",
+    "Help": "Group Protection. The Account Must Be An Admin With Delete And Ban Rights.",
     "Commands": {
-        "{CMD}Guard <On-Off>": {"Help": "Captcha, anti flood and anti raid for this group."},
-        "{CMD}GuardLink <On-Off>": {"Help": "Delete links sent by members."},
-        "{CMD}GuardStatus": {"Help": "Show the protection settings of this group."},
-        "{CMD}Warn": {"Help": "Warn a user (reply or id). The third warn mutes for 24 hours."},
-        "{CMD}UnWarn": {"Help": "Clear the warns of a user."},
+        "{CMD}Guard <On-Off>": {"Help": "Captcha, Anti Flood And Anti Raid For This Group."},
+        "{CMD}GuardLink <On-Off>": {"Help": "Delete Links Sent By Members."},
+        "{CMD}GuardStatus": {"Help": "Show The Protection Settings Of This Group."},
+        "{CMD}Warn": {"Help": "Warn A User (Reply Or Id). The Third Warn Mutes For 24 Hours."},
+        "{CMD}UnWarn": {"Help": "Clear The Warns Of A User."},
     },
 }})
 
@@ -96,10 +96,10 @@ async def add_warn(app, chat_id, user):
     if count >= WARN_LIMIT:
         await mute(app, chat_id, user.id, WARN_MUTE)
         warns.pop(key, None)
-        text = f"{mention(user)} به دلیل {WARN_LIMIT} اخطار، ۲۴ ساعت ساکت شد."
+        text = f"{mention(user)} Was Muted For 24 Hours Because Of {WARN_LIMIT} Warns."
     else:
         warns[key] = count
-        text = f"{mention(user)} اخطار گرفت ({count}/{WARN_LIMIT})."
+        text = f"{mention(user)} Got A Warn ({count}/{WARN_LIMIT})."
     app.DB.set_key("GUARD_WARNS", warns)
     await notice(app, chat_id, text)
 
@@ -110,24 +110,24 @@ async def guard_mode(event):
         return await event.edit(client.STRINGS["only"]["Group"])
     link, mode = event.pattern_match.group(1), event.pattern_match.group(2).title()
     save_setting(event.client, event.chat_id, "link" if link else "on", mode == "On")
-    await event.edit(f"**{'قفل لینک' if link else 'محافظ گروه'}:** `{mode}`")
+    await event.edit(f"**{'Link Lock' if link else 'Group Guard'}:** `{mode}`")
 
 
 @client.Command(command="GuardStatus")
 async def guard_status(event):
     current = settings(event.client, event.chat_id)
     raid = RAIDS.get((event.client.me.id, event.chat_id), 0) > time.time()
-    await event.edit(f"**محافظ:** `{'On' if current.get('on') else 'Off'}`\n"
-                     f"**قفل لینک:** `{'On' if current.get('link') else 'Off'}`\n"
-                     f"**حالت حمله:** `{'On' if raid else 'Off'}`")
+    await event.edit(f"**Guard:** `{'On' if current.get('on') else 'Off'}`\n"
+                     f"**Link Lock:** `{'On' if current.get('link') else 'Off'}`\n"
+                     f"**Raid Mode:** `{'On' if raid else 'Off'}`")
 
 
 @client.Command(command="Warn", userid=True)
 async def warn(event):
     if not event.is_group or not event.userid:
-        return await event.edit("روی پیام کاربر ریپلای کنید.")
+        return await event.edit("**֍ Please Reply To A User Message.**")
     if event.userid in await admins(event.client, event.chat_id) or event.userid == event.client.me.id:
-        return await event.edit("به مدیران اخطار داده نمی‌شود.")
+        return await event.edit("**֍ Admins Cannot Be Warned.**")
     user = await event.client.get_users(event.userid)
     chat_id = event.chat_id
     await event.delete()
@@ -137,11 +137,11 @@ async def warn(event):
 @client.Command(command="UnWarn", userid=True)
 async def unwarn(event):
     if not event.userid:
-        return await event.edit("روی پیام کاربر ریپلای کنید.")
+        return await event.edit("**֍ Please Reply To A User Message.**")
     warns = event.client.DB.get_key("GUARD_WARNS") or {}
     warns.pop(f"{event.chat_id}:{event.userid}", None)
     event.client.DB.set_key("GUARD_WARNS", warns)
-    await event.edit("اخطارهای کاربر پاک شد.")
+    await event.edit("**֍ The Warns Of The User Were Cleared.**")
 
 
 async def captcha_timeout(app, chat_id, user_id):
@@ -165,14 +165,14 @@ async def guard_join(event):
     JOINS[key] = [t for t in JOINS.get(key, []) if now - t < RAID_SECONDS] + [now] * len(joiners)
     if len(JOINS[key]) >= RAID_COUNT and RAIDS.get(key, 0) < now:
         RAIDS[key] = now + RAID_TIME
-        await app.send_message(chat_id, "**حمله گروهی تشخیص داده شد.** تا ۱۰ دقیقه عضوهای جدید اخراج می‌شوند.")
+        await app.send_message(chat_id, "**Raid Detected.** New Members Will Be Kicked For 10 Minutes.")
     for user in joiners:
         if RAIDS.get(key, 0) > now:
             await kick(app, chat_id, user.id)
             continue
         a, b = random.randint(2, 9), random.randint(2, 9)
         message = await app.send_message(
-            chat_id, f"{mention(user)} خوش آمدید. برای تأیید، تا {CAPTCHA_TIME} ثانیه جواب را بفرستید: "
+            chat_id, f"{mention(user)} Welcome. To Verify, Send The Answer Within {CAPTCHA_TIME} Seconds: "
                      f"**{a} + {b}**")
         pending_key = (app.me.id, chat_id, user.id)
         old = PENDING.pop(pending_key, None)
@@ -198,7 +198,7 @@ async def guard_messages(event):
             PENDING.pop(key)
             data["task"].cancel()
             await data["message"].delete()
-            await notice(app, chat_id, f"{mention(user)} تأیید شد.", 10)
+            await notice(app, chat_id, f"{mention(user)} Was Verified.", 10)
         return await event.delete()
     if user.id in await admins(app, chat_id):
         return
@@ -214,5 +214,5 @@ async def guard_messages(event):
     if len(times) >= FLOOD_COUNT:
         FLOOD.pop(key, None)
         await mute(app, chat_id, user.id, FLOOD_MUTE)
-        await notice(app, chat_id, f"{mention(user)} به دلیل ارسال پشت سر هم، یک ساعت ساکت شد.")
+        await notice(app, chat_id, f"{mention(user)} Was Muted For One Hour Because Of Flooding.")
         await add_warn(app, chat_id, user)

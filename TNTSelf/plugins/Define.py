@@ -47,12 +47,12 @@ def word_of(event):
 async def define(event):
     word = word_of(event)
     if not word:
-        return await event.edit("❌ Write an English word or reply to one.", parse_mode="")
+        return await event.edit("❌ Write An English Word Or Reply To One.", parse_mode="")
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(fetch, word)
         if not data:
-            return await event.edit(f"❌ No definition found for {word}.", parse_mode="")
+            return await event.edit(f"❌ No Definition Found For {word}.", parse_mode="")
         entry = data[0]
         phonetic = entry.get("phonetic") or next((p.get("text") for p in entry.get("phonetics", []) if p.get("text")), "")
         lines = [f"📖 {entry['word']}  {phonetic}".rstrip(), ""]
@@ -68,19 +68,19 @@ async def define(event):
             lines.append(f"🔊 {audio}")
         await event.edit("\n".join(lines).strip()[:4000], parse_mode="", link_preview=False)
     except Exception as exc:
-        await event.edit("❌ Dictionary is unavailable: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ Dictionary Is Unavailable: " + str(exc)[:150], parse_mode="")
 
 
 @client.Command(command=r"Synonyms(?: (.+))?", limitCmd=20)
 async def synonyms(event):
     word = word_of(event)
     if not word:
-        return await event.edit("❌ Write an English word or reply to one.", parse_mode="")
+        return await event.edit("❌ Write An English Word Or Reply To One.", parse_mode="")
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(fetch, word)
         if not data:
-            return await event.edit(f"❌ No entry found for {word}.", parse_mode="")
+            return await event.edit(f"❌ No Entry Found For {word}.", parse_mode="")
         syn, ant = [], []
         for entry in data:
             for meaning in entry.get("meanings", []):
@@ -91,7 +91,7 @@ async def synonyms(event):
                     ant += item.get("antonyms", [])
         syn, ant = list(dict.fromkeys(syn))[:25], list(dict.fromkeys(ant))[:25]
         if not syn and not ant:
-            return await event.edit(f"📭 No synonyms or antonyms listed for {word}.", parse_mode="")
+            return await event.edit(f"📭 No Synonyms Or Antonyms Listed For {word}.", parse_mode="")
         lines = [f"🔁 {word}", ""]
         if syn:
             lines.append("Synonyms: " + ", ".join(syn))
@@ -99,4 +99,4 @@ async def synonyms(event):
             lines.append("Antonyms: " + ", ".join(ant))
         await event.edit("\n".join(lines)[:4000], parse_mode="")
     except Exception as exc:
-        await event.edit("❌ Dictionary is unavailable: " + str(exc)[:150], parse_mode="")
+        await event.edit("❌ Dictionary Is Unavailable: " + str(exc)[:150], parse_mode="")

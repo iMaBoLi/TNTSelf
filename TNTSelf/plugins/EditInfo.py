@@ -193,7 +193,7 @@ async def setduration(event):
     if result.returncode != 0 or not os.path.exists(output_file):
 
         return await event.edit(
-            f"FFMPEG ERROR:\n{result.stderr.decode(errors='ignore')[-2000:]}"
+            f"**֍ FFMPEG ERROR:**\n{result.stderr.decode(errors='ignore')[-2000:]}"
         )
 
 

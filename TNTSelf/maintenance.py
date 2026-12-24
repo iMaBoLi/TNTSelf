@@ -64,11 +64,11 @@ async def send_error_digest():
     if not items:
         return
     total = sum(n for _, _, n in items)
-    lines = [f"TNTSelf daily error report: {total} errors, {len(items)} kinds", ""]
+    lines = [f"TNTSelf Daily Error Report: {total} errors, {len(items)} kinds", ""]
     for plugin, error, count in items[:25]:
         lines.append(f"{count}x [{plugin}] {error}")
     if len(items) > 25:
-        lines.append(f"... and {len(items) - 25} more kinds")
+        lines.append(f"... And {len(items) - 25} More Kinds")
     text = "\n".join(lines)[:3900]
     try:
         from pyrogram import enums

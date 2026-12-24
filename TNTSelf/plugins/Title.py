@@ -6,29 +6,29 @@ from TNTSelf import client
 
 __NAME__ = "Title"
 __INFO__ = {
-    "Help": "Manage custom admin titles (ranks) of users in groups: set, remove, inspect and list them.",
+    "Help": "Manage Custom Admin Titles (Ranks) Of Users In Groups: Set, Remove, Inspect And List Them.",
     "Commands": {
         "{CMD}Title <Title>": {
-            "Help": "Set a custom title for the replied user.",
+            "Help": "Set A Custom Title For The Replied User.",
             "Reply": ["User"],
-            "Note": "Non-admins are promoted with no powers so they can hold a title. Max 16 characters, no emoji.",
+            "Note": "Non-admins Are Promoted With No Powers So They Can Hold A Title. Max 16 Characters, No Emoji.",
         },
         "{CMD}Title <User> <Title>": {
-            "Help": "Set a custom title for a user.",
-            "Input": {"<User>": "UserID or UserName", "<Title>": "Title text (max 16 characters)"},
+            "Help": "Set A Custom Title For A User.",
+            "Input": {"<User>": "UserID Or UserName", "<Title>": "Title Text (Max 16 Characters)"},
         },
         "{CMD}DelTitle [User]": {
-            "Help": "Remove the custom title of the replied or given user (they stay admin).",
+            "Help": "Remove The Custom Title Of The Replied Or Given User (They Stay Admin).",
             "Reply": ["User"],
         },
         "{CMD}TitleInfo [User]": {
-            "Help": "Show a user's role, title and admin powers in this group.",
+            "Help": "Show A User's Role, Title And Admin Powers In This Group.",
             "Reply": ["User"],
         },
-        "{CMD}Titles": {"Help": "List the owner and every admin with their custom title."},
+        "{CMD}Titles": {"Help": "List The Owner And Every Admin With Their Custom Title."},
         "{CMD}TitleAll <Title>": {
-            "Help": "Set the same title for every admin that has no title yet.",
-            "Note": "Only admins without a title are changed, and only those you are allowed to edit.",
+            "Help": "Set The Same Title For Every Admin That Has No Title Yet.",
+            "Note": "Only Admins Without A Title Are Changed, And Only Those You Are Allowed To Edit.",
         },
     },
 }
@@ -37,7 +37,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notacs": "**{STR} You Do Not Have Access To Set Titles!**",
     "usage": "**{STR} Reply To A User Or Write** `Title <UserID/UserName> <Title>`**!**",
-    "long": "**{STR} The Title Is Too Long!** Telegram allows 16 characters.",
+    "long": "**{STR} The Title Is Too Long!** Telegram Allows 16 Characters.",
     "emoji": "**{STR} Titles Cannot Contain Emoji!**",
     "baduser": "**{STR} User Not Found!** ( `{}` )",
     "nouser": "**{STR} Reply To A User Or Write** `<UserID/UserName>`**!**",

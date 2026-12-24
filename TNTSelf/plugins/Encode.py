@@ -12,12 +12,12 @@ __INFO__ = {
     "Commands": {
         "{CMD}Enc <Type> <Text>": {
             "Help": "To Encode A Text ( Or The Replied Message ) With The Chosen Type",
-            "Input": {"<Type>": "b64, b32, hex, bin, url, html, morse, rot13, rev, caesar"},
+            "Input": {"<Type>": "B64, B32, Hex, Bin, Url, Html, Morse, Rot13, Rev, Caesar"},
             "Reply": ["Text"]
         },
         "{CMD}Dec <Type> <Text>": {
             "Help": "To Decode A Text ( Or The Replied Message ) With The Chosen Type",
-            "Input": {"<Type>": "b64, b32, hex, bin, url, html, morse, rot13, rev, caesar"},
+            "Input": {"<Type>": "B64, B32, Hex, Bin, Url, Html, Morse, Rot13, Rev, Caesar"},
             "Reply": ["Text"]
         },
         "{CMD}EncTypes": {
@@ -83,13 +83,13 @@ async def run(event, table, verb):
     if text is None and event.reply_message:
         text = event.reply_message.text or event.reply_message.caption
     if kind not in table:
-        return await event.edit("❌ Unknown type. Types: " + ", ".join(table), parse_mode="")
+        return await event.edit("❌ Unknown Type. Types: " + ", ".join(table), parse_mode="")
     if not text:
-        return await event.edit("❌ Write a text after the type or reply to a text message.", parse_mode="")
+        return await event.edit("❌ Write A Text After The Type Or Reply To A Text Message.", parse_mode="")
     try:
         result = table[kind](text)
     except (ValueError, binascii.Error, UnicodeDecodeError):
-        return await event.edit(f"❌ This text is not valid {kind} to {verb}.", parse_mode="")
+        return await event.edit(f"❌ This Text Is Not Valid {kind} to {verb}.", parse_mode="")
     note = " ( shift 3 )" if kind == "caesar" else ""
     await event.edit(f"🔐 {verb.upper()} · {kind}{note}\n\n{result}"[:4000], parse_mode="")
 
@@ -107,6 +107,6 @@ async def dec(event):
 @client.Command(command=r"EncTypes")
 async def enctypes(event):
     await event.edit("🔐 ENCODE TYPES\n\n" + "\n".join([
-        "b64 · Base64", "b32 · Base32", "hex · Hex bytes", "bin · Binary bytes", "url · URL percent",
-        "html · HTML entities", "morse · Morse code ( letters and digits )", "rot13 · ROT13",
-        "rev · Reverse text", "caesar · Caesar shift 3"]), parse_mode="")
+        "B64 · Base64", "B32 · Base32", "Hex · Hex Bytes", "Bin · Binary Bytes", "Url · URL Percent",
+        "Html · HTML Entities", "Morse · Morse Code ( Letters And Digits )", "Rot13 · ROT13",
+        "Rev · Reverse Text", "Caesar · Caesar Shift 3"]), parse_mode="")

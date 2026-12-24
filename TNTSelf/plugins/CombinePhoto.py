@@ -10,13 +10,13 @@ __INFO__ = {
     "Help": "To Create Combine Photo For Your Photos!",
     "Commands": {
         "{CMD}SCVer <Count>": {
-            "Help": "To Vertical Combine (all photos get the same width, no stretching)",
-            "Input": {"<Count>": "Number Of Messages To Scan (default 2, max 50)"},
+            "Help": "To Vertical Combine (All Photos Get The Same Width, No Stretching)",
+            "Input": {"<Count>": "Number Of Messages To Scan (Default 2, Max 50)"},
             "Reply": ["Photo"]
         },
         "{CMD}SCHor <Count>": {
-            "Help": "To Horizontal Combine (all photos get the same height, no stretching)",
-            "Input": {"<Count>": "Number Of Messages To Scan (default 2, max 50)"},
+            "Help": "To Horizontal Combine (All Photos Get The Same Height, No Stretching)",
+            "Input": {"<Count>": "Number Of Messages To Scan (Default 2, Max 50)"},
             "Reply": ["Photo"]
         },
         "{CMD}SCVerDark <Count>": {

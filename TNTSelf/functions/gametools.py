@@ -64,14 +64,14 @@ class Lobby:
         lines = [f"**🎮 New {self.title} Game {self.emoji}**", "",
                  f"👑 **Host:** {mention(game['player1'])}", f"👤 **Guest:** {guest}", ""]
         if self.spec:
-            lines.append("⚙️ **Settings** (only the host can change them):")
+            lines.append("⚙️ **Settings** (Only The Host Can Change Them):")
             for key, label, _ in self.spec:
                 lines.append(f"▪️ {label}: `{game['settings'][key]}`")
             lines.append("")
         if self.note:
             lines += [self.note, ""]
-        lines.append("▶️ The host presses Start when a guest has joined." if not game["player2"]
-                     else "▶️ Waiting for the host to press Start.")
+        lines.append("▶️ The Host Presses Start When A Guest Has Joined." if not game["player2"]
+                     else "▶️ Waiting For The Host To Press Start.")
         return "\n".join(lines)
 
     def buttons(self, game_id, game):

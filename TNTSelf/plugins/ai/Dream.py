@@ -13,7 +13,7 @@ class Dream(aihub.ImageService):
             try:
                 found = await asyncio.to_thread(Somnium.Styles)
             except Exception as exc:
-                raise aihub.AIError(f"لیست سبک‌ها دریافت نشد: {type(exc).__name__}")
+                raise aihub.AIError(f"Could Not Get The Style List: {type(exc).__name__}")
             self._styles = dict(list(found.items())[:100])
         return self._styles
 
@@ -24,20 +24,20 @@ class Dream(aihub.ImageService):
         from somnium import Somnium
         styles = await self.styles()
         if model not in styles:
-            raise aihub.AIError("این سبک دیگر وجود ندارد. لیست: .DreamModels")
+            raise aihub.AIError("This Style No Longer Exists. List: .DreamModels")
         try:
             url = await asyncio.to_thread(Somnium.Generate, prompt, int(styles[model]))
         except Exception as exc:
-            raise aihub.AIError(f"Dream جواب نداد: {type(exc).__name__}")
+            raise aihub.AIError(f"Dream Did Not Respond: {type(exc).__name__}")
         if not url:
-            raise aihub.AIError("عکس ساخته نشد. دوباره امتحان کن یا سبک را عوض کن.")
+            raise aihub.AIError("The Image Was Not Created. Try Again Or Change The Style.")
         content, _ = await aihub.http("GET", url, raw=True)
         return content
 
 
 service = Dream(
-    __name__, "Dream", "Ai Image", "ساخت عکس با سبک‌های هنری Dream. هر «مدل» یک سبک است.",
-    limits="سرویس غیررسمی است و ممکن است گاهی در دسترس نباشد.",
+    __name__, "Dream", "Ai Image", "Image Generation With Dream Art Styles. Every \"Model\" Is A Style.",
+    limits="This Is An Unofficial Service And May Sometimes Be Unavailable.",
     model_key="STYLE_IMAGE",  # the style saved by the old plugin keeps working
 ).register()
 

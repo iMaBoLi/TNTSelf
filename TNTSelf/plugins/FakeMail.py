@@ -26,17 +26,17 @@ __INFO__ = {
         "{CMD}FakeMail <Service> [Username] [Domain]": {
             "Help": "To Create An Inbox On A Chosen Service, With An Optional Custom Username And Domain",
             "Input": {
-                "<Service>": "vook, tm, guerrilla Or 10min",
+                "<Service>": "Vook, Tm, Guerrilla Or 10min",
                 "[Username]": "The Part Before @ ( Optional, Random If Empty )",
                 "[Domain]": "A Domain Of The Service ( Optional, See FakeMailDomains )"
             },
-            "Note": "You can also write the address as user@domain. VookMail gives about one free address per day to the same server IP."
+            "Note": "You Can Also Write The Address As user@domain. VookMail Gives About One Free Address Per Day To The Same Server IP."
         },
         "{CMD}FakeMailServices": {
             "Help": "To Show The Available Services And What Each One Supports"
         },
         "{CMD}FakeMailDomains [Service]": {
-            "Help": "To Show The Domains You Can Choose For A Service ( vook Or tm )"
+            "Help": "To Show The Domains You Can Choose For A Service ( Vook Or Tm )"
         },
         "{CMD}Mailboxes": {
             "Help": "To List Your Saved Inboxes With Their Numbers"
@@ -112,9 +112,9 @@ async def http(method, url, headers=None, json=None, params=None, raw=False, tim
                     data = {"raw": text[:300]}
                 return response.status, data
     except asyncio.TimeoutError:
-        raise MailError("The service did not answer in time")
+        raise MailError("The Service Did Not Answer In Time")
     except aiohttp.ClientError as exc:
-        raise MailError("Could not reach the service: " + str(exc)[:80])
+        raise MailError("Could Not Reach The Service: " + str(exc)[:80])
 
 
 def parse_ts(value):
@@ -205,20 +205,20 @@ class Vook:
             if 256 - int.from_bytes(digest, "big").bit_length() >= difficulty:
                 return count
             count += 1
-        raise MailError("The proof of work took too long")
+        raise MailError("The Proof Of Work Took Too Long")
 
     @classmethod
     def fail(cls, status, data):
         error = (data or {}).get("error") or {}
         code, text = error.get("code", ""), error.get("message", "")
         if code == "need_recaptcha":
-            raise MailError("VookMail asks for a captcha after the free address of the day from this server")
+            raise MailError("VookMail Asks For A Captcha After The Free Address Of The Day From This Server")
         if error.get("retry_after"):
-            text += f" (retry after {error['retry_after']}s)"
+            text += f" (Retry After {error['retry_after']}s)"
         if error.get("suggest"):
             text += f" Try: {error['suggest']}"
         if status == 403 and code in ("forbidden", ""):
-            text = text or "This inbox expired or is not yours"
+            text = text or "This Inbox Expired Or Is Not Yours"
         raise MailError(f"VookMail: {text or code or status}")
 
     @classmethod
@@ -310,7 +310,7 @@ class Vook:
     async def attachment(cls, box, mid, aid):
         status, data = await http("GET", cls.path(box, f"/messages/{mid}/attachments/{aid}"), headers=cls.headers(box), raw=True, timeout=90)
         if status >= 400:
-            raise MailError(f"VookMail: attachment error {status}")
+            raise MailError(f"VookMail: Attachment Error {status}")
         return data
 
     @classmethod
@@ -362,9 +362,9 @@ class MailTm:
     async def create(cls, username=None, domain=None):
         domains = await cls.domains()
         if not domains:
-            raise MailError("Mail.tm has no active domain right now")
+            raise MailError("Mail.tm Has No Active Domain Right Now")
         if domain and domain.lower() not in domains:
-            raise MailError("Mail.tm domains: " + ", ".join(domains))
+            raise MailError("Mail.tm Domains: " + ", ".join(domains))
         address = f"{(username or rand_name()).lower()}@{(domain or domains[0]).lower()}"
         password = secrets.token_urlsafe(14)
         status, data = await http("POST", cls.BASE + "/accounts", json={"address": address, "password": password})
@@ -417,7 +417,7 @@ class MailTm:
     async def attachment(cls, box, mid, aid):
         status, data = await cls.call(box, "GET", aid, raw=True)
         if status >= 400:
-            raise MailError(f"Mail.tm: attachment error {status}")
+            raise MailError(f"Mail.tm: Attachment Error {status}")
         return data
 
 
@@ -433,21 +433,21 @@ class Guerrilla:
             params["sid_token"] = box["token"]
         status, data = await http("GET", cls.BASE, params=params)
         if status >= 400 or not isinstance(data, dict):
-            raise MailError(f"Guerrilla Mail: error {status}")
+            raise MailError(f"Guerrilla Mail: Error {status}")
         return data
 
     @classmethod
     async def create(cls, username=None, domain=None):
         if domain:
-            raise MailError("Guerrilla Mail picks its own domain")
+            raise MailError("Guerrilla Mail Picks Its Own Domain")
         data = await cls.call({}, "get_email_address", lang="en")
         if not data.get("email_addr") or not data.get("sid_token"):
-            raise MailError("Guerrilla Mail did not return an inbox")
+            raise MailError("Guerrilla Mail Did Not Return An Inbox")
         box = {"email": data["email_addr"], "token": data["sid_token"], "expires": time.time() + 3600}
         if username:
             changed = await cls.call(box, "set_email_user", email_user=username, lang="en")
             if not changed.get("email_addr"):
-                raise MailError("Guerrilla Mail refused this username")
+                raise MailError("Guerrilla Mail Refused This Username")
             box["email"] = changed["email_addr"]
             box["token"] = changed.get("sid_token", box["token"])
         return box
@@ -462,7 +462,7 @@ class Guerrilla:
     async def read(cls, box, mid):
         data = await cls.call(box, "fetch_email", email_id=mid)
         if not data.get("mail_id"):
-            raise MailError("Guerrilla Mail: message not found")
+            raise MailError("Guerrilla Mail: Message Not Found")
         item = message(data["mail_id"], data.get("mail_from"), data.get("mail_subject"), data.get("mail_timestamp"))
         item.update(body=html_to_text(data.get("mail_body")), link="", attachments=[], trackers=0)
         return item
@@ -483,7 +483,7 @@ class TenMin:
     @classmethod
     async def create(cls, username=None, domain=None):
         if username or domain:
-            raise MailError("10MinuteMail does not support a custom address")
+            raise MailError("10MinuteMail Does Not Support A Custom Address")
         try:
             result = await asyncio.to_thread(client.functions.FakeEmail().Mail)
         except Exception as exc:
@@ -508,7 +508,7 @@ class TenMin:
         except Exception as exc:
             raise MailError("10MinuteMail: " + clean(exc, 100))
         if not item:
-            raise MailError("10MinuteMail: message not found")
+            raise MailError("10MinuteMail: Message Not Found")
         data = message(mid, item.get("from"), item.get("topic"), 0)
         data.update(body=item.get("message", ""), link="", attachments=[], trackers=0)
         return data
@@ -558,7 +558,7 @@ def find_box(boxes, query):
 def service_of(box):
     service = SERVICES.get(box.get("provider"))
     if not service:
-        raise MailError(LEGACY.get(box.get("provider"), "This inbox belongs to a service that was removed") + ". Delete it with DelMail")
+        raise MailError(LEGACY.get(box.get("provider"), "This inbox belongs to a service that was removed") + ". Delete It With DelMail")
     return service
 
 
@@ -607,9 +607,9 @@ async def resolve_message(db, key, box, number):
         await pull(db, key, box)
     last = box.get("last") or []
     if not last:
-        raise MailError("The inbox is empty")
+        raise MailError("The Inbox Is Empty")
     if not 1 <= index <= len(last):
-        raise MailError(f"Message number must be between 1 and {len(last)}")
+        raise MailError(f"Message Number Must Be Between 1 And {len(last)}")
     return last[index - 1]
 
 
@@ -623,7 +623,7 @@ def render_list(box, messages, fresh):
         code = f"  Code: `{item['code']}`" if item["code"] else ""
         lines.append(f"**{number}.** {tag}`{item['from'] or '-'}`\n      {item['subject']}{code}")
     if len(messages) > 15:
-        lines.append(f"... and {len(messages) - 15} more")
+        lines.append(f"... And {len(messages) - 15} more")
     return "\n".join(lines)
 
 
@@ -646,12 +646,12 @@ def render_message(box, item):
     if item.get("trackers"):
         lines.append(f"**{{STR}} Trackers Blocked:** ( `{item['trackers']}` )")
     lines.append("")
-    lines.append(body[:2200] + ("..." if len(body) > 2200 else "") if body else "(empty message)")
+    lines.append(body[:2200] + ("..." if len(body) > 2200 else "") if body else "(Empty Message)")
     return "\n".join(lines), code, link
 
 
 async def failure(event, exc):
-    text = clean(exc, 220) if isinstance(exc, MailError) else "Unexpected error: " + clean(exc, 160)
+    text = clean(exc, 220) if isinstance(exc, MailError) else "Unexpected Error: " + clean(exc, 160)
     if not isinstance(exc, MailError):
         client.LOGS.exception("FakeMail failed")
     await reply(event, f"**{{STR}} FakeMail Failed:** `{text}`")
@@ -674,9 +674,9 @@ def parse_create(argument):
     if tokens and not domain:
         domain = tokens.pop(0).lstrip("@")
     if username and not re.fullmatch(r"[A-Za-z0-9._-]{3,30}", username):
-        raise MailError("The username must be 3 to 30 letters, digits, dots, dashes or underscores")
+        raise MailError("The Username Must Be 3 To 30 Letters, Digits, Dots, Dashes Or Underscores")
     if domain and not re.fullmatch(r"[A-Za-z0-9.-]+\.[A-Za-z]{2,}", domain):
-        raise MailError("Invalid domain, see FakeMailDomains")
+        raise MailError("Invalid Domain, See FakeMailDomains")
     return provider, username, domain
 
 
@@ -694,7 +694,7 @@ async def create_mail(event):
             except MailError as exc:
                 if domain:
                     raise
-                note = f"\n\n**{{STR}} VookMail was skipped:** `{clean(exc, 120)}`\n**{{STR}} Created On Mail.tm Instead.**"
+                note = f"\n\n**{{STR}} VookMail Was Skipped:** `{clean(exc, 120)}`\n**{{STR}} Created On Mail.tm Instead.**"
                 provider, box = "tm", await MailTm.create(username)
     except Exception as exc:
         return await failure(event, exc)
@@ -818,7 +818,7 @@ async def wait_mail(event):
                 return await reply(event, "**{STR} New Mail Arrived!**\n\n" + text + extra)
     except Exception as exc:
         return await failure(event, exc)
-    await reply(event, f"**{{STR}} No New Mail Arrived In** ( `{seconds}` ) **Seconds!** Try `WaitMail {key}` again.")
+    await reply(event, f"**{{STR}} No New Mail Arrived In** ( `{seconds}` ) **Seconds!** Try `WaitMail {key}` Again.")
 
 
 @client.Command(command=r"MailCode\s+(\S+)")
@@ -854,15 +854,15 @@ async def mail_file(event):
     try:
         service = service_of(box)
         if not hasattr(service, "attachment"):
-            raise MailError(f"{service.name} does not support attachments")
+            raise MailError(f"{service.name} Does Not Support Attachments")
         mid = await resolve_message(db, key, box, event.pattern_match.group(2))
         item = await service.read(box, mid)
         number = int(event.pattern_match.group(3))
         if not 1 <= number <= len(item["attachments"]):
-            raise MailError(f"This message has {len(item['attachments'])} attachment(s)")
+            raise MailError(f"This Message Has {len(item['attachments'])} attachment(s)")
         att = item["attachments"][number - 1]
         if not att["ok"]:
-            raise MailError("The service blocked this attachment")
+            raise MailError("The Service Blocked This Attachment")
         data = await service.attachment(box, mid, att["id"])
         name = re.sub(r"[^\w.\- ]", "_", att["name"])[:80] or "file"
         path = os.path.join(event.client.PATH, f"{secrets.token_hex(3)}-{name}")
@@ -887,7 +887,7 @@ async def delete_message(event):
     try:
         service = service_of(box)
         if not hasattr(service, "delete_message"):
-            raise MailError(f"{service.name} cannot delete single messages")
+            raise MailError(f"{service.name} Cannot Delete Single Messages")
         mid = await resolve_message(db, key, box, event.pattern_match.group(2))
         await service.delete_message(box, mid)
         box["last"] = [i for i in box.get("last", []) if i != mid]
@@ -906,12 +906,12 @@ async def extend_mail(event):
     try:
         service = service_of(box)
         if not hasattr(service, "extend"):
-            raise MailError(f"{service.name} inboxes cannot be extended")
+            raise MailError(f"{service.name} Inboxes Cannot Be Extended")
         expires = await service.extend(box)
         save_box(event.client.DB, key, box)
     except Exception as exc:
         return await failure(event, exc)
-    await reply(event, f"**{{STR}} The Inbox Was Extended!** It now expires in ( `{left_text(expires)}` )")
+    await reply(event, f"**{{STR}} The Inbox Was Extended!** It Now Expires In ( `{left_text(expires)}` )")
 
 
 @client.Command(command=r"ShareMail\s+(\S+)")
@@ -923,7 +923,7 @@ async def share_mail(event):
     try:
         service = service_of(box)
         if not hasattr(service, "share"):
-            raise MailError(f"{service.name} has no share link")
+            raise MailError(f"{service.name} Has No Share Link")
         url, seconds = await service.share(box)
     except Exception as exc:
         return await failure(event, exc)

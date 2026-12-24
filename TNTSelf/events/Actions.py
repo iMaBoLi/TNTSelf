@@ -55,7 +55,7 @@ def _guard(func, label):
             error = format_exc()
             client.LOGS.error("%s handler failed:\n%s", label, error)
             try:
-                await client.bot.send_message(client.REALM, f"**• Error In {label}!**\n\n`{error[-3500:]}`")
+                await client.bot.send_message(client.REALM, f"**֍ Error In {label}!**\n\n`{error[-3500:]}`")
             except Exception:
                 pass
     return wrapper

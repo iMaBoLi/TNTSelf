@@ -5,10 +5,10 @@ from TNTSelf import client
 
 __NAME__ = "Info"
 __INFO__ = {
-    "Help": "Show userbot runtime and device information.",
+    "Help": "Show Userbot Runtime And Device Information.",
     "Commands": {
         "{CMD}Info": {
-            "Help": "Show uptime, platform, Python version and connected account status."
+            "Help": "Show Uptime, Platform, Python Version And Connected Account Status."
         }
     }
 }

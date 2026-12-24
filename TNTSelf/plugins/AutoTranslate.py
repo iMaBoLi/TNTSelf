@@ -4,13 +4,13 @@ from TNTSelf import client
 
 __NAME__ = "Auto Translate"
 __INFO__ = {
-    "Help": "Automatically translate every message you send (and edit it in place).",
+    "Help": "Automatically Translate Every Message You Send (And Edit It In Place).",
     "Commands": {
-        "{CMD}AutoTr <On-Off>": {"Help": "Turn auto translate on / off."},
-        "{CMD}SetTrLang <Lang>": {"Help": "Target language (code or name), e.g. SetTrLang en  |  SetTrLang persian"},
-        "{CMD}AutoTrStyle <Replace-Both>": {"Help": "Replace: only the translation. Both: translation + your original text as a quote."},
-        "{CMD}AutoTrChat <On-Off>": {"Help": "Enable / disable auto translate only in THIS chat (a per-chat ignore list)."},
-        "{CMD}AutoTrStatus": {"Help": "Show mode, language, style and the ignored chats."},
+        "{CMD}AutoTr <On-Off>": {"Help": "Turn Auto Translate On / Off."},
+        "{CMD}SetTrLang <Lang>": {"Help": "Target Language (Code Or Name), e.g. SetTrLang En  |  SetTrLang Persian"},
+        "{CMD}AutoTrStyle <Replace-Both>": {"Help": "Replace: Only The Translation. Both: Translation + Your Original Text As A Quote."},
+        "{CMD}AutoTrChat <On-Off>": {"Help": "Enable / Disable Auto Translate Only In THIS Chat (A Per-chat Ignore List)."},
+        "{CMD}AutoTrStatus": {"Help": "Show Mode, Language, Style And The Ignored Chats."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -58,7 +58,7 @@ async def settrlang(event):
 async def settrstyle(event):
     style = event.pattern_match.group(1).upper()
     _db(event).set_key("AUTOTR_STYLE", style)
-    await event.edit(f"**{client.STRINGS.get('Start', '•')} Auto translate style:** `{style.title()}`")
+    await event.edit(f"**{client.STRINGS.get('Start', '•')} Auto Translate Style:** `{style.title()}`")
 
 
 @client.Command(command=r"AutoTrChat (On|Off)")
@@ -68,7 +68,7 @@ async def settrchat(event):
     if not on:
         ignored.append(event.chat_id)
     _db(event).set_key("AUTOTR_IGNORE", ignored)
-    await event.edit("**• Auto translate in this chat:** " + ("`ON`" if on else "`OFF`"))
+    await event.edit("**֍ Auto Translate In This Chat:** " + ("`ON`" if on else "`OFF`"))
 
 
 @client.Command(command="AutoTrStatus")
@@ -79,8 +79,8 @@ async def trstatus(event):
     text = (f"🌐 **Auto Translate**\n\n**Mode:** `{db.get_key('AUTOTR_MODE') or 'OFF'}`\n"
             f"**Language:** `{lang}` ({client.functions.TRLANGS.get(lang, '?').title()})\n"
             f"**Style:** `{(db.get_key('AUTOTR_STYLE') or 'REPLACE').title()}`\n"
-            f"**This chat:** `{'OFF' if event.chat_id in ignored else 'ON'}`\n"
-            f"**Ignored chats:** `{len(ignored)}`")
+            f"**This Chat:** `{'OFF' if event.chat_id in ignored else 'ON'}`\n"
+            f"**Ignored Chats:** `{len(ignored)}`")
     await event.edit(text)
 
 

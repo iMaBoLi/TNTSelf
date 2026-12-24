@@ -10,10 +10,10 @@ class Cohere(aihub.ChatService):
 
 
 Cohere(
-    __name__, "Cohere", "AI Cohere", "مدل‌های Command شرکت Cohere.",
+    __name__, "Cohere", "AI Cohere", "Command Models By Cohere.",
     base="https://api.cohere.ai/compatibility/v1",
     key_url="https://dashboard.cohere.com/api-keys",
-    key_steps=("ثبت نام کن", "یک Trial key بساز", "کلید را کپی کن"),
-    limits="کلید آزمایشی رایگان است ولی سقف ماهانه و دقیقه‌ای دارد و برای استفاده تجاری نیست.",
+    key_steps=("Sign Up", "Create A Trial Key", "Copy The Key"),
+    limits="The Trial Key Is Free But Has Monthly And Per Minute Limits And Is Not For Commercial Use.",
     prefer=("command-a",),
 ).register()

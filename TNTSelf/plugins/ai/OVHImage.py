@@ -12,8 +12,8 @@ class OVHImage(aihub.ImageService):
 
 
 OVHImage(
-    __name__, "OVHImg", "AI OVH Image", "ساخت عکس با Stable Diffusion XL روی OVHcloud.",
+    __name__, "OVHImg", "AI OVH Image", "Image Generation With Stable Diffusion XL On OVHcloud.",
     base="https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
-    limits="بدون کلید حدود ۲ درخواست در دقیقه.",
+    limits="About 2 Requests Per Minute Without A Key.",
     only=lambda model: "diffusion" in model.lower(),
 ).register()

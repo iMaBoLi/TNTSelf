@@ -9,25 +9,25 @@ __INFO__ = {
     "Help": "To Add Color Filters To Photo!",
     "Commands": {
         "{CMD}SColor <Color>": {
-            "Help": "To Add Color (shadows get the color, highlights stay white)",
+            "Help": "To Add Color (Shadows Get The Color, Highlights Stay White)",
             "Input": {"<Color>": "Color For Photo"},
             "Reply": ["Photo"],
             "Vars": ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Gray", "Gold"]
         },
         "{CMD}SColor2 <Color>": {
-            "Help": "To Add Color (highlights get the color, shadows stay black)",
+            "Help": "To Add Color (Highlights Get The Color, Shadows Stay Black)",
             "Input": {"<Color>": "Color For Photo"},
             "Reply": ["Photo"],
             "Vars": ["Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Gray", "Gold"]
         },
         "{CMD}SColorHex <Hex> <Hex2>": {
             "Help": "To Make A Duotone With Your Own Colors",
-            "Input": {"<Hex>": "Shadow color like #1a2b3c", "<Hex2>": "Highlight color (optional, default white)"},
+            "Input": {"<Hex>": "Shadow Color Like #1a2b3c", "<Hex2>": "Highlight Color (Optional, Default White)"},
             "Reply": ["Photo"]
         },
         "{CMD}SColorTint <Color> <Strength>": {
             "Help": "To Tint The Photo While Keeping Its Original Colors",
-            "Input": {"<Color>": "Color name or #hex", "<Strength>": "Percent 1-100 (default 35)"},
+            "Input": {"<Color>": "Color Name Or #hex", "<Strength>": "Percent 1-100 (Default 35)"},
             "Reply": ["Photo"]
         },
         "{CMD}SColorList": {
@@ -39,8 +39,8 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "color": "**{STR} The Color** ( `{}` ) **Added To Your Photo!**",
-    "badcolor": "**{STR} Unknown Color** ( `{}` )**! Use a name from** `.SColorList` **or a hex like** `#ff8800`**.**",
-    "list": "**{STR} Color Names:**\n\n{}\n\n**Or any hex:** `#rrggbb`",
+    "badcolor": "**{STR} Unknown Color** ( `{}` )**! Use A Name From** `.SColorList` **Or A Hex Like** `#ff8800`**.**",
+    "list": "**{STR} Color Names:**\n\n{}\n\n**Or Any Hex:** `#rrggbb`",
     "error": "**{STR} Could Not Edit The Photo:** `{}`",
 }
 

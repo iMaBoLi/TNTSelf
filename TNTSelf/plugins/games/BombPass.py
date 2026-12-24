@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMBomb": {
             "Help": "To Play Bomb Pass",
-            "Note": "Before starting the host sets the maximum fuse length and who starts holding the bomb. The fuse is a secret random number. Pass the bomb back and forth; whoever is holding it when it explodes loses."
+            "Note": "Before Starting The Host Sets The Maximum Fuse Length And Who Starts Holding The Bomb. The Fuse Is A Secret Random Number. Pass The Bomb Back And Forth; Whoever Is Holding It When It Explodes Loses."
         }
     }
 }

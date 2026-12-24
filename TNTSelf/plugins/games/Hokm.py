@@ -1,4 +1,4 @@
-"""Hokm (حکم): four players in two teams. The table is in the group, each hand is in the bot's private chat."""
+"""Hokm: four players in two teams. The table is in the group, each hand is in the bot's private chat."""
 import random
 import secrets
 import time
@@ -12,7 +12,7 @@ client.HELP.update({__NAME__: {
     "Commands": {
         "{CMD}GMHokm": {
             "Help": "To Create A Game",
-            "Note": "Every player must have started the bot; cards are sent there as buttons."
+            "Note": "Every Player Must Have Started The Bot; Cards Are Sent There As Buttons."
         },
         "{CMD}HokmTop": {"Help": "To See The Leaderboard"},
     },
@@ -63,31 +63,31 @@ def legal(hand, trick, card):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🃏 بازی حکم**", ""]
+    lines = ["**🃏 Hokm Game**", ""]
     for seat in range(4):
         who = name_of(game, seat) if seat < len(game["players"]) else "..."
-        lines.append(f"{'تیم ۱' if seat % 2 == 0 else 'تیم ۲'} - {who}")
-    lines += ["", "هر بازیکن باید ربات را استارت کرده باشد."]
-    rows = [[button(game, f"امتیاز پایان: {game['target']}", "opt")],
-            [button(game, "ورود / خروج", "join"), button(game, "قاطی کردن تیم‌ها", "mix")],
-            [button(game, "شروع", "start"), button(game, "لغو", "cancel")]]
+        lines.append(f"{'Team 1' if seat % 2 == 0 else 'Team 2'} - {who}")
+    lines += ["", "Every Player Must Have Started The Bot."]
+    rows = [[button(game, f"Winning Score: {game['target']}", "opt")],
+            [button(game, "Join / Leave", "join"), button(game, "Mix Teams", "mix")],
+            [button(game, "Start", "start"), button(game, "Cancel", "cancel")]]
     return "\n".join(lines), rows
 
 
 def table_view(game):
-    trump = SUITS[game["trump"]] if game["trump"] is not None else "در حال انتخاب"
-    lines = [f"**🃏 حکم · دست {game['hand_no']}**", "",
-             f"حاکم: {name_of(game, game['hakem'])}", f"حکم: {trump}",
-             f"دست‌ها: تیم ۱ `{game['tricks'][0]}` - تیم ۲ `{game['tricks'][1]}`",
-             f"امتیاز (تا {game['target']}): تیم ۱ `{game['score'][0]}` - تیم ۲ `{game['score'][1]}`", ""]
+    trump = SUITS[game["trump"]] if game["trump"] is not None else "Being Chosen"
+    lines = [f"**🃏 Hokm · Hand {game['hand_no']}**", "",
+             f"Hakem: {name_of(game, game['hakem'])}", f"Trump: {trump}",
+             f"Tricks: Team 1 `{game['tricks'][0]}` - Team 2 `{game['tricks'][1]}`",
+             f"Score (To {game['target']}): Team 1 `{game['score'][0]}` - Team 2 `{game['score'][1]}`", ""]
     for seat in range(4):
         played = next((card_name(c) for s, c in game["trick"] if s == seat), "")
         turn = "👈" if game["trump"] is not None and seat == game["turn"] else ""
-        lines.append(f"{'۱' if seat % 2 == 0 else '۲'} | {name_of(game, seat)}: {played} {turn}")
+        lines.append(f"{'1' if seat % 2 == 0 else '2'} | {name_of(game, seat)}: {played} {turn}")
     if game["last"]:
         lines += ["", game["last"]]
-    rows = [[button(game, "دست من", "mine"), button(game, "ارسال دوباره کارت‌ها", "resend")],
-            [button(game, "لغو بازی", "cancel")]]
+    rows = [[button(game, "My Hand", "mine"), button(game, "Send Cards Again", "resend")],
+            [button(game, "Cancel Game", "cancel")]]
     return "\n".join(lines), rows
 
 
@@ -96,16 +96,16 @@ def hand_view(game, seat):
     cards = [button(game, card_name(c), "card", c) for c in hand]
     rows = [cards[i:i + 4] for i in range(0, len(cards), 4)]
     if game["trump"] is None:
-        text = "کارت‌های اول شما:\n" + "  ".join(map(card_name, hand))
+        text = "Your First Cards:\n" + "  ".join(map(card_name, hand))
         rows = [[button(game, suit, "trump", i) for i, suit in enumerate(SUITS)]] if seat == game["hakem"] else []
         if rows:
-            text += "\n\nشما حاکم هستید. حکم را انتخاب کنید."
+            text += "\n\nYou Are The Hakem. Choose The Trump."
         return text, rows
-    text = f"حکم: {SUITS[game['trump']]}"
+    text = f"Trump: {SUITS[game['trump']]}"
     if game["trick"]:
-        text += "\nروی میز: " + "  ".join(f"{game['names'][game['players'][s]]} {card_name(c)}"
+        text += "\nOn The Table: " + "  ".join(f"{game['names'][game['players'][s]]} {card_name(c)}"
                                           for s, c in game["trick"])
-    text += "\n\nنوبت شماست." if seat == game["turn"] else "\n\nمنتظر نوبت بمانید."
+    text += "\n\nIt Is Your Turn." if seat == game["turn"] else "\n\nWait For Your Turn."
     return text, rows
 
 
@@ -164,10 +164,10 @@ def save_result(game, team):
 def top_text():
     stats = client.DB.get_key(STATS_KEY) or {}
     if not stats:
-        return "هنوز هیچ بازی ثبت نشده است."
+        return "No Game Has Been Recorded Yet."
     rows = sorted(stats.values(), key=lambda r: (-r["wins"], r["games"]))[:10]
-    return "برترین‌های حکم\n" + "\n".join(
-        f"{i}. {r['name'][:12]}: {r['wins']} برد از {r['games']}" for i, r in enumerate(rows, 1))
+    return "Top Hokm Players\n" + "\n".join(
+        f"{i}. {r['name'][:12]}: {r['wins']} Wins Of {r['games']}" for i, r in enumerate(rows, 1))
 
 
 async def end_hand(game, team):
@@ -177,13 +177,13 @@ async def end_hand(game, team):
     if game["tricks"][1 - team] == 0:
         points = 2 if team == hakem_team else 3
     game["score"][team] += points
-    result = f"تیم {team + 1} دست را برد (+{points})."
+    result = f"Team {team + 1} Won The Hand (+{points})."
     if game["score"][team] >= game["target"]:
         GAMES.pop(game["id"], None)
         save_result(game, team)
-        winners = " و ".join(name_of(game, seat) for seat in (team, team + 2))
-        return await show_table(game, (f"**🏆 پایان بازی حکم**\n\nبرنده: {winners}\n"
-                                       f"نتیجه: `{game['score'][0]}` - `{game['score'][1]}`", []))
+        winners = " And ".join(name_of(game, seat) for seat in (team, team + 2))
+        return await show_table(game, (f"**🏆 Hokm Is Over**\n\nWinners: {winners}\n"
+                                       f"Result: `{game['score'][0]}` - `{game['score'][1]}`", []))
     if team != hakem_team:
         game["hakem"] = (game["hakem"] + 1) % 4
     game["last"] = result
@@ -228,38 +228,38 @@ async def hokmcallback(event):
     arg = int(event.data_match.group(3))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.answer("این بازی تمام شده یا پیدا نشد.", alert=True)
+        return await event.answer("This Game Is Over Or Was Not Found.", alert=True)
     if event.inline_message_id:
         game["message"] = event.inline_message_id
     host = uid == game["host"]
 
     if action == "cancel":
         if not host:
-            return await event.answer("فقط سازنده می‌تواند لغو کند.", alert=True)
+            return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**بازی توسط سازنده لغو شد.**")
+        return await event.edit("**The Game Was Cancelled By The Host.**")
 
     if game["phase"] == "lobby":
         if action == "join":
             if host:
-                return await event.answer("سازنده همیشه در بازی است.", alert=True)
+                return await event.answer("The Host Is Always In The Game.", alert=True)
             if uid in game["players"]:
                 game["players"].remove(uid)
             elif len(game["players"]) >= 4:
-                return await event.answer("ظرفیت تکمیل است.", alert=True)
+                return await event.answer("The Game Is Full.", alert=True)
             else:
                 game["players"].append(uid)
                 game["names"][uid] = clean(getattr(event.from_user, "first_name", None) or "") or str(uid)
         elif action in ("opt", "mix", "start"):
             if not host:
-                return await event.answer("فقط سازنده می‌تواند.", alert=True)
+                return await event.answer("Only The Host Can Do This.", alert=True)
             if action == "opt":
                 game["target"] = TARGETS[(TARGETS.index(game["target"]) + 1) % len(TARGETS)]
             elif action == "mix":
                 random.shuffle(game["players"])
             else:
                 if len(game["players"]) != 4:
-                    return await event.answer("۴ بازیکن لازم است.", alert=True)
+                    return await event.answer("4 Players Are Needed.", alert=True)
                 game.update(phase="play", score=[0, 0], hand_no=0, hakem=random.randrange(4), last="")
                 deal(game)
                 await show_table(game)
@@ -272,7 +272,7 @@ async def hokmcallback(event):
         return await event.edit(text=text, buttons=rows)
 
     if uid not in game["players"]:
-        return await event.answer("شما در این بازی نیستید.", alert=True)
+        return await event.answer("You Are Not In This Game.", alert=True)
     seat = game["players"].index(uid)
 
     if action == "mine":
@@ -281,13 +281,13 @@ async def hokmcallback(event):
         return await event.answer(hand[:200] or "-", alert=True)
     if action == "resend":
         await send_hand(game, seat)
-        return await event.answer("کارت‌ها در پیوی ربات فرستاده شد.")
+        return await event.answer("The Cards Were Sent In Private Of The Bot.")
     if action == "trump":
         if seat != game["hakem"] or game["trump"] is not None or arg > 3:
-            return await event.answer("الان نمی‌توانید حکم انتخاب کنید.", alert=True)
+            return await event.answer("You Cannot Choose The Trump Now.", alert=True)
         game["trump"] = arg
         complete_deal(game)
-        await event.answer(f"حکم: {SUITS[arg]}")
+        await event.answer(f"Trump: {SUITS[arg]}")
         await show_table(game)
         for other in range(4):
             await send_hand(game, other)
@@ -296,14 +296,14 @@ async def hokmcallback(event):
         return await event.answer()
 
     if game["trump"] is None:
-        return await event.answer("حکم هنوز انتخاب نشده است.", alert=True)
+        return await event.answer("The Trump Is Not Chosen Yet.", alert=True)
     if seat != game["turn"]:
-        return await event.answer("نوبت شما نیست.", alert=True)
+        return await event.answer("It Is Not Your Turn.", alert=True)
     hand = game["hands"][seat]
     if arg not in hand:
-        return await event.answer("این کارت را ندارید.", alert=True)
+        return await event.answer("You Do Not Have This Card.", alert=True)
     if not legal(hand, game["trick"], arg):
-        return await event.answer("باید از خال زمینه بازی کنید.", alert=True)
+        return await event.answer("You Must Follow The Lead Suit.", alert=True)
     # All state changes happen before the first await, so a double tap cannot play twice.
     hand.remove(arg)
     game["trick"].append((seat, arg))
@@ -314,8 +314,8 @@ async def hokmcallback(event):
         best = winner_of(game["trick"], game["trump"])
         team = best % 2
         game["tricks"][team] += 1
-        game["last"] = ("دست قبل: " + "  ".join(card_name(c) for _, c in game["trick"])
-                        + f" - برد: {game['names'][game['players'][best]]}")
+        game["last"] = ("Last Trick: " + "  ".join(card_name(c) for _, c in game["trick"])
+                        + f" - Won By: {game['names'][game['players'][best]]}")
         game["trick"], game["turn"] = [], best
         if game["tricks"][team] >= 7:
             finished_team = team

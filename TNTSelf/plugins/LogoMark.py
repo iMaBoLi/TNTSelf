@@ -12,18 +12,18 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Logo"
 __INFO__ = {
-    "Help": "Save a logo / watermark and stamp it on photos and videos (size, position, opacity).",
+    "Help": "Save A Logo / Watermark And Stamp It On Photos And Videos (Size, Position, Opacity).",
     "Commands": {
-        "{CMD}SetLogo": {"Help": "Save the replied photo as your logo.", "Reply": ["Photo"]},
-        "{CMD}GetLogo": {"Help": "Get the saved logo."},
-        "{CMD}DelLogo": {"Help": "Delete the saved logo."},
-        "{CMD}AddLogo": {"Help": "Add the logo to a photo / video (pick size & position with buttons).", "Reply": ["Photo", "Video"]},
+        "{CMD}SetLogo": {"Help": "Save The Replied Photo As Your Logo.", "Reply": ["Photo"]},
+        "{CMD}GetLogo": {"Help": "Get The Saved Logo."},
+        "{CMD}DelLogo": {"Help": "Delete The Saved Logo."},
+        "{CMD}AddLogo": {"Help": "Add The Logo To A Photo / Video (Pick Size & Position With Buttons).", "Reply": ["Photo", "Video"]},
         "{CMD}QLogo <Size 1-5> <Position 1-9>": {
-            "Help": "Quick add without panel. Size: 1 very small … 5 very big. Position: grid 1-9 (1 top-left, 5 center, 9 bottom-right).",
+            "Help": "Quick Add Without Panel. Size: 1 Very Small … 5 Very Big. Position: Grid 1-9 (1 Top-left, 5 Center, 9 Bottom-right).",
             "Reply": ["Photo", "Video"]},
-        "{CMD}LogoOpacity <10-100>": {"Help": "Logo opacity in percent (default 100)."},
-        "{CMD}LogoMargin <0-200>": {"Help": "Distance from the edge in pixels (default 20)."},
-        "{CMD}LogoInfo": {"Help": "Show logo settings."},
+        "{CMD}LogoOpacity <10-100>": {"Help": "Logo Opacity In Percent (Default 100)."},
+        "{CMD}LogoMargin <0-200>": {"Help": "Distance From The Edge In Pixels (Default 20)."},
+        "{CMD}LogoInfo": {"Help": "Show Logo Settings."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -38,8 +38,8 @@ STRINGS = {
     "adding": "**{STR} The Logo Is Adding To Your {}!**\n\n`{STR} Please Wait ...`",
     "added": "**{STR} The Logo Is Added To Your {} Successfully!**",
     "failed": "**{STR} Adding The Logo Failed:** `{}`",
-    "opacity": "**{STR} Logo opacity:** `{}%`",
-    "margin": "**{STR} Logo margin:** `{}px`",
+    "opacity": "**{STR} Logo Opacity:** `{}%`",
+    "margin": "**{STR} Logo Margin:** `{}px`",
 }
 
 SIZES = {"verysmall": 6, "small": 5, "medium": 4, "big": 3, "verybig": 2}
@@ -121,7 +121,7 @@ def _opts(account):
 async def _finish(account, chatid, downfile, cover, mtype, size, where, status=None, reply_to=None):
     logo = await ensure_logo(account)
     if not logo:
-        raise RuntimeError("Logo is not saved")
+        raise RuntimeError("Logo Is Not Saved")
     opacity, margin = _opts(account)
     output = account.PATH + "AddedLogo-" + os.path.splitext(os.path.basename(downfile))[0] + (".png" if "Photo" in mtype else ".mp4")
     attributes, force_document = [], True
@@ -272,7 +272,7 @@ async def waddlogo(event):
     size = event.data_match.group(2).decode("utf-8")
     addlogos = event.user.DB.get_key("ADDING_LOGOS") or {}
     if token not in addlogos or size not in SIZES:
-        return await event.answer("This request has expired.", alert=True)
+        return await event.answer("This Request Has Expired.", alert=True)
     addlogos[token]["size"] = size
     event.user.DB.set_key("ADDING_LOGOS", addlogos)
     text = client.getstrings(STRINGS)["wherelogo"].format(addlogos[token]["type"])
@@ -287,7 +287,7 @@ async def faddlogo(event):
     addlogos = event.user.DB.get_key("ADDING_LOGOS") or {}
     info = addlogos.pop(token, None)
     if not info or where not in GRID or not info.get("size"):
-        return await event.answer("This request has expired.", alert=True)
+        return await event.answer("This Request Has Expired.", alert=True)
     event.user.DB.set_key("ADDING_LOGOS", addlogos)
     await event.edit(client.getstrings(STRINGS)["adding"].format(info["type"]))
     try:

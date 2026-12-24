@@ -7,7 +7,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}Panel": {
             "Help": "To Turn On-Off Each Pv Filter Type",
-            "Note": "Open the Panel, go to the Filters page and switch the types you want. Messages of an enabled type from non-white, non-sudo users are deleted and the sender is blocked."
+            "Note": "Open The Panel, Go To The Filters Page And Switch The Types You Want. Messages Of An Enabled Type From Non-white, Non-sudo Users Are Deleted And The Sender Is Blocked."
         }
     }
 }

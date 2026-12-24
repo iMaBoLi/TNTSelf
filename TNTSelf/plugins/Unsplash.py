@@ -6,24 +6,24 @@ import secrets
 
 __NAME__ = "Unsplash"
 __INFO__ = {
-    "Help": "Search and download images from Unsplash!",
+    "Help": "Search And Download Images From Unsplash!",
     "Commands": {
         "{CMD}SetUnsplashKey <Key>": {
             "Help": "To Set Unsplash API Key",
             "Input": {"<Key>": "Unsplash API Key"}
         },
         "{CMD}SUnsplash <query>": {
-            "Help": "To Search and Download Images from Unsplash",
+            "Help": "To Search And Download Images From Unsplash",
             "Input": {"<query>": "Search Keywords"},
-            "Note": "Options can be added to the query: `count:5` (1-10), `orient:landscape|portrait|squarish`, `color:red` (black_and_white, black, white, yellow, orange, red, purple, magenta, green, teal, blue)."
+            "Note": "Options Can Be Added To The Query: `count:5` (1-10), `orient:landscape|portrait|squarish`, `color:red` (Black_and_white, Black, White, Yellow, Orange, Red, Purple, Magenta, Green, Teal, Blue)."
         },
         "{CMD}SUnsplashPng <query>": {
-            "Help": "To Get The Images As Files (no compression)",
+            "Help": "To Get The Images As Files (No Compression)",
             "Input": {"<query>": "Search Keywords"}
         },
         "{CMD}RUnsplash <query>": {
-            "Help": "To Get One Random Photo (query is optional)",
-            "Input": {"<query>": "Optional keywords"}
+            "Help": "To Get One Random Photo (Query Is Optional)",
+            "Input": {"<query>": "Optional Keywords"}
         }
     }
 }
@@ -32,12 +32,12 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "setapi": "**{STR} The Unsplash API Key Has Been Saved!**",
     "notsave": "**{STR} The Unsplash API Key Is Not Saved!** Use `.SetUnsplashKey <Key>`",
-    "notfound": "**{STR} No Images Found for Your Query!**",
-    "error": "**{STR} An Error Occurred During the Search!**\n\n**{STR} Error:** ( `{}` )",
+    "notfound": "**{STR} No Images Found For Your Query!**",
+    "error": "**{STR} An Error Occurred During The Search!**\n\n**{STR} Error:** ( `{}` )",
     "downloading": "**{STR} Downloading Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
-    "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
+    "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded And Sent Successfully!**",
     "credit": "**{STR} Photo By** [{}]({}) **On Unsplash**",
-    "ratelimit": "Rate limit reached (demo keys allow 50 requests per hour)",
+    "ratelimit": "Rate Limit Reached (Demo Keys Allow 50 Requests Per Hour)",
 }
 
 API = "https://api.unsplash.com"

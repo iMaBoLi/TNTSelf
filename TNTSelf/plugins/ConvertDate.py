@@ -8,21 +8,21 @@ from TNTSelf import client
 
 __NAME__ = "Convert Date"
 __INFO__ = {
-    "Help": "Convert dates between Gregorian, Persian (Solar Hijri) and Islamic (Hijri) calendars, plus age and date math.",
+    "Help": "Convert Dates Between Gregorian, Persian (Solar Hijri) And Islamic (Hijri) Calendars, Plus Age And Date Math.",
     "Commands": {
-        "{CMD}ConvertDate <YYYY/MM/DD>": {"Help": "Gregorian → Persian + Hijri. Without a date: today."},
+        "{CMD}ConvertDate <YYYY/MM/DD>": {"Help": "Gregorian → Persian + Hijri. Without A Date: Today."},
         "{CMD}ConvertEnDate <YYYY/MM/DD>": {"Help": "Persian → Gregorian + Hijri."},
         "{CMD}ConvertHijri <YYYY/MM/DD>": {"Help": "Islamic Hijri → Gregorian + Persian."},
-        "{CMD}DateDiff <Date1> <Date2>": {"Help": "Days/months/years between two Gregorian dates (use `today` too)."},
-        "{CMD}DateAdd <Date> <+-Days>": {"Help": "Add / subtract days, e.g. DateAdd today +45"},
-        "{CMD}Age <YYYY/MM/DD>": {"Help": "Age from a Gregorian birth date. Prefix with `p` for Persian: Age p1375/5/3"},
+        "{CMD}DateDiff <Date1> <Date2>": {"Help": "Days/Months/Years Between Two Gregorian Dates (Use `today` Too)."},
+        "{CMD}DateAdd <Date> <+-Days>": {"Help": "Add / Subtract Days, e.g. DateAdd Today +45"},
+        "{CMD}Age <YYYY/MM/DD>": {"Help": "Age From A Gregorian Birth Date. Prefix With `p` For Persian: Age P1375/5/3"},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
-DAYS_FA = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه", "یکشنبه"]
+DAYS_FA = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
-MONTHS_FA = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
+MONTHS_FA = ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"]
 MONTHS_HIJRI = ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
 _DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 DATE_RE = r"(?:\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2})"
@@ -48,7 +48,7 @@ def gregorian_to_hijri(g):
 def _parse(raw, persian=False):
     raw = raw.translate(_DIGITS).strip()
     low = raw.lower()
-    if low in ("today", "now", "امروز"):
+    if low in ("today", "now", "Today"):
         return date.today()
     if low.startswith("p") and re.match(r"^p\d", low):
         persian, raw = True, raw[1:]
@@ -132,7 +132,7 @@ async def datediff(event):
         return await event.edit(_bad())
     days = abs((b - a).days)
     y, m, d = _span(a, b)
-    await event.edit(f"📆 **{a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` years, `{m}` months, `{d}` days")
+    await event.edit(f"📆 **{a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` years, `{m}` months, `{d}` Days")
 
 
 @client.Command(command=r"DateAdd\s+(\S+)\s+([+-]?\d+)")
@@ -153,10 +153,10 @@ async def age(event):
         return await event.edit(_bad())
     today = date.today()
     if born > today:
-        return await event.edit("❌ Birth date is in the future.")
+        return await event.edit("**֍ ❌ Birth Date Is In The Future.**")
     y, m, d = _span(born, today)
     nxt = born.replace(year=today.year) if not (born.month == 2 and born.day == 29) else date(today.year, 3, 1)
     if nxt < today:
         nxt = nxt.replace(year=today.year + 1) if not (born.month == 2 and born.day == 29) else date(today.year + 1, 3, 1)
     await event.edit(f"🎂 **Age:** `{y}` years, `{m}` months, `{d}` days\n**Days lived:** `{(today - born).days}`\n"
-                     f"**Next birthday:** in `{(nxt - today).days}` days ({DAYS_EN[nxt.weekday()]})\n\n" + _fmt_all(born))
+                     f"**Next Birthday:** In `{(nxt - today).days}` Days ({DAYS_EN[nxt.weekday()]})\n\n" + _fmt_all(born))

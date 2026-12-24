@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMDoz": {
             "Help": "To Play Doz Game",
-            "Note": "Tic-tac-toe for two players. The first mover is random, the winning line is highlighted, and either player can resign."
+            "Note": "Tic-tac-toe For Two Players. The First Mover Is Random, The Winning Line Is Highlighted, And Either Player Can Resign."
         }
     }
 }

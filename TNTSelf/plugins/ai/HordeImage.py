@@ -20,23 +20,23 @@ class HordeImage(aihub.ImageService):
             await asyncio.sleep(10)
             data = await horde("GET", f"/generate/check/{job}")
             if data.get("faulted") or data.get("is_possible") is False:
-                raise aihub.AIError("هیچ کارگری برای این مدل نیست. مدل دیگری انتخاب کن.")
+                raise aihub.AIError("No Worker Is Available For This Model. Choose Another Model.")
             if data.get("done"):
                 result = await horde("GET", f"/generate/status/{job}")
                 if not result.get("generations"):
-                    raise aihub.AIError("عکس ساخته نشد.")
+                    raise aihub.AIError("The Image Was Not Created.")
                 content, _ = await aihub.http("GET", result["generations"][0]["img"], raw=True)
                 return content
             position = data.get("queue_position")
             if turn % 3 == 0 and position != shown:
                 shown = position
-                await event.edit(f"{self.name}: نوبت در صف {position}، حدود {data.get('wait_time', 0)} ثانیه")
+                await event.edit(f"{self.name}: Queue Position {position}, About {data.get('wait_time', 0)} Seconds")
         await horde("DELETE", f"/generate/status/{job}")
-        raise aihub.AIError("صف AI Horde خیلی طولانی است. بعدا امتحان کن.")
+        raise aihub.AIError("The AI Horde Queue Is Too Long. Try Again Later.")
 
 
 HordeImage(
-    __name__, "HordeImg", "AI Horde Image", "ساخت عکس روی کامپیوترهای داوطلبان.",
-    limits="صف ناشناس گاهی بیش از ۳۰ دقیقه است؛ بعد از ۲۵ دقیقه لغو می‌شود. عکس ۵۱۲ در ۵۱۲ است.",
+    __name__, "HordeImg", "AI Horde Image", "Image Generation On Volunteer Computers.",
+    limits="The Anonymous Queue Is Sometimes Over 30 Minutes; It Is Cancelled After 25 Minutes. Images Are 512x512.",
     prefer=(AUTO,),
 ).register()

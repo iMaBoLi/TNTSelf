@@ -18,7 +18,7 @@ __INFO__ = {
         "{CMD}SDots [Options]": {
             "Help": "To Open The Dot Photo Panel, Then Choose Your Settings And Press Create",
             "Input": {
-                "[Options]": "size=8 (4-40) angle=45 shape=circle|square|diamond|line contrast=1.3 (0.5-3) invert color file (send uncompressed)"
+                "[Options]": "Size=8 (4-40) Angle=45 Shape=Circle|Square|Diamond|Line Contrast=1.3 (0.5-3) Invert Color File (Send Uncompressed)"
             },
             "Reply": ["Photo"]
         }
@@ -28,7 +28,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "panel": "**{STR} Dot Photo Panel**\n\n**{STR} Size:** ( `{}` )  **Shape:** ( `{}` )  **Angle:** ( `{}` )\n**{STR} Contrast:** ( `{}` )  **Paper:** ( `{}` )\n**{STR} Color:** ( `{}` )  **Invert:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose Your Settings, Then Press Create:**",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Dot Photo Request Was Cancelled!**",
     "working": "**{STR} Creating The Dots . . .**",
     "dots": "**{STR} The Photo Converted To Dots!**\n\n**{STR} Size:** ( `{}` )  **Shape:** ( `{}` )  **Angle:** ( `{}` )",

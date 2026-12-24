@@ -14,7 +14,7 @@ client.HELP.update({__NAME__: {
     "Commands": {
         "{CMD}GMMafia": {
             "Help": "To Create A Game",
-            "Note": "Every player must have started the bot; roles and night actions are sent there."
+            "Note": "Every Player Must Have Started The Bot; Roles And Night Actions Are Sent There."
         }
     },
 }})
@@ -23,11 +23,11 @@ MIN_PLAYERS, MAX_PLAYERS = 5, 12
 NIGHT_TIME, VOTE_TIME = 60, 60
 DAY_TIMES = [120, 180, 60]
 ROLES = {
-    "godfather": ("پدرخوانده", "عضو مافیا. استعلام کارآگاه برای شما منفی است. شب‌ها هدف را انتخاب کنید."),
-    "mafia": ("مافیا", "شب‌ها با هم‌تیمی‌ها هدف را انتخاب کنید."),
-    "doctor": ("دکتر", "هر شب یک نفر را نجات دهید. دو شب پشت سر هم یک نفر را نمی‌توانید."),
-    "detective": ("کارآگاه", "هر شب استعلام یک نفر را بگیرید."),
-    "citizen": ("شهروند", "در روز مافیا را پیدا کنید و رأی دهید."),
+    "godfather": ("Godfather", "You Are Part Of The Mafia. The Detective Sees You As Innocent. Choose The Target At Night."),
+    "mafia": ("Mafia", "Choose The Target With Your Teammates At Night."),
+    "doctor": ("Doctor", "Save One Person Every Night. Not The Same Person Two Nights In A Row."),
+    "detective": ("Detective", "Check One Person Every Night."),
+    "citizen": ("Citizen", "Find The Mafia During The Day And Vote."),
 }
 EVIL = ("godfather", "mafia")
 GAMES = {}
@@ -59,9 +59,9 @@ def make_roles(count):
 def winner(game):
     evil = sum(game["roles"][u] in EVIL for u in game["alive"])
     if not evil:
-        return "شهروندان"
+        return "Citizens"
     if evil >= len(game["alive"]) - evil:
-        return "مافیا"
+        return "Mafia"
     return None
 
 
@@ -73,40 +73,40 @@ def target_rows(game, action, targets):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🎭 بازی مافیا**", "", f"بازیکنان ({len(game['names'])}/{MAX_PLAYERS}):"]
+    lines = ["**🎭 Mafia Game**", "", f"Players ({len(game['names'])}/{MAX_PLAYERS}):"]
     lines += [f"▪️ {name_of(game, uid)}" for uid in game["names"]]
-    lines += ["", f"حداقل {MIN_PLAYERS} نفر. هر بازیکن باید ربات را استارت کرده باشد."]
-    rows = [[button(game, f"زمان روز: {game['day_time']} ثانیه", "opt")],
-            [button(game, "ورود / خروج", "join"), button(game, "شروع", "start")],
-            [button(game, "لغو", "cancel")]]
+    lines += ["", f"At Least {MIN_PLAYERS} Players. Every Player Must Have Started The Bot."]
+    rows = [[button(game, f"Day Time: {game['day_time']} Seconds", "opt")],
+            [button(game, "Join / Leave", "join"), button(game, "Start", "start")],
+            [button(game, "Cancel", "cancel")]]
     return "\n".join(lines), rows
 
 
 def play_view(game):
-    title = {"night": "🌙 شب", "day": "☀️ روز", "vote": "🗳 رأی‌گیری"}[game["phase"]]
+    title = {"night": "🌙 Night", "day": "☀️ Day", "vote": "🗳 Voting"}[game["phase"]]
     lines = [f"**{title} {game['day']}**", ""]
     if game["news"]:
         lines += [game["news"], ""]
-    lines.append("**زنده‌ها:**")
+    lines.append("**Alive:**")
     lines += [f"▪️ {name_of(game, u)}" for u in game["alive"]]
     dead = [u for u in game["names"] if u not in game["alive"]]
     if dead:
-        lines += ["", "**حذف‌شده‌ها:**"]
+        lines += ["", "**Out:**"]
         lines += [f"▫️ {game['names'][u]} ({ROLES[game['roles'][u]][0]})" for u in dead]
-    rows = [[button(game, "نقش من", "role")]]
+    rows = [[button(game, "My Role", "role")]]
     if game["phase"] == "night":
-        lines += ["", f"نقش‌دارها در پیوی ربات انتخاب کنند ({NIGHT_TIME} ثانیه)."]
+        lines += ["", f"Players With Roles Choose In Private Of The Bot ({NIGHT_TIME} Seconds)."]
     elif game["phase"] == "day":
-        lines += ["", f"بحث کنید. رأی‌گیری تا {game['day_time']} ثانیه دیگر شروع می‌شود."]
-        rows[0].append(button(game, "شروع رأی‌گیری", "tovote"))
+        lines += ["", f"Discuss. Voting Starts In {game['day_time']} Seconds."]
+        rows[0].append(button(game, "Start Voting", "tovote"))
     else:
         counts = Counter(game["votes"].values())
-        lines += ["", f"رأی دهید ({len(game['votes'])}/{len(game['alive'])}، {VOTE_TIME} ثانیه):"]
+        lines += ["", f"Vote ({len(game['votes'])}/{len(game['alive'])}, {VOTE_TIME} Seconds):"]
         seats = list(game["names"])
         items = [button(game, f"{game['names'][u]} ({counts[u]})", "vote", seats.index(u)) for u in game["alive"]]
         rows += [items[i:i + 2] for i in range(0, len(items), 2)]
-        rows.append([button(game, f"رأی ممتنع ({counts[0]})", "vote", 99)])
-    rows.append([button(game, "لغو بازی", "cancel")])
+        rows.append([button(game, f"Abstain ({counts[0]})", "vote", 99)])
+    rows.append([button(game, "Cancel Game", "cancel")])
     return "\n".join(lines), rows
 
 
@@ -154,13 +154,13 @@ async def start_night(game):
         role = game["roles"][uid]
         if role in EVIL:
             targets = [u for u in game["alive"] if game["roles"][u] not in EVIL]
-            await dm(uid, f"شب {game['day']}: هدف را انتخاب کنید.", target_rows(game, "kill", targets))
+            await dm(uid, f"Night {game['day']}: Choose The Target.", target_rows(game, "kill", targets))
         elif role == "doctor":
             targets = [u for u in game["alive"] if u != game["last_save"]]
-            await dm(uid, f"شب {game['day']}: چه کسی را نجات می‌دهید؟", target_rows(game, "save", targets))
+            await dm(uid, f"Night {game['day']}: Who Do You Save?", target_rows(game, "save", targets))
         elif role == "detective":
             targets = [u for u in game["alive"] if u != uid]
-            await dm(uid, f"شب {game['day']}: استعلام چه کسی؟", target_rows(game, "check", targets))
+            await dm(uid, f"Night {game['day']}: Who Do You Check?", target_rows(game, "check", targets))
 
 
 def night_done(game):
@@ -172,7 +172,7 @@ def night_done(game):
 
 async def finish(game, team):
     GAMES.pop(game["id"], None)
-    lines = [f"**🏆 برنده: {team}**", "", game["news"], ""]
+    lines = [f"**🏆 Winner: {team}**", "", game["news"], ""]
     lines += [f"{'▪️' if u in game['alive'] else '▫️'} {name_of(game, u)}: {ROLES[game['roles'][u]][0]}"
               for u in game["names"]]
     await show(game, ("\n".join(lines), []))
@@ -195,9 +195,9 @@ async def end_night(game):
     game["last_save"] = game["save"]
     if victim and victim != game["save"]:
         game["alive"].remove(victim)
-        game["news"] = f"دیشب {game['names'][victim]} کشته شد. نقش: {ROLES[game['roles'][victim]][0]}"
+        game["news"] = f"Last Night {game['names'][victim]} Was Killed. Role: {ROLES[game['roles'][victim]][0]}"
     else:
-        game["news"] = "دیشب کسی کشته نشد."
+        game["news"] = "Nobody Was Killed Last Night."
     team = winner(game)
     if team:
         return await finish(game, team)
@@ -224,9 +224,9 @@ async def end_vote(game):
         out = ranked[0][0]
     if out:
         game["alive"].remove(out)
-        game["news"] = f"{game['names'][out]} با رأی شهر حذف شد. نقش: {ROLES[game['roles'][out]][0]}"
+        game["news"] = f"{game['names'][out]} Was Voted Out By The Town. Role: {ROLES[game['roles'][out]][0]}"
     else:
-        game["news"] = "رأی‌گیری نتیجه نداشت و کسی حذف نشد."
+        game["news"] = "The Vote Had No Result And Nobody Was Removed."
     team = winner(game)
     if team:
         return await finish(game, team)
@@ -264,44 +264,44 @@ async def mafiacallback(event):
     arg, turn = int(event.data_match.group(3)), int(event.data_match.group(4))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.answer("این بازی تمام شده یا پیدا نشد.", alert=True)
+        return await event.answer("This Game Is Over Or Was Not Found.", alert=True)
     if event.inline_message_id:
         game["message"] = event.inline_message_id
     host, phase = uid == game["host"], game["phase"]
 
     if action == "cancel":
         if not host:
-            return await event.answer("فقط سازنده می‌تواند لغو کند.", alert=True)
+            return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**بازی توسط سازنده لغو شد.**")
+        return await event.edit("**The Game Was Cancelled By The Host.**")
 
     if phase == "lobby":
         if action == "join":
             if host:
-                return await event.answer("سازنده همیشه در بازی است.", alert=True)
+                return await event.answer("The Host Is Always In The Game.", alert=True)
             if uid in game["names"]:
                 game["names"].pop(uid)
             elif len(game["names"]) >= MAX_PLAYERS:
-                return await event.answer("ظرفیت تکمیل است.", alert=True)
+                return await event.answer("The Game Is Full.", alert=True)
             else:
                 game["names"][uid] = clean(getattr(event.from_user, "first_name", None) or "") or str(uid)
         elif action == "opt":
             if not host:
-                return await event.answer("فقط سازنده می‌تواند.", alert=True)
+                return await event.answer("Only The Host Can Do This.", alert=True)
             game["day_time"] = DAY_TIMES[(DAY_TIMES.index(game["day_time"]) + 1) % len(DAY_TIMES)]
         elif action == "start":
             if not host:
-                return await event.answer("فقط سازنده می‌تواند شروع کند.", alert=True)
+                return await event.answer("Only The Host Can Start.", alert=True)
             if len(game["names"]) < MIN_PLAYERS:
-                return await event.answer(f"حداقل {MIN_PLAYERS} بازیکن لازم است.", alert=True)
+                return await event.answer(f"At Least {MIN_PLAYERS} Players Are Needed.", alert=True)
             game["roles"] = dict(zip(game["names"], make_roles(len(game["names"]))))
             game["alive"] = list(game["names"])
             game["phase"] = "resolving"
             team = [game["names"][u] for u, r in game["roles"].items() if r in EVIL]
             for player, role in game["roles"].items():
-                text = f"نقش شما: {ROLES[role][0]}\n{ROLES[role][1]}"
+                text = f"Your Role: {ROLES[role][0]}\n{ROLES[role][1]}"
                 if role in EVIL:
-                    text += "\nتیم مافیا: " + "، ".join(team)
+                    text += "\nMafia Team: " + ", ".join(team)
                 await dm(player, text)
             return await start_night(game)
         else:
@@ -310,33 +310,33 @@ async def mafiacallback(event):
         return await event.edit(text=text, buttons=rows)
 
     if uid not in game["names"]:
-        return await event.answer("شما در این بازی نیستید.", alert=True)
+        return await event.answer("You Are Not In This Game.", alert=True)
     if action == "role":
         role = game["roles"][uid]
         return await event.answer(f"{ROLES[role][0]}\n{ROLES[role][1]}"[:200], alert=True)
     if uid not in game["alive"]:
-        return await event.answer("شما از بازی حذف شده‌اید.", alert=True)
+        return await event.answer("You Are Out Of The Game.", alert=True)
     if turn != game["turn"]:
-        return await event.answer("مهلت این دکمه تمام شده است.", alert=True)
+        return await event.answer("This Button Has Expired.", alert=True)
 
     seats = list(game["names"])
     target = seats[arg] if arg < len(seats) else 0
     if target and target not in game["alive"]:
-        return await event.answer("این بازیکن در بازی نیست.", alert=True)
+        return await event.answer("This Player Is Not In The Game.", alert=True)
 
     if phase == "night":
         role = game["roles"][uid]
         if action == "kill" and role in EVIL and target and game["roles"][target] not in EVIL:
             game["kills"][uid] = target
-            await event.answer(f"هدف: {game['names'][target]}")
+            await event.answer(f"Target: {game['names'][target]}")
         elif action == "save" and role == "doctor" and target and target != game["last_save"]:
             game["save"] = target
-            await event.answer(f"نجات: {game['names'][target]}")
+            await event.answer(f"Saved: {game['names'][target]}")
         elif action == "check" and role == "detective" and target:
             if game["checked"]:
-                return await event.answer("امشب استعلام گرفته‌اید.", alert=True)
+                return await event.answer("You Already Checked Tonight.", alert=True)
             game["checked"] = True
-            result = "مافیاست" if game["roles"][target] == "mafia" else "مافیا نیست"
+            result = "Is Mafia" if game["roles"][target] == "mafia" else "Is Not Mafia"
             await event.answer(f"{game['names'][target]} {result}.", alert=True)
         else:
             return await event.answer()
@@ -345,11 +345,11 @@ async def mafiacallback(event):
         return
     if phase == "day" and action == "tovote":
         if not host:
-            return await event.answer("فقط سازنده می‌تواند.", alert=True)
+            return await event.answer("Only The Host Can Do This.", alert=True)
         return await start_vote(game)
     if phase == "vote" and action == "vote":
         game["votes"][uid] = target
-        await event.answer("رأی ثبت شد.")
+        await event.answer("Your Vote Was Saved.")
         if len(game["votes"]) >= len(game["alive"]):
             return await end_vote(game)
         return await show(game)

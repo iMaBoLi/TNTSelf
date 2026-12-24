@@ -6,7 +6,7 @@ from .common import bot_settings
 
 @client.Callback(data="ExpirePrice", onlysubs=False)
 async def expireprices(event):
-    text = "💎 **TNT Self Subscription Plans**\n\nPrices and subscription periods may change. For the latest plans and to place an order, contact the administrator through the “Buy / Renew” section."
+    text = "💎 **TNT Self Subscription Plans**\n\nPrices And Subscription Periods May Change. For The Latest Plans And To Place An Order, Contact The Administrator Through The “Buy / Renew” Section."
     custom = bot_settings().get("prices_text")
     if custom:
         text = "💎 **TNT Self Subscription Plans**\n\n" + custom

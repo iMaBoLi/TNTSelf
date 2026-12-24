@@ -8,14 +8,14 @@ async def _command_center(event, edit=False):
     lines = [
         "╭━━━〔 ✦ TNT SELF ・ COMMAND CENTER 〕━━━╮",
         "│",
-        "│  🚀 /start  — Start and unlock the manager",
-        "│  🆔 /id  — Show your Telegram ID",
-        "│  ⚙️ /setting  — Time-zone settings",
-        "│  ⌘ /commands  — Open this command panel",
+        "│  🚀 /start  — Start And Unlock The Manager",
+        "│  🆔 /id  — Show Your Telegram ID",
+        "│  ⚙️ /setting  — Time-zone Settings",
+        "│  ⌘ /commands  — Open This Command Panel",
     ]
     if admin:
-        lines += ["│  🛡 /panel  — Admin console", "│  ♻️ /reload  — Reload bot modules", "│  👤 /user  — User management"]
-    lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 Administrative commands are visible to admins only."]
+        lines += ["│  🛡 /panel  — Admin Console", "│  ♻️ /reload  — Reload Bot Modules", "│  👤 /user  — User Management"]
+    lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 Administrative Commands Are Visible To Admins Only."]
     buttons = []
     if admin:
         buttons.append([Button.inline("🛠 Open Admin Console", data="OpenAdminPanel", color="red")])

@@ -23,16 +23,16 @@ from TNTSelf.functions import httpclient
 
 __NAME__ = "Wallpaper"
 __INFO__ = {
-    "Help": "Search high quality wallpapers and photos from many free sources.",
+    "Help": "Search High Quality Wallpapers And Photos From Many Free Sources.",
     "Commands": {
-        "{CMD}Wall <text>": {"Help": "Search wallpapers and browse them with filters (English or Persian).",
-                             "Input": {"<text>": "For example: mountain night"}},
-        "{CMD}WallPhone <text>": {"Help": "Search portrait wallpapers for phones."},
-        "{CMD}WallDesk <text>": {"Help": "Search wide wallpapers for desktops."},
-        "{CMD}WallGet <1-10> <text>": {"Help": "Download several photos at once, original quality files."},
-        "{CMD}WallRandom [text]": {"Help": "One random high quality wallpaper."},
-        "{CMD}WallDaily": {"Help": "Photos of the day from the last week."},
-        "{CMD}WallFav [number]": {"Help": "Saved wallpapers, or download one of them."},
+        "{CMD}Wall <text>": {"Help": "Search Wallpapers And Browse Them With Filters (English Or Persian).",
+                             "Input": {"<text>": "For Example: Mountain Night"}},
+        "{CMD}WallPhone <text>": {"Help": "Search Portrait Wallpapers For Phones."},
+        "{CMD}WallDesk <text>": {"Help": "Search Wide Wallpapers For Desktops."},
+        "{CMD}WallGet <1-10> <text>": {"Help": "Download Several Photos At Once, Original Quality Files."},
+        "{CMD}WallRandom [text]": {"Help": "One Random High Quality Wallpaper."},
+        "{CMD}WallDaily": {"Help": "Photos Of The Day From The Last Week."},
+        "{CMD}WallFav [number]": {"Help": "Saved Wallpapers, Or Download One Of Them."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -91,7 +91,7 @@ async def _commons(query, shape):
         "action": "query", "format": "json", "generator": "search", "gsrsearch": f"{query} filetype:bitmap",
         "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo", "iiprop": "url|size|mime", "iiurlwidth": 1280})
     if "error" in data:
-        raise WallError("Wikimedia is busy")
+        raise WallError("Wikimedia Is Busy")
     result = []
     for page in sorted((data.get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 0)):
         info = (page.get("imageinfo") or [{}])[0]
@@ -192,7 +192,7 @@ async def _search(app, query, shape="any"):
                 seen.add(item["url"])
                 merged.append(item)
     if not merged:
-        raise WallError("Nothing found. Try other words.")
+        raise WallError("Nothing Found. Try Other Words.")
     return merged
 
 
@@ -225,17 +225,17 @@ def _matches(item, shape, quality):
 def _fetch(url, base):
     with httpclient.SESSION.get(url, stream=True, headers={"User-Agent": UA}, timeout=(10, 40)) as response:
         if response.status_code != 200:
-            raise WallError(f"The image server answered {response.status_code}.")
+            raise WallError(f"The Image Server Answered {response.status_code}.")
         kind = response.headers.get("Content-Type", "").split(";")[0]
         if not kind.startswith("image/"):
-            raise WallError("That link is not an image.")
+            raise WallError("That Link Is Not An Image.")
         ext = {"image/png": ".png", "image/webp": ".webp", "image/tiff": ".tif"}.get(kind, ".jpg")
         size = 0
         with open(base + ext, "wb") as output:
             for chunk in response.iter_content(256 * 1024):
                 size += len(chunk)
                 if size > MAX_BYTES:
-                    raise WallError("This image is larger than 45 MB.")
+                    raise WallError("This Image Is Larger Than 45 MB.")
                 output.write(chunk)
     return base + ext
 
@@ -257,7 +257,7 @@ def _caption(item):
     lines = [f"**🖼 {title}**", f"{item['source']}{size}"]
     if author:
         lines.append(f"👤 {author}")
-    lines.append(f"[Source page]({item['page']})")
+    lines.append(f"[Source Page]({item['page']})")
     return "\n".join(lines)
 
 
@@ -318,7 +318,7 @@ def view(o, token):
     ]
     close = [_btn(o, "🎲 Shuffle", "shuffle", token), _btn(o, "Close", "close", token, style="danger")]
     if not items:
-        return f"**{state['title']}**\n\nNo photo matches these filters.", [filters_row, close]
+        return f"**{state['title']}**\n\nNo Photo Matches These Filters.", [filters_row, close]
     state["pos"] %= len(items)
     item = items[state["pos"]]
     # An invisible link makes Telegram show the picture with the text.
@@ -344,19 +344,19 @@ async def wall_callback(event):
     token = str(event.data_match.group(3))
     if action == "close":
         _STATE.pop(token, None)
-        return await event.edit("Wallpaper finder closed.")
+        return await event.edit("**֍ Wallpaper Finder Closed.**")
     state = _STATE.get(token)
     if not state:
-        return await event.answer("This search expired. Run the command again.", alert=True)
+        return await event.answer("This Search Expired. Run The Command Again.", alert=True)
     app, chat, items = event.user, state["chat"], _visible(state)
     if action in ("photo", "file", "album", "fav"):
         if not items:
-            return await event.answer("No photo selected.")
+            return await event.answer("No Photo Selected.")
         item = items[state["pos"] % len(items)]
         if action == "fav":
             entry = {k: item[k] for k in ("source", "url", "preview", "w", "h", "title", "author", "page")}
             app.DB.set_key("WALL_FAVS", [entry, *[e for e in _saved(app) if e["url"] != item["url"]]][:40])
-            return await event.answer("Saved. See it with WallFav.")
+            return await event.answer("Saved. See It With WallFav.")
         await event.answer("Downloading…")
         chosen = items[state["pos"]:state["pos"] + 10] if action == "album" else [item]
         try:
@@ -365,7 +365,7 @@ async def wall_callback(event):
             await app.send_message(chat, f"⚠️ {error}")
         except Exception as error:
             client.LOGS.warning("Wallpaper send failed", exc_info=True)
-            await app.send_message(chat, f"⚠️ Could not send the photo: {type(error).__name__}")
+            await app.send_message(chat, f"⚠️ Could Not Send The Photo: {type(error).__name__}")
         return
     if action == "next":
         state["pos"] += 1
@@ -390,7 +390,7 @@ async def wall_callback(event):
 async def wall_inline(event):
     token = str(event.pattern_match.group(1))
     if token not in _STATE:
-        return await event.answer([event.builder.article("Expired", text="This search expired.")], cache_time=0)
+        return await event.answer([event.builder.article("Expired", text="**֍ This Search Expired.**")], cache_time=0)
     text, rows = view(event.sender_id, token)
     await event.answer([event.builder.article("Wallpapers", text=text, buttons=rows)], cache_time=0)
 
@@ -404,7 +404,7 @@ async def _run(event, work):
         await event.edit(f"⚠️ {error}")
     except Exception as error:
         client.LOGS.warning("Wallpaper command failed", exc_info=True)
-        await event.edit(f"⚠️ Wallpaper error: {type(error).__name__}")
+        await event.edit(f"⚠️ Wallpaper Error: {type(error).__name__}")
 
 
 async def _open(event, title, items, shape="any"):
@@ -486,13 +486,13 @@ async def wall_fav(event):
     if number:
         async def work():
             if not 1 <= int(number) <= len(saved):
-                raise WallError("No saved wallpaper with that number.")
+                raise WallError("No Saved Wallpaper With That Number.")
             await _send(event.client, event.chat_id, [saved[int(number) - 1]])
             await event.delete()
         return await _run(event, work)
     if not saved:
-        return await event.edit("❤️ No saved wallpapers yet.")
-    lines = ["**❤️ Saved wallpapers**", ""]
+        return await event.edit("**֍ ❤️ No Saved Wallpapers Yet.**")
+    lines = ["**❤️ Saved Wallpapers**", ""]
     lines += [f"{n}. [{e['source']} {e['w']}×{e['h']}]({e['page']})" for n, e in enumerate(saved[:25], 1)]
-    lines.append(f"\nDownload with `{client.CMD}WallFav <number>`")
+    lines.append(f"\nDownload With `{client.CMD}WallFav <number>`")
     await event.edit("\n".join(lines)[:4000], link_preview=False)

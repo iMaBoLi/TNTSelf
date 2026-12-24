@@ -14,17 +14,17 @@ __INFO__ = {
     "Commands": {
         "{CMD}Swirl [Num]": {
             "Help": "To Open The Swirl Panel, Then Tune Everything With Buttons And Press Apply (You Can Apply Many Times)",
-            "Input": {"[Num]": "Start Degrees For Swirl (-9999 to 9999, default 360)"},
+            "Input": {"[Num]": "Start Degrees For Swirl (-9999 To 9999, Default 360)"},
             "Reply": ["Photo"]
         },
         "{CMD}SwirlR <Num> <Radius>": {
             "Help": "To Open The Panel With Start Degrees And Radius",
-            "Input": {"<Num>": "Degrees For Swirl", "<Radius>": "Percent Of The Photo Size, 10-150 (default 100)"},
+            "Input": {"<Num>": "Degrees For Swirl", "<Radius>": "Percent Of The Photo Size, 10-150 (Default 100)"},
             "Reply": ["Photo"]
         },
         "{CMD}SwirlNow [Num] [Radius]": {
             "Help": "To Swirl The Photo Directly Without The Panel",
-            "Input": {"[Num]": "Degrees (default 360)", "[Radius]": "Percent, 10-150 (default 100)"},
+            "Input": {"[Num]": "Degrees (Default 360)", "[Radius]": "Percent, 10-150 (Default 100)"},
             "Reply": ["Photo"]
         }
     }
@@ -35,7 +35,7 @@ STRINGS = {
     "panel": "**{STR} Swirl Photo Panel**\n\n**{STR} Mode:** ( `{}` )  **{}:** ( `{}` )\n**{STR} Radius:** ( `{}%` )  **Center:** ( `{}` )\n**{STR} Falloff:** ( `{}` )  **Smooth:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose Your Settings, Then Press Apply:**",
     "done": "**{STR} The Photo Was Created:** ( `{}` )",
     "failed": "**{STR} The Photo Could Not Be Created:**\n\n`{}`",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Swirl Request Was Cancelled!**",
     "working": "⏳ Working...",
 }

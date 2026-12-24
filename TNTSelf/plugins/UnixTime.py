@@ -14,17 +14,17 @@ __INFO__ = {
         "{CMD}ToUnix <Date> <Time>": {
             "Help": "To Convert Date And Time To Unix Timestamp",
             "Input": {
-                "<Date>": "YYYY/MM/DD ( Gregorian ) or pYYYY/MM/DD ( Persian ), Or `now`",
-                "<Time>": "HH:MM or HH:MM:SS ( Optional, Default 00:00 )"
+                "<Date>": "YYYY/MM/DD ( Gregorian ) Or PYYYY/MM/DD ( Persian ), Or `now`",
+                "<Time>": "HH:MM Or HH:MM:SS ( Optional, Default 00:00 )"
             },
-            "Note": "Add a zone at the end, for example `UTC` or `Europe/Berlin`. The default zone is Asia/Tehran."
+            "Note": "Add A Zone At The End, For Example `UTC` Or `Europe/Berlin`. The Default Zone Is Asia/Tehran."
         },
         "{CMD}FromUnix <Timestamp>": {
             "Help": "To Convert Unix Timestamp ( Seconds Or Milliseconds ) To Date And Time",
             "Input": {
                 "<Timestamp>": "Unix Timestamp Like 1700000000"
             },
-            "Note": "Add a zone at the end, for example `FromUnix 1700000000 UTC`."
+            "Note": "Add A Zone At The End, For Example `FromUnix 1700000000 UTC`."
         },
         "{CMD}UnixNow": {
             "Help": "To Get The Current Unix Timestamp"
@@ -37,7 +37,7 @@ STRINGS = {
     "tounix": "**{STR} Unix Timestamp:** ( `{}` )\n**{STR} Milliseconds:** ( `{}` )\n\n**{STR} Input:** ( `{}` )\n**{STR} Zone:** ( `{}` )\n**{STR} UTC:** ( `{}` )",
     "fromunix": "**{STR} Unix Timestamp:** ( `{}` )\n\n**{STR} UTC:** ( `{}` )\n**{STR} {}:** ( `{}` )\n**{STR} Persian:** ( `{}` )\n**{STR} ISO 8601:** ( `{}` )",
     "now": "**{STR} Unix Now:** ( `{}` )\n**{STR} Milliseconds:** ( `{}` )\n**{STR} UTC:** ( `{}` )",
-    "badzone": "**{STR} Unknown Time Zone** ( `{}` )**. Use names like** `UTC` **or** `Asia/Tehran`**.**",
+    "badzone": "**{STR} Unknown Time Zone** ( `{}` )**. Use Names Like** `UTC` **Or** `Asia/Tehran`**.**",
     "baddate": "**{STR} Invalid Date Or Time! Example:** `{CMD}ToUnix 2025/01/31 18:30`",
     "badts": "**{STR} Invalid Timestamp! Example:** `{CMD}FromUnix 1700000000`",
 }

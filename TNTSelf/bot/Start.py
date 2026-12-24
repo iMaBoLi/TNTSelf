@@ -10,14 +10,14 @@ from .common import user_data, bot_settings, is_admin, audit
 
 
 STRINGS = {
-    "start": "👋 **Hello, {name}!**\n\nWelcome to **TNT Self**.\n\n🆔 ID: `{user_id}`",
-    "userid": "🆔 Your ID: `{user_id}`",
-    "phone_title": "🔐 **One quick step before you begin**",
-    "phone_text": "To unlock the manager, share your own Telegram phone number using the button below.\n\n🔒 Your number is stored in the bot database. Typed phone numbers are not accepted.",
-    "share": "📱 Share my phone number",
-    "phone_only": "⚠️ Please use the **Share my phone number** button. Typed phone numbers are not accepted.",
-    "phone_wrong": "❌ Please share your own contact using the button below.",
-    "phone_saved": "✅ **Phone number verified and saved.**\n\nAll manager features are now available.",
+    "start": "👋 **Hello, {name}!**\n\nWelcome To **TNT Self**.\n\n🆔 ID: `{user_id}`",
+    "userid": "**֍ 🆔 Your ID: `{user_id}`**",
+    "phone_title": "🔐 **One Quick Step Before You Begin**",
+    "phone_text": "**֍ To Unlock The Manager, Share Your Own Telegram Phone Number Using The Button Below.**\n\n🔒 Your Number Is Stored In The Bot Database. Typed Phone Numbers Are Not Accepted.",
+    "share": "📱 Share My Phone Number",
+    "phone_only": "⚠️ Please Use The **Share My Phone Number** Button. Typed Phone Numbers Are Not Accepted.",
+    "phone_wrong": "**֍ ❌ Please Share Your Own Contact Using The Button Below.**",
+    "phone_saved": "✅ **Phone Number Verified And Saved.**\n\nAll Manager Features Are Now Available.",
 }
 
 
@@ -40,7 +40,7 @@ async def startbot(event):
     data = user_data(user.id)
     if not (data.get("PhoneVerified") and data.get("Phone")):
         if not bot_settings()["registration"] and not is_admin(user.id):
-            return await event.respond("🔒 Registration is currently closed. Please try again later.")
+            return await event.respond("**֍ 🔒 Registration Is Currently Closed. Please Try Again Later.**")
         return await event.respond(
             STRINGS["phone_title"] + "\n\n" +
             STRINGS["phone_text"],
@@ -87,7 +87,7 @@ async def _verify_shared_contact(app, event):
 
     data["Phone"] = phone if phone.startswith("+") else "+" + phone
     if not bot_settings()["registration"] and not is_admin(user_id):
-        await event.reply("🔒 Registration is currently closed. Please try again later.")
+        await event.reply("**֍ 🔒 Registration Is Currently Closed. Please Try Again Later.**")
         return
 
     data["PhoneVerified"] = True

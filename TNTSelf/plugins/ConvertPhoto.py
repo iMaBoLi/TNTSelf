@@ -8,13 +8,13 @@ __NAME__ = "Convert Photo"
 __INFO__ = {
     "Help": "To Convert Your Photo Formats!",
     "Commands": {
-        "{CMD}ToPhoto": {"Help": "Sticker To Photo (transparent areas become white)", "Reply": ["Sticker"]},
-        "{CMD}ToSticker": {"Help": "Photo To Sticker (resized to 512px, keeps transparency)", "Reply": ["Photo"]},
-        "{CMD}ToJPG": {"Help": "PNG Photo To JPG (transparent areas become white)", "Reply": ["PNG Photo"]},
+        "{CMD}ToPhoto": {"Help": "Sticker To Photo (Transparent Areas Become White)", "Reply": ["Sticker"]},
+        "{CMD}ToSticker": {"Help": "Photo To Sticker (Resized To 512px, Keeps Transparency)", "Reply": ["Photo"]},
+        "{CMD}ToJPG": {"Help": "PNG Photo To JPG (Transparent Areas Become White)", "Reply": ["PNG Photo"]},
         "{CMD}ToPNG": {"Help": "JPG Photo To PNG", "Reply": ["JPG Photo"]},
         "{CMD}ToWebP": {"Help": "Photo To WebP File", "Reply": ["Photo"]},
         "{CMD}ToPDF": {"Help": "Photo To PDF File", "Reply": ["Photo"]},
-        "{CMD}ToICO": {"Help": "Photo To ICO Icon File (up to 256px)", "Reply": ["Photo"]},
+        "{CMD}ToICO": {"Help": "Photo To ICO Icon File (Up To 256px)", "Reply": ["Photo"]},
     }
 }
 client.HELP.update({__NAME__: __INFO__})

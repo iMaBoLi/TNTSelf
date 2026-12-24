@@ -6,30 +6,30 @@ from TNTSelf.functions import speechtools as st
 
 __NAME__ = "To Text"
 __INFO__ = {
-    "Help": "One command to extract the text of any video, music or voice message (free, no API key). Long media is split automatically.",
+    "Help": "One Command To Extract The Text Of Any Video, Music Or Voice Message (Free, No API Key). Long Media Is Split Automatically.",
     "Commands": {
         "{CMD}ToText [Lang] [Options]": {
-            "Help": "Convert the replied video / music / voice to text.",
+            "Help": "Convert The Replied Video / Music / Voice To Text.",
             "Input": {
-                "[Lang]": "Spoken language: fa en ar tr ru de fr es ... or a full code like en-GB (default: ToTextLang)",
-                "[Options]": "time (timestamps)  file (send as .txt)  srt (also send a .srt subtitle file)",
+                "[Lang]": "Spoken Language: Fa En Ar Tr Ru De Fr Es ... Or A Full Code Like En-GB (Default: ToTextLang)",
+                "[Options]": "Time (Timestamps)  File (Send As .txt)  Srt (Also Send A .srt Subtitle File)",
             },
             "Reply": ["Music", "Voice", "Video"],
         },
-        "{CMD}ToTextLang <Lang>": {"Help": "Set the default spoken language (default: fa)."},
-        "{CMD}ToTextLangs": {"Help": "Show the supported language shortcuts."},
+        "{CMD}ToTextLang <Lang>": {"Help": "Set The Default Spoken Language (Default: Fa)."},
+        "{CMD}ToTextLangs": {"Help": "Show The Supported Language Shortcuts."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "converting": "**{STR} Converting speech to text** ( `{}` ) **...** `{}/{}`",
-    "done": "**{STR} Speech converted to text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:**\n\n{}",
-    "none": "**{STR} No speech was recognized.** Try another language, e.g. `ToText en`.",
-    "error": "**{STR} The convert is not completed:**\n\n`{}`",
-    "toolarge": "**{STR} The file is too large (max {}MB).**",
-    "lang": "**{STR} Spoken language:** ( `{}` )",
-    "badlang": "**{STR} Invalid language code.** Send `ToTextLangs` to see the shortcuts.",
+    "converting": "**{STR} Converting Speech To Text** ( `{}` ) **...** `{}/{}`",
+    "done": "**{STR} Speech Converted To Text!**\n\n**{STR} Language:** ( `{}` )\n**{STR} Results:**\n\n{}",
+    "none": "**{STR} No Speech Was Recognized.** Try Another Language, e.g. `ToText en`.",
+    "error": "**{STR} The Convert Is Not Completed:**\n\n`{}`",
+    "toolarge": "**{STR} The File Is Too Large (Max {}MB).**",
+    "lang": "**{STR} Spoken Language:** ( `{}` )",
+    "badlang": "**{STR} Invalid Language Code.** Send `ToTextLangs` To See The Shortcuts.",
 }
 MAX_INLINE = 3300
 
@@ -76,7 +76,7 @@ async def run_totext(event, raw):
         if as_file or want_srt or len(result) > MAX_INLINE:
             txt = folder + f"TT-{token}.txt"
             await asyncio.to_thread(lambda: open(txt, "w", encoding="utf-8").write(result))
-            await event.client.send_file(event.chat_id, txt, caption=f"**Speech to text** ( `{lang}` )",
+            await event.client.send_file(event.chat_id, txt, caption=f"**Speech To Text** ( `{lang}` )",
                                          reply_to=event.reply_message.id, force_document=True)
             if want_srt:
                 srt = folder + f"TT-{token}.srt"
@@ -117,4 +117,4 @@ async def totextlang(event):
 @client.Command(command="ToTextLangs")
 async def totextlangs(event):
     lines = "  ".join(f"`{k}` {v}" for k, v in st.LANGS.items())
-    await event.edit(f"**Speech to text languages:**\n\n{lines}\n\nAny code like `en-GB` also works.\n**Example:** `ToText en` or `ToTextLang fa`")
+    await event.edit(f"**Speech To Text Languages:**\n\n{lines}\n\nAny Code Like `en-GB` Also Works.\n**Example:** `ToText en` Or `ToTextLang fa`")

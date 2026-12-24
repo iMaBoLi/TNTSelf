@@ -96,7 +96,7 @@ def Command(
                 try:
                     await client.bot.send_message(
                         client.REALM,
-                        f"**• Error In Commands!**\n\n**• UserID:** ( `{getattr(event, 'sender_id', '?')}` )\n\n`{error[-3500:]}`",
+                        f"**֍ Error In Commands!**\n\n**֍ UserID:** ( `{getattr(event, 'sender_id', '?')}` )\n\n`{error[-3500:]}`",
                     )
                 except Exception:
                     client.LOGS.exception("Could not forward command error")

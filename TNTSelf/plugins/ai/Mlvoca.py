@@ -12,7 +12,7 @@ class Mlvoca(aihub.ChatService):
 
 
 Mlvoca(
-    __name__, "Mlv", "AI Mlvoca", "دو مدل کوچک رایگان بدون ثبت نام.",
+    __name__, "Mlv", "AI Mlvoca", "Two Small Free Models Without Registration.",
     static_models=("deepseek-r1:1.5b", "tinyllama"),
-    limits="مدل‌ها خیلی کوچک‌اند؛ برای متن انگلیسی ساده مناسب است و فارسی ضعیف است.",
+    limits="The Models Are Very Small; Good For Simple English Text.",
 ).register()

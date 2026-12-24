@@ -15,30 +15,30 @@ from TNTSelf import client
 
 __NAME__ = "Ocr"
 __INFO__ = {
-    "Help": "Offline OCR (Tesseract): read text from photos, image files and PDFs in 100+ languages, with "
-            "automatic cleanup, deskew, confidence score, word boxes and searchable PDF output.",
+    "Help": "Offline OCR (Tesseract): Read Text From Photos, Image Files And PDFs In 100+ Languages, With "
+            "Automatic Cleanup, Deskew, Confidence Score, Word Boxes And Searchable PDF Output.",
     "Commands": {
         "{CMD}Ocr [Lang] [Options]": {
-            "Help": "Extract text from the replied photo, image file or PDF.",
+            "Help": "Extract Text From The Replied Photo, Image File Or PDF.",
             "Reply": ["Photo", "File"],
             "Input": {
-                "[Lang]": "Language code(s) joined with +, e.g. fa, en, fa+en, ar (default: saved language, else fa+en)",
-                "[Options]": "txt (send as file) | box (annotated image) | pdf (searchable PDF) | hard (strong cleanup for "
-                             "bad photos) | raw (no cleanup) | psm=<0-13> | pages=<1-10> (PDF pages) | conf (word confidence)",
+                "[Lang]": "Language Code(s) Joined With +, e.g. Fa, En, Fa+En, Ar (Default: Saved Language, Else Fa+En)",
+                "[Options]": "Txt (Send As File) | Box (Annotated Image) | Pdf (Searchable PDF) | Hard (Strong Cleanup For "
+                             "Bad Photos) | Raw (No Cleanup) | Psm=<0-13> | Pages=<1-10> (PDF Pages) | Conf (Word Confidence)",
             },
         },
-        "{CMD}OcrLang <Lang>": {"Help": "Set your default OCR language(s), e.g. OcrLang fa+en."},
-        "{CMD}OcrLangs": {"Help": "List the OCR languages installed on this server."},
-        "{CMD}OcrInfo": {"Help": "Show the OCR engine version and installed languages count."},
+        "{CMD}OcrLang <Lang>": {"Help": "Set Your Default OCR Language(s), e.g. OcrLang Fa+En."},
+        "{CMD}OcrLangs": {"Help": "List The OCR Languages Installed On This Server."},
+        "{CMD}OcrInfo": {"Help": "Show The OCR Engine Version And Installed Languages Count."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "noengine": "**{STR} The OCR engine (Tesseract) is not installed on this server!**\nRedeploy with the latest Dockerfile.",
+    "noengine": "**{STR} The OCR Engine (Tesseract) Is Not Installed On This Server!**\nRedeploy With The Latest Dockerfile.",
     "notlang": "**{STR} The Entered Language Is Not Installed!** ( `{}` )\nUse `OcrLangs`.",
     "notcom": "**{STR} The Extract Text Not Completed!**\n**Error:** ( `{}` )",
-    "notresult": "**{STR} No Text Was Found In This Image!**\nTry `Ocr hard` for low quality photos.",
+    "notresult": "**{STR} No Text Was Found In This Image!**\nTry `Ocr hard` For Low Quality Photos.",
     "result": "**{STR} Text Extracted!**\n**Language:** `{}` · **Confidence:** `{}` · **Words:** `{}`\n\n{}",
     "langs": "**{STR} Installed OCR Languages** (`{}`):\n\n{}",
     "setlang": "**{STR} The Default OCR Language:** ( `{}` )",
@@ -290,12 +290,12 @@ async def ocrcommand(event):
                 out = folder + f"OcrBox-{token}-{number}.jpg"
                 temp.append(out)
                 await asyncio.to_thread(draw_boxes, path, words, out)
-                await event.client.send_file(chat, out, caption=f"**📦 OCR boxes** · `{quality(words)}`")
+                await event.client.send_file(chat, out, caption=f"**📦 OCR Boxes** · `{quality(words)}`")
         if "pdf" in flags:
             base = folder + f"OcrPdf-{token}"
             pdf = await asyncio.to_thread(make_pdf, cleaned[0], langs, opts["psm"], base)
             temp.append(pdf)
-            await event.client.send_file(chat, pdf, force_document=True, caption="**📄 Searchable PDF** (first page)")
+            await event.client.send_file(chat, pdf, force_document=True, caption="**📄 Searchable PDF** (First Page)")
         if "conf" in flags and all_words:
             weak = sorted(all_words, key=lambda w: w[1])[:10]
             result += "\n\n" + "Low confidence: " + ", ".join(f"{w[0]} ({w[1]:.0f}%)" for w in weak)
@@ -305,7 +305,7 @@ async def ocrcommand(event):
             with open(out, "w", encoding="utf-8") as handle:
                 handle.write(result)
             await event.client.send_file(chat, out, force_document=True,
-                                         caption=f"**📄 OCR** · `{langs}` · `{quality(all_words)}` · `{len(all_words)}` words")
+                                         caption=f"**📄 OCR** · `{langs}` · `{quality(all_words)}` · `{len(all_words)}` Words")
             return await event.delete()
         await event.edit(strings["result"].format(langs, quality(all_words), len(all_words),
                                                   "`" + result.replace("`", "'") + "`"))

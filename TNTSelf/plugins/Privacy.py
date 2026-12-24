@@ -7,15 +7,15 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Privacy"
 __INFO__ = {
-    "Help": "Manage every Telegram privacy setting from one panel, with presets, backup / restore and a text status.",
+    "Help": "Manage Every Telegram Privacy Setting From One Panel, With Presets, Backup / Restore And A Text Status.",
     "Commands": {
-        "{CMD}Privacy": {"Help": "Open the privacy panel (settings, presets, backup / restore)."},
-        "{CMD}PrivacyStatus": {"Help": "Show all privacy settings as text."},
+        "{CMD}Privacy": {"Help": "Open The Privacy Panel (Settings, Presets, Backup / Restore)."},
+        "{CMD}PrivacyStatus": {"Help": "Show All Privacy Settings As Text."},
         "{CMD}PrivSet <Setting> <Everybody|Contacts|Nobody>": {
-            "Help": "Change one setting quickly, e.g. PrivSet LastSeen Nobody",
+            "Help": "Change One Setting Quickly, e.g. PrivSet LastSeen Nobody",
             "Vars": ["Phone", "LastSeen", "Profile", "Forward", "Calls", "P2P", "Invites", "Bio", "DFB", "Voice", "Gifts", "FindByPhone"],
         },
-        "{CMD}PrivPreset <Max|Open>": {"Help": "Apply a preset: Max = hide almost everything, Open = show everything."},
+        "{CMD}PrivPreset <Max|Open>": {"Help": "Apply A Preset: Max = Hide Almost Everything, Open = Show Everything."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -131,7 +131,7 @@ async def privmenu(event):
 async def privitem(event):
     name = event.data_match.group(1).decode()
     if name not in PRKEYS:
-        return await event.answer("Unknown setting.", alert=True)
+        return await event.answer("Unknown Setting.", alert=True)
     current = await _one(event.user, PRKEYS[name])
     modes = ["Everybody", "My Contacts"] + ([] if name in CONTACTS_ONLY else ["Nobody"])
     rows = [[Button.inline(f"{MODE_ICON[m]} {m} {client.STRINGS['inline']['On'] if m == current else client.STRINGS['inline']['Off']}",
@@ -140,7 +140,7 @@ async def privitem(event):
         rows.append([Button.inline(f"{MODE_ICON['Nobody']} Nobody {client.STRINGS['inline']['On'] if current == 'Nobody' else client.STRINGS['inline']['Off']}",
                                    data=f"SetPrivacy:{name}:Nobody")])
     rows.append([Button.inline(client.STRINGS["inline"]["Back"], data="PrivMenu")] + _close_row())
-    await event.edit(text=f"{ICONS.get(name, '•')} **{PRIVACYS[name]}**\n\n**Current:** `{current}`\n\nWho can see / use this?", buttons=rows)
+    await event.edit(text=f"{ICONS.get(name, '•')} **{PRIVACYS[name]}**\n\n**Current:** `{current}`\n\nWho Can See / Use This?", buttons=rows)
 
 
 @client.Callback(data="SetPrivacy:(.*):(.*)")
@@ -148,7 +148,7 @@ async def setprivacy(event):
     name = event.data_match.group(1).decode("utf-8")
     mode = event.data_match.group(2).decode("utf-8")
     if name not in PRKEYS or mode not in MODE_ICON:
-        return await event.answer("Invalid option.", alert=True)
+        return await event.answer("Invalid Option.", alert=True)
     try:
         mode = await _apply(event.user, name, mode)
     except Exception as exc:
@@ -178,7 +178,7 @@ async def privpreset(event):
     preset = event.data_match.group(1).decode()
     await event.answer("Applying ...")
     done = await _preset(event.user, preset)
-    text = f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} preset applied** ({len(done)} settings)\n\n" + client.getstrings(STRINGS)["menu"]
+    text = f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** ({len(done)} settings)\n\n" + client.getstrings(STRINGS)["menu"]
     await event.edit(text=text, buttons=await main_buttons(event))
 
 
@@ -186,14 +186,14 @@ async def privpreset(event):
 async def privbackup(event):
     settings = await get_privacy_settings(event.user)
     event.user.DB.set_key("PRIVACY_BACKUP", settings)
-    await event.answer("Privacy backup saved ✅", alert=True)
+    await event.answer("Privacy Backup Saved ✅", alert=True)
 
 
 @client.Callback(data="PrivRestore")
 async def privrestore(event):
     backup = event.user.DB.get_key("PRIVACY_BACKUP")
     if not isinstance(backup, dict) or not backup:
-        return await event.answer("No backup saved yet.", alert=True)
+        return await event.answer("No Backup Saved Yet.", alert=True)
     count = 0
     for name, mode in backup.items():
         if name in PRKEYS and mode in MODE_ICON:
@@ -202,7 +202,7 @@ async def privrestore(event):
                 count += 1
             except Exception:
                 pass
-    await event.edit(text=f"**♻️ Restored** `{count}` **settings from backup.**\n\n" + client.getstrings(STRINGS)["menu"], buttons=await main_buttons(event))
+    await event.edit(text=f"**♻️ Restored** `{count}` **Settings From Backup.**\n\n" + client.getstrings(STRINGS)["menu"], buttons=await main_buttons(event))
 
 
 @client.Callback(data="ClosePrivacy")
@@ -215,7 +215,7 @@ async def closeprivacy(event):
 async def privacystatus(event):
     await event.edit(client.STRINGS["wait"])
     settings = await get_privacy_settings(event.client)
-    lines = ["**🛡 Privacy status**\n"]
+    lines = ["**🛡 Privacy Status**\n"]
     for name in PRKEYS:
         lines.append(f"{ICONS.get(name, '•')} **{PRIVACYS[name]}:** {MODE_ICON[settings[name]]} `{settings[name]}`")
     await event.edit("\n".join(lines))
@@ -240,4 +240,4 @@ async def privpresetcmd(event):
     await event.edit(client.STRINGS["wait"])
     preset = event.pattern_match.group(1).lower()
     done = await _preset(event.client, preset)
-    await event.edit(f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} preset applied** (`{len(done)}` settings).")
+    await event.edit(f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** (`{len(done)}` Settings).")

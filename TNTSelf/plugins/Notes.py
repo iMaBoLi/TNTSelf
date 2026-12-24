@@ -63,12 +63,12 @@ async def noteadd(event):
     if not text and event.reply_message:
         text = (event.reply_message.text or event.reply_message.caption or "").strip()
     if not text:
-        return await event.edit("❌ Write the note text or reply to a text message.", parse_mode="")
+        return await event.edit("❌ Write The Note Text Or Reply To A Text Message.", parse_mode="")
     notes = event.client.DB.get_key(KEY) or []
     nid = max([n["id"] for n in notes] + [0]) + 1
     notes.append({"id": nid, "text": text[:LIMIT], "time": int(time.time()), "pin": False})
     event.client.DB.set_key(KEY, notes)
-    await event.edit(f"📝 Note saved. Total notes: {len(notes)}", parse_mode="")
+    await event.edit(f"📝 Note Saved. Total Notes: {len(notes)}", parse_mode="")
 
 
 @client.Command(command=r"Notes(?: (.+))?")
@@ -76,7 +76,7 @@ async def notes_list(event):
     word = (event.pattern_match.group(1) or "").strip().lower()
     items = order(event.client.DB.get_key(KEY) or [])
     if not items:
-        return await event.edit("📭 There are no notes yet. Add one with NoteAdd.", parse_mode="")
+        return await event.edit("📭 There Are No Notes Yet. Add One With NoteAdd.", parse_mode="")
     lines = ["📒 NOTES" + (f" · {word}" if word else ""), ""]
     found = 0
     for index, note in enumerate(items, 1):
@@ -87,7 +87,7 @@ async def notes_list(event):
         first = first[:60] + ("..." if len(first) > 60 else "")
         lines.append(f"{index}. {'📌 ' if note.get('pin') else ''}{first}")
     if not found:
-        return await event.edit("🔎 No note contains that word.", parse_mode="")
+        return await event.edit("🔎 No Note Contains That Word.", parse_mode="")
     await event.edit("\n".join(lines)[:4000], parse_mode="")
 
 
@@ -95,7 +95,7 @@ async def notes_list(event):
 async def note_show(event):
     note, items = pick(event, event.client.DB.get_key(KEY) or [])
     if not note:
-        return await event.edit(f"❌ Note not found. You have {len(items)} notes.", parse_mode="")
+        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
     pin = "📌 " if note.get("pin") else ""
     await event.edit(f"{pin}📝 NOTE · {stamp(note['time'])}\n\n{note['text']}", parse_mode="")
 
@@ -105,10 +105,10 @@ async def note_pin(event):
     notes = event.client.DB.get_key(KEY) or []
     note, items = pick(event, notes)
     if not note:
-        return await event.edit(f"❌ Note not found. You have {len(items)} notes.", parse_mode="")
+        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
     note["pin"] = not note.get("pin")
     event.client.DB.set_key(KEY, notes)
-    await event.edit("📌 Note pinned." if note["pin"] else "📍 Note unpinned.", parse_mode="")
+    await event.edit("📌 Note Pinned." if note["pin"] else "📍 Note Unpinned.", parse_mode="")
 
 
 @client.Command(command=r"NoteDel (\d+)")
@@ -116,14 +116,14 @@ async def note_del(event):
     notes = event.client.DB.get_key(KEY) or []
     note, items = pick(event, notes)
     if not note:
-        return await event.edit(f"❌ Note not found. You have {len(items)} notes.", parse_mode="")
+        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
     notes.remove(note)
     event.client.DB.set_key(KEY, notes)
-    await event.edit(f"🗑 Note deleted. {len(notes)} notes left.", parse_mode="")
+    await event.edit(f"🗑 Note Deleted. {len(notes)} Notes Left.", parse_mode="")
 
 
 @client.Command(command=r"NoteClear")
 async def note_clear(event):
     count = len(event.client.DB.get_key(KEY) or [])
     event.client.DB.set_key(KEY, [])
-    await event.edit(f"🗑 {count} notes deleted.", parse_mode="")
+    await event.edit(f"🗑 {count} Notes Deleted.", parse_mode="")

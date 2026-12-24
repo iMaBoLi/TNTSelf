@@ -1,4 +1,4 @@
-"""Esm Famil (اسم فامیل): group game with timed rounds, voting and leaderboard.
+"""Esm Famil: group game with timed rounds, voting and leaderboard.
 
 Players join from the inline lobby and send their answers to the manager bot in
 private with /esm, so nobody can copy from the group.
@@ -25,17 +25,17 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 PRESETS = {
-    "کلاسیک": ["اسم", "فامیل", "شهر", "کشور", "غذا", "حیوان", "اشیا"],
-    "سریع": ["اسم", "شهر", "حیوان", "غذا", "اشیا"],
-    "کامل": ["اسم", "فامیل", "شهر", "کشور", "غذا", "حیوان", "اشیا", "میوه", "رنگ", "شغل", "گل"],
-    "تفریحی": ["اسم", "بازیگر", "فیلم", "خواننده", "برند", "ماشین", "ورزش"],
+    "Classic": ["Name", "Family", "City", "Country", "Food", "Animal", "Object"],
+    "Quick": ["Name", "City", "Animal", "Food", "Object"],
+    "Full": ["Name", "Family", "City", "Country", "Food", "Animal", "Object", "Fruit", "Color", "Job", "Flower"],
+    "Fun": ["Name", "Actor", "Movie", "Singer", "Brand", "Car", "Sport"],
 }
 LETTERS = "ابپتجچحخدرزسشعفقکگلمنوهی"
 SETTINGS = [
-    ("rounds", "تعداد دور", [3, 5, 8, 1]),
-    ("seconds", "زمان (ثانیه)", [120, 180, 60, 90]),
-    ("preset", "دسته‌ها", list(PRESETS)),
-    ("stop", "دکمه استوپ", ["روشن", "خاموش"]),
+    ("rounds", "Rounds", [3, 5, 8, 1]),
+    ("seconds", "Time (Seconds)", [120, 180, 60, 90]),
+    ("preset", "Categories", list(PRESETS)),
+    ("stop", "Stop Button", ["On", "Off"]),
 ]
 MAX_PLAYERS = 10
 STATS_KEY = "ESM_STATS"
@@ -67,34 +67,34 @@ def categories(game):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🎲 بازی اسم فامیل**", "", f"👑 سازنده: {name_of(game, game['host'])}",
-             f"👥 بازیکنان ({len(game['players'])}/{MAX_PLAYERS}):"]
+    lines = ["**🎲 Esm Famil Game**", "", f"👑 Host: {name_of(game, game['host'])}",
+             f"👥 Players ({len(game['players'])}/{MAX_PLAYERS}):"]
     lines += [f"▪️ {name_of(game, uid)}" for uid in game["players"]]
-    lines += ["", "📚 " + "، ".join(categories(game)), "",
-              "پاسخ‌ها در پیوی ربات فرستاده می‌شود. هر بازیکن باید ربات را استارت کرده باشد."]
+    lines += ["", "📚 " + ", ".join(categories(game)), "",
+              "Answers Are Sent To The Bot In Private In Persian. Every Player Must Have Started The Bot."]
     options = [button(game, f"{label}: {game['settings'][key]}", "opt", i)
                for i, (key, label, _) in enumerate(SETTINGS)]
     rows = [options[:2], options[2:],
-            [button(game, "✋ ورود / خروج", "join"), button(game, "▶️ شروع", "start")],
-            [button(game, "🏆 رتبه‌ها", "top"), button(game, "❌ لغو", "cancel")]]
+            [button(game, "✋ Join / Leave", "join"), button(game, "▶️ Start", "start")],
+            [button(game, "🏆 Ranking", "top"), button(game, "❌ Cancel", "cancel")]]
     return "\n".join(lines), rows
 
 
 def play_view(game):
     left = max(0, int(game["ends"] - time.time()))
-    lines = [f"**🎲 دور {game['round']} از {game['settings']['rounds']}**", "",
-             f"🔤 حرف: **《 {game['letter']} 》**", f"⏱ زمان باقی‌مانده هنگام آخرین تغییر: `{left}` ثانیه",
-             "📚 " + "، ".join(categories(game)), ""]
+    lines = [f"**🎲 Round {game['round']} Of {game['settings']['rounds']}**", "",
+             f"🔤 Letter: **《 {game['letter']} 》**", f"⏱ Time Left At The Last Update: `{left}` Seconds",
+             "📚 " + ", ".join(categories(game)), ""]
     for uid in game["players"]:
         count = sum(1 for v in game["answers"].get(uid, {}).values() if v)
         lines.append(f"{'✅' if count else '⏳'} {name_of(game, uid)} - {count}/{len(categories(game))}")
-    lines += ["", f"📩 در پیوی @{client.bot.me.username} بفرستید: `/esm` و سپس هر پاسخ در یک خط"]
+    lines += ["", f"📩 In Private Of @{client.bot.me.username} Send: `/esm` And Then One Answer Per Line"]
     if game["stopped"]:
-        lines.append("\n🛑 **استوپ! چند ثانیه تا پایان دور**")
-    rows = [[button(game, "📖 راهنمای من", "help")]]
-    if game["settings"]["stop"] == "روشن":
-        rows[0].append(button(game, "🛑 استوپ", "stop"))
-    rows.append([button(game, "⏹ پایان دور", "end"), button(game, "❌ لغو بازی", "cancel")])
+        lines.append("\n🛑 **Stop! A Few Seconds Until The Round Ends**")
+    rows = [[button(game, "📖 My Guide", "help")]]
+    if game["settings"]["stop"] == "On":
+        rows[0].append(button(game, "🛑 Stop", "stop"))
+    rows.append([button(game, "⏹ End Round", "end"), button(game, "❌ Cancel Game", "cancel")])
     return "\n".join(lines), rows
 
 
@@ -127,20 +127,20 @@ def round_points(game):
 def review_view(game):
     points = round_points(game)
     last = game["round"] >= int(game["settings"]["rounds"])
-    lines = [f"**📋 نتایج دور {game['round']} · حرف {game['letter']}**"]
+    lines = [f"**📋 Results Of Round {game['round']} · Letter {game['letter']}**"]
     for category in categories(game):
         lines.append(f"\n**{category}:**")
         for uid in game["players"]:
             word = game["answers"].get(uid, {}).get(category) or "-"
             mark = "🚫 " if game["votes"].get((uid, category)) else ""
             lines.append(f"▫️ {game['players'][uid]}: {mark}{word} `{points[uid][category]}`")
-    lines.append("\n**امتیاز این دور:**")
-    lines += [f"{name_of(game, uid)}: `{sum(points[uid].values())}` (مجموع قبلی `{game['scores'][uid]}`)"
+    lines.append("\n**Points Of This Round:**")
+    lines += [f"{name_of(game, uid)}: `{sum(points[uid].values())}` (Previous Total `{game['scores'][uid]}`)"
               for uid in game["players"]]
-    lines.append("\nبرای رد پاسخ نادرست، روی دسته بزنید. رأی نصف بقیه بازیکنان کافی است.")
+    lines.append("\nTap A Category To Reject A Wrong Answer. Votes Of Half Of The Other Players Are Enough.")
     buttons = [button(game, f"⚖️ {name}", "judge", i) for i, name in enumerate(categories(game))]
     rows = [buttons[i:i + 3] for i in range(0, len(buttons), 3)]
-    rows.append([button(game, "🏁 نتیجه نهایی" if last else "▶️ دور بعد", "next")])
+    rows.append([button(game, "🏁 Final Result" if last else "▶️ Next Round", "next")])
     return "\n".join(lines)[:4096], rows
 
 
@@ -152,8 +152,8 @@ def judge_view(game, index):
         if word:
             votes = len(game["votes"].get((uid, category), ()))
             rows.append([button(game, f"🚫 {word} - {game['players'][uid]} ({votes})", "vote", index, number)])
-    rows.append([button(game, "🔙 بازگشت", "back")])
-    return f"**⚖️ داوری دسته {category} · حرف {game['letter']}**\n\nروی پاسخ نادرست بزنید. زدن دوباره رأی را پس می‌گیرد.", rows
+    rows.append([button(game, "🔙 Back", "back")])
+    return f"**⚖️ Judging {category} · Letter {game['letter']}**\n\nTap The Wrong Answer. Tap Again To Remove Your Vote.", rows
 
 
 # ------------------------------------------------------------------ flow
@@ -192,8 +192,8 @@ async def start_round(game):
     for uid in game["players"]:
         try:
             await client.bot.send_message(
-                uid, f"🎲 دور {game['round']} · حرف 《 {game['letter']} 》\n"
-                     f"این متن را کپی، کامل و ارسال کنید:\n\n`/esm\n{template}`")
+                uid, f"**֍ 🎲 Round {game['round']} · Letter 《 {game['letter']} 》\n"
+                     f"Copy This Text, Fill It And Send It:**\n\n`/esm\n{template}`")
         except Exception:
             client.LOGS.debug("Could not message an Esm Famil player", exc_info=True)
 
@@ -201,7 +201,7 @@ async def start_round(game):
 def final_text(game):
     ranking = sorted(game["players"], key=lambda u: -game["scores"][u])
     medals = ["🥇", "🥈", "🥉"]
-    lines = ["**🏁 پایان بازی اسم فامیل**", ""]
+    lines = ["**🏁 Esm Famil Is Over**", ""]
     lines += [f"{medals[i] if i < 3 else '▪️'} {name_of(game, uid)}: `{game['scores'][uid]}`"
               for i, uid in enumerate(ranking)]
     stats = client.DB.get_key(STATS_KEY) or {}
@@ -220,10 +220,10 @@ def final_text(game):
 def top_text():
     stats = client.DB.get_key(STATS_KEY) or {}
     if not stats:
-        return "هنوز هیچ بازی ثبت نشده است."
+        return "No Game Has Been Recorded Yet."
     rows = sorted(stats.values(), key=lambda r: (-r["wins"], -r["points"]))[:10]
-    return "🏆 برترین‌ها\n" + "\n".join(
-        f"{i}. {r['name'][:12]}: {r['wins']} برد، {r['points']} امتیاز" for i, r in enumerate(rows, 1))
+    return "🏆 Top Players\n" + "\n".join(
+        f"{i}. {r['name'][:12]}: {r['wins']} Wins, {r['points']} Points" for i, r in enumerate(rows, 1))
 
 
 # ------------------------------------------------------------------ handlers
@@ -262,7 +262,7 @@ async def esmcallback(event):
     arg, arg2 = int(event.data_match.group(3)), int(event.data_match.group(4))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.edit("**این بازی تمام شده یا پیدا نشد. دوباره بسازید.**")
+        return await event.edit("**This Game Is Over Or Was Not Found. Create A New One.**")
     if event.inline_message_id:
         game["message"] = event.inline_message_id
     phase, host = game["phase"], uid == game["host"]
@@ -271,30 +271,30 @@ async def esmcallback(event):
         return await event.answer(top_text()[:200], alert=True)
     if action == "cancel":
         if not host:
-            return await event.answer("فقط سازنده می‌تواند لغو کند.", alert=True)
+            return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**❌ بازی توسط سازنده لغو شد.**")
+        return await event.edit("**❌ The Game Was Cancelled By The Host.**")
 
     if phase == "lobby":
         if action == "join":
             if host:
-                return await event.answer("سازنده همیشه در بازی است.", alert=True)
+                return await event.answer("The Host Is Always In The Game.", alert=True)
             if uid in game["players"]:
                 game["players"].pop(uid)
             elif len(game["players"]) >= MAX_PLAYERS:
-                return await event.answer("ظرفیت بازی تکمیل است.", alert=True)
+                return await event.answer("The Game Is Full.", alert=True)
             else:
                 game["players"][uid] = clean(getattr(event.from_user, "first_name", None) or str(uid)) or str(uid)
         elif action == "opt":
             if not host:
-                return await event.answer("فقط سازنده تنظیمات را تغییر می‌دهد.", alert=True)
+                return await event.answer("Only The Host Can Change Settings.", alert=True)
             key, _, values = SETTINGS[arg]
             game["settings"][key] = values[(values.index(game["settings"][key]) + 1) % len(values)]
         elif action == "start":
             if not host:
-                return await event.answer("فقط سازنده می‌تواند شروع کند.", alert=True)
+                return await event.answer("Only The Host Can Start.", alert=True)
             if len(game["players"]) < 2:
-                return await event.answer("حداقل ۲ بازیکن لازم است.", alert=True)
+                return await event.answer("At Least 2 Players Are Needed.", alert=True)
             game["scores"] = {player: 0 for player in game["players"]}
             await start_round(game)
             return await show(game, play_view(game))
@@ -304,26 +304,26 @@ async def esmcallback(event):
         return await event.edit(text=text, buttons=rows)
 
     if uid not in game["players"]:
-        return await event.answer("شما در این بازی نیستید.", alert=True)
+        return await event.answer("You Are Not In This Game.", alert=True)
 
     if phase == "play":
         if action == "help":
             mine = game["answers"].get(uid, {})
-            summary = "، ".join(f"{c}: {mine.get(c) or '-'}" for c in categories(game))
-            return await event.answer(f"حرف {game['letter']}. در پیوی ربات /esm بفرستید.\n{summary}"[:200], alert=True)
+            summary = ", ".join(f"{c}: {mine.get(c) or '-'}" for c in categories(game))
+            return await event.answer(f"Letter {game['letter']}. Send /esm In Private Of The Bot.\n{summary}"[:200], alert=True)
         if action == "stop":
             mine = game["answers"].get(uid, {})
             if not all(mine.get(c) for c in categories(game)):
-                return await event.answer("اول همه دسته‌ها را پر کنید.", alert=True)
+                return await event.answer("Fill All Categories First.", alert=True)
             if game["stopped"]:
-                return await event.answer("استوپ قبلا زده شده است.")
+                return await event.answer("Stop Was Already Pressed.")
             game["stopped"] = True
             game["ends"] = min(game["ends"], time.time() + 10)
             text, rows = play_view(game)
             return await event.edit(text=text, buttons=rows)
         if action == "end":
             if not host:
-                return await event.answer("فقط سازنده می‌تواند دور را تمام کند.", alert=True)
+                return await event.answer("Only The Host Can End The Round.", alert=True)
             return await finish_round(game, game["round"])
         return await event.answer()
 
@@ -336,13 +336,13 @@ async def esmcallback(event):
             players = list(game["players"])
             target, category = players[arg2], categories(game)[arg]
             if target == uid:
-                return await event.answer("به پاسخ خودتان نمی‌توانید رأی دهید.", alert=True)
+                return await event.answer("You Cannot Vote For Your Own Answer.", alert=True)
             votes = game["votes"].setdefault((target, category), set())
             votes.symmetric_difference_update({uid})
             text, rows = judge_view(game, arg)
         elif action == "next":
             if not host:
-                return await event.answer("فقط سازنده می‌تواند ادامه دهد.", alert=True)
+                return await event.answer("Only The Host Can Continue.", alert=True)
             for player, scores in round_points(game).items():
                 game["scores"][player] += sum(scores.values())
             if game["round"] >= int(game["settings"]["rounds"]):
@@ -380,18 +380,18 @@ async def esmanswer(event):
     uid = event.sender_id
     active = [g for g in GAMES.values() if g["phase"] == "play" and uid in g["players"]]
     if not active:
-        return await event.reply("در حال حاضر دور فعالی ندارید.")
+        return await event.reply("**֍ You Have No Active Round Right Now.**")
     game = max(active, key=lambda g: g["created"])
     body = (event.text or "").split(maxsplit=1)
     answers = parse_answers(game, body[1]) if len(body) > 1 else {}
     if not answers:
-        return await event.reply(f"حرف 《 {game['letter']} 》. بعد از /esm هر پاسخ را در یک خط بنویسید.")
+        return await event.reply(f"**֍ Letter 《 {game['letter']} 》. Write One Answer Per Line After /esm.**")
     game["answers"].setdefault(uid, {}).update(answers)
     mine = game["answers"][uid]
     letter = normalize(game["letter"])
     summary = "\n".join(
         f"{'✅' if normalize(mine.get(c, '')).startswith(letter) else '❌'} {c}: {mine.get(c) or '-'}"
         for c in categories(game))
-    await event.reply(f"پاسخ‌ها ثبت شد. تا پایان دور می‌توانید دوباره بفرستید.\n\n{summary}")
+    await event.reply(f"**֍ Your Answers Were Saved. You Can Send Again Until The Round Ends.**\n\n{summary}")
     if game.get("message"):
         await show(game, play_view(game))

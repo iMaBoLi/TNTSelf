@@ -384,7 +384,7 @@ def fetch_online(app, url, video, folder):
                     info = ydl.extract_info(url, download=False)
                 return info["url"], info, True
             if (info.get("duration") or 0) > MAX_DURATION:
-                raise ValueError("Media is longer than 3 hours.")
+                raise ValueError("Media Is Longer Than 3 Hours.")
             options.update(outtmpl=f"{folder}yt_{random.randint(0, 10**9)}.%(ext)s",
                            merge_output_format="mkv", max_filesize=client.MAX_SIZE)
             with yt_dlp.YoutubeDL(options) as ydl:
@@ -392,7 +392,7 @@ def fetch_online(app, url, video, folder):
             done = info.get("requested_downloads") or []
             path = done[0].get("filepath") if done else None
             if not path or not os.path.isfile(path):
-                raise ValueError("Download failed or the file is too large.")
+                raise ValueError("Download Failed Or The File Is Too Large.")
             return path, info, False
         except ValueError:
             raise
@@ -439,7 +439,7 @@ async def resolve(session, item, status=None):
     elif item["kind"] == "tg":
         message = await app.get_messages(item["ref"], ids=item["msg_id"])
         if not message or not message.media:
-            raise ValueError("The Telegram message no longer has media.")
+            raise ValueError("The Telegram Message No Longer Has Media.")
         name = (message.file.name if message.file else None) or ""
         extension = os.path.splitext(name)[1].lower() or {
             "audio": ".mp3", "voice": ".ogg", "video": ".mp4", "video_note": ".mp4",
@@ -451,7 +451,7 @@ async def resolve(session, item, status=None):
         extra = {"progress_callback": status.progress(download=True)} if status else {}
         path = await message.download_media(target, **extra)
         if not path:
-            raise ValueError("Download failed.")
+            raise ValueError("Download Failed.")
     else:
         path = item["ref"]
     extension = os.path.splitext(urlparse(str(path)).path)[1].lower()
@@ -767,7 +767,7 @@ def entry_item(entry, video):
 async def search(app, query, limit):
     entries, status = await asyncio.to_thread(yt_search, query, limit, app.PATH + "youtube-cookies.txt")
     if not entries:
-        raise ValueError("No results." if status == "NoResults" else "YouTube search failed.")
+        raise ValueError("No Results." if status == "NoResults" else "YouTube Search Failed.")
     return entries
 
 
@@ -783,12 +783,12 @@ async def items_from_text(event, text, video):
     link = re.match(r"^(?:https?://)?t\.me/(c/)?(\w+)/(?:\d+/)?(\d+)", text)
     if link:
         if not owner:
-            raise ValueError("Members can't use Telegram links.")
+            raise ValueError("Members Can't Use Telegram Links.")
         private, chat, msg_id = link.groups()
         chat = int(f"-100{chat}") if private else chat
         item = media_item(await app.get_messages(chat, ids=int(msg_id)), video)
         if not item:
-            raise ValueError("That message has no playable media.")
+            raise ValueError("That Message Has No Playable Media.")
         return [item]
     if re.match(r"^https?://\S+$", text):
         host = (urlparse(text).hostname or "").lower()
@@ -800,7 +800,7 @@ async def items_from_text(event, text, video):
                     return [entry_item(entry, video is not False) for entry in entries]
             return [make_item("yt", text, "YouTube", 0, video is not False)]
         if not owner:
-            raise ValueError("Members can only use YouTube links.")
+            raise ValueError("Members Can Only Use YouTube Links.")
         path = urlparse(text).path
         extension = os.path.splitext(path)[1].lower()
         if extension in AUDIO_EXT + VIDEO_EXT + IMAGE_EXT:

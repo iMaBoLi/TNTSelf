@@ -6,11 +6,11 @@ from TNTSelf.plugins.MainHelp import (
 )
 
 STRINGS = {
-    "home": "📚 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** plugins · 🗂 **{categories}** categories · ⌨️ **{commands}** commands\n\n✨ Choose a category to explore its plugins.",
-    "category": "📚 **{label}**\n\n📍 {page}/{total}\n\nSelect a plugin:",
-    "no_category": "Category not found.",
-    "no_plugin": "Plugin help is unavailable.",
-    "closed": "👋 **Help Center closed — see you soon!**",
+    "home": "📚 **TNT SELF · HELP CENTER**\n\n👤 {mention}\n\n📦 **{plugins}** Plugins · 🗂 **{categories}** Categories · ⌨️ **{commands}** Commands\n\n✨ Choose A Category To Explore Its Plugins.",
+    "category": "📚 **{label}**\n\n📍 {page}/{total}\n\nSelect A Plugin:",
+    "no_category": "Category Not Found.",
+    "no_plugin": "Plugin Help Is Unavailable.",
+    "closed": "👋 **Help Center Closed — See You Soon!**",
     "back": "↩️ Back",
     "home_button": "🏠 Home",
 }

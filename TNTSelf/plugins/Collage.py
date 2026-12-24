@@ -10,20 +10,20 @@ import secrets
 
 __NAME__ = "Collage Studio"
 __INFO__ = {
-    "Help": "Professional photo collage maker with a glass-button panel: 9 layouts, backgrounds, gaps, rounded corners, borders, shadows and more.",
+    "Help": "Professional Photo Collage Maker With A Glass-button Panel: 9 Layouts, Backgrounds, Gaps, Rounded Corners, Borders, Shadows And More.",
     "Commands": {
         "{CMD}SCollage [Count] [Layout] [Options]": {
-            "Help": "Open the glass-button collage panel for the replied photo and the photos after it, then press Create.",
+            "Help": "Open The Glass-button Collage Panel For The Replied Photo And The Photos After It, Then Press Create.",
             "Input": {
-                "[Count]": "Messages to scan after the reply (default 6, max 50)",
-                "[Layout]": "grid, mosaic, masonry, hero, polaroid, film, circle, heart, stack (default mosaic)",
-                "[Options]": "bg=<color|#hex|gradient|blur|dark|white>  gap=<0-80>  round=<0-200>  "
-                             "border=<0-30>  cols=<1-8>  shadow  file (send uncompressed)  shuffle",
+                "[Count]": "Messages To Scan After The Reply (Default 6, Max 50)",
+                "[Layout]": "Grid, Mosaic, Masonry, Hero, Polaroid, Film, Circle, Heart, Stack (Default Mosaic)",
+                "[Options]": "Bg=<color|#hex|gradient|blur|dark|white>  Gap=<0-80>  Round=<0-200>  "
+                             "Border=<0-30>  Cols=<1-8>  Shadow  File (Send Uncompressed)  Shuffle",
             },
             "Reply": ["Photo"],
-            "Note": "Example: SCollage 8 polaroid bg=blur   |   SCollage 12 grid cols=4 round=40 bg=#202030 shadow",
+            "Note": "Example: SCollage 8 Polaroid Bg=Blur   |   SCollage 12 Grid Cols=4 Round=40 Bg=#202030 Shadow",
         },
-        "{CMD}SCollageLayouts": {"Help": "Show every layout and option as text."},
+        "{CMD}SCollageLayouts": {"Help": "Show Every Layout And Option As Text."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -32,19 +32,19 @@ STRINGS = {
     "downphotos": "**{STR} Downloading Selected Photos ...**",
     "creatingcollage": "**{STR} Photos Count:** ( `{}` )\n\n`{STR} Creating {} Collage ...`",
     "createdcollage": "**{STR} Your Collage Is Ready!**\n\n**{STR} Photos:** ( `{}` )  **Layout:** ( `{}` )",
-    "error": "**{STR} An error occurred while creating the collage: {}**",
+    "error": "**{STR} An Error Occurred While Creating The Collage: {}**",
     "nophotos": "**{STR} No Photos Found After The Replied Message!**",
     "panel": "**{STR} Collage Studio**\n\n**{STR} Photos:** ( `{}` )  **Layout:** ( `{}` )\n**{STR} Background:** ( `{}` )  **Gap:** ( `{}` )  **Round:** ( `{}` )\n**{STR} Border:** ( `{}` )  **Columns:** ( `{}` )\n**{STR} Shadow:** ( `{}` )  **Shuffle:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose Your Settings, Then Press Create:**",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Collage Request Was Cancelled!**",
     "toofew": "**{STR} At Least 2 Photos Are Needed!**",
     "layouts": (
         "**🖼 Collage Studio**\n\n"
-        "`grid` neat equal squares\n`mosaic` rows that keep every aspect ratio\n"
-        "`masonry` Pinterest-style columns\n`hero` first photo large, others around it\n"
-        "`polaroid` tilted instant photos\n`film` film strips\n`circle` round tiles\n"
-        "`heart` grid shaped like a heart\n`stack` messy pile of photos\n\n"
-        "**Options:** `bg=` color name, #hex, gradient, blur, dark, white\n"
+        "`grid` Neat Equal Squares\n`mosaic` Rows That Keep Every Aspect Ratio\n"
+        "`masonry` Pinterest-style Columns\n`hero` First Photo Large, Others Around It\n"
+        "`polaroid` Tilted Instant Photos\n`film` Film Strips\n`circle` Round Tiles\n"
+        "`heart` Grid Shaped Like A Heart\n`stack` Messy Pile Of Photos\n\n"
+        "**Options:** `bg=` Color Name, #hex, Gradient, Blur, Dark, White\n"
         "`gap=` `round=` `border=` `cols=` `shadow` `file` `shuffle`"
     ),
 }
@@ -340,7 +340,7 @@ def build_heart(images, opts):
 def build(paths, output, opts):
     images = load_images(paths)
     if len(images) < 2:
-        raise ValueError("At least 2 readable photos are required")
+        raise ValueError("At Least 2 Readable Photos Are Required")
     if opts["shuffle"]:
         random.shuffle(images)
     layout = opts["layout"]

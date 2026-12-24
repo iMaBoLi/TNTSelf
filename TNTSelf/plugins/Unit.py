@@ -8,8 +8,8 @@ __INFO__ = {
     "Commands": {
         "{CMD}Unit <Num> <From> <To>": {
             "Help": "To Convert A Number From One Unit To Another",
-            "Input": {"<Num>": "Number", "<From>": "Source Unit Like km, lb, c", "<To>": "Target Unit Like mi, kg, f"},
-            "Note": "Example: `Unit 10 km mi`. Use `Unit 10 km` to see the number in every unit of that kind."
+            "Input": {"<Num>": "Number", "<From>": "Source Unit Like km, Lb, C", "<To>": "Target Unit Like Mi, kg, F"},
+            "Note": "Example: `Unit 10 km mi`. Use `Unit 10 km` To See The Number In Every Unit Of That Kind."
         },
         "{CMD}Units": {
             "Help": "To See All Supported Units"
@@ -100,10 +100,10 @@ async def unit(event):
     try:
         value = float(raw.translate(DIGITS).replace(",", ""))
     except ValueError:
-        return await event.edit("❌ The number is not valid.", parse_mode="")
+        return await event.edit("❌ The Number Is Not Valid.", parse_mode="")
     group, source_n = find(source)
     if not group:
-        return await event.edit(f"❌ Unknown unit {source}. See Units.", parse_mode="")
+        return await event.edit(f"❌ Unknown Unit {source}. See Units.", parse_mode="")
     if not target:
         if group == "Temperature":
             names = [u for u in TEMPS if u != source_n]
@@ -114,15 +114,15 @@ async def unit(event):
         return await event.edit("\n".join(lines)[:4000], parse_mode="")
     result = convert(value, source, target)
     if result is None:
-        return await event.edit(f"❌ Cannot convert {source} to {target}. They are different kinds of units.", parse_mode="")
+        return await event.edit(f"❌ Cannot Convert {source} to {target}. They Are Different Kinds Of Units.", parse_mode="")
     await event.edit(f"⚖️ {fmt(value)} {label(source_n)} = {fmt(result)} {label(normal(target))}", parse_mode="")
 
 
 @client.Command(command=r"Units")
 async def units(event):
     lines = ["⚖️ UNITS", ""]
-    lines.append("Temperature: c, f, k")
+    lines.append("Temperature: C, F, K")
     for group, table in GROUPS.items():
         lines.append(f"{group}: " + ", ".join(label(u) for u in table))
-    lines += ["", "Example: Unit 10 km mi"]
+    lines += ["", "Example: Unit 10 km Mi"]
     await event.edit("\n".join(lines)[:4000], parse_mode="")

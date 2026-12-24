@@ -35,7 +35,7 @@ service.command(r"SetGeminiKey\s+(\S+)", service.set_key)
 @client.Command(command="ClearGemini")
 async def clear_gemini(event):
     aihub.new_chat(event.client.DB)
-    await aihub.show(event, "New chat started.")
+    await aihub.show(event, "New Chat Started.")
 
 
 @client.Command(command="ExportGemini")

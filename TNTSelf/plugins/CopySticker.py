@@ -12,7 +12,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}CopySticker <Title>:<SName>": {
             "Help": "To Copy The Whole Sticker Set Of The Replied Sticker Into A New Set",
-            "Input": {"<Title>": "Title For StickerSet (1-64 chars)", "<SName>": "Short Name For StickerSet (letters, digits, underscore)"},
+            "Input": {"<Title>": "Title For StickerSet (1-64 Chars)", "<SName>": "Short Name For StickerSet (Letters, Digits, Underscore)"},
             "Reply": ["Sticker"]
         },
         "{CMD}AddSticker <SName>": {

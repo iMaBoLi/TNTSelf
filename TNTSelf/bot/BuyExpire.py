@@ -7,7 +7,7 @@ from .common import bot_settings
 @client.Callback(data="BuyExpire", onlysubs=False)
 async def buyexpire(event):
     admin_id = client.ADMINS[0] if client.ADMINS else None
-    text = "🛒 **Buy or Renew Subscription**\n\nContact the administrator to purchase or renew your subscription."
+    text = "🛒 **Buy Or Renew Subscription**\n\nContact The Administrator To Purchase Or Renew Your Subscription."
     buttons = []
     support = (bot_settings().get("support") or "").strip().lstrip("@")
     if support:

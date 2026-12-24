@@ -5,34 +5,34 @@ import html
 
 __NAME__ = "Wikipedia"
 __INFO__ = {
-    "Help": "Search and read Wikipedia articles in any language.",
+    "Help": "Search And Read Wikipedia Articles In Any Language.",
     "Commands": {
         "{CMD}Wiki <Query>": {
-            "Help": "Search Wikipedia and show a summary with image.",
-            "Input": {"<Query>": "Article title or search terms"},
-            "Note": "Prefix with a language code, e.g. `fr:Paris` or `fa:تهران`.",
+            "Help": "Search Wikipedia And Show A Summary With Image.",
+            "Input": {"<Query>": "Article Title Or Search Terms"},
+            "Note": "Prefix With A Language Code, e.g. `fr:Paris` Or `de:Berlin`.",
         },
         "{CMD}WikiSearch <Query>": {
-            "Help": "List matching article titles.",
+            "Help": "List Matching Article Titles.",
         },
         "{CMD}WikiRandom [Lang]": {
-            "Help": "Get a random article.",
-            "Input": {"[Lang]": "Language code (default en)"},
+            "Help": "Get A Random Article.",
+            "Input": {"[Lang]": "Language Code (Default En)"},
         },
         "{CMD}WikiLangs": {
-            "Help": "List supported language codes.",
+            "Help": "List Supported Language Codes.",
         },
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "not": "**{STR} No article found for** ( `{}` ).",
-    "info": "**{STR} {}**\n\n{}\n\n**[{STR} Read more]({})**",
-    "random": "**{STR} Random article:** ( `{}` )\n\n{}\n\n**[{STR} Read more]({})**",
-    "search": "**{STR} Matches for** ( `{}` )**:**\n\n{}",
-    "error": "**{STR} Wikipedia error:** `{}`",
-    "langs": "**{STR} Common language codes:**\n\n{}",
+    "not": "**{STR} No Article Found For** ( `{}` ).",
+    "info": "**{STR} {}**\n\n{}\n\n**[{STR} Read More]({})**",
+    "random": "**{STR} Random Article:** ( `{}` )\n\n{}\n\n**[{STR} Read More]({})**",
+    "search": "**{STR} Matches For** ( `{}` )**:**\n\n{}",
+    "error": "**{STR} Wikipedia Error:** `{}`",
+    "langs": "**{STR} Common Language Codes:**\n\n{}",
 }
 
 SUMMARY_LIMIT = 1800

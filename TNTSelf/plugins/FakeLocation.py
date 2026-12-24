@@ -17,9 +17,9 @@ __INFO__ = {
             "Help": "To Send A Live Location That Travels From The First Place To The Second Place Like A Real Trip",
             "Input": {
                 "<Chat>": "Chat Id, Username Or Here For The Current Chat",
-                "<From>-<To>": "Two City Names Or Two Coordinates ( lat,lon ) Separated By A Dash"
+                "<From>-<To>": "Two City Names Or Two Coordinates ( Lat,Lon ) Separated By A Dash"
             },
-            "Note": "Example: sfakelocation @aroxselfsbot tehran-parand or sfakelocation here 35.69,51.39-35.52,51.02. The route and the speed follow real roads when the route service is reachable."
+            "Note": "Example: Sfakelocation @aroxselfsbot Tehran-parand Or Sfakelocation Here 35.69,51.39-35.52,51.02. The Route And The Speed Follow Real Roads When The Route Service Is Reachable."
         },
         "{CMD}stopfakelocation": {
             "Help": "To Stop All Of Your Running Fake Live Locations"
@@ -131,7 +131,7 @@ def message_id(result):
         message = getattr(update, "message", None)
         if message is not None and hasattr(message, "id"):
             return message.id
-    raise RuntimeError("Live location message was not created")
+    raise RuntimeError("Live Location Message Was Not Created")
 
 
 async def resolve_chat(app, value, here):

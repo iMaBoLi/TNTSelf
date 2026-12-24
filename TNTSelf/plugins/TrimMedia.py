@@ -10,12 +10,12 @@ __INFO__ = {
     "Help": "To Trim Your Videos!",
     "Commands": {
         "{CMD}VTrim <Start>-<End>": {
-            "Help": "To Trim Video (fast, seconds). An empty End means until the end.",
+            "Help": "To Trim Video (Fast, Seconds). An Empty End Means Until The End.",
             "Input": {"<Start>": "Start Second", "<End>": "End Second"},
             "Reply": ["Video"]
         },
         "{CMD}VTrimAt <Start>-<End>": {
-            "Help": "To Trim Video Exactly (re-encodes) With Clock Times",
+            "Help": "To Trim Video Exactly (Re-encodes) With Clock Times",
             "Input": {"<Start>": "Start Like 90, 1:30 Or 0:01:30", "<End>": "End Time"},
             "Reply": ["Video"]
         }
@@ -28,7 +28,7 @@ __INFO__ = {
     "Help": "To Trim Your Musics!",
     "Commands": {
         "{CMD}ATrim <Start>-<End>": {
-            "Help": "To Trim Music (seconds). An empty End means until the end.",
+            "Help": "To Trim Music (Seconds). An Empty End Means Until The End.",
             "Input": {"<Start>": "Start Second", "<End>": "End Second"},
             "Reply": ["Music"],
         },
@@ -46,8 +46,8 @@ STRINGS = {
     "trdvid": "**{STR} The Video Was Trimed From** ( `{}` ) **To** ( `{}` )",
     "traud": "**{STR} Triming Audio From** ( `{}` ) **To** ( `{}` ) **...**",
     "trdaud": "**{STR} The Audio Was Trimed From** ( `{}` ) **To** ( `{}` )",
-    "badrange": "**{STR} Invalid Range!** The start must be before the end and inside the media.",
-    "badtime": "**{STR} Invalid Time!** Use seconds, `1:30` or `0:01:30`.",
+    "badrange": "**{STR} Invalid Range!** The Start Must Be Before The End And Inside The Media.",
+    "badtime": "**{STR} Invalid Time!** Use Seconds, `1:30` Or `0:01:30`.",
     "failed": "**{STR} Trimming Failed!**",
     "noduration": "**{STR} The Media Has No Duration!**",
 }

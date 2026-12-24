@@ -21,11 +21,11 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Help2"
 __INFO__ = {
-    "Help": "Find commands by situation or by asking a question.",
+    "Help": "Find Commands By Situation Or By Asking A Question.",
     "Commands": {
-        "{CMD}Help2": {"Help": "Reply to a message to see what you can do with it, or open the finder."},
-        "{CMD}Help2 <question>": {"Help": "Ask in your own words (English or Persian).",
-                                  "Input": {"<question>": "For example: download a song"}},
+        "{CMD}Help2": {"Help": "Reply To A Message To See What You Can Do With It, Or Open The Finder."},
+        "{CMD}Help2 <question>": {"Help": "Ask In Your Own Words (English Or Persian).",
+                                  "Input": {"<question>": "For Example: Download A Song"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -42,7 +42,7 @@ KINDS = OrderedDict(
     gif=("🎞 A GIF", ("gif",)),
     sticker=("🧩 A sticker", ("sticker",)),
     file=("📄 A file", ("file", "document", "pdf", "zip")),
-    text=("📝 Some text", ("text", "word", "message")),
+    text=("📝 Some Text", ("text", "word", "message")),
     link=("🔗 A link", ("link", "url")),
     user=("👤 A person", ("user", "contact", "profile")),
     chat=("👥 A group or channel", ("chat", "group", "channel", "member")),
@@ -241,14 +241,14 @@ def view_home(app, o):
     filled = round(done / len(items) * 10) if items else 0
     text = "\n".join([
         "**WHAT DO YOU HAVE IN YOUR HANDS?**", "",
-        "Pick it below and I will show only what works on it.",
-        f"Or reply to any message with `{client.CMD}Help2`.",
-        f"Or just ask: `{client.CMD}Help2 دانلود آهنگ`", "",
+        "Pick It Below And I Will Show Only What Works On It.",
+        f"Or Reply To Any Message With `{client.CMD}Help2`.",
+        f"Or Just Ask: `{client.CMD}Help2 Download Music`", "",
         f"Explored: {'▰' * filled}{'▱' * (10 - filled)}  {done}/{len(items)} commands",
     ])
     rows = _grid([_btn(o, label, "kind", key) for key, (label, _w) in KINDS.items() if _for(key)])
     rows.append([_btn(o, "🎲 Surprise me", "new", style="success"), _btn(o, "🔥 My favourites", "top")])
-    rows.append([Button.switch_inline("💬 Ask a question", query="H2A ", same_peer=True)])
+    rows.append([Button.switch_inline("💬 Ask A Question", query="H2A ", same_peer=True)])
     rows.append([_btn(o, "Close", "close", style="danger")])
     return text, rows
 
@@ -256,7 +256,7 @@ def view_home(app, o):
 def view_kind(app, o, kind):
     label = KINDS[kind][0]
     total = len(_for(kind))
-    text = f"**{label.upper()}**\n\n{total} commands fit. What do you want to do with it?"
+    text = f"**{label.upper()}**\n\n{total} Commands Fit. What Do You Want To Do With It?"
     buttons = []
     for goal, (title, _w) in GOALS.items():
         count = len(_for(kind, goal))
@@ -284,7 +284,7 @@ def view_list(app, o, token, page=0):
         lines.append(f"**{n}.** `{syntax}`\n{item['help'][:110]}\n")
         buttons.append(_btn(o, f"{n}. {item['name'][:22]}", "cmd", i, token, page))
     if not chunk:
-        lines.append("Nothing matches. Try other words.")
+        lines.append("Nothing Matches. Try Other Words.")
     rows = _grid(buttons)
     nav = []
     if page > 0:
@@ -303,20 +303,20 @@ def view_cmd(app, o, index, token="0", page=0):
     details = item["details"]
     syntax = item["syntax"].replace("{CMD}", client.CMD)
     _mark(app, item)
-    lines = [f"**{client.CMD}{item['name']}**", item["help"], "", "**Type this** (tap to copy)", f"`{syntax}`"]
+    lines = [f"**{client.CMD}{item['name']}**", item["help"], "", "**Type This** (Tap To Copy)", f"`{syntax}`"]
     for placeholder, meaning in (details.get("Input") or {}).items():
         lines.append(f"• `{placeholder}` : {meaning}")
     needs = details.get("Reply")
     if needs:
-        lines += ["", "↩️ **Reply to:** " + " or ".join(map(str, needs))]
+        lines += ["", "↩️ **Reply To:** " + " or ".join(map(str, needs))]
     if details.get("Getid"):
-        lines += ["", "👤 Reply to a person, or add their ID or username."]
+        lines += ["", "👤 Reply To A Person, Or Add Their ID Or Username."]
     if details.get("Note"):
         lines += ["", f"📌 {details['Note']}"]
     if details.get("Vars"):
         lines += ["", "**Variables:** " + " ".join(map(str, list(details["Vars"])[:25]))]
     runs = _runs(item["name"])
-    lines += ["", f"Used {runs} time(s) since restart" if runs else "You have not used this since the last restart."]
+    lines += ["", f"Used {runs} Time(s) Since Restart" if runs else "You Have Not Used This Since The Last Restart."]
     rows = []
     siblings = [i for i, other in enumerate(items) if other["plugin"] == item["plugin"] and i != index]
     if siblings:
@@ -361,11 +361,11 @@ async def help2_callback(event):
     owner, action = int(event.data_match.group(1)), str(event.data_match.group(2))
     args = [a for a in str(event.data_match.group(3)).split(":") if a]
     if action == "close":
-        return await event.edit(f"Closed. Send {client.CMD}Help2 any time.")
+        return await event.edit(f"**֍ Closed. Send {client.CMD}Help2 Any Time.**")
     try:
         text, rows = _route(event.user, owner, action, args)
     except (IndexError, ValueError):
-        return await event.answer("This button is out of date. Open Help2 again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open Help2 Again.", alert=True)
     await event.edit(text, buttons=rows)
 
 
@@ -419,7 +419,7 @@ async def help2(event):
     if question:
         ids = _ask(question)
         if not ids:
-            return await event.edit(f"Nothing matches `{question[:100]}`. Try other words.")
+            return await event.edit(f"**֍ Nothing Matches `{question[:100]}`. Try Other Words.**")
         token = _remember(f"Answers for: {question[:60]}", ids)
         query = f"H2:list:{token}"
     elif event.reply_message:
@@ -435,4 +435,4 @@ async def help2(event):
         if question:
             lines = [f"`{_index()[i]['syntax'].replace('{CMD}', client.CMD)}`" for i in ids[:10]]
             return await event.edit("\n".join(lines))
-        await event.edit(f"Buttons unavailable: {str(exc)[:120]}\nAsk directly: `{client.CMD}Help2 <question>`")
+        await event.edit(f"Buttons Unavailable: {str(exc)[:120]}\nAsk Directly: `{client.CMD}Help2 <question>`")

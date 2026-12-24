@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMemory": {
             "Help": "To Play Memory Match",
-            "Note": "Before starting the host sets the grid size, who goes first and whether a match gives an extra turn. Flip two cards; matches score a point."
+            "Note": "Before Starting The Host Sets The Grid Size, Who Goes First And Whether A Match Gives An Extra Turn. Flip Two Cards; Matches Score A Point."
         }
     }
 }

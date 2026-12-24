@@ -25,7 +25,7 @@ class DATABASE:
         self._queue = queue.Queue()
         self._writer = None
         if not self.is_postgres and (os.getenv("RAILWAY_PROJECT_ID") or os.getenv("RAILWAY_ENVIRONMENT")):
-            raise RuntimeError("DATABASE_URL is required on Railway; attach a PostgreSQL service")
+            raise RuntimeError("DATABASE_URL Is Required On Railway; Attach A PostgreSQL Service")
         if self.is_postgres:
             dsn = self.database_url.replace("postgres://", "postgresql://", 1)
             attempts = max(1, int(os.getenv("DB_CONNECT_ATTEMPTS", "10")))
@@ -189,7 +189,7 @@ class DATABASE:
         base = self.backup_dir()
         target = (base / Path(str(name)).name).resolve()
         if target.parent != base:
-            raise ValueError("Backup path escapes the backup directory")
+            raise ValueError("Backup Path Escapes The Backup Directory")
         return target
 
     def backup(self, name=None, all_users=True):
@@ -219,10 +219,10 @@ class DATABASE:
         payload = json.loads(target.read_text(encoding="utf-8"))
         rows = payload.get("rows")
         if payload.get("format") != 1 or not isinstance(rows, list):
-            raise ValueError("Unsupported backup file")
+            raise ValueError("Unsupported Backup File")
         for row in rows:
             if not (isinstance(row, list) and len(row) == 3 and all(isinstance(x, str) for x in row)):
-                raise ValueError("Corrupted backup file")
+                raise ValueError("Corrupted Backup File")
         conflict = "DO UPDATE SET value = excluded.value" if overwrite else "DO NOTHING"
         self.flush()
         with self._lock:

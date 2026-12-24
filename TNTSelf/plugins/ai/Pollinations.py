@@ -14,6 +14,6 @@ class Pollinations(aihub.ChatService):
 
 
 Pollinations(
-    __name__, "Pol", "AI Pollinations", "گفتگوی رایگان Pollinations بدون ثبت نام.",
-    limits="سطح ناشناس مدل‌های کمی دارد و سرعت درخواست محدود است.",
+    __name__, "Pol", "AI Pollinations", "Free Pollinations Chat Without Registration.",
+    limits="The Anonymous Tier Has Few Models And A Limited Request Rate.",
 ).register()

@@ -1,7 +1,7 @@
 from TNTSelf import client
 
 __NAME__ = "Bank Card"
-__INFO__ = {"Help": "Store a card in the account database and reveal it only on request.", "Commands": {"{CMD}SetCard '<Number>' <Name>": {"Help": "Save a 16-digit card number and cardholder name."}, "{CMD}Card": {"Help": "Show a masked card number."}, "{CMD}CardFull": {"Help": "Reveal the full saved card number."}, "{CMD}DelCard": {"Help": "Delete saved card data."}}}
+__INFO__ = {"Help": "Store A Card In The Account Database And Reveal It Only On Request.", "Commands": {"{CMD}SetCard '<Number>' <Name>": {"Help": "Save A 16-digit Card Number And Cardholder Name."}, "{CMD}Card": {"Help": "Show A Masked Card Number."}, "{CMD}CardFull": {"Help": "Reveal The Full Saved Card Number."}, "{CMD}DelCard": {"Help": "Delete Saved Card Data."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 
@@ -19,25 +19,25 @@ def _luhn(number):
 @client.Command(command=r"SetCard\s+'(\d{16})'\s+(.+)")
 async def set_card(event):
     number, name = event.pattern_match.group(1), event.pattern_match.group(2).strip()
-    if not name or len(name) > 80: return await event.edit("Invalid cardholder name.")
-    if not _luhn(number): return await event.edit("The card number failed its checksum.")
+    if not name or len(name) > 80: return await event.edit("**֍ Invalid Cardholder Name.**")
+    if not _luhn(number): return await event.edit("**֍ The Card Number Failed Its Checksum.**")
     event.client.DB.set_key("BANK_CARD", {"NUMBER": number, "NAME": name})
-    await event.edit(("✅ Card saved.\nNumber: ") + "**** **** **** " + number[-4:] + ("\nName: ") + name)
+    await event.edit(("✅ Card Saved.\nNumber: ") + "**** **** **** " + number[-4:] + ("\nName: ") + name)
 
 @client.Command(command="Card")
 async def get_card(event):
     card = event.client.DB.get_key("BANK_CARD") or {}
-    if not card: return await event.edit("No card is saved.")
+    if not card: return await event.edit("**֍ No Card Is Saved.**")
     text = ("💳 **SAVED CARD**\n\nNumber: ") + "**** **** **** " + str(card.get("NUMBER", ""))[-4:] + ("\nName: ") + str(card.get("NAME", ""))
     await event.edit(text)
 
 @client.Command(command="CardFull")
 async def get_card_full(event):
     card = event.client.DB.get_key("BANK_CARD") or {}
-    if not card: return await event.edit("No card is saved.")
+    if not card: return await event.edit("**֍ No Card Is Saved.**")
     await event.edit(("⚠️ **FULL CARD NUMBER**\n\n") + str(card.get("NUMBER", "")) + "\n" + str(card.get("NAME", "")))
 
 @client.Command(command="DelCard")
 async def del_card(event):
     event.client.DB.del_key("BANK_CARD")
-    await event.edit("🗑 Saved card data deleted.")
+    await event.edit("**֍ 🗑 Saved Card Data Deleted.**")

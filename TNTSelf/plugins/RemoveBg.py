@@ -12,34 +12,34 @@ from TNTSelf import client
 
 __NAME__ = "RemoveBg"
 __INFO__ = {
-    "Help": "Remove or replace photo backgrounds offline: transparent PNG, solid color, blurred or custom background, "
-            "sticker outline, drop shadow, auto crop and mask export.",
+    "Help": "Remove Or Replace Photo Backgrounds Offline: Transparent PNG, Solid Color, Blurred Or Custom Background, "
+            "Sticker Outline, Drop Shadow, Auto Crop And Mask Export.",
     "Commands": {
         "{CMD}RmBg [Options]": {
-            "Help": "Cut out the subject and send a transparent PNG.",
+            "Help": "Cut Out The Subject And Send A Transparent PNG.",
             "Reply": ["Photo"],
-            "Input": {"[Options]": "fast | hq | border (plain/studio backgrounds) | feather=<0-12> | crop | shadow | "
-                                   "rect=<x,y,w,h in %> (limit where the subject is)"},
+            "Input": {"[Options]": "Fast | Hq | Border (Plain/Studio Backgrounds) | Feather=<0-12> | Crop | Shadow | "
+                                   "Rect=<x,y,w,h in %> (Limit Where The Subject Is)"},
         },
-        "{CMD}RmBgColor <Color> [Options]": {"Help": "Replace the background with a color (name or #hex).", "Reply": ["Photo"]},
-        "{CMD}RmBgBlur [Radius] [Options]": {"Help": "Keep the subject sharp and blur the background (portrait mode).",
+        "{CMD}RmBgColor <Color> [Options]": {"Help": "Replace The Background With A Color (Name Or #hex).", "Reply": ["Photo"]},
+        "{CMD}RmBgBlur [Radius] [Options]": {"Help": "Keep The Subject Sharp And Blur The Background (Portrait Mode).",
                                              "Reply": ["Photo"]},
-        "{CMD}RmBgImage [Options]": {"Help": "Place the subject on your saved background (SetRmBgBack).", "Reply": ["Photo"]},
-        "{CMD}SetRmBgBack": {"Help": "Save the replied photo as the background used by RmBgImage.", "Reply": ["Photo"]},
-        "{CMD}RmBgOutline [Color] [Width]": {"Help": "Sticker style: cut out with a colored outline (default white).",
+        "{CMD}RmBgImage [Options]": {"Help": "Place The Subject On Your Saved Background (SetRmBgBack).", "Reply": ["Photo"]},
+        "{CMD}SetRmBgBack": {"Help": "Save The Replied Photo As The Background Used By RmBgImage.", "Reply": ["Photo"]},
+        "{CMD}RmBgOutline [Color] [Width]": {"Help": "Sticker Style: Cut Out With A Colored Outline (Default White).",
                                              "Reply": ["Photo"]},
-        "{CMD}RmBgMask": {"Help": "Send the black and white subject mask.", "Reply": ["Photo"]},
+        "{CMD}RmBgMask": {"Help": "Send The Black And White Subject Mask.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "notcom": "**{STR} The Remove Background Not Completed!**\n**Error:** ( `{}` )",
-    "caption": "**{STR} Background Removed!**\n**Mode:** `{}` · **Subject:** `{}%` of the image",
-    "badcolor": "**{STR} Invalid color.** Use a name (`white`) or hex (`#ffffff`).",
-    "setback": "**{STR} Background image saved!**",
-    "noback": "**{STR} No background saved.** Use `SetRmBgBack` on a photo first.",
-    "nosubject": "**{STR} No clear subject was found.** Try `RmBg border` for plain backgrounds or `RmBg hq`.",
+    "caption": "**{STR} Background Removed!**\n**Mode:** `{}` · **Subject:** `{}%` Of The Image",
+    "badcolor": "**{STR} Invalid Color.** Use A Name (`white`) Or Hex (`#ffffff`).",
+    "setback": "**{STR} Background Image Saved!**",
+    "noback": "**{STR} No Background Saved.** Use `SetRmBgBack` On A Photo First.",
+    "nosubject": "**{STR} No Clear Subject Was Found.** Try `RmBg border` For Plain Backgrounds Or `RmBg hq`.",
 }
 WORK_SIDE = 900
 ITERATIONS = {"fast": 3, "auto": 5, "hq": 9}

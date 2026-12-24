@@ -18,36 +18,36 @@ from TNTSelf import client
 
 __NAME__ = "Web Shot"
 __INFO__ = {
-    "Help": "Capture screenshots of public websites: viewport, full page, a single element or PDF, with mobile/tablet/dark modes, size, delay and more.",
+    "Help": "Capture Screenshots Of Public Websites: Viewport, Full Page, A Single Element Or PDF, With Mobile/Tablet/Dark Modes, Size, Delay And More.",
     "Commands": {
         "{CMD}WebShot <URL> [Options]": {
-            "Help": "Capture the visible viewport of a website.",
-            "Input": {"<URL>": "Website address, with or without https://",
-                      "[Options]": "mobile tablet dark clean photo jpg webp pdf full w=1280 h=720 scale=2 delay=3 sel=<css> hide=<css> wait=<css>"},
+            "Help": "Capture The Visible Viewport Of A Website.",
+            "Input": {"<URL>": "Website Address, With Or Without Https://",
+                      "[Options]": "Mobile Tablet Dark Clean Photo Jpg Webp Pdf Full W=1280 h=720 Scale=2 Delay=3 Sel=<css> Hide=<css> Wait=<css>"},
         },
-        "{CMD}WebShotFull <URL> [Options]": {"Help": "Capture the complete page, including content below the fold."},
-        "{CMD}WebShotMobile <URL> [Options]": {"Help": "Capture as a phone (390x844, touch UA). Add `full` for the whole page."},
-        "{CMD}WebShotElement <URL> <CSS Selector>": {"Help": "Capture only one element, e.g. WebShotElement example.com #main"},
-        "{CMD}WebShotPDF <URL> [Options]": {"Help": "Save the page as a PDF."},
+        "{CMD}WebShotFull <URL> [Options]": {"Help": "Capture The Complete Page, Including Content Below The Fold."},
+        "{CMD}WebShotMobile <URL> [Options]": {"Help": "Capture As A Phone (390x844, Touch UA). Add `full` For The Whole Page."},
+        "{CMD}WebShotElement <URL> <CSS Selector>": {"Help": "Capture Only One Element, e.g. WebShotElement example.com #main"},
+        "{CMD}WebShotPDF <URL> [Options]": {"Help": "Save The Page As A PDF."},
         "{CMD}WebShotSet <Key> <Value>": {
-            "Help": "Set defaults. Keys: width, height, scale (1-3), delay (0-15 sec), format (png|jpg|webp), mode (document|photo), dark (on|off), clean (on|off).",
+            "Help": "Set Defaults. Keys: Width, Height, Scale (1-3), Delay (0-15 Sec), Format (Png|Jpg|Webp), Mode (Document|Photo), Dark (On|Off), Clean (On|Off).",
         },
-        "{CMD}WebShotDebug": {"Help": "Self-test: checks that Chromium + chromedriver start and shows the real error if not."},
-        "{CMD}WebShotInfo": {"Help": "Show defaults and available options."},
-        "{CMD}WebShotReset": {"Help": "Reset the defaults."},
+        "{CMD}WebShotDebug": {"Help": "Self-test: Checks That Chromium + Chromedriver Start And Shows The Real Error If Not."},
+        "{CMD}WebShotInfo": {"Help": "Show Defaults And Available Options."},
+        "{CMD}WebShotReset": {"Help": "Reset The Defaults."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "screensite": "**{STR} Screenshot captured successfully!**\n\n**{STR} Site:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Type:** ( `{}` )  **Time:** ( `{}s` )",
-    "invsite": "**{STR} Could not capture this website:**\n\n`{}`",
-    "wait": "⏳ **Opening the website and capturing the page...**",
-    "too_large": "⚠️ This page is too large to capture safely.",
-    "usage": "**⚠️ Send a website URL**, e.g. `WebShot example.com mobile dark`.",
-    "set": "**{STR} Screenshot default** `{}` **=** `{}`",
-    "badset": "**{STR} Invalid key/value.** Send `WebShotInfo` to see the options.",
-    "reset": "**{STR} Screenshot defaults were reset.**",
+    "screensite": "**{STR} Screenshot Captured Successfully!**\n\n**{STR} Site:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Type:** ( `{}` )  **Time:** ( `{}s` )",
+    "invsite": "**{STR} Could Not Capture This Website:**\n\n`{}`",
+    "wait": "⏳ **Opening The Website And Capturing The Page...**",
+    "too_large": "⚠️ This Page Is Too Large To Capture Safely.",
+    "usage": "**⚠️ Send A Website URL**, e.g. `WebShot example.com mobile dark`.",
+    "set": "**{STR} Screenshot Default** `{}` **=** `{}`",
+    "badset": "**{STR} Invalid Key/Value.** Send `WebShotInfo` To See The Options.",
+    "reset": "**{STR} Screenshot Defaults Were Reset.**",
 }
 _CAPTURE_LOCK = asyncio.Semaphore(1)
 MAX_FULL_WIDTH = 8192
@@ -68,18 +68,18 @@ LIMITS = {"width": (320, 3840), "height": (320, 4000), "scale": (1, 3), "delay":
 def _validate_public_url(url):
     parsed = urlsplit(url)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Only public HTTP/HTTPS websites are supported.")
+        raise ValueError("Only Public HTTP/HTTPS Websites Are Supported.")
     if parsed.username or parsed.password:
-        raise ValueError("URLs containing credentials are not supported.")
+        raise ValueError("URLs Containing Credentials Are Not Supported.")
     host = parsed.hostname
     port = parsed.port or (443 if parsed.scheme == "https" else 80)
     records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     addresses = {record[4][0].split("%", 1)[0] for record in records}
     if not addresses:
-        raise ValueError("The website host could not be resolved.")
+        raise ValueError("The Website Host Could Not Be Resolved.")
     for address in addresses:
         if not ipaddress.ip_address(address).is_global:
-            raise ValueError("Private and local network addresses are blocked.")
+            raise ValueError("Private And Local Network Addresses Are Blocked.")
     return url
 
 
@@ -194,7 +194,7 @@ def _create_driver(opts):
         except Exception as exc:
             last = exc
     shutil.rmtree(profile, ignore_errors=True)
-    raise RuntimeError("Could not start the browser: " + _clean_error(last))
+    raise RuntimeError("Could Not Start The Browser: " + _clean_error(last))
 
 
 STEALTH_JS = """
@@ -392,7 +392,7 @@ def _capture(url, output, opts):
                 if not _blocked(driver):
                     break
             else:
-                raise ValueError("The website blocked the automated browser (bot protection / Cloudflare). Try another site.")
+                raise ValueError("The Website Blocked The Automated Browser (Bot Protection / Cloudflare). Try Another Site.")
         _wait_for_page(driver, opts, scroll=opts["full"] or fmt == "pdf")
         title = (driver.title or "").strip()[:100]
 
@@ -411,7 +411,7 @@ def _capture(url, output, opts):
                 "var r=e.getBoundingClientRect(); return {x:r.left+window.scrollX,y:r.top+window.scrollY,w:r.width,h:r.height};",
                 opts["selector"])
             if not rect or rect["w"] < 1 or rect["h"] < 1:
-                raise ValueError("The element was not found on the page.")
+                raise ValueError("The Element Was Not Found On The Page.")
             params["captureBeyondViewport"] = True
             params["clip"] = {"x": rect["x"], "y": rect["y"], "width": min(rect["w"], MAX_FULL_WIDTH),
                               "height": min(rect["h"], MAX_FULL_HEIGHT), "scale": 1}
@@ -524,7 +524,7 @@ async def shotset(event):
 @client.Command(command="WebShotInfo")
 async def shotinfo(event):
     d = _defaults(event.client.DB)
-    lines = ["**📸 Screenshot defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
+    lines = ["**📸 Screenshot Defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
     lines.append("\n**Options:** `mobile` `tablet` `dark` `clean` `full` `photo` `jpg` `webp` `pdf` `hide=css` `wait=css` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
     lines.append("**Example:** `WebShot example.com mobile dark full scale=2`")
     await event.edit("\n".join(lines))
@@ -538,12 +538,12 @@ async def shotreset(event):
 
 @client.Command(command="WebShotDebug")
 async def shotdebug(event):
-    await event.edit("⏳ **Testing the browser...**")
+    await event.edit("⏳ **Testing The Browser...**")
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
-    lines = ["**🛠 Screenshot self-test**\n",
+    lines = ["**🛠 Screenshot Self-test**\n",
              f"**Browser:** `{binary or 'NOT FOUND'}`",
-             f"**Driver:** `{driver_path or 'not set (Selenium Manager)'}`"]
+             f"**Driver:** `{driver_path or 'Not Set (Selenium Manager)'}`"]
 
     def test():
         opts = {"width": 800, "height": 600, "scale": 1, "mobile": False, "tablet": False, "dark": False}
@@ -559,7 +559,7 @@ async def shotdebug(event):
         async with _CAPTURE_LOCK:
             version, body = await asyncio.wait_for(asyncio.to_thread(test), 90)
         lines.append(f"**Chrome:** `{version}`")
-        lines.append("**Result:** ✅ browser works" if body == "ok" else f"**Result:** ⚠️ unexpected page `{body}`")
+        lines.append("**Result:** ✅ Browser Works" if body == "ok" else f"**Result:** ⚠️ Unexpected Page `{body}`")
     except Exception as exc:
         lines.append("**Result:** ❌ `" + (_clean_error(exc) if not isinstance(exc, asyncio.TimeoutError) else "timeout") + "`")
     await event.edit("\n".join(lines)[:4000])

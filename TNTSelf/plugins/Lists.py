@@ -6,18 +6,18 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Lists"
 __INFO__ = {
-    "Help": "Browse, search, edit and export every list you saved (with pages, per-item delete and counts).",
+    "Help": "Browse, Search, Edit And Export Every List You Saved (With Pages, Per-item Delete And Counts).",
     "Commands": {
-        "{CMD}Lists": {"Help": "Open the lists panel (counts, pages, delete item, clean, export)."},
-        "{CMD}ListSearch <Text>": {"Help": "Search for a text / ID in all your lists."},
-        "{CMD}ListExport <Name>": {"Help": "Export a list as a text file, e.g. ListExport Black Users"},
-        "{CMD}ListCount": {"Help": "Show how many items every list holds."},
+        "{CMD}Lists": {"Help": "Open The Lists Panel (Counts, Pages, Delete Item, Clean, Export)."},
+        "{CMD}ListSearch <Text>": {"Help": "Search For A Text / ID In All Your Lists."},
+        "{CMD}ListExport <Name>": {"Help": "Export A List As A Text File, e.g. ListExport Black Users"},
+        "{CMD}ListCount": {"Help": "Show How Many Items Every List Holds."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "main": "**• Dear** ( {} )\n\n    **✾ Please Select The List You Want:**",
+    "main": "**֍ Dear** ( {} )\n\n    **✾ Please Select The List You Want:**",
     "emptylist": "✾ The List Of Your {} Was Empty!",
     "getlist": "**✾ The List Of Your {}:**\n\n",
     "cleanlist": "**✾ The List Of Your {} Has Been Cleaned!**",
@@ -105,7 +105,7 @@ async def main_view(event):
         buttons.append(Button.inline(f"• {name} ({count}) •", data=f"LPage:{i}:0"))
     buttons = list(client.functions.chunks(buttons, 2))
     buttons.append([Button.inline("🔄 Refresh", data="Lists"), _close()])
-    return text + f"\n\n**📦 Total items:** `{total}`", buttons
+    return text + f"\n\n**📦 Total Items:** `{total}`", buttons
 
 
 async def list_view(event, i, page):
@@ -118,7 +118,7 @@ async def list_view(event, i, page):
     pages = max(1, (len(items) + PAGE - 1) // PAGE)
     page = max(0, min(page, pages - 1))
     chunk = items[page * PAGE:(page + 1) * PAGE]
-    text = client.getstrings(STRINGS)["getlist"].format(name) + f"**Page {page + 1}/{pages}** · `{len(items)}` items\n\n"
+    text = client.getstrings(STRINGS)["getlist"].format(name) + f"**Page {page + 1}/{pages}** · `{len(items)}` Items\n\n"
     buttons = []
     for n, (key, value) in enumerate(chunk):
         idx = page * PAGE + n
@@ -184,7 +184,7 @@ async def ldel(event):
     try:
         _remove(event.user.DB, LISTS[NAMES[i]], idx)
     except Exception:
-        return await event.answer("Item not found.", alert=True)
+        return await event.answer("Item Not Found.", alert=True)
     text, rows = await list_view(event, i, page)
     if text is None:
         text, rows = await main_view(event)
@@ -194,8 +194,8 @@ async def ldel(event):
 @client.Callback(data=r"LClean:(\d+)")
 async def lclean(event):
     i = int(event.data_match.group(1))
-    rows = [[Button.inline("✅ Yes, clean", data=f"LCleanY:{i}"), Button.inline("❌ No", data=f"LPage:{i}:0")]]
-    await event.edit(text=f"**⚠️ Clean the whole list** `{NAMES[i]}`**?**", buttons=rows)
+    rows = [[Button.inline("✅ Yes, Clean", data=f"LCleanY:{i}"), Button.inline("❌ No", data=f"LPage:{i}:0")]]
+    await event.edit(text=f"**⚠️ Clean The Whole List** `{NAMES[i]}`**?**", buttons=rows)
 
 
 @client.Callback(data=r"LCleanY:(\d+)")
@@ -238,13 +238,13 @@ async def _send_export(client_, chat_id, db, name):
 async def lexport(event):
     name = NAMES[int(event.data_match.group(1))]
     if not _items(event.user.DB, LISTS[name]):
-        return await event.answer("The list is empty.", alert=True)
+        return await event.answer("The List Is Empty.", alert=True)
     chat = getattr(event, "chat_id", None) or event.user.me.id
     try:
         await _send_export(event.user, chat if chat else "me", event.user.DB, name)
         await event.answer("Exported ✅")
     except Exception as exc:
-        await event.answer("Export failed: " + str(exc)[:120], alert=True)
+        await event.answer("Export Failed: " + str(exc)[:120], alert=True)
 
 
 @client.Callback(data="CloseLists")
@@ -261,7 +261,7 @@ async def listcount(event):
         count = len(_items(db, LISTS[name]))
         if count:
             lines.append(f"• {name}: `{count}`")
-    await event.edit("\n".join(lines) if len(lines) > 1 else "**📭 All lists are empty.**")
+    await event.edit("\n".join(lines) if len(lines) > 1 else "**📭 All Lists Are Empty.**")
 
 
 @client.Command(command=r"ListSearch (.+)")
@@ -273,7 +273,7 @@ async def listsearch(event):
         for key, value in _items(db, LISTS[name]):
             if query in str(key).lower() or query in str(value).lower():
                 out.append(f"• **{name}:** `{_show(key if isinstance(db.get_key(LISTS[name]), dict) else value, 50)}`")
-    await event.edit(("**🔎 Results:**\n\n" + "\n".join(out[:60])) if out else f"**⚠️ Nothing found for** `{query}`")
+    await event.edit(("**🔎 Results:**\n\n" + "\n".join(out[:60])) if out else f"**⚠️ Nothing Found For** `{query}`")
 
 
 @client.Command(command=r"ListExport (.+)")
@@ -281,7 +281,7 @@ async def listexport(event):
     wanted = event.pattern_match.group(1).strip().lower()
     name = next((n for n in NAMES if n.lower() == wanted or n.lower().replace(" ", "") == wanted.replace(" ", "")), None)
     if not name:
-        return await event.edit("**⚠️ Unknown list.** Names: " + ", ".join(f"`{n}`" for n in NAMES))
+        return await event.edit("**⚠️ Unknown List.** Names: " + ", ".join(f"`{n}`" for n in NAMES))
     if not _items(event.client.DB, LISTS[name]):
         return await event.edit(client.getstrings(STRINGS)["emptylist"].format(name))
     await _send_export(event.client, event.chat_id, event.client.DB, name)

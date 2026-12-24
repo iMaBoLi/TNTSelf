@@ -27,8 +27,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 NAMES = {
-    "Imsak": "امساک", "Fajr": "اذان صبح", "Sunrise": "طلوع آفتاب", "Dhuhr": "اذان ظهر", "Asr": "عصر",
-    "Sunset": "غروب آفتاب", "Maghrib": "اذان مغرب", "Isha": "عشا", "Midnight": "نیمه‌شب شرعی",
+    "Imsak": "Imsak", "Fajr": "Fajr", "Sunrise": "Sunrise", "Dhuhr": "Dhuhr", "Asr": "Asr",
+    "Sunset": "Sunset", "Maghrib": "Maghrib", "Isha": "Isha", "Midnight": "Midnight",
 }
 ALERTABLE = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"]
 DEFAULT_PICK = ["Fajr", "Dhuhr", "Maghrib"]
@@ -81,15 +81,15 @@ def moment(city, day, value):
 def span(delta):
     minutes = max(0, int(delta.total_seconds() // 60))
     hours, minutes = divmod(minutes, 60)
-    return (f"{hours} ساعت و " if hours else "") + f"{minutes} دقیقه"
+    return (f"{hours} Hours And " if hours else "") + f"{minutes} Minutes"
 
 
 def title(city, day, data):
     jalali = jdatetime.date.fromgregorian(date=day)
     hijri = data["date"]["hijri"]
-    return (f"🕌 **اوقات شرعی {city['name']}** ({city['country']})\n"
+    return (f"🕌 **Prayer Times Of {city['name']}** ({city['country']})\n"
             f"📅 `{jalali.year}/{jalali.month:02d}/{jalali.day:02d}` · `{day.isoformat()}`\n"
-            f"🌙 `{hijri['day']} {hijri['month']['ar']} {hijri['year']}`")
+            f"🌙 `{hijri['day']} {hijri['month']['en']} {hijri['year']}`")
 
 
 async def city_for(event, raw):
@@ -101,7 +101,7 @@ async def city_for(event, raw):
         return city
     city = event.client.DB.get_key("AZAN_CITY")
     if not city:
-        await event.edit("**❌ First Save Your City:** `.AzanSet تهران`")
+        await event.edit("**❌ First Save Your City:** `.AzanSet Tehran`")
     return city
 
 
@@ -132,7 +132,7 @@ async def azan(event):
         if not tomorrow:
             upcoming = await next_time(city, ALERTABLE)
             if upcoming:
-                lines += ["", f"⏳ {span(upcoming[2])} تا {NAMES[upcoming[0]]}"]
+                lines += ["", f"⏳ {span(upcoming[2])} Until {NAMES[upcoming[0]]}"]
         await event.edit("\n".join(lines))
     except Exception as exc:
         await event.edit("**❌ Could Not Get The Times:** " + str(exc)[:150])
@@ -146,7 +146,7 @@ async def azanweek(event):
         if not city:
             return
         start = now_in(city).date()
-        lines = [f"🕌 **اوقات یک هفته {city['name']}**", "صبح · ظهر · مغرب", ""]
+        lines = [f"🕌 **Weekly Prayer Times Of {city['name']}**", "Fajr · Dhuhr · Maghrib", ""]
         for offset in range(7):
             day = start + timedelta(days=offset)
             t = (await timings(city, day))["timings"]
@@ -168,11 +168,11 @@ async def sahar(event):
         data = await timings(city, now.date())
         t = data["timings"]
         lines = [title(city, now.date(), data), "",
-                 f"🍽 سحر (امساک): `{t['Imsak'][:5]}`", f"🌅 اذان صبح: `{t['Fajr'][:5]}`",
-                 f"🥣 افطار (اذان مغرب): `{t['Maghrib'][:5]}`"]
+                 f"🍽 Suhoor (Imsak): `{t['Imsak'][:5]}`", f"🌅 Fajr Azan: `{t['Fajr'][:5]}`",
+                 f"🥣 Iftar (Maghrib Azan): `{t['Maghrib'][:5]}`"]
         upcoming = await next_time(city, ["Fajr", "Maghrib"])
         if upcoming:
-            lines += ["", f"⏳ {span(upcoming[2])} تا {'سحر' if upcoming[0] == 'Fajr' else 'افطار'}"]
+            lines += ["", f"⏳ {span(upcoming[2])} Until {'Suhoor' if upcoming[0] == 'Fajr' else 'Iftar'}"]
         await event.edit("\n".join(lines))
     except Exception as exc:
         await event.edit("**❌ Could Not Get The Times:** " + str(exc)[:150])
@@ -188,8 +188,8 @@ async def qibla(event):
         data = await fetch(f"https://api.aladhan.com/v1/qibla/{city['lat']}/{city['lon']}")
         degree = data["data"]["direction"]
         arrows = ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"]
-        await event.edit(f"🕋 **قبله {city['name']}**\n\n{arrows[round(degree / 45) % 8]} `{degree:.1f}°` "
-                         f"از شمال، در جهت عقربه‌های ساعت")
+        await event.edit(f"🕋 **Qibla Of {city['name']}**\n\n{arrows[round(degree / 45) % 8]} `{degree:.1f}°` "
+                         f"Clockwise From North")
     except Exception as exc:
         await event.edit("**❌ Could Not Get The Direction:** " + str(exc)[:150])
 
@@ -213,7 +213,7 @@ async def azanalert(event):
         event.client.DB.del_key("AZAN_CHAT")
         return await event.edit("**🔕 Prayer Reminders Are Off.**")
     if not event.client.DB.get_key("AZAN_CITY"):
-        return await event.edit("**❌ First Save Your City:** `.AzanSet تهران`")
+        return await event.edit("**❌ First Save Your City:** `.AzanSet Tehran`")
     event.client.DB.set_key("AZAN_CHAT", event.chat_id)
     await event.edit("**🔔 Prayer Reminders Will Be Sent In This Chat.**")
 
@@ -222,7 +222,7 @@ async def azanalert(event):
 async def azanbefore(event):
     minutes = min(int(event.pattern_match.group(1).translate(DIGITS)), 120)
     event.client.DB.set_key("AZAN_BEFORE", minutes)
-    await event.edit(f"**⏰ Early Reminder:** `{minutes}` minutes")
+    await event.edit(f"**⏰ Early Reminder:** `{minutes}` Minutes")
 
 
 @client.Command(command=r"AzanPick\s+(.+)")
@@ -232,7 +232,7 @@ async def azanpick(event):
     if not picked:
         return await event.edit("**❌ Use:** `" + " ".join(ALERTABLE) + "`")
     event.client.DB.set_key("AZAN_PICK", picked)
-    await event.edit("**✅ Reminders For:** " + "، ".join(NAMES[n] for n in picked))
+    await event.edit("**✅ Reminders For:** " + ", ".join(NAMES[n] for n in picked))
 
 
 @client.Command(command=r"AzanStatus")
@@ -242,8 +242,8 @@ async def azanstatus(event):
     await event.edit("🕌 **Prayer Reminder Status**\n\n"
                      f"City: `{city['name'] if city else '-'}`\n"
                      f"Reminders: `{'On' if db.get_key('AZAN_CHAT') else 'Off'}`\n"
-                     f"Early: `{db.get_key('AZAN_BEFORE') or 0}` minutes\n"
-                     f"Times: {'، '.join(NAMES[n] for n in db.get_key('AZAN_PICK') or DEFAULT_PICK)}")
+                     f"Early: `{db.get_key('AZAN_BEFORE') or 0}` Minutes\n"
+                     f"Times: {', '.join(NAMES[n] for n in db.get_key('AZAN_PICK') or DEFAULT_PICK)}")
 
 
 async def azan_tick():
@@ -261,9 +261,9 @@ async def azan_tick():
                     if moment(city, target.date(), data["timings"][name]) != target:
                         continue
                     if offset:
-                        message = f"⏰ {offset} دقیقه تا {NAMES[name]} به افق {city['name']}"
+                        message = f"⏰ {offset} Minutes Until {NAMES[name]} In {city['name']}"
                     else:
-                        message = f"🕌 **{NAMES[name]}** به افق {city['name']}\n🕰 `{target:%H:%M}`"
+                        message = f"🕌 **{NAMES[name]}** In {city['name']}\n🕰 `{target:%H:%M}`"
                     await app.send_message(chat, message)
         except Exception:
             client.LOGS.warning("Prayer reminder failed", exc_info=True)

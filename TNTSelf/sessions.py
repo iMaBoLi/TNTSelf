@@ -63,7 +63,7 @@ def to_pyrogram(value: str, api_id: int, is_bot: bool = False) -> str:
         return value
     parsed = parse_telethon(value)
     if not parsed:
-        raise ValueError("Unrecognized session string")
+        raise ValueError("Unrecognized Session String")
     dc_id, key = parsed
     return build_pyrogram(dc_id, api_id, key, 0, is_bot)
 

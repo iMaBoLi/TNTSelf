@@ -55,22 +55,22 @@ async def remind(event):
     if not text and event.reply_message:
         text = (event.reply_message.text or event.reply_message.caption or "").strip()
     if not target:
-        return await event.edit("❌ Time is not valid. Examples: 10m, 2h, 1h30m, 18:30", parse_mode="")
+        return await event.edit("❌ Time Is Not Valid. Examples: 10m, 2h, 1h30m, 18:30", parse_mode="")
     now = datetime.now(ZONE)
     if target < now + timedelta(seconds=60):
-        return await event.edit("❌ The time must be at least 1 minute from now.", parse_mode="")
+        return await event.edit("❌ The Time Must Be At Least 1 Minute From Now.", parse_mode="")
     if target > now + timedelta(days=365):
-        return await event.edit("❌ The time must be within 365 days.", parse_mode="")
+        return await event.edit("❌ The Time Must Be Within 365 Days.", parse_mode="")
     if not text:
-        return await event.edit("❌ Write the reminder text or reply to a message.", parse_mode="")
+        return await event.edit("❌ Write The Reminder Text Or Reply To A Message.", parse_mode="")
     try:
         await event.client.send_message("me", f"⏰ REMINDER\n\n{text}"[:4000], schedule_date=target,
                                         parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
-        return await event.edit("❌ Could not schedule the reminder: " + str(exc)[:150], parse_mode="")
+        return await event.edit("❌ Could Not Schedule The Reminder: " + str(exc)[:150], parse_mode="")
     left = target - now
     hours, rest = divmod(int(left.total_seconds()), 3600)
-    await event.edit(f"⏰ Reminder set for {target:%Y/%m/%d %H:%M} ( in {hours}h {rest // 60}m ). It will arrive in your Saved Messages.",
+    await event.edit(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Saved Messages.",
                      parse_mode="")
 
 
@@ -79,14 +79,14 @@ async def reminders(event):
     try:
         items = await event.client.get_scheduled_messages("me")
     except Exception as exc:
-        return await event.edit("❌ Could not read reminders: " + str(exc)[:150], parse_mode="")
+        return await event.edit("❌ Could Not Read Reminders: " + str(exc)[:150], parse_mode="")
     items = [m for m in items if (m.text or "").startswith("⏰ REMINDER")]
     if not items:
-        return await event.edit("📭 There are no waiting reminders.", parse_mode="")
+        return await event.edit("📭 There Are No Waiting Reminders.", parse_mode="")
     lines = ["⏰ WAITING REMINDERS", ""]
     for index, message in enumerate(sorted(items, key=lambda m: m.date), 1):
         when = message.date.astimezone(ZONE) if message.date.tzinfo else message.date.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZONE)
         body = message.text.split("\n\n", 1)[-1].replace("\n", " ")
         lines.append(f"{index}. {when:%Y/%m/%d %H:%M} · {body[:60]}")
-    lines += ["", "To cancel one, delete it from Scheduled Messages in Saved Messages."]
+    lines += ["", "To Cancel One, Delete It From Scheduled Messages In Saved Messages."]
     await event.edit("\n".join(lines)[:4000], parse_mode="")

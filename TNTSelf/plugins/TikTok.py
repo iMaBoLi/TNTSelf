@@ -42,7 +42,7 @@ STRINGS = {
     "failed": "**{STR} The Download Failed:**\n\n`{}`",
     "nomedia": "**{STR} This Post Has No** ( `{}` )**!**",
     "panel": "**{STR} TikTok Download Panel**\n\n{}\n\n**{STR} Type:** ( `{}` )  **Caption:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose What To Download:**",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Download Request Was Cancelled!**",
     "working": "⏳ Working...",
     "empty": "**{STR} Nothing Was Found!**",
@@ -65,7 +65,7 @@ async def tikwm(path="", **params):
         try:
             data = await get_json(url)
         except (ValueError, aiohttp.ContentTypeError):
-            raise RuntimeError("The TikTok service is blocked or unreachable right now")
+            raise RuntimeError("The TikTok Service Is Blocked Or Unreachable Right Now")
         if data and data.get("code") == 0 and data.get("data") is not None:
             return data["data"]
         last = (data or {}).get("msg") or "No data"
@@ -460,7 +460,7 @@ def video_lines(videos, start=1):
         author = (item.get("author") or {}).get("unique_id") or ""
         vid = item.get("video_id") or item.get("id")
         link = video_link(author, vid) if author else f"https://www.tiktok.com/@/video/{vid}"
-        line = (f"**{index}.** {clip(item.get('title'), 70) or '(no text)'}\n"
+        line = (f"**{index}.** {clip(item.get('title'), 70) or '(No Text)'}\n"
                 f"👁 `{num(item.get('play_count'))}`  ❤️ `{num(item.get('digg_count'))}`  💬 `{num(item.get('comment_count'))}`"
                 f"  ⏱ `{human_time(item.get('duration'))}`")
         lines.append(line + ("\n" + link if author else ""))
@@ -471,7 +471,7 @@ async def show_list(event, title, videos):
     strings = client.getstrings(STRINGS)
     if not videos:
         return await event.edit(strings["empty"])
-    text = f"**{title}**\n\n" + "\n\n".join(video_lines(videos)) + "\n\n`TtDown <Link>` to download."
+    text = f"**{title}**\n\n" + "\n\n".join(video_lines(videos)) + "\n\n`TtDown <Link>` To Download."
     await event.edit(clip(text, 4000))
 
 

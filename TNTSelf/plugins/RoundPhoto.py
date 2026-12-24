@@ -15,7 +15,7 @@ __INFO__ = {
         "{CMD}RPhoto [Shape]": {
             "Help": "To Open The Round Photo Panel, Then Choose Your Settings And Press Create",
             "Input": {
-                "[Shape]": "circle, rounded, heart, star, hexagon, triangle, diamond, squircle (default circle)"
+                "[Shape]": "Circle, Rounded, Heart, Star, Hexagon, Triangle, Diamond, Squircle (Default Circle)"
             },
             "Reply": ["Photo"]
         }
@@ -25,7 +25,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "panel": "**{STR} Round Photo Panel**\n\n**{STR} Shape:** ( `{}` )  **Zoom:** ( `{}` )  **Rotate:** ( `{}` )\n**{STR} Border:** ( `{}` )  **Border Color:** ( `{}` )\n**{STR} Shadow:** ( `{}` )  **Background:** ( `{}` )\n**{STR} Output:** ( `{}` )\n\n**{STR} Choose Your Settings, Then Press Create:**",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Round Photo Request Was Cancelled!**",
     "working": "**{STR} Creating The Photo . . .**",
     "done": "**{STR} The Photo Was Created!**",

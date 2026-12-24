@@ -14,9 +14,9 @@ __INFO__ = {
         "{CMD}CarPrice <Search>": {
             "Help": "To Search The Market Price Of A Car By Brand, Model Or Trim",
             "Input": {
-                "<Search>": "Brand, Model Or Trim Words ( Like: پژو 207 اتوماتیک , تارا , سایپا )"
+                "<Search>": "Persian Brand, Model Or Trim Words ( As Listed On Hamrah Mechanic )"
             },
-            "Note": "Prices are in Toman and come from the Hamrah Mechanic market list. The result is cached for 15 minutes."
+            "Note": "Prices Are In Toman And Come From The Hamrah Mechanic Market List. The Result Is Cached For 15 Minutes."
         }
     }
 }

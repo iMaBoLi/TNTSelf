@@ -11,14 +11,14 @@ from TNTSelf import client
 
 __NAME__ = "QrCode"
 __INFO__ = {
-    "Help": "Create (text, Wi-Fi, contact, link, colors, logo) and read QR codes.",
+    "Help": "Create (Text, Wi-Fi, Contact, Link, Colors, Logo) And Read QR Codes.",
     "Commands": {
-        "{CMD}SQrCode [Text]": {"Help": "Create a QR code from the given text or the replied text.", "Reply": ["Text"]},
-        "{CMD}RQrCode": {"Help": "Read QR code(s) from a photo / image file.", "Reply": ["Photo"]},
-        "{CMD}QrColor <FG> <BG>": {"Help": "Set QR colors (names or #hex), e.g. QrColor #000000 white. `QrColor reset` to restore."},
-        "{CMD}QrWifi <SSID>|<Password>|<WPA-WEP-nopass>": {"Help": "QR code that connects to a Wi-Fi network."},
-        "{CMD}QrContact <Name>|<Phone>|[Email]": {"Help": "QR code with a contact card (vCard)."},
-        "{CMD}QrLogo": {"Help": "Make a QR code from the replied text with the replied photo as the center logo.", "Reply": ["Photo"]},
+        "{CMD}SQrCode [Text]": {"Help": "Create A QR Code From The Given Text Or The Replied Text.", "Reply": ["Text"]},
+        "{CMD}RQrCode": {"Help": "Read QR Code(s) From A Photo / Image File.", "Reply": ["Photo"]},
+        "{CMD}QrColor <FG> <BG>": {"Help": "Set QR Colors (Names Or #hex), e.g. QrColor #000000 White. `QrColor reset` To Restore."},
+        "{CMD}QrWifi <SSID>|<Password>|<WPA-WEP-nopass>": {"Help": "QR Code That Connects To A Wi-Fi Network."},
+        "{CMD}QrContact <Name>|<Phone>|[Email]": {"Help": "QR Code With A Contact Card (VCard)."},
+        "{CMD}QrLogo": {"Help": "Make A QR Code From The Replied Text With The Replied Photo As The Center Logo.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -27,9 +27,9 @@ STRINGS = {
     "caption": "**{STR} The QrCode Image Is Created!**",
     "notqr": "**{STR} The QrCode Is Not Founded!**",
     "readqr": "**{STR} QrCode Data:**\n( `{}` )",
-    "readqrs": "**{STR} QrCode Data ({} codes):**\n\n{}",
-    "color": "**{STR} QrCode Colors:** `{}` on `{}`",
-    "badcolor": "**{STR} Invalid color.** Use a name (`red`) or hex (`#ff0000`).",
+    "readqrs": "**{STR} QrCode Data ({} Codes):**\n\n{}",
+    "color": "**{STR} QrCode Colors:** `{}` On `{}`",
+    "badcolor": "**{STR} Invalid Color.** Use A Name (`red`) Or Hex (`#ff0000`).",
 }
 
 
@@ -77,7 +77,7 @@ async def createqrcode(event):
             return await event.edit(client.STRINGS["replytext"])
         text = str(event.reply_message.text or event.reply_message.caption)
     if len(text) > 2000:
-        return await event.edit("**⚠️ Text is too long for a QR code (max 2000).**")
+        return await event.edit("**⚠️ Text Is Too Long For A QR Code (Max 2000).**")
     try:
         await _send(event, text)
     except Exception as exc:
@@ -138,7 +138,7 @@ async def qrlogo(event):
         return await event.edit(reply)
     text = (event.reply_message.caption or "").strip()
     if not text:
-        return await event.edit("**⚠️ The replied photo needs a caption (the QR text).**")
+        return await event.edit("**⚠️ The Replied Photo Needs A Caption (The QR Text).**")
     logo = await event.reply_message.download_media(event.client.PATH)
     try:
         await _send(event, text, logo)

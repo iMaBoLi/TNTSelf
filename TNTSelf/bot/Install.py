@@ -19,23 +19,23 @@ from .common import save_sessions, user_data
 
 
 STRINGS = {
-    "choose": "📦 **Install Self**\n\nChoose how you want to connect your Telegram account.",
-    "by_phone": "📱 Login with phone number",
-    "by_session": "🔐 Import an existing StringSession",
-    "session_prompt": "📎 Send your existing StringSession as a text file or paste it here.\n\nThe session must belong to the verified phone number on this account. Send /cancel to stop.",
-    "session_invalid": "❌ The session is invalid, unauthorized, or does not match your verified phone number.",
-    "session_type": "❌ Send a text session file or paste a valid StringSession.",
-    "code": "🔐 **A Telegram login code has been sent.**\n\nSend the code with or without spaces. Send /cancel to stop.",
-    "password": "🔒 **Two-step verification is enabled.**\nSend your 2FA password. Send /cancel to stop.",
-    "cancel": "Installation cancelled.",
-    "expired": "The request timed out. Please start the installation again.",
-    "already": "This account is already active on the server.",
-    "no_expire": "You need an active subscription before installing Self.",
-    "need_phone": "First send /start and verify your phone number using Telegram's contact button.",
-    "success": "✅ **Self has been installed successfully.**\n\nYour account is now ready to use.",
-    "failed": "❌ **Installation failed.**\n\n{reason}",
-    "wait": "⏳ Processing your request. Please wait...",
-    "session_sent": "🔐 Your StringSession is attached as a private file. Keep it secret; anyone with it can access your Telegram account.",
+    "choose": "📦 **Install Self**\n\nChoose How You Want To Connect Your Telegram Account.",
+    "by_phone": "📱 Login With Phone Number",
+    "by_session": "🔐 Import An Existing StringSession",
+    "session_prompt": "📎 Send Your Existing StringSession As A Text File Or Paste It Here.\n\nThe Session Must Belong To The Verified Phone Number On This Account. Send /cancel To Stop.",
+    "session_invalid": "❌ The Session Is Invalid, Unauthorized, Or Does Not Match Your Verified Phone Number.",
+    "session_type": "❌ Send A Text Session File Or Paste A Valid StringSession.",
+    "code": "🔐 **A Telegram Login Code Has Been Sent.**\n\nSend The Code With Or Without Spaces. Send /cancel To Stop.",
+    "password": "🔒 **Two-step Verification Is Enabled.**\nSend Your 2FA Password. Send /cancel To Stop.",
+    "cancel": "Installation Cancelled.",
+    "expired": "The Request Timed Out. Please Start The Installation Again.",
+    "already": "This Account Is Already Active On The Server.",
+    "no_expire": "You Need An Active Subscription Before Installing Self.",
+    "need_phone": "First Send /start And Verify Your Phone Number Using Telegram's Contact Button.",
+    "success": "✅ **Self Has Been Installed Successfully.**\n\nYour Account Is Now Ready To Use.",
+    "failed": "❌ **Installation Failed.**\n\n{reason}",
+    "wait": "⏳ Processing Your Request. Please Wait...",
+    "session_sent": "🔐 Your StringSession Is Attached As A Private File. Keep It Secret; Anyone With It Can Access Your Telegram Account.",
 }
 
 
@@ -89,9 +89,9 @@ async def _close(temp):
 async def _activate_session(user_id, session_string, verified_phone):
     """Validate ownership, persist the session and start its Self runtime."""
     if not _eligible(user_id):
-        raise PermissionError("An active subscription is required to install Self.")
+        raise PermissionError("An Active Subscription Is Required To Install Self.")
     if not is_valid(session_string):
-        raise ValueError("Unsupported session format.")
+        raise ValueError("Unsupported Session Format.")
     temp = _temp_client(session_string=to_pyrogram(session_string, config.APIID, is_bot=False))
     try:
         await temp.connect()
@@ -99,7 +99,7 @@ async def _activate_session(user_id, session_string, verified_phone):
         actual_phone = _phone_digits(getattr(me, "phone_number", ""))
         expected_phone = _phone_digits(verified_phone)
         if not actual_phone or not expected_phone or actual_phone != expected_phone:
-            raise ValueError("Session phone does not match the verified phone.")
+            raise ValueError("Session Phone Does Not Match The Verified Phone.")
         canonical_session = await _export(temp, me.id)
     finally:
         await _close(temp)
@@ -114,7 +114,7 @@ async def _activate_session(user_id, session_string, verified_phone):
     if telegram_client is None:
         sessions.pop(f"User-{user_id}", None)
         save_sessions(sessions)
-        raise RuntimeError("The session was valid, but the Self runtime could not start.")
+        raise RuntimeError("The Session Was Valid, But The Self Runtime Could Not Start.")
 
     data = user_data(user_id)
     data["Runned"] = True
@@ -133,7 +133,7 @@ async def _quiet_delete(message):
 async def _check_request(event):
     user_id = int(event.sender_id or 0)
     if not event.is_private:
-        await event.answer("Self installation is available only in a private chat with the bot.", show_alert=True)
+        await event.answer("Self Installation Is Available Only In A Private Chat With The Bot.", show_alert=True)
         return None
     if not _eligible(user_id):
         await event.answer(_text("no_expire"), show_alert=True)
@@ -195,7 +195,7 @@ async def install_by_phone(event):
 
         me = await temp.get_me()
         if _phone_digits(getattr(me, "phone_number", "")) != _phone_digits(phone):
-            raise ValueError("The authorized account does not match the verified phone.")
+            raise ValueError("The Authorized Account Does Not Match The Verified Phone.")
         session_string = await _export(temp, me.id)
         await _close(temp)
         temp = None
@@ -209,7 +209,7 @@ async def install_by_phone(event):
         else:
             await event.answer(_text("expired"), show_alert=True)
     except conversation.AlreadyWaiting:
-        await event.answer("Another prompt is already waiting for your answer. Send /cancel first.", show_alert=True)
+        await event.answer("Another Prompt Is Already Waiting For Your Answer. Send /cancel First.", show_alert=True)
     except (PhoneNumberInvalid, PhoneNumberBanned, PhoneCodeInvalid,
             PhoneCodeEmpty, PhoneCodeExpired, PasswordHashInvalid) as exc:
         client.LOGS.warning("Telegram login rejected for %s: %s", user_id, type(exc).__name__)
@@ -230,7 +230,7 @@ async def install_by_phone(event):
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
-                f"Self installation failed | user={user_id}\n{format_exc()[-3000:]}",
+                f"Self Installation Failed | User={user_id}\n{format_exc()[-3000:]}",
                 parse_mode=enums.ParseMode.DISABLED,
             )
         except Exception:
@@ -287,7 +287,7 @@ async def install_by_session(event):
         else:
             await event.answer(_text("expired"), show_alert=True)
     except conversation.AlreadyWaiting:
-        await event.answer("Another prompt is already waiting for your answer. Send /cancel first.", show_alert=True)
+        await event.answer("Another Prompt Is Already Waiting For Your Answer. Send /cancel First.", show_alert=True)
     except Exception:
         client.LOGS.error("StringSession installation failed for %s:\n%s", user_id, format_exc())
         if status:

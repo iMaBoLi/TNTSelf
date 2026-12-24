@@ -17,19 +17,19 @@ __INFO__ = {
             }
         },
         "{CMD}SPix <query>": {
-            "Help": "To Search and Download Images From Pixabay",
+            "Help": "To Search And Download Images From Pixabay",
             "Input": {
                 "<query>": "Query For Search"
             }
         },
         "{CMD}SPixPng <query>": {
-            "Help": "To Search and Download Images From Pixabay ( PNG Format )",
+            "Help": "To Search And Download Images From Pixabay ( PNG Format )",
             "Input": {
                 "<query>": "Query For Search"
             }
         },
         "{CMD}SVPix <query>": {
-            "Help": "To Search and Download Videos From Pixabay",
+            "Help": "To Search And Download Videos From Pixabay",
             "Input": {
                 "<query>": "Query For Search"
             }
@@ -44,7 +44,7 @@ STRINGS = {
     "error": "**{STR} The Error Occurred During The Pixabay Search!**\n\n**{STR} Error:** ( `{}` )",
     "downloading": "**{STR} Downloading {} For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "uploading": "**{STR} Uploading {} For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
-    "completed": "**{STR} The {} For Query** ( `{}` ) **Downloaded and Sent Successfully!**",
+    "completed": "**{STR} The {} For Query** ( `{}` ) **Downloaded And Sent Successfully!**",
 }
 
 async def _call(func, event, query):

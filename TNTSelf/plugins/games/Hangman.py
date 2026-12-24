@@ -12,8 +12,8 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMHang": {
             "Help": "To Play Hangman Duel",
-            "Note": "Before starting the host sets the allowed wrong guesses, word length, what a wrong guess does to the turn and who goes first. A right letter scores per occurrence. The game ends when the word is found or the wrong guesses run out; the higher score wins."
-                    "The game ends when the word is found or after 7 wrong guesses; the higher score wins."
+            "Note": "Before Starting The Host Sets The Allowed Wrong Guesses, Word Length, What A Wrong Guess Does To The Turn And Who Goes First. A Right Letter Scores Per Occurrence. The Game Ends When The Word Is Found Or The Wrong Guesses Run Out; The Higher Score Wins."
+                    "The Game Ends When The Word Is Found Or After 7 Wrong Guesses; The Higher Score Wins."
         }
     }
 }

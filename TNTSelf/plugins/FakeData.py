@@ -24,7 +24,7 @@ __INFO__ = {
             "Input": {
                 "<Count>": "Number Of Cards ( 1 To 10 )"
             },
-            "Note": "The card numbers pass the Luhn check but are not real cards and cannot be used for payments."
+            "Note": "The Card Numbers Pass The Luhn Check But Are Not Real Cards And Cannot Be Used For Payments."
         }
     }
 }

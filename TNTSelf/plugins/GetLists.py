@@ -9,7 +9,7 @@ LISTS={
 "Comment":("Comments","COMMENT_CHATS"),"Welcome":("Welcome","WELCOME_CHATS"),"Goodby":("Goodbye","GOODBY_CHATS"),
 "Mutepv":("Muted users","MUTEPV_USERS"),"Filterpv":("Private filter","FILTERPV_WORDS")}
 __NAME__="Saved Lists"
-__INFO__={"Help":"Inspect saved configuration lists. Supports dictionaries and sequences safely.","Commands":{"{CMD}<Name> list":{"Help":"Show a saved list, e.g. White list or Goodby list."}}}
+__INFO__={"Help":"Inspect Saved Configuration Lists. Supports Dictionaries And Sequences Safely.","Commands":{"{CMD}<Name> list":{"Help":"Show A Saved List, e.g. White List Or Goodby List."}}}
 client.HELP.update({__NAME__:__INFO__})
 _PATTERN="|".join(sorted(LISTS,key=len,reverse=True))
 
@@ -19,11 +19,11 @@ async def getlists(event):
     name=event.pattern_match.group(1)
     label,key=LISTS[name]
     data=event.client.DB.get_key(key)
-    if not data: return await event.edit(f"📭 **The {label} list is empty.**")
+    if not data: return await event.edit(f"📭 **The {label} List Is Empty.**")
     items=list(data.items()) if isinstance(data,dict) else list(enumerate(data,1)) if isinstance(data,(list,tuple,set)) else [("Value",data)]
     lines=[f"📚 **{label}** · {len(items)} items",""]
     for i,(k,v) in enumerate(items[:100],1):
         value=str(v).replace("\n"," ")[:180]
         lines.append(f"{i}. `{str(k)[:80]}`"+(f" → {value}" if isinstance(data,dict) else ""))
-    if len(items)>100: lines.append(f"… and {len(items)-100} more")
+    if len(items)>100: lines.append(f"… And {len(items)-100} more")
     await event.edit("\n".join(lines))

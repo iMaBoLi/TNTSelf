@@ -20,7 +20,7 @@ async def horde(method, path, json=None):
                     raise aihub.AIError(f"HTTP {response.status}: {(data or {}).get('message', '')}"[:300])
                 return data
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError) as exc:
-        raise aihub.AIError(f"ارتباط با AI Horde برقرار نشد: {type(exc).__name__}")
+        raise aihub.AIError(f"Could Not Connect To AI Horde: {type(exc).__name__}")
 
 
 async def model_names(kind):
@@ -44,16 +44,15 @@ class Horde(aihub.ChatService):
             await asyncio.sleep(5)
             data = await horde("GET", f"/generate/text/status/{job}")
             if data.get("faulted") or data.get("is_possible") is False:
-                raise aihub.AIError("هیچ کارگری برای این مدل نیست. مدل دیگری انتخاب کن.")
+                raise aihub.AIError("No Worker Is Available For This Model. Choose Another Model.")
             if data.get("done") and data.get("generations"):
                 return data["generations"][0]["text"].split("\nUser:")[0].strip()
         await horde("DELETE", f"/generate/text/status/{job}")
-        raise aihub.AIError("صف AI Horde خیلی طولانی است. بعدا امتحان کن.")
+        raise aihub.AIError("The AI Horde Queue Is Too Long. Try Again Later.")
 
 
 Horde(
-    __name__, "Horde", "AI Horde", "مدل‌هایی که روی کامپیوترهای داوطلبان اجرا می‌شوند.",
-    limits="صف دارد و ممکن است چند دقیقه طول بکشد. پاسخ کوتاه است و فارسی آن معمولا ضعیف است. "
-           "متن برای صاحب کامپیوتر داوطلب قابل دیدن است؛ اطلاعات خصوصی نفرست.",
+    __name__, "Horde", "AI Horde", "Models That Run On Volunteer Computers.",
+    limits="There Is A Queue And It May Take Several Minutes. Answers Are Short. The Owner Of The Volunteer Computer Can See The Text; Do Not Send Private Information.",
     prefer=(AUTO,),
 ).register()

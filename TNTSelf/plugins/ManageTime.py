@@ -10,69 +10,69 @@ from .Variebels import add_items, now_in
 
 __NAME__ = "Manage Time"
 __INFO__ = {
-    "Help": "Control center for the Name Time and Bio Time rotators: intervals, order, quiet hours, time zone, fonts, previews and restore.",
+    "Help": "Control Center For The Name Time And Bio Time Rotators: Intervals, Order, Quiet Hours, Time Zone, Fonts, Previews And Restore.",
     "Commands": {
-        "{CMD}TimeStatus": {"Help": "Show the state of the name and bio rotators."},
+        "{CMD}TimeStatus": {"Help": "Show The State Of The Name And Bio Rotators."},
         "{CMD}TimeInterval <Name-Bio> <Minutes>": {
-            "Help": "Set how often the name or bio changes (1-1440 minutes).",
-            "Input": {"<Name-Bio>": "Which rotator", "<Minutes>": "Interval in minutes"},
+            "Help": "Set How Often The Name Or Bio Changes (1-1440 Minutes).",
+            "Input": {"<Name-Bio>": "Which Rotator", "<Minutes>": "Interval In Minutes"},
         },
         "{CMD}TimeOrder <Name-Bio> <Random-Order>": {
-            "Help": "Pick items randomly or one after another.",
-            "Input": {"<Name-Bio>": "Which rotator", "<Random-Order>": "Selection order"},
+            "Help": "Pick Items Randomly Or One After Another.",
+            "Input": {"<Name-Bio>": "Which Rotator", "<Random-Order>": "Selection Order"},
         },
         "{CMD}TimeQuiet <HH-HH>": {
-            "Help": "Pause both rotators during quiet hours (24h clock, wraps past midnight). Use Off to disable.",
-            "Input": {"<HH-HH>": "Start and end hour, for example 23-7"},
+            "Help": "Pause Both Rotators During Quiet Hours (24h Clock, Wraps Past Midnight). Use Off To Disable.",
+            "Input": {"<HH-HH>": "Start And End Hour, For Example 23-7"},
         },
         "{CMD}TimeZone <Zone>": {
-            "Help": "Use a custom IANA time zone for the rotators. Use Off to follow your default region.",
-            "Input": {"<Zone>": "For example Asia/Tehran or Europe/Berlin"},
+            "Help": "Use A Custom IANA Time Zone For The Rotators. Use Off To Follow Your Default Region.",
+            "Input": {"<Zone>": "For Example Asia/Tehran Or Europe/Berlin"},
         },
         "{CMD}TimeFont <Font>": {
-            "Help": "Set the digit font used by clocks. Without a value, a preview of every font is shown.",
-            "Input": {"<Font>": "Font number, Random or Random2"},
+            "Help": "Set The Digit Font Used By Clocks. Without A Value, A Preview Of Every Font Is Shown.",
+            "Input": {"<Font>": "Font Number, Random Or Random2"},
         },
         "{CMD}TimePreview <Name-Bio>": {
-            "Help": "Render the next candidate without applying it.",
-            "Input": {"<Name-Bio>": "Which rotator"},
+            "Help": "Render The Next Candidate Without Applying It.",
+            "Input": {"<Name-Bio>": "Which Rotator"},
         },
         "{CMD}TimeNow <Name-Bio>": {
-            "Help": "Apply the next item immediately.",
-            "Input": {"<Name-Bio>": "Which rotator"},
+            "Help": "Apply The Next Item Immediately.",
+            "Input": {"<Name-Bio>": "Which Rotator"},
         },
         "{CMD}TimeRestore <Name-Bio-All>": {
-            "Help": "Restore the name and bio saved before the rotators started and turn the rotator off.",
-            "Input": {"<Name-Bio-All>": "What to restore"},
+            "Help": "Restore The Name And Bio Saved Before The Rotators Started And Turn The Rotator Off.",
+            "Input": {"<Name-Bio-All>": "What To Restore"},
         },
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "status": "**{STR} Time Manager**\n\n{name}\n\n{bio}\n\n**Time zone:** `{tz}`\n**Quiet hours:** `{quiet}`\n**Font:** `{font}`",
-    "kind": "**{icon} {title}** — {mode}\n• Items: `{items}`\n• Every: `{interval}` min · Order: `{order}`\n• Updates: `{count}` · Last: {last}\n• Next: {next}{extra}",
+    "status": "**{STR} Time Manager**\n\n{name}\n\n{bio}\n\n**Time Zone:** `{tz}`\n**Quiet Hours:** `{quiet}`\n**Font:** `{font}`",
+    "kind": "**{icon} {title}** — {mode}\n• Items: `{items}`\n• Every: `{interval}` Min · Order: `{order}`\n• Updates: `{count}` · Last: {last}\n• Next: {next}{extra}",
     "interval": "**{STR} The {} Interval Is Now** `{}` **Minute(s)!**",
-    "badinterval": "**{STR} Send a number of minutes between 1 and 1440!**",
+    "badinterval": "**{STR} Send A Number Of Minutes Between 1 And 1440!**",
     "order": "**{STR} The {} Order Is Now** `{}`**!**",
     "quiet": "**{STR} Quiet Hours:** `{}`",
     "quietoff": "**{STR} Quiet Hours Are Disabled!**",
-    "badquiet": "**{STR} Use** `HH-HH` **with hours from 0 to 23, for example** `23-7`**.**",
+    "badquiet": "**{STR} Use** `HH-HH` **With Hours From 0 To 23, For Example** `23-7`**.**",
     "tz": "**{STR} Time Zone:** `{}`",
     "tzoff": "**{STR} Using Your Default Region Again!**",
-    "badtz": "**{STR} Unknown Time Zone** ( `{}` )**. Use names like** `Asia/Tehran`**.**",
+    "badtz": "**{STR} Unknown Time Zone** ( `{}` )**. Use Names Like** `Asia/Tehran`**.**",
     "font": "**{STR} Time Font Set To** `{}`\n\n{}",
-    "badfont": "**{STR} Unknown Font!** Use a number from the list, Random or Random2.",
-    "fonts": "**{STR} Time Fonts**\n\n{}\n\n`Random` `Random2` are also available.",
-    "preview": "**{STR} Next {} Preview** ( `{}` chars )\n\n{}",
+    "badfont": "**{STR} Unknown Font!** Use A Number From The List, Random Or Random2.",
+    "fonts": "**{STR} Time Fonts**\n\n{}\n\n`Random` `Random2` Are Also Available.",
+    "preview": "**{STR} Next {} Preview** ( `{}` Chars )\n\n{}",
     "previewempty": "**{STR} The {} List Is Empty!**",
-    "toolong": "**{STR} Warning:** the result is longer than Telegram allows and will be cut.",
+    "toolong": "**{STR} Warning:** The Result Is Longer Than Telegram Allows And Will Be Cut.",
     "now": "**{STR} The {} Was Updated:**\n\n{}",
     "nonow": "**{STR} The {} Was Not Updated:** `{}`",
     "restored": "**{STR} Restored And Turned Off:** {}",
-    "norestore": "{} had nothing to restore.",
+    "norestore": "{} Had Nothing To Restore.",
     "never": "never",
-    "soon": "next minute",
+    "soon": "Next Minute",
 }
 
 KINDS = {
@@ -178,7 +178,7 @@ async def _apply(kind, sinclient, text):
     if kind == "name":
         first, last = split_name(text)
         if not first:
-            raise ValueError("The first name is empty")
+            raise ValueError("The First Name Is Empty")
         await sinclient.update_profile(first_name=first, last_name=last)
     else:
         await sinclient.update_profile(bio=text[:bio_limit(sinclient)])

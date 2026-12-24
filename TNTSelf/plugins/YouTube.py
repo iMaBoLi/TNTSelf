@@ -20,13 +20,13 @@ __INFO__ = {
         "{CMD}YtVideo <Link Or Text>": {"Help": "To Download Best Video (Up To 720p) Directly", "Input": {"<Link Or Text>": "Link Or Search Query"}},
         "{CMD}YtThumb <Link>": {"Help": "To Get Video Thumbnail", "Input": {"<Link>": "Link Of Youtube"}},
         "{CMD}YtInfo <Link>": {"Help": "To Get Video, Playlist Or Live Info", "Input": {"<Link>": "Link Of Youtube"}},
-        "{CMD}YtPlaylist <Link> [Count] [A|V]": {"Help": "Download videos (V) or audios (A, default) of a playlist (max 15)"},
-        "{CMD}YtChannel <Link|@Name>": {"Help": "Channel info and latest videos with quick download links"},
-        "{CMD}YtClip <Link> <Start> <End> [A]": {"Help": "Cut and download only a part of a video, e.g. 1:20 2:05"},
-        "{CMD}YtSub <Link> [Lang]": {"Help": "Download subtitles / auto captions as SRT (default en)"},
-        "{CMD}YtChapters <Link>": {"Help": "Show video chapters with timestamps"},
-        "{CMD}YtComments <Link>": {"Help": "Show the top comments of a video"},
-        "{CMD}YtShorts <Link>": {"Help": "Download Shorts / any video in the best quality up to 1080p"},
+        "{CMD}YtPlaylist <Link> [Count] [A|V]": {"Help": "Download Videos (V) Or Audios (A, Default) Of A Playlist (Max 15)"},
+        "{CMD}YtChannel <Link|@Name>": {"Help": "Channel Info And Latest Videos With Quick Download Links"},
+        "{CMD}YtClip <Link> <Start> <End> [A]": {"Help": "Cut And Download Only A Part Of A Video, e.g. 1:20 2:05"},
+        "{CMD}YtSub <Link> [Lang]": {"Help": "Download Subtitles / Auto Captions As SRT (Default En)"},
+        "{CMD}YtChapters <Link>": {"Help": "Show Video Chapters With Timestamps"},
+        "{CMD}YtComments <Link>": {"Help": "Show The Top Comments Of A Video"},
+        "{CMD}YtShorts <Link>": {"Help": "Download Shorts / Any Video In The Best Quality Up To 1080p"},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -609,12 +609,12 @@ async def _do_playlist(event, link, count, audio):
     data = await _entries(link, count)
     entries = [e for e in ((data or {}).get("entries") or []) if e and e.get("id")][:count]
     if not entries:
-        return await event.edit("**• The Playlist Is Empty Or Private!**")
+        return await event.edit("**֍ The Playlist Is Empty Or Private!**")
     for n, e in enumerate(entries, 1):
-        await _safe_edit(event, f"**• PlayList** ( `{data.get('title')}` ) - `{n}/{len(entries)}`")
+        await _safe_edit(event, f"**֍ PlayList** ( `{data.get('title')}` ) - `{n}/{len(entries)}`")
         info, err = await get_info(_watch(e["id"]))
         if not info or info["type"] != "Solo":
-            await event.client.send_message(event.chat_id, f"**• Skipped:** `{e.get('title')}`")
+            await event.client.send_message(event.chat_id, f"**֍ Skipped:** `{e.get('title')}`")
             continue
         sub = await event.client.send_message(event.chat_id, client.STRINGS["wait"])
         if audio:
@@ -647,14 +647,14 @@ async def _do_channel(event, target):
     data = await _entries(url, 10)
     entries = [e for e in ((data or {}).get("entries") or []) if e and e.get("id")]
     if not entries:
-        return await event.edit("**• The Channel Is Not Founded!**")
+        return await event.edit("**֍ The Channel Is Not Founded!**")
     out = f"**📺 {data.get('uploader') or data.get('title')}**\n"
     if data.get("channel_follower_count"):
         out += f"**👥 Subscribers:** `{data['channel_follower_count']:,}`\n"
     out += f"**🔗** {data.get('channel_url') or data.get('webpage_url')}\n\n**🎬 Latest Videos:**\n\n"
     for n, e in enumerate(entries[:10], 1):
         link = _watch(e["id"])
-        out += (f"**{n}.** [{e.get('title')}]({link}) · `{_tstr(e.get('duration'))}` · `{(e.get('view_count') or 0):,}` views\n"
+        out += (f"**{n}.** [{e.get('title')}]({link}) · `{_tstr(e.get('duration'))}` · `{(e.get('view_count') or 0):,}` Views\n"
                 f"   [⬇️ Video](http://t.me/share/text?text={client.CMD}YtVideo+{link}) · [🎵 Audio](http://t.me/share/text?text={client.CMD}YtAudio+{link})\n")
     await event.edit(out[:4000], link_preview=False)
 
@@ -671,10 +671,10 @@ async def _do_clip(event, link, start, end, audio):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
     s, e = _ts_to_sec(start), _ts_to_sec(end)
     if e <= s or e - s > 600:
-        return await event.edit("**• The Clip Must Be Between 1 Second And 10 Minutes!**")
+        return await event.edit("**֍ The Clip Must Be Between 1 Second And 10 Minutes!**")
     folder = _path(event)
     base = f"{folder}CLIP-{secrets.token_hex(5)}"
-    await event.edit(f"**• Cutting Clip** `{_tstr(s)} - {_tstr(e)}` **...**")
+    await event.edit(f"**֍ Cutting Clip** `{_tstr(s)} - {_tstr(e)}` **...**")
 
     def run():
         last = None
@@ -702,7 +702,7 @@ async def _do_clip(event, link, start, end, audio):
             if n.startswith(os.path.basename(base)):
                 path = folder + n
         if not path:
-            return await event.edit("**• The Clip Is Not Created!**")
+            return await event.edit("**֍ The Clip Is Not Created!**")
         title = f"{info['title']} [{_tstr(s)}-{_tstr(e)}]"
         if audio:
             attrs = [types.DocumentAttributeAudio(duration=e - s, voice=False, title=title, performer=info.get("uploader") or "")]
@@ -737,7 +737,7 @@ async def _do_sub(event, link, lang):
     files = [folder + n for n in os.listdir(folder) if n.startswith(os.path.basename(base))]
     if not files:
         langs = sorted(set(list((info.get("subtitles") or {}).keys()) + list((info.get("automatic_captions") or {}).keys())))
-        return await event.edit(f"**• No Subtitle For** `{lang}`\n**• Available:** `{', '.join(langs[:40]) or 'None'}`")
+        return await event.edit(f"**֍ No Subtitle For** `{lang}`\n**֍ Available:** `{', '.join(langs[:40]) or 'None'}`")
     try:
         await event.client.send_file(event.chat_id, files[0], caption=f"**📝 {info.get('title')}**\n**Lang:** `{lang}`", force_document=True)
         await event.delete()
@@ -766,7 +766,7 @@ async def ytchapters(event):
         return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
     chapters = info.get("chapters") or []
     if not chapters:
-        return await event.edit("**• This Video Has No Chapters!**")
+        return await event.edit("**֍ This Video Has No Chapters!**")
     out = f"**📑 {info['title']}**\n\n"
     for c in chapters:
         out += f"`{_tstr(c['start_time'])}` - [{c.get('title')}]({_watch(info['id'])}&t={int(c['start_time'])}s)\n"
@@ -784,7 +784,7 @@ async def _do_comments(event, link):
     info = await asyncio.to_thread(run)
     comments = (info or {}).get("comments") or []
     if not comments:
-        return await event.edit("**• No Comments Found Or Comments Are Disabled!**")
+        return await event.edit("**֍ No Comments Found Or Comments Are Disabled!**")
     out = f"**💬 {info.get('title')}**\n\n"
     for c in comments[:8]:
         out += f"**{c.get('author')}** · ❤️ `{c.get('like_count') or 0}`\n{str(c.get('text'))[:300]}\n\n"

@@ -31,10 +31,10 @@ __INFO__ = {
                 "<Name>": "Name For Content"
             }
         },
-        "{CMD}SaveRename <Old>|<New>": {"Help": "Rename a saved content"},
-        "{CMD}SaveSearch <Text>": {"Help": "Search saved contents by name"},
-        "{CMD}SaveInfo <Name>": {"Help": "Show type / date / source of a saved content"},
-        "{CMD}SaveSend <Name> [Chat]": {"Help": "Send a saved content to another chat (ID / @username). Default: this chat"},
+        "{CMD}SaveRename <Old>|<New>": {"Help": "Rename A Saved Content"},
+        "{CMD}SaveSearch <Text>": {"Help": "Search Saved Contents By Name"},
+        "{CMD}SaveInfo <Name>": {"Help": "Show Type / Date / Source Of A Saved Content"},
+        "{CMD}SaveSend <Name> [Chat]": {"Help": "Send A Saved Content To Another Chat (ID / @username). Default: This Chat"},
         "{CMD}SaveList": {
             "Help": "To Getting Saved Content List"
         },
@@ -102,7 +102,7 @@ async def getsaves(event):
     try:
         message = await event.client.get_messages(int(info["chat_id"]), ids=int(info["msg_id"]))
         if not message or getattr(message, "empty", False):
-            raise LookupError("Saved message is gone")
+            raise LookupError("Saved Message Is Gone")
         await event.client.send_copy(event.chat_id, message)
         await event.delete()
     except Exception:
@@ -156,7 +156,7 @@ async def savesearch(event):
     query = event.pattern_match.group(1).strip().lower()
     saves = event.client.DB.get_key("SAVED_LIST") or {}
     found = [n for n in saves if query in str(n).lower()]
-    await event.edit(("**🔎 Results:**\n\n" + "\n".join(f"• `{n}`" for n in found[:60])) if found else "**⚠️ Nothing found.**")
+    await event.edit(("**🔎 Results:**\n\n" + "\n".join(f"• `{n}`" for n in found[:60])) if found else "**⚠️ Nothing Found.**")
 
 
 @client.Command(command=r"SaveInfo (.+)")

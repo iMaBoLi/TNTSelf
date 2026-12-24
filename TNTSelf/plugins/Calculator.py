@@ -8,12 +8,12 @@ from TNTSelf import client
 
 __NAME__ = "Calculator"
 __INFO__ = {
-    "Help": "Interactive calculator (decimals, %, powers, roots, trig, memory, history) with safe evaluation.",
+    "Help": "Interactive Calculator (Decimals, %, Powers, Roots, Trig, Memory, History) With Safe Evaluation.",
     "Commands": {
-        "{CMD}Calc": {"Help": "Open the interactive calculator."},
-        "{CMD}Calc <Expression>": {"Help": "Calculate right in chat, e.g. Calc sqrt(16)+2^3*15%  (functions: sqrt sin cos tan log ln abs round floor ceil; constants: pi e)"},
-        "{CMD}CalcHist": {"Help": "Show the last calculations."},
-        "{CMD}CalcClear": {"Help": "Clear calculator history and memory."},
+        "{CMD}Calc": {"Help": "Open The Interactive Calculator."},
+        "{CMD}Calc <Expression>": {"Help": "Calculate Right In Chat, e.g. Calc Sqrt(16)+2^3*15%  (Functions: Sqrt Sin Cos Tan Log Ln Abs Round Floor Ceil; Constants: Pi E)"},
+        "{CMD}CalcHist": {"Help": "Show The Last Calculations."},
+        "{CMD}CalcClear": {"Help": "Clear Calculator History And Memory."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -55,7 +55,7 @@ def normalize(expression):
 def _evaluate(expression, ans=0):
     tree = ast.parse(expression, mode="eval")
     if sum(1 for _ in ast.walk(tree)) > 120:
-        raise ValueError("Expression is too complex")
+        raise ValueError("Expression Is Too Complex")
 
     def visit(node):
         if isinstance(node, ast.Expression):
@@ -67,23 +67,23 @@ def _evaluate(expression, ans=0):
                 return CONSTS[node.id]
             if node.id.lower() == "ans":
                 return ans
-            raise ValueError("Unknown name")
+            raise ValueError("Unknown Name")
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FUNCS and len(node.args) == 1 and not node.keywords:
             return FUNCS[node.func.id](visit(node.args[0]))
         if isinstance(node, ast.BinOp) and type(node.op) in OPS:
             left, right = visit(node.left), visit(node.right)
             if isinstance(node.op, ast.Pow) and (abs(right) > 64 or abs(left) > 10**6):
-                raise ValueError("Exponent too large")
+                raise ValueError("Exponent Too Large")
             result = OPS[type(node.op)](left, right)
             if not math.isfinite(result) or abs(result) > 10**100:
-                raise ValueError("Result out of range")
+                raise ValueError("Result Out Of Range")
             return result
         if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
             return OPS[type(node.op)](visit(node.operand))
-        raise ValueError("Unsupported expression")
+        raise ValueError("Unsupported Expression")
     result = visit(tree)
     if not isinstance(result, (int, float)) or not math.isfinite(result):
-        raise ValueError("Bad result")
+        raise ValueError("Bad Result")
     return result
 
 
@@ -126,9 +126,9 @@ async def calculator(event):
         try:
             result = render(_evaluate(normalize(expr), _ans(db)))
         except ZeroDivisionError:
-            return await event.edit("**❌ Division by zero.**")
+            return await event.edit("**❌ Division By Zero.**")
         except Exception:
-            return await event.edit("**❌ Invalid or unsafe expression.**")
+            return await event.edit("**❌ Invalid Or Unsafe Expression.**")
         _push(db, expr, result)
         return await event.edit(f"🧮 `{expr}`\n\n**= {result}**")
     await event.edit(client.STRINGS["wait"])
@@ -140,20 +140,20 @@ async def calculator(event):
 @client.Command(command="CalcHist")
 async def calchist(event):
     h = _history(event.client.DB)
-    await event.edit("**📜 History:**\n\n" + "\n".join(f"{i}. `{x}`" for i, x in enumerate(h, 1)) if h else "**📭 No history.**")
+    await event.edit("**📜 History:**\n\n" + "\n".join(f"{i}. `{x}`" for i, x in enumerate(h, 1)) if h else "**📭 No History.**")
 
 
 @client.Command(command="CalcClear")
 async def calcclear(event):
     for key in ("CALC_HISTORY", "CALC_MEMORY", "CALCULATOR_RESULT"):
         event.client.DB.del_key(key)
-    await event.edit("**🧹 Calculator history & memory cleared.**")
+    await event.edit("**🧹 Calculator History & Memory Cleared.**")
 
 
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
     data = event.user.DB.get_key("CALCULATOR") or "Empty"
-    text = "🧮 **TNT SELF CALCULATOR**\n\nBuild an expression using the buttons." if data == "Empty" else "Expression: " + str(data)
+    text = "🧮 **TNT SELF CALCULATOR**\n\nBuild An Expression Using The Buttons." if data == "Empty" else "Expression: " + str(data)
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons(event))])
 
 
@@ -163,15 +163,15 @@ async def add_calculator(event):
     current = event.user.DB.get_key("CALCULATOR") or "Empty"
     cur = "" if current == "Empty" else str(current)
     if len(cur) > 100:
-        return await event.answer("Expression is too long.", alert=True)
+        return await event.answer("Expression Is Too Long.", alert=True)
     if value in OPERS + [")", "^", "%"] and not cur:
-        return await event.answer("Invalid expression.", alert=True)
+        return await event.answer("Invalid Expression.", alert=True)
     if cur and cur[-1] in OPERS + ["^"] and value in OPERS + [")", "^", "%"]:
-        return await event.answer("Invalid operator.", alert=True)
+        return await event.answer("Invalid Operator.", alert=True)
     if value == ")" and cur.count("(") <= cur.count(")"):
-        return await event.answer("Unmatched bracket.", alert=True)
+        return await event.answer("Unmatched Bracket.", alert=True)
     if value == "." and re.search(r"\d*\.\d*$", cur):
-        return await event.answer("Number already has a decimal point.", alert=True)
+        return await event.answer("Number Already Has A Decimal Point.", alert=True)
     if value == "." and (not cur or not cur[-1] in "".join(NUMS)):
         value = "𝟬."
     await _show(event, cur + value)
@@ -181,7 +181,7 @@ async def add_calculator(event):
 async def del_calculator(event):
     current = event.user.DB.get_key("CALCULATOR") or "Empty"
     if current == "Empty":
-        return await event.answer("Nothing to delete.", alert=True)
+        return await event.answer("Nothing To Delete.", alert=True)
     cur = str(current)
     m = re.search(r"(sin\(|cos\(|tan\(|log\(|ln\(|√\(|Ans)$", cur)
     await _show(event, cur[:-len(m.group(1))] if m else cur[:-1])
@@ -198,15 +198,15 @@ async def calculate(event):
     db = event.user.DB
     current = db.get_key("CALCULATOR") or "Empty"
     if current == "Empty":
-        return await event.answer("Expression is empty.", alert=True)
+        return await event.answer("Expression Is Empty.", alert=True)
     expression = normalize(str(current))
     expression += ")" * max(0, expression.count("(") - expression.count(")"))  # auto-close brackets
     try:
         result = render(_evaluate(expression, _ans(db)))
     except ZeroDivisionError:
-        return await event.answer("Division by zero.", alert=True)
+        return await event.answer("Division By Zero.", alert=True)
     except Exception:
-        return await event.answer("Invalid or unsafe expression.", alert=True)
+        return await event.answer("Invalid Or Unsafe Expression.", alert=True)
     _push(db, str(current), result)
     db.set_key("CALCULATOR", "Empty")
     await event.edit("🧮 **CALCULATION RESULT**\n\nExpression: `" + str(current) + "`\nResult: `" + result + "`", buttons=_buttons(event))
@@ -218,16 +218,16 @@ async def calc_memory(event):
     action = event.data_match.group(1).decode()
     if action == "clear":
         db.del_key("CALC_MEMORY")
-        return await event.answer("Memory cleared.")
+        return await event.answer("Memory Cleared.")
     if action == "add":
         res = db.get_key("CALCULATOR_RESULT")
         if not res:
-            return await event.answer("Calculate something first.", alert=True)
+            return await event.answer("Calculate Something First.", alert=True)
         db.set_key("CALC_MEMORY", str(res))
-        return await event.answer(f"Stored {res} in memory.")
+        return await event.answer(f"Stored {res} In Memory.")
     mem = db.get_key("CALC_MEMORY")
     if not mem:
-        return await event.answer("Memory is empty.", alert=True)
+        return await event.answer("Memory Is Empty.", alert=True)
     cur = db.get_key("CALCULATOR") or "Empty"
     await _show(event, ("" if cur == "Empty" else str(cur)) + "".join({v: k for k, v in BUTTONS.items() if v.isdigit()}.get(c, c) for c in str(mem)))
 
@@ -235,4 +235,4 @@ async def calc_memory(event):
 @client.Callback(data="CalcHist")
 async def calc_hist(event):
     h = _history(event.user.DB)
-    await event.answer("\n".join(h[-6:]) if h else "No history.", alert=True)
+    await event.answer("\n".join(h[-6:]) if h else "No History.", alert=True)

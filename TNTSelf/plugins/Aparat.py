@@ -12,35 +12,35 @@ from TNTSelf.functions import httpclient
 
 __NAME__ = "Aparat"
 __INFO__ = {
-    "Help": "Search Aparat, inspect video details and download available qualities.",
+    "Help": "Search Aparat, Inspect Video Details And Download Available Qualities.",
     "Commands": {
-        "{CMD}SAparat <Text>": {"Help": "Search Aparat videos.", "Input": {"<Text>": "Search query"}},
-        "{CMD}GAparat <Link>": {"Help": "Show video information.", "Input": {"<Link>": "Aparat video URL"}},
-        "{CMD}DAparat <Link>": {"Help": "Open available download qualities.", "Input": {"<Link>": "Aparat video URL"}},
+        "{CMD}SAparat <Text>": {"Help": "Search Aparat Videos.", "Input": {"<Text>": "Search Query"}},
+        "{CMD}GAparat <Link>": {"Help": "Show Video Information.", "Input": {"<Link>": "Aparat Video URL"}},
+        "{CMD}DAparat <Link>": {"Help": "Open Available Download Qualities.", "Input": {"<Link>": "Aparat Video URL"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "invalid": "❌ **Aparat video not found or unavailable.**",
-    "empty": "🔎 **No Aparat results found for:** `{}`",
+    "invalid": "❌ **Aparat Video Not Found Or Unavailable.**",
+    "empty": "🔎 **No Aparat Results Found For:** `{}`",
     "searching": "🔎 **Searching Aparat...**",
-    "loading": "⏳ **Loading video information...**",
+    "loading": "⏳ **Loading Video Information...**",
     "downloading": "⬇️ **Downloading** `{}` · **Quality:** `{}`",
-    "done": "✅ **Aparat download completed.**",
-    "failed": "⚠️ **Could not download this video. Try another quality.**",
+    "done": "✅ **Aparat Download Completed.**",
+    "failed": "⚠️ **Could Not Download This Video. Try Another Quality.**",
     "info": (
         "🎬 **{}**\n"
         "🆔 **Video ID:** `{}`\n"
         "👤 **Uploader:** {}\n"
         "👁 **Views:** {}  ·  ❤️ **Likes:** {}\n"
         "⏱ **Duration:** {}\n"
-        "🔗 [Watch on Aparat]({})"
+        "🔗 [Watch On Aparat]({})"
     ),
     "description": "\n\n📝 **Description:** {}",
     "result": (
         "🎬 **{}**\n🆔 `{}` · 👤 {}\n"
-        "👁 {} views · ⏱ {}\n"
+        "👁 {} Views · ⏱ {}\n"
         "[Watch]({})"
     ),
 }
@@ -182,7 +182,7 @@ async def aparat_download(event):
         await event.edit(client.getstrings(STRINGS)["downloading"].format(video_id, quality))
         await _download(url, filename, event)
         if not os.path.isfile(filename) or os.path.getsize(filename) < 1024:
-            raise RuntimeError("empty video")
+            raise RuntimeError("Empty Video")
         poster = info.get("big_poster") or info.get("small_poster")
         if poster:
             try:
@@ -249,5 +249,5 @@ async def aparatsearch(event):
             _fmt_count(item.get("visit_cnt")),
             client.functions.convert_time(int(item.get("duration") or 0)), link,
         ))
-    message = f"🔎 **Aparat search:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(output)
+    message = f"🔎 **Aparat Search:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(output)
     await event.edit(message[:4000], link_preview=False)

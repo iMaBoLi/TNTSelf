@@ -10,16 +10,16 @@ from TNTSelf import client
 
 __NAME__ = "PDF To Image"
 __INFO__ = {
-    "Help": "Convert PDF to images / text, get PDF info, and build a PDF from photos.",
+    "Help": "Convert PDF To Images / Text, Get PDF Info, And Build A PDF From Photos.",
     "Commands": {
         "{CMD}PDFToImage [Pages] [DPI]": {
-            "Help": "Convert PDF pages to images. Pages: `all` (default, max 30), `3`, `2-5`, `1,4,7`. DPI: 72-300 (default 150).",
+            "Help": "Convert PDF Pages To Images. Pages: `all` (Default, Max 30), `3`, `2-5`, `1,4,7`. DPI: 72-300 (Default 150).",
             "Reply": ["PDF File"]},
-        "{CMD}PDFToText [Page]": {"Help": "Extract text of a page, or `all` for a .txt file (default 1).", "Reply": ["PDF File"]},
-        "{CMD}PDFInfo": {"Help": "Pages, size, title/author and whether the PDF is encrypted.", "Reply": ["PDF File"]},
-        "{CMD}ImageToPDF": {"Help": "Convert the replied photo (or image file) to a PDF. Use on several photos: ImageToPDF Add, then ImageToPDF Done.",
+        "{CMD}PDFToText [Page]": {"Help": "Extract Text Of A Page, Or `all` For A .txt File (Default 1).", "Reply": ["PDF File"]},
+        "{CMD}PDFInfo": {"Help": "Pages, Size, Title/Author And Whether The PDF Is Encrypted.", "Reply": ["PDF File"]},
+        "{CMD}ImageToPDF": {"Help": "Convert The Replied Photo (Or Image File) To A PDF. Use On Several Photos: ImageToPDF Add, Then ImageToPDF Done.",
                             "Reply": ["Photo"]},
-        "{CMD}ImageToPDF <Add-Done-Clear>": {"Help": "Add: queue the replied photo. Done: build one PDF from all queued photos. Clear: empty the queue."},
+        "{CMD}ImageToPDF <Add-Done-Clear>": {"Help": "Add: Queue The Replied Photo. Done: Build One PDF From All Queued Photos. Clear: Empty The Queue."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -29,13 +29,13 @@ STRINGS = {
     "converted": "**{STR} The PDF File Converted To Images!**",
     "extracting": "**{STR} Extracting PDF Page** ( `{}` ) **Text ...**",
     "extracted": "**{STR} The Text Of Page** ( `{}` ) **For PDF File:**\n\n`{}`",
-    "notext": "**{STR} No text found on page** ( `{}` )**.** The PDF may be scanned — try `Ocr` on the page image.",
-    "bad": "**{STR} Could not open the PDF:** `{}`",
-    "info": "**📄 PDF Info**\n\n**Pages:** `{}`\n**Size:** `{}`\n**Title:** `{}`\n**Author:** `{}`\n**Creator:** `{}`\n**Encrypted:** `{}`\n**Page size:** `{}`",
-    "pdfdone": "**{STR} The PDF Is Created!** ( `{}` pages )",
-    "queued": "**{STR} Photo added to the PDF queue.** Total: `{}`",
-    "empty": "**{STR} The PDF queue is empty.**",
-    "cleared": "**{STR} The PDF queue is cleared.**",
+    "notext": "**{STR} No Text Found On Page** ( `{}` )**.** The PDF May Be Scanned — Try `Ocr` On The Page Image.",
+    "bad": "**{STR} Could Not Open The PDF:** `{}`",
+    "info": "**📄 PDF Info**\n\n**Pages:** `{}`\n**Size:** `{}`\n**Title:** `{}`\n**Author:** `{}`\n**Creator:** `{}`\n**Encrypted:** `{}`\n**Page Size:** `{}`",
+    "pdfdone": "**{STR} The PDF Is Created!** ( `{}` Pages )",
+    "queued": "**{STR} Photo Added To The PDF Queue.** Total: `{}`",
+    "empty": "**{STR} The PDF Queue Is Empty.**",
+    "cleared": "**{STR} The PDF Queue Is Cleared.**",
 }
 MAX_PAGES = 30
 
@@ -48,13 +48,13 @@ def parse_pages(spec, total):
     for part in spec.split(","):
         m = re.fullmatch(r"(\d+)(?:-(\d+))?", part.strip())
         if not m:
-            raise ValueError("Invalid pages")
+            raise ValueError("Invalid Pages")
         a = int(m.group(1))
         b = int(m.group(2) or a)
         pages += range(min(a, b), max(a, b) + 1)
     pages = [p for p in dict.fromkeys(pages) if 1 <= p <= total]
     if not pages:
-        raise ValueError("No such pages")
+        raise ValueError("No Such Pages")
     return pages[:MAX_PAGES]
 
 
@@ -70,7 +70,7 @@ async def _get_pdf(event):
     try:
         doc = await asyncio.to_thread(fitz.open, path)
         if doc.needs_pass:
-            raise ValueError("The PDF is password protected")
+            raise ValueError("The PDF Is Password Protected")
     except Exception as exc:
         if path and os.path.exists(path):
             os.remove(path)
@@ -107,7 +107,7 @@ async def pdftoimage_convert(event):
         try:
             pages = parse_pages(event.pattern_match.group(1), len(doc))
         except ValueError as exc:
-            return await event.edit(f"**⚠️** `{exc}` — the PDF has `{len(doc)}` pages.")
+            return await event.edit(f"**⚠️** `{exc}` — the PDF has `{len(doc)}` Pages.")
         await event.edit(client.getstrings(STRINGS)["converting"].format(len(pages)))
         stem = re.sub(r"\W", "", os.path.splitext(os.path.basename(path))[0])[:8] or secrets.token_hex(2)
         for i in range(0, len(pages), 9):
@@ -147,7 +147,7 @@ async def pdftotext_convert(event):
             with open(out, "w", encoding="utf-8") as fh:
                 fh.write(text)
             try:
-                await event.client.send_file(event.chat_id, out, caption=f"**📄 Text of** `{len(doc)}` **pages**")
+                await event.client.send_file(event.chat_id, out, caption=f"**📄 Text Of** `{len(doc)}` **Pages**")
             finally:
                 os.remove(out)
             return await event.delete()
@@ -219,7 +219,7 @@ async def imagetopdf(event):
         if action == "add":
             if len(queue) >= 40:
                 os.remove(saved)
-                return await event.edit("**⚠️ Queue is full (40).**")
+                return await event.edit("**⚠️ Queue Is Full (40).**")
             queue.append(saved)
             event.client.DB.set_key("PDF_QUEUE", queue)
             return await event.edit(client.getstrings(STRINGS)["queued"].format(len(queue)))

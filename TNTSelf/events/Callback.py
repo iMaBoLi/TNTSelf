@@ -39,11 +39,11 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 record = client.DB.get_key(sender_id)
                 if not (isinstance(record, dict) and record.get("PhoneVerified") and record.get("Phone")):
                     return await event.answer(
-                        "🔐 Send /start in the private chat and share your phone using Telegram's contact button to unlock the bot.",
+                        "🔐 Send /start In The Private Chat And Share Your Phone Using Telegram's Contact Button To Unlock The Bot.",
                         show_alert=True,
                     )
                 if onlyadmins and sender_id not in client.ADMINS:
-                    return await event.answer("This action is restricted to administrators.", show_alert=True)
+                    return await event.answer("This Action Is Restricted To Administrators.", show_alert=True)
                 if onlysubs:
                     if sender_id not in client.clients:
                         return await event.answer(client.STRINGS["NotAccessCallBack"], show_alert=True)
@@ -69,7 +69,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 try:
                     await client.bot.send_message(
                         config.LOG_GROUP_ID or client.REALM,
-                        f"TNTSelf callback error | user={getattr(event, 'sender_id', 'unknown')}\n{error[-3000:]}",
+                        f"TNTSelf Callback Error | User={getattr(event, 'sender_id', 'unknown')}\n{error[-3000:]}",
                         parse_mode=None,
                     )
                 except Exception:

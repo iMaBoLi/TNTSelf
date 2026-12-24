@@ -8,13 +8,13 @@ from TNTSelf.functions import aiassist, aihub
 
 __NAME__ = "Do Assistant"
 client.HELP.update({__NAME__: {
-    "Help": "Give orders in plain language; AI picks the right command.",
+    "Help": "Give Orders In Plain Language; AI Picks The Right Command.",
     "Commands": {
         "{CMD}Do <Request>": {
-            "Help": "Suggest the command for your request, e.g. Do هوای تهران چطوره",
-            "Note": "Nothing runs until you confirm. Reply to a message if the command needs one."
+            "Help": "Suggest The Command For Your Request, e.g. Do Show The Weather Of Tehran",
+            "Note": "Nothing Runs Until You Confirm. Reply To A Message If The Command Needs One."
         },
-        "{CMD}DoOk": {"Help": "Run the suggested command (within 5 minutes)."},
+        "{CMD}DoOk": {"Help": "Run The Suggested Command (Within 5 Minutes)."},
     },
 }})
 
@@ -70,14 +70,14 @@ async def suggest(db, request):
 async def do_request(event):
     request = event.pattern_match.group(1).strip()
     reply, key = event.reply_message, (event.client.me.id, event.chat_id)
-    await event.edit("در حال پیدا کردن دستور...")
+    await event.edit("**֍ Finding The Command...**")
 
     async def work():
         command = await suggest(event.client.DB, request)
         if not command:
-            return await aihub.show(event, "دستور مناسبی پیدا نشد. راهنما: .Help")
+            return await aihub.show(event, "No Suitable Command Was Found. Guide: .Help")
         PENDING[key] = (command, reply, time.time())
-        await aihub.show(event, f"دستور پیشنهادی:\n\n{command}\n\nبرای اجرا: {client.CMD}DoOk")
+        await aihub.show(event, f"Suggested Command:\n\n{command}\n\nTo Run It: {client.CMD}DoOk")
 
     aihub.spawn(event, work())
 
@@ -86,7 +86,7 @@ async def do_request(event):
 async def do_confirm(event):
     command, reply, created = PENDING.pop((event.client.me.id, event.chat_id), (None, None, 0))
     if not command or time.time() - created > TTL:
-        return await event.edit("دستوری برای اجرا وجود ندارد.")
+        return await event.edit("**֍ There Is No Command To Run.**")
     reply = event.reply_message or reply
     match, handler = find_handler(command)
     message = await event.client.edit_message_text(event.chat_id, event.id, command, parse_mode=None)

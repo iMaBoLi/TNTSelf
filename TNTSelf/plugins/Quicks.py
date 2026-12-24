@@ -19,7 +19,7 @@ __INFO__ = {
             "Help": "To Turn On-Off Quicks"
         },
         "{CMD}AddQuick '<CMD>' <Answers>": {
-            "Help": "To Add Quick To Quicks ( Use , To Split Answers, Enable Variables In Panel: name first last username id chat date time day count reply text rand:1-100 pick:a|b )",
+            "Help": "To Add Quick To Quicks ( Use , To Split Answers, Enable Variables In Panel: Name First Last Username Id Chat Date Time Day Count Reply Text Rand:1-100 Pick:A|B )",
             "Input": {
                 "<CMD>": "Command For Quick",
                 "<Answers>": "Answers For Quick"

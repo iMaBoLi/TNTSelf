@@ -5,9 +5,9 @@ from .Menus import setting_menu
 
 STRINGS = {
     "settings_title": "⚙️ **TNT Self Settings**\n\nHello, {name}",
-    "setregion": "🌐 **Default Time Zone**\n\nCurrent time zone: `{region}`",
+    "setregion": "🌐 **Default Time Zone**\n\nCurrent Time Zone: `{region}`",
     "setdregion": "✅ **Time Zone Updated**\n\n🌐 **Region:** `{region}`\n🕒 **Time Zone:** `{timezone}`",
-    "denied": "These settings belong to another user.",
+    "denied": "These Settings Belong To Another User.",
 }
 
 
@@ -46,7 +46,7 @@ async def setdefaultregion(event):
         return await event.answer(STRINGS["denied"], show_alert=True)
     timezone = client.functions.REGIONS.get(region)
     if not timezone:
-        return await event.answer("Invalid time zone.", show_alert=True)
+        return await event.answer("Invalid Time Zone.", show_alert=True)
     settings = client.DB.get_key(f"SETTING_{user_id}") or {}
     settings["DEFAULT_REGION"] = timezone
     client.DB.set_key(f"SETTING_{user_id}", settings)

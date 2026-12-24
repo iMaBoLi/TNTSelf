@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMHigher": {
             "Help": "To Play Higher Or Lower",
-            "Note": "Before starting the host sets the target score, what a wrong guess does and who goes first. A card is shown and the current player guesses whether the next card is higher or lower. A right guess scores a point and the first to the target wins."
+            "Note": "Before Starting The Host Sets The Target Score, What A Wrong Guess Does And Who Goes First. A Card Is Shown And The Current Player Guesses Whether The Next Card Is Higher Or Lower. A Right Guess Scores A Point And The First To The Target Wins."
         }
     }
 }

@@ -12,20 +12,20 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Digikala"
 __INFO__ = {
-    "Help": "Search Digikala with prices, discounts, ratings, sellers, photos and full specifications, all in one message.",
+    "Help": "Search Digikala With Prices, Discounts, Ratings, Sellers, Photos And Full Specifications, All In One Message.",
     "Commands": {
         "{CMD}SDigi <Query> [options]": {
-            "Help": "Search products on Digikala. Results come in a single message.",
+            "Help": "Search Products On Digikala. Results Come In A Single Message.",
             "Input": {
-                "<Query>": "Product name or keywords",
-                "[options]": "-cheap (lowest price), -exp (highest price), -best (best rated), "
-                             "-off (biggest discount), -avail (in stock only), "
-                             "-max=<Toman> / -min=<Toman> (price range), -n=<1-10> (count)",
+                "<Query>": "Product Name Or Keywords",
+                "[options]": "-cheap (Lowest Price), -exp (Highest Price), -best (Best Rated), "
+                             "-off (Biggest Discount), -avail (In Stock Only), "
+                             "-max=<Toman> / -min=<Toman> (Price Range), -n=<1-10> (Count)",
             },
         },
         "{CMD}DigiInfo <ID or link>": {
-            "Help": "Full product page: photos, rating, colors, sellers, warranty, specifications and review.",
-            "Input": {"<ID or link>": "Digikala product ID (dkp-123) or product URL"},
+            "Help": "Full Product Page: Photos, Rating, Colors, Sellers, Warranty, Specifications And Review.",
+            "Input": {"<ID or link>": "Digikala Product ID (Dkp-123) Or Product URL"},
         },
     },
 }
@@ -33,10 +33,10 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "searching": "🛍 <b>Searching Digikala...</b>",
-    "loading": "📄 <b>Loading product...</b>",
-    "empty": "🔎 <b>No products found for:</b> <code>{}</code>",
-    "failed": "⚠️ <b>Digikala is temporarily unavailable. Try again later.</b>",
-    "notfound": "❌ <b>Product not found.</b>",
+    "loading": "📄 <b>Loading Product...</b>",
+    "empty": "🔎 <b>No Products Found For:</b> <code>{}</code>",
+    "failed": "⚠️ <b>Digikala Is Temporarily Unavailable. Try Again Later.</b>",
+    "notfound": "❌ <b>Product Not Found.</b>",
 }
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
@@ -202,7 +202,7 @@ def _card(product, index, detail=True):
     if english and english.casefold() != title.casefold():
         lines.append(f"🔤 {escape(english)}")
     if not _available(product) or not selling:
-        lines.append("🔴 Out of stock")
+        lines.append("🔴 Out Of Stock")
     else:
         price_line = f"💰 <b>{_money(selling)}</b>"
         if original > selling:
@@ -265,7 +265,7 @@ async def digikalasearch(event):
         products, total = await _search(query, opts)
         if not products:
             return await event.edit(strings["empty"].format(escape(query)), parse_mode="html")
-        header = f"🛍 <b>Digikala results for:</b> <code>{escape(query)}</code>"
+        header = f"🛍 <b>Digikala Results For:</b> <code>{escape(query)}</code>"
         tags = {"cheap": "cheapest first", "exp": "most expensive first", "best": "best rated", "off": "biggest discount"}
         extras = []
         if opts["sort"]:
@@ -316,7 +316,7 @@ def _detail_text(product, trim=0):
     lines = [f"🛍 <b>{escape(title)}</b>"]
     if english and english.casefold() != title.casefold():
         lines.append(f"🔤 {escape(english)}")
-    lines.append(f"🆔 <code>dkp-{product.get('id')}</code>")
+    lines.append(f"🆔 <code>Dkp-{product.get('id')}</code>")
     category = (product.get("category") or {}).get("title_fa")
     brand = (product.get("brand") or {}).get("title_fa")
     if brand:
@@ -325,7 +325,7 @@ def _detail_text(product, trim=0):
         lines.append("🗂 " + escape(str(category)))
     lines.append("")
     if not selling or not _available(product):
-        lines.append("🔴 Out of stock")
+        lines.append("🔴 Out Of Stock")
     else:
         line = f"💰 <b>{_money(selling)}</b>"
         if original > selling:

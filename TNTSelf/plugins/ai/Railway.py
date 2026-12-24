@@ -20,25 +20,25 @@ from TNTSelf import client
 
 __NAME__ = "Railway"
 __INFO__ = {
-    "Help": "Use the Railway Agent as an AI assistant inside Telegram, with several accounts and saved history.",
+    "Help": "Use The Railway Agent As An AI Assistant Inside Telegram, With Several Accounts And Saved History.",
     "Commands": {
-        "{CMD}RwLogin <Token> [Name]": {"Help": "Add a Railway account (account token from railway.com/account/tokens)."},
-        "{CMD}RwAccounts": {"Help": "List saved accounts."},
-        "{CMD}RwUse <Name>": {"Help": "Switch the active account."},
-        "{CMD}RwLogout <Name>": {"Help": "Remove an account token (its chat history stays)."},
-        "{CMD}RwProjects": {"Help": "List the projects of the active account."},
-        "{CMD}RwProject <Number> [Environment]": {"Help": "Optional: change the project (one is chosen or created automatically)."},
-        "{CMD}Rw <Text>": {"Help": "Ask the agent. Reply to a message to include it."},
-        "{CMD}RwChat <On/Off>": {"Help": "In this chat, send every message you write to the agent."},
-        "{CMD}RwNew": {"Help": "Start a new conversation that remembers the previous one."},
-        "{CMD}RwNew Clean": {"Help": "Start a new conversation without any memory."},
-        "{CMD}RwChats": {"Help": "List saved conversations."},
-        "{CMD}RwOpen <Number>": {"Help": "Continue a saved conversation."},
-        "{CMD}RwAllow": {"Help": "Approve the action the agent is waiting on."},
-        "{CMD}RwDeny": {"Help": "Reject the action the agent is waiting on."},
-        "{CMD}RwStop": {"Help": "Stop the running request."},
-        "{CMD}RwLast": {"Help": "Fetch the answer of the last request."},
-        "{CMD}RwExport [All]": {"Help": "Send the chat history as a themed HTML file."},
+        "{CMD}RwLogin <Token> [Name]": {"Help": "Add A Railway Account (Account Token From railway.com/Account/Tokens)."},
+        "{CMD}RwAccounts": {"Help": "List Saved Accounts."},
+        "{CMD}RwUse <Name>": {"Help": "Switch The Active Account."},
+        "{CMD}RwLogout <Name>": {"Help": "Remove An Account Token (Its Chat History Stays)."},
+        "{CMD}RwProjects": {"Help": "List The Projects Of The Active Account."},
+        "{CMD}RwProject <Number> [Environment]": {"Help": "Optional: Change The Project (One Is Chosen Or Created Automatically)."},
+        "{CMD}Rw <Text>": {"Help": "Ask The Agent. Reply To A Message To Include It."},
+        "{CMD}RwChat <On/Off>": {"Help": "In This Chat, Send Every Message You Write To The Agent."},
+        "{CMD}RwNew": {"Help": "Start A New Conversation That Remembers The Previous One."},
+        "{CMD}RwNew Clean": {"Help": "Start A New Conversation Without Any Memory."},
+        "{CMD}RwChats": {"Help": "List Saved Conversations."},
+        "{CMD}RwOpen <Number>": {"Help": "Continue A Saved Conversation."},
+        "{CMD}RwAllow": {"Help": "Approve The Action The Agent Is Waiting On."},
+        "{CMD}RwDeny": {"Help": "Reject The Action The Agent Is Waiting On."},
+        "{CMD}RwStop": {"Help": "Stop The Running Request."},
+        "{CMD}RwLast": {"Help": "Fetch The Answer Of The Last Request."},
+        "{CMD}RwExport [All]": {"Help": "Send The Chat History As A Themed HTML File."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -106,7 +106,7 @@ async def _gql(token, query, variables=None):
     if isinstance(data, dict) and data.get("errors"):
         raise RailwayError(data["errors"][0].get("message", "Unknown API error"))
     if status >= 400 or not isinstance(data, dict):
-        raise RailwayError(f"Railway API returned HTTP {status}")
+        raise RailwayError(f"Railway API Returned HTTP {status}")
     return data["data"]
 
 
@@ -628,10 +628,10 @@ async def login(event):
         await event.delete()  # the message holds the token
     except Exception:
         pass
-    status = await app.send_message(chat_id, f"{MARK} Checking the token…")
+    status = await app.send_message(chat_id, f"{MARK} Checking The Token…")
     name_rule = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
     if wanted and not re.fullmatch(name_rule, str(wanted)):
-        return await status.edit(f"{MARK} The name must start with a letter and use only letters, digits, - and _.")
+        return await status.edit(f"{MARK} The Name Must Start With A Letter And Use Only Letters, Digits, - And _.")
     try:
         me = (await _gql(token, ME))["me"]
         accounts = _accounts(db)
@@ -649,17 +649,17 @@ async def login(event):
         accounts[name] = {**old, "token": token, "email": me["email"]}
         db.set_key("RAILWAY_ACCOUNTS", accounts)
         db.set_key("RAILWAY_ACTIVE", {"name": name})
-        text = f"✅ Logged in as {me['email']} (account: {name})."
+        text = f"✅ Logged In As {me['email']} (Account: {name})."
         try:
             account = await _ensure_project(app, name, verify=True)
             text += f"\nProject: {account['project']} · {account['env']}"
         except Exception as exc:
-            text += f"\nNo project yet ({_why(exc)}). It is retried with your next message."
-        text += "\nThe agent uses your Railway Agent credits."
+            text += f"\nNo Project Yet ({_why(exc)}). It Is Retried With Your Next Message."
+        text += "\nThe Agent Uses Your Railway Agent Credits."
         await status.edit(f"{MARK} {text}", parse_mode="")
     except Exception as exc:
-        await status.edit(f"{MARK} Login failed: {_why(exc)}\n"
-                          "Use an account token (no workspace selected) from railway.com/account/tokens",
+        await status.edit(f"{MARK} Login Failed: {_why(exc)}\n"
+                          "Use An Account Token (No Workspace Selected) From railway.com/Account/Tokens",
                           parse_mode="")
 
 
@@ -669,7 +669,7 @@ async def accounts_list(event):
     if not accounts:
         return await _note(event, f"No accounts. Add one: {client.CMD}RwLogin <token>")
     active, _ = _active(event.client.DB)
-    lines = ["**Railway accounts**"]
+    lines = ["**Railway Accounts**"]
     for name, account in accounts.items():
         project = f"{account['project']} · {account['env']}" if account.get("env_id") else "no project"
         lines.append(f"{'🟢' if name == active else '⚪'} {name} ({account['email']}): {project}")
@@ -980,7 +980,7 @@ async def export(event):
     try:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(_page(name, conversations))
-        await app.send_file(event.chat_id, path, caption=f"{MARK} Railway chat history ({name})")
+        await app.send_file(event.chat_id, path, caption=f"{MARK} Railway Chat History ({name})")
         await event.delete()
     except Exception as exc:
         await _note(event, "Export failed: " + _why(exc))

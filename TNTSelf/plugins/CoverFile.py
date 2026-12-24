@@ -8,14 +8,14 @@ from TNTSelf import client
 
 __NAME__ = "Cover File"
 __INFO__ = {
-    "Help": "Set a cover (thumbnail) for files, music and videos — and embed real cover art into MP3/FLAC/M4A tags.",
+    "Help": "Set A Cover (Thumbnail) For Files, Music And Videos — And Embed Real Cover Art Into MP3/FLAC/M4A Tags.",
     "Commands": {
-        "{CMD}SetCover": {"Help": "Save the replied photo (or the thumbnail of the replied file/video/music) as your cover.", "Reply": ["Photo"]},
-        "{CMD}AddCover": {"Help": "Add your saved cover to the replied file / video / music (audio also gets embedded art).", "Reply": ["File", "Music", "Video"]},
-        "{CMD}GetCover": {"Help": "Get the cover of a file; for music the embedded art is extracted too.", "Reply": ["File", "Video", "Music"]},
-        "{CMD}DelCover": {"Help": "Delete your saved cover."},
-        "{CMD}CoverInfo": {"Help": "Show whether a cover is saved."},
-        "{CMD}CoverTag <Title>|<Artist>": {"Help": "Edit the title/artist tags of the replied music (keeps its cover). Artist optional.", "Reply": ["Music"]},
+        "{CMD}SetCover": {"Help": "Save The Replied Photo (Or The Thumbnail Of The Replied File/Video/Music) As Your Cover.", "Reply": ["Photo"]},
+        "{CMD}AddCover": {"Help": "Add Your Saved Cover To The Replied File / Video / Music (Audio Also Gets Embedded Art).", "Reply": ["File", "Music", "Video"]},
+        "{CMD}GetCover": {"Help": "Get The Cover Of A File; For Music The Embedded Art Is Extracted Too.", "Reply": ["File", "Video", "Music"]},
+        "{CMD}DelCover": {"Help": "Delete Your Saved Cover."},
+        "{CMD}CoverInfo": {"Help": "Show Whether A Cover Is Saved."},
+        "{CMD}CoverTag <Title>|<Artist>": {"Help": "Edit The Title/Artist Tags Of The Replied Music (Keeps Its Cover). Artist Optional.", "Reply": ["Music"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -29,7 +29,7 @@ STRINGS = {
     "getcover": "**{STR} The Cover Photo For File!**",
     "delcover": "**{STR} The Saved Cover Has Been Deleted!**",
     "failed": "**{STR} Failed:** `{}`",
-    "tagged": "**{STR} Music tags updated!**",
+    "tagged": "**{STR} Music Tags Updated!**",
 }
 AUDIO_EXT = (".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wav", ".aac", ".wma")
 
@@ -119,7 +119,7 @@ async def coverinfo(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     try:
         w, h = await asyncio.to_thread(lambda: Image.open(path).size)
-        await event.client.send_file(event.chat_id, path, caption=f"**🖼 Saved cover:** `{w}x{h}`")
+        await event.client.send_file(event.chat_id, path, caption=f"**🖼 Saved Cover:** `{w}x{h}`")
         await event.delete()
     finally:
         os.remove(path)

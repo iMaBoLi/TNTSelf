@@ -24,7 +24,7 @@ __INFO__ = {
         "{CMD}SetEnemySleep <Time>": {
             "Help": "Set Sleep For Send Fosh To Enemy!",
             "Input": {
-                "<Time>": "Sleep Time ( 0-120 )seconds"
+                "<Time>": "Sleep Time ( 0-120 )Seconds"
             }
         },
         "{CMD}DelEnemyPms <On-Off>": {

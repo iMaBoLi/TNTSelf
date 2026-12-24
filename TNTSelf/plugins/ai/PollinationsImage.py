@@ -17,6 +17,6 @@ class PollinationsImage(aihub.ImageService):
 
 
 PollinationsImage(
-    __name__, "PolImg", "AI Pollinations Image", "ساخت عکس رایگان Pollinations بدون ثبت نام.",
-    limits="سرعت درخواست ناشناس محدود است.",
+    __name__, "PolImg", "AI Pollinations Image", "Free Pollinations Image Generation Without Registration.",
+    limits="The Anonymous Request Rate Is Limited.",
 ).register()

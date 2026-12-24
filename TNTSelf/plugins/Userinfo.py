@@ -23,7 +23,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "info": "**{STR} User Info:**\n\n**{STR} Mention:** ( {} )\n**{STR} ID:** ( `{}` )\n**{STR} First Name:** ( `{}` )\n**{STR} Last Name:** ( `{}` )\n**{STR} Username :** ( `{}` )\n**{STR} Birthday:** ( `{}` )\n**{STR} Location:** ( `{}` )\n**{STR} Status:** ( `{}` )\n**{STR} Common Chats:** ( `{}` )\n**{STR} Bio:** ( `{}` )",
     "id": "**{STR} User ID:** ( `{}` )",
-    "notprof": "**{STR} User Profile Photos iS Empty!**",
+    "notprof": "**{STR} User Profile Photos IS Empty!**",
     "profile": "**{STR} User Profile Picture!**",
 }
 

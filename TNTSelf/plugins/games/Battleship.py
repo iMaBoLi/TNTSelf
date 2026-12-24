@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMBattle": {
             "Help": "To Play Battleship Duel",
-            "Note": "Before starting the host sets the grid size, whether a hit gives an extra shot, and who goes first. Fleets are placed automatically and hidden. On your turn, fire at one cell of the enemy grid. Hit all enemy ship cells to win."
+            "Note": "Before Starting The Host Sets The Grid Size, Whether A Hit Gives An Extra Shot, And Who Goes First. Fleets Are Placed Automatically And Hidden. On Your Turn, Fire At One Cell Of The Enemy Grid. Hit All Enemy Ship Cells To Win."
         }
     }
 }
@@ -54,7 +54,7 @@ def place_fleet(size, lengths):
                 break
         if ok:
             return sorted(r * size + c for r, c in cells)
-    raise RuntimeError("Could not place fleet")
+    raise RuntimeError("Could Not Place Fleet")
 
 
 def board_size(game):

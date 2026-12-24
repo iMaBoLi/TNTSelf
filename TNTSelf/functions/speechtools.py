@@ -79,7 +79,7 @@ async def run(args, timeout=900, capture_out=False):
 def need_ffmpeg():
     exe = shutil.which("ffmpeg")
     if not exe:
-        raise RuntimeError("ffmpeg is not installed on this server.")
+        raise RuntimeError("ffmpeg Is Not Installed On This Server.")
     return exe
 
 
@@ -176,7 +176,7 @@ async def _recognize(session, flac, lang):
                                     headers={"Content-Type": "audio/x-flac; rate=16000"}) as resp:
                 body = await resp.text()
                 if resp.status != 200:
-                    raise RuntimeError(f"Recognition service answered HTTP {resp.status}")
+                    raise RuntimeError(f"Recognition Service Answered HTTP {resp.status}")
             for line in body.splitlines():
                 try:
                     data = json.loads(line)
@@ -190,7 +190,7 @@ async def _recognize(session, flac, lang):
         except (aiohttp.ClientError, asyncio.TimeoutError, RuntimeError) as exc:
             last = exc
             await asyncio.sleep(1.5 * (attempt + 1))
-    raise RuntimeError(str(last) or "Recognition service is unreachable")
+    raise RuntimeError(str(last) or "Recognition Service Is Unreachable")
 
 
 async def transcribe(source, lang, folder, token, progress=None, max_seconds=MAX_SECONDS):
@@ -201,16 +201,16 @@ async def transcribe(source, lang, folder, token, progress=None, max_seconds=MAX
     """
     info = await probe(source)
     if info["duration"] and not info["has_audio"]:
-        raise RuntimeError("The media has no audio track.")
+        raise RuntimeError("The Media Has No Audio Track.")
     full = os.path.join(folder, f"SP-{token}-full.flac")
     cuts = []
     try:
         await ffmpeg("-i", source, "-vn", "-t", str(max_seconds), "-ac", "1", "-ar", "16000", "-c:a", "flac", full)
         if not os.path.exists(full):
-            raise RuntimeError("The media has no audio track.")
+            raise RuntimeError("The Media Has No Audio Track.")
         duration = (await probe(full))["duration"] or info["duration"] or 0.0
         if duration <= 0:
-            raise RuntimeError("The media has no audio track.")
+            raise RuntimeError("The Media Has No Audio Track.")
         plan = plan_segments(duration, [(a, min(b, duration)) for a, b in await _silences(full)])
         if not plan:
             plan = plan_segments(duration, [])

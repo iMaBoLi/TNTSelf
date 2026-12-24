@@ -10,11 +10,11 @@ __INFO__ = {
     "Commands": {
         "{CMD}ToVideo": {"Help": "To Convert VideoNote To Video", "Reply": ["VideoNote"]},
         "{CMD}ToVNote": {
-            "Help": "To Convert Video To VideoNote (cropped to a square, first 60 seconds)",
+            "Help": "To Convert Video To VideoNote (Cropped To A Square, First 60 Seconds)",
             "Reply": ["Video"]
         },
         "{CMD}ToGif": {
-            "Help": "To Convert Video Or VideoNote Or VSticker To Gif (silent looping animation)",
+            "Help": "To Convert Video Or VideoNote Or VSticker To Gif (Silent Looping Animation)",
             "Reply": ["Video", "VideoNote", "VideoSticker"]
         },
         "{CMD}ToMP3": {"Help": "To Extract Audio As MP3 From Video, VideoNote Or Voice", "Reply": ["Video", "VideoNote", "Voice", "Music"]},

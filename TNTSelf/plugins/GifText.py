@@ -20,7 +20,7 @@ __INFO__ = {
                 "<Text>": "The Text To Draw On The Gif ( Multi-Line Is Supported )"
             },
             "Reply": ["Gif"],
-            "Note": "Tap the glass buttons to change the size, the 3x3 position, the color and the text box. Press Apply to get the new gif."
+            "Note": "Tap The Glass Buttons To Change The Size, The 3x3 Position, The Color And The Text Box. Press Apply To Get The New Gif."
         }
     }
 }
@@ -33,7 +33,7 @@ STRINGS = {
     "working": "**{STR} Adding The Text To The Gif . . .**",
     "done": "**{STR} The Text Was Added To The Gif!**",
     "failed": "**{STR} Could Not Add The Text:**\n\n`{}`",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Gif Text Request Was Cancelled!**",
 }
 

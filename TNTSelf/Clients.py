@@ -44,7 +44,7 @@ async def boot(telegram_client, bot=False):
                 raw.functions.users.GetUsers(id=[raw.types.InputUserSelf()])
             )
             if not users or getattr(users[0], "id", None) is None or isinstance(users[0], raw.types.UserEmpty):
-                raise NotAuthorized("The stored session is not authorized")
+                raise NotAuthorized("The Stored Session Is Not Authorized")
             await telegram_client.storage.user_id(users[0].id)
             await telegram_client.storage.is_bot(bool(getattr(users[0], "bot", False)))
         await telegram_client.initialize()

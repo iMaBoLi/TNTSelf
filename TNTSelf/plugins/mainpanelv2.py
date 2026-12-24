@@ -24,17 +24,17 @@ from TNTSelf.plugins.MainPanel import (
 
 __NAME__ = "Panel2"
 __INFO__ = {
-    "Help": "Automation centre: live status, timers, daily schedules, scenes and undo.",
+    "Help": "Automation Centre: Live Status, Timers, Daily Schedules, Scenes And Undo.",
     "Commands": {
-        "{CMD}Panel2": {"Help": "Open the live automation centre."},
-        "{CMD}Panel2 <setting>": {"Help": "Open the card of one setting.", "Input": {"<setting>": "Name or part of it"}},
-        "{CMD}Panel2 on <setting> [30m|2h|1d]": {"Help": "Turn a setting on, optionally only for a while."},
-        "{CMD}Panel2 off <setting> [30m|2h|1d]": {"Help": "Turn a setting off, optionally only for a while."},
-        "{CMD}Panel2 window <HH:MM-HH:MM> <setting>": {"Help": "Keep a setting on during a daily time window."},
-        "{CMD}Panel2 save <name>": {"Help": "Save the current setup as a scene."},
-        "{CMD}Panel2 run <name>": {"Help": "Apply a scene."},
-        "{CMD}Panel2 drop <name>": {"Help": "Delete one of your scenes."},
-        "{CMD}Panel2 undo": {"Help": "Undo the last change made here."},
+        "{CMD}Panel2": {"Help": "Open The Live Automation Centre."},
+        "{CMD}Panel2 <setting>": {"Help": "Open The Card Of One Setting.", "Input": {"<setting>": "Name Or Part Of It"}},
+        "{CMD}Panel2 on <setting> [30m|2h|1d]": {"Help": "Turn A Setting On, Optionally Only For A While."},
+        "{CMD}Panel2 off <setting> [30m|2h|1d]": {"Help": "Turn A Setting Off, Optionally Only For A While."},
+        "{CMD}Panel2 window <HH:MM-HH:MM> <setting>": {"Help": "Keep A Setting On During A Daily Time Window."},
+        "{CMD}Panel2 save <name>": {"Help": "Save The Current Setup As A Scene."},
+        "{CMD}Panel2 run <name>": {"Help": "Apply A Scene."},
+        "{CMD}Panel2 drop <name>": {"Help": "Delete One Of Your Scenes."},
+        "{CMD}Panel2 undo": {"Help": "Undo The Last Change Made Here."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -237,27 +237,27 @@ def view_home(app, o, c):
     keys = _keys()
     active = [k for k in keys if _is_on(app, k)]
     lines = ["**AUTOMATION CENTRE**", f"`{datetime.now(TZ):%H:%M}`  ·  {len(active)} of {len(keys)} running", ""]
-    lines.append("**Running now**")
+    lines.append("**Running Now**")
     for key in active[:14]:
         tail = f"  ⏳ {_span(timers[key]['until'] - time.time())} left" if key in timers else ""
         lines.append(f"🟢 {_label(key)}{tail}")
     if len(active) > 14:
         lines.append(f"…and {len(active) - 14} more")
     if not active:
-        lines.append("Nothing. Your account is quiet.")
+        lines.append("Nothing. Your Account Is Quiet.")
     paused = [(k, t) for k, t in timers.items() if not _is_on(app, k)]
     if paused:
-        lines += ["", "**Paused for a while**"]
-        lines += [f"⏸ {_label(k)} back in {_span(t['until'] - time.time())}" for k, t in paused[:6]]
+        lines += ["", "**Paused For A While**"]
+        lines += [f"⏸ {_label(k)} Back In {_span(t['until'] - time.time())}" for k, t in paused[:6]]
     if rules:
-        lines += ["", f"**Daily windows:** {len(rules)}"]
+        lines += ["", f"**Daily Windows:** {len(rules)}"]
     warnings = _warnings(app)
     if warnings:
-        lines += ["", "**Needs attention**"] + [f"⚠️ {w}" for w in warnings]
-    lines += ["", "Tap a running item to manage it, or search for any setting."]
+        lines += ["", "**Needs Attention**"] + [f"⚠️ {w}" for w in warnings]
+    lines += ["", "Tap A Running Item To Manage It, Or Search For Any Setting."]
 
     rows = _grid([_btn(o, c, f"🟢 {_label(k)}", "card", keys.index(k), style="success") for k in active[:8]])
-    rows.append([Button.switch_inline("🔎 Find any setting", query="P2F ", same_peer=True)])
+    rows.append([Button.switch_inline("🔎 Find Any Setting", query="P2F ", same_peer=True)])
     rows.append([_btn(o, c, "🎬 Scenes", "scenes"), _btn(o, c, "⏰ Schedule", "sched")])
     rows.append([_btn(o, c, "🕘 Timeline", "hist"), _btn(o, c, "💬 This chat", "chat")])
     rows.append([_btn(o, c, "🎛 Styles", "styles"), _btn(o, c, "🗺 All areas", "areas")])
@@ -272,15 +272,15 @@ def view_card(app, o, c, index):
     timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
     lines = [f"**{_label(key).upper()}**", "🟢 Running" if on else "⚪ Stopped", "", _about(key)]
     if key in timers:
-        lines += ["", f"⏳ Goes back to **{timers[key]['back']}** in {_span(timers[key]['until'] - time.time())}"]
+        lines += ["", f"⏳ Goes Back To **{timers[key]['back']}** In {_span(timers[key]['until'] - time.time())}"]
     own = [r for r in rules if r["key"] == key]
     if own:
-        lines += ["", "**Daily windows**"] + [f"• on from {r['on']} to {r['off']}" for r in own]
+        lines += ["", "**Daily Windows**"] + [f"• On From {r['on']} to {r['off']}" for r in own]
     last = next((h for h in _load(app, HISTORY, list) if any(ch[0] == key for ch in h["changes"])), None)
     if last:
-        lines += ["", f"Last change: {datetime.fromtimestamp(last['t'], TZ):%d %b %H:%M} ({last['why']})"]
+        lines += ["", f"Last Change: {datetime.fromtimestamp(last['t'], TZ):%d %b %H:%M} ({last['why']})"]
     word = _label(key).lower()
-    lines += ["", f"Quick command: `{client.CMD}Panel2 {'off' if on else 'on'} {word} 1h`"]
+    lines += ["", f"Quick Command: `{client.CMD}Panel2 {'off' if on else 'on'} {word} 1h`"]
 
     target = "OFF" if on else "ON"
     rows = [[_btn(o, c, "■ Stop" if on else "▶ Start", "set", index, target, 0, style="danger" if on else "success")]]
@@ -319,7 +319,7 @@ def view_area(app, o, c, index):
     keys = _keys()
     lines = [f"**{name.upper()}**", ""]
     lines += [f"{'🟢' if _is_on(app, k) else '⚪'} **{_label(k)}**: {_about(k)}" for k in members]
-    lines += ["", "Open a setting to control it."]
+    lines += ["", "Open A Setting To Control It."]
     rows = _grid([_btn(o, c, f"{'🟢' if _is_on(app, k) else '⚪'} {_label(k)}", "card", keys.index(k),
                        style="success" if _is_on(app, k) else "default") for k in members])
     rows.append([_btn(o, c, "Stop everything here", "areaoff", index, style="danger")])
@@ -329,13 +329,13 @@ def view_area(app, o, c, index):
 
 
 def view_scenes(app, o, c):
-    lines = ["**SCENES**", "A scene is a whole setup applied in one go.", ""]
+    lines = ["**SCENES**", "A Scene Is A Whole Setup Applied In One Go.", ""]
     rows = []
     for i, (name, changes, own) in enumerate(_scenes(app)):
         count = len(_diff(app, changes))
-        lines.append(f"{'⭐' if own else '🎬'} **{name}**: " + ("active now" if not count else f"{count} change(s)"))
+        lines.append(f"{'⭐' if own else '🎬'} **{name}**: " + ("Active Now" if not count else f"{count} change(s)"))
         rows.append(_btn(o, c, f"{'⭐' if own else '🎬'} {name}", "scene", i))
-    lines += ["", f"Name your own: `{client.CMD}Panel2 save Sleep`"]
+    lines += ["", f"Name Your Own: `{client.CMD}Panel2 Save Sleep`"]
     rows = _grid(rows) + [[_btn(o, c, "＋ Save current setup", "snap", style="success")], _home_row(o, c)]
     return "\n".join(lines), rows
 
@@ -345,12 +345,12 @@ def view_scene(app, o, c, index):
     diff = _diff(app, changes)
     lines = [f"**SCENE: {name}**", ""]
     if diff:
-        lines.append("Applying it will:")
-        lines += [f"{'▶ start' if v == 'ON' else '■ stop'} {_label(k)}" for k, v in diff[:30]]
+        lines.append("Applying It Will:")
+        lines += [f"{'▶ Start' if v == 'ON' else '■ Stop'} {_label(k)}" for k, v in diff[:30]]
         if len(diff) > 30:
             lines.append(f"…and {len(diff) - 30} more")
     else:
-        lines.append("Your setup already matches this scene.")
+        lines.append("Your Setup Already Matches This Scene.")
     rows = []
     if diff:
         rows.append([_btn(o, c, f"Apply {len(diff)} change(s)", "run", index, style="success")])
@@ -363,11 +363,11 @@ def view_scene(app, o, c, index):
 
 def view_sched(app, o, c):
     timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
-    lines = ["**SCHEDULE**", f"Time zone: {TZ.key}", "", "**Countdowns**"]
+    lines = ["**SCHEDULE**", f"Time Zone: {TZ.key}", "", "**Countdowns**"]
     lines += [f"⏳ {_label(k)} → {t['back']} in {_span(t['until'] - time.time())}" for k, t in timers.items()] or ["None"]
-    lines += ["", "**Daily windows**"]
+    lines += ["", "**Daily Windows**"]
     lines += [f"{i}. {_label(r['key'])}: {r['on']} to {r['off']}" for i, r in enumerate(rules, 1)] or ["None"]
-    lines += ["", f"Custom window: `{client.CMD}Panel2 window 01:00-08:30 anti spam`"]
+    lines += ["", f"Custom Window: `{client.CMD}Panel2 Window 01:00-08:30 Anti Spam`"]
     rows = _grid([_btn(o, c, f"✕ window {i + 1}", "delwin", i, style="danger") for i in range(len(rules))], 3)
     rows.append(_home_row(o, c))
     return "\n".join(lines)[:3900], rows
@@ -384,7 +384,7 @@ def view_hist(app, o, c):
             lines.append(f"      {label}: {old if old not in (None, '') else '-'} → {new if new not in (None, '') else '-'}")
         rows.append(_btn(o, c, f"↩ Undo {i + 1}", "undo", i))
     if not history:
-        lines.append("No changes yet.")
+        lines.append("No Changes Yet.")
     return "\n".join(lines)[:3900], _grid(rows, 4) + [_home_row(o, c)]
 
 
@@ -394,7 +394,7 @@ def _in_chat(app, key, chat):
 
 def view_chat(app, o, c):
     if not c:
-        return (f"**THIS CHAT**\n\nSend `{client.CMD}Panel2` inside the chat you want to set up.", [_home_row(o, c)])
+        return (f"**THIS CHAT**\n\nSend `{client.CMD}Panel2` Inside The Chat You Want To Set Up.", [_home_row(o, c)])
     lines = ["**THIS CHAT**", f"`{c}`", ""]
     rows = []
     for i, (key, label) in enumerate(PER_CHAT):
@@ -423,7 +423,7 @@ def _choice(app, key):
 
 
 def view_styles(app, o, c):
-    lines = ["**STYLES**", "How things look and behave when they run.", ""]
+    lines = ["**STYLES**", "How Things Look And Behave When They Run.", ""]
     rows = []
     for i, key in enumerate(CHOICE_KEYS):
         shown = dict(_options(key)).get(str(_choice(app, key)), _choice(app, key)) or "Off"
@@ -532,13 +532,13 @@ async def panel2_callback(event):
     action = str(event.data_match.group(3))
     args = [a for a in str(event.data_match.group(4)).split(":") if a]
     if action == "close":
-        return await event.edit(f"Automation centre closed. Send {client.CMD}Panel2 to reopen it.")
+        return await event.edit(f"**֍ Automation Centre Closed. Send {client.CMD}Panel2 To Reopen It.**")
     app = event.user
     try:
         view, params, toast = _perform(app, chat, action, args)
         text, rows = view(app, owner, chat, *params)
     except (IndexError, ValueError):
-        return await event.answer("This button is out of date. Open the panel again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open The Panel Again.", alert=True)
     if toast:
         await event.answer(toast)
     await event.edit(text, buttons=rows)
@@ -566,7 +566,7 @@ async def panel2_search(event):
         results.append(event.builder.article(f"{'🟢' if _is_on(app, key) else '⚪'} {_label(key)}",
                                              text=text, buttons=rows, description=_about(key)[:90]))
     if not results:
-        results.append(event.builder.article("No setting matches", text="No setting matches that search."))
+        results.append(event.builder.article("No setting matches", text="**֍ No Setting Matches That Search.**"))
     await event.answer(results, cache_time=0)
 
 
@@ -582,7 +582,7 @@ def _command_text(app, query):
         if len(found) != 1:
             return _ambiguous(rest, found)
         _switch(app, found[0], word.upper(), minutes)
-        return f"**{_label(found[0])}** is now **{word.upper()}**" + (f" for {_span(minutes * 60)}." if minutes else ".")
+        return f"**{_label(found[0])}** Is Now **{word.upper()}**" + (f" for {_span(minutes * 60)}." if minutes else ".")
     if word == "window" and rest:
         match = re.fullmatch(r"([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)\s+(.+)", rest)
         if not match:
@@ -595,23 +595,23 @@ def _command_text(app, query):
         if len(found) != 1:
             return _ambiguous(match[5], found)
         _add_rule(app, found[0], start, end)
-        return f"**{_label(found[0])}** will be on every day from **{start}** to **{end}**."
+        return f"**{_label(found[0])}** Will Be On Every Day From **{start}** To **{end}**."
     if word == "save" and rest:
         _save_scene(app, rest)
-        return f"Scene **{rest[:24]}** saved."
+        return f"Scene **{rest[:24]}** Saved."
     if word in ("run", "drop") and rest:
         match = next((s for s in _scenes(app) if _norm(s[0]) == _norm(rest)), None)
         if not match:
             return "Scenes: " + ", ".join(f"`{s[0]}`" for s in _scenes(app))
         name, changes, own = match
         if word == "run":
-            return f"Scene **{name}** applied: {_apply(app, dict(_diff(app, changes)), 'scene ' + name)} change(s)."
+            return f"Scene **{name}** Applied: {_apply(app, dict(_diff(app, changes)), 'scene ' + name)} Change(s)."
         if not own:
             return "Built-in scenes cannot be deleted."
         scenes = _load(app, SCENES, dict)
         scenes.pop(name, None)
         app.DB.set_key(SCENES, scenes)
-        return f"Scene **{name}** deleted."
+        return f"Scene **{name}** Deleted."
     if word == "undo":
         return f"Reverted {_undo(app)} change(s)."
     return None
@@ -642,7 +642,7 @@ async def panel2(event):
         await event.delete()
     except Exception as exc:
         text = view_home(app, app.me.id, event.chat_id)[0] if index < 0 else view_card(app, app.me.id, 0, index)[0]
-        await event.edit(f"{text}\n\n⚠️ Buttons unavailable: {str(exc)[:120]}")
+        await event.edit(f"{text}\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
 
 
 # ------------------------------------------------------------------ scheduler

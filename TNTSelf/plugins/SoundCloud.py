@@ -7,18 +7,18 @@ from TNTSelf import tl as types
 
 __NAME__ = "SoundCloud"
 __INFO__ = {
-    "Help": "Search and download anything from SoundCloud (tracks, playlists, artists' tracks, covers) with NO login or key.",
+    "Help": "Search And Download Anything From SoundCloud (Tracks, Playlists, Artists' Tracks, Covers) With NO Login Or Key.",
     "Commands": {
-        "{CMD}SC <Link|Text>": {"Help": "Smart: track link / playlist link / artist link downloads, plain text searches and downloads the first result."},
-        "{CMD}SCDown <Link|Text>": {"Help": "Download a track as MP3 (link or search text)."},
-        "{CMD}SCSearch <Query>": {"Help": "Search tracks (with covers, links and quick download commands)."},
-        "{CMD}SCTrack <Link>": {"Help": "Full info of a track (plays, likes, genre, tags, description)."},
-        "{CMD}SCUser <Link|Name>": {"Help": "Artist profile info."},
-        "{CMD}SCTracks <Link|Name> [Count]": {"Help": "Download the latest tracks of an artist (max 10)."},
-        "{CMD}SCSet <Link> [Count]": {"Help": "Download tracks of a playlist/album (max 15)."},
-        "{CMD}SCCover <Link>": {"Help": "Get the full size cover (original quality)."},
-        "{CMD}SCTop <Query> [Count]": {"Help": "Most played tracks for a query (sorted by plays)."},
-        "{CMD}SCRelated <Link>": {"Help": "Tracks similar to a given track."},
+        "{CMD}SC <Link|Text>": {"Help": "Smart: Track Link / Playlist Link / Artist Link Downloads, Plain Text Searches And Downloads The First Result."},
+        "{CMD}SCDown <Link|Text>": {"Help": "Download A Track As MP3 (Link Or Search Text)."},
+        "{CMD}SCSearch <Query>": {"Help": "Search Tracks (With Covers, Links And Quick Download Commands)."},
+        "{CMD}SCTrack <Link>": {"Help": "Full Info Of A Track (Plays, Likes, Genre, Tags, Description)."},
+        "{CMD}SCUser <Link|Name>": {"Help": "Artist Profile Info."},
+        "{CMD}SCTracks <Link|Name> [Count]": {"Help": "Download The Latest Tracks Of An Artist (Max 10)."},
+        "{CMD}SCSet <Link> [Count]": {"Help": "Download Tracks Of A Playlist/Album (Max 15)."},
+        "{CMD}SCCover <Link>": {"Help": "Get The Full Size Cover (Original Quality)."},
+        "{CMD}SCTop <Query> [Count]": {"Help": "Most Played Tracks For A Query (Sorted By Plays)."},
+        "{CMD}SCRelated <Link>": {"Help": "Tracks Similar To A Given Track."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -149,9 +149,9 @@ async def send_track(event, url, info=None, status=None):
             cand = [n for n in os.listdir(folder) if n.startswith(f"SC-{token}")]
             path = folder + cand[0] if cand else None
         if not path:
-            raise RuntimeError("download failed")
+            raise RuntimeError("Download Failed")
         if os.path.getsize(path) > MAX_SIZE:
-            raise RuntimeError("file is bigger than Telegram limit")
+            raise RuntimeError("File Is Bigger Than Telegram Limit")
         if info.get("thumbnail"):
             thumb = await _fetch(_hq(info["thumbnail"]), f"{base}.jpg") or await _fetch(info["thumbnail"], f"{base}.jpg")
         attrs = [types.DocumentAttributeAudio(duration=int(info.get("duration") or 0), voice=False, title=info.get("title") or "",
@@ -166,7 +166,7 @@ async def guard(event, coro):
     try:
         await coro
     except Exception as e:
-        await event.edit(f"**❌ SoundCloud error:**\n`{_clean(e)[-400:]}`")
+        await event.edit(f"**❌ SoundCloud Error:**\n`{_clean(e)[-400:]}`")
 
 
 def _start(event, coro):
@@ -193,7 +193,7 @@ async def do_down(event, text):
         await event.edit(f"**🔎 Searching** `{text}` ...")
         results = await search(text, 1)
         if not results:
-            return await event.edit(f"**⚠️ Nothing found for** `{text}`")
+            return await event.edit(f"**⚠️ Nothing Found For** `{text}`")
         first = results[0]
         await send_track(event, first.get("webpage_url") or first.get("url"), None, event.edit)
     await event.delete()
@@ -203,7 +203,7 @@ async def do_set(event, url, count):
     data = await info_of(url, True, count)
     entries = [e for e in (data.get("entries") or []) if e][:count]
     if not entries:
-        return await event.edit("**⚠️ The playlist is empty or private.**")
+        return await event.edit("**⚠️ The Playlist Is Empty Or Private.**")
     for n, e in enumerate(entries, 1):
         await event.edit(f"**📀 {data.get('title')}** — `{n}/{len(entries)}`")
         try:
@@ -239,7 +239,7 @@ async def do_search(event, query, sort=None, count=8):
     results = await search(query, count if not sort else 20, sort)
     results = results[:count]
     if not results:
-        return await event.edit(f"**⚠️ Nothing found for** `{query}`")
+        return await event.edit(f"**⚠️ Nothing Found For** `{query}`")
     text = f"**🔎 SoundCloud {'Top' if sort else 'Search'}:** `{query}`\n\n"
     for n, r in enumerate(results, 1):
         link = r.get("webpage_url") or r.get("url")
@@ -267,7 +267,7 @@ async def do_track(event, text):
     if not url:
         res = await search(text, 1)
         if not res:
-            return await event.edit(f"**⚠️ Nothing found for** `{text}`")
+            return await event.edit(f"**⚠️ Nothing Found For** `{text}`")
         url = res[0].get("webpage_url") or res[0].get("url")
     t = await info_of(url)
     caption = _caption(t)
@@ -300,11 +300,11 @@ async def do_user(event, target):
     name = data.get("uploader") or data.get("title") or target
     text = f"**👤 {name}**\n\n**🔗** {data.get('webpage_url') or url}\n**🆔 ID:** `{data.get('id')}`\n"
     if entries:
-        text += "\n**🎶 Latest tracks:**\n"
+        text += "\n**🎶 Latest Tracks:**\n"
         for n, e in enumerate(entries[:5], 1):
             link = e.get("webpage_url") or e.get("url")
             text += f"{n}. [{e.get('title')}]({link}) · ▶️ `{_num(e.get('view_count'))}`\n"
-        text += f"\n[⬇️ Download latest 3](http://t.me/share/text?text={client.CMD}SCTracks+{url}+3)"
+        text += f"\n[⬇️ Download Latest 3](http://t.me/share/text?text={client.CMD}SCTracks+{url}+3)"
     await event.edit(text[:4000], link_preview=False)
 
 
@@ -325,22 +325,22 @@ async def scset(event):
     await event.edit(client.STRINGS["wait"])
     url = _link(event.pattern_match.group(1))
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud playlist link.**")
+        return await event.edit("**⚠️ Invalid SoundCloud Playlist Link.**")
     _start(event, do_set(event, url, _count(event.pattern_match.group(2), 5, 15)))
 
 
 async def do_cover(event, text):
     url = _link(text)
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud link.**")
+        return await event.edit("**⚠️ Invalid SoundCloud Link.**")
     t = await info_of(url)
     thumbs = [x["url"] for x in (t.get("thumbnails") or []) if x.get("url")]
     cover = _hq(t.get("thumbnail") or (thumbs[-1] if thumbs else None))
     if not cover:
-        return await event.edit("**⚠️ This track has no cover.**")
+        return await event.edit("**⚠️ This Track Has No Cover.**")
     path = _folder(event) + f"SCC-{secrets.token_hex(4)}.jpg"
     if not (await _fetch(cover, path) or await _fetch(t.get("thumbnail"), path)):
-        return await event.edit("**⚠️ Could not download the cover.**")
+        return await event.edit("**⚠️ Could Not Download The Cover.**")
     try:
         await event.client.send_file(event.chat_id, path, caption=f"**🖼 {t.get('title')}**", force_document=True)
     finally:
@@ -357,12 +357,12 @@ async def sccover(event):
 async def do_related(event, text):
     url = _link(text)
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud track link.**")
+        return await event.edit("**⚠️ Invalid SoundCloud Track Link.**")
     data = await info_of(url.split("?")[0].rstrip("/") + "/recommended", True, 10)
     entries = [e for e in (data.get("entries") or []) if e][:10]
     if not entries:
-        return await event.edit("**⚠️ No similar tracks found.**")
-    out = "**🎼 Similar tracks:**\n\n"
+        return await event.edit("**⚠️ No Similar Tracks Found.**")
+    out = "**🎼 Similar Tracks:**\n\n"
     for n, e in enumerate(entries, 1):
         link = e.get("webpage_url") or e.get("url")
         out += f"**{n}.** [{e.get('title')}]({link}) — `{e.get('uploader') or '-'}`\n   [⬇️ Download](http://t.me/share/text?text={client.CMD}SCDown+{link})\n"

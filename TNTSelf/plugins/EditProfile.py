@@ -30,10 +30,10 @@ client.HELP.update({__NAME__: __INFO__})
 
 __NAME__ = "Set Profile"
 __INFO__ = {
-    "Help": "To Set Your Profile Photo or Video!",
+    "Help": "To Set Your Profile Photo Or Video!",
     "Commands": {
         "{CMD}SetProfile": {
-            "Help": "To Set Profile Photo or Video",
+            "Help": "To Set Profile Photo Or Video",
             "Reply": ["Photo", "Video"],
         },
     },

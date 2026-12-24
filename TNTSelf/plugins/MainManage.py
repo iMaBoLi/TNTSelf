@@ -4,66 +4,66 @@ from TNTSelf.compat import Button
 from TNTSelf import client
 
 STRINGS = {
-    "wait": "⏳ Please wait...",
-    "usage": "⚠️ Reply to a user or enter a user ID/username.",
-    "user_info": "👤 User information",
+    "wait": "⏳ Please Wait...",
+    "usage": "⚠️ Reply To A User Or Enter A User ID/Username.",
+    "user_info": "👤 User Information",
     "spector": "🔎 Spector",
     "close": "✕ Close",
     "on": "ON",
     "off": "OFF",
-    "error": "❌ Operation failed: {reason}",
+    "error": "❌ Operation Failed: {reason}",
     "info_title": "👤 **USER INFORMATION**",
     "mention": "Mention",
     "id": "ID",
-    "first_name": "First name",
-    "last_name": "Last name",
+    "first_name": "First Name",
+    "last_name": "Last Name",
     "username": "Username",
     "birthday": "Birthday",
     "location": "Location",
     "contact": "Contact",
-    "mutual": "Mutual contact",
+    "mutual": "Mutual Contact",
     "status": "Status",
-    "common": "Common chats",
+    "common": "Common Chats",
     "bio": "Bio",
-    "unknown": "Not set",
-    "closed": "✦ Management panel closed.",
-    "invalid": "Invalid management action.",
-    "label_white": "White list",
-    "label_black": "Black list",
+    "unknown": "Not Set",
+    "closed": "✦ Management Panel Closed.",
+    "invalid": "Invalid Management Action.",
+    "label_white": "White List",
+    "label_black": "Black List",
     "label_love": "Love",
     "label_echo": "Echo",
-    "label_mutepv": "Mute private",
-    "no_inline_result": "The helper bot returned no inline result.",
-    "meta_help": "Open the user management panel and inspect account information.",
-    "meta_command": "Manage a user by replying to their message or entering their ID/username.",
-    "meta_getid": "Reply to a user or enter a user ID/username.",
+    "label_mutepv": "Mute Private",
+    "no_inline_result": "The Helper Bot Returned No Inline Result.",
+    "meta_help": "Open The User Management Panel And Inspect Account Information.",
+    "meta_command": "Manage A User By Replying To Their Message Or Entering Their ID/Username.",
+    "meta_getid": "Reply To A User Or Enter A User ID/Username.",
     "copy_id": "🆔 Show ID",
     "refresh": "🔄 Refresh",
-    "open_profile": "↗️ Open profile",
+    "open_profile": "↗️ Open Profile",
     "premium": "Premium",
-    "bot": "Bot account",
+    "bot": "Bot Account",
     "verified": "Verified",
-    "scam": "Scam flagged",
-    "fake": "Fake flagged",
+    "scam": "Scam Flagged",
+    "fake": "Fake Flagged",
     "restricted": "Restricted",
-    "dc_id": "Data center",
-    "back_to_user": "↩️ Back to user",
-    "refreshed": "User panel refreshed.",
+    "dc_id": "Data Center",
+    "back_to_user": "↩️ Back To User",
+    "refreshed": "User Panel Refreshed.",
     "block": "⛔ Block",
     "unblock": "✅ Unblock",
-    "blocked": "User blocked.",
-    "unblocked": "User unblocked.",
-    "stats": "📊 Quick stats",
+    "blocked": "User Blocked.",
+    "unblocked": "User Unblocked.",
+    "stats": "📊 Quick Stats",
     "note": "📝 Note",
-    "no_note": "No note saved. Use .MNote <text> on this user.",
-    "note_saved": "📝 Note saved.",
-    "note_deleted": "🗑 Note deleted.",
+    "no_note": "No Note Saved. Use .MNote <text> On This User.",
+    "note_saved": "📝 Note Saved.",
+    "note_deleted": "🗑 Note Deleted.",
     "note_title": "📝 **Note**",
-    "stats_title": "📊 **Quick stats**",
-    "photos": "Profile photos",
+    "stats_title": "📊 **Quick Stats**",
+    "photos": "Profile Photos",
     "lists": "Lists",
     "none": "none",
-    "status_title": "🧭 **User status**",
+    "status_title": "🧭 **User Status**",
     "card_title": "TNT SELF · USER MANAGER",
     "tab_lists": "🗂 Lists",
     "tab_tools": "🧰 Tools",
@@ -78,9 +78,9 @@ STRINGS = {
     "badge_blocked": "⛔ Blocked",
     "name": "Name",
     "memberships": "Memberships",
-    "common_chats": "Common chats",
+    "common_chats": "Common Chats",
     "note_line": "Note",
-    "hint": "Tap a button below to manage this user."
+    "hint": "Tap A Button Below To Manage This User."
 }
 
 __NAME__ = "Manage"
@@ -92,18 +92,18 @@ __INFO__ = {
             "Getid": STRINGS["meta_getid"],
         },
         "{CMD}MNote <Text>": {
-            "Help": "Save a private note about a user (reply / ID / @username). Use without text to read it, '-' to delete.",
-            "Getid": "Reply, user ID or @username.", 
+            "Help": "Save A Private Note About A User (Reply / ID / @username). Use Without Text To Read It, '-' To Delete.",
+            "Getid": "Reply, User ID Or @username.", 
         },
         "{CMD}MList [White|Black|Love|Echo|MutePv]": {
-            "Help": "Show the users inside your management lists (with mentions).",
+            "Help": "Show The Users Inside Your Management Lists (With Mentions).",
         },
         "{CMD}MNotes": {
-            "Help": "Show every saved user note.",
+            "Help": "Show Every Saved User Note.",
         },
         "{CMD}MStatus": {
-            "Help": "Show which of your lists (white, black, love, echo, mute) a user belongs to, plus the note.",
-            "Getid": "Reply, user ID or @username.", 
+            "Help": "Show Which Of Your Lists (White, Black, Love, Echo, Mute) A User Belongs To, Plus The Note.",
+            "Getid": "Reply, User ID Or @username.", 
         },
     }
 }
@@ -522,15 +522,15 @@ async def manage_list_cmd(event):
         lines.append("**" + _t("label_" + label) + "** (`" + str(len(ids)) + "`)")
         lines += ["  • [" + str(uid) + "](tg://user?id=" + str(uid) + ")" for uid in ids[:40]]
         lines.append("")
-    await event.edit("\n".join(lines)[:4000] if lines else "**📭 No users in these lists.**")
+    await event.edit("\n".join(lines)[:4000] if lines else "**📭 No Users In These Lists.**")
 
 
 @client.Command(command="MNotes")
 async def manage_notes_cmd(event):
     notes = _db(event).get_key("USER_NOTES") or {}
     if not isinstance(notes, dict) or not notes:
-        return await event.edit("**📭 No notes saved.**")
-    lines = ["**📝 User notes**\n"]
+        return await event.edit("**📭 No Notes Saved.**")
+    lines = ["**📝 User Notes**\n"]
     for uid, text in list(notes.items())[:40]:
         lines.append("• [" + str(uid) + "](tg://user?id=" + str(uid) + "): " + str(text)[:100])
     await event.edit("\n".join(lines)[:4000])

@@ -4,7 +4,7 @@ from pyrogram.types import InputMediaPhoto
 from TNTSelf import client
 
 __NAME__ = "Google Play"
-__INFO__ = {"Help": "Search Play Store apps and inspect app metadata, ratings, installs and screenshots.", "Commands": {"{CMD}GPSearch <Name>": {"Help": "Search Google Play."}, "{CMD}GPInfo <App-ID>": {"Help": "Show app details and screenshots."}}}
+__INFO__ = {"Help": "Search Play Store Apps And Inspect App Metadata, Ratings, Installs And Screenshots.", "Commands": {"{CMD}GPSearch <Name>": {"Help": "Search Google Play."}, "{CMD}GPInfo <App-ID>": {"Help": "Show App Details And Screenshots."}}}
 client.HELP.update({__NAME__: __INFO__})
 
 def _clean(value):
@@ -17,13 +17,13 @@ async def searchapps(event):
     try:
         items = await asyncio.to_thread(play_search, query, n_hits=10)
         if not items:
-            return await event.edit("No apps found.")
+            return await event.edit("**֍ No Apps Found.**")
         lines = [f"📱 **Google Play · {_clean(query)}**", ""]
         for index, item in enumerate(items, 1):
             lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} installs")
         await event.edit("\n".join(lines)[:4000])
     except Exception as exc:
-        await event.edit("Search failed: " + _clean(exc)[:160])
+        await event.edit("Search Failed: " + _clean(exc)[:160])
 
 @client.Command(command=r"GPInfo\s+([A-Za-z0-9_.]+)")
 async def appinfo(event):
@@ -34,8 +34,8 @@ async def appinfo(event):
         free = "Free" if data.get("free") else f"{data.get('price', '—')} {data.get('currency', '')}"
         url = data.get("url") or "https://play.google.com/store/apps/details?id=" + appid
         head = (f"📱 **{_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
-                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} ratings · {data.get('reviews') or 0:,} reviews\n"
-                f"⬇️ {data.get('installs', '—')} installs · 💳 {free}\n"
+                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} reviews\n"
+                f"⬇️ {data.get('installs', '—')} Installs · 💳 {free}\n"
                 f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")
         tail = f"\n\n[App page]({url})"
         # Telegram caption limit is 1024 characters.
@@ -54,6 +54,6 @@ async def appinfo(event):
             await event.client.send_photo(event.chat_id, shots[0])
         await event.delete()
     except exceptions.NotFoundError:
-        await event.edit("No app found with this ID.")
+        await event.edit("**֍ No App Found With This ID.**")
     except Exception as exc:
-        await event.edit("Could not fetch the app details: " + _clean(exc)[:180])
+        await event.edit("Could Not Fetch The App Details: " + _clean(exc)[:180])

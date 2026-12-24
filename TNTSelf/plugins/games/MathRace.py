@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMMath": {
             "Help": "To Play Math Race",
-            "Note": "Before starting the host sets the score target, difficulty and operations. A right answer scores a point; a wrong answer locks you out of the round. First to the target wins."
+            "Note": "Before Starting The Host Sets The Score Target, Difficulty And Operations. A Right Answer Scores A Point; A Wrong Answer Locks You Out Of The Round. First To The Target Wins."
         }
     }
 }

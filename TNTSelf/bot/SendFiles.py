@@ -21,7 +21,7 @@ async def sendfiles():
     try:
         await send_file(client.bot, 
             client.BACKFILES, str(path),
-            caption="🗂 TNTSelf database snapshot (credentials redacted)",
+            caption="**֍ 🗂 TNTSelf Database Snapshot (Credentials Redacted)**",
         )
     finally:
         path.unlink(missing_ok=True)

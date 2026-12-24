@@ -13,11 +13,11 @@ from TNTSelf import client
 
 __NAME__ = "Torob"
 __INFO__ = {
-    "Help": "Search Torob products with photos, prices, seller details and direct links.",
+    "Help": "Search Torob Products With Photos, Prices, Seller Details And Direct Links.",
     "Commands": {
         "{CMD}STorob <Query>": {
-            "Help": "Search products on Torob.",
-            "Input": {"<Query>": "Product name or model"},
+            "Help": "Search Products On Torob.",
+            "Input": {"<Query>": "Product Name Or Model"},
         }
     }
 }
@@ -48,7 +48,7 @@ def search_torob(query: str, limit: int = 8) -> dict:
     response.raise_for_status()
     payload = response.json()
     if not isinstance(payload, dict):
-        raise ValueError("Torob returned an unexpected response.")
+        raise ValueError("Torob Returned An Unexpected Response.")
     return payload
 
 
@@ -153,14 +153,14 @@ def _caption(item, index, details=None, url=None, image=None, max_specs=4):
     stock = _field(item, "stock_status")
     availability = details.get("availability")
     if availability is not None:
-        lines.append("🟢 In stock" if availability else "🔴 Out of stock")
+        lines.append("🟢 In Stock" if availability else "🔴 Out Of Stock")
     elif stock:
         lines.append("📦 " + escape(str(stock)))
     city = _field(item, "delivery_city_name")
     if city:
         lines.append("🚚 " + escape(str(city)))
     if item.get("is_authentic") or details.get("is_authentic"):
-        lines.append("🛡 Authenticity verified")
+        lines.append("🛡 Authenticity Verified")
     crumbs = details.get("breadcrumbs")
     if isinstance(crumbs, list):
         names = [str(x.get("title") or x.get("name")) for x in crumbs
@@ -209,14 +209,14 @@ def _build_message(header, cards):
 async def torobsearch(event):
     query = (event.pattern_match.group(1) or "").strip()[:100]
     if not query:
-        return await event.edit("Enter a product name after the command.")
+        return await event.edit("**֍ Enter A Product Name After The Command.**")
 
-    await event.edit("⏳ Searching Torob...")
+    await event.edit("**֍ ⏳ Searching Torob...**")
     try:
         payload = await asyncio.to_thread(search_torob, query)
         products = _results(payload)[:8]
         if not products:
-            return await event.edit(f"🔎 No products found for “{escape(query)}”.")
+            return await event.edit(f"**֍ 🔎 No Products Found For “{escape(query)}”.**")
 
         details_list = await asyncio.gather(
             *(asyncio.to_thread(_product_details, item) for item in products)
@@ -224,10 +224,10 @@ async def torobsearch(event):
 
         count = payload.get("count", len(products))
         corrected = (payload.get("spellcheck") or {}).get("corrected_query")
-        header = f"<b>🛍 Torob search results</b>\n🔎 {escape(query)}"
+        header = f"<b>🛍 Torob Search Results</b>\n🔎 {escape(query)}"
         if corrected and str(corrected).casefold() != query.casefold():
-            header += "\n💡 Did you mean: " + escape(str(corrected))
-        header += f"\n📦 Total matches: {count}"
+            header += "\n💡 Did You Mean: " + escape(str(corrected))
+        header += f"\n📦 Total Matches: {count}"
 
         cards, buttons, first_image = [], [], None
         for index, (item, details) in enumerate(zip(products, details_list), 1):
@@ -250,10 +250,10 @@ async def torobsearch(event):
         await event.edit(text, buttons=buttons or None, parse_mode="html", **extra)
 
     except requests.Timeout:
-        await event.edit("⏱️ Torob timed out. Please try again shortly.")
+        await event.edit("**֍ ⏱️ Torob Timed Out. Please Try Again Shortly.**")
     except requests.RequestException as exc:
         client.LOGS.warning("Torob request failed: %s", exc)
-        await event.edit("❌ Could not connect to Torob. Please try again later.")
+        await event.edit("**֍ ❌ Could Not Connect To Torob. Please Try Again Later.**")
     except (ValueError, TypeError, KeyError) as exc:
         client.LOGS.warning("Torob response could not be parsed: %s", exc)
-        await event.edit("❌ Torob returned an invalid response.")
+        await event.edit("**֍ ❌ Torob Returned An Invalid Response.**")

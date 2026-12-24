@@ -28,26 +28,26 @@ from TNTSelf.plugins.MainPanel import (
 
 __NAME__ = "Panel3"
 __INFO__ = {
-    "Help": "Layered control room: effective values, timers, daily windows, 24h forecast, dial and advisor.",
+    "Help": "Layered Control Room: Effective Values, Timers, Daily Windows, 24h Forecast, Dial And Advisor.",
     "Commands": {
-        "{CMD}Panel3": {"Help": "Open the layered control room."},
-        "{CMD}Panel3Pv": {"Help": "Open it in Saved Messages."},
-        "{CMD}Panel3 <setting>": {"Help": "Open the card of one setting.",
-                                  "Input": {"<setting>": "Name or part of it"}},
+        "{CMD}Panel3": {"Help": "Open The Layered Control Room."},
+        "{CMD}Panel3Pv": {"Help": "Open It In Saved Messages."},
+        "{CMD}Panel3 <setting>": {"Help": "Open The Card Of One Setting.",
+                                  "Input": {"<setting>": "Name Or Part Of It"}},
         "{CMD}Panel3 <on|off> <setting> [30m|2h|1d]": {
-            "Help": "Set the base value, or force it for a while with a timer.",
-            "Input": {"<setting>": "Name or part of it", "[30m|2h|1d]": "Optional duration for a temporary override"},
+            "Help": "Set The Base Value, Or Force It For A While With A Timer.",
+            "Input": {"<setting>": "Name Or Part Of It", "[30m|2h|1d]": "Optional Duration For A Temporary Override"},
         },
-        "{CMD}Panel3 set <setting> on|off": {"Help": "Set the base value of a setting.",
-                                            "Input": {"<setting>": "Name or part of it"}},
+        "{CMD}Panel3 set <setting> on|off": {"Help": "Set The Base Value Of A Setting.",
+                                            "Input": {"<setting>": "Name Or Part Of It"}},
         "{CMD}Panel3 schedule [on|off] <HH:MM-HH:MM> <setting> [weekdays|weekend]": {
-            "Help": "Add a daily window for a setting.",
-            "Input": {"<HH:MM-HH:MM>": "Window start and end", "<setting>": "Name or part of it",
-                      "[weekdays|weekend]": "Optional day scope, default every day"},
+            "Help": "Add A Daily Window For A Setting.",
+            "Input": {"<HH:MM-HH:MM>": "Window Start And End", "<setting>": "Name Or Part Of It",
+                      "[weekdays|weekend]": "Optional Day Scope, Default Every Day"},
         },
-        "{CMD}Panel3 clear <setting>": {"Help": "Remove timers and daily windows of a setting."},
-        "{CMD}Panel3 why <setting>": {"Help": "Explain which layer sets a setting and what comes next."},
-        "{CMD}Panel3 now": {"Help": "Text summary of effective state, layers and next transitions."},
+        "{CMD}Panel3 clear <setting>": {"Help": "Remove Timers And Daily Windows Of A Setting."},
+        "{CMD}Panel3 why <setting>": {"Help": "Explain Which Layer Sets A Setting And What Comes Next."},
+        "{CMD}Panel3 now": {"Help": "Text Summary Of Effective State, Layers And Next Transitions."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -783,29 +783,29 @@ def view_home(app, o, c):
     percent = round(len(active) / total * 100) if total else 0
     lines = [
         "**P3 · LAYERED CONTROL**",
-        f"`{datetime.fromtimestamp(now, TZ):%H:%M}` · Tehran · **{len(active)}/{total}** effective ON",
+        f"`{datetime.fromtimestamp(now, TZ):%H:%M}` · Tehran · **{len(active)}/{total}** Effective ON",
         f"{_bar(len(active), total)}  {percent}%",
         "",
-        f"Layers: **{len(active_ovr)}** timer(s) · **{len(rules)}** window(s) · **{len(findings)}** finding(s)",
+        f"Layers: **{len(active_ovr)}** Timer(s) · **{len(rules)}** Window(s) · **{len(findings)}** Finding(s)",
         "Dial: " + _dial_summary(levels),
     ]
     if active_ovr:
-        lines += ["", "**Timers running**"]
+        lines += ["", "**Timers Running**"]
         for key, entry, until in active_ovr[:5]:
             lines.append(f"⏳ **{_label(key)}** → {entry.get('v')} · {_span(until - now)} left")
     events = _upcoming_events(app, now, 3)
     if events:
-        lines += ["", "**Next up**"] + [_event_line(t, k, v, kind, now) for t, k, v, kind in events]
+        lines += ["", "**Next Up**"] + [_event_line(t, k, v, kind, now) for t, k, v, kind in events]
     if findings:
-        lines += ["", "**Needs attention**"] + [f"⚠️ {f['title']}" for f in findings[:2]]
-    lines += ["", "Pick a layer to work with, or search for any setting."]
+        lines += ["", "**Needs Attention**"] + [f"⚠️ {f['title']}" for f in findings[:2]]
+    lines += ["", "Pick A Layer To Work With, Or Search For Any Setting."]
     rows = [
         [_btn(o, c, "🎚 Dial", "dial"), _btn(o, c, "🕒 Forecast", "fcst")],
         [_btn(o, c, "⚙️ Settings", "cats"), _btn(o, c, "🧩 Active now", "now")],
         [_btn(o, c, "💬 This chat", "chat"), _btn(o, c, "🛠 Styles", "sty")],
         [_btn(o, c, f"🧭 Advisor · {len(findings)}", "adv", style="success" if findings else "primary"),
          _btn(o, c, "📜 Journal", "jrn")],
-        [Button.switch_inline("🔎 Find a setting", query=f"P3F #{_b36(c)} ", same_peer=True)],
+        [Button.switch_inline("🔎 Find A Setting", query=f"P3F #{_b36(c)} ", same_peer=True)],
         [_btn(o, c, "⟳ Refresh", "home"), _btn(o, c, "✕ Close", "close", style="danger")],
     ]
     return "\n".join(lines)[:3900], rows
@@ -815,7 +815,7 @@ def view_now(app, o, c):
     now = time.time()
     snap = _snapshot(app, now)
     keys = _keys()
-    lines = ["**ACTIVE NOW**", f"`{datetime.fromtimestamp(now, TZ):%H:%M}` · effective state and its source", ""]
+    lines = ["**ACTIVE NOW**", f"`{datetime.fromtimestamp(now, TZ):%H:%M}` · Effective State And Its Source", ""]
     rows = []
     any_on = False
     for title, members in _areas():
@@ -830,15 +830,15 @@ def view_now(app, o, c):
             lines.append(f"• {tag} {_label(key)}")
             rows.append(_btn(o, c, f"🟢 {_label(key)}", "card", keys.index(key), style="success"))
     if not any_on:
-        lines.append("Nothing is on.")
-    lines.append("\nTap a setting to open its card and see which layer sets it.")
+        lines.append("Nothing Is On.")
+    lines.append("\nTap A Setting To Open Its Card And See Which Layer Sets It.")
     return "\n".join(lines)[:3900], _grid(rows) + _foot(o, c)
 
 
 def view_cats(app, o, c):
     now = time.time()
     snap = _snapshot(app, now)
-    lines = ["**SETTINGS**", "Open an area to see effective states and open a setting card.", ""]
+    lines = ["**SETTINGS**", "Open An Area To See Effective States And Open A Setting Card.", ""]
     rows = []
     for i, (title, members) in enumerate(_areas()):
         on = sum(1 for k in members if snap.get(k, ("OFF", ""))[0] == "ON")
@@ -863,7 +863,7 @@ def view_cat(app, o, c, index):
         value, source = snap.get(key, ("OFF", "base"))
         tag = "⏳" if source == "override" else ("⏰" if source == "schedule" else "⚙️")
         lines.append(f"{'🟢' if value == 'ON' else '⚪'} {_label(key)} · {tag}")
-    lines += ["", "Open a setting to change its base, timer or window."]
+    lines += ["", "Open A Setting To Change Its Base, Timer Or Window."]
     rows = _grid([_btn(o, c, f"{'🟢' if snap.get(k, ('OFF', ''))[0] == 'ON' else '⚪'} {_label(k)}",
                            "card", keys.index(k),
                            style="success" if snap.get(k, ("OFF", ""))[0] == "ON" else "default")
@@ -888,7 +888,7 @@ def view_card(app, o, c, index):
     lines = [
         f"**{_label(key).upper()}**",
         f"Effective: **{'🟢 ON' if value == 'ON' else '⚪ OFF'}** · {_source_line(key, source, overrides, rules, now)}",
-        f"Base layer: **{base}**",
+        f"Base Layer: **{base}**",
     ]
     about = _about(key)
     if about:
@@ -896,16 +896,16 @@ def view_card(app, o, c, index):
     entry = overrides.get(key) if isinstance(overrides, dict) else None
     timer_until = _int(entry.get("until"), 0) if isinstance(entry, dict) else 0
     if timer_until > now:
-        lines += ["", f"⏳ Timer: forces **{entry.get('v')}**, returns to lower layers in {_span(timer_until - now)}"]
+        lines += ["", f"⏳ Timer: Forces **{entry.get('v')}**, Returns To Lower Layers In {_span(timer_until - now)}"]
     if own_rules:
-        lines += ["", "**Daily windows**"]
+        lines += ["", "**Daily Windows**"]
         for rule in own_rules:
             lines.append(f"• {rule.get('start')}–{rule.get('end')} → {rule.get('value')} ({_days_label(rule.get('days'))})")
     last = next((h for h in _load(app, JOURNAL, list)
                  if isinstance(h, dict) and any(isinstance(ch, list) and ch and ch[0] == key for ch in (h.get("c") or []))), None)
     if last:
-        lines.append(f"\nLast change: {datetime.fromtimestamp(_int(last.get('t')), TZ):%d %b %H:%M} · {last.get('w', '')}")
-    lines += ["", f"Quick command: `{client.CMD}Panel3 {'off' if base == 'ON' else 'on'} {_label(key).lower()}`"]
+        lines.append(f"\nLast Change: {datetime.fromtimestamp(_int(last.get('t')), TZ):%d %b %H:%M} · {last.get('w', '')}")
+    lines += ["", f"Quick Command: `{client.CMD}Panel3 {'off' if base == 'ON' else 'on'} {_label(key).lower()}`"]
     rows = []
     target = "OFF" if base == "ON" else "ON"
     rows.append([_btn(o, c, f"⚙️ Base: {base} → tap for {target}", "base", index, "F" if target == "OFF" else "O",
@@ -938,17 +938,17 @@ def view_sched(app, o, c, index):
     own = [(i, r) for i, r in enumerate(rules) if isinstance(r, dict) and r.get("key") == key]
     lines = [
         f"**SCHEDULE · {_label(key).upper()}**",
-        f"Adding a window that keeps it **{value}** — {DAY_SCOPES[scope][0].lower()}.",
-        "A window only speaks while active; outside it the lower layers apply.",
+        f"Adding A Window That Keeps It **{value}** — {DAY_SCOPES[scope][0].lower()}.",
+        "A Window Only Speaks While Active; Outside It The Lower Layers Apply.",
         "",
     ]
     if own:
-        lines.append("**Existing windows**")
+        lines.append("**Existing Windows**")
         for _i, rule in own:
             lines.append(f"• {rule.get('start')}–{rule.get('end')} → {rule.get('value')} ({_days_label(rule.get('days'))})")
     else:
-        lines.append("No windows for this setting yet.")
-    lines += ["", f"Custom: `{client.CMD}Panel3 schedule {value.lower()} 01:00-08:30 {_label(key).lower()}`"]
+        lines.append("No Windows For This Setting Yet.")
+    lines += ["", f"Custom: `{client.CMD}Panel3 Schedule {value.lower()} 01:00-08:30 {_label(key).lower()}`"]
     rows = [
         [_btn(o, c, f"During window: {value}", "shv", index, style="success" if value == "ON" else "danger")],
         [_btn(o, c, f"Days: {DAY_SCOPES[scope][0]}", "shd", index, style="success")],
@@ -972,16 +972,16 @@ def view_dial(app, o, c):
     diffs = [(k, v) for k, v in values.items() if snap.get(k, ("OFF", ""))[0] != v]
     base = _load(app, BASE, dict)
     base_diffs = sum(1 for k, v in values.items() if base.get(k, _defaults().get(k, "OFF")) != v)
-    lines = ["**DIAL**", "Three goals, one coherent setup. Pick a level for each axis, then apply.", ""]
+    lines = ["**DIAL**", "Three Goals, One Coherent Setup. Pick A Level For Each Axis, Then Apply.", ""]
     for i, axis in enumerate(AXES):
         lines.append(f"{axis['name']}: **{axis['levels'][levels[i]]}**")
-    lines += ["", f"Preview against current state: **{len(diffs)}** change(s) · base would change **{base_diffs}**"]
+    lines += ["", f"Preview Against Current State: **{len(diffs)}** Change(s) · Base Would Change **{base_diffs}**"]
     if diffs:
-        lines += [f"{'▶ start' if v == 'ON' else '■ stop'} {_label(k)}" for k, v in diffs[:16]]
+        lines += [f"{'▶ Start' if v == 'ON' else '■ Stop'} {_label(k)}" for k, v in diffs[:16]]
         if len(diffs) > 16:
             lines.append(f"…and {len(diffs) - 16} more")
     elif not base_diffs:
-        lines.append("The effective state already matches this composition.")
+        lines.append("The Effective State Already Matches This Composition.")
     rows = []
     for i, axis in enumerate(AXES):
         row = []
@@ -1004,7 +1004,7 @@ def view_forecast(app, o, c):
     rules = _load(app, RULES, list)
     events = _upcoming_events(app, now)
     lines = ["**FORECAST · NEXT 24 HOURS**",
-             f"Now `{datetime.fromtimestamp(now, TZ):%H:%M}` · time zone {TZ.key}", ""]
+             f"Now `{datetime.fromtimestamp(now, TZ):%H:%M}` · Time Zone {TZ.key}", ""]
     active_ovr = _active_overrides(app, now)
     if active_ovr:
         lines.append("**Countdowns**")
@@ -1012,7 +1012,7 @@ def view_forecast(app, o, c):
             lines.append(f"⏳ {_label(key)} → {entry.get('v')} · {_span(until - now)} left")
         lines.append("")
     if rules:
-        lines.append(f"**Daily windows:** {len(rules)}")
+        lines.append(f"**Daily Windows:** {len(rules)}")
         for rule in rules[:8]:
             lines.append(f"• {rule.get('start')}–{rule.get('end')} {rule.get('value')} · "
                          f"{_label(rule.get('key'))} ({_days_label(rule.get('days'))})")
@@ -1020,13 +1020,13 @@ def view_forecast(app, o, c):
             lines.append(f"…and {len(rules) - 8} more")
         lines.append("")
     if events:
-        lines.append("**Upcoming transitions**")
+        lines.append("**Upcoming Transitions**")
         for stamp, key, value, kind in events[:24]:
             lines.append(_event_line(stamp, key, value, kind, now))
         if len(events) > 24:
             lines.append(f"…and {len(events) - 24} more")
     else:
-        lines.append("No automatic transitions in the next 24 hours.")
+        lines.append("No Automatic Transitions In The Next 24 Hours.")
     rows = [[_btn(o, c, "⟳ Refresh", "fcst"), _btn(o, c, "🎚 Dial", "dial")]]
     rows += _foot(o, c)
     return "\n".join(lines)[:3900], rows
@@ -1034,10 +1034,10 @@ def view_forecast(app, o, c):
 
 def view_advisor(app, o, c):
     findings = _findings(app)
-    lines = ["**ADVISOR**", "Conflicts and redundant switches found in the effective state.", ""]
+    lines = ["**ADVISOR**", "Conflicts And Redundant Switches Found In The Effective State.", ""]
     rows = []
     if not findings:
-        lines.append("No conflicts found. Every layer is consistent.")
+        lines.append("No Conflicts Found. Every Layer Is Consistent.")
     for i, finding in enumerate(findings):
         lines.append(f"**{i + 1}.** {finding['title']}")
         changes = ", ".join(f"{_label(k)} → {v}" for k, v in finding["fix"].items())
@@ -1056,9 +1056,9 @@ def _origin_icon(origin):
 
 def view_journal(app, o, c):
     history = _load(app, JOURNAL, list)
-    lines = ["**JOURNAL**", "Latest layer activity, newest first.", ""]
+    lines = ["**JOURNAL**", "Latest Layer Activity, Newest First.", ""]
     if not history:
-        lines.append("Nothing recorded yet.")
+        lines.append("Nothing Recorded Yet.")
     for i, entry in enumerate(history[:12], 1):
         if not isinstance(entry, dict):
             continue
@@ -1077,7 +1077,7 @@ def view_journal(app, o, c):
 
 def view_chat(app, o, c):
     if not c:
-        return "**THIS CHAT**\n\nSend the command inside the chat you want to configure.", _foot(o, c)
+        return "**THIS CHAT**\n\nSend The Command Inside The Chat You Want To Configure.", _foot(o, c)
     lines = ["**THIS CHAT**", f"`{c}`", ""]
     rows = []
     for i, (key, label) in enumerate(PER_CHAT):
@@ -1128,7 +1128,7 @@ def _choice(app, key):
 
 
 def view_styles(app, o, c):
-    lines = ["**STYLES**", "Direct choices that are not on/off switches.", ""]
+    lines = ["**STYLES**", "Direct Choices That Are Not On/Off Switches.", ""]
     rows = []
     for i, key in enumerate(CHOICE_KEYS):
         title = CHOICES[key][0]
@@ -1222,7 +1222,7 @@ def _perform(app, c, action, args):
     if action == "dgo":
         mode = args[0]
         if mode not in ("b", "h1", "h8"):
-            raise ValueError("dial mode")
+            raise ValueError("Dial Mode")
         count = _apply_dial(app, mode)
         return view_dial, (), f"{count} change(s)"
     if action == "fcst":
@@ -1276,13 +1276,13 @@ async def panel3_callback(event):
     action = str(event.data_match.group(3))
     args = [x for x in str(event.data_match.group(4)).split(":") if x]
     if action == "close":
-        return await event.edit(f"Control room closed. Send {client.CMD}Panel3 to reopen it.")
+        return await event.edit(f"**֍ Control Room Closed. Send {client.CMD}Panel3 To Reopen It.**")
     app = event.user
     try:
         view, params, toast = _perform(app, chat, action, args)
         text, rows = view(app, owner, chat, *params)
     except (IndexError, ValueError, TypeError, KeyError):
-        return await event.answer("This button is out of date. Open the panel again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open The Panel Again.", alert=True)
     if toast:
         await event.answer(toast)
     await event.edit(text, buttons=rows)
@@ -1335,8 +1335,8 @@ def _base_reply(app, key, state):
     _set_base(app, {key: state}, f"Set {_label(key)} {state} from command")
     value, source = _snapshot(app).get(key, ("OFF", "base"))
     if source != "base" and value != state:
-        return f"Base of **{_label(key)}** is now **{state}**, but its {source} layer keeps it **{value}** right now."
-    return f"**{_label(key)}** base is now **{state}**."
+        return f"Base Of **{_label(key)}** Is Now **{state}**, But Its {source} Layer Keeps It **{value}** Right Now."
+    return f"**{_label(key)}** Base Is Now **{state}**."
 
 
 def _why_text(app, key):
@@ -1347,8 +1347,8 @@ def _why_text(app, key):
     rules = _load(app, RULES, list)
     lines = [
         f"**WHY · {_label(key)}**",
-        f"Effective **{value}** because of {_source_line(key, source, overrides, rules, now)}.",
-        f"Base layer is **{_get_base(app, key)}**.",
+        f"Effective **{value}** Because Of {_source_line(key, source, overrides, rules, now)}.",
+        f"Base Layer Is **{_get_base(app, key)}**.",
     ]
     own = [r for r in rules if isinstance(r, dict) and r.get("key") == key]
     if own:
@@ -1374,7 +1374,7 @@ def _command_text(app, query):
                 return _ambiguous(name, found)
             key = found[0]
             _set_override(app, key, state, minutes)
-            return f"**{_label(key)}** is forced **{state}** for {_span(minutes * 60)}."
+            return f"**{_label(key)}** Is Forced **{state}** For {_span(minutes * 60)}."
         found = _find(rest)
         if len(found) != 1:
             return _ambiguous(rest, found)
@@ -1411,8 +1411,8 @@ def _command_text(app, query):
         key = found[0]
         if not _add_rule(app, key, start, end, value, DAY_SCOPES[scope][1]):
             return "Could not add that window."
-        return (f"**{_label(key)}** will be **{value}** {DAY_SCOPES[scope][0].lower()} "
-                f"from **{start}** to **{end}**.")
+        return (f"**{_label(key)}** Will Be **{value}** {DAY_SCOPES[scope][0].lower()} "
+                f"From **{start}** To **{end}**.")
     if word == "clear" and rest:
         found = _find(rest)
         if len(found) != 1:
@@ -1420,7 +1420,7 @@ def _command_text(app, query):
         key = found[0]
         timers = _clear_override(app, key)
         windows = _clear_rules(app, key)
-        return f"Cleared **{timers}** timer(s) and **{windows}** window(s) for **{_label(key)}**."
+        return f"Cleared **{timers}** Timer(s) And **{windows}** Window(s) For **{_label(key)}**."
     if word == "why" and rest:
         found = _find(rest)
         if len(found) != 1:
@@ -1454,7 +1454,7 @@ async def panel3(event):
             text = view_card(app, app.me.id, event.chat_id, index)[0]
         else:
             text = view_home(app, app.me.id, event.chat_id)[0]
-        await event.edit(f"{text}\n\n⚠️ Buttons unavailable: {str(exc)[:120]}")
+        await event.edit(f"{text}\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
 
 
 @client.Command(command=r"Panel3Pv")
@@ -1468,7 +1468,7 @@ async def panel3_pv(event):
         await event.delete()
     except Exception as exc:
         text = view_home(app, app.me.id, target)[0]
-        await event.edit(f"{text}\n\n⚠️ Buttons unavailable: {str(exc)[:120]}")
+        await event.edit(f"{text}\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
 
 
 # ------------------------------------------------------------------ scheduler

@@ -28,7 +28,7 @@ __INFO__ = {
     "Help": "To Make A Stylish Quote Sticker From A Message ( All Languages And Emojis )!",
     "Commands": {
         "{CMD}Q": {"Help": "Reply: To Make A Sticker With Your Default Theme"},
-        "{CMD}Q <theme>": {"Help": "Reply: To Use A Theme ( Or random )"},
+        "{CMD}Q <theme>": {"Help": "Reply: To Use A Theme ( Or Random )"},
         "{CMD}Q <theme> <count>": {"Help": "Reply: To Quote Several Messages In A Row ( Up To 8 )"},
         "{CMD}QTheme <theme>": {"Help": "To Set The Default Theme"},
         "{CMD}QList": {"Help": "To List The Themes"},

@@ -39,7 +39,7 @@ STRINGS = {
     "failed": "**{STR} The Download Failed:**\n\n`{}`",
     "nomedia": "**{STR} This Post Has No** ( `{}` )**!**",
     "panel": "**{STR} X Download Panel**\n\n{}\n\n**{STR} Media:** ( `{}` )  **Caption:** ( `{}` )  **File:** ( `{}` )\n\n**{STR} Choose What To Download:**",
-    "expired": "This request has expired.",
+    "expired": "This Request Has Expired.",
     "cancel": "**{STR} The Download Request Was Cancelled!**",
     "working": "⏳ Working...",
 }
@@ -108,7 +108,7 @@ async def get_json(url):
             if resp.status == 404:
                 return None
             if resp.status != 200:
-                raise RuntimeError(f"Service answered HTTP {resp.status}")
+                raise RuntimeError(f"Service Answered HTTP {resp.status}")
             return await resp.json(content_type=None)
 
 
@@ -136,7 +136,7 @@ def ytdl_download(url, base, fmt, audio=False):
     for name in sorted(os.listdir(folder)):
         if name.startswith(prefix):
             return os.path.join(folder, name)
-    raise RuntimeError("Output file not found")
+    raise RuntimeError("Output File Not Found")
 
 
 def ytdl_info(url):
@@ -202,7 +202,7 @@ async def get_post(link):
         data = await get_json(f"https://api.fxtwitter.com/{match.group(1)}/status/{match.group(2)}")
         tweet = (data or {}).get("tweet")
         if not tweet:
-            raise ValueError("The post was not found, is private or was deleted")
+            raise ValueError("The Post Was Not Found, Is Private Or Was Deleted")
         post = normalize_x(tweet)
         post["link"] = f"https://x.com/{match.group(1)}/status/{match.group(2)}"
         if any(m["type"] == "video" for m in post["media"]):
@@ -220,7 +220,7 @@ async def get_post(link):
         post = normalize_fb(info, url)
         post["link"] = url
         return post
-    raise ValueError("The link is not an X / Twitter or Facebook post link")
+    raise ValueError("The Link Is Not An X / Twitter Or Facebook Post Link")
 
 
 def find_link(event, arg):

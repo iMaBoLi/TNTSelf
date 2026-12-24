@@ -9,7 +9,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMDots": {
             "Help": "To Play Dots And Boxes",
-            "Note": "Players take turns drawing lines. Closing the fourth side of a box scores it and gives another turn. Most boxes wins."
+            "Note": "Players Take Turns Drawing Lines. Closing The Fourth Side Of A Box Scores It And Gives Another Turn. Most Boxes Wins."
         }
     }
 }

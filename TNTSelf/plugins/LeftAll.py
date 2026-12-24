@@ -3,7 +3,7 @@ from pyrogram import enums
 
 __NAME__ = "Left"
 __INFO__ = {
-    "Help": "To Left From All Channels or Groups!",
+    "Help": "To Left From All Channels Or Groups!",
     "Commands": {
         "{CMD}LeftChs": {
             "Help": "To Left Channels"

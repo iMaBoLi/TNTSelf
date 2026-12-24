@@ -39,7 +39,7 @@ def main_menu(user_id):
         menu.extend([
             [Button.inline(SEPARATOR, data="BotEmpty:separator")],
             [
-                Button.inline("🟢 Self is Running", data="BotEmpty:active", color="green"),
+                Button.inline("🟢 Self Is Running", data="BotEmpty:active", color="green"),
                 Button.inline("🗑 Remove Self", data="UninstallSelf", color="red"),
             ],
         ])
@@ -61,4 +61,4 @@ def back_menu(user_id=None):
 
 @client.Callback(data=r"BotEmpty:(.*)", onlysubs=False)
 async def empty(event):
-    await event.answer("ℹ️ This button displays status information only.", show_alert=True)
+    await event.answer("ℹ️ This Button Displays Status Information Only.", show_alert=True)

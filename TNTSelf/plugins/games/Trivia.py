@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMTrivia": {
             "Help": "To Play Trivia Quiz",
-            "Note": "Before starting the host sets the category and target score. A question with four answers appears; a right answer scores a point, a wrong answer locks you out of that question. First to the target wins."
+            "Note": "Before Starting The Host Sets The Category And Target Score. A Question With Four Answers Appears; A Right Answer Scores A Point, A Wrong Answer Locks You Out Of That Question. First To The Target Wins."
         }
     }
 }

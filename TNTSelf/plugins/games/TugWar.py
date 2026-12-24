@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMTug": {
             "Help": "To Play Tug Of War",
-            "Note": "Before starting the host sets the rope length and how far each pull moves it. Both players tap Pull as fast as they can; drag the rope to your side to win."
+            "Note": "Before Starting The Host Sets The Rope Length And How Far Each Pull Moves It. Both Players Tap Pull As Fast As They Can; Drag The Rope To Your Side To Win."
         }
     }
 }

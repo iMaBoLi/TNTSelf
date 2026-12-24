@@ -98,15 +98,15 @@ TITLES = {"cpu": "🧠 CPU", "board": "🔌 Motherboard", "gpu": "🎮 Graphics"
           "ssd": "📀 Storage", "psu": "⚡ Power Supply", "cooler": "❄️ Cooler", "case": "🗄 Case"}
 
 LEARN = {
-    "cpu": "**CPU** runs every program. Check socket (must match the board), core count for rendering, single core speed and cache (X3D) for games. K / X models can be overclocked. F models have no integrated graphics.",
-    "board": "**Motherboard** connects everything. Socket must match the CPU, memory type (DDR4/DDR5) must match the RAM, and its size (mATX/ATX) must fit the case. Older boards may need a BIOS update for newer CPUs.",
-    "ram": "**RAM** holds running programs. Buy two matched sticks for dual channel. 16GB is enough for games, 32GB for editing. Enable XMP/EXPO in BIOS to get the rated speed.",
-    "gpu": "**Graphics card** matters most for gaming. Check VRAM, power draw, card length against the case and the power cables the PSU provides.",
-    "ssd": "**SSD** makes the system fast. NVMe plugs into the M.2 slot and is faster than SATA. Install the OS on it.",
-    "psu": "**Power supply** feeds every part. Choose about 30-40% above the estimated draw and prefer a known brand with 80+ rating.",
-    "cooler": "**Cooler** keeps the CPU from throttling. Match the socket and the CPU power. Check tower height against the case.",
-    "case": "**Case** must support the board size, GPU length, cooler height and have good airflow (mesh front).",
-    "assemble": "**Assembly steps**\n1. Unplug everything and touch bare metal to discharge static.\n2. On the board: install CPU (match the triangle, no force), RAM (slots 2 and 4) and M.2 SSD.\n3. Apply thermal paste and mount the cooler; connect CPU_FAN.\n4. Fit the I/O shield and standoffs in the case, then screw the board in.\n5. Install the PSU and connect 24-pin and CPU 8-pin.\n6. Seat the GPU in the top x16 slot and connect its power.\n7. Connect front panel, USB, audio and fans.\n8. First boot: connect the monitor to the GPU, update BIOS, enable XMP/EXPO, install the OS and drivers.",
+    "cpu": "**CPU** Runs Every Program. Check Socket (Must Match The Board), Core Count For Rendering, Single Core Speed And Cache (X3D) For Games. K / X Models Can Be Overclocked. F Models Have No Integrated Graphics.",
+    "board": "**Motherboard** Connects Everything. Socket Must Match The CPU, Memory Type (DDR4/DDR5) Must Match The RAM, And Its Size (MATX/ATX) Must Fit The Case. Older Boards May Need A BIOS Update For Newer CPUs.",
+    "ram": "**RAM** Holds Running Programs. Buy Two Matched Sticks For Dual Channel. 16GB Is Enough For Games, 32GB For Editing. Enable XMP/EXPO In BIOS To Get The Rated Speed.",
+    "gpu": "**Graphics Card** Matters Most For Gaming. Check VRAM, Power Draw, Card Length Against The Case And The Power Cables The PSU Provides.",
+    "ssd": "**SSD** Makes The System Fast. NVMe Plugs Into The M.2 Slot And Is Faster Than SATA. Install The OS On It.",
+    "psu": "**Power Supply** Feeds Every Part. Choose About 30-40% Above The Estimated Draw And Prefer A Known Brand With 80+ Rating.",
+    "cooler": "**Cooler** Keeps The CPU From Throttling. Match The Socket And The CPU Power. Check Tower Height Against The Case.",
+    "case": "**Case** Must Support The Board Size, GPU Length, Cooler Height And Have Good Airflow (Mesh Front).",
+    "assemble": "**Assembly Steps**\n1. Unplug Everything And Touch Bare Metal To Discharge Static.\n2. On The Board: Install CPU (Match The Triangle, No Force), RAM (Slots 2 And 4) And M.2 SSD.\n3. Apply Thermal Paste And Mount The Cooler; Connect CPU_FAN.\n4. Fit The I/O Shield And Standoffs In The Case, Then Screw The Board In.\n5. Install The PSU And Connect 24-pin And CPU 8-pin.\n6. Seat The GPU In The Top X16 Slot And Connect Its Power.\n7. Connect Front Panel, USB, Audio And Fans.\n8. First Boot: Connect The Monitor To The GPU, Update BIOS, Enable XMP/EXPO, Install The OS And Drivers.",
 }
 
 AUTO = {
@@ -186,11 +186,11 @@ def problems(build):
 
 def summary(build):
     lines = [f"{TITLES[c]}: `{build.get(c, '-')}`" for c in ORDER]
-    lines += ["", f"⚡ Estimated draw: `{watts(build)}W` · Recommended PSU: `{recommended_psu(build)}W+`"]
+    lines += ["", f"⚡ Estimated Draw: `{watts(build)}W` · Recommended PSU: `{recommended_psu(build)}W+`"]
     errors, warnings = problems(build)
     lines += [f"❌ {e}" for e in errors] + [f"⚠️ {w}" for w in warnings]
     if not errors and len(build) == len(ORDER):
-        lines.append("✅ The parts are compatible. Confirm GPU length and cooler height for your case.")
+        lines.append("✅ The Parts Are Compatible. Confirm GPU Length And Cooler Height For Your Case.")
     return "\n".join(lines)
 
 
@@ -224,22 +224,22 @@ def describe(category, name):
     data = CATALOG[category][name]
     lines = [f"**{TITLES[category]} — {name}**", ""]
     if category == "cpu":
-        lines += [f"Socket: `{data[0]}`", f"Base power: `{data[1]}W` · Peak: `{data[2]}W`",
-                  f"Integrated graphics: `{'Yes' if data[3] else 'No'}`"]
+        lines += [f"Socket: `{data[0]}`", f"Base Power: `{data[1]}W` · Peak: `{data[2]}W`",
+                  f"Integrated Graphics: `{'Yes' if data[3] else 'No'}`"]
     elif category == "board":
         lines += [f"Socket: `{data[0]}`", f"Memory: `{data[1]}`", f"Size: `{data[2]}`", data[4]]
     elif category == "ram":
         lines += [f"Type: `{data[0]}`", f"Capacity: `{data[1]}GB`"]
     elif category == "gpu":
-        lines += [f"Board power: `{data[0]}W`", f"VRAM: `{data[1]}GB`"]
+        lines += [f"Board Power: `{data[0]}W`", f"VRAM: `{data[1]}GB`"]
     elif category == "ssd":
         lines += [f"Interface: `{data[0]}`", f"Capacity: `{data[1]}GB`"]
     elif category == "psu":
         lines += [f"Output: `{data}W`"]
     elif category == "cooler":
-        lines += [f"Cooling capacity: about `{data[0]}W`", f"Sockets: `{', '.join(data[1])}`"]
+        lines += [f"Cooling Capacity: About `{data[0]}W`", f"Sockets: `{', '.join(data[1])}`"]
     else:
-        lines += [f"Board sizes: `{', '.join(data[0])}`"]
+        lines += [f"Board Sizes: `{', '.join(data[0])}`"]
     lines += ["", LEARN[category]]
     return "\n".join(lines)
 
@@ -371,7 +371,7 @@ async def pcbuildcallback(event):
         SESSIONS.pop(bid, None)
         return await event.edit("**The PC Builder Is Closed.**")
     if bid not in SESSIONS:
-        return await event.answer("This builder expired. Send the command again.", alert=True)
+        return await event.answer("This Builder Expired. Send The Command Again.", alert=True)
     build = SESSIONS[bid]
     if action == "set":
         category = ORDER[int(cat)]

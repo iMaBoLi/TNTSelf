@@ -25,18 +25,18 @@ from TNTSelf.compat import Button
 
 __NAME__ = "Help3"
 __INFO__ = {
-    "Help": "Turn a task into a ready command with playbooks and a context-aware composer.",
+    "Help": "Turn A Task Into A Ready Command With Playbooks And A Context-aware Composer.",
     "Commands": {
-        "{CMD}Help3": {"Help": "Open the workbench; reply to a message to use it as context."},
-        "{CMD}Help3 <query>": {"Help": "Find commands and open their cards.",
-                               "Input": {"<query>": "Words from a command name or its purpose"}},
+        "{CMD}Help3": {"Help": "Open The Workbench; Reply To A Message To Use It As Context."},
+        "{CMD}Help3 <query>": {"Help": "Find Commands And Open Their Cards.",
+                               "Input": {"<query>": "Words From A Command Name Or Its Purpose"}},
         "{CMD}Help3 make <command> [values]": {
-            "Help": "Build a command, filling placeholders in order from the values you give.",
-            "Input": {"<command>": "Command name", "[values]": "Optional placeholder values in order"},
+            "Help": "Build A Command, Filling Placeholders In Order From The Values You Give.",
+            "Input": {"<command>": "Command Name", "[values]": "Optional Placeholder Values In Order"},
         },
-        "{CMD}Help3 play <name>": {"Help": "Open a guided playbook by name or id.",
-                                   "Input": {"<name>": "Playbook id, or leave empty to list them"}},
-        "{CMD}Help3 progress": {"Help": "Show your playbook progress and the next step."},
+        "{CMD}Help3 play <name>": {"Help": "Open A Guided Playbook By Name Or Id.",
+                                   "Input": {"<name>": "Playbook Id, Or Leave Empty To List Them"}},
+        "{CMD}Help3 progress": {"Help": "Show Your Playbook Progress And The Next Step."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -600,16 +600,16 @@ def view_home(app, o):
     percent = round(done_steps / total_steps * 100) if total_steps else 0
     lines = [
         "**HELP 3 · WORKBENCH**",
-        "From reading docs to sending the right command.",
+        "From Reading Docs To Sending The Right Command.",
         "",
         f"Commands: **{len(items)}** · Plugins: **{len(plugins)}**",
         f"Context: {_ctx_line(ctx)}",
-        f"Playbooks: **{touched}/{len(PLAYBOOKS)}** started · **{done_steps}/{total_steps}** steps",
+        f"Playbooks: **{touched}/{len(PLAYBOOKS)}** Started · **{done_steps}/{total_steps}** Steps",
         f"{_bar(done_steps, total_steps)}  {percent}%",
     ]
     if ctx.get("kind") not in (None, "", "none"):
-        lines.append(f"Reply context captured; open a command and tap Compose to pre-fill it.")
-    lines += ["", f"Build by hand: `{client.CMD}Help3 make <command> <values>`"]
+        lines.append(f"Reply Context Captured; Open A Command And Tap Compose To Pre-fill It.")
+    lines += ["", f"Build By Hand: `{client.CMD}Help3 Make <command> <values>`"]
     rows = [
         [_btn(o, f"🎬 Playbooks ({len(PLAYBOOKS)})", "pbs", style="success"),
          _btn(o, "🧭 Progress", "prg")],
@@ -622,11 +622,11 @@ def view_home(app, o):
         if len(recent) >= 3:
             break
     if recent:
-        lines += ["", "**Recent commands**"]
+        lines += ["", "**Recent Commands**"]
         for index in recent:
             lines.append(f"• `{items[index]['syntax'].replace('{CMD}', client.CMD)}`")
         rows += _grid([_btn(o, f"↺ {items[i]['name']}", "cmd", i) for i in recent])
-    rows.append([Button.switch_inline("🔎 Find a command", query="H3F ", same_peer=True)])
+    rows.append([Button.switch_inline("🔎 Find A Command", query="H3F ", same_peer=True)])
     rows.append([_btn(o, "⟳ Refresh", "home"), _btn(o, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
 
@@ -651,7 +651,7 @@ def view_list(app, o, token, page=0):
         lines.append("")
         buttons.append(_btn(o, f"{number}. {item['name']}", "cmd", index))
     if not chunk:
-        lines.append("Nothing matched. Try other words or ask `.Help2`.")
+        lines.append("Nothing Matched. Try Other Words Or Ask `.Help2`.")
     rows = _grid(buttons)
     nav = []
     if page > 0:
@@ -675,7 +675,7 @@ def _cmd_text(index):
         item["help"],
         f"Plugin: **{item['plugin']}**",
         "",
-        "**Syntax** (tap to copy)",
+        "**Syntax** (Tap To Copy)",
         f"`{syntax}`",
     ]
     if item["tokens"]:
@@ -687,9 +687,9 @@ def _cmd_text(index):
             lines.append(f"• `{token}` ({required})" + (f" — {meaning}" if meaning else ""))
     needs = details.get("Reply")
     if needs:
-        lines += ["", "↩️ **Reply to:** " + " or ".join(map(str, needs))]
+        lines += ["", "↩️ **Reply To:** " + " or ".join(map(str, needs))]
     if details.get("Getid"):
-        lines.append("👤 Can target a user by reply, ID or username.")
+        lines.append("👤 Can Target A User By Reply, ID Or Username.")
     if details.get("Note"):
         lines.append(f"📌 {details['Note']}")
     if details.get("Vars"):
@@ -702,7 +702,7 @@ def _cmd_text(index):
                 if other["plugin"] == item["plugin"] and other["syntax"] != item["syntax"]]
     siblings = list(dict.fromkeys(siblings))[:6]
     if siblings:
-        lines += ["", "**Goes with:** " + ", ".join(f"`{name}`" for name in siblings)]
+        lines += ["", "**Goes With:** " + ", ".join(f"`{name}`" for name in siblings)]
     return "\n".join(lines)[:3900]
 
 
@@ -736,17 +736,17 @@ def view_composer(app, o, token):
         f"**COMPOSER · `{client.CMD}{item['name']}`**",
         item["help"][:160],
         "",
-        "**Command** (tap to copy)",
+        "**Command** (Tap To Copy)",
         f"`{composed}`",
         "",
     ]
     if missing:
-        lines.append("⚠️ Still needed: " + ", ".join(f"`{token}`" for token in missing))
+        lines.append("⚠️ Still Needed: " + ", ".join(f"`{token}`" for token in missing))
     else:
-        lines.append("✅ Complete. Tap the command above to copy it, then send it.")
+        lines.append("✅ Complete. Tap The Command Above To Copy It, Then Send It.")
     lines.append(f"Context: {_ctx_line(ctx)}")
     if item["tokens"]:
-        lines += ["", "**Fill values** — tap a placeholder to cycle the available values."]
+        lines += ["", "**Fill Values** — Tap A Placeholder To Cycle The Available Values."]
         for tok in item["tokens"]:
             current = values.get(tok)
             meaning = _meaning(item, tok)
@@ -771,7 +771,7 @@ def view_composer(app, o, token):
 
 
 def view_playbooks(app, o):
-    lines = ["**PLAYBOOKS**", "Guided multi-step tasks built from the commands installed right now.", ""]
+    lines = ["**PLAYBOOKS**", "Guided Multi-step Tasks Built From The Commands Installed Right Now.", ""]
     buttons = []
     for pb_id, playbook in PLAYBOOKS.items():
         steps, done = _playbook_known(app, pb_id)
@@ -799,13 +799,13 @@ def view_playbook(app, o, pb_id):
         f"**{playbook['title']}**",
         playbook["summary"],
         "",
-        f"{_bar(len(done_set), len(steps))}  {len(done_set)}/{len(steps)} steps done",
+        f"{_bar(len(done_set), len(steps))}  {len(done_set)}/{len(steps)} Steps Done",
         "",
     ]
     if next_step:
         lines.append(f"**Next:** {next_step['title']}")
     else:
-        lines.append("✅ **All steps are complete.**")
+        lines.append("✅ **All Steps Are Complete.**")
     lines.append("")
     for number, step in enumerate(steps, 1):
         mark = "✅" if step["slug"] in done_set else "⬜"
@@ -813,7 +813,7 @@ def view_playbook(app, o, pb_id):
         lines.append(f"   {step['instruction']}")
         lines.append(f"   `{step['example']}`")
         lines.append("")
-    lines.append("Tap a command in step details to open it and compose the arguments.")
+    lines.append("Tap A Command In Step Details To Open It And Compose The Arguments.")
     rows = []
     if next_step:
         slug = next_step["slug"]
@@ -833,7 +833,7 @@ def view_playbook(app, o, pb_id):
 
 
 def view_progress(app, o):
-    lines = ["**PROGRESS**", "Where you are in every playbook.", ""]
+    lines = ["**PROGRESS**", "Where You Are In Every Playbook.", ""]
     buttons = []
     for pb_id, playbook in PLAYBOOKS.items():
         steps, done = _playbook_known(app, pb_id)
@@ -940,11 +940,11 @@ async def help3_callback(event):
     action = str(event.data_match.group(2))
     args = [part for part in str(event.data_match.group(3)).split(":") if part]
     if action == "close":
-        return await event.edit(f"Workbench closed. Send {client.CMD}Help3 to reopen it.")
+        return await event.edit(f"**֍ Workbench Closed. Send {client.CMD}Help3 To Reopen It.**")
     try:
         text, rows, toast = _route(event.user, owner, action, args)
     except (IndexError, ValueError, KeyError, TypeError):
-        return await event.answer("This button is out of date. Open Help3 again.", alert=True)
+        return await event.answer("This Button Is Out Of Date. Open Help3 Again.", alert=True)
     if toast:
         await event.answer(toast)
     await event.edit(text, buttons=rows)
@@ -992,7 +992,7 @@ async def help3_search_inline(event):
             syntax, text=_cmd_text(index), buttons=buttons, description=item["help"][:90]))
     if not results:
         text, rows = view_home(app, owner) if not query else (
-            f"**No command matches**\n\n`{query[:120]}`\n\nTry fewer words, or ask `{client.CMD}Help2` in a sentence.",
+            f"**No Command Matches**\n\n`{query[:120]}`\n\nTry fewer words, or ask `{client.CMD}Help2` In A Sentence.",
             _foot(owner, [_btn(owner, "🎬 Playbooks", "pbs")]),
         )
         results.append(event.builder.article("Help 3", text=text, buttons=rows))
@@ -1030,14 +1030,14 @@ def _make_reply(app, rest, ctx):
         f"**{client.CMD}{item['name']}**",
         item["help"],
         "",
-        "**Ready command** (tap to copy)",
+        "**Ready Command** (Tap To Copy)",
         f"`{composed}`",
     ]
     if missing:
-        lines += ["", "⚠️ Still needed: " + ", ".join(f"`{token}`" for token in missing)]
-        lines.append(f"Add them in order: `{client.CMD}Help3 make {item['name']} <values>`")
+        lines += ["", "⚠️ Still Needed: " + ", ".join(f"`{token}`" for token in missing)]
+        lines.append(f"Add Them In Order: `{client.CMD}Help3 Make {item['name']} <values>`")
     else:
-        lines += ["", "Everything is filled. Send it when ready."]
+        lines += ["", "Everything Is Filled. Send It When Ready."]
     if item["tokens"]:
         meanings = [f"`{token}`" + (f" — {_meaning(item, token)}" if _meaning(item, token) else "")
                     for token in item["tokens"]]
@@ -1063,7 +1063,7 @@ async def _open_inline(app, event, query):
     try:
         result = await app.inline_query(client.bot.me.username, query)
         if not result:
-            return await event.edit("The helper bot returned no result.")
+            return await event.edit("**֍ The Helper Bot Returned No Result.**")
         if event.is_reply:
             await result[0].click(event.chat_id, reply_to=event.reply_message.id)
         else:
@@ -1089,7 +1089,7 @@ async def help3(event):
             pb_id = _match_playbook(rest)
             if not pb_id:
                 listing = ", ".join(f"`{pb}`" for pb in PLAYBOOKS)
-                return await event.edit(f"Unknown playbook. Try one of: {listing}")
+                return await event.edit(f"**֍ Unknown Playbook. Try One Of: {listing}**")
             playbook = PLAYBOOKS[pb_id]
             return await _open_inline(app, event, f"H3:playbook:{pb_id}")
         if word in ("playbooks", "tours"):
@@ -1099,8 +1099,8 @@ async def help3(event):
         matches = _search(query)
         if not matches:
             return await event.edit(
-                f"Nothing matches `{query[:100]}`.\nTry `{client.CMD}Help3` to browse playbooks "
-                f"or `{client.CMD}Help2 {query[:80]}` to ask in a sentence.")
+                f"**֍ Nothing Matches `{query[:100]}`.**\nTry `{client.CMD}Help3` To Browse Playbooks "
+                f"Or `{client.CMD}Help2 {query[:80]}` To Ask In A Sentence.")
         token = _remember_query(f"Matches for: {query[:60]}", matches)
         return await _open_inline(app, event, f"H3:list:{token}")
     return await _open_inline(app, event, "H3:home")

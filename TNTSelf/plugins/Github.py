@@ -5,7 +5,7 @@ from TNTSelf import client
 from TNTSelf.compat import Button
 
 __NAME__="Github"
-__INFO__={"Help":"Search GitHub repositories, inspect repositories/users and download source archives.","Commands":{"{CMD}GitSearch <Query>":{"Help":"Search repositories."},"{CMD}GitRepo <Owner/Repo>":{"Help":"Show repository details."},"{CMD}GitUser <Username>":{"Help":"Show GitHub user profile."},"{CMD}GitDown <Owner/Repo or Link>":{"Help":"Choose a branch from buttons and get its ZIP with full repository info."},"{CMD}GitDown <Owner/Repo> <Branch>":{"Help":"Download the ZIP of one branch directly."}}}
+__INFO__={"Help":"Search GitHub Repositories, Inspect Repositories/Users And Download Source Archives.","Commands":{"{CMD}GitSearch <Query>":{"Help":"Search Repositories."},"{CMD}GitRepo <Owner/Repo>":{"Help":"Show Repository Details."},"{CMD}GitUser <Username>":{"Help":"Show GitHub User Profile."},"{CMD}GitDown <Owner/Repo or Link>":{"Help":"Choose A Branch From Buttons And Get Its ZIP With Full Repository Info."},"{CMD}GitDown <Owner/Repo> <Branch>":{"Help":"Download The ZIP Of One Branch Directly."}}}
 client.HELP.update({__NAME__:__INFO__})
 API="https://api.github.com"
 HEAD={"Accept":"application/vnd.github+json","User-Agent":"TNTSelf"}
@@ -24,14 +24,14 @@ def _repo(text):
 async def gitrepo(event):
     await event.edit(client.STRINGS["wait"])
     owner,repo=_repo(event.pattern_match.group(1))
-    if not owner:return await event.edit("Usage: GitRepo owner/repository")
+    if not owner:return await event.edit("**֍ Usage: GitRepo Owner/Repository**")
     try:
         d=await _get(f"{API}/repos/{owner}/{repo}")
-        if not d:return await event.edit("Repository not found or it is private.")
+        if not d:return await event.edit("**֍ Repository Not Found Or It Is Private.**")
         text=(f"📦 **{d['full_name']}**\n\n⭐ Stars: **{d['stargazers_count']:,}** · 🍴 Forks: **{d['forks_count']:,}**\n"
               f"👁 Watchers: **{d['watchers_count']:,}** · 🐛 Issues: **{d['open_issues_count']:,}**\n"
               f"🌿 Branch: `{d['default_branch']}` · 💻 {d.get('language') or 'Unknown'}\n"
-              f"🗓 Updated: `{d['updated_at'][:10]}`\n\n{(d.get('description') or 'No description')[:700]}\n\n[Open repository]({d['html_url']})")
+              f"🗓 Updated: `{d['updated_at'][:10]}`\n\n{(d.get('description') or 'No Description')[:700]}\n\n[Open Repository]({d['html_url']})")
         await event.edit(text,link_preview=False)
     except Exception as e: await event.edit("GitHub API: "+str(e)[:180])
 
@@ -41,10 +41,10 @@ async def gituser(event):
     name=event.pattern_match.group(1).strip().lstrip("@").split("/")[-1]
     try:
         d=await _get(f"{API}/users/{name}")
-        if not d:return await event.edit("User not found.")
+        if not d:return await event.edit("**֍ User Not Found.**")
         text=(f"👤 **{d['login']}** · {d.get('name') or '—'}\n\n🆔 `{d['id']}` · 👥 Followers: **{d['followers']:,}**\n"
               f"Following: **{d['following']:,}** · Repositories: **{d['public_repos']:,}** · Gists: **{d['public_gists']:,}**\n"
-              f"🏢 {d.get('company') or '—'} · 📍 {d.get('location') or '—'}\n\n{(d.get('bio') or 'No bio')[:500]}\n\n[GitHub profile]({d['html_url']})")
+              f"🏢 {d.get('company') or '—'} · 📍 {d.get('location') or '—'}\n\n{(d.get('bio') or 'No Bio')[:500]}\n\n[GitHub Profile]({d['html_url']})")
         if d.get("avatar_url"):
             path=event.client.PATH+f"github-{name}.png"
             async with aiohttp.ClientSession() as s:
@@ -65,12 +65,12 @@ async def gitsearch(event):
     try:
         d=await _get(f"{API}/search/repositories?q={quote(q)}&sort=stars&order=desc&per_page=8")
         items=d.get("items",[]) if d else []
-        if not items:return await event.edit("No repositories found for this search.")
+        if not items:return await event.edit("**֍ No Repositories Found For This Search.**")
         lines=[f"🔎 **GitHub · {q}**",""]
         for i,x in enumerate(items,1):
             lines += [f"{i}. [{x['full_name']}]({x['html_url']}) · ⭐ {x['stargazers_count']:,}",(x.get("description") or "No description")[:150]]
         await event.edit("\n".join(lines),link_preview=False)
-    except Exception as e: await event.edit("Search failed: "+str(e)[:160])
+    except Exception as e: await event.edit("Search Failed: "+str(e)[:160])
 
 # ------------------------------------------------------------------ branch download
 PAGE = 8
@@ -118,10 +118,10 @@ async def _caption(info, branch, size, count):
     state = [n for n, on in (("Fork", info.get("fork")), ("Archived", info.get("archived"))) if on]
     lines = [
         f"📦 `{full}`" + (f" ({', '.join(state)})" if state else ""),
-        _clean(info.get("description"), 180) or "No description",
+        _clean(info.get("description"), 180) or "No Description",
         "",
         f"👤 Owner: `{info['owner']['login']}`",
-        f"🌿 Branch: `{_clean(branch, 60)}` (default: `{_clean(info['default_branch'], 40)}`, total: {count})",
+        f"🌿 Branch: `{_clean(branch, 60)}` (default: `{_clean(info['default_branch'], 40)}`, Total: {count})",
         f"⭐ {info['stargazers_count']:,} · 🍴 {info['forks_count']:,} · 👁 {info.get('subscribers_count', 0):,} · 🐛 {info['open_issues_count']:,}",
         f"💻 {language}",
         f"📄 License: {_clean(license_name, 50)}",
@@ -137,7 +137,7 @@ async def _caption(info, branch, size, count):
         message = (data.get("message") or "").splitlines()
         lines += ["", f"🔨 Last Commit: `{commit['sha'][:8]}` ({data['author']['date'][:10]})",
                   f"✍️ {_clean(data['author']['name'], 40)}: {_clean(message[0] if message else '', 90)}"]
-    lines += ["", f"[Open on GitHub]({info['html_url']})"]
+    lines += ["", f"[Open On GitHub]({info['html_url']})"]
     return "\n".join(lines)
 
 
@@ -193,7 +193,7 @@ def _panel(owner, token, page=0):
     rows.append([button(client.STRINGS["inline"]["Close"], "close")])
     count = f"{len(names)}+" if data["more"] else len(names)
     text = (f"📦 **GitHub Download**\n\n`{info['full_name']}`\n⭐ {info['stargazers_count']:,} · "
-            f"🌿 Branches: {count}\n\n**Select a branch:**")
+            f"🌿 Branches: {count}\n\n**Select A Branch:**")
     return text, rows
 
 
@@ -203,17 +203,17 @@ async def gitdown(event):
     parts = event.pattern_match.group(1).split()
     owner, repo = _repo(parts[0])
     if not owner:
-        return await event.edit("Usage: GitDown owner/repository [branch]")
+        return await event.edit("**֍ Usage: GitDown Owner/Repository [Branch]**")
     tree = re.search(r"/tree/([^?#]+)", parts[0])
     branch = parts[1] if len(parts) > 1 else (tree.group(1).rstrip("/") if tree else None)
     reply_to = event.reply_message.id if event.is_reply else None
     try:
         info = await _get(f"{API}/repos/{owner}/{repo}")
         if not info:
-            return await event.edit("Repository not found or it is private.")
+            return await event.edit("**֍ Repository Not Found Or It Is Private.**")
         names, more = await _branches(info["full_name"])
         if not names:
-            return await event.edit("This repository has no branches.")
+            return await event.edit("**֍ This Repository Has No Branches.**")
         if branch or len(names) == 1:
             count = f"{len(names)}+" if more else len(names)
             error = await _send_zip(event.client, event, event.chat_id, info, branch or names[0], count, reply_to)
@@ -249,15 +249,15 @@ async def gitcallback(event):
     value = int(event.data_match.group(4))
     if action == "close":
         SESSIONS.pop(token, None)
-        return await event.edit("GitHub panel closed.")
+        return await event.edit("**֍ GitHub Panel Closed.**")
     data = SESSIONS.get(token)
     if not data or data["user"] != owner:
-        return await event.edit("This panel expired. Send GitDown again.")
+        return await event.edit("**֍ This Panel Expired. Send GitDown Again.**")
     if action == "page":
         text, rows = _panel(owner, token, value)
         return await event.edit(text=text, buttons=rows)
     if data.get("busy"):
-        return await event.answer("A download is already running.", show_alert=True)
+        return await event.answer("A Download Is Already Running.", show_alert=True)
     data["busy"] = True
     try:
         branch = data["branches"][value]

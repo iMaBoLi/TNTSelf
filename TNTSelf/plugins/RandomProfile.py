@@ -14,11 +14,11 @@ __INFO__ = {
     "Commands": {
         "{CMD}RandProfile": {
             "Help": "To Pick A Random Photo From Your Profile Photos And Make It The Main Photo",
-            "Note": "The photo is moved to the front without uploading a copy. You need at least 2 profile photos."
+            "Note": "The Photo Is Moved To The Front Without Uploading A Copy. You Need At Least 2 Profile Photos."
         },
         "{CMD}RandProfileMode <On-Off>": {
             "Help": "To Turn On-Off Changing The Main Profile Photo Randomly On A Schedule",
-            "Note": "Also available in the Panel under Profile as Random profile."
+            "Note": "Also Available In The Panel Under Profile As Random Profile."
         },
         "{CMD}RandProfileEvery <Minutes>": {
             "Help": "To Set How Often The Scheduled Random Profile Changes",

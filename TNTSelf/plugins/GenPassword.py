@@ -2,7 +2,7 @@ import secrets, string
 from TNTSelf import client
 
 __NAME__="Password"
-__INFO__={"Help":"Generate strong passwords with configurable length, count and character sets.","Commands":{"{CMD}GenPass [Count] [Length] [Options]":{"Help":"Options: no-symbols, no-ambiguous. Count 1-10, length 8-128."}}}
+__INFO__={"Help":"Generate Strong Passwords With Configurable Length, Count And Character Sets.","Commands":{"{CMD}GenPass [Count] [Length] [Options]":{"Help":"Options: No-symbols, No-ambiguous. Count 1-10, Length 8-128."}}}
 client.HELP.update({__NAME__:__INFO__})
 
 @client.Command(command=r"GenPass(?:\s+(\d{1,2}))?(?:\s+(\d{1,3}))?(?:\s+(.*))?")

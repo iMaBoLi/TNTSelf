@@ -13,7 +13,7 @@ __INFO__ = {
             "Input": {
                 "<Text>": "Text For Add"
             },
-            "Note": "Use ( / ) To Split First And Last Name. Variables like TIME, DATE, TIME12, GDATE, HEART and RANDOM{a,b} are replaced on every update. Maximum 50 items."
+            "Note": "Use ( / ) To Split First And Last Name. Variables Like TIME, DATE, TIME12, GDATE, HEART And RANDOM{a,b} Are Replaced On Every Update. Maximum 50 Items."
         },
         "{CMD}DelName <Text-Number>": {
             "Help": "To Delete Name By Its Text Or Its Number In The List",
@@ -29,7 +29,7 @@ __INFO__ = {
         },
         "{CMD}NameNext": {
             "Help": "To Apply The Next Name Right Now",
-            "Note": "More controls (interval, order, quiet hours, restore): see the Manage Time plugin."
+            "Note": "More Controls (Interval, Order, Quiet Hours, Restore): See The Manage Time Plugin."
         }
     }
 }
@@ -40,7 +40,7 @@ STRINGS = {
     "newnot": "**{STR} The Name** ( `{}` ) **Already In Name List!**",
     "newadd": "**{STR} The Name** ( `{}` ) **Added To Name List!**",
     "full": "**{STR} The Name List Is Full!**",
-    "long": "**{STR} The Name Is Too Long!** Each part may have at most 64 characters.",
+    "long": "**{STR} The Name Is Too Long!** Each Part May Have At Most 64 Characters.",
     "delnot": "**{STR} The Name** ( `{}` ) **Not In Name List!**",
     "del": "**{STR} The Name** ( `{}` ) **Deleted From Name List!**",
     "empty": "**{STR} The Name List Is Empty!**",

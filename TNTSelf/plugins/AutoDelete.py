@@ -11,7 +11,7 @@ __INFO__ = {
         "{CMD}SetDeleteSleep <Time>": {
             "Help": "To Set Auto Delete Sleep",
             "Input": {
-                "<Time>": "Time For Set (1-120)mins"
+                "<Time>": "Time For Set (1-120)Mins"
             }
         }
     }

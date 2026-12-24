@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMPig": {
             "Help": "To Play Pig Dice",
-            "Note": "Before starting the host sets the goal score, the dice sides and who goes first. Roll to add to your turn total. Rolling a 1 loses the turn total. Hold to bank it. First to the goal wins."
+            "Note": "Before Starting The Host Sets The Goal Score, The Dice Sides And Who Goes First. Roll To Add To Your Turn Total. Rolling A 1 Loses The Turn Total. Hold To Bank It. First To The Goal Wins."
         }
     }
 }
@@ -104,7 +104,7 @@ async def rollpig(event):
     if roll == 1:
         game["turn_total"] = 0
         game["turn"] = other(game, event.sender_id)
-        await event.answer("🐷 Rolled 1! Turn lost.")
+        await event.answer("🐷 Rolled 1! Turn Lost.")
     else:
         game["turn_total"] += roll
     STORE.save(games)

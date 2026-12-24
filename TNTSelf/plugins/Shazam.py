@@ -10,17 +10,17 @@ from TNTSelf import tl as types
 
 __NAME__ = "Shazam"
 __INFO__ = {
-    "Help": "Recognize music from audio / video / voice / links with NO login or key, then get lyrics, similar tracks, download and charts.",
+    "Help": "Recognize Music From Audio / Video / Voice / Links With NO Login Or Key, Then Get Lyrics, Similar Tracks, Download And Charts.",
     "Commands": {
-        "{CMD}SShazam": {"Help": "Recognize the replied Music / Video / Voice.", "Reply": ["Music", "Video", "Voice"]},
-        "{CMD}ShazamLink <Link>": {"Help": "Recognize a song from any media link (YouTube, Instagram, SoundCloud, ...)."},
-        "{CMD}ShazamLyrics [Artist - Title]": {"Help": "Lyrics of the replied audio, or of the entered song."},
-        "{CMD}ShazamSimilar": {"Help": "Recognize the replied audio and list similar tracks.", "Reply": ["Music", "Video", "Voice"]},
-        "{CMD}ShazamDown [Artist - Title]": {"Help": "Recognize the replied audio (or take text) and send the full MP3 song.", "Reply": ["Music", "Video", "Voice"]},
-        "{CMD}ShazamSearch <Text>": {"Help": "Search songs by name / artist."},
-        "{CMD}ShazamTop [CountryCode] [Count]": {"Help": "Shazam top chart of a country (e.g. US, IR, TR) or the world."},
-        "{CMD}ShazamGenre <Genre> [Count]": {"Help": "World top chart of a genre (pop, rock, dance, hip-hop-rap, ...)."},
-        "{CMD}ShazamHistory": {"Help": "Your last recognized songs."},
+        "{CMD}SShazam": {"Help": "Recognize The Replied Music / Video / Voice.", "Reply": ["Music", "Video", "Voice"]},
+        "{CMD}ShazamLink <Link>": {"Help": "Recognize A Song From Any Media Link (YouTube, Instagram, SoundCloud, ...)."},
+        "{CMD}ShazamLyrics [Artist - Title]": {"Help": "Lyrics Of The Replied Audio, Or Of The Entered Song."},
+        "{CMD}ShazamSimilar": {"Help": "Recognize The Replied Audio And List Similar Tracks.", "Reply": ["Music", "Video", "Voice"]},
+        "{CMD}ShazamDown [Artist - Title]": {"Help": "Recognize The Replied Audio (Or Take Text) And Send The Full MP3 Song.", "Reply": ["Music", "Video", "Voice"]},
+        "{CMD}ShazamSearch <Text>": {"Help": "Search Songs By Name / Artist."},
+        "{CMD}ShazamTop [CountryCode] [Count]": {"Help": "Shazam Top Chart Of A Country (e.g. US, IR, TR) Or The World."},
+        "{CMD}ShazamGenre <Genre> [Count]": {"Help": "World Top Chart Of A Genre (Pop, Rock, Dance, Hip-hop-rap, ...)."},
+        "{CMD}ShazamHistory": {"Help": "Your Last Recognized Songs."},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -168,9 +168,9 @@ def _remember(event, track):
 async def _media_from_reply(event):
     reply = event.reply_message
     if not reply or not reply.file:
-        raise ValueError("**⚠️ Reply to a Music / Video / Voice message.**")
+        raise ValueError("**⚠️ Reply To A Music / Video / Voice Message.**")
     if reply.file.size and reply.file.size > min(client.MAX_SIZE, 200 * 1024 * 1024):
-        raise ValueError("**⚠️ The file is too large for recognition (max 200MB).**")
+        raise ValueError("**⚠️ The File Is Too Large For Recognition (Max 200MB).**")
     callback = event.progress(download=True)
     return await reply.download_media(_folder(event), progress_callback=callback)
 
@@ -197,7 +197,7 @@ async def _download_link(event, url):
     for n in os.listdir(folder):
         if n.startswith(base):
             return folder + n
-    raise ValueError("**⚠️ Could not download audio from the link.**")
+    raise ValueError("**⚠️ Could Not Download Audio From The Link.**")
 
 
 async def _send_card(event, track, reply_to=None):
@@ -222,7 +222,7 @@ async def guard(event, coro):
         client.LOGS.exception("Shazam failed")
         frames = traceback.extract_tb(e.__traceback__)
         where = f"{os.path.basename(frames[-1].filename)}:{frames[-1].lineno} in {frames[-1].name}" if frames else "unknown"
-        await event.edit(f"**❌ Shazam error:**\n`{type(e).__name__}: {_clean(e)[-300:]}`\n\n**Where:** `{where}`")
+        await event.edit(f"**❌ Shazam Error:**\n`{type(e).__name__}: {_clean(e)[-300:]}`\n\n**Where:** `{where}`")
 
 
 def _start(event, coro):
@@ -233,7 +233,7 @@ def _start(event, coro):
 async def do_shazam(event):
     track = await _track_from_reply(event)
     if not track:
-        return await event.edit("**⚠️ The song was not recognized.** Try a clearer / longer part (10+ seconds).")
+        return await event.edit("**⚠️ The Song Was Not Recognized.** Try A Clearer / Longer Part (10+ Seconds).")
     _remember(event, track)
     await _send_card(event, track, event.reply_message.id)
     await event.delete()
@@ -252,7 +252,7 @@ async def do_link(event, url):
     finally:
         _rm(path)
     if not track:
-        return await event.edit("**⚠️ The song was not recognized from this link.**")
+        return await event.edit("**⚠️ The Song Was Not Recognized From This Link.**")
     _remember(event, track)
     await _send_card(event, track)
     await event.delete()
@@ -263,7 +263,7 @@ async def shazamlink(event):
     await event.edit(client.STRINGS["wait"])
     m = LINK_RE.search(event.pattern_match.group(1))
     if not m:
-        return await event.edit("**⚠️ Invalid link.**")
+        return await event.edit("**⚠️ Invalid Link.**")
     _start(event, do_link(event, m.group(0)))
 
 
@@ -296,11 +296,11 @@ async def do_lyrics(event, query):
     else:
         track = await _track_from_reply(event)
         if not track:
-            return await event.edit("**⚠️ The song was not recognized.**")
+            return await event.edit("**⚠️ The Song Was Not Recognized.**")
         _remember(event, track)
         title, artist, text = await lyrics_for(track=track)
     if not text:
-        return await event.edit("**⚠️ Lyrics not found.**")
+        return await event.edit("**⚠️ Lyrics Not Found.**")
     head = f"**📝 {title}** — {artist}\n\n"
     text = text.strip()
     size = 3900 - len(head)
@@ -314,7 +314,7 @@ async def shazamlyrics(event):
     await event.edit(client.STRINGS["wait"])
     query = (event.pattern_match.group(1) or "").strip()
     if not query and not event.reply_message:
-        return await event.edit("**⚠️ Reply to a song or enter** `Artist - Title`")
+        return await event.edit("**⚠️ Reply To A Song Or Enter** `Artist - Title`")
     _start(event, do_lyrics(event, query))
 
 
@@ -322,7 +322,7 @@ async def shazamlyrics(event):
 async def do_similar(event):
     track = await _track_from_reply(event)
     if not track:
-        return await event.edit("**⚠️ The song was not recognized.**")
+        return await event.edit("**⚠️ The Song Was Not Recognized.**")
     _remember(event, track)
     url = track.get("relatedtracksurl") or (
         f"https://cdn.shazam.com/shazam/v3/en/US/web/-/tracks/track-similarities-id-{track['key']}?startFrom=0&pageSize=20" if track.get("key") else None)
@@ -336,8 +336,8 @@ async def do_similar(event):
         more = [r for r in await _itunes(track.get("subtitle") or "", 15) if r.get("trackName") and r["trackName"] != track.get("title")]
         tracks = [{"title": r["trackName"], "subtitle": r.get("artistName")} for r in more]
     if not tracks:
-        return await event.edit(f"**🎵 {track.get('title')}** — {track.get('subtitle')}\n\n**⚠️ No similar tracks found.**")
-    out = f"**🎼 Similar to** `{track.get('title')}` **—** `{track.get('subtitle')}`\n\n"
+        return await event.edit(f"**🎵 {track.get('title')}** — {track.get('subtitle')}\n\n**⚠️ No Similar Tracks Found.**")
+    out = f"**🎼 Similar To** `{track.get('title')}` **—** `{track.get('subtitle')}`\n\n"
     for n, t in enumerate(tracks[:12], 1):
         q = f"{t.get('subtitle', '')} {t.get('title', '')}".strip()
         out += f"**{n}.** {t.get('title')} — `{t.get('subtitle')}`\n   [⬇️ Download]({_share('ShazamDown', q)})\n"
@@ -354,8 +354,8 @@ async def shazamsimilar(event):
 async def do_search(event, query):
     results = await _itunes(query, 8)
     if not results:
-        return await event.edit(f"**⚠️ Nothing found for** `{query}`")
-    out = f"**🔎 Songs for** `{query}`\n\n"
+        return await event.edit(f"**⚠️ Nothing Found For** `{query}`")
+    out = f"**🔎 Songs For** `{query}`\n\n"
     for n, r in enumerate(results, 1):
         q = f"{r.get('artistName', '')} {r.get('trackName', '')}"
         out += (f"**{n}.** [{r.get('trackName')}]({r.get('trackViewUrl', '')}) — `{r.get('artistName')}`\n"
@@ -401,9 +401,9 @@ async def do_down(event, query, track=None):
             cand = [n for n in os.listdir(folder) if n.startswith(f"SHD-{token}")]
             path = folder + cand[0] if cand else None
         if not path:
-            raise RuntimeError("download failed")
+            raise RuntimeError("Download Failed")
         if os.path.getsize(path) > MAX_SIZE:
-            raise RuntimeError("file is bigger than Telegram limit")
+            raise RuntimeError("File Is Bigger Than Telegram Limit")
         title = (track or {}).get("title") or info.get("title") or query
         artist = (track or {}).get("subtitle") or info.get("uploader") or ""
         cover = ((track or {}).get("images") or {}).get("coverart") or info.get("thumbnail")
@@ -426,7 +426,7 @@ async def do_down_entry(event, query):
         return await do_down(event, query)
     track = await _track_from_reply(event)
     if not track:
-        return await event.edit("**⚠️ The song was not recognized.**")
+        return await event.edit("**⚠️ The Song Was Not Recognized.**")
     _remember(event, track)
     await do_down(event, _query(track), track)
 
@@ -436,7 +436,7 @@ async def shazamdown(event):
     await event.edit(client.STRINGS["wait"])
     query = (event.pattern_match.group(1) or "").strip()
     if not query and not event.reply_message:
-        return await event.edit("**⚠️ Reply to a song or enter** `Artist - Title`")
+        return await event.edit("**⚠️ Reply To A Song Or Enter** `Artist - Title`")
     _start(event, do_down_entry(event, query))
 
 
@@ -444,7 +444,7 @@ async def shazamdown(event):
 async def _chart(event, title, items, count):
     rows = [(_g(it, "rank"), _g(it, "artist") or _g(it, "subtitle") or "-", _g(it, "title") or "-") for it in (items or [])][:count]
     if not rows:
-        return await event.edit("**⚠️ The chart is empty.**")
+        return await event.edit("**⚠️ The Chart Is Empty.**")
     out = f"**{title}**\n\n"
     for n, (rank, artist, name) in enumerate(rows, 1):
         out += f"**{rank or n}.** {name} — `{artist}`\n   [⬇️]({_share('ShazamDown', f'{artist} {name}')})\n"
@@ -485,8 +485,8 @@ async def shazamgenre(event):
 async def shazamhistory(event):
     hist = event.client.DB.get_key(HISTORY_KEY) or []
     if not hist:
-        return await event.edit("**⚠️ No recognized songs yet.**")
-    out = "**🕘 Recognized songs:**\n\n"
+        return await event.edit("**⚠️ No Recognized Songs Yet.**")
+    out = "**🕘 Recognized Songs:**\n\n"
     for n, h in enumerate(hist[:20], 1):
         q = f"{h.get('artist', '')} {h.get('title', '')}".strip()
         out += f"**{n}.** {h.get('title')} — `{h.get('artist')}`\n   [⬇️]({_share('ShazamDown', q)})\n"

@@ -1,4 +1,4 @@
-"""Word Guess (حدس کلمه): a Persian Wordle played entirely with inline buttons."""
+"""Word Guess: a Persian Wordle played entirely with inline buttons."""
 import random
 import secrets
 import time
@@ -22,28 +22,28 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 BANK = {
-    "حیوان": """پلنگ گراز شغال روباه خرگوش سنجاب آهو گوزن شتر گربه فیل ببر خرس گرگ کلاغ عقاب طوطی قناری بلبل اردک
+    "Animals": """پلنگ گراز شغال روباه خرگوش سنجاب آهو گوزن شتر گربه فیل ببر خرس گرگ کلاغ عقاب طوطی قناری بلبل اردک
                خروس ماهی کوسه نهنگ دلفین زنبور ملخ مورچه عقرب افعی تمساح کبوتر گنجشک پنگوئن زرافه میمون گاومیش
                جغد لکلک شاهین کرکس قورباغه لاکپشت مارمولک پروانه سوسمار گوسفند یوزپلنگ خرچنگ طاووس گورخر کرگدن مرغابی""",
-    "خوراکی": """کباب آبگوشت کوکو دلمه حلیم سمنو پلاو سالاد پنیر خامه کره عسل مربا انار انگور هلو گلابی خرما پسته
+    "Food": """کباب آبگوشت کوکو دلمه حلیم سمنو پلاو سالاد پنیر خامه کره عسل مربا انار انگور هلو گلابی خرما پسته
                 بادام گردو فندق لیمو کیوی موز آلبالو گیلاس زردآلو توت انجیر خیار پیاز کاهو کلم هویج چغندر شلغم
                 برنج عدس لوبیا نخود شیرینی کلوچه بستنی شربت دوغ قهوه پرتقال نارنگی هندوانه بادمجان فسنجان زعفران دارچین اسفناج""",
-    "طبیعت": """دریا ساحل جنگل کویر صحرا دشت کوهها آبشار چشمه رودخانه مرداب تالاب جزیره آسمان ستاره خورشید مهتاب
+    "Nature": """دریا ساحل جنگل کویر صحرا دشت کوهها آبشار چشمه رودخانه مرداب تالاب جزیره آسمان ستاره خورشید مهتاب
                سیاره کهکشان باران تگرگ طوفان نسیم شبنم غروب طلوع بهار پاییز زمستان تابستان شکوفه درخت چمنزار آتشفشان گلستان کوهستان اقیانوس سنگلاخ نیزار""",
-    "اشیا": """کتاب دفتر مداد خودکار میز صندلی کمد تخت فرش گلیم پرده پنجره دیوار کلید قفل چراغ لامپ ساعت عینک کیف
+    "Objects": """کتاب دفتر مداد خودکار میز صندلی کمد تخت فرش گلیم پرده پنجره دیوار کلید قفل چراغ لامپ ساعت عینک کیف
               کفش کلاه لباس شلوار جوراب دستکش چتر آینه شانه حوله صابون قاشق چنگال چاقو بشقاب لیوان کاسه قابلمه
               سماور قوری یخچال تلفن دوربین رایانه چکش تبر قیچی سوزن تلویزیون گوشواره انگشتر دستمال پیراهن ماهیتابه""",
-    "شهر و کشور": """تهران مشهد تبریز شیراز اصفهان اهواز کرمان یزد قزوین همدان اراک رشت ساری گرگان زنجان سنندج ارومیه
+    "Cities And Countries": """تهران مشهد تبریز شیراز اصفهان اهواز کرمان یزد قزوین همدان اراک رشت ساری گرگان زنجان سنندج ارومیه
                     اردبیل بوشهر کاشان آبادان ایران عراق ترکیه آلمان فرانسه ژاپن مصر یونان اسپانیا برزیل کانادا هند
                     قطر عمان روسیه سوئیس اتریش کرمانشاه خرمشهر دزفول انگلیس پاکستان تایلند ارمنستان""",
 }
 ALPHABET = "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی"
 SETTINGS = [
-    ("mode", "حالت", ["تک‌نفره", "گروهی", "دوئل", "روزانه"]),
-    ("length", "تعداد حرف", [5, 4, 6]),
-    ("tries", "تعداد حدس", [6, 8, 10]),
-    ("topic", "موضوع", ["همه", *BANK]),
-    ("hints", "راهنما", [2, 1, 0, 3]),
+    ("mode", "Mode", ["Solo", "Group", "Duel", "Daily"]),
+    ("length", "Letters", [5, 4, 6]),
+    ("tries", "Guesses", [6, 8, 10]),
+    ("topic", "Topic", ["All", *BANK]),
+    ("hints", "Hints", [2, 1, 0, 3]),
 ]
 STATS_KEY = "WORD_STATS"
 GAMES = {}
@@ -54,18 +54,18 @@ def normalize(word):
 
 
 def words_for(length, topic):
-    source = BANK.values() if topic == "همه" else [BANK[topic]]
+    source = BANK.values() if topic == "All" else [BANK[topic]]
     return sorted({normalize(w) for text in source for w in text.split()
                    if len(w) == length and set(normalize(w)) <= set(ALPHABET)})
 
 
 def pick_word(settings):
     length, topic = int(settings["length"]), settings["topic"]
-    if settings["mode"] == "روزانه":
+    if settings["mode"] == "Daily":
         # Everyone gets the same word of the day for a given length.
         day = datetime.now(ZoneInfo("Asia/Tehran")).date().isoformat()
-        return random.Random(f"{day}-{length}").choice(words_for(length, "همه"))
-    pool = words_for(length, topic) or words_for(length, "همه")
+        return random.Random(f"{day}-{length}").choice(words_for(length, "All"))
+    pool = words_for(length, topic) or words_for(length, "All")
     return random.choice(pool)
 
 
@@ -98,16 +98,16 @@ def remember(game, user, uid):
 
 
 def lobby_view(game):
-    lines = ["**🔤 بازی حدس کلمه**", "", f"👑 سازنده: {person(game, game['host'])}"]
-    if game["settings"]["mode"] == "دوئل":
-        lines.append(f"👤 حریف: {person(game, game['guest']) if game['guest'] else '⏳ در انتظار'}")
-    lines += ["", "تک‌نفره: فقط سازنده · گروهی: همه · دوئل: نوبتی دو نفره · روزانه: کلمه مشترک امروز"]
+    lines = ["**🔤 Word Guess Game**", "", f"👑 Host: {person(game, game['host'])}"]
+    if game["settings"]["mode"] == "Duel":
+        lines.append(f"👤 Opponent: {person(game, game['guest']) if game['guest'] else '⏳ Waiting'}")
+    lines += ["", "Solo: Host Only · Group: Everyone · Duel: Two Players In Turns · Daily: The Shared Word Of Today"]
     options = [button(game, f"{label}: {game['settings'][key]}", "opt", i)
                for i, (key, label, _) in enumerate(SETTINGS)]
     rows = [options[i:i + 2] for i in range(0, len(options), 2)]
-    if game["settings"]["mode"] == "دوئل" and not game["guest"]:
-        rows.append([button(game, "✋ ورود حریف", "join")])
-    rows.append([button(game, "▶️ شروع", "start"), button(game, "🏆 رتبه‌ها", "top"), button(game, "❌ لغو", "cancel")])
+    if game["settings"]["mode"] == "Duel" and not game["guest"]:
+        rows.append([button(game, "✋ Join As Opponent", "join")])
+    rows.append([button(game, "▶️ Start", "start"), button(game, "🏆 Ranking", "top"), button(game, "❌ Cancel", "cancel")])
     return "\n".join(lines), rows
 
 
@@ -135,25 +135,25 @@ def board_rows(game):
                 label = "➖" if mark == "➖" else (mark or "") + letter
                 row.append(button(game, label, "key", index))
             rows.append(row[::-1])
-        rows.append([button(game, "✅ ثبت", "enter"), button(game, "⌫ پاک", "del")])
+        rows.append([button(game, "✅ Submit", "enter"), button(game, "⌫ Erase", "del")])
         hints = int(game["settings"]["hints"]) - game["used_hints"]
-        rows.append([button(game, f"💡 راهنما ({hints})", "hint"), button(game, "🏳 تسلیم", "giveup")])
+        rows.append([button(game, f"💡 Hint ({hints})", "hint"), button(game, "🏳 Give Up", "giveup")])
     else:
-        rows.append([button(game, "🔁 دوباره", "again"), button(game, "🏆 رتبه‌ها", "top")])
+        rows.append([button(game, "🔁 Again", "again"), button(game, "🏆 Ranking", "top")])
     return rows
 
 
 def board_text(game, note=""):
     settings = game["settings"]
-    lines = [f"**🔤 حدس کلمه · {settings['mode']}**",
-             f"طول: `{settings['length']}` · حدس: `{len(game['guesses'])}/{settings['tries']}`"]
-    if settings["mode"] != "روزانه":
-        lines.append(f"موضوع: `{settings['topic']}`")
-    if settings["mode"] == "دوئل" and not game["over"]:
-        lines.append(f"نوبت: {person(game, game['turn'])}")
+    lines = [f"**🔤 Word Guess · {settings['mode']}**",
+             f"Length: `{settings['length']}` · Guesses: `{len(game['guesses'])}/{settings['tries']}`"]
+    if settings["mode"] != "Daily":
+        lines.append(f"Topic: `{settings['topic']}`")
+    if settings["mode"] == "Duel" and not game["over"]:
+        lines.append(f"Turn: {person(game, game['turn'])}")
     if game["guesses"]:
-        lines.append(f"آخرین حدس: {person(game, game['guesses'][-1][1])}")
-    lines.append("🟩 جای درست · 🟨 جای اشتباه · ➖ در کلمه نیست")
+        lines.append(f"Last Guess: {person(game, game['guesses'][-1][1])}")
+    lines.append("🟩 Right Place · 🟨 Wrong Place · ➖ Not In The Word")
     if note:
         lines += ["", note]
     return "\n".join(lines)
@@ -180,9 +180,9 @@ def update_stats(uid, name, won, points, used=0):
 def top_text():
     stats = client.DB.get_key(STATS_KEY) or {}
     if not stats:
-        return "هنوز هیچ بازی ثبت نشده است."
+        return "No Game Has Been Recorded Yet."
     rows = sorted(stats.values(), key=lambda r: (-r["points"], -r["wins"]))[:10]
-    return "🏆 برترین‌ها\n" + "\n".join(
+    return "🏆 Top Players\n" + "\n".join(
         f"{i}. {r['name'][:10]}: {r['points']}⭐ {r['wins']}/{r['played']}" for i, r in enumerate(rows, 1))
 
 
@@ -190,30 +190,30 @@ def finish(game, uid, won):
     """End the game, record statistics and return the closing note."""
     game["over"] = True
     used = len(game["guesses"])
-    answer = f"کلمه: **{game['word']}**"
+    answer = f"Word: **{game['word']}**"
     points = 0
     if won:
         points = max(5, (int(game["settings"]["tries"]) - used + 1) * 10 - game["used_hints"] * 5)
-    players = [game["host"], game["guest"]] if game["settings"]["mode"] == "دوئل" else list(game["guessers"] or {uid})
-    daily = game["settings"]["mode"] == "روزانه"
+    players = [game["host"], game["guest"]] if game["settings"]["mode"] == "Duel" else list(game["guessers"] or {uid})
+    daily = game["settings"]["mode"] == "Daily"
     if daily:
         done = client.DB.get_key("WORD_DAILY") or {}
         today = datetime.now(ZoneInfo("Asia/Tehran")).date().isoformat()
         key = f"{uid}-{game['settings']['length']}"
         if done.get(key) == today:
-            return f"{'🎉 درست بود' if won else '😔 نشد'}. {answer}\nامتیاز کلمه امروز فقط بار اول ثبت می‌شود."
+            return f"{'🎉 Correct' if won else '😔 Not This Time'}. {answer}\nThe Points Of The Word Of Today Count Only The First Time."
         done = {k: v for k, v in done.items() if v == today}
         done[key] = today
         client.DB.set_key("WORD_DAILY", done)
     streak = 0
     for player in players:
-        winner = won and (game["settings"]["mode"] != "دوئل" or player == uid)
+        winner = won and (game["settings"]["mode"] != "Duel" or player == uid)
         row = update_stats(player, game["names"].get(player, str(player)), winner, points if winner else 0, used)
         if player == uid:
             streak = row["streak"]
     if not won:
-        return f"😔 بازی تمام شد. {answer}"
-    note = f"🎉 {person(game, uid)} کلمه را پیدا کرد! {answer}\n⭐ امتیاز: `{points}` · 🔥 برد پیاپی: `{streak}`"
+        return f"😔 Game Over. {answer}"
+    note = f"🎉 {person(game, uid)} Found The Word! {answer}\n⭐ Points: `{points}` · 🔥 Win Streak: `{streak}`"
     if daily:
         squares = "\n".join("".join(marks(g, game["word"])[::-1]) for g, _ in game["guesses"])
         note += f"\n\n{squares}"
@@ -223,7 +223,7 @@ def finish(game, uid, won):
 def begin(game):
     game.update(word=pick_word(game["settings"]), guesses=[], current="", revealed={}, used_hints=0,
                 over=False, started=True, guessers=set())
-    if game["settings"]["mode"] == "دوئل":
+    if game["settings"]["mode"] == "Duel":
         game["turn"] = random.choice([game["host"], game["guest"]])
 
 
@@ -261,7 +261,7 @@ async def wordcallback(event):
     arg = int(event.data_match.group(3))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.edit("**این بازی تمام شده یا پیدا نشد. دوباره بسازید.**")
+        return await event.edit("**This Game Is Over Or Was Not Found. Create A New One.**")
     if action == "top":
         return await event.answer(top_text()[:200], alert=True)
     host = uid == game["host"]
@@ -269,47 +269,47 @@ async def wordcallback(event):
     if not game["started"]:
         if action == "cancel" and host:
             GAMES.pop(gid, None)
-            return await event.edit("**❌ بازی لغو شد.**")
+            return await event.edit("**❌ The Game Was Cancelled.**")
         if action == "join":
             if host or game["guest"]:
-                return await event.answer("جای حریف خالی نیست.", alert=True)
+                return await event.answer("There Is No Free Opponent Seat.", alert=True)
             game["guest"] = uid
             remember(game, event.from_user, uid)
         elif action == "opt" and host:
             key, _, values = SETTINGS[arg]
             game["settings"][key] = values[(values.index(game["settings"][key]) + 1) % len(values)]
         elif action == "start" and host:
-            if game["settings"]["mode"] == "دوئل" and not game["guest"]:
-                return await event.answer("برای دوئل باید حریف وارد شود.", alert=True)
+            if game["settings"]["mode"] == "Duel" and not game["guest"]:
+                return await event.answer("An Opponent Must Join The Duel.", alert=True)
             begin(game)
             return await event.edit(text=board_text(game), buttons=board_rows(game))
         else:
-            return await event.answer("فقط سازنده می‌تواند این کار را انجام دهد.", alert=True)
+            return await event.answer("Only The Host Can Do This.", alert=True)
         text, rows = lobby_view(game)
         return await event.edit(text=text, buttons=rows)
 
     mode = game["settings"]["mode"]
-    if mode in ("تک‌نفره", "روزانه") and not host:
-        return await event.answer("این بازی تک‌نفره است. خودتان با GMWord بسازید.", alert=True)
-    if mode == "دوئل" and uid not in (game["host"], game["guest"]):
-        return await event.answer("شما در این دوئل نیستید.", alert=True)
+    if mode in ("Solo", "Daily") and not host:
+        return await event.answer("This Is A Solo Game. Create Your Own With GMWord.", alert=True)
+    if mode == "Duel" and uid not in (game["host"], game["guest"]):
+        return await event.answer("You Are Not In This Duel.", alert=True)
     if action == "again":
         if not host:
-            return await event.answer("فقط سازنده می‌تواند دوباره شروع کند.", alert=True)
+            return await event.answer("Only The Host Can Start Again.", alert=True)
         game["started"] = False
         text, rows = lobby_view(game)
         return await event.edit(text=text, buttons=rows)
     if game["over"]:
-        return await event.answer("بازی تمام شده است.")
-    if mode == "دوئل" and uid != game["turn"]:
-        return await event.answer("⏳ نوبت حریف است.", alert=True)
+        return await event.answer("The Game Is Over.")
+    if mode == "Duel" and uid != game["turn"]:
+        return await event.answer("⏳ It Is The Turn Of Your Opponent.", alert=True)
 
     remember(game, event.from_user, uid)
     length = int(game["settings"]["length"])
     note = ""
     if action == "key":
         if len(game["current"]) >= length:
-            return await event.answer("ردیف پر است. ثبت یا پاک کنید.")
+            return await event.answer("The Row Is Full. Submit Or Erase.")
         game["current"] += ALPHABET[arg]
     elif action == "del":
         if not game["current"]:
@@ -318,9 +318,9 @@ async def wordcallback(event):
     elif action == "enter":
         guess = game["current"]
         if len(guess) < length:
-            return await event.answer("کلمه کامل نیست.", alert=True)
+            return await event.answer("The Word Is Not Complete.", alert=True)
         if any(guess == old for old, _ in game["guesses"]):
-            return await event.answer("این کلمه را قبلا حدس زده‌اید.", alert=True)
+            return await event.answer("You Already Guessed This Word.", alert=True)
         game["guesses"].append((guess, uid))
         game["guessers"].add(uid)
         game["current"] = ""
@@ -328,20 +328,20 @@ async def wordcallback(event):
             note = finish(game, uid, True)
         elif len(game["guesses"]) >= int(game["settings"]["tries"]):
             note = finish(game, uid, False)
-        elif mode == "دوئل":
+        elif mode == "Duel":
             game["turn"] = game["guest"] if uid == game["host"] else game["host"]
     elif action == "hint":
         hidden = [i for i in range(length) if i not in game["revealed"]]
         if game["used_hints"] >= int(game["settings"]["hints"]) or not hidden:
-            return await event.answer("راهنمایی باقی نمانده است.", alert=True)
+            return await event.answer("No Hints Are Left.", alert=True)
         index = random.choice(hidden)
         game["revealed"][index] = game["word"][index]
         game["used_hints"] += 1
-        note = f"💡 حرف شماره {index + 1} «{game['word'][index]}» است."
+        note = f"💡 Letter {index + 1} Is «{game['word'][index]}»."
     elif action == "giveup":
-        if mode == "گروهی" and not host:
-            return await event.answer("در حالت گروهی فقط سازنده می‌تواند تسلیم شود.", alert=True)
-        if mode == "دوئل":
+        if mode == "Group" and not host:
+            return await event.answer("In Group Mode Only The Host Can Give Up.", alert=True)
+        if mode == "Duel":
             winner = game["guest"] if uid == game["host"] else game["host"]
             note = finish(game, winner, True)
         else:

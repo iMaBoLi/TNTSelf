@@ -10,7 +10,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GMNim": {
             "Help": "To Play Nim Sticks",
-            "Note": "Before starting the host sets the number of sticks, the most you can take per turn, who takes the last stick and who goes first."
+            "Note": "Before Starting The Host Sets The Number Of Sticks, The Most You Can Take Per Turn, Who Takes The Last Stick And Who Goes First."
         }
     }
 }

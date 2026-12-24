@@ -3,25 +3,25 @@ from pyrogram import enums
 
 __NAME__ = "Clean Medias"
 __INFO__ = {
-    "Help": "Clean media, links and system messages from a chat.",
+    "Help": "Clean Media, Links And System Messages From A Chat.",
     "Commands": {
         "{CMD}Clean<Type>s": {
-            "Help": "Clean one media type",
-            "Input": {"<Type>": "Media type"},
+            "Help": "Clean One Media Type",
+            "Input": {"<Type>": "Media Type"},
             "Vars": ["Photo", "Video", "Gif", "Voice", "Music", "File", "Contact", "Url", "Sticker", "System"],
         },
         "{CMD}CleanAll": {
-            "Help": "Clean every media, link and system message in this chat",
+            "Help": "Clean Every Media, Link And System Message In This Chat",
         },
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "deleting": "**{STR} Deleting** ( `{}` ) **messages in this chat ...**",
-    "del": "**{STR} Deleted** ( `{}` ) **messages of type** ( `{}` ).",
-    "all": "**{STR} Cleaning all media, links and system messages in this chat ...**",
-    "all_done": "**{STR} Deleted** ( `{}` ) **messages in total.**",
+    "deleting": "**{STR} Deleting** ( `{}` ) **Messages In This Chat ...**",
+    "del": "**{STR} Deleted** ( `{}` ) **Messages Of Type** ( `{}` ).",
+    "all": "**{STR} Cleaning All Media, Links And System Messages In This Chat ...**",
+    "all_done": "**{STR} Deleted** ( `{}` ) **Messages In Total.**",
 }
 
 FILTERS = {

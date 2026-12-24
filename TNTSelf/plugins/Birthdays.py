@@ -32,14 +32,14 @@ client.HELP.update({__NAME__: __INFO__})
 ZONE = ZoneInfo("Asia/Tehran")
 DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 KEY = "BIRTHDAYS"
-MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"]
-SIGNS = ["حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله", "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت"]
-WEEKDAYS = ["دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه", "شنبه", "یکشنبه"]
+MONTHS = ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"]
+SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 GREETINGS = [
-    "🎉 {name} عزیز، تولدت مبارک! امیدوارم سال پیش رو پر از اتفاق‌های خوب باشه.",
-    "🎂 تولدت مبارک {name}! همیشه سلامت و خندون باشی.",
-    "🎈 {name} جان، زادروزت خجسته! به همه آرزوهای قشنگت برسی.",
-    "🥳 تولدت مبارک {name}! امروز روز توئه، حسابی خوش بگذرون.",
+    "🎉 Happy Birthday Dear {name}! I Hope Your New Year Is Full Of Good Things.",
+    "🎂 Happy Birthday {name}! Stay Healthy And Keep Smiling.",
+    "🎈 {name}, Happy Birthday! May All Your Beautiful Wishes Come True.",
+    "🥳 Happy Birthday {name}! Today Is Your Day, Enjoy It.",
 ]
 
 
@@ -98,8 +98,8 @@ def upcoming(item):
 
 def line(item):
     days, year = upcoming(item)
-    age = f" · {year - item['y']} ساله" if item["y"] else ""
-    left = "🎉 امروز" if days == 0 else f"{days} روز دیگر"
+    age = f" · {year - item['y']} Years" if item["y"] else ""
+    left = "🎉 Today" if days == 0 else f"In {days} Days"
     flags = ("📩" if item.get("auto") else "") + ("💬" if item.get("chat") else "")
     return f"`#{item['id']}` **{item['name']}** · {item['d']} {MONTHS[item['m'] - 1]}{age} · {left} {flags}"
 
@@ -120,7 +120,7 @@ def find(app, number):
 async def addbirthday(event):
     parsed = parse_date(event.pattern_match.group(1))
     if not parsed:
-        return await event.edit("**❌ The Date Is Not Valid!** Example: `.AddBirthday 1380/05/12 علی`")
+        return await event.edit("**❌ The Date Is Not Valid!** Example: `.AddBirthday 1380/05/12 Ali`")
     name, userid = clean(event.pattern_match.group(2)), 0
     if event.is_reply:
         sender = event.reply_message.sender
@@ -181,13 +181,13 @@ async def birthdayinfo(event):
         return await event.edit("**❌ Not Found!**")
     days, year = upcoming(item)
     lines = [f"🎂 **{item['name']}**", "", f"📅 {item['d']} {MONTHS[item['m'] - 1]} {item['y'] or ''}",
-             f"♈ برج: {SIGNS[item['m'] - 1]}", f"⏳ تا تولد بعدی: {days} روز",
-             f"📆 تولد بعدی: {WEEKDAYS[occurrence(item, year).weekday()]}"]
+             f"♈ Sign: {SIGNS[item['m'] - 1]}", f"⏳ Next Birthday In: {days} Days",
+             f"📆 Next Birthday: {WEEKDAYS[occurrence(item, year).weekday()]}"]
     if item["y"]:
         born = jdatetime.date(item["y"], item["m"], item["d"]).togregorian()
         lived = (today() - born).days
-        lines += [f"🎈 سن بعدی: {year - item['y']}", f"🌤 روز تولد: {WEEKDAYS[born.weekday()]}",
-                  f"🕰 روزهای زندگی: {lived:,}", f"🏁 تا روز {(lived // 1000 + 1) * 1000:,}ام: {1000 - lived % 1000} روز"]
+        lines += [f"🎈 Next Age: {year - item['y']}", f"🌤 Born On: {WEEKDAYS[born.weekday()]}",
+                  f"🕰 Days Lived: {lived:,}", f"🏁 Days Until Day {(lived // 1000 + 1) * 1000:,}: {1000 - lived % 1000}"]
     await event.edit("\n".join(lines))
 
 
@@ -262,8 +262,8 @@ async def birthday_tick():
             for item in due:
                 try:
                     days = upcoming(item)[0]
-                    note = "امروز" if days == 0 else f"{days} روز دیگر"
-                    await app.send_message("me", f"🔔 یادآور تولد ({note}):\n{line(item)}")
+                    note = "Today" if days == 0 else f"In {days} Days"
+                    await app.send_message("me", f"**֍ 🔔 Birthday Reminder ({note}):\n{line(item)}**")
                     if days == 0 and item.get("auto") and item["user"]:
                         await app.send_message(item["user"], greeting(app, item))
                     if days == 0 and item.get("chat") and not (item.get("auto") and item["chat"] == item["user"]):

@@ -28,7 +28,7 @@ def _btn(label, route):
 
 
 def _home():
-    return [Button.inline("🏠 Main menu", data="AD:home")]
+    return [Button.inline("🏠 Main Menu", data="AD:home")]
 
 
 async def _show(event, text, buttons=None):
@@ -90,11 +90,11 @@ async def p_pl(event):
     erroring = [r for r in REGISTRY.records.values() if r.runtime_errors]
     text = (
         "🔌 **Plugins**\n\n"
-        f"📁 Plugin files: `{len(files)}`\n"
-        f"✅ Added (loaded at startup): `{len(added)}`\n"
-        f"➕ Not added: `{len(missing)}`\n"
-        f"❌ Failed to load: `{len(failed)}`\n"
-        f"⚠️ With runtime errors: `{len(erroring)}`"
+        f"📁 Plugin Files: `{len(files)}`\n"
+        f"✅ Added (Loaded At Startup): `{len(added)}`\n"
+        f"➕ Not Added: `{len(missing)}`\n"
+        f"❌ Failed To Load: `{len(failed)}`\n"
+        f"⚠️ With Runtime Errors: `{len(erroring)}`"
     )
     await _show(event, text, [
         [_btn("✅ Added plugins", "pa:0"), _btn("➕ Not added plugins", "pn:0")],
@@ -114,22 +114,22 @@ async def _plugin_list(event, title, names, prefix, page, empty):
 
 
 async def p_pa(event, page="0"):
-    await _plugin_list(event, "✅ **Added plugins**", added_names(), "pa", page, "None.")
+    await _plugin_list(event, "✅ **Added Plugins**", added_names(), "pa", page, "None.")
 
 
 async def p_pn(event, page="0"):
-    await _plugin_list(event, "➕ **Not added plugins**\n_Files that exist but are not in the startup list "
-                       "(migrated.py), so they are not loaded._", not_added_names(), "pn", page, "Every plugin is added.")
+    await _plugin_list(event, "➕ **Not Added Plugins**\n_Files That Exist But Are Not In The Startup List "
+                       "(migrated.py), So They Are Not loaded._", not_added_names(), "pn", page, "Every plugin is added.")
 
 
 async def p_pf(event, page="0"):
     names = sorted(r.name for r in REGISTRY.records.values() if r.status == "failed")
-    await _plugin_list(event, "❌ **Failed plugins**", names, "pf", page, "No plugin failed to load.")
+    await _plugin_list(event, "❌ **Failed Plugins**", names, "pf", page, "No plugin failed to load.")
 
 
 async def p_pe(event, page="0"):
     names = [r.name for r in sorted(REGISTRY.records.values(), key=lambda r: -r.runtime_errors) if r.runtime_errors]
-    await _plugin_list(event, "⚠️ **Plugins with runtime errors**", names, "pe", page, "No runtime errors.")
+    await _plugin_list(event, "⚠️ **Plugins With Runtime Errors**", names, "pe", page, "No runtime errors.")
 
 
 async def p_pd(event, name, back="pa"):
@@ -137,7 +137,7 @@ async def p_pd(event, name, back="pa"):
     path = files.get(name)
     record = REGISTRY.records.get(name)
     lines = [f"🔌 **{name}**\n"]
-    lines.append("Status: " + ("✅ added" if name in MIGRATED_PLUGINS else "➕ not added (not loaded)"))
+    lines.append("Status: " + ("✅ Added" if name in MIGRATED_PLUGINS else "➕ Not Added (Not Loaded)"))
     if path:
         stat = path.stat()
         lines.append(f"File: `{path.relative_to(ROOT)}` · `{stat.st_size / 1024:.1f} KB`")
@@ -147,11 +147,11 @@ async def p_pd(event, name, back="pa"):
             pass
     if record:
         lines.append(f"Load: `{record.status}` · `{record.load_ms} ms`")
-        lines.append(f"Commands registered: `{len(record.commands)}`")
+        lines.append(f"Commands Registered: `{len(record.commands)}`")
         if record.error:
             lines.append(f"\n❌ `{record.error[:300]}`")
         if record.runtime_errors:
-            lines.append(f"\n⚠️ Runtime errors: `{record.runtime_errors}`\n`{record.last_runtime_error[-300:]}`")
+            lines.append(f"\n⚠️ Runtime Errors: `{record.runtime_errors}`\n`{record.last_runtime_error[-300:]}`")
     help_name = next((k for k, v in client.HELP.items() if v is not None and k.replace(" ", "").lower() == name.lower()), None)
     if help_name:
         info = client.HELP[help_name]
@@ -199,21 +199,21 @@ def _changelog(limit=12):
 
 
 async def p_up(event):
-    lines = [f"🆕 **Latest updates**\n\n🔖 Version: `{client.__version__}`"]
+    lines = [f"🆕 **Latest Updates**\n\n🔖 Version: `{client.__version__}`"]
     sha = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")[:7]
     message = (os.environ.get("RAILWAY_GIT_COMMIT_MESSAGE") or "").splitlines()
     if sha:
-        lines.append(f"🚀 Deployed commit: `{sha}`" + (f" — {message[0][:90]}" if message else ""))
+        lines.append(f"🚀 Deployed Commit: `{sha}`" + (f" — {message[0][:90]}" if message else ""))
     rows = await asyncio.to_thread(_git_log) or await asyncio.to_thread(_changelog)
     lines.append("")
     if rows:
         for date, short, subject in rows:
             lines.append(f"`{date}` {('`' + short + '` ') if short else ''}{subject[:90]}")
     else:
-        lines.append("No history available here (the deployed image has no git data).")
+        lines.append("No History Available Here (The Deployed Image Has No Git Data).")
     newest = sorted(((p.stat().st_mtime, n) for n, p in all_plugin_files().items()), reverse=True)[:5]
     if newest:
-        lines.append("\n📝 **Recently modified plugin files**")
+        lines.append("\n📝 **Recently Modified Plugin Files**")
         for mtime, name in newest:
             lines.append(f"• `{name}` — {time.strftime('%Y-%m-%d %H:%M', time.localtime(mtime))}")
     await _show(event, "\n".join(lines), [[_btn("🔄 Refresh", "up"), _btn("🔌 Plugins", "pl")], _home()])
@@ -229,13 +229,13 @@ async def p_ex(event, hours="72"):
         if 0 < minutes <= limit:
             rows.append((minutes, uid))
     rows.sort()
-    lines = [f"⏳ **Expiring within {hours}h** — `{len(rows)}` user(s)\n"]
+    lines = [f"⏳ **Expiring Within {hours}h** — `{len(rows)}` User(s)\n"]
     buttons = []
     for minutes, uid in rows[:15]:
         lines.append(f"• `{uid}` — {convert_expire(minutes)}")
         buttons.append([Button.inline(f"👤 {uid} · {convert_expire(minutes)}", data=f"AD:ud:{uid}")])
     if not rows:
-        lines.append("Nobody is about to expire.")
+        lines.append("Nobody Is About To Expire.")
     buttons.append([_btn("24h", "ex:24"), _btn("72h", "ex:72"), _btn("7d", "ex:168")])
     buttons.append(_home())
     await _show(event, "\n".join(lines), buttons)
@@ -272,7 +272,7 @@ async def p_hc(event):
         checks.append(f"💾 RAM: `{psutil.virtual_memory().percent}%` · CPU `{psutil.cpu_percent(interval=None)}%`")
     except Exception:
         pass
-    await _show(event, "🩺 **Health check**\n\n" + "\n".join(checks), [[_btn("🔄 Again", "hc")], _home()])
+    await _show(event, "🩺 **Health Check**\n\n" + "\n".join(checks), [[_btn("🔄 Again", "hc")], _home()])
 
 
 ROUTES = {
@@ -288,7 +288,7 @@ async def admin_plus_router(event):
     parts = event.data_match.group(1).split(":")
     handler = ROUTES.get(parts[0])
     if handler is None:
-        return await event.answer("Unknown action.", show_alert=True)
+        return await event.answer("Unknown Action.", show_alert=True)
     if not has_perm(event.sender_id, PERMS.get(parts[0])):
-        return await event.answer("⛔ You do not have access to this section.", show_alert=True)
+        return await event.answer("⛔ You Do Not Have Access To This Section.", show_alert=True)
     await handler(event, *parts[1:])

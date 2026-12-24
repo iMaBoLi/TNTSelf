@@ -11,7 +11,7 @@ __INFO__ = {
     "Commands": {
         "{CMD}GM4inARow": {
             "Help": "To Play 4-In-A-Row Game",
-            "Note": "Drop discs into the numbered columns. Four in a row wins (the winning discs are marked), the last move is highlighted, and either player can resign."
+            "Note": "Drop Discs Into The Numbered Columns. Four In A Row Wins (The Winning Discs Are Marked), The Last Move Is Highlighted, And Either Player Can Resign."
         }
     }
 }

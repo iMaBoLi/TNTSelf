@@ -13,13 +13,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "ping": "**{STR} PiNG:** ( `{} ms` ) {}\n**{STR} UPTiMe :** ( `{}` )",
+    "ping": "**{STR} Ping:** ( `{} ms` ) {}\n**{STR} Uptime :** ( `{}` )",
 }
 
 @client.Command(command="Ping")
 async def pingandup(event):
     start = time.time()
-    await event.edit("`• P o n g . . .`")
+    await event.edit("**֍ `• P o n g . . .`**")
     end = time.time()
     ping = round((end - start) * 1000, 2)
     uptime = time.time() - event.client.START_TIME

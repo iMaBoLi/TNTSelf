@@ -91,14 +91,14 @@ class FakeEmail:
         permalink = email.get("permalink") or {}
         address = permalink.get("mail")
         if not address:
-            raise RuntimeError("Temporary email provider did not return an address")
+            raise RuntimeError("Temporary Email Provider Did Not Return An Address")
         self.session = email.get("session_id") or self.Buildsession
         return {"mail": address, "session": self.session}
 
     def inbox(self, loop=False):
         session_id = self.session or self.Buildsession
         if not session_id:
-            raise RuntimeError("Call Mail() before inbox()")
+            raise RuntimeError("Call Mail() Before Inbox()")
         response = self.request.get(
             f"{self.BASE_URL}/address.api.php",
             params={"sessionid": session_id, "_": int(time.time() * 1000)},

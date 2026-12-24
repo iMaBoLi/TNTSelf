@@ -47,11 +47,11 @@ async def reload_plugins():
 
 @client.BotCommand(pattern=r"/reload", onlyadmins=True)
 async def reloadself(event):
-    message = await event.reply("⏳ Reloading modules...")
+    message = await event.reply("**֍ ⏳ Reloading Modules...**")
     failures = await reload_plugins()
     if failures:
         await message.edit(
-            f"⚠️ Reload completed, but {len(failures)} module(s) failed. Details were sent to the log group."
+            f"**֍ ⚠️ Reload Completed, But {len(failures)} Module(s) Failed. Details Were Sent To The Log Group.**"
         )
     else:
-        await message.edit("✅ Modules reloaded successfully.")
+        await message.edit("**֍ ✅ Modules Reloaded Successfully.**")

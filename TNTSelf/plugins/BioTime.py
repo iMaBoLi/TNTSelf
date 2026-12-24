@@ -13,7 +13,7 @@ __INFO__ = {
             "Input": {
                 "<Text>": "Text For Add"
             },
-            "Note": "Variables like TIME, DATE, TIME12, GDATE, HEART and RANDOM{a,b} are replaced on every update. Maximum 50 items."
+            "Note": "Variables Like TIME, DATE, TIME12, GDATE, HEART And RANDOM{a,b} Are Replaced On Every Update. Maximum 50 Items."
         },
         "{CMD}DelBio <Text-Number>": {
             "Help": "To Delete Bio By Its Text Or Its Number In The List",
@@ -29,7 +29,7 @@ __INFO__ = {
         },
         "{CMD}BioNext": {
             "Help": "To Apply The Next Bio Right Now",
-            "Note": "More controls (interval, order, quiet hours, restore): see the Manage Time plugin."
+            "Note": "More Controls (Interval, Order, Quiet Hours, Restore): See The Manage Time Plugin."
         }
     }
 }
@@ -40,7 +40,7 @@ STRINGS = {
     "newnot": "**{STR} The Bio** ( `{}` ) **Already In Bio List!**",
     "newadd": "**{STR} The Bio** ( `{}` ) **Added To Bio List!**",
     "full": "**{STR} The Bio List Is Full!**",
-    "long": "**{STR} The Bio Is Too Long!** The limit is 70 characters (140 with Telegram Premium).",
+    "long": "**{STR} The Bio Is Too Long!** The Limit Is 70 Characters (140 With Telegram Premium).",
     "delnot": "**{STR} The Bio** ( `{}` ) **Not In Bio List!**",
     "del": "**{STR} The Bio** ( `{}` ) **Deleted From Bio List!**",
     "empty": "**{STR} The Bio List Is Empty!**",
