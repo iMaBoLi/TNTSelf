@@ -7,6 +7,7 @@ from TNTSelf import client, conversation
 from TNTSelf.compat import Button, markup
 from .Menus import main_menu
 from .common import user_data, bot_settings, is_admin, audit
+from .Shop import set_referrer
 
 
 STRINGS = {
@@ -37,6 +38,7 @@ def _welcome(user):
 @client.BotCommand(pattern=r"/start(?:\s+.*)?")
 async def startbot(event):
     user = await event.get_sender()
+    set_referrer(user.id, event.text)
     data = user_data(user.id)
     if not (data.get("PhoneVerified") and data.get("Phone")):
         if not bot_settings()["registration"] and not is_admin(user.id):

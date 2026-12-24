@@ -12,6 +12,7 @@ async def _command_center(event, edit=False):
         "│  🚀 /start  — Start And Unlock The Manager",
         "│  🆔 /id  — Show Your Telegram ID",
         "│  ⚙️ /setting  — Time-zone Settings",
+        "│  🎟 /redeem  — Use A Gift Or Discount Code",
         "│  ⌘ /commands  — Open This Command Panel",
     ]
     if admin:

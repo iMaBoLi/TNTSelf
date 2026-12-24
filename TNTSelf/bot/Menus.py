@@ -31,6 +31,11 @@ def main_menu(user_id):
             Button.inline("💎 Plans & Pricing", data="ExpirePrice", color="blue"),
         ],
         [Button.inline("🛒 Buy / Renew", data="BuyExpire", color="green")],
+        [
+            Button.inline("🎟 Redeem Code", data="SH:redeem", color="green"),
+            Button.inline("🤝 Invite Friends", data="SH:invite", color="blue"),
+        ],
+        [Button.inline("🎫 Support Ticket", data="SH:support", color="blue")],
         [Button.inline(f"🕒 Remaining: {convert_expire(expires)}", data="BotEmpty:expire", color="blue")],
     ]
     if int(user_id) in client.ADMINS:

@@ -34,6 +34,7 @@ from .common import (
     banned_users, bot_settings, get_perms, has_perm, is_admin, parse_positive_minutes, redact_sensitive,
     save_bot_settings, set_banned, set_perms, user_data,
 )
+from .Shop import on_purchase
 from .Uninstall import uninstall_self
 from TNTSelf.functions.strings import themed
 
@@ -273,6 +274,8 @@ def _home_view():
         [_ad2("🆕 Latest Updates", "up"), _ad2("🔌 Plugins", "pl")],
         [_ad2("✅ Added Plugins", "pa:0"), _ad2("➕ Not Added Plugins", "pn:0")],
         [_btn("📢 Broadcast", "bc"), _btn("🧰 Bulk Tools", "bulk")],
+        [Button.inline("🎟 Codes", data="SHA:codes:0"), Button.inline("🤝 Referrals", data="SHA:ref"),
+         Button.inline("🎫 Tickets", data="SHA:tickets:0")],
         [_btn("⚙️ Bot Settings", "set"), _btn("👮 Admins & Access", "adm")],
         [_btn("📡 Required Channels", "ch"), _btn("🚫 Banned List", "ul:ban:0")],
         [_btn("🗂 Database", "db"), _btn("🖥 System", "sys")],
@@ -416,6 +419,10 @@ async def _user_card(event, uid, new_message=False):
         f"⚙️ Self: {'🟢 Running' if running else '⚪️ Stopped'} · Session Stored: `{'yes' if has_session else 'no'}`\n"
         f"👮 Admin: `{'yes' if is_admin(uid) else 'no'}`"
     )
+    if data.get("Discount"):
+        text += f"\n🏷 Discount: `{data['Discount']['percent']}%` (`{data['Discount']['code']}`)"
+    if data.get("Referrer"):
+        text += f"\n🤝 Invited By: `{data['Referrer']}`"
     if banned:
         text += f"\n**֍ Banned** — {banned.get('reason') or 'No Reason'} (`{_fmt_ts(banned.get('at'))}`)"
     buttons = [
@@ -513,6 +520,9 @@ async def r_ua(event, uid, action):
         data["Expires"] = {"add": current + minutes, "del": max(0, current - minutes), "set": minutes}[action]
         client.DB.set_key(uid, data)
         audit(admin, f"time_{action}", f"{uid}:{minutes}")
+        if data["Expires"] > current:
+            await on_purchase(uid)
+            data = user_data(uid)
         await _notify(uid, f"🕒 Your Subscription Was Updated By An Administrator.\nRemaining: `{convert_expire(data['Expires'])}`")
         await event.respond(f"**֍ `{uid}` Now Has `{convert_expire(data['Expires'])}`.**")
         return await _user_card(event, uid)
