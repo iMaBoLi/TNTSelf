@@ -2,9 +2,9 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:2563eb,100:22d3ee&height=230&section=header&text=TNT%20Self&fontSize=72&fontColor=ffffff&fontAlignY=38&desc=Your%20Telegram%20account%2C%20supercharged&descSize=20&descAlignY=60&animation=fadeIn" width="100%" alt="TNT Self">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+261+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-3.1.1-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-3.2.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -60,7 +60,7 @@
 
 <div align="center">
 
-| 261 | 1064 | 22 | 17 |
+| 264 | 1077 | 22 | 17 |
 |:---:|:---:|:---:|:---:|
 | plugins | commands | AI services | panel themes |
 
@@ -324,7 +324,7 @@ Every chat service shares one history: start with one, continue with another. Se
 
 ## Command reference
 
-All **1064 commands** from **261 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
+All **1077 commands** from **264 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
 
 <details>
 <summary><b>Settings and system</b> &nbsp;<sub>15 plugins / 53 commands</sub><br>Help, panel, realm, backups and saved content</summary>
@@ -373,7 +373,7 @@ All **1064 commands** from **261 plugins**. Open a section to browse it. `<Value
 </details>
 
 <details>
-<summary><b>Groups and channels</b> &nbsp;<sub>21 plugins / 74 commands</sub><br>Moderation, guard, welcome, mirroring and statistics</summary>
+<summary><b>Groups and channels</b> &nbsp;<sub>23 plugins / 80 commands</sub><br>Moderation, guard, welcome, mirroring and statistics</summary>
 <br>
 
 | Plugin | What it does | Commands |
@@ -399,6 +399,8 @@ All **1064 commands** from **261 plugins**. Open a section to browse it. `<Value
 | **Channel Sign** | Manage Sign Text For Your Channel Posts | `.ChSign <On-Off>` `.SetChSign` `.DelChSign` `.ChSignList` `.CleanChSignList` |
 | **Guard** | Group Protection. The Account Must Be An Admin With Delete And Ban Rights | `.Guard <On-Off>` `.GuardLink <On-Off>` `.GuardStatus` `.Warn` `.UnWarn` |
 | **Mirror** | Setting Mirror Channels Posts | `.MirrorAdd <Source> [Target]` `.MirrorList` `.MirrorDel <Number-All>` `.MirrorOn <Number>` `.MirrorOff <Number>` `.MirrorInclude <Number> <A\|B-Clear>` `.MirrorExclude <Number> <A\|B-Clear>` `.MirrorTranslate <Number> <Lang-Off>` `.MirrorMode <Number> <Copy-Forward>` `.MirrorMedia <Number> <All-Text-Media>` `.MirrorReplace <Number> <Old => New-Clear>` `.MirrorNoLinks <Number> <On-Off>` `.MirrorFooter <Number> <Text-Off>` `.MirrorLast <Number> <Count>` |
+| **Tag All** | Tag The Members Of Groups | `.TagAll <Text>` `.TagAdmins <Text>` `.TagStop` `.SetTagCount <Count>` `.SetTagSleep <Time>` |
+| **Clean Deleted** | Clean Deleted Accounts From Groups | `.CleanDeleted` |
 
 </details>
 
@@ -552,7 +554,7 @@ All **1064 commands** from **261 plugins**. Open a section to browse it. `<Value
 </details>
 
 <details>
-<summary><b>Online services and downloaders</b> &nbsp;<sub>25 plugins / 167 commands</sub><br>Video and music sites, search, news, markets and weather</summary>
+<summary><b>Online services and downloaders</b> &nbsp;<sub>26 plugins / 174 commands</sub><br>Video and music sites, search, news, markets and weather</summary>
 <br>
 
 | Plugin | What it does | Commands |
@@ -573,6 +575,7 @@ All **1064 commands** from **261 plugins**. Open a section to browse it. `<Value
 | **Google Play** | Search Play Store Apps And Inspect App Metadata, Ratings, Installs And Screenshots | `.GPSearch <Name>` `.GPInfo <App-ID>` |
 | **Football** | Football Center: Live Scores, Standings, Fixtures, Results, Top Scorers, Match Details And News For 20+ Competitions | `.SFoot` `.SFoot <Code>` `.SLive` |
 | **News** | Get Iran News | `.GNews` |
+| **Feed** | Get New Posts Of Sites With RSS Feed | `.AddFeed <Url> [Target]` `.DelFeed <Number>` `.FeedList` `.CleanFeedList` `.Feed <On-Off>` `.SetFeedSleep <Time>` `.FeedLast <Number>` |
 | **Market Prices** | Iranian Gold, Coin, Silver, Currency And Crypto Market From TGJU, With Changes, Bubbles And Calculators | `.SMarket` `.SGold` `.SCoin` `.SGoldFunds` `.SGoldCalc <Grams> [Carat]` `.SCoinCalc <Count> <Type>` `.SCurrency` `.SOCurrency` `.SConvert <Amount> <From> <To>` `.SCrypto` `.SCrypto <Crypto>` `.SCryptoCalc <Amount> <Crypto>` `.SPrice <Name>` |
 | **Digikala** | Search Digikala With Prices, Discounts, Ratings, Sellers, Photos And Full Specifications, All In One Message | `.SDigi <Query> [options]` `.DigiInfo <ID or link>` |
 | **Torob** | Search Torob Products With Photos, Prices, Seller Details And Direct Links | `.STorob <Query>` |

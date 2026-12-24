@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.2.0
+
+- 2026-12-24: Tag All mentions group members or admins in batches, with stop, count and sleep settings
+- 2026-12-24: Clean Deleted removes deleted accounts from a group
+- 2026-12-24: Feed sends new posts of sites with an RSS or Atom feed to any chat
+- 2026-12-24: The main panel has switches for Feed and Tag All
+
 ## 3.1.1
 
 - 2026-12-24: The ReadMe was rewritten in English as a complete guide with a new style and a full command reference

@@ -122,7 +122,7 @@ DEST = [("Bot", "Bot"), ("Realm", "Realm"), ("@here", "This Chat")]
 PAGE_INFO = {
     11: ("Replies", "Automatic Answers For Private Messages And The AI Secretary"),
     12: ("Protection", "Deleted Messages, Group Guard, Spam And Spector"),
-    13: ("Alerts", "Word Watcher And Price Alerts"),
+    13: ("Alerts", "Word Watcher, Price Alerts And Feeds"),
     14: ("Voice & Language", "Voice To Text, Text To Voice, Translation And OCR"),
     15: ("AI", "Reply Suggestions And The Assistant Service"),
     16: ("Media", "Music, Voice Chat, Stickers, QR And Logo"),
@@ -202,6 +202,11 @@ def pages(routes=()):
                 C("Quiet Hours", "WATCH", [(None, "Off"), ([23, 7], "23-07"), ([0, 8], "00-08"), ([13, 16], "13-16")],
                   None, "quiet"),
                 L("This Chat", "WATCH", "ignored"),
+            ]),
+            ("Feed", [
+                B("Feed", "FEEDS", "on", True),
+                C("Check Every", "FEEDS", [(5, "5m"), (15, "15m"), (30, "30m"), (60, "1h"), (180, "3h"), (360, "6h")],
+                  15, "sleep"),
             ]),
             ("Price Alert", [
                 C("Send To", "PRICE_ALERTS", DEST, "Bot", "dest"),
@@ -327,6 +332,10 @@ def pages(routes=()):
                 L("This Chat", "SIMILAR_IGNORE"),
             ]),
             ("Edit Modes", [L("This Chat", "EDITMODE_IGNORE")]),
+            ("Tag All", [
+                C("Tag Count", "TAGALL", [1, 3, 5, 8, 10], 5, "count"),
+                C("Tag Sleep", "TAGALL", _seconds((1, 3, 5, 10, 30, 60)), 3, "sleep"),
+            ]),
         ],
         21: [
             ("Chats", [
@@ -369,6 +378,7 @@ def pages(routes=()):
                 N("Mirrors", "MIRROR", "MirrorAdd <Source>"),
                 N("Watch Words", "WATCH", "Watch <Word>", "words"),
                 N("Price Alerts", "PRICE_ALERTS", "Alert <Asset> <Price>", "items"),
+                N("Feeds", "FEEDS", "AddFeed <Url>", "items"),
                 N("Phone Alerts", "PHONE_ALERTS", "PhoneAlert <Model>/<Price>"),
                 N("Budgets", "LEDGER_BUDGET", "Budget <Category> <Amount>"),
             ]),
