@@ -12,6 +12,7 @@ MIGRATED_PLUGINS = [
     "Capsule",
     "Secretary",
     "AntiDelete",
+    "AutoVoice",
     "Mirror",
     "PriceAlert",
     "Info",

@@ -117,7 +117,7 @@ CATEGORY_SEEDS = {
     "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Archive", "Translate", "Time", "Convert Date", "Unix Time", "Fake Data", "Fake Location", "FakeMail",
               "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
               "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len", "Notes", "Todo", "Encode", "Net Tools", "Url Tools", "Define", "Unit", "Remind", "Watch", "Capsule", "Price Alert",
-              "To Text", "Translate Voice", "Ledger", "Birthdays", "Prayer Times"],
+              "To Text", "Auto Voice", "Translate Voice", "Ledger", "Birthdays", "Prayer Times"],
     "Usage": ["Voice Chat", "Music", "Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info", "Wallpaper"],

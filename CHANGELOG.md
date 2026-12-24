@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+
+- 2026-12-24: Auto Voice turns private voice messages into text (`.AutoVoice On`)
+
 ## 2.0.2
 
 - 2026-12-24: New README design with its own animation for every section

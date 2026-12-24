@@ -1,0 +1,105 @@
+"""Turn incoming private voice messages into text without a command."""
+import asyncio
+import os
+import secrets
+
+from pyrogram import enums
+
+from TNTSelf import client
+from TNTSelf.functions import speechtools as st
+from TNTSelf.theme import untouched
+
+__NAME__ = "Auto Voice"
+client.HELP.update({__NAME__: {
+    "Help": "Voice Messages In Private Chats Are Turned Into Text Automatically.",
+    "Commands": {
+        "{CMD}AutoVoice <On/Off>": {
+            "Help": "To Turn It On Or Off.",
+            "Note": "The Language Is The One Set With ToTextLang (Default: Fa)."},
+        "{CMD}AutoVoiceReply <On/Off>": {
+            "Help": "On: Reply In The Chat, The Other Side Sees The Text. Off: Send It To Saved Messages (Default)."},
+        "{CMD}AutoVoiceIgnore": {"Help": "In A Private Chat: Do Not Convert It (Send Again To Undo)."},
+        "{CMD}AutoVoiceStatus": {"Help": "To See The Settings."},
+    },
+}})
+
+KEY = "AUTOVOICE"
+DEFAULTS = {"on": False, "reply": False, "ignored": []}
+LIMIT = asyncio.Semaphore(2)  # voices converted at the same time
+TASKS = set()  # keeps the background tasks alive until they finish
+
+
+def load(app):
+    return {**DEFAULTS, **(app.DB.get_key(KEY) or {})}
+
+
+def put(app, key, value):
+    app.DB.set_key(KEY, {**load(app), key: value})
+
+
+async def convert(app, event, reply):
+    folder = os.path.join(app.PATH, "speech", "")
+    os.makedirs(folder, exist_ok=True)
+    token = secrets.token_hex(5)
+    source = None
+    try:
+        async with LIMIT:
+            source = await app.download_media(event.voice.file_id, file_name=folder + f"AV-{token}.ogg")
+            lang = app.DB.get_key("STT_LANG") or "fa-IR"
+            segments, _ = await st.transcribe(source, lang, folder, token)
+        if not segments:
+            return
+        text = st.plain_text(segments)
+        with untouched():
+            if reply:
+                await app.send_message(event.chat_id, f"֍ Voice Text:\n\n{text}"[:4096],
+                                       reply_to_message_id=event.id, parse_mode=enums.ParseMode.DISABLED)
+            else:
+                name = event.from_user.first_name or str(event.from_user.id)
+                await app.send_message("me", f"֍ Voice From {name} ({event.chat_id})\n\n{text}"[:4096],
+                                       parse_mode=enums.ParseMode.DISABLED)
+    except Exception as exc:
+        client.LOGS.warning("Auto voice failed: %s", str(exc)[:500])
+    finally:
+        st.rm(source)
+
+
+@client.Command(onlysudo=False, allowedits=False)
+async def autovoice_watch(event):
+    user = event.from_user
+    if event.out or not event.voice or not event.is_private or not user or user.is_bot or user.is_self:
+        return
+    settings = load(event.client)
+    if not settings["on"] or event.chat_id in settings["ignored"]:
+        return
+    if (event.voice.file_size or 0) > st.MAX_MEDIA_MB * 1024 * 1024:
+        return
+    task = asyncio.create_task(convert(event.client, event, settings["reply"]))
+    TASKS.add(task)
+    task.add_done_callback(TASKS.discard)
+
+
+@client.Command(command=r"AutoVoice(Reply)?\s+(On|Off)")
+async def autovoice_power(event):
+    field = "reply" if event.pattern_match.group(1) else "on"
+    value = event.pattern_match.group(2).lower() == "on"
+    put(event.client, field, value)
+    name = "Auto Voice Reply" if field == "reply" else "Auto Voice"
+    await event.edit(f"**֍ {name} Is** `{'On' if value else 'Off'}`")
+
+
+@client.Command(command="AutoVoiceIgnore")
+async def autovoice_ignore(event):
+    ignored = load(event.client)["ignored"]
+    added = event.chat_id not in ignored
+    ignored = ignored + [event.chat_id] if added else [c for c in ignored if c != event.chat_id]
+    put(event.client, "ignored", ignored)
+    await event.edit(f"**֍ This Chat Is {'Ignored' if added else 'Converted'} Now.**")
+
+
+@client.Command(command="AutoVoiceStatus")
+async def autovoice_status(event):
+    settings = load(event.client)
+    await event.edit(f"**֍ Auto Voice:** `{'On' if settings['on'] else 'Off'}`\n"
+                     f"**֍ Text Goes To:** `{'The Chat' if settings['reply'] else 'Saved Messages'}`\n"
+                     f"**֍ Ignored Chats:** `{len(settings['ignored'])}`")
