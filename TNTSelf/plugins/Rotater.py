@@ -4,6 +4,7 @@ import asyncio
 import os
 import secrets
 import shlex
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Rotater"
 __INFO__ = {
@@ -64,7 +65,7 @@ async def rotatefiles(event):
             vf = f"rotate={darge}*PI/180:ow=rotw({darge}*PI/180):oh=roth({darge}*PI/180)"
             _, error = await client.functions.runcmd(f"ffmpeg -y -loglevel error -i {shlex.quote(file)} -vf {shlex.quote(vf)} -c:a copy {shlex.quote(newfile)}")
             if not os.path.exists(newfile) or not os.path.getsize(newfile):
-                return await event.edit("❌ Rotating Failed: " + (error or "ffmpeg error")[:150], parse_mode="")
+                return await event.edit(hbold("❌ Rotating Failed: " + (error or "ffmpeg error")[:150]), parse_mode="html")
             callback = event.progress(upload=True)
             caption = client.getstrings(STRINGS)["vroted"].format(str(darge))
             await event.client.send_file(event.chat_id, newfile, caption=caption, progress_callback=callback)

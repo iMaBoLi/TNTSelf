@@ -1,6 +1,7 @@
 import re
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Unit"
 __INFO__ = {
@@ -100,10 +101,10 @@ async def unit(event):
     try:
         value = float(raw.translate(DIGITS).replace(",", ""))
     except ValueError:
-        return await event.edit("❌ The Number Is Not Valid.", parse_mode="")
+        return await event.edit(hbold("❌ The Number Is Not Valid."), parse_mode="html")
     group, source_n = find(source)
     if not group:
-        return await event.edit(f"❌ Unknown Unit {source}. See Units.", parse_mode="")
+        return await event.edit(hbold(f"❌ Unknown Unit {source}. See Units."), parse_mode="html")
     if not target:
         if group == "Temperature":
             names = [u for u in TEMPS if u != source_n]
@@ -114,7 +115,7 @@ async def unit(event):
         return await event.edit("\n".join(lines)[:4000], parse_mode="")
     result = convert(value, source, target)
     if result is None:
-        return await event.edit(f"❌ Cannot Convert {source} to {target}. They Are Different Kinds Of Units.", parse_mode="")
+        return await event.edit(hbold(f"❌ Cannot Convert {source} to {target}. They Are Different Kinds Of Units."), parse_mode="html")
     await event.edit(f"⚖️ {fmt(value)} {label(source_n)} = {fmt(result)} {label(normal(target))}", parse_mode="")
 
 

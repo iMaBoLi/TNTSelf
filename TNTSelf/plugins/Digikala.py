@@ -192,7 +192,7 @@ async def _search(query, opts):
 # ---------------------------------------------------------------- search card
 
 def _card(product, index, detail=True):
-    title = _clean(product.get("title_fa") or product.get("title_en") or "Unnamed product", 150)
+    title = _clean(product.get("title_fa") or product.get("title_en") or "Unnamed Product", 150)
     english = _clean(product.get("title_en"), 100)
     selling, original, discount = _price(product)
     rate, count = _rating(product)
@@ -266,12 +266,12 @@ async def digikalasearch(event):
         if not products:
             return await event.edit(strings["empty"].format(escape(query)), parse_mode="html")
         header = f"🛍 <b>Digikala Results For:</b> <code>{escape(query)}</code>"
-        tags = {"cheap": "cheapest first", "exp": "most expensive first", "best": "best rated", "off": "biggest discount"}
+        tags = {"cheap": "Cheapest First", "exp": "Most Expensive First", "best": "Best Rated", "off": "Biggest Discount"}
         extras = []
         if opts["sort"]:
             extras.append(tags[opts["sort"]])
         if opts["avail"]:
-            extras.append("in stock")
+            extras.append("In Stock")
         if opts["min"] or opts["max"]:
             extras.append(f"{opts['min'] or 0:,} - {opts['max'] or '∞'} Toman" if opts["max"] else f"from {opts['min']:,} Toman")
         if extras:
@@ -384,7 +384,7 @@ def _detail_text(product, trim=0):
     if images:
         lines.append("")
         lines.append("🖼 " + " · ".join(_link(str(i), u) for i, u in enumerate(images, 1)))
-    lines.append(_link("🔗 Open on Digikala", _url(product)))
+    lines.append(_link("🔗 Open On Digikala", _url(product)))
     return "\n".join(lines)
 
 

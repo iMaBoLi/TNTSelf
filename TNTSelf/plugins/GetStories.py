@@ -34,7 +34,7 @@ async def getstories(event):
     try:
         count=await _send_stories(event,event.userid)
         await event.edit(f"Available Stories: **{count}**")
-    except Exception as exc: await event.edit("Could Not Fetch Stories: "+str(exc)[:200])
+    except Exception as exc: await event.edit("**֍ Could Not Fetch Stories:** "+str(exc)[:200])
 
 @client.Command(command="GetPinStories",userid=True)
 async def getpinstories(event):
@@ -43,4 +43,4 @@ async def getpinstories(event):
     try:
         count=await _send_stories(event,event.userid,pinned=True)
         await event.edit(f"Available Pinned Stories: **{count}**")
-    except Exception as exc: await event.edit("Could Not Fetch Pinned Stories: "+str(exc)[:200])
+    except Exception as exc: await event.edit("**֍ Could Not Fetch Pinned Stories:** "+str(exc)[:200])

@@ -50,12 +50,12 @@ LEAGUES = {
 }
 SECTIONS = {
     "table": "📊 Standings",
-    "live": "🔴 Live now",
+    "live": "🔴 Live Now",
     "today": "📅 Today",
-    "next": "⏭ Next 7 days",
-    "last": "⏮ Last 7 days",
-    "goals": "🥅 Top scorers",
-    "assists": "🎯 Top assists",
+    "next": "⏭ Next 7 Days",
+    "last": "⏮ Last 7 Days",
+    "goals": "🥅 Top Scorers",
+    "assists": "🎯 Top Assists",
     "teams": "🛡 Teams",
     "news": "📰 News",
 }
@@ -270,7 +270,7 @@ def _name(code):
 def render_table(code, groups):
     out = [f"📊 **{_name(code)}**", ""]
     if not groups or not any(rows for _, rows in groups):
-        return "\n".join(out + ["No table is available for this competition."])
+        return "\n".join(out + ["No Table Is Available For This Competition."])
     for gname, rows in groups[:6]:
         if len(groups) > 1:
             out.append(f"**{gname}**")
@@ -289,7 +289,7 @@ def render_leaders(code, rows, kind):
     for i, r in enumerate(rows[:15], 1):
         out.append(f"{medals[i-1] if i <= 3 else str(i) + '.'} **{r['name']}** — {r['value']}" + (f"\n   🛡 {r['team']}" if r["team"] else ""))
     if not rows:
-        out.append("No data available.")
+        out.append("No Data Available.")
     return "\n".join(out)[:3900]
 
 
@@ -303,14 +303,14 @@ def render_summary(info):
     if info["attendance"]:
         out.append(("👥 Attendance: ") + f"{info['attendance']:,}")
     if info["events"]:
-        out.extend(["", "**" + ("Key events") + "**"])
+        out.extend(["", "**" + ("Key Events") + "**"])
         for clock, kind, text in info["events"][:18]:
             icon = "🟥" if "red" in kind.lower() else "🟨" if "yellow" in kind.lower() else "⚽"
             out.append(f"{icon} {clock} {text}"[:160])
     stats = dict(info["stats"])
     if stats.get("home") and stats.get("away"):
         out.extend(["", "**" + ("Stats") + "**"])
-        labels = [("possessionPct", "🔄 Possession %"), ("totalShots", "🎯 Shots"), ("shotsOnTarget", "🥅 On target"),
+        labels = [("possessionPct", "🔄 Possession %"), ("totalShots", "🎯 Shots"), ("shotsOnTarget", "🥅 On Target"),
                   ("wonCorners", "🚩 Corners"), ("foulsCommitted", "⚠️ Fouls"), ("yellowCards", "🟨 Yellow"), ("redCards", "🟥 Red")]
         for key, label in labels:
             hv, av = stats["home"].get(key), stats["away"].get(key)
@@ -339,8 +339,8 @@ def _home_text():
 def _home_buttons(owner):
     items = [_b(owner, f"{v[2]} {v[1]}", f"L:{c}") for c, v in LEAGUES.items()]
     rows = [items[i:i + 2] for i in range(0, len(items), 2)]
-    rows.insert(0, [_b(owner, "🔴 Live (all leagues)", "LIVE:1"),
-                    _b(owner, "📅 Today (all)", "ALL:1")])
+    rows.insert(0, [_b(owner, "🔴 Live (All Leagues)", "LIVE:1"),
+                    _b(owner, "📅 Today (All)", "ALL:1")])
     rows.append(_close(owner))
     return rows
 
@@ -391,7 +391,7 @@ async def _open_panel(event, code=None):
         await results[0].click(event.chat_id, reply_to=event.reply_to_msg_id if event.is_reply else None)
         await event.delete()
     except Exception as exc:
-        await event.edit(("Could Not Open Football: ") + str(exc)[:160])
+        await event.edit(("**֍ Could Not Open Football:** ") + str(exc)[:160])
 
 
 @client.Command(command="SFoot")
@@ -415,7 +415,7 @@ async def football_live_cmd(event):
         text = ("🔴 **Live Matches**") + f" ({len(matches)})\n\n" + "\n\n".join(_line(m) for m in matches[:25])
         await event.edit(text[:3900])
     except Exception as exc:
-        await event.edit(("❌ Error: ") + str(exc)[:200])
+        await event.edit(("**֍ ❌ Error:** ") + str(exc)[:200])
 
 
 @client.Inline(pattern=r"Football(?:\s+([A-Z0-9]+))?")
@@ -490,7 +490,7 @@ async def football_section(event):
         await _show(event, owner, code, section, page)
     except Exception as exc:
         client.LOGS.warning("Football section failed: %s", exc)
-        await event.edit(("❌ Could Not Load Data; Try Again Shortly.\n") + str(exc)[:200],
+        await event.edit(("**֍ ❌ Could Not Load Data; Try Again Shortly.**\n") + str(exc)[:200],
                          buttons=[_close(owner, f"L:{code}")])
 
 
@@ -508,13 +508,13 @@ async def football_global(event):
         head = ("🔴 **Live Matches**" if mode == "LIVE" else
                 "📅 **All Matches Today**") + f" · {page}/{total}\n\n"
         body = "\n\n".join(f"{i}. " + _line(m) for i, m in enumerate(chunk, 1))
-        empty = "No live matches right now."
+        empty = "No Live Matches Right Now."
         buttons = _match_buttons(owner, chunk, mode, "", page)
         buttons.append(_nav(owner, mode, page, total))
         buttons.append(_close(owner, "BACK"))
         await event.edit((head + (body or empty))[:3900], buttons=buttons)
     except Exception as exc:
-        await event.edit(("❌ Error: ") + str(exc)[:200], buttons=[_close(owner, "BACK")])
+        await event.edit(("**֍ ❌ Error:** ") + str(exc)[:200], buttons=[_close(owner, "BACK")])
 
 
 @client.Callback(data=r"^FT:(\d+):M:([A-Z0-9]+):(\d+):([A-Za-z0-9~]+):(\d+)$")
@@ -528,7 +528,7 @@ async def football_match(event):
         info = await asyncio.to_thread(fetch_summary, _slug(code), eid)
         await event.edit(render_summary(info), buttons=[[_b(owner, "🔄", event.data.decode().split(":", 2)[2])], _close(owner, back)])
     except Exception as exc:
-        await event.edit(("❌ Match Details Unavailable: ") + str(exc)[:200], buttons=[_close(owner, back)])
+        await event.edit(("**֍ ❌ Match Details Unavailable:** ") + str(exc)[:200], buttons=[_close(owner, back)])
 
 
 @client.Callback(data=r"^FT:(\d+):BACK$")

@@ -385,7 +385,7 @@ def _dl_song(query, base):
                 return entry
         except Exception as e:
             last = e
-    raise last or RuntimeError("not found")
+    raise last or RuntimeError("Not Found")
 
 
 async def do_down(event, query, track=None):

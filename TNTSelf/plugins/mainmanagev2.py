@@ -55,11 +55,11 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 KINDS = OrderedDict([
-    ("white", ("WHITE_LIST", "White list")),
-    ("black", ("BLACK_LIST", "Black list")),
+    ("white", ("WHITE_LIST", "White List")),
+    ("black", ("BLACK_LIST", "Black List")),
     ("love", ("LOVE_LIST", "Love")),
     ("echo", ("ECHO_USERS", "Echo")),
-    ("mutepv", ("MUTEPV_USERS", "Mute private")),
+    ("mutepv", ("MUTEPV_USERS", "Mute Private")),
 ])
 TAGS_KEY = "MANAGE2_TAGS"
 LOG_KEY = "MANAGE2_LOG"
@@ -370,7 +370,7 @@ def _apply_tags(db, uid, text):
         return None
     if raw.lower() in ("-", "clear", "none"):
         _set_tags(db, uid, [])
-        _log(db, uid, "tag", "tags cleared")
+        _log(db, uid, "tag", "Tags Cleared")
         return []
     parts = [part for part in re.split(r"[\s,]+", raw) if part]
     if parts and all(part[:1] in "+-" for part in parts):
@@ -390,7 +390,7 @@ def _apply_tags(db, uid, text):
     else:
         out = _clean_tags(raw)
     _set_tags(db, uid, out)
-    _log(db, uid, "tag", "tags -> " + (", ".join(out) or "none"))
+    _log(db, uid, "tag", "Tags -> " + (", ".join(out) or "none"))
     return _tags(db, uid)
 
 
@@ -406,12 +406,12 @@ def _audit(db):
         all_ids |= values
     findings = []
     pairs = (
-        ("white", "black", "high", "In both White and Black lists"),
-        ("black", "love", "high", "Blocked but still on Love list"),
-        ("white", "mutepv", "medium", "On White list but muted in private"),
-        ("love", "mutepv", "medium", "Loved but muted in private"),
-        ("black", "echo", "medium", "Echo is enabled for a Black list user"),
-        ("black", "mutepv", "low", "Blocked and also muted in private"),
+        ("white", "black", "high", "In Both White And Black Lists"),
+        ("black", "love", "high", "Blocked But Still On Love List"),
+        ("white", "mutepv", "medium", "On White List But Muted In Private"),
+        ("love", "mutepv", "medium", "Loved But Muted In Private"),
+        ("black", "echo", "medium", "Echo Is Enabled For A Black List User"),
+        ("black", "mutepv", "low", "Blocked And Also Muted In Private"),
     )
     seen = set()
     for left, right, severity, message in pairs:
@@ -426,10 +426,10 @@ def _audit(db):
     for key in _notes(db):
         uid = _int(key, 0)
         if uid > 0 and uid not in all_ids:
-            findings.append({"sev": "low", "uid": uid, "msg": "Has a note but is not in any list"})
+            findings.append({"sev": "low", "uid": uid, "msg": "Has A Note But Is Not In Any List"})
     for uid, tags in _tags_map(db).items():
         if tags and uid not in all_ids:
-            findings.append({"sev": "low", "uid": uid, "msg": "Tagged but is not in any list"})
+            findings.append({"sev": "low", "uid": uid, "msg": "Tagged But Is Not In Any List"})
     findings.sort(key=lambda item: (_SEV_ORDER.get(item["sev"], 2), item["uid"], item["msg"]))
     return findings
 
@@ -567,7 +567,7 @@ def view_list(db, owner, label, page=0):
     if page < pages - 1:
         nav.append(_btn(owner, "Next ›", "lst", label, page + 1))
     rows.append(nav)
-    rows.append([_btn(owner, f"🧰 Bulk actions ({len(selected)})", "bul", label, page,
+    rows.append([_btn(owner, f"🧰 Bulk Actions ({len(selected)})", "bul", label, page,
                       style="success" if selected else None)])
     rows.append([_btn(owner, "‹ Lists", "lists"), _btn(owner, "🏠 Home", "home")])
     rows = _foot(owner, *rows, refresh=("lst", label, page))
@@ -589,12 +589,12 @@ def view_bulk(db, owner, label, page=0):
         lines.append("No Users Selected. Go Back To The List And Tap The ☐ Buttons First.")
     rows = []
     if ids:
-        rows.append([_btn(owner, f"🗑 Remove from {title}", "bop", label, "rm", page, style="danger")])
+        rows.append([_btn(owner, f"🗑 Remove From {title}", "bop", label, "rm", page, style="danger")])
         targets = [(lbl, target) for lbl, (_k, target) in KINDS.items() if lbl != label]
         rows += _grid([_btn(owner, f"Move → {target}", "bop", label, "mv" + lbl, page)
                        for lbl, target in targets], 2)
-        rows.append([_btn(owner, "Clear selection", "bc", label, page)])
-    rows.append([_btn(owner, "‹ Back to list", "lst", label, page), _btn(owner, "🏠 Home", "home")])
+        rows.append([_btn(owner, "Clear Selection", "bc", label, page)])
+    rows.append([_btn(owner, "‹ Back To List", "lst", label, page), _btn(owner, "🏠 Home", "home")])
     rows = _foot(owner, *rows, refresh=("bul", label, page))
     return "\n".join(lines)[:3900], rows
 
@@ -766,7 +766,7 @@ def _route(db, owner, action, args):
         on = not _has_member(db, key, uid)
         _set_member(db, key, uid, on)
         _log(db, uid, "list", ("+ " if on else "- ") + title)
-        return (*view_person(db, owner, uid), ("Added to " if on else "Removed from ") + title)
+        return (*view_person(db, owner, uid), ("Added To " if on else "Removed From ") + title)
     if action == "gt":
         uid = _int(args[0], 0)
         tag = _resolve_tag(owner, args[1])
@@ -778,12 +778,12 @@ def _route(db, owner, action, args):
             added = False
         else:
             if len(current) >= 8:
-                return (*view_person(db, owner, uid), "Tag limit reached (8)")
+                return (*view_person(db, owner, uid), "Tag Limit Reached (8)")
             current.append(tag)
             added = True
         _set_tags(db, uid, current)
         _log(db, uid, "tag", ("+ #" if added else "- #") + tag)
-        return (*view_person(db, owner, uid), "Tag updated: #" + tag)
+        return (*view_person(db, owner, uid), "Tag Updated: #" + tag)
     if action == "tags":
         page = _int(args[0], 0) if args else 0
         return (*view_tags(db, owner, page), "")
@@ -811,7 +811,7 @@ def _route(db, owner, action, args):
             toast = f"Unselected {uid}"
         else:
             if len(selected) >= 500:
-                return (*view_list(db, owner, label, page), "Selection is full (500)")
+                return (*view_list(db, owner, label, page), "Selection Is Full (500)")
             selected.add(uid)
             toast = f"Selected {uid}"
         return (*view_list(db, owner, label, page), toast)
@@ -821,7 +821,7 @@ def _route(db, owner, action, args):
         if label not in KINDS:
             raise KeyError(label)
         _sel_get(owner, label).clear()
-        return (*view_list(db, owner, label, page), "Selection cleared")
+        return (*view_list(db, owner, label, page), "Selection Cleared")
     if action == "bop":
         label = args[0]
         op = args[1]
@@ -830,13 +830,13 @@ def _route(db, owner, action, args):
             raise KeyError(label)
         selected = _sel_get(owner, label)
         if not selected:
-            return (*view_bulk(db, owner, label, page), "Nothing selected")
+            return (*view_bulk(db, owner, label, page), "Nothing Selected")
         source_key, source_title = KINDS[label]
         uids = sorted(selected)
         if op == "rm":
             for uid in uids:
                 _set_member(db, source_key, uid, False)
-                _log(db, uid, "bulk", "removed from " + source_title)
+                _log(db, uid, "bulk", "Removed From " + source_title)
             done = f"Removed {len(uids)} from {source_title}"
         elif op.startswith("mv") and op[2:] in KINDS:
             target = op[2:]
@@ -918,7 +918,7 @@ async def manage2_find_inline(event):
         note = _note(db, uid) or ""
         desc = ", ".join("#" + tag for tag in tags)
         if note:
-            desc = (desc + " · note: " + note[:70]).strip(" ·")
+            desc = (desc + " · Note: " + note[:70]).strip(" ·")
         results.append(event.builder.article(
             f"User {uid}", text=text, buttons=rows, description=desc[:90]))
     if not results:
@@ -989,7 +989,7 @@ async def manage2_cmd(event):
     rest = rest.strip()
     if word == "tag":
         if not rest:
-            return await event.edit(f"Usage: `{client.CMD}Manage2 Tag <target> <tags>`\n"
+            return await event.edit(f"**֍ Usage: `{client.CMD}Manage2 Tag <target> <tags>`**\n"
                                     f"Example: `{client.CMD}Manage2 Tag @user +Vip -warn`")
         uid, tags_text = await _split_target(event, rest)
         if not uid:
@@ -1043,7 +1043,7 @@ async def m2_find_cmd(event):
     query = (event.pattern_match.group(1) or "").strip()
     db = _db(event)
     if not query:
-        return await event.edit(f"Usage: `{client.CMD}M2Find <id|tag|note text>`")
+        return await event.edit(f"**֍ Usage: `{client.CMD}M2Find <id|tag|note text>`**")
     return await _find_reply(event, db, query)
 
 

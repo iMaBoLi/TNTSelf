@@ -67,7 +67,7 @@ def _price(item):
         text = _field(item, "price_text", "price_prefix")
         if text:
             return str(text)
-        return "Price unavailable"
+        return "Price Unavailable"
     try:
         amount = int(float(str(value).replace(",", "")))
         rendered = f"{amount:,}"
@@ -78,7 +78,7 @@ def _price(item):
 
 def _product_name(item):
     names = (("name2", "name1", "name", "title"))
-    return str(_field(item, *names) or ("Unnamed product"))
+    return str(_field(item, *names) or ("Unnamed Product"))
 
 
 def _product_url(item):

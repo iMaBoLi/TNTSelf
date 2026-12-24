@@ -2,12 +2,12 @@ from TNTSelf import client
 
 LISTS={
 "Save":("Saved","SAVED_LIST"),"Enemy":("Enemies","ENEMY_LIST"),"Timer":("Timers","TIMER_LIST"),
-"Until":("Countdowns","UNTIL_LIST"),"White":("White list","WHITE_LIST"),"Black":("Black list","BLACK_LIST"),
-"Name":("Names","NAME_LIST"),"Bio":("Bios","BIO_LIST"),"Photo":("Photos","PHOTO_LIST"),"Texttime":("Text time","TEXTTIME_LIST"),
-"Echo":("Echo users","ECHO_USERS"),"Repeat":("Repeats","REPEAT_LIST"),"Love":("Loves","LOVE_LIST"),"Lovetime":("Love time","LOVETIME_LIST"),
-"Auto":("Auto chats","AUTO_CHATS"),"Action":("Actions","ACTION_CHATS"),"Reaction":("Reactions","REACTION_CHATS"),
+"Until":("Countdowns","UNTIL_LIST"),"White":("White List","WHITE_LIST"),"Black":("Black List","BLACK_LIST"),
+"Name":("Names","NAME_LIST"),"Bio":("Bios","BIO_LIST"),"Photo":("Photos","PHOTO_LIST"),"Texttime":("Text Time","TEXTTIME_LIST"),
+"Echo":("Echo Users","ECHO_USERS"),"Repeat":("Repeats","REPEAT_LIST"),"Love":("Loves","LOVE_LIST"),"Lovetime":("Love Time","LOVETIME_LIST"),
+"Auto":("Auto Chats","AUTO_CHATS"),"Action":("Actions","ACTION_CHATS"),"Reaction":("Reactions","REACTION_CHATS"),
 "Comment":("Comments","COMMENT_CHATS"),"Welcome":("Welcome","WELCOME_CHATS"),"Goodby":("Goodbye","GOODBY_CHATS"),
-"Mutepv":("Muted users","MUTEPV_USERS"),"Filterpv":("Private filter","FILTERPV_WORDS")}
+"Mutepv":("Muted Users","MUTEPV_USERS"),"Filterpv":("Private Filter","FILTERPV_WORDS")}
 __NAME__="Saved Lists"
 __INFO__={"Help":"Inspect Saved Configuration Lists. Supports Dictionaries And Sequences Safely.","Commands":{"{CMD}<Name> list":{"Help":"Show A Saved List, e.g. White List Or Goodby List."}}}
 client.HELP.update({__NAME__:__INFO__})

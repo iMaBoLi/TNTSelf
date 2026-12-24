@@ -44,20 +44,20 @@ UA = {"User-Agent": "TNTSelf/1.0"}
 
 # name -> (title, max bytes, note)
 SITES = {
-    "fileio": ("File.io", 2000 * MB, "one download"),
+    "fileio": ("File.io", 2000 * MB, "One Download"),
     "x0at": ("X0.at", 512 * MB, "temporary"),
-    "transfer": ("Transfer.sh", 10000 * MB, "14 days"),
+    "transfer": ("Transfer.sh", 10000 * MB, "14 Days"),
     "catbox": ("Catbox", 200 * MB, "permanent"),
-    "litterbox": ("Litterbox", 1000 * MB, "72 hours"),
+    "litterbox": ("Litterbox", 1000 * MB, "72 Hours"),
     "0x0": ("0x0.st", 512 * MB, "temporary"),
-    "dropbox": ("Dropbox", 150 * MB, "needs token"),
+    "dropbox": ("Dropbox", 150 * MB, "Needs Token"),
 }
 UNAVAILABLE = {
-    "mega": "Mega has no anonymous upload API",
-    "anonfiles": "AnonFiles is closed",
-    "googledrive": "Google Drive needs OAuth",
-    "onedrive": "OneDrive needs OAuth",
-    "wetransfer": "WeTransfer has no public API",
+    "mega": "Mega Has No Anonymous Upload API",
+    "anonfiles": "AnonFiles Is Closed",
+    "googledrive": "Google Drive Needs OAuth",
+    "onedrive": "OneDrive Needs OAuth",
+    "wetransfer": "WeTransfer Has No Public API",
 }
 ORDER = ["catbox", "x0at", "0x0", "litterbox", "fileio", "transfer"]
 
@@ -95,7 +95,7 @@ async def upload_to(site, file, db):
     if site == "fileio":
         data = json.loads(await _post("https://file.io", data=_form(file)))
         if not data.get("link"):
-            raise RuntimeError(str(data.get("message", "no link")))
+            raise RuntimeError(str(data.get("message", "No Link")))
         return data["link"]
     if site == "x0at":
         link = await _post("https://x0.at/", data=_form(file))
@@ -156,7 +156,7 @@ async def do_upload(event, uploadsite):
         notes.append((uploadsite, UNAVAILABLE[uploadsite]))
     queue += [site for site in ORDER if site not in queue and size <= SITES[site][1]]
     if uploadsite in SITES and size > SITES[uploadsite][1]:
-        notes.append((uploadsite, "file is too large for it"))
+        notes.append((uploadsite, "File Is Too Large For It"))
         queue.remove(uploadsite)
     if not queue:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(max(v[1] for v in SITES.values()))))

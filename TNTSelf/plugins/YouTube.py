@@ -165,7 +165,7 @@ def _extract(url, flat=False, merge=False):
         if len({f.get("height") for f in main["formats"] if f.get("height")}) >= 5:
             break
     if main is None:
-        raise last or RuntimeError("No info")
+        raise last or RuntimeError("No Info")
     return main
 
 
@@ -292,7 +292,7 @@ async def download(videoid, fmt, base, audio, event):
     for n in os.listdir(folder):
         if n.startswith(prefix):
             return os.path.join(folder, n), None
-    return None, "Output file not found"
+    return None, "Output File Not Found"
 
 
 async def _safe_edit(event, text):
@@ -435,7 +435,7 @@ async def ytdownbuttons(event):
     if not info:
         info, err = await get_info(f"https://www.youtube.com/watch?v={videoid}")
         if not info:
-            return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+            return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not Found"))
 
     if downtype == "V":
         formatinfo = video_formats(info).get(quality)
@@ -492,7 +492,7 @@ async def ytthumb(event):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
     info, err = await get_info(link)
     if err or not info or info["type"] == "PlayList":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not Found"))
     thumb = await fetch_thumb(info["id"], _path(event), info)
     if not thumb:
         return await event.edit(client.getstrings(STRINGS)["notinfo"].format(link))
@@ -668,7 +668,7 @@ async def ytchannel(event):
 async def _do_clip(event, link, start, end, audio):
     info, err = await get_info(link)
     if not info or info["type"] != "Solo":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not Found"))
     s, e = _ts_to_sec(start), _ts_to_sec(end)
     if e <= s or e - s > 600:
         return await event.edit("**֍ The Clip Must Be Between 1 Second And 10 Minutes!**")
@@ -763,7 +763,7 @@ async def ytchapters(event):
         return await event.edit(client.getstrings(STRINGS)["notytlink"].format(link))
     info, err = await get_info(link)
     if not info or info["type"] != "Solo":
-        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+        return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not Found"))
     chapters = info.get("chapters") or []
     if not chapters:
         return await event.edit("**֍ This Video Has No Chapters!**")
@@ -811,7 +811,7 @@ async def ytshorts(event):
     async def run():
         info, err = await get_info(link)
         if not info or info["type"] != "Solo":
-            return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not found"))
+            return await event.edit(client.getstrings(STRINGS)["infoerror"].format(err or "Not Found"))
         await deliver(event, event.client, event.chat_id, info, "V", "1080p", "bestvideo[height<=1080]+bestaudio/best[height<=1080]/best",
                       {"width": info.get("width") or 0, "height": info.get("height") or 0})
         try:

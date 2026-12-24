@@ -33,7 +33,7 @@ async def gitrepo(event):
               f"🌿 Branch: `{d['default_branch']}` · 💻 {d.get('language') or 'Unknown'}\n"
               f"🗓 Updated: `{d['updated_at'][:10]}`\n\n{(d.get('description') or 'No Description')[:700]}\n\n[Open Repository]({d['html_url']})")
         await event.edit(text,link_preview=False)
-    except Exception as e: await event.edit("GitHub API: "+str(e)[:180])
+    except Exception as e: await event.edit("**֍ GitHub API:** "+str(e)[:180])
 
 @client.Command(command=r"GitUser\s+(.+)")
 async def gituser(event):
@@ -56,7 +56,7 @@ async def gituser(event):
                 if os.path.exists(path):os.remove(path)
             await event.delete()
         else: await event.edit(text)
-    except Exception as e: await event.edit("GitHub API: "+str(e)[:180])
+    except Exception as e: await event.edit("**֍ GitHub API:** "+str(e)[:180])
 
 @client.Command(command=r"GitSearch\s+(.+)")
 async def gitsearch(event):
@@ -68,9 +68,9 @@ async def gitsearch(event):
         if not items:return await event.edit("**֍ No Repositories Found For This Search.**")
         lines=[f"🔎 **GitHub · {q}**",""]
         for i,x in enumerate(items,1):
-            lines += [f"{i}. [{x['full_name']}]({x['html_url']}) · ⭐ {x['stargazers_count']:,}",(x.get("description") or "No description")[:150]]
+            lines += [f"{i}. [{x['full_name']}]({x['html_url']}) · ⭐ {x['stargazers_count']:,}",(x.get("description") or "No Description")[:150]]
         await event.edit("\n".join(lines),link_preview=False)
-    except Exception as e: await event.edit("Search Failed: "+str(e)[:160])
+    except Exception as e: await event.edit("**֍ Search Failed:** "+str(e)[:160])
 
 # ------------------------------------------------------------------ branch download
 PAGE = 8
@@ -92,8 +92,8 @@ async def _optional(url):
 
 def _error(e):
     if getattr(e, "status", None) in (403, 429):
-        return "GitHub rate limit reached. Try again later."
-    return "Repository download failed: " + str(e)[:160]
+        return "GitHub Rate Limit Reached. Try Again Later."
+    return "Repository Download Failed: " + str(e)[:160]
 
 
 async def _branches(full):
@@ -153,13 +153,13 @@ async def _send_zip(app, status, chat_id, info, branch, count, reply_to=None):
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=900), headers=HEAD) as s:
             async with s.get(url) as r:
                 if r.status != 200:
-                    return "Branch not found or the download is not possible."
+                    return "Branch Not Found Or The Download Is Not Possible."
                 size = 0
                 with open(path, "wb") as f:
                     async for chunk in r.content.iter_chunked(65536):
                         size += len(chunk)
                         if size > client.MAX_SIZE:
-                            return "The repository is larger than the upload limit."
+                            return "The Repository Is Larger Than The Upload Limit."
                         f.write(chunk)
         caption = await _caption(info, branch, size, count)
         await app.send_file(chat_id, path, caption=caption, force_document=True, reply_to=reply_to,
@@ -266,7 +266,7 @@ async def gitcallback(event):
         count = f"{len(data['branches'])}+" if data["more"] else len(data["branches"])
         error = await _send_zip(event.user, event, data["chat"], data["info"], branch, count, data["reply_to"])
         text, rows = _panel(owner, token, value // PAGE)
-        status = error or f"✅ Sent branch `{branch}`"
+        status = error or f"✅ Sent Branch `{branch}`"
         await event.edit(text=f"{text}\n\n{status}", buttons=rows)
     finally:
         data["busy"] = False

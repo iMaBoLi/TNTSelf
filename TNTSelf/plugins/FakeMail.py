@@ -185,7 +185,7 @@ def rand_name(length=10):
 
 
 def message(mid, sender, subject, ts, preview="", code="", read=True):
-    return {"id": str(mid), "from": clean(sender, 90), "subject": clean(subject, 140) or "(no subject)", "ts": parse_ts(ts),
+    return {"id": str(mid), "from": clean(sender, 90), "subject": clean(subject, 140) or "(No Subject)", "ts": parse_ts(ts),
             "preview": clean(preview, 200), "code": str(code or ""), "read": bool(read)}
 
 
@@ -195,7 +195,7 @@ class Vook:
     BASE = "https://www.vookmail.com/api/v1"
     HEAD = {"User-Agent": UA, "Origin": "https://www.vookmail.com", "Referer": "https://www.vookmail.com/",
             "Accept": "application/json, text/plain, */*", "Accept-Language": "en-US,en;q=0.9"}
-    features = "custom username, 37+ domains, codes and links, attachments, delete, extend, share link, about 24h life"
+    features = "Custom Username, 37+ Domains, Codes And Links, Attachments, Delete, Extend, Share Link, About 24h Life"
 
     @staticmethod
     def solve(challenge, difficulty):
@@ -324,7 +324,7 @@ class Vook:
 class MailTm:
     name = "Mail.tm"
     BASE = "https://api.mail.tm"
-    features = "custom username, attachments, delete, long lived, no captcha"
+    features = "Custom Username, Attachments, Delete, Long Lived, No Captcha"
 
     @classmethod
     def fail(cls, status, data):
@@ -424,7 +424,7 @@ class MailTm:
 class Guerrilla:
     name = "Guerrilla Mail"
     BASE = "https://api.guerrillamail.com/ajax.php"
-    features = "custom username, quick random inbox, delete, about 1h life"
+    features = "Custom Username, Quick Random Inbox, Delete, About 1h Life"
 
     @classmethod
     async def call(cls, box, function, **params):
@@ -478,7 +478,7 @@ class Guerrilla:
 
 class TenMin:
     name = "10MinuteMail"
-    features = "random inbox only, shows the latest message, about 10 min life"
+    features = "Random Inbox Only, Shows The Latest Message, About 10 Min Life"
 
     @classmethod
     async def create(cls, username=None, domain=None):
@@ -517,7 +517,7 @@ class TenMin:
 SERVICES = {"vook": Vook, "tm": MailTm, "guerrilla": Guerrilla, "10min": TenMin}
 ALIASES = {"vook": "vook", "vookmail": "vook", "tm": "tm", "mailtm": "tm", "mail.tm": "tm",
            "guerrilla": "guerrilla", "gm": "guerrilla", "10min": "10min", "10minute": "10min"}
-LEGACY = {"1sec": "1secmail is no longer reachable"}
+LEGACY = {"1sec": "1secmail Is No Longer Reachable"}
 
 
 # ------------------------------------------------------------------ storage
@@ -558,7 +558,7 @@ def find_box(boxes, query):
 def service_of(box):
     service = SERVICES.get(box.get("provider"))
     if not service:
-        raise MailError(LEGACY.get(box.get("provider"), "This inbox belongs to a service that was removed") + ". Delete It With DelMail")
+        raise MailError(LEGACY.get(box.get("provider"), "This Inbox Belongs To A Service That Was Removed") + ". Delete It With DelMail")
     return service
 
 
@@ -640,8 +640,8 @@ def render_message(box, item):
         lines.append(f"**{{STR}} Attachments:** ( `{len(item['attachments'])}` )")
         for number, att in enumerate(item["attachments"], 1):
             size = f"{att['size'] / 1024:.0f} KB" if att["size"] else "-"
-            note = "" if att["ok"] else " ( blocked by the service )"
-            note = " ( risky file )" if att["ok"] and att["risky"] else note
+            note = "" if att["ok"] else " ( Blocked By The Service )"
+            note = " ( Risky File )" if att["ok"] and att["risky"] else note
             lines.append(f"      **{number}.** `{clean(att['name'], 60)}` {size}{note}")
     if item.get("trackers"):
         lines.append(f"**{{STR}} Trackers Blocked:** ( `{item['trackers']}` )")

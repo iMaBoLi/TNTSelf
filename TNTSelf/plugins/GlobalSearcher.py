@@ -25,4 +25,4 @@ async def globalsearch(event):
             rows.append(f"{len(rows)+1}. {label} · `{msg.id}`"+(f"\n   {preview}" if preview else ""))
         if not rows:return await event.edit(f"No Results Found.\nFilter: **{kind}**")
         await event.edit(f"🔎 **TELEGRAM GLOBAL SEARCH**\nFilter: **{kind}** · Query: `{query or '—'}`\n\n"+"\n".join(rows))
-    except Exception as exc: await event.edit("Global Search Failed: "+str(exc)[:180])
+    except Exception as exc: await event.edit("**֍ Global Search Failed:** "+str(exc)[:180])

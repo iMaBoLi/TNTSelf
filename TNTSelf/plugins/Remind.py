@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from pyrogram import enums
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Remind"
 __INFO__ = {
@@ -55,23 +56,23 @@ async def remind(event):
     if not text and event.reply_message:
         text = (event.reply_message.text or event.reply_message.caption or "").strip()
     if not target:
-        return await event.edit("❌ Time Is Not Valid. Examples: 10m, 2h, 1h30m, 18:30", parse_mode="")
+        return await event.edit(hbold("❌ Time Is Not Valid. Examples: 10m, 2h, 1h30m, 18:30"), parse_mode="html")
     now = datetime.now(ZONE)
     if target < now + timedelta(seconds=60):
-        return await event.edit("❌ The Time Must Be At Least 1 Minute From Now.", parse_mode="")
+        return await event.edit(hbold("❌ The Time Must Be At Least 1 Minute From Now."), parse_mode="html")
     if target > now + timedelta(days=365):
-        return await event.edit("❌ The Time Must Be Within 365 Days.", parse_mode="")
+        return await event.edit(hbold("❌ The Time Must Be Within 365 Days."), parse_mode="html")
     if not text:
-        return await event.edit("❌ Write The Reminder Text Or Reply To A Message.", parse_mode="")
+        return await event.edit(hbold("❌ Write The Reminder Text Or Reply To A Message."), parse_mode="html")
     try:
         await event.client.send_message("me", f"⏰ REMINDER\n\n{text}"[:4000], schedule_date=target,
                                         parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
-        return await event.edit("❌ Could Not Schedule The Reminder: " + str(exc)[:150], parse_mode="")
+        return await event.edit(hbold("❌ Could Not Schedule The Reminder: " + str(exc)[:150]), parse_mode="html")
     left = target - now
     hours, rest = divmod(int(left.total_seconds()), 3600)
-    await event.edit(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Saved Messages.",
-                     parse_mode="")
+    await event.edit(hbold(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Saved Messages."),
+                     parse_mode="html")
 
 
 @client.Command(command=r"Reminders")
@@ -79,10 +80,10 @@ async def reminders(event):
     try:
         items = await event.client.get_scheduled_messages("me")
     except Exception as exc:
-        return await event.edit("❌ Could Not Read Reminders: " + str(exc)[:150], parse_mode="")
+        return await event.edit(hbold("❌ Could Not Read Reminders: " + str(exc)[:150]), parse_mode="html")
     items = [m for m in items if (m.text or "").startswith("⏰ REMINDER")]
     if not items:
-        return await event.edit("📭 There Are No Waiting Reminders.", parse_mode="")
+        return await event.edit(hbold("📭 There Are No Waiting Reminders."), parse_mode="html")
     lines = ["⏰ WAITING REMINDERS", ""]
     for index, message in enumerate(sorted(items, key=lambda m: m.date), 1):
         when = message.date.astimezone(ZONE) if message.date.tzinfo else message.date.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZONE)

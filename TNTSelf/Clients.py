@@ -134,7 +134,7 @@ class MultiClients:
                 self.clients[account_id] = telegram_client
                 self.logger.info("User session connected: %s", account_id)
             except Exception:
-                self.logger.error("Could not start user session %s:\n%s", name, format_exc())
+                self.logger.error("Could Not Start User Session %s:\n%s", name, format_exc())
                 await shutdown(telegram_client)
 
         await asyncio.gather(
@@ -164,7 +164,7 @@ class MultiClients:
             self._bind_registered_handlers(telegram_client)
             return telegram_client
         except Exception:
-            self.logger.error("Could not create session %s:\n%s", name, format_exc())
+            self.logger.error("Could Not Create Session %s:\n%s", name, format_exc())
             self.clients.pop(account_id, None)
             custom_bot = getattr(telegram_client, "bot", None)
             if custom_bot and custom_bot in self._extra_clients:
@@ -225,7 +225,7 @@ class MultiClients:
             self._extra_clients.append(custom_bot)
             return custom_bot, session
         except Exception:
-            self.logger.error("Could not start custom bot for %s:\n%s", getattr(getattr(telegram_client, "me", None), "id", "?"), format_exc())
+            self.logger.error("Could Not Start Custom Bot For %s:\n%s", getattr(getattr(telegram_client, "me", None), "id", "?"), format_exc())
             await shutdown(custom_bot)
             return None, None
 

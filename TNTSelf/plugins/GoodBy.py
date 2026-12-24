@@ -24,7 +24,7 @@ async def preview(e):
   m=await e.client.get_messages(int(x["chat_id"]),ids=int(x["msg_id"]))
   if not m:return await e.edit("**֍ The Template Message Is No Longer Available.**")
   await e.client.send_copy(e.chat_id,m);await e.delete()
- except Exception as ex:await e.edit("Preview Failed: "+str(ex)[:140])
+ except Exception as ex:await e.edit("**֍ Preview Failed:** "+str(ex)[:140])
 @client.Command(command="GoodByList")
 async def listing(e):
  d=e.client.DB.get_key("GOODBY_CHATS") or {}

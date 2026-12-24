@@ -3,6 +3,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Notes"
 __INFO__ = {
@@ -63,12 +64,12 @@ async def noteadd(event):
     if not text and event.reply_message:
         text = (event.reply_message.text or event.reply_message.caption or "").strip()
     if not text:
-        return await event.edit("❌ Write The Note Text Or Reply To A Text Message.", parse_mode="")
+        return await event.edit(hbold("❌ Write The Note Text Or Reply To A Text Message."), parse_mode="html")
     notes = event.client.DB.get_key(KEY) or []
     nid = max([n["id"] for n in notes] + [0]) + 1
     notes.append({"id": nid, "text": text[:LIMIT], "time": int(time.time()), "pin": False})
     event.client.DB.set_key(KEY, notes)
-    await event.edit(f"📝 Note Saved. Total Notes: {len(notes)}", parse_mode="")
+    await event.edit(hbold(f"📝 Note Saved. Total Notes: {len(notes)}"), parse_mode="html")
 
 
 @client.Command(command=r"Notes(?: (.+))?")
@@ -76,7 +77,7 @@ async def notes_list(event):
     word = (event.pattern_match.group(1) or "").strip().lower()
     items = order(event.client.DB.get_key(KEY) or [])
     if not items:
-        return await event.edit("📭 There Are No Notes Yet. Add One With NoteAdd.", parse_mode="")
+        return await event.edit(hbold("📭 There Are No Notes Yet. Add One With NoteAdd."), parse_mode="html")
     lines = ["📒 NOTES" + (f" · {word}" if word else ""), ""]
     found = 0
     for index, note in enumerate(items, 1):
@@ -87,7 +88,7 @@ async def notes_list(event):
         first = first[:60] + ("..." if len(first) > 60 else "")
         lines.append(f"{index}. {'📌 ' if note.get('pin') else ''}{first}")
     if not found:
-        return await event.edit("🔎 No Note Contains That Word.", parse_mode="")
+        return await event.edit(hbold("🔎 No Note Contains That Word."), parse_mode="html")
     await event.edit("\n".join(lines)[:4000], parse_mode="")
 
 
@@ -95,9 +96,9 @@ async def notes_list(event):
 async def note_show(event):
     note, items = pick(event, event.client.DB.get_key(KEY) or [])
     if not note:
-        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
+        return await event.edit(hbold(f"❌ Note Not Found. You Have {len(items)} Notes."), parse_mode="html")
     pin = "📌 " if note.get("pin") else ""
-    await event.edit(f"{pin}📝 NOTE · {stamp(note['time'])}\n\n{note['text']}", parse_mode="")
+    await event.edit(hbold(f"{pin}📝 NOTE · {stamp(note['time'])}\n\n{note['text']}"), parse_mode="html")
 
 
 @client.Command(command=r"NotePin (\d+)")
@@ -105,10 +106,10 @@ async def note_pin(event):
     notes = event.client.DB.get_key(KEY) or []
     note, items = pick(event, notes)
     if not note:
-        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
+        return await event.edit(hbold(f"❌ Note Not Found. You Have {len(items)} Notes."), parse_mode="html")
     note["pin"] = not note.get("pin")
     event.client.DB.set_key(KEY, notes)
-    await event.edit("📌 Note Pinned." if note["pin"] else "📍 Note Unpinned.", parse_mode="")
+    await event.edit(hbold("📌 Note Pinned." if note["pin"] else "📍 Note Unpinned."), parse_mode="html")
 
 
 @client.Command(command=r"NoteDel (\d+)")
@@ -116,14 +117,14 @@ async def note_del(event):
     notes = event.client.DB.get_key(KEY) or []
     note, items = pick(event, notes)
     if not note:
-        return await event.edit(f"❌ Note Not Found. You Have {len(items)} Notes.", parse_mode="")
+        return await event.edit(hbold(f"❌ Note Not Found. You Have {len(items)} Notes."), parse_mode="html")
     notes.remove(note)
     event.client.DB.set_key(KEY, notes)
-    await event.edit(f"🗑 Note Deleted. {len(notes)} Notes Left.", parse_mode="")
+    await event.edit(hbold(f"🗑 Note Deleted. {len(notes)} Notes Left."), parse_mode="html")
 
 
 @client.Command(command=r"NoteClear")
 async def note_clear(event):
     count = len(event.client.DB.get_key(KEY) or [])
     event.client.DB.set_key(KEY, [])
-    await event.edit(f"🗑 {count} Notes Deleted.", parse_mode="")
+    await event.edit(hbold(f"🗑 {count} Notes Deleted."), parse_mode="html")

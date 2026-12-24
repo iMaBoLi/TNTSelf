@@ -64,24 +64,24 @@ WINDOWS = (
     ("Evening", "18:00", "23:00"),
 )
 DAY_SCOPES = (
-    ("Every day", [0, 1, 2, 3, 4, 5, 6]),
+    ("Every Day", [0, 1, 2, 3, 4, 5, 6]),
     ("Weekdays", [0, 1, 2, 3, 4]),
     ("Weekend", [5, 6]),
 )
 PER_CHAT = (
-    ("SELFCHATS", "Self commands here"),
-    ("REPEAT_CHATS", "Repeat here"),
-    ("REACTION_CHATS", "Reaction here"),
-    ("POKER_CHATS", "Poker here"),
-    ("READ_CHATS", "Mark read here"),
-    ("COPYACTION_CHATS", "Copy action here"),
-    ("ACTION_CHATS", "Send action here"),
+    ("SELFCHATS", "Self Commands Here"),
+    ("REPEAT_CHATS", "Repeat Here"),
+    ("REACTION_CHATS", "Reaction Here"),
+    ("POKER_CHATS", "Poker Here"),
+    ("READ_CHATS", "Mark Read Here"),
+    ("COPYACTION_CHATS", "Copy Action Here"),
+    ("ACTION_CHATS", "Send Action Here"),
 )
 CHOICES = {
-    "TIME_FONT": ("Clock font", 1),
-    "EDIT_MODE": ("Edit style", ""),
-    "ACTION_TYPE": ("Chat action", "random"),
-    "ANTISPAMPV_TYPE": ("Anti-spam action", "Mute"),
+    "TIME_FONT": ("Clock Font", 1),
+    "EDIT_MODE": ("Edit Style", ""),
+    "ACTION_TYPE": ("Chat Action", "random"),
+    "ANTISPAMPV_TYPE": ("Anti-spam Action", "Mute"),
 }
 CHOICE_KEYS = tuple(CHOICES)
 
@@ -145,13 +145,13 @@ def _keys():
 
 def _label(key):
     if key.startswith("FILTERPV_"):
-        return "Filter private " + key.split("_", 1)[1].lower()
+        return "Filter Private " + key.split("_", 1)[1].lower()
     return V1.get("mode_" + key, key)
 
 
 def _about(key):
     if key.startswith("FILTERPV_"):
-        return f"Private messages containing {key.split('_', 1)[1].lower()} are filtered."
+        return f"Private Messages Containing {key.split('_', 1)[1].lower()} Are Filtered."
     return MODE_INFO.get(key, "")
 
 
@@ -180,7 +180,7 @@ def _minutes_of(hhmm):
 
 def _days_label(days):
     if not isinstance(days, list) or not days:
-        return "Every day"
+        return "Every Day"
     wanted = sorted({int(d) % 7 for d in days if isinstance(d, int) or str(d).isdigit()})
     for name, values in DAY_SCOPES:
         if wanted == values:
@@ -268,8 +268,8 @@ def _find(query):
 
 def _ambiguous(query, found):
     if not found:
-        return f"No setting matches `{query}`. Open `{client.CMD}Panel3` to browse."
-    return "Which one? " + ", ".join(f"`{_label(k)}`" for k in found[:12])
+        return f"No Setting Matches `{query}`. Open `{client.CMD}Panel3` To Browse."
+    return "Which One? " + ", ".join(f"`{_label(k)}`" for k in found[:12])
 
 
 def _journal(app, origin, why, changes):
@@ -318,7 +318,7 @@ def _sync(app, now=None, auto_journal=True):
         if external:
             db.set_key(BASE, base)
             if auto_journal:
-                _journal(app, "sync", "Outside change taken into base", external)
+                _journal(app, "sync", "Outside Change Taken Into Base", external)
     expired = []
     for key in list(overrides):
         entry = overrides[key]
@@ -352,7 +352,7 @@ def _sync(app, now=None, auto_journal=True):
     if mirror_dirty:
         db.set_key(MIRROR, mirror)
     if auto_journal and changes and not first and not external:
-        why = "Temporary override ended" if any(k in expired for k in touched) else "Daily window"
+        why = "Temporary Override Ended" if any(k in expired for k in touched) else "Daily Window"
         _journal(app, "auto", why, changes)
     return changes
 
@@ -403,7 +403,7 @@ def _clear_override(app, key):
     app.DB.set_key(OVERRIDES, overrides)
     _sync(app, auto_journal=False)
     after = _snapshot(app, now).get(key, ("OFF", "base"))[0]
-    _journal(app, "override", f"Timer cancelled for {_label(key)}", [[key, before, after]])
+    _journal(app, "override", f"Timer Cancelled For {_label(key)}", [[key, before, after]])
     return 1
 
 
@@ -435,7 +435,7 @@ def _del_rule(app, index):
     rule = rules.pop(index)
     app.DB.set_key(RULES, rules)
     key = rule.get("key", "") if isinstance(rule, dict) else ""
-    _journal(app, "schedule", f"Removed window for {_label(key)}", [])
+    _journal(app, "schedule", f"Removed Window For {_label(key)}", [])
     _sync(app, auto_journal=False)
     return key
 
@@ -447,7 +447,7 @@ def _clear_rules(app, key):
     removed = len(rules) - len(kept)
     if removed:
         app.DB.set_key(RULES, kept)
-        _journal(app, "schedule", f"Cleared windows for {_label(key)}", [])
+        _journal(app, "schedule", f"Cleared Windows For {_label(key)}", [])
     _sync(app, auto_journal=False)
     return removed
 
@@ -506,7 +506,7 @@ def _apply_dial(app, mode):
     now = time.time()
     snap = _snapshot(app, now)
     if mode == "b":
-        return _set_base(app, values, "Dial applied: " + _dial_summary(levels))
+        return _set_base(app, values, "Dial Applied: " + _dial_summary(levels))
     minutes = 60 if mode == "h1" else 480
     diffs = {k: v for k, v in values.items() if snap.get(k, ("OFF", ""))[0] != v}
     if not diffs:
@@ -517,7 +517,7 @@ def _apply_dial(app, mode):
         overrides[key] = {"v": value, "until": until}
     app.DB.set_key(OVERRIDES, overrides)
     changes = [[k, snap.get(k, ("", ""))[0], v] for k, v in diffs.items()][:24]
-    _journal(app, "dial", f"Dial for {_span(minutes * 60)}: " + _dial_summary(levels), changes)
+    _journal(app, "dial", f"Dial For {_span(minutes * 60)}: " + _dial_summary(levels), changes)
     _sync(app, auto_journal=False)
     return len(diffs)
 
@@ -530,39 +530,39 @@ def _findings(app):
         redundant = [k for k in ("READPV_MODE", "READGP_MODE", "READCH_MODE", "READMENTION_MODE") if on(k)]
         if redundant:
             found.append({
-                "title": "'Mark all read' already covers the other read switches",
-                "action": "Turn off the redundant read switches",
+                "title": "'Mark All Read' Already Covers The Other Read Switches",
+                "action": "Turn Off The Redundant Read Switches",
                 "fix": {k: "OFF" for k in redundant},
             })
     if on("ANTISPAMPVWARN_MODE") and not on("ANTISPAMPV_MODE"):
         found.append({
-            "title": "Anti-spam warning does nothing while anti-spam private is off",
-            "action": "Turn on anti-spam private",
+            "title": "Anti-spam Warning Does Nothing While Anti-spam Private Is Off",
+            "action": "Turn On Anti-spam Private",
             "fix": {"ANTISPAMPV_MODE": "ON"},
         })
     if on("AUTOEDIT_MODE") and on("SMEDIT_MODE"):
         found.append({
-            "title": "Auto edit and Smart edit both rewrite your messages",
-            "action": "Turn off Smart edit",
+            "title": "Auto Edit And Smart Edit Both Rewrite Your Messages",
+            "action": "Turn Off Smart Edit",
             "fix": {"SMEDIT_MODE": "OFF"},
         })
     if on("NAME_MODE") and on("RANDPROF_MODE"):
         found.append({
-            "title": "Name clock and Random profile both change your name",
-            "action": "Turn off Random profile",
+            "title": "Name Clock And Random Profile Both Change Your Name",
+            "action": "Turn Off Random Profile",
             "fix": {"RANDPROF_MODE": "OFF"},
         })
     if on("SIMILAR_MODE") and (on("NAME_MODE") or on("BIO_MODE")):
         fix = {k: "OFF" for k in ("NAME_MODE", "BIO_MODE") if on(k)}
         found.append({
-            "title": "Similar mode can be overwritten by the name or bio clock",
-            "action": "Turn off the clock",
+            "title": "Similar Mode Can Be Overwritten By The Name Or Bio Clock",
+            "action": "Turn Off The Clock",
             "fix": fix,
         })
     if on("AUTOJOIN_MODE") and on("AUTOLEAVE_MODE"):
         found.append({
-            "title": "Auto join and Auto leave are both on",
-            "action": "Turn off Auto leave",
+            "title": "Auto Join And Auto Leave Are Both On",
+            "action": "Turn Off Auto Leave",
             "fix": {"AUTOLEAVE_MODE": "OFF"},
         })
     return found
@@ -650,7 +650,7 @@ def _event_line(stamp, key, value, kind, now):
     today = datetime.fromtimestamp(now, TZ).date()
     when = dt.strftime("%H:%M") if dt.date() == today else "Tomorrow " + dt.strftime("%H:%M")
     icon = "⏳" if kind == "timer" else "⏰"
-    tail = "timer ends" if kind == "timer" else "window"
+    tail = "Timer Ends" if kind == "timer" else "window"
     return f"{icon} `{when}` › **{_label(key)}** {value} · {tail}"
 
 
@@ -760,14 +760,14 @@ def _source_line(key, source, overrides, rules, now):
     if source == "override":
         entry = overrides.get(key, {}) if isinstance(overrides, dict) else {}
         until = _int(entry.get("until"), int(now))
-        return f"⏳ timer until {datetime.fromtimestamp(until, TZ):%H:%M}"
+        return f"⏳ Timer Until {datetime.fromtimestamp(until, TZ):%H:%M}"
     if source == "schedule":
         dt = datetime.fromtimestamp(now, TZ)
         for rule in reversed(rules):
             if isinstance(rule, dict) and rule.get("key") == key and _rule_inside(rule, dt):
-                return f"⏰ window {rule.get('start')}–{rule.get('end')} ({_days_label(rule.get('days'))})"
-        return "⏰ daily window"
-    return "⚙️ base layer"
+                return f"⏰ Window {rule.get('start')}–{rule.get('end')} ({_days_label(rule.get('days'))})"
+        return "⏰ Daily Window"
+    return "⚙️ Base Layer"
 
 
 def view_home(app, o, c):
@@ -801,8 +801,8 @@ def view_home(app, o, c):
     lines += ["", "Pick A Layer To Work With, Or Search For Any Setting."]
     rows = [
         [_btn(o, c, "🎚 Dial", "dial"), _btn(o, c, "🕒 Forecast", "fcst")],
-        [_btn(o, c, "⚙️ Settings", "cats"), _btn(o, c, "🧩 Active now", "now")],
-        [_btn(o, c, "💬 This chat", "chat"), _btn(o, c, "🛠 Styles", "sty")],
+        [_btn(o, c, "⚙️ Settings", "cats"), _btn(o, c, "🧩 Active Now", "now")],
+        [_btn(o, c, "💬 This Chat", "chat"), _btn(o, c, "🛠 Styles", "sty")],
         [_btn(o, c, f"🧭 Advisor · {len(findings)}", "adv", style="success" if findings else "primary"),
          _btn(o, c, "📜 Journal", "jrn")],
         [Button.switch_inline("🔎 Find A Setting", query=f"P3F #{_b36(c)} ", same_peer=True)],
@@ -845,7 +845,7 @@ def view_cats(app, o, c):
         lines.append(f"**{title}**: {on}/{len(members)} on")
         rows.append(_btn(o, c, f"{title} · {on}/{len(members)}", "cat", i))
     rows = _grid(rows)
-    rows.append([_btn(o, c, "🛠 Styles (font, edit, actions)", "sty")])
+    rows.append([_btn(o, c, "🛠 Styles (Font, Edit, Actions)", "sty")])
     rows += _foot(o, c)
     return "\n".join(lines)[:3900], rows
 
@@ -908,7 +908,7 @@ def view_card(app, o, c, index):
     lines += ["", f"Quick Command: `{client.CMD}Panel3 {'off' if base == 'ON' else 'on'} {_label(key).lower()}`"]
     rows = []
     target = "OFF" if base == "ON" else "ON"
-    rows.append([_btn(o, c, f"⚙️ Base: {base} → tap for {target}", "base", index, "F" if target == "OFF" else "O",
+    rows.append([_btn(o, c, f"⚙️ Base: {base} → Tap For {target}", "base", index, "F" if target == "OFF" else "O",
                       style="danger" if target == "OFF" else "success")])
     force = "OFF" if value == "ON" else "ON"
     word = "Pause" if force == "OFF" else "Start"
@@ -917,10 +917,10 @@ def view_card(app, o, c, index):
     rows.append(dur_buttons[:2])
     rows.append(dur_buttons[2:])
     if timer_until > now:
-        rows.append([_btn(o, c, "✖ Cancel timer (keep lower layers)", "unovr", index, style="danger")])
+        rows.append([_btn(o, c, "✖ Cancel Timer (Keep Lower Layers)", "unovr", index, style="danger")])
     rows.append([_btn(o, c, f"⏰ Schedule ({len(own_rules)})", "sched", index)])
     if own_rules:
-        rows.append([_btn(o, c, "🗑 Clear its windows", "shclr", index, style="danger")])
+        rows.append([_btn(o, c, "🗑 Clear Its Windows", "shclr", index, style="danger")])
     area_idx = _area_of(key)
     rows.append([_btn(o, c, f"‹ {_areas()[area_idx][0]}", "cat", area_idx), _btn(o, c, "⌂ Home", "home")])
     rows.append([_btn(o, c, "✕ Close", "close", style="danger")])
@@ -950,7 +950,7 @@ def view_sched(app, o, c, index):
         lines.append("No Windows For This Setting Yet.")
     lines += ["", f"Custom: `{client.CMD}Panel3 Schedule {value.lower()} 01:00-08:30 {_label(key).lower()}`"]
     rows = [
-        [_btn(o, c, f"During window: {value}", "shv", index, style="success" if value == "ON" else "danger")],
+        [_btn(o, c, f"During Window: {value}", "shv", index, style="success" if value == "ON" else "danger")],
         [_btn(o, c, f"Days: {DAY_SCOPES[scope][0]}", "shd", index, style="success")],
     ]
     window_buttons = [_btn(o, c, f"＋ {name} {start}–{end}", "shw", index, wi)
@@ -959,7 +959,7 @@ def view_sched(app, o, c, index):
     for rule_index, rule in own:
         rows.append([_btn(o, c, f"✕ {rule.get('start')}–{rule.get('end')} {rule.get('value')}",
                            "shdel", index, rule_index, style="danger")])
-    rows.append([_btn(o, c, "‹ Back to setting", "card", index), _btn(o, c, "⌂ Home", "home")])
+    rows.append([_btn(o, c, "‹ Back To Setting", "card", index), _btn(o, c, "⌂ Home", "home")])
     rows.append([_btn(o, c, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
 
@@ -991,9 +991,9 @@ def view_dial(app, o, c):
                             style="success" if active else "default"))
         rows.append(row)
     if base_diffs:
-        rows.append([_btn(o, c, f"✓ Apply as base ({base_diffs})", "dgo", "b", style="success")])
+        rows.append([_btn(o, c, f"✓ Apply As Base ({base_diffs})", "dgo", "b", style="success")])
     if diffs:
-        rows.append([_btn(o, c, "⏳ Apply for 1h", "dgo", "h1"), _btn(o, c, "⏳ Apply for 8h", "dgo", "h8")])
+        rows.append([_btn(o, c, "⏳ Apply For 1h", "dgo", "h1"), _btn(o, c, "⏳ Apply For 8h", "dgo", "h8")])
     rows += _foot(o, c)
     return "\n".join(lines)[:3900], rows
 
@@ -1044,7 +1044,7 @@ def view_advisor(app, o, c):
         lines.append(f"   Fix: {changes}")
         rows.append([_btn(o, c, f"🔧 {finding['action']} (#{i + 1})", "fix", i, style="success")])
     if len(findings) > 1:
-        rows.append([_btn(o, c, f"🔧 Fix all ({len(findings)})", "fixall", style="success")])
+        rows.append([_btn(o, c, f"🔧 Fix All ({len(findings)})", "fixall", style="success")])
     rows += _foot(o, c)
     return "\n".join(lines)[:3900], rows
 
@@ -1103,7 +1103,7 @@ def _toggle_chat(app, chat, index):
         listed = True
     app.DB.set_key(key, chats)
     active = (not listed) if key == "SELFCHATS" else listed
-    _journal(app, "chat", f"{label}: {'ON' if active else 'OFF'} in chat {chat}", [])
+    _journal(app, "chat", f"{label}: {'ON' if active else 'OFF'} In Chat {chat}", [])
     return active
 
 
@@ -1170,7 +1170,7 @@ def _perform(app, c, action, args):
     if action == "base":
         index, code = a[0], args[1]
         value = "ON" if code == "O" else "OFF"
-        _set_base(app, {keys[index]: value}, f"Base changed to {value} from card")
+        _set_base(app, {keys[index]: value}, f"Base Changed To {value} From Card")
         return view_card, (index,), f"Base: {value}"
     if action == "ovr":
         index, code, dur = a[0], args[1], a[2]
@@ -1181,7 +1181,7 @@ def _perform(app, c, action, args):
     if action == "unovr":
         index = a[0]
         _clear_override(app, keys[index])
-        return view_card, (index,), "Timer cancelled"
+        return view_card, (index,), "Timer Cancelled"
     if action == "sched":
         return view_sched, (a[0],), ""
     if action == "shv":
@@ -1204,11 +1204,11 @@ def _perform(app, c, action, args):
     if action == "shdel":
         index, rule_index = a[0], a[1]
         _del_rule(app, rule_index)
-        return view_sched, (index,), "Window removed"
+        return view_sched, (index,), "Window Removed"
     if action == "shclr":
         index = a[0]
         removed = _clear_rules(app, keys[index])
-        return view_card, (index,), f"{removed} window(s) cleared"
+        return view_card, (index,), f"{removed} Window(s) Cleared"
     if action == "dial":
         return view_dial, (), ""
     if action == "dset":
@@ -1233,14 +1233,14 @@ def _perform(app, c, action, args):
         findings = _findings(app)
         chosen = findings[a[0]]
         count = _apply_fix(app, dict(chosen["fix"]), chosen["title"])
-        return view_advisor, (), f"{count} change(s) fixed"
+        return view_advisor, (), f"{count} Change(s) Fixed"
     if action == "fixall":
         findings = _findings(app)
         merged = {}
         for finding in findings:
             merged.update(finding["fix"])
-        count = _apply_fix(app, merged, "Advisor fixed all findings") if merged else 0
-        return view_advisor, (), f"{count} change(s) fixed"
+        count = _apply_fix(app, merged, "Advisor Fixed All Findings") if merged else 0
+        return view_advisor, (), f"{count} Change(s) Fixed"
     if action == "jrn":
         return view_journal, (), ""
     if action == "cats":
@@ -1264,7 +1264,7 @@ def _perform(app, c, action, args):
         key = CHOICE_KEYS[index]
         value = _options(key)[option][0]
         app.DB.set_key(key, value)
-        _journal(app, "base", f"{CHOICES[key][0]} set to {value or 'Off'}", [[key, "", str(value)]])
+        _journal(app, "base", f"{CHOICES[key][0]} Set To {value or 'Off'}", [[key, "", str(value)]])
         return view_style, (index,), "Saved"
     return view_home, (), ""
 
@@ -1298,7 +1298,7 @@ async def panel3_inline(event):
         text, rows = view_card(app, owner, chat, index)
     else:
         text, rows = view_home(app, owner, chat)
-    await event.answer([event.builder.article("Layered control room", text=text, buttons=rows)], cache_time=0)
+    await event.answer([event.builder.article("Layered Control Room", text=text, buttons=rows)], cache_time=0)
 
 
 @client.Inline(pattern=r"^P3F(?:\s+(.*))?$")
@@ -1326,13 +1326,13 @@ async def panel3_search(event):
             f"{'🟢' if on else '⚪'} {_label(key)}", text=text, buttons=rows, description=_about(key)[:90]))
     if not results:
         text, rows = view_home(app, owner, chat)
-        results.append(event.builder.article("No setting matches", text=text, buttons=rows))
+        results.append(event.builder.article("No Setting Matches", text=text, buttons=rows))
     await event.answer(results, cache_time=0)
 
 
 # ------------------------------------------------------------------ command
 def _base_reply(app, key, state):
-    _set_base(app, {key: state}, f"Set {_label(key)} {state} from command")
+    _set_base(app, {key: state}, f"Set {_label(key)} {state} From Command")
     value, source = _snapshot(app).get(key, ("OFF", "base"))
     if source != "base" and value != state:
         return f"Base Of **{_label(key)}** Is Now **{state}**, But Its {source} Layer Keeps It **{value}** Right Now."
@@ -1383,7 +1383,7 @@ def _command_text(app, query):
         name, _, state = rest.rpartition(" ")
         state = state.upper()
         if not name or state not in ("ON", "OFF"):
-            return f"Use: `{client.CMD}Panel3 set <setting> on|off`"
+            return f"Use: `{client.CMD}Panel3 Set <setting> On|Off`"
         found = _find(name)
         if len(found) != 1:
             return _ambiguous(name, found)
@@ -1393,12 +1393,12 @@ def _command_text(app, query):
             r"(?:(on|off)\s+)?([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)\s+(.+)",
             rest, re.IGNORECASE)
         if not match:
-            return f"Use: `{client.CMD}Panel3 schedule 23:00-07:00 <setting>`"
+            return f"Use: `{client.CMD}Panel3 Schedule 23:00-07:00 <setting>`"
         value = (match.group(1) or "on").upper()
         start = f"{int(match.group(2)):02d}:{match.group(3)}"
         end = f"{int(match.group(4)):02d}:{match.group(5)}"
         if start == end:
-            return "Start and end must differ."
+            return "Start And End Must Differ."
         tail = match.group(6).strip()
         scope, name = 0, tail
         parts = tail.rsplit(" ", 1)
@@ -1454,7 +1454,7 @@ async def panel3(event):
             text = view_card(app, app.me.id, event.chat_id, index)[0]
         else:
             text = view_home(app, app.me.id, event.chat_id)[0]
-        await event.edit(f"{text}\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
+        await event.edit(f"**֍ {text}**\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
 
 
 @client.Command(command=r"Panel3Pv")
@@ -1468,7 +1468,7 @@ async def panel3_pv(event):
         await event.delete()
     except Exception as exc:
         text = view_home(app, app.me.id, target)[0]
-        await event.edit(f"{text}\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
+        await event.edit(f"**֍ {text}**\n\n⚠️ Buttons Unavailable: {str(exc)[:120]}")
 
 
 # ------------------------------------------------------------------ scheduler

@@ -4,8 +4,8 @@ from TNTSelf.compat import Button
 from TNTSelf import client
 
 STRINGS = {
-    "wait": "⏳ Please Wait...",
-    "usage": "⚠️ Reply To A User Or Enter A User ID/Username.",
+    "wait": "**֍ ⏳ Please Wait...**",
+    "usage": "**֍ ⚠️ Reply To A User Or Enter A User ID/Username.**",
     "user_info": "👤 User Information",
     "spector": "🔎 Spector",
     "close": "✕ Close",
@@ -26,7 +26,7 @@ STRINGS = {
     "common": "Common Chats",
     "bio": "Bio",
     "unknown": "Not Set",
-    "closed": "✦ Management Panel Closed.",
+    "closed": "**֍ ✦ Management Panel Closed.**",
     "invalid": "Invalid Management Action.",
     "label_white": "White List",
     "label_black": "Black List",
@@ -56,8 +56,8 @@ STRINGS = {
     "stats": "📊 Quick Stats",
     "note": "📝 Note",
     "no_note": "No Note Saved. Use .MNote <text> On This User.",
-    "note_saved": "📝 Note Saved.",
-    "note_deleted": "🗑 Note Deleted.",
+    "note_saved": "**֍ 📝 Note Saved.**",
+    "note_deleted": "**֍ 🗑 Note Deleted.**",
     "note_title": "📝 **Note**",
     "stats_title": "📊 **Quick Stats**",
     "photos": "Profile Photos",
@@ -168,7 +168,7 @@ def _manage_list(event, key):
 
 
 _STATUS_NAMES = {"Online": "🟢 Online", "Offline": "⚪ Offline", "Recently": "🟡 Recently",
-                 "LastWeek": "🟠 Last week", "LastMonth": "🔴 Last month", "Empty": "❔ Hidden"}
+                 "LastWeek": "🟠 Last Week", "LastMonth": "🔴 Last Month", "Empty": "❔ Hidden"}
 
 
 _ENUM_STATUS = {"ONLINE": "Online", "OFFLINE": "Offline", "RECENTLY": "Recently",

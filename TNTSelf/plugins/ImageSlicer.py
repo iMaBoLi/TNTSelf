@@ -13,13 +13,13 @@ from TNTSelf import client
 
 __NAME__ = "Image Slicer"
 __INFO__ = {
-    "Help": "Photo slicer: numbered grids, Instagram 3-column profile grids, fixed-size tiles, optional gap trimming, preview sheet, ZIP and album delivery.",
+    "Help": "Photo Slicer: Numbered Grids, Instagram 3-column Profile Grids, Fixed-size Tiles, Optional Gap Trimming, Preview Sheet, ZIP And Album Delivery.",
     "Commands": {
-        "{CMD}SSlice <Count>": {"Help": "Split a replied photo into Count tiles (1-100).", "Reply": ["Photo"], "Input": {"<Count>": "Total number of tiles"}},
-        "{CMD}SSliceGrid <Rows>x<Columns>": {"Help": "Split a photo into an exact rows × columns grid.", "Reply": ["Photo"]},
-        "{CMD}SSliceInsta <Rows>": {"Help": "Instagram profile grid: 3 square columns, numbered in posting order (last tile first).", "Reply": ["Photo"]},
-        "{CMD}SSliceSize <Width>x<Height>": {"Help": "Cut tiles of a fixed pixel size (edge tiles keep the remainder).", "Reply": ["Photo"]},
-        "{CMD}SSliceAlbum <Rows>x<Columns>": {"Help": "Split and send the tiles as albums (up to 30 tiles) in addition to the ZIP.", "Reply": ["Photo"]},
+        "{CMD}SSlice <Count>": {"Help": "Split A Replied Photo Into Count Tiles (1-100).", "Reply": ["Photo"], "Input": {"<Count>": "Total Number Of Tiles"}},
+        "{CMD}SSliceGrid <Rows>x<Columns>": {"Help": "Split A Photo Into An Exact Rows × Columns Grid.", "Reply": ["Photo"]},
+        "{CMD}SSliceInsta <Rows>": {"Help": "Instagram Profile Grid: 3 Square Columns, Numbered In Posting Order (Last Tile First).", "Reply": ["Photo"]},
+        "{CMD}SSliceSize <Width>x<Height>": {"Help": "Cut Tiles Of A Fixed Pixel Size (Edge Tiles Keep The Remainder).", "Reply": ["Photo"]},
+        "{CMD}SSliceAlbum <Rows>x<Columns>": {"Help": "Split And Send The Tiles As Albums (Up To 30 Tiles) In Addition To The ZIP.", "Reply": ["Photo"]},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -92,28 +92,28 @@ async def _slice(event, mode, a, b, album=False):
     reply = getattr(event, "reply_message", None)
     is_image = reply and (getattr(reply, "photo", None) or (getattr(getattr(reply, "file", None), "mime_type", "") or "").startswith("image/"))
     if not is_image:
-        return await event.edit("⚠️ Reply to a photo first.")
+        return await event.edit("**֍ ⚠️ Reply To A Photo First.**")
     if a < 1 or b < 1:
-        return await event.edit("❌ Invalid values.")
+        return await event.edit("**֍ ❌ Invalid Values.**")
     token = secrets.token_hex(6)
     workdir = Path(event.client.PATH) / f"slice-{token}"
     try:
-        await event.edit("✂️ Slicing image...")
+        await event.edit("**֍ ✂️ Slicing Image...**")
         workdir.mkdir(parents=True, exist_ok=True)
         source = await reply.download_media(file=str(workdir / "source"))
         if not source:
-            raise RuntimeError("Photo download failed")
+            raise RuntimeError("Photo Download Failed")
         def work():
             with Image.open(source) as raw:
                 image = ImageOps.exif_transpose(raw).convert("RGB")
                 if image.width * image.height > MAX_PIXELS:
-                    raise ValueError("Image is too large to process safely.")
+                    raise ValueError("Image Is Too Large To Process Safely.")
                 row_edges, col_edges, box, reverse = _plan(image, mode, a, b)
                 if box:
                     image = image.crop(box)
                 count = (len(row_edges) - 1) * (len(col_edges) - 1)
                 if count < 1 or count > MAX_TILES:
-                    raise ValueError(f"The result would have {count} tiles; the limit is {MAX_TILES}.")
+                    raise ValueError(f"The Result Would Have {count} Tiles; The Limit Is {MAX_TILES}.")
                 tiles = _make_tiles(image, row_edges, col_edges, workdir, reverse)
                 archive = workdir / f"image-tiles-{len(row_edges) - 1}x{len(col_edges) - 1}.zip"
                 with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
@@ -124,21 +124,21 @@ async def _slice(event, mode, a, b, album=False):
                 return tiles, archive, preview, len(row_edges) - 1, len(col_edges) - 1, image.size
         tiles, archive, preview, rows, columns, size = await asyncio.to_thread(work)
         if archive.stat().st_size > client.MAX_SIZE:
-            raise ValueError("ZIP exceeds the configured upload size limit.")
+            raise ValueError("ZIP Exceeds The Configured Upload Size Limit.")
         note = ""
         if mode == "insta":
-            note = ("\n📱 Post in numeric order, tile 1 first (it appears bottom-right).")
-        caption = ((f"🧩 Photo split into {len(tiles)} tiles ({rows}×{columns}).\n📐 Processed size: {size[0]}×{size[1]}\n📦 ZIP contains every numbered tile." + note))
+            note = ("\n📱 Post In Numeric Order, Tile 1 First (It Appears Bottom-right).")
+        caption = ((f"🧩 Photo Split Into {len(tiles)} Tiles ({rows}×{columns}).\n📐 Processed Size: {size[0]}×{size[1]}\n📦 ZIP Contains Every Numbered Tile." + note))
         await event.client.send_file(event.chat_id, str(preview), caption=caption, reply_to=reply.id)
         if album:
             ordered = sorted(tiles, key=lambda t: t[1])[:30]
             for i in range(0, len(ordered), 10):
                 await event.client.send_file(event.chat_id, [str(t[0]) for t in ordered[i:i + 10]], force_document=False)
-        await event.client.send_file(event.chat_id, str(archive), caption="🗂 Image tiles · ZIP")
+        await event.client.send_file(event.chat_id, str(archive), caption="**֍ 🗂 Image Tiles · ZIP**")
         await event.delete()
     except Exception as exc:
         client.LOGS.exception("Image slicer failed")
-        await event.edit(("❌ Image slicing failed: ") + str(exc)[:220])
+        await event.edit(("**֍ ❌ Image Slicing Failed:** ") + str(exc)[:220])
     finally:
         try:
             if workdir.exists():
@@ -158,14 +158,14 @@ def _bad_grid(event, rows, columns):
 async def slice_grid(event):
     rows, columns = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if _bad_grid(event, rows, columns):
-        return await event.edit("❌ The grid must contain at most 100 tiles.")
+        return await event.edit("**֍ ❌ The Grid Must Contain At Most 100 Tiles.**")
     await _slice(event, "grid", rows, columns)
 
 @client.Command(command=r"SSliceAlbum\s+(\d+)\s*[xX×]\s*(\d+)")
 async def slice_album(event):
     rows, columns = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if rows * columns > 30:
-        return await event.edit("❌ Album mode supports up to 30 tiles.")
+        return await event.edit("**֍ ❌ Album Mode Supports Up To 30 Tiles.**")
     await _slice(event, "grid", rows, columns, album=True)
 
 @client.Command(command=r"SSliceInsta\s+(\d{1,2})")
@@ -179,9 +179,9 @@ async def slice_size(event):
 @client.Command(command=r"SSlice (\d*)")
 async def slice_count(event):
     if not event.pattern_match.group(1):
-        return await event.edit("ℹ️ Example: SSlice 9")
+        return await event.edit("**֍ ℹ️ Example: SSlice 9**")
     count = int(event.pattern_match.group(1))
     if count < 1 or count > MAX_TILES:
-        return await event.edit("❌ Count must be between 1 and 100.")
+        return await event.edit("**֍ ❌ Count Must Be Between 1 And 100.**")
     rows, columns = _grid_for_count(count)
     await _slice(event, "grid", rows, columns)

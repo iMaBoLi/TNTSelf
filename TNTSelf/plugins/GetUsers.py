@@ -25,4 +25,4 @@ async def getusers(event):
                 rank=getattr(member,"custom_title",None) or ("Owner" if member.status==enums.ChatMemberStatus.OWNER else "Admin")
             rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}`"+(f" · {rank}" if rank else ""))
         await event.edit(f"👥 **{kind} · {getattr(chat,'title','Chat')}** · {len(rows)}\n\n"+("\n".join(rows) if rows else "The List Is Empty."))
-    except Exception as exc: await event.edit("Could Not Fetch The List: "+str(exc)[:200])
+    except Exception as exc: await event.edit("**֍ Could Not Fetch The List:** "+str(exc)[:200])

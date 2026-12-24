@@ -541,7 +541,7 @@ async def xuser(event):
         data = await get_json(f"https://api.fxtwitter.com/{name}")
         user = (data or {}).get("user")
         if not user:
-            return await event.edit(strings["error"].format("The account was not found"))
+            return await event.edit(strings["error"].format("The Account Was Not Found"))
         lines = [f"**{user.get('name')}** ( @{user.get('screen_name')} )" + (" ✔️" if (user.get("verification") or {}).get("verified") else ""),
                  "",
                  f"**Followers:** `{num(user.get('followers'))}`  **Following:** `{num(user.get('following'))}`",

@@ -30,4 +30,4 @@ async def getcontent(event):
                 if path and os.path.exists(path): os.remove(path)
         await event.delete()
     except Exception as exc:
-        await event.edit("Could Not Fetch The Message: "+str(exc)[:220])
+        await event.edit("**֍ Could Not Fetch The Message:** "+str(exc)[:220])

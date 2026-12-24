@@ -157,7 +157,7 @@ async def aparat_picker(event):
         if poster and str(poster).startswith("http"):
             result = event.builder.photo(poster, text=_caption(info), buttons=rows)
         else:
-            result = event.builder.article("Aparat video", text=_caption(info), buttons=rows)
+            result = event.builder.article("Aparat Video", text=_caption(info), buttons=rows)
         await event.answer([result], cache_time=30)
 
 

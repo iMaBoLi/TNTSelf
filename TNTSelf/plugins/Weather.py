@@ -3,6 +3,7 @@ import requests
 from TNTSelf.functions import httpclient
 from urllib.parse import quote
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Weather"
 __INFO__ = {"Help": "Show Current Weather And A Three-day Forecast For A City.", "Commands": {"{CMD}SWeather <Country/City>": {"Help": "Get Current Conditions And Forecast."}}}
@@ -36,4 +37,4 @@ async def weather(event):
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ City Not Found Or Weather Service Unavailable: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ City Not Found Or Weather Service Unavailable: " + str(exc)[:150]), parse_mode="html")

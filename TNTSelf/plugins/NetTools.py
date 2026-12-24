@@ -8,6 +8,7 @@ import requests
 from TNTSelf.functions import httpclient
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Net Tools"
 __INFO__ = {
@@ -47,7 +48,7 @@ def fetch_ip(target):
     response = httpclient.get(f"https://ipwho.is/{target}", headers=HEADERS, timeout=(8, 15))
     data = response.json()
     if not data.get("success"):
-        raise ValueError(data.get("message", "lookup failed"))
+        raise ValueError(data.get("message", "Lookup Failed"))
     return data
 
 
@@ -79,7 +80,7 @@ async def ipinfo(event):
     raw = event.pattern_match.group(1)
     target = clean_host(raw) if raw else ""
     if raw and not target:
-        return await event.edit("❌ Invalid IP Or Domain.", parse_mode="")
+        return await event.edit(hbold("❌ Invalid IP Or Domain."), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         if target and not re.match(r"^[\d.:a-fA-F]+$", target):
@@ -97,7 +98,7 @@ async def ipinfo(event):
                  f"📮 Type: {data.get('type', '?')}"]
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ Lookup Failed: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Dns (\S+)(?: (\S+))?", limitCmd=20)
@@ -105,28 +106,28 @@ async def dns(event):
     name = clean_host(event.pattern_match.group(1))
     kind = (event.pattern_match.group(2) or "A").upper()
     if not name or kind not in DNS_TYPES:
-        return await event.edit("❌ Use: Dns example.com [" + "/".join(DNS_TYPES) + "]", parse_mode="")
+        return await event.edit(hbold("❌ Use: Dns example.com [" + "/".join(DNS_TYPES) + "]"), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         data = await asyncio.to_thread(fetch_dns, name, kind)
         if data.get("Status") == 3:
-            return await event.edit(f"❌ The Domain {name} Does Not Exist.", parse_mode="")
+            return await event.edit(hbold(f"❌ The Domain {name} Does Not Exist."), parse_mode="html")
         answers = [a for a in data.get("Answer", []) if a.get("type") == DNS_TYPES[kind]] or data.get("Answer", [])
         if not answers:
-            return await event.edit(f"📭 No {kind} Records For {name}.", parse_mode="")
+            return await event.edit(hbold(f"📭 No {kind} Records For {name}."), parse_mode="html")
         lines = [f"🧭 DNS · {name} · {kind}", ""]
         for item in answers[:20]:
             lines.append(f"• {item.get('data')}  ( TTL {item.get('TTL')} )")
         await event.edit("\n".join(lines)[:4000], parse_mode="")
     except Exception as exc:
-        await event.edit("❌ DNS Lookup Failed: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ DNS Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"SslInfo (\S+)", limitCmd=20)
 async def sslinfo(event):
     host = clean_host(event.pattern_match.group(1))
     if not host:
-        return await event.edit("❌ Invalid Domain.", parse_mode="")
+        return await event.edit(hbold("❌ Invalid Domain."), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         cert, version = await asyncio.to_thread(fetch_ssl, host)
@@ -144,7 +145,7 @@ async def sslinfo(event):
                  f"🔐 Protocol: {version}", f"🌍 Names: {', '.join(names)}"]
         await event.edit("\n".join(lines), parse_mode="")
     except Exception as exc:
-        await event.edit("❌ Could Not Read The Certificate: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ Could Not Read The Certificate: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Port (\S+) (\d{1,5})", limitCmd=20)
@@ -152,10 +153,10 @@ async def port(event):
     host = clean_host(event.pattern_match.group(1))
     number = int(event.pattern_match.group(2))
     if not host or not 1 <= number <= 65535:
-        return await event.edit("❌ Use: Port example.com 443", parse_mode="")
+        return await event.edit(hbold("❌ Use: Port example.com 443"), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         ms = await asyncio.to_thread(check_port, host, number)
-        await event.edit(f"🟢 {host}:{number} Is Open ( {ms} ms )", parse_mode="")
+        await event.edit(hbold(f"🟢 {host}:{number} Is Open ( {ms} ms )"), parse_mode="html")
     except Exception as exc:
-        await event.edit(f"🔴 {host}:{number} Is Closed Or Unreachable ( {str(exc)[:80]} )", parse_mode="")
+        await event.edit(hbold(f"🔴 {host}:{number} Is Closed Or Unreachable ( {str(exc)[:80]} )"), parse_mode="html")

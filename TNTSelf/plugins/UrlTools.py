@@ -6,6 +6,7 @@ import requests
 from TNTSelf.functions import httpclient
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Url Tools"
 __INFO__ = {
@@ -83,20 +84,20 @@ def strip_tracking(link):
 async def short(event):
     link = link_of(event, event.pattern_match.group(1))
     if not link:
-        return await event.edit("❌ Write A Link Or Reply To A Message That Has One.", parse_mode="")
+        return await event.edit(hbold("❌ Write A Link Or Reply To A Message That Has One."), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         result = await asyncio.to_thread(shorten, link, event.pattern_match.group(2))
         await event.edit(f"🔗 SHORT LINK\n\n{result}\n\nOriginal: {link}"[:4000], parse_mode="", link_preview=False)
     except Exception as exc:
-        await event.edit("❌ Could Not Shorten The Link: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ Could Not Shorten The Link: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"Unshort(?: (\S+))?", limitCmd=20)
 async def unshort(event):
     link = link_of(event, event.pattern_match.group(1))
     if not link:
-        return await event.edit("❌ Write A Link Or Reply To A Message That Has One.", parse_mode="")
+        return await event.edit(hbold("❌ Write A Link Or Reply To A Message That Has One."), parse_mode="html")
     await event.edit(client.STRINGS["wait"])
     try:
         hops = await asyncio.to_thread(trace, link)
@@ -106,14 +107,14 @@ async def unshort(event):
         lines += ["", f"🏁 Final: {hops[-1][1]}", f"↪️ Redirects: {len(hops) - 1}"]
         await event.edit("\n".join(lines)[:4000], parse_mode="", link_preview=False)
     except Exception as exc:
-        await event.edit("❌ Could Not Open The Link: " + str(exc)[:150], parse_mode="")
+        await event.edit(hbold("❌ Could Not Open The Link: " + str(exc)[:150]), parse_mode="html")
 
 
 @client.Command(command=r"CleanUrl(?: (\S+))?")
 async def cleanurl(event):
     link = link_of(event, event.pattern_match.group(1))
     if not link:
-        return await event.edit("❌ Write A Link Or Reply To A Message That Has One.", parse_mode="")
+        return await event.edit(hbold("❌ Write A Link Or Reply To A Message That Has One."), parse_mode="html")
     cleaned = strip_tracking(link)
-    note = "Nothing to remove." if cleaned == link else f"Removed {len(link) - len(cleaned)} characters."
-    await event.edit(f"🧼 CLEAN LINK\n\n{cleaned}\n\n{note}", parse_mode="", link_preview=False)
+    note = "Nothing To Remove." if cleaned == link else f"Removed {len(link) - len(cleaned)} characters."
+    await event.edit(hbold(f"🧼 CLEAN LINK\n\n{cleaned}\n\n{note}"), parse_mode="html", link_preview=False)

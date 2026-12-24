@@ -18,11 +18,11 @@ class Gemini(aihub.ChatService):
 
 
 service = Gemini(
-    __name__, "Gemini", "Gemini", "Google Gemini and Gemma models with free quota.",
+    __name__, "Gemini", "Gemini", "Google Gemini And Gemma Models With Free Quota.",
     base="https://generativelanguage.googleapis.com/v1beta/openai",
     key_url="https://aistudio.google.com/apikey",
-    key_steps=("Sign in with a Google account", "Click Create API key", "Copy the key"),
-    limits="Free requests per minute and day are limited.",
+    key_steps=("Sign In With A Google Account", "Click Create API Key", "Copy The Key"),
+    limits="Free Requests Per Minute And Day Are Limited.",
     prefer=("gemini-3.5-flash-lite", "gemini-3.8-flash", "flash"), only=_is_chat,
     key_db="GEMINI_APIKEY",  # keys saved by the old plugin keep working
 ).register()

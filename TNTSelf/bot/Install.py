@@ -22,9 +22,9 @@ STRINGS = {
     "choose": "📦 **Install Self**\n\nChoose How You Want To Connect Your Telegram Account.",
     "by_phone": "📱 Login With Phone Number",
     "by_session": "🔐 Import An Existing StringSession",
-    "session_prompt": "📎 Send Your Existing StringSession As A Text File Or Paste It Here.\n\nThe Session Must Belong To The Verified Phone Number On This Account. Send /cancel To Stop.",
+    "session_prompt": "**֍ 📎 Send Your Existing StringSession As A Text File Or Paste It Here.**\n\nThe Session Must Belong To The Verified Phone Number On This Account. Send /cancel To Stop.",
     "session_invalid": "❌ The Session Is Invalid, Unauthorized, Or Does Not Match Your Verified Phone Number.",
-    "session_type": "❌ Send A Text Session File Or Paste A Valid StringSession.",
+    "session_type": "**֍ ❌ Send A Text Session File Or Paste A Valid StringSession.**",
     "code": "🔐 **A Telegram Login Code Has Been Sent.**\n\nSend The Code With Or Without Spaces. Send /cancel To Stop.",
     "password": "🔒 **Two-step Verification Is Enabled.**\nSend Your 2FA Password. Send /cancel To Stop.",
     "cancel": "Installation Cancelled.",
@@ -34,8 +34,8 @@ STRINGS = {
     "need_phone": "First Send /start And Verify Your Phone Number Using Telegram's Contact Button.",
     "success": "✅ **Self Has Been Installed Successfully.**\n\nYour Account Is Now Ready To Use.",
     "failed": "❌ **Installation Failed.**\n\n{reason}",
-    "wait": "⏳ Processing Your Request. Please Wait...",
-    "session_sent": "🔐 Your StringSession Is Attached As A Private File. Keep It Secret; Anyone With It Can Access Your Telegram Account.",
+    "wait": "**֍ ⏳ Processing Your Request. Please Wait...**",
+    "session_sent": "**֍ 🔐 Your StringSession Is Attached As A Private File. Keep It Secret; Anyone With It Can Access Your Telegram Account.**",
 }
 
 
@@ -213,20 +213,20 @@ async def install_by_phone(event):
     except (PhoneNumberInvalid, PhoneNumberBanned, PhoneCodeInvalid,
             PhoneCodeEmpty, PhoneCodeExpired, PasswordHashInvalid) as exc:
         client.LOGS.warning("Telegram login rejected for %s: %s", user_id, type(exc).__name__)
-        message = _text("failed", reason="The phone number, login code, or password is invalid.")
+        message = _text("failed", reason="The Phone Number, Login Code, Or Password Is Invalid.")
         if status:
             await status.edit(message, buttons=main_menu(user_id))
         else:
             await event.answer(message, show_alert=True)
     except (PhoneNumberFlood, FloodWait) as exc:
         wait = getattr(exc, "value", 0)
-        message = _text("failed", reason=f"Telegram has temporarily limited login attempts. {wait} seconds before trying again.")
+        message = _text("failed", reason=f"Telegram Has Temporarily Limited Login Attempts. {wait} Seconds Before Trying Again.")
         if status:
             await status.edit(message, buttons=main_menu(user_id))
         else:
             await event.answer(message, show_alert=True)
     except Exception:
-        client.LOGS.error("Self installation failed for %s:\n%s", user_id, format_exc())
+        client.LOGS.error("Self Installation Failed For %s:\n%s", user_id, format_exc())
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
@@ -235,7 +235,7 @@ async def install_by_phone(event):
             )
         except Exception:
             client.LOGS.exception("Could not forward install error")
-        message = _text("failed", reason="An internal error occurred. The administrator has been notified.")
+        message = _text("failed", reason="An Internal Error Occurred. The Administrator Has Been Notified.")
         if status:
             await status.edit(message, buttons=main_menu(user_id))
         else:
@@ -289,9 +289,9 @@ async def install_by_session(event):
     except conversation.AlreadyWaiting:
         await event.answer("Another Prompt Is Already Waiting For Your Answer. Send /cancel First.", show_alert=True)
     except Exception:
-        client.LOGS.error("StringSession installation failed for %s:\n%s", user_id, format_exc())
+        client.LOGS.error("StringSession Installation Failed For %s:\n%s", user_id, format_exc())
         if status:
-            await status.edit(_text("failed", reason="Could not read or initialize this session."), buttons=main_menu(user_id))
+            await status.edit(_text("failed", reason="Could Not Read Or Initialize This Session."), buttons=main_menu(user_id))
         else:
             await event.answer(_text("session_invalid"), show_alert=True)
     finally:

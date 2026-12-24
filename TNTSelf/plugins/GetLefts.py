@@ -22,4 +22,4 @@ async def getlefts(event):
             rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} ago")
             if len(rows)>=30: break
         await event.edit(f"🚪 **RECENT LEAVES · {getattr(chat,'title','Chat')}**\n\n"+("\n".join(rows) if rows else "Nothing Recorded Recently."))
-    except Exception as exc: await event.edit("Could Not Fetch The Log: "+str(exc)[:180])
+    except Exception as exc: await event.edit("**֍ Could Not Fetch The Log:** "+str(exc)[:180])

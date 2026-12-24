@@ -138,5 +138,5 @@ async def bionext(event):
     status, detail = result.get(event.client.me.id, ("empty", ""))
     if status in ("updated", "same"):
         return await event.edit(client.getstrings(STRINGS)["next"].format(detail))
-    reason = {"empty": "the list is empty", "flood": f"flood wait {detail}s"}.get(status, detail or status)
+    reason = {"empty": "The List Is Empty", "flood": f"Flood Wait {detail}s"}.get(status, detail or status)
     await event.edit(client.getstrings(STRINGS)["nonext"].format(reason))

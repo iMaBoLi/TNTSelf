@@ -171,7 +171,7 @@ async def editmessagespec(app, event):
             text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, now())
             await notify(text)
     except Exception:
-        client.LOGS.error("Spector edit handler failed:\n%s", format_exc())
+        client.LOGS.error("Spector Edit Handler Failed:\n%s", format_exc())
 
 client.add_user_handler(EditedMessageHandler(editmessagespec, filters.incoming))
 
@@ -202,7 +202,7 @@ async def rawspec(app, update, users, chats):
                 text = client.getstrings(STRINGS)["specreadpv"].format(mention, userid, now())
                 await notify(text)
     except Exception:
-        client.LOGS.error("Spector raw handler failed:\n%s", format_exc())
+        client.LOGS.error("Spector Raw Handler Failed:\n%s", format_exc())
 
 client.add_user_handler(RawUpdateHandler(rawspec))
 

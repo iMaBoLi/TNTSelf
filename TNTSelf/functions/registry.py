@@ -56,7 +56,7 @@ class PluginRegistry:
         rec.runtime_errors += 1
         rec.last_runtime_error = str(error)[-500:]
         lines = [ln.strip() for ln in str(error).strip().splitlines() if ln.strip()]
-        key = (plugin, (lines[-1] if lines else "unknown error")[:200])
+        key = (plugin, (lines[-1] if lines else "Unknown Error")[:200])
         if key in self._digest or len(self._digest) < 500:
             self._digest[key] = self._digest.get(key, 0) + 1
 

@@ -210,8 +210,8 @@ async def apply_move(event, game_id, game, move):
     if board.is_checkmate():
         text = client.getstrings(STRINGS)["win_message"].format(mention(user_of(game, mover)), emoji_of(mover), f"`{game['last']}`")
         return await finish(event, game_id, text)
-    reason = ("Stalemate" if board.is_stalemate() else "Insufficient material" if board.is_insufficient_material()
-              else "75-move rule" if board.is_seventyfive_moves() else "Fivefold repetition" if board.is_fivefold_repetition() else "")
+    reason = ("Stalemate" if board.is_stalemate() else "Insufficient Material" if board.is_insufficient_material()
+              else "75-move Rule" if board.is_seventyfive_moves() else "Fivefold Repetition" if board.is_fivefold_repetition() else "")
     if reason:
         return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format(reason))
     await event.edit(text=turn_text(game), buttons=generate_chess_buttons(board, game_id))

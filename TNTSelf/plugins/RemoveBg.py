@@ -263,7 +263,7 @@ async def _process(event, kind, extra=None, text="", background=None):
     try:
         photo = await event.reply_message.download_media(folder + f"RmBgSrc-{token}")
         if not photo:
-            return await event.edit(strings["notcom"].format("Download failed"))
+            return await event.edit(strings["notcom"].format("Download Failed"))
         temp.append(photo)
         if kind == "image":
             info = event.client.DB.get_key("RMBG_BACK")

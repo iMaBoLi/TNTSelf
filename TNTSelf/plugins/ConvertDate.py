@@ -23,7 +23,7 @@ client.HELP.update({__NAME__: __INFO__})
 DAYS_FA = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 DAYS_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 MONTHS_FA = ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"]
-MONTHS_HIJRI = ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
+MONTHS_HIJRI = ["Muharram", "Safar", "Rabi I", "Rabi II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu Al-Qadah", "Dhu Al-Hijjah"]
 _DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
 DATE_RE = r"(?:\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2})"
 
@@ -48,7 +48,7 @@ def gregorian_to_hijri(g):
 def _parse(raw, persian=False):
     raw = raw.translate(_DIGITS).strip()
     low = raw.lower()
-    if low in ("today", "now", "Today"):
+    if low in ("today", "now", "امروز"):
         return date.today()
     if low.startswith("p") and re.match(r"^p\d", low):
         persian, raw = True, raw[1:]
@@ -74,7 +74,7 @@ def _fmt_all(g, skip=None):
 
 
 def _bad():
-    return "❌ Invalid date. Expected format: `YYYY/MM/DD`."
+    return "❌ Invalid Date. Expected Format: `YYYY/MM/DD`."
 
 
 @client.Command(command=rf"ConvertDate(?:\s+({DATE_RE}|today))?")
@@ -142,7 +142,7 @@ async def dateadd(event):
         res = base + timedelta(days=int(event.pattern_match.group(2)))
     except (ValueError, TypeError, OverflowError):
         return await event.edit(_bad())
-    await event.edit(f"➕ `{base:%Y/%m/%d}` {event.pattern_match.group(2)} days:\n\n" + _fmt_all(res))
+    await event.edit(f"**֍ ➕ `{base:%Y/%m/%d}` {event.pattern_match.group(2)} days:**\n\n" + _fmt_all(res))
 
 
 @client.Command(command=r"Age\s+(\S+)")

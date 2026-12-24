@@ -275,7 +275,7 @@ async def ttsvoices(event):
     if not found:
         return await event.edit(client.getstrings(STRINGS)["tts_novoice"].format(query))
     lines = [f"`{v['ShortName']}` ({v['Gender'][0]})" for v in found[:60]]
-    more = f"\n\n+{len(found) - 60} more, narrow the search." if len(found) > 60 else ""
+    more = f"\n\n+{len(found) - 60} More, Narrow The Search." if len(found) > 60 else ""
     await event.edit(f"**{len(found)} Voices For** `{query}`**:**\n\n" + "\n".join(lines) + more + "\n\n**Use:** `TTS voice=<name> text`")
 
 

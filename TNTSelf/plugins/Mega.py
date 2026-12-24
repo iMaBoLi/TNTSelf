@@ -81,7 +81,7 @@ async def dlmega(event):
     try:
         path = await asyncio.to_thread(_download_mega, account, link, folder)
         if os.path.getsize(path) > client.MAX_SIZE:
-            raise ValueError("File is larger than MAX_SIZE")
+            raise ValueError("File Is Larger Than MAX_SIZE")
         await event.client.send_file(event.chat_id, path, caption=client.getstrings(STRINGS)["dldone"],
                                      reply_to=event.reply_to_msg_id or None)
         await event.delete()

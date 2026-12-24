@@ -18,14 +18,14 @@ def candidates(db):
 async def ask(db, system, prompt):
     """Return ``(answer, service name)`` from the first service that replies."""
     messages = [{"role": "user", "content": f"{system}\n\n{prompt}"}]
-    last = "no AI service is loaded"
+    last = "No AI Service Is Loaded"
     for service in candidates(db):
         try:
             answer = await service.complete(service.token(db), await service.model(db), messages)
             answer = re.sub(r"<think>[\s\S]*?</think>", "", str(answer or "")).strip()
             if answer:
                 return answer, service.name
-            last = f"{service.name}: empty response"
+            last = f"{service.name}: Empty Response"
         except Exception as exc:
             client.LOGS.warning("AI assist via %s failed: %s", service.name, exc)
             last = f"{service.name}: {str(exc)[:200]}"

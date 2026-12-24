@@ -65,125 +65,125 @@ STOP = {"a", "an", "the", "to", "of", "my", "i", "how", "do", "can", "for", "wit
 
 PLAYBOOKS = {
     "control": {
-        "title": "🎛 Control room",
-        "summary": "Take over your account settings layer by layer, then verify them.",
+        "title": "🎛 Control Room",
+        "summary": "Take Over Your Account Settings Layer By Layer, Then Verify Them.",
         "steps": [
-            ("open", "Panel3", "Open the layered control room",
-             "Check what is active now, which timers are running and any advisor findings.",
+            ("open", "Panel3", "Open The Layered Control Room",
+             "Check What Is Active Now, Which Timers Are Running And Any Advisor Findings.",
              "{CMD}Panel3"),
-            ("dial", "Panel3", "Set a coherent baseline with the Dial",
-             "Open Dial, pick levels for Protection, Presence and Noise, then apply as base.",
+            ("dial", "Panel3", "Set A Coherent Baseline With The Dial",
+             "Open Dial, Pick Levels For Protection, Presence And Noise, Then Apply As Base.",
              "{CMD}Panel3"),
-            ("night", "Panel3", "Schedule a quiet night window",
-             "Force anti-spam on during night hours on weekdays with one command.",
+            ("night", "Panel3", "Schedule A Quiet Night Window",
+             "Force Anti-spam On During Night Hours On Weekdays With One Command.",
              "{CMD}Panel3 schedule 23:00-07:00 anti spam weekdays"),
-            ("preset", "PanelPreset", "Or apply a classic preset from Panel 1",
-             "Useful if you want a known starting point before tuning individual settings.",
+            ("preset", "PanelPreset", "Or Apply A Classic Preset From Panel 1",
+             "Useful If You Want A Known Starting Point Before Tuning Individual Settings.",
              "{CMD}PanelPreset privacy"),
-            ("verify", "Panel3", "Ask why a setting has its current value",
-             "This shows the winning layer and the next transition for that setting.",
+            ("verify", "Panel3", "Ask Why A Setting Has Its Current Value",
+             "This Shows The Winning Layer And The Next Transition For That Setting.",
              "{CMD}Panel3 why anti spam"),
         ],
     },
     "people": {
-        "title": "👥 People and lists",
-        "summary": "Organise trusted, blocked and special users, notes and tags in one place.",
+        "title": "👥 People And Lists",
+        "summary": "Organise Trusted, Blocked And Special Users, Notes And Tags In One Place.",
         "steps": [
-            ("open", "Manage2", "Open the People Console",
-             "Overview of every list, notes, tags and conflict reminders.",
+            ("open", "Manage2", "Open The People Console",
+             "Overview Of Every List, Notes, Tags And Conflict Reminders.",
              "{CMD}Manage2"),
-            ("tag", "Manage2", "Tag a person",
-             "Reply to the person and add comma-separated tags, or pass an ID or @username.",
+            ("tag", "Manage2", "Tag A Person",
+             "Reply To The Person And Add Comma-separated Tags, Or Pass An ID Or @username.",
              "{CMD}Manage2 tag @username vip,warn"),
-            ("review", "MList", "Review a management list",
-             "Lists can be filtered by type: White, Black, Love, Echo or MutePv.",
+            ("review", "MList", "Review A Management List",
+             "Lists Can Be Filtered By Type: White, Black, Love, Echo Or MutePv.",
              "{CMD}MList White"),
-            ("status", "MStatus", "Check one person's memberships and note",
-             "Reply to them or provide their ID or username.",
+            ("status", "MStatus", "Check One Person's Memberships And Note",
+             "Reply To Them Or Provide Their ID Or Username.",
              "{CMD}MStatus"),
-            ("notes", "MNotes", "Review all saved notes",
-             "Notes are shared with the Person Console and the Notes plugin.",
+            ("notes", "MNotes", "Review All Saved Notes",
+             "Notes Are Shared With The Person Console And The Notes Plugin.",
              "{CMD}MNotes"),
-            ("classic", "Manage", "Open the single-person manager",
-             "Use it when you need instant info, block or a quick profile card.",
+            ("classic", "Manage", "Open The Single-person Manager",
+             "Use It When You Need Instant Info, Block Or A Quick Profile Card.",
              "{CMD}Manage"),
         ],
     },
     "media": {
-        "title": "🎵 Media toolkit",
-        "summary": "Find, download and convert media with the right command for the job.",
+        "title": "🎵 Media Toolkit",
+        "summary": "Find, Download And Convert Media With The Right Command For The Job.",
         "steps": [
-            ("finder", "Help2", "Ask the finder in plain words",
-             "Describe the media task if you are not sure which plugin handles it.",
+            ("finder", "Help2", "Ask The Finder In Plain Words",
+             "Describe The Media Task If You Are Not Sure Which Plugin Handles It.",
              "{CMD}Help2 download a song"),
             ("search", "YtSearch", "Search YouTube",
-             "Get results first, then pick a video link to download.",
+             "Get Results First, Then Pick A Video Link To Download.",
              "{CMD}YtSearch lofi music"),
-            ("audio", "YtAudio", "Download best audio directly",
-             "Accepts a YouTube link or a search phrase.",
+            ("audio", "YtAudio", "Download Best Audio Directly",
+             "Accepts A YouTube Link Or A Search Phrase.",
              "{CMD}YtAudio lofi music"),
-            ("video", "YtVideo", "Download best video directly",
-             "Downloads up to 720p when available.",
+            ("video", "YtVideo", "Download Best Video Directly",
+             "Downloads Up To 720p When Available.",
              "{CMD}YtVideo https://youtu.be/example"),
-            ("convert", "Help2", "Find a converter for another format",
-             "Image, video, audio and document converters are all searchable by name.",
+            ("convert", "Help2", "Find A Converter For Another Format",
+             "Image, Video, Audio And Document Converters Are All Searchable By Name.",
              "{CMD}Help2 convert photo to sticker"),
         ],
     },
     "privacy": {
-        "title": "🛡 Privacy and security",
-        "summary": "Close private gaps and keep automation active while you are away.",
+        "title": "🛡 Privacy And Security",
+        "summary": "Close Private Gaps And Keep Automation Active While You Are Away.",
         "steps": [
-            ("preset", "PanelPreset", "Apply the privacy preset",
-             "Turns on anti-forward, anti-edit, anti-spam and private locks together.",
+            ("preset", "PanelPreset", "Apply The Privacy Preset",
+             "Turns On Anti-forward, Anti-edit, Anti-spam And Private Locks Together.",
              "{CMD}PanelPreset privacy"),
-            ("room", "Panel3", "Inspect the result and fix conflicts",
-             "The Advisor highlights redundant or clashing switches and can fix them.",
+            ("room", "Panel3", "Inspect The Result And Fix Conflicts",
+             "The Advisor Highlights Redundant Or Clashing Switches And Can Fix Them.",
              "{CMD}Panel3"),
-            ("filter", "Help2", "Find private filters and locks",
-             "Search for private chat filters, mute locks and anti-spam controls.",
+            ("filter", "Help2", "Find Private Filters And Locks",
+             "Search For Private Chat Filters, Mute Locks And Anti-spam Controls.",
              "{CMD}Help2 lock private"),
-            ("status", "PanelStatus", "Read a text summary of enabled modes",
-             "Quick check when you do not want to open the panel.",
+            ("status", "PanelStatus", "Read A Text Summary Of Enabled Modes",
+             "Quick Check When You Do Not Want To Open The Panel.",
              "{CMD}PanelStatus"),
         ],
     },
     "groups": {
-        "title": "👥 Group guard",
-        "summary": "Configure greeting, joining, commenting and moderation helpers.",
+        "title": "👥 Group Guard",
+        "summary": "Configure Greeting, Joining, Commenting And Moderation Helpers.",
         "steps": [
-            ("finder", "Help2", "Find the moderation command you need",
-             "Ban, kick, mute, slow mode and member tools are listed by the finder.",
+            ("finder", "Help2", "Find The Moderation Command You Need",
+             "Ban, Kick, Mute, Slow Mode And Member Tools Are Listed By The Finder.",
              "{CMD}Help2 ban user"),
-            ("welcome", "Welcome", "Toggle welcome messages",
-             "Use on or off after configuring the welcome text and chat.",
+            ("welcome", "Welcome", "Toggle Welcome Messages",
+             "Use On Or Off After Configuring The Welcome Text And Chat.",
              "{CMD}Welcome on"),
-            ("join", "AutoJoin", "Toggle automatic joining",
-             "Useful for invite links you want the account to join.",
+            ("join", "AutoJoin", "Toggle Automatic Joining",
+             "Useful For Invite Links You Want The Account To Join.",
              "{CMD}AutoJoin on"),
-            ("leave", "AutoLeave", "Toggle automatic leaving",
-             "Pair it with AutoJoin only when you really want both.",
+            ("leave", "AutoLeave", "Toggle Automatic Leaving",
+             "Pair It With AutoJoin Only When You Really Want Both.",
              "{CMD}AutoLeave on"),
-            ("comment", "Comment", "Toggle automatic commenting",
-             "Control commenting on channels where it is enabled.",
+            ("comment", "Comment", "Toggle Automatic Commenting",
+             "Control Commenting On Channels Where It Is Enabled.",
              "{CMD}Comment off"),
         ],
     },
     "account": {
-        "title": "👤 Profile and time",
-        "summary": "Shape your name, bio, clock font and profile automation.",
+        "title": "👤 Profile And Time",
+        "summary": "Shape Your Name, Bio, Clock Font And Profile Automation.",
         "steps": [
-            ("finder", "Help2", "Find profile commands",
-             "Search for name, bio, username and photo tools in your own words.",
+            ("finder", "Help2", "Find Profile Commands",
+             "Search For Name, Bio, Username And Photo Tools In Your Own Words.",
              "{CMD}Help2 change profile name"),
-            ("font", "TimeFont", "Pick a clock font",
-             "Choose a font number for name and bio time plugins.",
+            ("font", "TimeFont", "Pick A Clock Font",
+             "Choose A Font Number For Name And Bio Time Plugins.",
              "{CMD}TimeFont <Font>"),
-            ("room", "Panel3", "Open profile switches in the control room",
-             "Set base values, timers or daily windows for profile automation.",
+            ("room", "Panel3", "Open Profile Switches In The Control Room",
+             "Set Base Values, Timers Or Daily Windows For Profile Automation.",
              "{CMD}Panel3"),
-            ("manage", "Manage", "Inspect your own account card",
-             "Review your account details and list memberships.",
+            ("manage", "Manage", "Inspect Your Own Account Card",
+             "Review Your Account Details And List Memberships.",
              "{CMD}Manage"),
         ],
     },
@@ -275,9 +275,9 @@ def _meaning(item, token):
         if str(key).strip("<>[]").casefold() == inner.casefold():
             return str(value)
     guessed = {
-        "on-off": "on or off", "text": "Text to send", "link": "A link or URL",
-        "query": "Search words", "name": "A name", "username": "A username",
-        "id": "A numeric ID", "user": "A user", "count": "A number", "number": "A number",
+        "on-off": "on or off", "text": "Text To Send", "link": "A Link Or URL",
+        "query": "Search words", "name": "A Name", "username": "A Username",
+        "id": "A Numeric ID", "user": "A User", "count": "A Number", "number": "A Number",
     }
     low = inner.lower()
     for key, value in guessed.items():
@@ -395,11 +395,11 @@ def _ctx_line(ctx):
     if ctx.get("username"):
         parts.append(f"@{ctx['username']}")
     elif ctx.get("user"):
-        parts.append(f"user `{ctx['user']}`")
+        parts.append(f"User `{ctx['user']}`")
     if ctx.get("link"):
         parts.append("a link")
     if ctx.get("chat"):
-        parts.append(f"chat `{ctx['chat']}`")
+        parts.append(f"Chat `{ctx['chat']}`")
     return ", ".join(parts) or "none"
 
 
@@ -497,7 +497,7 @@ def _warn(item):
     words = ("delete", "clean", "clear", "block", "ban", "kick", "mute", "leave", "remove",
              "reset", "logout", "purge", "wipe", "drop")
     hit = next((word for word in words if re.search(r"\b" + word, text)), "")
-    return f"⚠️ This command can change or remove data ({hit}). Read the effect before sending." if hit else ""
+    return f"⚠️ This Command Can Change Or Remove Data ({hit}). Read The Effect Before Sending." if hit else ""
 
 
 # ------------------------------------------------------------------ storage
@@ -714,7 +714,7 @@ def view_cmd(app, o, index):
     _recent_add(app, item)
     rows = []
     if item["tokens"]:
-        rows.append([_btn(o, "🎛 Compose with context", "cmp", index, style="success")])
+        rows.append([_btn(o, "🎛 Compose With Context", "cmp", index, style="success")])
     rows.append([_btn(o, "🎬 Playbooks", "pbs"), _btn(o, "⌂ Home", "home")])
     rows.append([_btn(o, "✕ Close", "close", style="danger")])
     return _cmd_text(index), rows
@@ -761,10 +761,10 @@ def view_composer(app, o, token):
         label = f"↻ {tok[:18]} = {str(current)[:24]}"
         rows.append([_btn(o, label, "fil", token, i)])
     if item["tokens"]:
-        rows.append([_btn(o, "⟳ Reset from context", "crs", token),
-                     _btn(o, "↩ Command card", "cmd", index)])
+        rows.append([_btn(o, "⟳ Reset From Context", "crs", token),
+                     _btn(o, "↩ Command Card", "cmd", index)])
     else:
-        rows.append([_btn(o, "↩ Command card", "cmd", index)])
+        rows.append([_btn(o, "↩ Command Card", "cmd", index)])
     rows.append([_btn(o, "🎬 Playbooks", "pbs"), _btn(o, "⌂ Home", "home")])
     rows.append([_btn(o, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
@@ -819,14 +819,14 @@ def view_playbook(app, o, pb_id):
         slug = next_step["slug"]
         number = next((i for i, step in enumerate(steps, 1) if step["slug"] == slug), 1)
         rows.append([
-            _btn(o, f"▶ Open step {number}", "cmd", next_step["index"], style="success"),
+            _btn(o, f"▶ Open Step {number}", "cmd", next_step["index"], style="success"),
             _btn(o, f"✓ Step {number} done", "pbt", pb_id, slug, style="success"),
         ])
     else:
-        rows.append([_btn(o, "↺ Restart playbook", "pbr", pb_id)])
+        rows.append([_btn(o, "↺ Restart Playbook", "pbr", pb_id)])
     if done:
-        rows.append([_btn(o, "↩ Undo last done", "pbu", pb_id),
-                     _btn(o, "↺ Restart all", "pbr", pb_id, style="danger")])
+        rows.append([_btn(o, "↩ Undo Last Done", "pbu", pb_id),
+                     _btn(o, "↺ Restart All", "pbr", pb_id, style="danger")])
     rows.append([_btn(o, "‹ Playbooks", "pbs"), _btn(o, "🧭 Progress", "prg")])
     rows.append([_btn(o, "⌂ Home", "home"), _btn(o, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
@@ -871,7 +871,7 @@ def _route(app, owner, action, args):
         else:
             done.append(slug)
         _set_done(app, pb_id, done)
-        return (*view_playbook(app, owner, pb_id), "Progress saved")
+        return (*view_playbook(app, owner, pb_id), "Progress Saved")
     if action == "pbu":
         pb_id = args[0]
         steps, done = _playbook_known(app, pb_id)
@@ -879,13 +879,13 @@ def _route(app, owner, action, args):
             raise ValueError("done")
         done.pop()
         _set_done(app, pb_id, done)
-        return (*view_playbook(app, owner, pb_id), "Last step undone")
+        return (*view_playbook(app, owner, pb_id), "Last Step Undone")
     if action == "pbr":
         pb_id = args[0]
         if pb_id not in PLAYBOOKS:
             raise KeyError(pb_id)
         _set_done(app, pb_id, [])
-        return (*view_playbook(app, owner, pb_id), "Playbook restarted")
+        return (*view_playbook(app, owner, pb_id), "Playbook Restarted")
     if action == "prg":
         return (*view_progress(app, owner), "")
     if action == "cmd":
@@ -913,7 +913,7 @@ def _route(app, owner, action, args):
             draft["values"][token] = value
         else:
             draft["values"].pop(token, None)
-        return (*view_composer(app, owner, draft_token), f"{token} = {value or 'not set'}")
+        return (*view_composer(app, owner, draft_token), f"{token} = {value or 'Not Set'}")
     if action == "crs":
         draft_token = args[0]
         draft = _DRAFTS.get(draft_token)
@@ -922,7 +922,7 @@ def _route(app, owner, action, args):
         item = items[draft["item"]]
         ctx = draft.get("ctx") or _CTX.get(owner, {})
         draft["values"] = _initial_values(item["tokens"], ctx)
-        return (*view_composer(app, owner, draft_token), "Reset from context")
+        return (*view_composer(app, owner, draft_token), "Reset From Context")
     if action == "lst":
         token = args[0]
         if token not in _QUERIES:
@@ -971,7 +971,7 @@ async def help3_inline(event):
             text, rows = view_home(app, owner)
     except (IndexError, KeyError, ValueError):
         text, rows = view_home(app, owner)
-    await event.answer([event.builder.article("Help 3 workbench", text=text, buttons=rows)], cache_time=0)
+    await event.answer([event.builder.article("Help 3 Workbench", text=text, buttons=rows)], cache_time=0)
 
 
 @client.Inline(pattern=r"^H3F(?:\s+(.*))?$")
@@ -986,7 +986,7 @@ async def help3_search_inline(event):
         syntax = item["syntax"].replace("{CMD}", client.CMD)
         buttons = []
         if item["tokens"]:
-            buttons.append([_btn(owner, "🎛 Compose with context", "cmp", index)])
+            buttons.append([_btn(owner, "🎛 Compose With Context", "cmp", index)])
         buttons.append([_btn(owner, "🎬 Playbooks", "pbs"), _btn(owner, "⌂ Home", "home")])
         results.append(event.builder.article(
             syntax, text=_cmd_text(index), buttons=buttons, description=item["help"][:90]))
@@ -1003,7 +1003,7 @@ async def help3_search_inline(event):
 def _make_reply(app, rest, ctx):
     parts = _split_args(rest)
     if not parts:
-        return f"Use: `{client.CMD}Help3 make <command> <values>`"
+        return f"Use: `{client.CMD}Help3 Make <command> <values>`"
     name = parts[0].lstrip(client.CMD)
     values_list = parts[1:]
     index = _resolve_make(name, values_list)
@@ -1012,8 +1012,8 @@ def _make_reply(app, rest, ctx):
         if matches:
             items = _index()
             suggestions = ", ".join(f"`{items[i]['name']}`" for i in matches[:6])
-            return f"No command named `{name}`. Did you mean: {suggestions}?"
-        return f"No command named `{name}`."
+            return f"No Command Named `{name}`. Did You Mean: {suggestions}?"
+        return f"No Command Named `{name}`."
     items = _index()
     item = items[index]
     values = {}
@@ -1070,7 +1070,7 @@ async def _open_inline(app, event, query):
             await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        fallback = f"Could not open the workbench: {str(exc)[:140]}\nOpen it with `{client.CMD}Help3`."
+        fallback = f"Could Not Open The Workbench: {str(exc)[:140]}\nOpen It With `{client.CMD}Help3`."
         await event.edit(fallback)
 
 
@@ -1101,6 +1101,6 @@ async def help3(event):
             return await event.edit(
                 f"**֍ Nothing Matches `{query[:100]}`.**\nTry `{client.CMD}Help3` To Browse Playbooks "
                 f"Or `{client.CMD}Help2 {query[:80]}` To Ask In A Sentence.")
-        token = _remember_query(f"Matches for: {query[:60]}", matches)
+        token = _remember_query(f"Matches For: {query[:60]}", matches)
         return await _open_inline(app, event, f"H3:list:{token}")
     return await _open_inline(app, event, "H3:home")

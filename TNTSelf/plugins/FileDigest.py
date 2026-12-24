@@ -47,7 +47,7 @@ async def file_info(event):
         text = f"🧾 **FILE REPORT**\n\n📄 Name: {name}\n📦 Size: {_size(size)}\n🧩 MIME: {mime}\n\n🔐 **SHA-256**\n{sha256}\n\n🔏 **MD5**\n{md5}"
         await event.edit(text)
     except Exception as exc:
-        await event.edit(("File Inspection Failed: ") + str(exc)[:200])
+        await event.edit(("**֍ File Inspection Failed:** ") + str(exc)[:200])
     finally:
         if path and os.path.isfile(path):
             try: os.remove(path)

@@ -128,7 +128,7 @@ LOBBY = Lobby("Doz", "Doz", "🎮", [
     ("win", "Win Length", [3, 4, 5]),
     FIRST_MOVE,
 ], lambda: load_games(None), lambda games: save_games(None, games), startdoz,
-    note="Win Length is limited by the board size.")
+    note="Win Length Is Limited By The Board Size.")
 
 
 @client.Callback(data=r"MoveDozGame\:(.*)\:(.*)\:(.*)", onlysubs=False)

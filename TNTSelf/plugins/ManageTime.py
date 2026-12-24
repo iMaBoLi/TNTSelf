@@ -216,7 +216,7 @@ async def update_account(kind, uid, sinclient, force=False):
         await _apply(kind, sinclient, text)
     except FloodWait as exc:
         st["flood_until"] = now + int(exc.value) + 5
-        st["error"] = f"Flood wait {exc.value}s"
+        st["error"] = f"Flood Wait {exc.value}s"
         save_cfg(db, cfg)
         return "flood", str(exc.value)
     except Exception as exc:
@@ -278,9 +278,9 @@ def _describe(event, kind):
     nxt = client.functions.convert_time(int(wait)) if wait > 0 else client.getstrings(STRINGS)["soon"]
     extra = ""
     if st["flood_until"] > time.time():
-        extra += f"\n• ⏳ Flood wait: `{int(st['flood_until'] - time.time())}`s"
+        extra += f"\n• ⏳ Flood Wait: `{int(st['flood_until'] - time.time())}`s"
     if st["error"]:
-        extra += f"\n• ⚠️ Last error: `{st['error']}`"
+        extra += f"\n• ⚠️ Last Error: `{st['error']}`"
     last = f"`{st['last']}` ({ago(st['updated'])})" if st["last"] else client.getstrings(STRINGS)["never"]
     return client.getstrings(STRINGS)["kind"].format(
         icon=spec["icon"], title=spec["title"], mode=mode, items=len(db.get_key(spec["list"]) or []),
@@ -296,7 +296,7 @@ async def timestatus(event):
     font = db.get_key("TIME_FONT") or 1
     await event.edit(client.getstrings(STRINGS)["status"].format(
         name=_describe(event, "name"), bio=_describe(event, "bio"),
-        tz=account_tz(_uid(event), cfg) or "server default", quiet=quiet, font=font))
+        tz=account_tz(_uid(event), cfg) or "Server Default", quiet=quiet, font=font))
 
 
 @client.Command(command="TimeInterval (Name|Bio) (\\d+)")
@@ -408,7 +408,7 @@ async def timenow(event):
     status, detail = (await run_kind(kind, only=_uid(event), force=True)).get(_uid(event), ("empty", ""))
     if status in ("updated", "same"):
         return await event.edit(client.getstrings(STRINGS)["now"].format(title, detail))
-    reason = {"empty": "the list is empty", "flood": f"flood wait {detail}s"}.get(status, detail or status)
+    reason = {"empty": "The List Is Empty", "flood": f"Flood Wait {detail}s"}.get(status, detail or status)
     await event.edit(client.getstrings(STRINGS)["nonow"].format(title, reason))
 
 

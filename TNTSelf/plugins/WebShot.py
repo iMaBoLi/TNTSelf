@@ -211,7 +211,7 @@ def _stealth(driver, mobile):
     try:
         driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": STEALTH_JS})
         if not mobile:
-            ua = driver.execute_script("return navigator.userAgent").replace("HeadlessChrome", "Chrome")
+            ua = driver.execute_script("Return navigator.userAgent").replace("HeadlessChrome", "Chrome")
             driver.execute_cdp_cmd("Network.setUserAgentOverride", {"userAgent": ua, "acceptLanguage": "en-US,en;q=0.9"})
     except Exception:
         pass
@@ -435,7 +435,7 @@ async def _run(event, text, force=None):
     if not url or not text.strip():
         return await event.edit(client.getstrings(STRINGS)["usage"])
     if len(url) > 2048:
-        return await event.edit(client.getstrings(STRINGS)["invsite"].format("URL is too long"))
+        return await event.edit(client.getstrings(STRINGS)["invsite"].format("URL Is Too Long"))
     await event.edit(client.getstrings(STRINGS)["wait"])
     ext = {"pdf": "pdf", "jpg": "jpg", "webp": "webp"}.get(opts["format"], "png")
     output = os.path.join(event.client.PATH, f"SCREENSHOT-{secrets.token_hex(8)}.{ext}")
@@ -449,7 +449,7 @@ async def _run(event, text, force=None):
                     raise
                 opts["scale"] = 1  # tab ran out of memory: retry once at 1x
                 title, final = await asyncio.to_thread(_capture, url, output, opts)
-        kind = "PDF" if ext == "pdf" else ("Element" if opts["selector"] else ("Full page" if opts["full"] else "Viewport"))
+        kind = "PDF" if ext == "pdf" else ("Element" if opts["selector"] else ("Full Page" if opts["full"] else "Viewport"))
         if opts["mobile"]:
             kind += " · Mobile"
         elif opts["tablet"]:

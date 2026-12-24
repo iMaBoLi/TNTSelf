@@ -33,52 +33,52 @@ TEHRAN = timezone(timedelta(hours=3, minutes=30))
 
 # slug, emoji, English label
 GOLD_ITEMS = [
-    ("geram18", "🥇", "18K gold (gram)"),
-    ("geram24", "🥇", "24K gold (gram)"),
+    ("geram18", "🥇", "18K Gold (Gram)"),
+    ("geram24", "🥇", "24K Gold (Gram)"),
     ("mesghal", "⚖️", "Mesghal"),
-    ("gold_futures", "🔥", "Melted gold (cash)"),
-    ("gold_mini_size", "♻️", "Used gold (gram)"),
-    ("silver_999", "🥈", "Silver 999 (gram)"),
-    ("silver_925", "🥈", "Silver 925 (gram)"),
+    ("gold_futures", "🔥", "Melted Gold (Cash)"),
+    ("gold_mini_size", "♻️", "Used Gold (Gram)"),
+    ("silver_999", "🥈", "Silver 999 (Gram)"),
+    ("silver_925", "🥈", "Silver 925 (Gram)"),
 ]
 COIN_ITEMS = [
-    ("retail_sekee", "🪙", "Emami coin"),
-    ("retail_sekeb", "🪙", "Bahar Azadi coin"),
-    ("retail_nim", "🪙", "Half coin"),
-    ("retail_rob", "🪙", "Quarter coin"),
-    ("retail_gerami", "🪙", "Gram coin"),
+    ("retail_sekee", "🪙", "Emami Coin"),
+    ("retail_sekeb", "🪙", "Bahar Azadi Coin"),
+    ("retail_nim", "🪙", "Half Coin"),
+    ("retail_rob", "🪙", "Quarter Coin"),
+    ("retail_gerami", "🪙", "Gram Coin"),
 ]
 BUBBLES = {"retail_sekee": "coin_blubber", "retail_sekeb": "sekeb_blubber", "retail_nim": "nim_blubber",
            "retail_rob": "rob_blubber", "retail_gerami": "gerami_blubber"}
 CURRENCY_ITEMS = [("dollar_rl", "💵", "US Dollar"), ("eur", "💶", "Euro"),
                   ("gbp", "💷", "Pound"), ("aed", "🇦🇪", "Dirham"), ("try", "🇹🇷", "Lira")]
-WORLD_ITEMS = [("ons", "🌍", "Gold ounce (USD)"), ("silver", "🌍", "Silver ounce (USD)"),
+WORLD_ITEMS = [("ons", "🌍", "Gold Ounce (USD)"), ("silver", "🌍", "Silver Ounce (USD)"),
                ("crypto-bitcoin", "₿", "Bitcoin (USD)")]
 COIN_ALIASES = {"emami": "retail_sekee", "bahar": "retail_sekeb", "nim": "retail_nim", "rob": "retail_rob",
                 "geram": "retail_gerami", "gerami": "retail_gerami"}
 
 __INFO__ = {
-    "Help": "Iranian gold, coin, silver, currency and crypto market from TGJU, with changes, bubbles and calculators.",
+    "Help": "Iranian Gold, Coin, Silver, Currency And Crypto Market From TGJU, With Changes, Bubbles And Calculators.",
     "Commands": {
-        "{CMD}SMarket": {"Help": "Market dashboard: gold, coin, dollar, euro, world ounce and Bitcoin."},
-        "{CMD}SGold": {"Help": "Gold & silver prices with daily change."},
-        "{CMD}SCoin": {"Help": "Coin prices with bubble estimate."},
-        "{CMD}SGoldFunds": {"Help": "Gold ETF funds list (IME)."},
-        "{CMD}SGoldCalc <Grams> [Carat]": {"Help": "Value of gold by gram and carat (default 18).", 
-                                           "Input": {"<Grams>": "Weight in grams", "[Carat]": "Carat 1-24"}},
-        "{CMD}SCoinCalc <Count> <Type>": {"Help": "Value of coins. Types: emami, bahar, nim, rob, geram.", 
-                                          "Input": {"<Count>": "Number of coins", "<Type>": "Coin type"}},
-        "{CMD}SCurrency": {"Help": "Main currency prices (dollar, euro, pound, dirham, lira ...) with daily change."},
-        "{CMD}SOCurrency": {"Help": "Other (minor) currency prices."},
+        "{CMD}SMarket": {"Help": "Market Dashboard: Gold, Coin, Dollar, Euro, World Ounce And Bitcoin."},
+        "{CMD}SGold": {"Help": "Gold & Silver Prices With Daily Change."},
+        "{CMD}SCoin": {"Help": "Coin Prices With Bubble Estimate."},
+        "{CMD}SGoldFunds": {"Help": "Gold ETF Funds List (IME)."},
+        "{CMD}SGoldCalc <Grams> [Carat]": {"Help": "Value Of Gold By Gram And Carat (Default 18).", 
+                                           "Input": {"<Grams>": "Weight In Grams", "[Carat]": "Carat 1-24"}},
+        "{CMD}SCoinCalc <Count> <Type>": {"Help": "Value Of Coins. Types: Emami, Bahar, Nim, Rob, Geram.", 
+                                          "Input": {"<Count>": "Number Of Coins", "<Type>": "Coin Type"}},
+        "{CMD}SCurrency": {"Help": "Main Currency Prices (Dollar, Euro, Pound, Dirham, Lira ...) With Daily Change."},
+        "{CMD}SOCurrency": {"Help": "Other (Minor) Currency Prices."},
         "{CMD}SConvert <Amount> <From> <To>": {
-            "Help": "Convert between currencies and Toman at the market rate.",
-            "Input": {"<Amount>": "Amount to convert", "<From>": "Code like USD, EUR or TMN (Toman)", "<To>": "Target code"}},
-        "{CMD}SCrypto": {"Help": "Best crypto prices in Toman and USD."},
-        "{CMD}SCrypto <Crypto>": {"Help": "Price of one crypto with daily range and change.",
-                                  "Input": {"<Crypto>": "Symbol like btc, eth, ton"}},
-        "{CMD}SCryptoCalc <Amount> <Crypto>": {"Help": "Value of an amount of crypto in USD and Toman.",
-                                               "Input": {"<Amount>": "Amount of coins", "<Crypto>": "Symbol like btc"}},
-        "{CMD}SPrice <Name>": {"Help": "Search any tracked price by name or code.", "Input": {"<Name>": "For example dollar, ons, sekee"}},
+            "Help": "Convert Between Currencies And Toman At The Market Rate.",
+            "Input": {"<Amount>": "Amount To Convert", "<From>": "Code Like USD, EUR Or TMN (Toman)", "<To>": "Target Code"}},
+        "{CMD}SCrypto": {"Help": "Best Crypto Prices In Toman And USD."},
+        "{CMD}SCrypto <Crypto>": {"Help": "Price Of One Crypto With Daily Range And Change.",
+                                  "Input": {"<Crypto>": "Symbol Like Btc, Eth, Ton"}},
+        "{CMD}SCryptoCalc <Amount> <Crypto>": {"Help": "Value Of An Amount Of Crypto In USD And Toman.",
+                                               "Input": {"<Amount>": "Amount Of Coins", "<Crypto>": "Symbol Like Btc"}},
+        "{CMD}SPrice <Name>": {"Help": "Search Any Tracked Price By Name Or Code.", "Input": {"<Name>": "For Example Dollar, Ons, Sekee"}},
     },
 }
 client.HELP.update({__NAME__: __INFO__})
@@ -152,7 +152,7 @@ def fetch_market_data(force=False):
         return merged
     if _CACHE:
         return _CACHE
-    raise RuntimeError("TGJU unreachable")
+    raise RuntimeError("TGJU Unreachable")
 
 
 def _toman(rial):
@@ -178,22 +178,22 @@ def _lines(data, items, usd=False):
 
 def _stamp():
     now = datetime.now(TEHRAN).strftime("%Y-%m-%d %H:%M")
-    return ("🕒 " + ("Tehran time: ") + now + "\n🔗 tgju.org")
+    return ("🕒 " + ("Tehran Time: ") + now + "\n🔗 tgju.org")
 
 
 def render_gold(data):
     out = ["🥇 **" + ("Gold & Silver") + "**", ""] + _lines(data, GOLD_ITEMS)
     world = _lines(data, WORLD_ITEMS[:2], usd=True)
     if world:
-        out += ["", "**" + ("World market") + "**"] + world
+        out += ["", "**" + ("World Market") + "**"] + world
     b = data.get("gold_17_transfer")
     if b:
-        out += ["", ("📌 Melted-gold bubble: ") + _toman(b["price"]) + (" T")]
+        out += ["", ("📌 Melted-gold Bubble: ") + _toman(b["price"]) + (" T")]
     return "\n".join(out + ["", _stamp()])
 
 
 def render_coin(data):
-    out = ["🪙 **" + ("Coin prices") + "**", ""]
+    out = ["🪙 **" + ("Coin Prices") + "**", ""]
     for slug, emoji, en in COIN_ITEMS:
         row = data.get(slug)
         if not row:
@@ -203,10 +203,10 @@ def render_coin(data):
         if bubble:
             line += f"\n   💨 Bubble: {_toman(bubble['price'])}"
         out.append(line)
-    old = _lines(data, [("sekee_down", "📜", "Emami (pre-86)"), ("nim_down", "📜", "Half (pre-86)"),
-                        ("rob_down", "📜", "Quarter (pre-86)")])
+    old = _lines(data, [("sekee_down", "📜", "Emami (Pre-86)"), ("nim_down", "📜", "Half (Pre-86)"),
+                        ("rob_down", "📜", "Quarter (Pre-86)")])
     if old:
-        out += ["", "**" + ("Older coins") + "**"] + old
+        out += ["", "**" + ("Older Coins") + "**"] + old
     return "\n".join(out + ["", _stamp()])
 
 
@@ -222,20 +222,20 @@ def render_market(data):
 
 def render_funds(data):
     funds = [r for r in data.values() if r["slug"].startswith("ime_fund_")]
-    out = ["🏦 **" + ("Gold funds") + f"** ({len(funds)})", ""]
+    out = ["🏦 **" + ("Gold Funds") + f"** ({len(funds)})", ""]
     for r in sorted(funds, key=lambda x: -x["price"])[:30]:
         out.append(f"• {r['name']}: {r['price']:,} " + ("IRR"))
     return "\n".join(out + ["", _stamp()])[:3900]
 
 
 async def _run(event, render, **kw):
-    await event.edit("⏳ Fetching market prices...")
+    await event.edit("**֍ ⏳ Fetching Market Prices...**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         await event.edit(render(data, **kw) if kw else render(data), link_preview=False)
     except Exception as exc:
         client.LOGS.warning("Market prices failed: %s", exc)
-        await event.edit("❌ Could not reach TGJU. Try again shortly.")
+        await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
 
 
 @client.Command(command=r"SMarket")
@@ -263,18 +263,18 @@ async def gold_calc(event):
     grams = _num(event.pattern_match.group(1))
     carat = int(event.pattern_match.group(2) or 18)
     if not grams or grams <= 0 or not 1 <= carat <= 24:
-        return await event.edit("❌ Invalid weight or carat.")
+        return await event.edit("**֍ ❌ Invalid Weight Or Carat.**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         base = (data.get("geram24") or {}).get("price") or ((data.get("geram18") or {}).get("price", 0) * 24 / 18)
         if not base:
-            raise RuntimeError("no price")
+            raise RuntimeError("No Price")
         total = base * carat / 24 * grams
-        text = (f"🧮 **Gold calculator**\n\n⚖️ {grams:g} g · {carat}K\n"
-                f"💰 **{_toman(total)}** Toman\n\n_Spot price only; excludes making fee and VAT_")
+        text = (f"🧮 **Gold Calculator**\n\n⚖️ {grams:g} G · {carat}K\n"
+                f"💰 **{_toman(total)}** Toman\n\n_Spot Price Only; Excludes Making Fee And VAT_")
         await event.edit(text)
     except Exception:
-        await event.edit("❌ Could not fetch prices.")
+        await event.edit("**֍ ❌ Could Not Fetch Prices.**")
 
 
 @client.Command(command=r"SCoinCalc\s+(\d+)\s+(\S+)")
@@ -282,15 +282,15 @@ async def coin_calc(event):
     count = int(event.pattern_match.group(1))
     slug = COIN_ALIASES.get(event.pattern_match.group(2).lower())
     if not slug or not 0 < count <= 100000:
-        return await event.edit("❌ Invalid type or count; use emami / bahar / nim / rob / geram")
+        return await event.edit("**֍ ❌ Invalid Type Or Count; Use Emami / Bahar / Nim / Rob / Geram**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         row = data[slug]
         label = next(i[2] for i in COIN_ITEMS if i[0] == slug)
-        await event.edit(f"🧮 **Coin calculator**\n\n🪙 {count} × {label}\n"
+        await event.edit(f"🧮 **Coin Calculator**\n\n🪙 {count} × {label}\n"
                          f"💰 **{_toman(row['price'] * count)}** Toman")
     except Exception:
-        await event.edit("❌ Could not fetch prices.")
+        await event.edit("**֍ ❌ Could Not Fetch Prices.**")
 
 
 # ---- currency (former CurrencyPrice) -------------------------------------
@@ -347,16 +347,16 @@ def _currency_rates():
 
 @client.Command(command="S(Currency|OCurrency)")
 async def getcurrency(event):
-    await event.edit("⏳ Fetching currency prices...")
+    await event.edit("**֍ ⏳ Fetching Currency Prices...**")
     minor = event.pattern_match.group(1).lower() == "ocurrency"
     try:
         items = await asyncio.to_thread(get_currency, minor)
     except Exception as exc:
         client.LOGS.warning("Currency prices failed: %s", exc)
-        return await event.edit("❌ Could not reach TGJU. Try again shortly.")
+        return await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
     if not items:
-        return await event.edit("❌ No currency prices found.")
-    title = "Other currency prices" if minor else "Currency prices"
+        return await event.edit("**֍ ❌ No Currency Prices Found.**")
+    title = "Other Currency Prices" if minor else "Currency Prices"
     lines = []
     for item in list(items.values())[:60]:
         arrow = "🟢" if item["change"] > 0 else "🔴" if item["change"] < 0 else "⚪️"
@@ -370,38 +370,38 @@ async def currency_convert(event):
     amount = _num(event.pattern_match.group(1))
     src, dst = event.pattern_match.group(2).upper(), event.pattern_match.group(3).upper()
     if not amount or amount <= 0:
-        return await event.edit("❌ Invalid amount.")
+        return await event.edit("**֍ ❌ Invalid Amount.**")
     try:
         rates = await asyncio.to_thread(_currency_rates)
     except Exception:
-        return await event.edit("❌ Could not fetch prices.")
+        return await event.edit("**֍ ❌ Could Not Fetch Prices.**")
     if src not in rates or dst not in rates:
         known = ", ".join(sorted(set(rates) - {"IRR", "RIAL", "TOMAN"})[:40])
-        return await event.edit(f"❌ Unknown code. Known: `{known}`")
+        return await event.edit(f"**֍ ❌ Unknown Code. Known: `{known}`**")
     value = amount * rates[src] / rates[dst]
     shown = f"{value:,.0f}" if value >= 100 else f"{value:,.4f}"
-    await event.edit(f"💱 **Currency converter**\n\n`{amount:g} {src}` = **{shown} {dst}**\n\n{_stamp()}")
+    await event.edit(f"💱 **Currency Converter**\n\n`{amount:g} {src}` = **{shown} {dst}**\n\n{_stamp()}")
 
 
 @client.Command(command=r"SPrice\s+(.+)")
 async def price_search(event):
     query = event.pattern_match.group(1).strip().lower().replace(" ", "_")
-    await event.edit("⏳ Fetching market prices...")
+    await event.edit("**֍ ⏳ Fetching Market Prices...**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
     except Exception:
-        return await event.edit("❌ Could not reach TGJU. Try again shortly.")
+        return await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
     english = {slug: label for items in (GOLD_ITEMS, COIN_ITEMS, CURRENCY_ITEMS, WORLD_ITEMS) for slug, _, label in items}
     for slug, (name, code) in CURRENCY_NAMES.items():
         english.setdefault(slug, name)
     found = [slug for slug in data if query in slug or query in english.get(slug, "").lower().replace(" ", "_")]
     if not found:
-        return await event.edit("❌ Nothing found. Try `dollar`, `ons`, `sekee`, `geram18` ...")
+        return await event.edit("**֍ ❌ Nothing Found. Try `dollar`, `ons`, `sekee`, `geram18` ...**")
     lines = []
     for slug in found[:15]:
         label = english.get(slug, slug)
         lines.append(f"• **{label}** (`{slug}`): {_fmt(data[slug], usd=slug in ('ons', 'silver') or slug.startswith('crypto-'))}")
-    await event.edit("\n".join(["🔎 **Price search**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
+    await event.edit("\n".join(["🔎 **Price Search**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
 
 
 # ---- crypto (former CryptoPrice) -----------------------------------------
@@ -415,7 +415,7 @@ def _nobitex(symbols):
     response.raise_for_status()
     data = response.json()
     if data.get("status") != "ok":
-        raise RuntimeError(data.get("message", "Nobitex error"))
+        raise RuntimeError(data.get("message", "Nobitex Error"))
     binance = (data.get("global") or {}).get("binance") or {}
     out = {}
     for sym in symbols:
@@ -474,18 +474,18 @@ def _arrow(pct):
 
 @client.Command(command="SCrypto ?(.*)?")
 async def cryptoprice(event):
-    await event.edit("⏳ Fetching crypto prices...")
+    await event.edit("**֍ ⏳ Fetching Crypto Prices...**")
     query = (event.pattern_match.group(1) or "").strip().lower()
     symbols = [query] if query else BEST_CRYPTOS
     try:
         data = await asyncio.to_thread(fetch_crypto, symbols)
     except Exception as exc:
         client.LOGS.warning("Crypto prices failed: %s", exc)
-        return await event.edit("❌ Could not fetch crypto prices. Try again shortly.")
+        return await event.edit("**֍ ❌ Could Not Fetch Crypto Prices. Try Again Shortly.**")
     if query:
         info = data.get(query)
         if not info:
-            return await event.edit(f"❌ The crypto `{query}` was not found.")
+            return await event.edit(f"**֍ ❌ The Crypto `{query}` Was Not Found.**")
         text = (f"🪙 **{query.upper()}**\n\n• Price: **{_cmoney(info['rial'])}**\n• USD: **{_cusd(info['usd'])}**\n"
                 f"• High: {_cmoney(info['high'])}\n• Low: {_cmoney(info['low'])}\n"
                 f"• Change: {_arrow(info['pct'])} {info['pct']:+.2f}%\n\n🔗 {info['source']}")
@@ -493,7 +493,7 @@ async def cryptoprice(event):
         lines = [f"• **{sym.upper()}**: {_cmoney(info['rial'])} · {_cusd(info['usd'])} {_arrow(info['pct'])} {abs(info['pct']):.2f}%"
                  for sym, info in ((s, data[s]) for s in symbols if s in data)]
         source = next(iter(data.values()))["source"] if data else "-"
-        text = "\n".join(["🪙 **Best crypto prices**", ""] + lines + ["", f"🔗 {source}"])
+        text = "\n".join(["🪙 **Best Crypto Prices**", ""] + lines + ["", f"🔗 {source}"])
     await event.edit(text, link_preview=False)
 
 
@@ -502,13 +502,13 @@ async def crypto_calc(event):
     amount = _num(event.pattern_match.group(1))
     sym = event.pattern_match.group(2).lower()
     if not amount or amount <= 0:
-        return await event.edit("❌ Invalid amount.")
+        return await event.edit("**֍ ❌ Invalid Amount.**")
     try:
         info = (await asyncio.to_thread(fetch_crypto, [sym])).get(sym)
     except Exception:
-        return await event.edit("❌ Could not fetch crypto prices. Try again shortly.")
+        return await event.edit("**֍ ❌ Could Not Fetch Crypto Prices. Try Again Shortly.**")
     if not info:
-        return await event.edit(f"❌ The crypto `{sym}` was not found.")
+        return await event.edit(f"**֍ ❌ The Crypto `{sym}` Was Not Found.**")
     usd = f"{amount * info['usd']:,.2f}$" if info["usd"] else "-"
     rial = _cmoney(amount * info["rial"]) if info["rial"] else "-"
-    await event.edit(f"🧮 **Crypto calculator**\n\n🪙 {amount:g} {sym.upper()}\n💵 **{usd}**\n💰 **{rial}**\n\n🔗 {info['source']}")
+    await event.edit(f"🧮 **Crypto Calculator**\n\n🪙 {amount:g} {sym.upper()}\n💵 **{usd}**\n💰 **{rial}**\n\n🔗 {info['source']}")

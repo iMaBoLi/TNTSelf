@@ -13,7 +13,7 @@ import re
 from TNTSelf import client
 
 PAGE_NAMES = {10: "Themes"}
-PAGE_DESC = {10: "Ready-made looks and fonts for the whole panel"}
+PAGE_DESC = {10: "Ready-made Looks And Fonts For The Whole Panel"}
 
 BASE = {
     "name": "Ink", "title": "TNT Self · Control Center", "deco": "◆", "frame": "box", "divider": "─", "dlen": 22,
@@ -23,8 +23,8 @@ BASE = {
     "navdiv": "————", "pageind": "Page {}", "bar": ("▰", "▱"), "blen": 8,
     "kv": "{k}  ›  {v}", "words": ("Account", "Status", "Active", "Inactive"), "short": False,
     "hint": "__{}__", "icons": None, "pagedeco": "◆",
-    "intro": "Welcome back. Pick a section below and every change is saved the moment you tap it.",
-    "tap": "Tap any button to switch it on or off. Changes apply instantly.",
+    "intro": "Welcome Back. Pick A Section Below And Every Change Is Saved The Moment You Tap It.",
+    "tap": "Tap Any Button To Switch It On Or Off. Changes Apply Instantly.",
 }
 
 
@@ -50,16 +50,16 @@ THEMES = {
                    bar=("█", "░"), title="NEON CONTROL"),
     "aurora": _theme(name="Aurora", layout=[1], pos="right", on="🟢", off="🔴", sep="  ", frame="line", divider="┄", sec="✦ {} ✦",
                      home="{i}  {n}", icons=EMOJI_ICONS["aurora"], navdiv="· · · · ·", prev="◀ Prev", next="Next ▶",
-                     intro="Welcome to your control center. Choose a section and make it yours.",
-                     tap="Tap a button to flip it. Green is on, red is off."),
+                     intro="Welcome To Your Control Center. Choose A Section And Make It Yours.",
+                     tap="Tap A Button To Flip It. Green Is On, Red Is Off."),
     "royal": _theme(name="Royal", layout=[1, 2], pos="both", on="◆", off="◇", sep="  ", frame="box", divider="═", dlen=18, case="title",
                     sec="❖ {} ❖", home="♔ {n}", deco="♛", title="ROYAL COMMAND", navdiv="═ ◆ ═", prev="❮ Previous",
                     next="Next ❯", bar=("◆", "◇"), kv="{k} ❖ {v}", pagedeco="♛",
-                    intro="Your realm, your rules. Select a chamber to manage.",
-                    tap="Touch a button to grant or revoke it."),
+                    intro="Your Realm, Your Rules. Select A Chamber To Manage.",
+                    tap="Touch A Button To Grant Or Revoke It."),
     "mono": _theme(name="Mono", layout=[3], pos="right", on="■", off="□", sep="  ", frame="plain", deco="", sec="{}", home="{n}",
                    prev="‹ Prev", next="Next ›", navdiv="──────", bar=("■", "□"), title="Panel", hint="{}",
-                   intro="Choose a section.", tap="Tap to toggle."),
+                   intro="Choose A Section.", tap="Tap To Toggle."),
     "retro": _theme(name="Retro", layout=[2], wrap=("<", ">"), on="[x]", off="[ ]", sep=" ", frame="sandwich", divider="~", dlen=20, case="upper",
                     sec="[ {} ]", home="> {n}", prev="<< PREV", next="NEXT >>", homebtn="[ MENU ]", close="[ EXIT ]",
                     navdiv="· · · ·", pageind="PAGE {}", bar=("█", "░"), kv="{k}: {v}", deco="*",
@@ -69,21 +69,21 @@ THEMES = {
     "blossom": _theme(name="Blossom", layout=[2, 1], wrap=("「", "」"), on="🌸", off="🥀", sep="  ", frame="line", divider="┄", sec="✿ {} ✿",
                       home="{i}  {n}", icons=EMOJI_ICONS["blossom"], bar=("✿", "·"), prev="‹ Back", next="Next ›",
                       navdiv="✿ ✿ ✿", deco="✿", pagedeco="✿",
-                      intro="A gentle place for all your settings. Choose where to wander.",
-                      tap="Tap a flower to bloom or wilt a setting."),
+                      intro="A Gentle Place For All Your Settings. Choose Where To Wander.",
+                      tap="Tap A Flower To Bloom Or Wilt A Setting."),
     "ocean": _theme(name="Ocean", layout=[1, 2], pos="right", on="🔹", off="🔸", sep="  ", frame="sandwich", divider="≈", sec="≋ {} ≋",
                     home="{i} {n}", icons=EMOJI_ICONS["ocean"], bar=("▰", "▱"), prev="◁ Ebb", next="Flow ▷",
                     navdiv="≈≈≈≈≈≈", deco="≋", title="OCEAN DECK", pagedeco="≋",
-                    intro="Dive in. Pick a current to steer your account.",
-                    tap="Tap to switch a setting. Blue is on, orange is off."),
+                    intro="Dive In. Pick A Current To Steer Your Account.",
+                    tap="Tap To Switch A Setting. Blue Is On, Orange Is Off."),
     "midnight": _theme(name="Midnight", layout=[2], wrap=("‹ ", " ›"), on="☾", off="☆", sep="  ", frame="sandwich", divider="·", sec="☾ {} ☽",
                        home="☽ {n}", bar=("▓", "░"), prev="‹ Earlier", next="Later ›", navdiv="· · ☾ · ·",
                        deco="☾", title="Midnight Panel", kv="{k} ☾ {v}", pagedeco="☾",
-                       intro="The night is quiet. Choose a section to tune.", tap="Tap to light or dim a setting."),
+                       intro="The Night Is Quiet. Choose A Section To Tune.", tap="Tap To Light Or Dim A Setting."),
     "sunset": _theme(name="Sunset", layout=[2, 1], pos="both", on="🔥", off="🧊", sep="  ", frame="box", divider="━", sec="▸ {} ◂",
                      home="{i} {n}", icons=EMOJI_ICONS["sunset"], bar=("▰", "▱"), navdiv="▬▬▬▬", deco="☀",
                      prev="◀ Previous", next="Next ▶", pagedeco="☀",
-                     intro="Golden hour for your settings. Pick a section.", tap="Tap to heat up or chill a setting."),
+                     intro="Golden Hour For Your Settings. Pick A Section.", tap="Tap To Heat Up Or Chill A Setting."),
     "pixel": _theme(name="Pixel", layout=[2, 2, 1], wrap=("[", "]"), on="▮", off="▯", sep=" ", frame="sandwich", divider="▀", dlen=18, case="upper",
                     sec="▓▒░ {} ░▒▓", home="► {n}", bar=("█", "░"), prev="◄ PREV", next="NEXT ►", navdiv="▄▄▄▄▄▄",
                     homebtn="HOME", close="QUIT", pageind="LV {}", title="PIXEL PANEL", deco="▣", kv="{k} > {v}",
@@ -92,18 +92,18 @@ THEMES = {
     "elegant": _theme(name="Elegant", layout=[1], pos="right", wrap=("❝ ", " ❞"), on="✦", off="✧", sep="  ", frame="line", divider="┈", case="title",
                       sec="─ {} ─", home="❧ {n}", deco="❦", prev="‹ Previous", next="Next ›", navdiv="· ❦ ·",
                       title="Control Center", kv="{k} ❧ {v}", pagedeco="❦",
-                      intro="Refined control over every detail. Select a section.",
-                      tap="Touch a setting to refine it."),
+                      intro="Refined Control Over Every Detail. Select A Section.",
+                      tap="Touch A Setting To Refine It."),
     "candy": _theme(name="Candy", layout=[2, 1], wrap=("(", ")"), on="🍓", off="🍬", sep="  ", frame="line", divider="┄", sec="🍭 {} 🍭",
                     home="{i} {n}", icons=EMOJI_ICONS["candy"], bar=("●", "○"), navdiv="🍬 🍬 🍬", deco="🍭",
                     prev="‹ Back", next="Next ›", title="Sweet Panel", pagedeco="🍭",
-                    intro="Sweet settings, one tap away. Choose a treat.",
-                    tap="Tap a candy to turn a setting on."),
+                    intro="Sweet Settings, One Tap Away. Choose A Treat.",
+                    tap="Tap A Candy To Turn A Setting On."),
     "matrix": _theme(name="Matrix", layout=[3, 2], wrap=("<", ">"), on="1", off="0", sep=" │ ", frame="plain", case="lower", sec="// {}",
-                     home="$ {n}", prev="< prev", next="next >", homebtn="~ home", close="x exit",
-                     navdiv="01 01 01", pageind="page {}", bar=("▮", "▯"), kv="{k} :: {v}", deco=">",
+                     home="$ {n}", prev="< Prev", next="Next >", homebtn="~ Home", close="x Exit",
+                     navdiv="01 01 01", pageind="Page {}", bar=("▮", "▯"), kv="{k} :: {v}", deco=">",
                      title="tnt_self.sh", hint="{}", words=("user", "status", "active", "inactive"),
-                     intro="// choose a module. changes save on tap.", tap="// tap to flip a bit."),
+                     intro="// Choose A Module. Changes Save On Tap.", tap="// Tap To Flip A Bit."),
     "cyber": _theme(name="Cyber", layout=[2], wrap=("⟪ ", " ⟫"), on="⟦✔⟧", off="⟦✖⟧", sep=" ", frame="box", divider="─", sec="⟦ {} ⟧",
                     home="⟫ {n}", prev="⟪ Prev", next="Next ⟫", navdiv="▰▱▰▱▰▱", bar=("▰", "▱"), deco="◈",
                     title="CYBER DECK", case="upper", kv="{k} ⟫ {v}", pagedeco="◈",
@@ -111,10 +111,10 @@ THEMES = {
     "zen": _theme(name="Zen", layout=[1], pos="right", on="◉", off="◌", sep="  ", frame="plain", divider="", case="title", sec="· {} ·",
                   home="· {n}", hprev="‹", next="›", navdiv="· · ·", bar=("●", "○"), deco="○",
                   title="Calm Panel", kv="{k} · {v}", pagedeco="○", homebtn="Main Menu",
-                  intro="Breathe. Choose one thing to adjust.", tap="Tap once to switch."),
+                  intro="Breathe. Choose One Thing To Adjust.", tap="Tap Once To Switch."),
     "compact": _theme(name="Compact", layout=[3], on="✔", off="✖", sep=" ", frame="plain", hfshort=True,
                       sec="{}", home="{n}", blen=6, prev="◀", next="▶", homebtn="⌂", close="✕", navdiv="———",
-                      hint="{}", title="TNT Self", intro="Pick a section.", tap="Tap to toggle."),
+                      hint="{}", title="TNT Self", intro="Pick A Section.", tap="Tap To Toggle."),
 }
 THEME_ORDER = list(THEMES)
 DEFAULT_THEME = "ink"
@@ -316,7 +316,7 @@ def render_text(event, page):
         text += "\n\n" + (mp._tx("snap_info", time=snap) if snap else mp._tx("snap_empty"))
     elif page == 10:
         text += "\n\n" + _kv(th, "Theme", f"**{th['name']}**") + "\n" + _kv(th, "Font", f"**{FONTS[font_index(event)][0]}**")
-        text += "\n\n" + fmt_label(event, "Sample on", True) + "\n" + fmt_label(event, "Sample off", False)
+        text += "\n\n" + fmt_label(event, "Sample On", True) + "\n" + fmt_label(event, "Sample Off", False)
     return fx(event, text)
 
 
@@ -387,7 +387,7 @@ def themes_rows(event, chatid):
     th = theme(event)
     deco = th["pagedeco"]
     rows.append([mp._button(event, f"{deco} Font  ›  {FONTS[font_index(event)][0]} {deco}", f"Font:{chatid}")])
-    rows.append([mp._button(event, f"Tap the font button to cycle through {len(FONTS) - 1} fonts", "Empty")])
+    rows.append([mp._button(event, f"Tap The Font Button To Cycle Through {len(FONTS) - 1} fonts", "Empty")])
     return rows
 
 

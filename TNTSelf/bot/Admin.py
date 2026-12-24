@@ -42,13 +42,13 @@ PENDING: dict[int, dict] = {}          # admin id -> pending broadcast / bulk ac
 PROTECTED_KEYS = {"BOTSESSION", "REALM_CHAT", "BACKUP_CH"}
 
 AUDIENCES = {
-    "all": "All users",
-    "ver": "Verified users",
-    "act": "Active subscriptions",
-    "run": "Running selfs",
-    "exp": "Expired subscriptions",
-    "unv": "Unverified users",
-    "ban": "Banned users",
+    "all": "All Users",
+    "ver": "Verified Users",
+    "act": "Active Subscriptions",
+    "run": "Running Selfs",
+    "exp": "Expired Subscriptions",
+    "unv": "Unverified Users",
+    "ban": "Banned Users",
 }
 
 
@@ -86,7 +86,7 @@ def _code(value, limit=3000) -> str:
 
 
 def _clip(text: str, limit=4000) -> str:
-    return text if len(text) <= limit else text[: limit - 20] + "\n… (truncated)"
+    return text if len(text) <= limit else text[: limit - 20] + "\n… (Truncated)"
 
 
 def _btn(label, route):
@@ -94,7 +94,7 @@ def _btn(label, route):
 
 
 def _home_btn():
-    return [_btn("🏠 Main menu", "home")]
+    return [_btn("🏠 Main Menu", "home")]
 
 
 def _paginate(items, page, size):
@@ -184,7 +184,7 @@ async def _ask(event, prompt, timeout=180):
         pass
     try:
         response = await conversation.ask(
-            client.bot, event.chat_id, prompt + "\n\nSend /cancel to abort.", timeout=timeout
+            client.bot, event.chat_id, prompt + "\n\nSend /cancel To Abort.", timeout=timeout
         )
     except asyncio.TimeoutError:
         await event.respond("**֍ ⌛ Timed Out. Nothing Was Changed.**")
@@ -219,13 +219,13 @@ async def _ask_int(event, prompt, minimum=None):
 
 
 async def _ask_minutes(event, prompt):
-    raw = await _ask_text(event, prompt + "\nMultiplication works, e.g. `1440*30` = 30 days.")
+    raw = await _ask_text(event, prompt + "\nMultiplication Works, e.g. `1440*30` = 30 Days.")
     if raw is None:
         return None
     try:
         return parse_positive_minutes(raw)
     except ValueError as exc:
-        await event.respond(f"❌ {exc}")
+        await event.respond(f"**֍ ❌ Error:** {exc}")
         return None
 
 
@@ -251,9 +251,9 @@ def _home_view():
     running = sum(1 for uid, _ in users if _is_running(uid))
     flags = []
     if settings["maintenance"]:
-        flags.append("🛠 maintenance ON")
+        flags.append("🛠 Maintenance ON")
     if not settings["registration"]:
-        flags.append("🔒 registration CLOSED")
+        flags.append("🔒 Registration CLOSED")
     text = (
         "🛡 **TNT SELF ・ ADMIN CONSOLE**\n\n"
         f"👥 Users: `{len(users)}`   🟢 Running: `{running}`\n"
@@ -266,16 +266,16 @@ def _home_view():
         return Button.inline(label, data=f"AD2:{route}")
 
     buttons = [
-        [_btn("📊 Statistics", "stats"), _ad2("🩺 Health check", "hc")],
-        [_btn("👥 Users", "ul:all:0"), _btn("🤖 Running selfs", "ul:run:0")],
-        [_ad2("⏳ Expiring soon", "ex:72"), _btn("🔍 Find user", "find")],
-        [_ad2("🆕 Latest updates", "up"), _ad2("🔌 Plugins", "pl")],
-        [_ad2("✅ Added plugins", "pa:0"), _ad2("➕ Not added plugins", "pn:0")],
-        [_btn("📢 Broadcast", "bc"), _btn("🧰 Bulk tools", "bulk")],
-        [_btn("⚙️ Bot settings", "set"), _btn("👮 Admins & access", "adm")],
-        [_btn("📡 Required channels", "ch"), _btn("🚫 Banned list", "ul:ban:0")],
+        [_btn("📊 Statistics", "stats"), _ad2("🩺 Health Check", "hc")],
+        [_btn("👥 Users", "ul:all:0"), _btn("🤖 Running Selfs", "ul:run:0")],
+        [_ad2("⏳ Expiring Soon", "ex:72"), _btn("🔍 Find User", "find")],
+        [_ad2("🆕 Latest Updates", "up"), _ad2("🔌 Plugins", "pl")],
+        [_ad2("✅ Added Plugins", "pa:0"), _ad2("➕ Not Added Plugins", "pn:0")],
+        [_btn("📢 Broadcast", "bc"), _btn("🧰 Bulk Tools", "bulk")],
+        [_btn("⚙️ Bot Settings", "set"), _btn("👮 Admins & Access", "adm")],
+        [_btn("📡 Required Channels", "ch"), _btn("🚫 Banned List", "ul:ban:0")],
         [_btn("🗂 Database", "db"), _btn("🖥 System", "sys")],
-        [_btn("⭐ Command stats", "cmd:0"), _btn("🧾 Audit log", "aud:0")],
+        [_btn("⭐ Command Stats", "cmd:0"), _btn("🧾 Audit Log", "aud:0")],
         [Button.inline("↩️ Back", data="BackBotMenu")],
     ]
     return text, buttons
@@ -357,7 +357,7 @@ async def r_ul(event, flt="all", page="0"):
         _btn(("• " if flt == "unv" else "") + "Unverified", "ul:unv:0"),
         _btn(("• " if flt == "ban" else "") + "Banned", "ul:ban:0"),
     ])
-    buttons.append([_btn("🔍 Find user", "find"), _btn("📤 Export list", f"ulx:{flt}")])
+    buttons.append([_btn("🔍 Find User", "find"), _btn("📤 Export List", f"ulx:{flt}")])
     buttons.append(_home_btn())
     text = f"👥 **{AUDIENCES[flt]}** — `{len(ids)}` User(s)\n🟢 Running · 🟡 Subscribed · ⚪️ Expired · ❔ Unverified · 🚫 Banned"
     await _show(event, text, buttons)
@@ -378,7 +378,7 @@ async def r_ulx(event, flt="all"):
 
 
 async def r_find(event):
-    raw = await _ask_text(event, "🔍 Send a numeric user ID, or part of a phone number:")
+    raw = await _ask_text(event, "🔍 Send A Numeric User ID, Or Part Of A Phone Number:")
     if not raw:
         return
     if raw.isdecimal() and len(raw) >= 5:
@@ -391,7 +391,7 @@ async def r_find(event):
         return await event.respond("**֍ ❌ No Matching User.**", buttons=[_home_btn()])
     buttons = [[_btn(f"👤 {uid}", f"ud:{uid}")] for uid in matches[:15]]
     buttons.append(_home_btn())
-    await event.respond(f"🔍 `{len(matches)}` Match(Es):", buttons=buttons)
+    await event.respond(f"**֍ 🔍 `{len(matches)}` Match(Es):**", buttons=buttons)
 
 
 async def _user_card(event, uid, new_message=False):
@@ -418,20 +418,20 @@ async def _user_card(event, uid, new_message=False):
     if banned:
         text += f"\n🚫 **Banned** — {banned.get('reason') or 'No Reason'} (`{_fmt_ts(banned.get('at'))}`)"
     buttons = [
-        [_btn("➕ Add time", f"ua:{uid}:add"), _btn("➖ Remove time", f"ua:{uid}:del")],
-        [_btn("✏️ Set time", f"ua:{uid}:set"), _btn("0️⃣ Zero time", f"ua:{uid}:zero")],
+        [_btn("➕ Add Time", f"ua:{uid}:add"), _btn("➖ Remove Time", f"ua:{uid}:del")],
+        [_btn("✏️ Set Time", f"ua:{uid}:set"), _btn("0️⃣ Zero Time", f"ua:{uid}:zero")],
         [_btn("✅ Unban" if banned else "🚫 Ban", f"ua:{uid}:{'unban' if banned else 'ban'}"),
          _btn("💬 Message", f"ua:{uid}:msg")],
     ]
     if running:
-        buttons.append([_btn("🔄 Restart self", f"ua:{uid}:restart"), _btn("⏹ Stop self", f"ua:{uid}:stop")])
+        buttons.append([_btn("🔄 Restart Self", f"ua:{uid}:restart"), _btn("⏹ Stop Self", f"ua:{uid}:stop")])
     elif has_session:
-        buttons.append([_btn("▶️ Start self", f"ua:{uid}:start")])
+        buttons.append([_btn("▶️ Start Self", f"ua:{uid}:start")])
     buttons += [
-        [_btn("🔐 User session", f"ua:{uid}:sess"), _btn("🤖 Bot session", f"ua:{uid}:bsess")],
-        [_btn("⚙️ Self modes", f"k:{uid}:0:m"), _btn("🔑 All settings", f"k:{uid}:0:a")],
-        [_btn("🗂 Export self DB", f"ua:{uid}:sdb"), _btn("♻️ Reset self data", f"ua:{uid}:reset")],
-        [_btn("🗑 Delete user", f"ua:{uid}:delete"), _btn("🔄 Refresh", f"ud:{uid}")],
+        [_btn("🔐 User Session", f"ua:{uid}:sess"), _btn("🤖 Bot Session", f"ua:{uid}:bsess")],
+        [_btn("⚙️ Self Modes", f"k:{uid}:0:m"), _btn("🔑 All Settings", f"k:{uid}:0:a")],
+        [_btn("🗂 Export Self DB", f"ua:{uid}:sdb"), _btn("♻️ Reset Self Data", f"ua:{uid}:reset")],
+        [_btn("🗑 Delete User", f"ua:{uid}:delete"), _btn("🔄 Refresh", f"ud:{uid}")],
         [_btn("⬅️ Users", "ul:all:0"), *_home_btn()],
     ]
     if new_message:
@@ -483,7 +483,7 @@ async def _notify(uid, text):
 
 async def _confirm(event, yes_route, no_route, question, target=""):
     await _show(event, f"⚠️ **Confirm**\n\n{question} `{target}`?\n\nThis Cannot Be Undone.",
-                [[_btn("✅ Yes, do it", yes_route), _btn("❌ No", no_route)]])
+                [[_btn("✅ Yes, Do It", yes_route), _btn("❌ No", no_route)]])
 
 
 async def r_ua(event, uid, action):
@@ -493,7 +493,7 @@ async def r_ua(event, uid, action):
 
     if action in ("add", "del", "set"):
         if action == "set":
-            raw = await _ask_text(event, f"✏️ New remaining minutes for `{uid}` (0 allowed, multiplication works):")
+            raw = await _ask_text(event, f"✏️ New Remaining Minutes For `{uid}` (0 Allowed, Multiplication Works):")
             if raw is None:
                 return
             try:
@@ -504,16 +504,16 @@ async def r_ua(event, uid, action):
             except ValueError:
                 return await event.respond("**֍ ❌ Invalid Number.**")
         else:
-            label = "➕ Minutes to ADD" if action == "add" else "➖ Minutes to REMOVE"
-            minutes = await _ask_minutes(event, f"{label} for `{uid}`:")
+            label = "➕ Minutes To ADD" if action == "add" else "➖ Minutes To REMOVE"
+            minutes = await _ask_minutes(event, f"{label} For `{uid}`:")
             if minutes is None:
                 return
         current = max(0, int(data.get("Expires", 0)))
         data["Expires"] = {"add": current + minutes, "del": max(0, current - minutes), "set": minutes}[action]
         client.DB.set_key(uid, data)
         audit(admin, f"time_{action}", f"{uid}:{minutes}")
-        await _notify(uid, f"🕒 Your subscription was updated by an administrator.\nRemaining: `{convert_expire(data['Expires'])}`")
-        await event.respond(f"✅ `{uid}` now has `{convert_expire(data['Expires'])}`.")
+        await _notify(uid, f"🕒 Your Subscription Was Updated By An Administrator.\nRemaining: `{convert_expire(data['Expires'])}`")
+        await event.respond(f"**֍ ✅ `{uid}` now has `{convert_expire(data['Expires'])}`.**")
         return await _user_card(event, uid)
 
     if action == "zero":
@@ -523,7 +523,7 @@ async def r_ua(event, uid, action):
     elif action == "ban":
         if is_admin(uid):
             return await event.answer("Admins Cannot Be Banned.", show_alert=True)
-        reason = await _ask_text(event, f"🚫 Reason for banning `{uid}` (send `-` for none):")
+        reason = await _ask_text(event, f"🚫 Reason For Banning `{uid}` (send `-` For None):")
         if reason is None:
             return
         set_banned(uid, "" if reason == "-" else reason)
@@ -532,9 +532,9 @@ async def r_ua(event, uid, action):
     elif action == "unban":
         set_banned(uid, None)
         audit(admin, "unban", uid)
-        await _notify(uid, "✅ Your access to the bot has been restored.")
+        await _notify(uid, "✅ Your Access To The Bot Has Been Restored.")
     elif action == "msg":
-        response = await _ask(event, f"💬 Send the message for `{uid}` (text or media):")
+        response = await _ask(event, f"💬 Send The Message For `{uid}` (Text Or Media):")
         if response is None:
             return
         try:
@@ -542,12 +542,12 @@ async def r_ua(event, uid, action):
             await event.respond("**֍ ✅ Sent.**")
             audit(admin, "message", uid)
         except Exception as exc:
-            await event.respond(f"❌ Could Not Send: `{type(exc).__name__}`")
+            await event.respond(f"**֍ ❌ Could Not Send: `{type(exc).__name__}`**")
         return
     elif action == "stop":
         await uninstall_self(uid, revoke_session=False)
         audit(admin, "stop_self", uid)
-        await _notify(uid, "⏹ Your Self was stopped by an administrator.")
+        await _notify(uid, "⏹ Your Self Was Stopped By An Administrator.")
     elif action == "start":
         if not await _start_runtime(uid):
             return await event.answer("Could Not Start: Session Missing Or Invalid.", show_alert=True)
@@ -574,11 +574,11 @@ async def r_ua(event, uid, action):
             return await event.answer("Use This In A Private Chat With The Bot.", show_alert=True)
         with _open_db(uid) as db:
             payload = redact_sensitive({k: db.get_key(k) for k in sorted(db.cache)})
-        await _send_bytes(event, f"self-{uid}.json", _json_bytes(payload), f"🗂 Self data `{uid}` (secrets redacted)")
+        await _send_bytes(event, f"self-{uid}.json", _json_bytes(payload), f"🗂 Self Data `{uid}` (Secrets Redacted)")
         return await event.answer()
     elif action in ("reset", "delete"):
         return await _confirm(event, f"ua:{uid}:{action}ok", f"ud:{uid}",
-                              "♻️ Reset all self settings of" if action == "reset" else "🗑 Permanently delete all data of", uid)
+                              "♻️ Reset All Self Settings Of" if action == "reset" else "🗑 Permanently Delete All Data Of", uid)
     elif action == "resetok":
         with _open_db(uid) as db:
             for key in [k for k in list(db.cache) if k not in PROTECTED_KEYS and k != str(uid)]:
@@ -625,13 +625,13 @@ async def r_k(event, uid, page="0", flt="a"):
                 buttons.append([_btn(f"🔑 {key}", f"kv:{uid}:{index}:{flt}")])
     buttons += _pager_k(uid, page, pages, flt)
     buttons.append([
-        _btn("➕ New key", f"kn:{uid}"),
+        _btn("➕ New Key", f"kn:{uid}"),
         _btn("🔎 Modes" if flt != "m" else "🔑 All", f"k:{uid}:0:{'m' if flt != 'm' else 'a'}"),
         _btn("📋 Lists" if flt != "l" else "🔑 All", f"k:{uid}:0:{'l' if flt != 'l' else 'a'}"),
     ])
     buttons.append([_btn("⬅️ Back", f"ud:{uid}" if uid else "db"), *_home_btn()])
     title = "Bot Database" if uid == 0 else f"Self `{uid}`"
-    kind = {"m": "ON/OFF modes", "l": "lists", "a": "all keys"}.get(flt, "all keys")
+    kind = {"m": "ON/OFF Modes", "l": "lists", "a": "All Keys"}.get(flt, "All Keys")
     await _show(event, f"🔑 **{title}** — {kind} (`{total}`)\nTap A Key To View/Edit. In Modes View, Tap To Toggle.", buttons)
 
 
@@ -691,20 +691,20 @@ async def r_ke(event, uid, index):
         key = _key_by_index(db, index)
     if key is None:
         return await event.answer("Key No Longer Exists.", show_alert=True)
-    raw = await _ask_text(event, f"✏️ New value for `{key}` (JSON for lists/objects/numbers, otherwise plain text):")
+    raw = await _ask_text(event, f"✏️ New Value For `{key}` (JSON For Lists/Objects/Numbers, Otherwise Plain Text):")
     if raw is None:
         return
     with _open_db(uid) as db:
         db.set_key(key, _parse_value(raw))
     audit(event.sender_id, "edit_key", f"{uid}:{key}")
-    await event.respond("**֍ ✅ Saved.**", buttons=[[_btn("🔑 Back to key", f"kv:{uid}:{index}:a")]])
+    await event.respond("**֍ ✅ Saved.**", buttons=[[_btn("🔑 Back To Key", f"kv:{uid}:{index}:a")]])
 
 
 async def r_kn(event, uid):
-    key = await _ask_text(event, "➕ New key name:")
+    key = await _ask_text(event, "➕ New Key Name:")
     if not key:
         return
-    raw = await _ask_text(event, f"Value for `{key}` (JSON or plain text):")
+    raw = await _ask_text(event, f"Value For `{key}` (JSON Or Plain Text):")
     if raw is None:
         return
     with _open_db(uid) as db:
@@ -718,7 +718,7 @@ async def r_kd(event, uid, index):
         key = _key_by_index(db, index)
     if key is None:
         return await event.answer("Key No Longer Exists.", show_alert=True)
-    await _confirm(event, f"kdo:{uid}:{index}", f"kv:{uid}:{index}:a", "🗑 Delete key", key)
+    await _confirm(event, f"kdo:{uid}:{index}", f"kv:{uid}:{index}:a", "🗑 Delete Key", key)
 
 
 async def r_kdo(event, uid, index):
@@ -746,7 +746,7 @@ async def r_bc(event, audience=None):
     PENDING[event.sender_id] = {"type": "bc", "message": response, "ids": ids, "audience": audience}
     await event.respond(
         f"**֍ 📢 Ready To Send To `{len(ids)}` User(s) ({AUDIENCES[audience]}).**\nThe Message You Just Sent Is Exactly What They Will Receive.",
-        buttons=[[_btn("🚀 Send now", "bcgo"), _btn("❌ Cancel", "bccancel")]],
+        buttons=[[_btn("🚀 Send Now", "bcgo"), _btn("❌ Cancel", "bccancel")]],
     )
 
 
@@ -795,10 +795,10 @@ async def r_bcgo(event):
 # ------------------------------------------------------------ bulk tools ---
 async def r_bulk(event):
     await _show(event, "🧰 **Bulk Tools**\n\nActions That Affect Many Users At Once.", [
-        [_btn("🎁 Gift time to a group", "bg")],
-        [_btn("🔄 Restart all running selfs", "brst")],
-        [_btn("⏹ Stop all running selfs", "bstop")],
-        [_btn("🧹 Delete unverified records", "bunv")],
+        [_btn("🎁 Gift Time To A Group", "bg")],
+        [_btn("🔄 Restart All Running Selfs", "brst")],
+        [_btn("⏹ Stop All Running Selfs", "bstop")],
+        [_btn("🧹 Delete Unverified Records", "bunv")],
         _home_btn(),
     ])
 
@@ -828,11 +828,11 @@ async def r_bggo(event):
         data["Expires"] = max(0, int(data.get("Expires", 0))) + job["minutes"]
         client.DB.set_key(uid, data)
     audit(event.sender_id, "gift_time", f"{len(job['ids'])}:{job['minutes']}")
-    await _show(event, f"✅ Added `{convert_expire(job['minutes'])}` to `{len(job['ids'])}` user(s).", [[_btn("⬅️ Bulk tools", "bulk")]])
+    await _show(event, f"✅ Added `{convert_expire(job['minutes'])}` to `{len(job['ids'])}` User(s).", [[_btn("⬅️ Bulk Tools", "bulk")]])
 
 
 async def r_bstop(event):
-    await _confirm(event, "bstopok", "bulk", "⏹ Stop all running selfs:", len(client.clients))
+    await _confirm(event, "bstopok", "bulk", "⏹ Stop All Running Selfs:", len(client.clients))
 
 
 async def r_bstopok(event):
@@ -841,11 +841,11 @@ async def r_bstopok(event):
         await uninstall_self(uid, revoke_session=False)
         count += 1
     audit(event.sender_id, "stop_all", count)
-    await _show(event, f"✅ Stopped `{count}` self(s).", [[_btn("⬅️ Bulk tools", "bulk")]])
+    await _show(event, f"✅ Stopped `{count}` Self(s).", [[_btn("⬅️ Bulk Tools", "bulk")]])
 
 
 async def r_brst(event):
-    await _confirm(event, "brstok", "bulk", "🔄 Restart all running selfs:", len(client.clients))
+    await _confirm(event, "brstok", "bulk", "🔄 Restart All Running Selfs:", len(client.clients))
 
 
 async def r_brstok(event):
@@ -858,11 +858,11 @@ async def r_brstok(event):
         else:
             bad += 1
     audit(event.sender_id, "restart_all", f"{ok}/{bad}")
-    await _show(event, f"✅ Restarted: `{ok}` · failed: `{bad}`", [[_btn("⬅️ Bulk tools", "bulk")]])
+    await _show(event, f"✅ Restarted: `{ok}` · failed: `{bad}`", [[_btn("⬅️ Bulk Tools", "bulk")]])
 
 
 async def r_bunv(event):
-    await _confirm(event, "bunvok", "bulk", "🧹 Delete unverified user records:", len(_audience("unv")))
+    await _confirm(event, "bunvok", "bulk", "🧹 Delete Unverified User Records:", len(_audience("unv")))
 
 
 async def r_bunvok(event):
@@ -870,7 +870,7 @@ async def r_bunvok(event):
     for uid in ids:
         client.DB.del_key(uid)
     audit(event.sender_id, "purge_unverified", len(ids))
-    await _show(event, f"✅ Removed `{len(ids)}` record(s).", [[_btn("⬅️ Bulk tools", "bulk")]])
+    await _show(event, f"✅ Removed `{len(ids)}` Record(s).", [[_btn("⬅️ Bulk Tools", "bulk")]])
 
 
 # -------------------------------------------------------------- settings ---
@@ -902,12 +902,12 @@ async def r_set(event, action=None):
             try:
                 settings["trial_minutes"] = 0 if raw == "0" else parse_positive_minutes(raw)
             except ValueError as exc:
-                return await event.respond(f"❌ {exc}")
+                return await event.respond(f"**֍ ❌ Error:** {exc}")
         else:
             key = {"mtext": "maintenance_text", "support": "support", "prices": "prices_text", "welcome": "welcome_extra"}[action]
             settings[key] = "" if raw == "-" else raw
             if action == "mtext" and raw == "-":
-                settings[key] = "🛠 The bot is under maintenance. Please try again later."
+                settings[key] = "🛠 The Bot Is Under Maintenance. Please Try Again Later."
         audit(admin, f"setting_{action}")
     if action:
         save_bot_settings(settings)
@@ -923,9 +923,9 @@ async def r_set(event, action=None):
     buttons = [
         [_btn(f"🛠 Maintenance: {_on(settings['maintenance'])}", "set:maint")],
         [_btn(f"🔓 Registration: {_on(settings['registration'])}", "set:reg")],
-        [_btn("🎁 Trial time", "set:trial"), _btn("🛠 Maintenance text", "set:mtext")],
-        [_btn("👤 Support contact", "set:support"), _btn("💎 Prices text", "set:prices")],
-        [_btn("👋 Welcome extra", "set:welcome")],
+        [_btn("🎁 Trial Time", "set:trial"), _btn("🛠 Maintenance Text", "set:mtext")],
+        [_btn("👤 Support Contact", "set:support"), _btn("💎 Prices Text", "set:prices")],
+        [_btn("👋 Welcome Extra", "set:welcome")],
         _home_btn(),
     ]
     await _show(event, text, buttons)
@@ -940,7 +940,7 @@ def _extra_admins() -> list[int]:
 async def r_adm(event, action=None, target=None, perm=None):
     admin = event.sender_id
     if action == "add":
-        value = await _ask_int(event, "👮 Numeric ID of the new admin:", 1)
+        value = await _ask_int(event, "👮 Numeric ID Of The New Admin:", 1)
         if value is None:
             return
         extra = _extra_admins()
@@ -970,7 +970,7 @@ async def r_adm(event, action=None, target=None, perm=None):
             count = len(get_perms(uid))
             buttons.append([_btn(f"🔑 {uid} · {count}/{len(ADMIN_PERMS)} access", f"adm:perm:{uid}"),
                             _btn("🗑", f"adm:del:{uid}")])
-    buttons.append([_btn("➕ Add admin", "adm:add")])
+    buttons.append([_btn("➕ Add Admin", "adm:add")])
     buttons.append(_home_btn())
     await _show(event, "👮 **Admins & Access**\n\nEnvironment Admins Always Have Full Access And Are Protected. "
                        "Tap An Extra Admin To Choose Which Sections They May Open.", buttons)
@@ -998,7 +998,7 @@ async def _admin_perm_card(event, uid, toggle=None):
 async def r_ch(event, action=None, target=None):
     channels = list(config.CHANNELS)
     if action == "add":
-        raw = await _ask_text(event, "📡 Channel username to require (without @):")
+        raw = await _ask_text(event, "📡 Channel Username To Require (Without @):")
         if not raw:
             return
         raw = raw.replace("https://t.me/", "").lstrip("@")
@@ -1013,7 +1013,7 @@ async def r_ch(event, action=None, target=None):
         config.CHANNELS[:] = channels
         audit(event.sender_id, f"channel_{action}", target or "")
     buttons = [[_btn(f"🗑 @{c}", f"ch:del:{c}")] for c in config.CHANNELS]
-    buttons.append([_btn("➕ Add channel", "ch:add"), _btn("↩️ Reset to default", "ch:reset")])
+    buttons.append([_btn("➕ Add Channel", "ch:add"), _btn("↩️ Reset To Default", "ch:reset")])
     buttons.append(_home_btn())
     await _show(event, "📡 **Required Channels** (Users Must Join To Use The Bot)\n\nThe Bot Must Be Able To Read The Channel Membership.", buttons)
 
@@ -1029,14 +1029,14 @@ async def r_db(event, action=None, arg=None):
             data = redact_sensitive(data)
         audit(admin, "db_export", action)
         await _send_bytes(event, "database.json" if action == "exp" else "database-FULL.json", _json_bytes(data),
-                          "🗂 Database export" + (" (secrets redacted)" if action == "exp" else " ⚠️ CONTAINS SESSIONS — keep it private"))
+                          "🗂 Database Export" + (" (Secrets Redacted)" if action == "exp" else " ⚠️ CONTAINS SESSIONS — Keep It Private"))
         return await event.answer()
     if action == "bk":
         if not _need_private(event):
             return await event.answer("Use This In A Private Chat With The Bot.", show_alert=True)
         path = await asyncio.get_running_loop().run_in_executor(None, client.DB.backup)
         audit(admin, "db_backup", path.name)
-        await event.client.send_file(event.chat_id, str(path), caption=f"💾 `{path.name}` — Contains Sessions, Keep It Private")
+        await event.client.send_file(event.chat_id, str(path), caption=f"**֍ 💾** `{path.name}` — **Contains Sessions, Keep It Private**")
         return await event.answer()
     if action == "ls":
         names = client.DB.list_backups()[::-1]
@@ -1064,16 +1064,16 @@ async def r_db(event, action=None, arg=None):
             await event.client.send_file(event.chat_id, str(client.DB._safe_backup_path(name)), caption=name)
             return await event.answer()
         if action == "rst":
-            return await _confirm(event, f"db:rstok:{index}", f"db:one:{index}", "♻️ Restore (overwrites existing keys) from", name)
+            return await _confirm(event, f"db:rstok:{index}", f"db:one:{index}", "♻️ Restore (Overwrites Existing Keys) From", name)
         if action == "rstok":
             return await _restore(event, name)
         if action == "del":
-            return await _confirm(event, f"db:delok:{index}", f"db:one:{index}", "🗑 Delete backup", name)
+            return await _confirm(event, f"db:delok:{index}", f"db:one:{index}", "🗑 Delete Backup", name)
         client.DB._safe_backup_path(name).unlink(missing_ok=True)
         audit(admin, "backup_delete", name)
         return await r_db(event, "ls", "0")
     if action == "up":
-        response = await _ask(event, "📥 Upload a backup `.json` file created by this bot:")
+        response = await _ask(event, "📥 Upload A Backup `.json` File Created By This Bot:")
         if response is None:
             return
         if not response.document or int(response.document.file_size or 0) > 50 * 1048576:
@@ -1090,9 +1090,9 @@ async def r_db(event, action=None, arg=None):
         f"Backups: `{len(client.DB.list_backups())}` in `{client.DB.backup_dir()}`"
     )
     await _show(event, text, [
-        [_btn("📤 Export (redacted)", "db:exp"), _btn("🔓 Export FULL", "db:expfull")],
-        [_btn("💾 Backup now", "db:bk"), _btn("📂 Backups", "db:ls:0")],
-        [_btn("📥 Upload backup", "db:up"), _btn("🔑 Bot keys", "k:0:0:a")],
+        [_btn("📤 Export (Redacted)", "db:exp"), _btn("🔓 Export FULL", "db:expfull")],
+        [_btn("💾 Backup Now", "db:bk"), _btn("📂 Backups", "db:ls:0")],
+        [_btn("📥 Upload Backup", "db:up"), _btn("🔑 Bot Keys", "k:0:0:a")],
         _home_btn(),
     ])
 
@@ -1102,14 +1102,14 @@ async def _restore(event, name):
     try:
         applied = await loop.run_in_executor(None, client.DB.restore, name, True)
     except Exception as exc:
-        return await _show(event, f"❌ Restore failed: `{type(exc).__name__}: {exc}`", [[_btn("⬅️ Back", "db")]])
+        return await _show(event, f"❌ Restore Failed: `{type(exc).__name__}: {exc}`", [[_btn("⬅️ Back", "db")]])
     for telegram_client in client.clients.values():
         db = getattr(telegram_client, "DB", None)
         if db:
             db.load_cache()
     apply_persistent_config()
     audit(event.sender_id, "db_restore", name)
-    await _show(event, f"✅ Restored `{applied}` row(s) from `{name}`.\nRestart running selfs for full effect.", [[_btn("⬅️ Database", "db")]])
+    await _show(event, f"✅ Restored `{applied}` row(s) from `{name}`.\nRestart Running Selfs For Full Effect.", [[_btn("⬅️ Database", "db")]])
 
 
 # ---------------------------------------------------------------- system ---
@@ -1129,11 +1129,11 @@ async def r_sys(event, action=None, arg=None):
         await event.answer("Reloading…")
         failures = await reload_plugins()
         audit(admin, "reload", len(failures))
-        return await _show(event, f"♻️ Reloaded. Failed modules: `{len(failures)}`\n" + "\n".join(f"• `{k}`" for k in failures), back)
+        return await _show(event, f"♻️ Reloaded. Failed Modules: `{len(failures)}`\n" + "\n".join(f"• `{k}`" for k in failures), back)
     if action == "logs":
         text = _tail("TNT.log", 25) or "No Log Output."
         return await _show(event, "📜 **Last Log Lines**\n" + _code(text[-3300:]),
-                           [[_btn("📥 Download log", "sys:logfile"), _btn("🔄 Refresh", "sys:logs")], *back])
+                           [[_btn("📥 Download Log", "sys:logfile"), _btn("🔄 Refresh", "sys:logs")], *back])
     if action == "logfile":
         if not _need_private(event):
             return await event.answer("Use This In A Private Chat With The Bot.", show_alert=True)
@@ -1185,7 +1185,7 @@ async def r_sys(event, action=None, arg=None):
         except OSError:
             disk = ""
         return await _show(event, f"🧹 **Downloads Folder**\n\nFiles: `{files}` · size `{_fmt_size(total_size)}`{disk}",
-                           [[_btn("🧹 Delete files older than 1 day", "sys:cleanok")], *back])
+                           [[_btn("🧹 Delete Files Older Than 1 Day", "sys:cleanok")], *back])
     if action == "cleanok":
         cutoff = time.time() - 86400
         removed = freed = 0
@@ -1201,10 +1201,10 @@ async def r_sys(event, action=None, arg=None):
         audit(admin, "cleanup", removed)
         return await _show(event, f"✅ Removed `{removed}` file(s), freed `{_fmt_size(freed)}`.", back)
     if action == "restart":
-        return await _confirm(event, "sys:restartok", "sys", "🔁 Restart the whole bot process", "now")
+        return await _confirm(event, "sys:restartok", "sys", "🔁 Restart The Whole Bot Process", "now")
     if action == "restartok":
         audit(admin, "restart_process")
-        await _show(event, "🔁 Restarting… the bot will be back in a few seconds.")
+        await _show(event, "🔁 Restarting… The Bot Will Be Back In A Few Seconds.")
         await asyncio.sleep(1)
         try:
             if client.scheduler.running:
@@ -1221,7 +1221,7 @@ async def r_sys(event, action=None, arg=None):
                          f"{' 🤖' if getattr(telegram_client, 'bot', None) else ''}")
         return await _show(event, "\n".join(lines), back)
     await _show(event, "🖥 **System**", [
-        [_btn("♻️ Reload plugins", "sys:reload"), _btn("🔁 Restart bot", "sys:restart")],
+        [_btn("♻️ Reload Plugins", "sys:reload"), _btn("🔁 Restart Bot", "sys:restart")],
         [_btn("📜 Logs", "sys:logs"), _btn("🔌 Plugins", "sys:plugins")],
         [_btn("⏰ Scheduler", "sys:jobs"), _btn("🏓 Ping", "sys:ping")],
         [_btn("🔌 Sessions", "sys:sessions"), _btn("🧹 Downloads", "sys:disk")],
@@ -1244,7 +1244,7 @@ async def r_cmd(event, page="0", action=None):
     if not chunk:
         lines.append("No Commands Recorded Yet.")
     buttons = _pager("cmd", page, pages)
-    buttons.append([_btn("🧹 Reset counters", "cmd:0:reset")])
+    buttons.append([_btn("🧹 Reset Counters", "cmd:0:reset")])
     buttons.append(_home_btn())
     await _show(event, "\n".join(lines), buttons)
 
@@ -1303,7 +1303,7 @@ async def user_command(event):
     if not match:
         try:
             response = await conversation.ask(
-                client.bot, event.chat_id, "Send the user's numeric Telegram ID (or /cancel):", timeout=120
+                client.bot, event.chat_id, "Send The User's Numeric Telegram ID (Or /cancel):", timeout=120
             )
         except (asyncio.TimeoutError, conversation.AlreadyWaiting):
             return

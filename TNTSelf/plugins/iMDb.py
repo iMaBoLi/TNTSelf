@@ -10,24 +10,24 @@ import time
 
 __NAME__ = "iMDb"
 __INFO__ = {
-    "Help": "Search IMDb titles and show detailed movie or TV information.",
+    "Help": "Search IMDb Titles And Show Detailed Movie Or TV Information.",
     "Commands": {
         "{CMD}SiMDb <Query>": {
-            "Help": "Search movies and TV shows.",
-            "Input": {"<Query>": "Movie or TV title"},
+            "Help": "Search Movies And TV Shows.",
+            "Input": {"<Query>": "Movie Or TV Title"},
         },
         "{CMD}iMDb <Title ID>": {
-            "Help": "Get full details by IMDb ID, e.g. tt0133093.",
-            "Input": {"<Title ID>": "IMDb title identifier"},
+            "Help": "Get Full Details By IMDb ID, e.g. Tt0133093.",
+            "Input": {"<Title ID>": "IMDb Title Identifier"},
         },
     },
 }
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "notsearch": "🔎 No IMDb results found for: `{}`",
+    "notsearch": "**֍ 🔎 No IMDb Results Found For: `{}`**",
     "searching": "🔎 **Searching IMDb...**",
-    "notfound": "No title details were found for this IMDb ID.",
+    "notfound": "**֍ No Title Details Were Found For This IMDb ID.**",
 }
 CACHE_TTL = 900
 _CACHE = {}
@@ -73,7 +73,7 @@ async def _search(session, query):
         image = item.get("i") or {}
         results.append({
             "id": title_id,
-            "title": item.get("l") or "Unknown title",
+            "title": item.get("l") or "Unknown Title",
             "year": item.get("y") or "-",
             "kind": item.get("q") or item.get("qid") or "Title",
             "poster": image.get("imageUrl") or "",
@@ -219,7 +219,7 @@ def _format(item, index=None):
         f"🔞 **Certificate:** {item.get('content_rating') or '-'}\n"
         f"🌍 **Country:** {item.get('country') or '-'}  ·  **Language:** {item.get('language') or '-'}\n"
         f"📝 **Overview:** {plot}\n"
-        f"🖼 [Poster]({item.get('poster')}) · [IMDb page](https://www.imdb.com/title/{item['id']}/)"
+        f"🖼 [Poster]({item.get('poster')}) · [IMDb Page](https://www.imdb.com/title/{item['id']}/)"
     )
 
 
@@ -241,7 +241,7 @@ async def imdbsearch(event):
 
             detailed = await asyncio.gather(*(fetch(item) for item in results))
         blocks = [_format(item, i) for i, item in enumerate(detailed, 1)]
-        message = f"🔎 **IMDb results for:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(blocks)
+        message = f"🔎 **IMDb Results For:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(blocks)
         if len(message) > 4000:
             message = message[:3980].rsplit("\n", 1)[0] + "\n\n…"
         await event.edit(message, link_preview=False)

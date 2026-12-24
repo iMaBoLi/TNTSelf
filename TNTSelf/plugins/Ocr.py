@@ -164,7 +164,7 @@ def recognize(image, langs, psm):
     base = [engine(), image, "stdout", "-l", langs, "--psm", str(psm), "--oem", "1"]
     text = _run(base, 150)
     if text.returncode != 0 and not text.stdout:
-        raise RuntimeError((text.stderr or "Tesseract failed").strip().splitlines()[-1][:150])
+        raise RuntimeError((text.stderr or "Tesseract Failed").strip().splitlines()[-1][:150])
     words = []
     tsv = _run(base + ["tsv"], 150).stdout
     for row in csv.DictReader(io.StringIO(tsv), delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -182,7 +182,7 @@ def make_pdf(image, langs, psm, out_base):
     result = _run([engine(), image, out_base, "-l", langs, "--psm", str(psm), "--oem", "1", "pdf"], 200)
     path = out_base + ".pdf"
     if not os.path.exists(path):
-        raise RuntimeError((result.stderr or "PDF creation failed").strip().splitlines()[-1][:150])
+        raise RuntimeError((result.stderr or "PDF Creation Failed").strip().splitlines()[-1][:150])
     return path
 
 
@@ -263,7 +263,7 @@ async def ocrcommand(event):
     try:
         source = await event.reply_message.download_media(folder + f"Ocr-{token}")
         if not source:
-            return await event.edit(strings["notcom"].format("Download failed"))
+            return await event.edit(strings["notcom"].format("Download Failed"))
         temp.append(source)
         if source.lower().endswith(".pdf"):
             images = await asyncio.to_thread(pdf_pages, source, opts["pages"], token, folder)
@@ -298,7 +298,7 @@ async def ocrcommand(event):
             await event.client.send_file(chat, pdf, force_document=True, caption="**📄 Searchable PDF** (First Page)")
         if "conf" in flags and all_words:
             weak = sorted(all_words, key=lambda w: w[1])[:10]
-            result += "\n\n" + "Low confidence: " + ", ".join(f"{w[0]} ({w[1]:.0f}%)" for w in weak)
+            result += "\n\n" + "Low Confidence: " + ", ".join(f"{w[0]} ({w[1]:.0f}%)" for w in weak)
         if "txt" in flags or len(result) > MAX_TEXT:
             out = folder + f"OCR-{token}.txt"
             temp.append(out)
@@ -310,7 +310,7 @@ async def ocrcommand(event):
         await event.edit(strings["result"].format(langs, quality(all_words), len(all_words),
                                                   "`" + result.replace("`", "'") + "`"))
     except subprocess.TimeoutExpired:
-        await event.edit(strings["notcom"].format("OCR timed out"))
+        await event.edit(strings["notcom"].format("OCR Timed Out"))
     except Exception as exc:
         client.LOGS.warning("OCR failed: %s", type(exc).__name__)
         await event.edit(strings["notcom"].format(str(exc).replace("`", "'")[:150]))

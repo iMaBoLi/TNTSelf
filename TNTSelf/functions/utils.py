@@ -45,9 +45,9 @@ async def report_plugin_failures(bot, failures: dict, log_chat_id: int) -> bool:
     if not log_chat_id:
         return False
 
-    sections = ["TNTSelf plugin startup report", f"Failed plugins: {len(failures)}"]
+    sections = ["TNTSelf Plugin Startup Report", f"Failed Plugins: {len(failures)}"]
     for name, details in failures.items():
-        error = details.get("error", "Unknown error")
+        error = details.get("error", "Unknown Error")
         trace = details.get("traceback", "")
         sections.append(f"\n--- {name} ---\nReason: {error}\n{trace[-2200:]}")
     report = "\n".join(sections)
@@ -75,7 +75,7 @@ def shuffle(items: List[Any], count: int = 5) -> List[Any]:
 async def runcmd(cmd: str, timeout: float = 1200) -> Tuple[str, str]:
     args = shlex.split(cmd)
     if not args:
-        return "", "Empty command"
+        return "", "Empty Command"
     process = await asyncio.create_subprocess_exec(
         *args,
         stdout=asyncio.subprocess.PIPE,
@@ -91,7 +91,7 @@ async def runcmd(cmd: str, timeout: float = 1200) -> Tuple[str, str]:
         except Exception:
             pass
         if isinstance(exc, asyncio.TimeoutError):
-            return "", f"Command timed out after {timeout:g}s"
+            return "", f"Command Timed Out After {timeout:g}s"
         raise
     return stdout.decode("utf-8", "replace").strip(), stderr.decode("utf-8", "replace").strip()
 

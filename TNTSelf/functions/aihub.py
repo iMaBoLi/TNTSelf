@@ -51,9 +51,9 @@ async def http(method, url, token=None, json=None, data=None, params=None, timeo
     except aiohttp.ClientError as exc:
         raise AIError(f"Could Not Connect To Service: {type(exc).__name__}")
     if status >= 400:
-        reason = {401: "Invalid API key.", 403: "Access denied (key or region).",
-                  404: "Model or endpoint not found. Pick another model.",
-                  429: "Free-tier rate limit. Try again later."}.get(status, "")
+        reason = {401: "Invalid API Key.", 403: "Access Denied (Key Or Region).",
+                  404: "Model Or Endpoint Not Found. Pick Another Model.",
+                  429: "Free-tier Rate Limit. Try Again Later."}.get(status, "")
         raise AIError(f"HTTP {status} {reason}\n{_detail(body)}".strip())
     if body is None or isinstance(body, str):
         raise AIError("Service Response Could Not Be Read.")
@@ -219,7 +219,7 @@ class Service:
         self._default = None
         chat_id = event.chat_id
         await event.delete()
-        await event.client.send_message(chat_id, f"{self.name} Key Saved.",
+        await event.client.send_message(chat_id, f"**֍ {self.name} Key Saved.**",
                                         parse_mode=enums.ParseMode.DISABLED)
 
     async def del_key(self, event):
@@ -295,7 +295,7 @@ class Service:
 
 
 class ChatService(Service):
-    kind = "AI chat"
+    kind = "AI Chat"
 
     async def complete(self, token, model, messages):
         data = await http("POST", f"{self.base}/chat/completions", token=token,
@@ -314,8 +314,8 @@ class ChatService(Service):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"{c} Hello, introduce yourself", f"Reply to a message + {c} summarize it",
-                f"Reply to a message + {c}  (the message text is asked)"]
+        return [f"{c} Hello, Introduce Yourself", f"Reply To A Message + {c} Summarize It",
+                f"Reply To A Message + {c}  (The Message Text Is Asked)"]
 
     async def ask_command(self, event):
         question = (event.pattern_match.group(1) or "").strip()
@@ -337,12 +337,12 @@ class ChatService(Service):
                 remember(db, question, answer, f"{self.name} / {model}")
             await show(event, f"{self.name} | {model}\n\n{answer}")
 
-        await event.edit(f"{self.name}: Thinking...")
+        await event.edit(f"**֍ {self.name}: Thinking...**")
         spawn(event, work())
 
 
 class ImageService(Service):
-    kind = "AI image"
+    kind = "AI Image"
 
     async def generate(self, event, token, model, prompt):
         raise NotImplementedError
@@ -355,8 +355,8 @@ class ImageService(Service):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"{c} a red fox in the snow, detailed, cinematic",
-                f"Reply to text + {c}", "English prompts usually give better results."]
+        return [f"{c} A Red Fox In The Snow, Detailed, Cinematic",
+                f"Reply To Text + {c}", "English Prompts Usually Give Better Results."]
 
     async def draw_command(self, event):
         prompt = (event.pattern_match.group(1) or "").strip()
@@ -383,10 +383,10 @@ class ImageService(Service):
                                              caption=f"{self.name} | {model}\n{prompt[:800]}")
             finally:
                 shutil.rmtree(folder, ignore_errors=True)
-            remember(db, f"[image request] {prompt}", "[image generated and sent]", f"{self.name} / {model}")
+            remember(db, f"[Image Request] {prompt}", "[Image Generated And Sent]", f"{self.name} / {model}")
             await event.delete()
 
-        await event.edit(f"{self.name}: Generating Image...")
+        await event.edit(f"**֍ {self.name}: Generating Image...**")
         spawn(event, work())
 
 
@@ -428,13 +428,13 @@ class MediaService(Service):
             remember(db, question, answer, f"{self.name} / {model}")
             await show(event, f"{self.name} | {model}\n\n{answer}")
 
-        await event.edit(f"{self.name}: Processing...")
+        await event.edit(f"**֍ {self.name}: Processing...**")
         spawn(event, work())
 
 
 class VisionService(MediaService):
-    kind = "AI vision"
-    wanted = "a photo"
+    kind = "AI Vision"
+    wanted = "A Photo"
     example = " [Question]"
 
     def filename(self, reply):
@@ -447,7 +447,7 @@ class VisionService(MediaService):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"Reply to photo + {c}  (describe image)", f"Reply to photo + {c} what text is in the image?"]
+        return [f"Reply To Photo + {c}  (Describe Image)", f"Reply To Photo + {c} What Text Is In The Image?"]
 
     async def process(self, token, model, path, text):
         from PIL import Image
@@ -457,7 +457,7 @@ class VisionService(MediaService):
         picture.save(target, quality=90)
         with open(target, "rb") as stream:
             encoded = base64.b64encode(stream.read()).decode()
-        question = text or "Describe this image."
+        question = text or "Describe This Image."
         data = await http("POST", f"{self.base}/chat/completions", token=token, json={
             "model": model,
             "messages": [{"role": "user", "content": [
@@ -470,8 +470,8 @@ class VisionService(MediaService):
 
 
 class SttService(MediaService):
-    kind = "AI speech to text"
-    wanted = "a voice, audio or video"
+    kind = "AI Speech To Text"
+    wanted = "A Voice, Audio Or Video"
 
     def filename(self, reply):
         if reply.voice:
@@ -489,8 +489,8 @@ class SttService(MediaService):
 
     def usage(self):
         c = "." + self.cmd
-        return [f"Reply to voice, music or video + {c}", f"{c} fa  (set file language, optional)",
-                "Text is saved to history; then e.g. .OVH summarize it"]
+        return [f"Reply To Voice, Music Or Video + {c}", f"{c} Fa  (Set File Language, Optional)",
+                "Text Is Saved To History; Then e.g. .OVH Summarize It"]
 
     async def process(self, token, model, path, text):
         with open(path, "rb") as stream:
@@ -500,7 +500,7 @@ class SttService(MediaService):
             if re.fullmatch("[a-z]{2}", text.lower()):
                 form.add_field("language", text.lower())
         data = await http("POST", f"{self.base}/audio/transcriptions", token=token, data=form, timeout=300)
-        return "[speech to text]", (data.get("text") or "").strip()
+        return "[Speech To Text]", (data.get("text") or "").strip()
 
 
 def url_quote(text):

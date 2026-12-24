@@ -35,29 +35,29 @@ PAGE = 6
 
 # content kind -> (label, words that show a command works on it)
 KINDS = OrderedDict(
-    photo=("🖼 A photo", ("photo", "image", "picture")),
-    video=("🎬 A video", ("video",)),
-    audio=("🎵 Music or audio", ("music", "audio", "song")),
-    voice=("🎙 A voice message", ("voice",)),
+    photo=("🖼 A Photo", ("photo", "image", "picture")),
+    video=("🎬 A Video", ("video",)),
+    audio=("🎵 Music Or Audio", ("music", "audio", "song")),
+    voice=("🎙 A Voice Message", ("voice",)),
     gif=("🎞 A GIF", ("gif",)),
-    sticker=("🧩 A sticker", ("sticker",)),
-    file=("📄 A file", ("file", "document", "pdf", "zip")),
+    sticker=("🧩 A Sticker", ("sticker",)),
+    file=("📄 A File", ("file", "document", "pdf", "zip")),
     text=("📝 Some Text", ("text", "word", "message")),
-    link=("🔗 A link", ("link", "url")),
-    user=("👤 A person", ("user", "contact", "profile")),
-    chat=("👥 A group or channel", ("chat", "group", "channel", "member")),
-    none=("✨ Nothing, just me", ()),
+    link=("🔗 A Link", ("link", "url")),
+    user=("👤 A Person", ("user", "contact", "profile")),
+    chat=("👥 A Group Or Channel", ("chat", "group", "channel", "member")),
+    none=("✨ Nothing, Just Me", ()),
 )
 
 # goal -> (label, words in command name / help text)
 GOALS = OrderedDict(
     get=("⬇️ Download", ("down", "download", "get", "save")),
-    make=("🛠 Edit or convert", ("convert", "edit", "trim", "cut", "crop", "rotate", "flip", "resize", "filter", "add", "make", "create", "to")),
+    make=("🛠 Edit Or Convert", ("convert", "edit", "trim", "cut", "crop", "rotate", "flip", "resize", "filter", "add", "make", "create", "to")),
     find=("🔎 Search", ("search", "find", "look")),
-    know=("ℹ️ Get information", ("info", "show", "list", "status", "check", "id", "count", "price")),
+    know=("ℹ️ Get Information", ("info", "show", "list", "status", "check", "id", "count", "price")),
     guard=("🛡 Protect", ("block", "ban", "mute", "lock", "anti", "spam", "privacy", "delete", "clean", "kick")),
     auto=("🤖 Automate", ("auto", "on-off", "mode", "schedule", "every", "timer", "set", "reply")),
-    play=("🎲 Have fun", ("game", "play", "random", "fun", "poem", "love", "duel")),
+    play=("🎲 Have Fun", ("game", "play", "random", "fun", "poem", "love", "duel")),
 )
 
 # Persian and everyday words -> words used in the command help
@@ -232,7 +232,7 @@ def _grid(buttons, width=2):
 
 
 def _foot(o):
-    return [_btn(o, "✨ Start over", "home", style="success"), _btn(o, "Close", "close", style="danger")]
+    return [_btn(o, "✨ Start Over", "home", style="success"), _btn(o, "Close", "close", style="danger")]
 
 
 def view_home(app, o):
@@ -247,7 +247,7 @@ def view_home(app, o):
         f"Explored: {'▰' * filled}{'▱' * (10 - filled)}  {done}/{len(items)} commands",
     ])
     rows = _grid([_btn(o, label, "kind", key) for key, (label, _w) in KINDS.items() if _for(key)])
-    rows.append([_btn(o, "🎲 Surprise me", "new", style="success"), _btn(o, "🔥 My favourites", "top")])
+    rows.append([_btn(o, "🎲 Surprise Me", "new", style="success"), _btn(o, "🔥 My Favourites", "top")])
     rows.append([Button.switch_inline("💬 Ask A Question", query="H2A ", same_peer=True)])
     rows.append([_btn(o, "Close", "close", style="danger")])
     return text, rows
@@ -263,7 +263,7 @@ def view_kind(app, o, kind):
         if count:
             buttons.append(_btn(o, f"{title} · {count}", "goal", kind, goal))
     rows = _grid(buttons)
-    rows.append([_btn(o, f"Show all {total}", "all", kind)])
+    rows.append([_btn(o, f"Show All {total}", "all", kind)])
     rows.append(_foot(o))
     return text, rows
 
@@ -320,7 +320,7 @@ def view_cmd(app, o, index, token="0", page=0):
     rows = []
     siblings = [i for i, other in enumerate(items) if other["plugin"] == item["plugin"] and i != index]
     if siblings:
-        rows.append([_btn(o, f"🔗 Goes with it ({len(siblings)})", "sib", index)])
+        rows.append([_btn(o, f"🔗 Goes With It ({len(siblings)})", "sib", index)])
     if token in _QUERIES:
         rows.append([_btn(o, "‹ Results", "list", token, page)])
     rows.append(_foot(o))
@@ -343,16 +343,16 @@ def _route(app, o, action, args):
     if action == "sib":
         item = _index()[int(args[0])]
         ids = [i for i, other in enumerate(_index()) if other["plugin"] == item["plugin"]]
-        return view_list(app, o, _remember(f"Goes with {client.CMD}{item['name']}", ids))
+        return view_list(app, o, _remember(f"Goes With {client.CMD}{item['name']}", ids))
     if action == "new":
         seen = set(_seen(app))
         fresh = [i for i, item in enumerate(_index()) if item["syntax"] not in seen]
         ids = random.sample(fresh, min(PAGE, len(fresh)))
-        return view_list(app, o, _remember("🎲 Things you have not explored", ids))
+        return view_list(app, o, _remember("🎲 Things You Have Not Explored", ids))
     if action == "top":
         ranked = sorted(((_runs(item["name"]), i) for i, item in enumerate(_index())), reverse=True)
         ids = [i for runs, i in ranked if runs][:18]
-        return view_list(app, o, _remember("🔥 Your most used commands", ids))
+        return view_list(app, o, _remember("🔥 Your Most Used Commands", ids))
     return view_home(app, o)
 
 
@@ -379,7 +379,7 @@ async def help2_inline(event):
         text, rows = view_list(app, owner, arg)
     else:
         text, rows = view_home(app, owner)
-    await event.answer([event.builder.article("Command finder", text=text, buttons=rows)], cache_time=0)
+    await event.answer([event.builder.article("Command Finder", text=text, buttons=rows)], cache_time=0)
 
 
 @client.Inline(pattern=r"^H2A(?:\s+(.*))?$")
@@ -394,7 +394,7 @@ async def help2_ask_inline(event):
                                              buttons=rows, description=item["help"][:90]))
     if not results:
         text, rows = view_home(app, owner)
-        results.append(event.builder.article("Type what you want to do", text=text, buttons=rows))
+        results.append(event.builder.article("Type What You Want To Do", text=text, buttons=rows))
     await event.answer(results, cache_time=0)
 
 
@@ -420,7 +420,7 @@ async def help2(event):
         ids = _ask(question)
         if not ids:
             return await event.edit(f"**֍ Nothing Matches `{question[:100]}`. Try Other Words.**")
-        token = _remember(f"Answers for: {question[:60]}", ids)
+        token = _remember(f"Answers For: {question[:60]}", ids)
         query = f"H2:list:{token}"
     elif event.reply_message:
         kind = _kind_of(event.reply_message)
@@ -435,4 +435,4 @@ async def help2(event):
         if question:
             lines = [f"`{_index()[i]['syntax'].replace('{CMD}', client.CMD)}`" for i in ids[:10]]
             return await event.edit("\n".join(lines))
-        await event.edit(f"Buttons Unavailable: {str(exc)[:120]}\nAsk Directly: `{client.CMD}Help2 <question>`")
+        await event.edit(f"**֍ Buttons Unavailable: {str(exc)[:120]}**\nAsk Directly: `{client.CMD}Help2 <question>`")

@@ -335,10 +335,10 @@ async def _run_filter(event, requested, strength=100):
                 _apply(image, name, strength).save(output, "JPEG", quality=94, optimize=True)
         await asyncio.to_thread(work)
         label = name.title() + (f" · {strength}%" if strength < 100 else "")
-        await _send(event, output, (f"✨ {label} filter applied.\n🧪 Photo Lab · {len(FILTERS)} free filters"))
+        await _send(event, output, (f"✨ {label} Filter Applied.\n🧪 Photo Lab · {len(FILTERS)} Free Filters"))
     except Exception as exc:
         client.LOGS.exception("Photo Lab failed")
-        await event.edit(("❌ Photo Processing Failed: ") + str(exc)[:180])
+        await event.edit(("**֍ ❌ Photo Processing Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -366,7 +366,7 @@ async def photolab_chain(event):
     names = [_normalise(n) for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
     bad = [n for n in names if n not in FILTERS]
     if not names or bad or len(names) > 6:
-        return await event.edit(("❌ Invalid Filter: ") + (", ".join(bad) or "1-6 Filters"))
+        return await event.edit(("**֍ ❌ Invalid Filter:** ") + (", ".join(bad) or "1-6 Filters"))
     source = output = None
     try:
         await event.edit("**֍ 🎨 Processing...**")
@@ -384,7 +384,7 @@ async def photolab_chain(event):
         await _send(event, output, "🔗 " + " → ".join(names))
     except Exception as exc:
         client.LOGS.exception("Photo Lab chain failed")
-        await event.edit(("❌ Processing Failed: ") + str(exc)[:180])
+        await event.edit(("**֍ ❌ Processing Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -422,10 +422,10 @@ async def photolab_preview(event):
             with Image.open(source) as image:
                 _sheet(image, names, output)
         await asyncio.to_thread(work)
-        await _send(event, output, ("🎞 Filter preview; apply with SP<name>."))
+        await _send(event, output, ("🎞 Filter Preview; Apply With SP<name>."))
     except Exception as exc:
         client.LOGS.exception("Photo Lab preview failed")
-        await event.edit(("❌ Preview Failed: ") + str(exc)[:180])
+        await event.edit(("**֍ ❌ Preview Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -586,6 +586,6 @@ async def photolab_apply(event):
                          buttons=lab_panel(_view(job), token)[1])
     except Exception as exc:
         client.LOGS.exception("Photo Lab panel failed")
-        await event.edit("❌ Processing Failed: " + str(exc)[:180])
+        await event.edit("**֍ ❌ Processing Failed:** " + str(exc)[:180])
     finally:
         _cleanup(output)

@@ -5,6 +5,7 @@ import html
 from urllib.parse import quote, unquote
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Encode"
 __INFO__ = {
@@ -83,14 +84,14 @@ async def run(event, table, verb):
     if text is None and event.reply_message:
         text = event.reply_message.text or event.reply_message.caption
     if kind not in table:
-        return await event.edit("❌ Unknown Type. Types: " + ", ".join(table), parse_mode="")
+        return await event.edit(hbold("❌ Unknown Type. Types: " + ", ".join(table)), parse_mode="html")
     if not text:
-        return await event.edit("❌ Write A Text After The Type Or Reply To A Text Message.", parse_mode="")
+        return await event.edit(hbold("❌ Write A Text After The Type Or Reply To A Text Message."), parse_mode="html")
     try:
         result = table[kind](text)
     except (ValueError, binascii.Error, UnicodeDecodeError):
-        return await event.edit(f"❌ This Text Is Not Valid {kind} to {verb}.", parse_mode="")
-    note = " ( shift 3 )" if kind == "caesar" else ""
+        return await event.edit(hbold(f"❌ This Text Is Not Valid {kind} to {verb}."), parse_mode="html")
+    note = " ( Shift 3 )" if kind == "caesar" else ""
     await event.edit(f"🔐 {verb.upper()} · {kind}{note}\n\n{result}"[:4000], parse_mode="")
 
 
@@ -106,7 +107,7 @@ async def dec(event):
 
 @client.Command(command=r"EncTypes")
 async def enctypes(event):
-    await event.edit("🔐 ENCODE TYPES\n\n" + "\n".join([
+    await event.edit(hbold("🔐 ENCODE TYPES\n\n" + "\n".join([
         "B64 · Base64", "B32 · Base32", "Hex · Hex Bytes", "Bin · Binary Bytes", "Url · URL Percent",
         "Html · HTML Entities", "Morse · Morse Code ( Letters And Digits )", "Rot13 · ROT13",
-        "Rev · Reverse Text", "Caesar · Caesar Shift 3"]), parse_mode="")
+        "Rev · Reverse Text", "Caesar · Caesar Shift 3"])), parse_mode="html")

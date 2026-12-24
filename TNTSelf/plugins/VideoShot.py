@@ -9,7 +9,7 @@ __INFO__ = {
     "Help": "To Take Screen Shot From Your Videos!",
     "Commands": {
         "{CMD}VShot <Time>": {
-            "Help": "To Take Shot From Time (seconds). Without a value the middle of the video is used.",
+            "Help": "To Take Shot From Time (Seconds). Without A Value The Middle Of The Video Is Used.",
             "Input": {"<Time>": "Second For Take"},
             "Reply": ["Video"]
         },
@@ -19,13 +19,13 @@ __INFO__ = {
             "Reply": ["Video"]
         },
         "{CMD}VShot -<Count>": {
-            "Help": "To Take Multi Shots Spread Over The Whole Video (max 30)",
+            "Help": "To Take Multi Shots Spread Over The Whole Video (Max 30)",
             "Input": {"<Count>": "Count Of Shots"},
             "Reply": ["Video"]
         },
         "{CMD}VGrid <Count>": {
             "Help": "To Make One Contact Sheet Image From Many Frames",
-            "Input": {"<Count>": "Frames Count 4-36 (default 9)"},
+            "Input": {"<Count>": "Frames Count 4-36 (Default 9)"},
             "Reply": ["Video"]
         }
     }
@@ -35,7 +35,7 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "notduration": "**{STR} The Video Is Not Have Duration!**",
     "failed": "**{STR} Could Not Take A Shot From This Video!**",
-    "badtime": "**{STR} Invalid Time!** Use seconds, `1:15` or `0:01:15`.",
+    "badtime": "**{STR} Invalid Time!** Use Seconds, `1:15` Or `0:01:15`.",
     "taking": "**{STR} Taking** ( `{}` ) **Screen Shot From Your Video ...**",
     "sending": "**{STR} Sending** ( `{}` ) **Screen Shots ...**",
     "sended": "**{STR} The Screen Shots From Your Video!**",

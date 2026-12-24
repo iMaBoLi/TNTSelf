@@ -75,5 +75,5 @@ async def link_info(event):
         buttons.append([Button.url("🌍 Open Website", data["url"])])
         await event.edit(text[:3900], buttons=buttons)
     except Exception as exc:
-        message = "❌ Could Not Inspect This Link: "
+        message = "**֍ ❌ Could Not Inspect This Link:** "
         await event.edit(message + str(exc)[:220])

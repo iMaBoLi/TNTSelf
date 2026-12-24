@@ -47,19 +47,19 @@ CPU = {
 }
 # name: (socket, memory, form factor, tier, note)
 BOARD = {
-    "A520M": ("AM4", "DDR4", "mATX", 1, "No CPU overclocking"),
-    "B550M": ("AM4", "DDR4", "mATX", 2, "CPU and memory overclocking"),
-    "B550": ("AM4", "DDR4", "ATX", 2, "CPU and memory overclocking"),
+    "A520M": ("AM4", "DDR4", "mATX", 1, "No CPU Overclocking"),
+    "B550M": ("AM4", "DDR4", "mATX", 2, "CPU And Memory Overclocking"),
+    "B550": ("AM4", "DDR4", "ATX", 2, "CPU And Memory Overclocking"),
     "A620M": ("AM5", "DDR5", "mATX", 1, "Entry AM5"),
-    "B650M": ("AM5", "DDR5", "mATX", 2, "Memory and CPU overclocking"),
-    "B650": ("AM5", "DDR5", "ATX", 2, "Memory and CPU overclocking"),
-    "X870": ("AM5", "DDR5", "ATX", 3, "USB4 and PCIe 5.0"),
-    "H610M DDR4": ("LGA1700", "DDR4", "mATX", 1, "No overclocking"),
-    "B760M DDR4": ("LGA1700", "DDR4", "mATX", 2, "Memory overclocking"),
-    "B760 DDR5": ("LGA1700", "DDR5", "ATX", 2, "Memory overclocking"),
-    "Z790 DDR5": ("LGA1700", "DDR5", "ATX", 3, "CPU and memory overclocking"),
-    "B860M": ("LGA1851", "DDR5", "mATX", 2, "Memory overclocking"),
-    "Z890": ("LGA1851", "DDR5", "ATX", 3, "CPU and memory overclocking"),
+    "B650M": ("AM5", "DDR5", "mATX", 2, "Memory And CPU Overclocking"),
+    "B650": ("AM5", "DDR5", "ATX", 2, "Memory And CPU Overclocking"),
+    "X870": ("AM5", "DDR5", "ATX", 3, "USB4 And PCIe 5.0"),
+    "H610M DDR4": ("LGA1700", "DDR4", "mATX", 1, "No Overclocking"),
+    "B760M DDR4": ("LGA1700", "DDR4", "mATX", 2, "Memory Overclocking"),
+    "B760 DDR5": ("LGA1700", "DDR5", "ATX", 2, "Memory Overclocking"),
+    "Z790 DDR5": ("LGA1700", "DDR5", "ATX", 3, "CPU And Memory Overclocking"),
+    "B860M": ("LGA1851", "DDR5", "mATX", 2, "Memory Overclocking"),
+    "Z890": ("LGA1851", "DDR5", "ATX", 3, "CPU And Memory Overclocking"),
 }
 # name: (memory, size GB, tier)
 RAM = {
@@ -154,33 +154,33 @@ def problems(build):
     psu, cooler = PSU.get(build.get("psu")), COOLER.get(build.get("cooler"))
     case = CASE.get(build.get("case"))
     if cpu and board and cpu[0] != board[0]:
-        errors.append(f"CPU socket {cpu[0]} does not fit the {board[0]} board")
+        errors.append(f"CPU Socket {cpu[0]} Does Not Fit The {board[0]} board")
     if ram and board and ram[0] != board[1]:
-        errors.append(f"The board needs {board[1]} memory, not {ram[0]}")
+        errors.append(f"The Board Needs {board[1]} Memory, Not {ram[0]}")
     if cpu and ram and cpu[0] == "AM4" and ram[0] != "DDR4":
-        errors.append("AM4 processors only support DDR4")
+        errors.append("AM4 Processors Only Support DDR4")
     if cpu and ram and cpu[0] in ("AM5", "LGA1851") and ram[0] != "DDR5":
-        errors.append(f"{cpu[0]} processors only support DDR5")
+        errors.append(f"{cpu[0]} Processors Only Support DDR5")
     if cpu and gpu and gpu[0] == 0 and not cpu[3]:
-        errors.append("This CPU has no integrated graphics; add a graphics card")
+        errors.append("This CPU Has No Integrated Graphics; Add A Graphics Card")
     if cpu and cooler:
         if cpu[0] not in cooler[1]:
-            errors.append("The cooler does not support this socket")
+            errors.append("The Cooler Does Not Support This Socket")
         if cooler[0] < cpu[2]:
-            warnings.append("The cooler is weak for this CPU under full load")
+            warnings.append("The Cooler Is Weak For This CPU Under Full Load")
     if board and case and board[2] not in case[0]:
-        errors.append(f"The {board[2]} board does not fit this case")
+        errors.append(f"The {board[2]} Board Does Not Fit This Case")
     if psu:
         if psu < watts(build):
-            errors.append(f"The power supply is below the estimated draw ({watts(build)}W)")
+            errors.append(f"The Power Supply Is Below The Estimated Draw ({watts(build)}W)")
         elif psu < recommended_psu(build):
-            warnings.append(f"Recommended power supply is at least {recommended_psu(build)}W")
+            warnings.append(f"Recommended Power Supply Is At Least {recommended_psu(build)}W")
     if cpu and board and cpu[4] == 3 and board[3] == 1:
-        warnings.append("This board has weak power delivery for this CPU")
+        warnings.append("This Board Has Weak Power Delivery For This CPU")
     if cpu and gpu and gpu[2] == 3 and cpu[4] == 1:
-        warnings.append("The CPU may bottleneck this graphics card")
+        warnings.append("The CPU May Bottleneck This Graphics Card")
     if cpu and board and cpu[0] in ("AM4", "LGA1700", "AM5"):
-        warnings.append("Make sure the board BIOS is new enough for this CPU")
+        warnings.append("Make Sure The Board BIOS Is New Enough For This CPU")
     return errors, warnings
 
 

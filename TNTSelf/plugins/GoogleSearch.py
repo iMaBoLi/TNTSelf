@@ -31,4 +31,4 @@ async def google(event):
             lines.append("")
         await event.edit("\n".join(lines)[:3900], link_preview=False)
     except Exception as exc:
-        await event.edit("Search Failed: " + _clean(exc)[:160])
+        await event.edit("**֍ Search Failed:** " + _clean(exc)[:160])

@@ -32,7 +32,7 @@ client.HELP.update({__NAME__: __INFO__})
 
 APP_ID = "936619743392459"
 WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-APP_UA = "Instagram 275.0.0.27.98 Android (33/13; 420dpi; 1080x2400; samsung; SM-G991B; o1s; exynos2100; en_US; 458229237)"
+APP_UA = "Instagram 275.0.0.27.98 Android (33/13; 420dpi; 1080x2400; Samsung; SM-G991B; O1s; Exynos2100; En_US; 458229237)"
 POST_DOC_ID = "8845758582119845"
 SESSION_KEY = "INSTAGRAM_SESSION"
 RESERVED = {"p", "reel", "reels", "tv", "stories", "explore", "accounts", "s", "direct", "about", "web"}

@@ -60,7 +60,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 await event.answer()
             except Exception:
                 error = format_exc()
-                client.LOGS.error("Callback handler failed:\n%s", error)
+                client.LOGS.error("Callback Handler Failed:\n%s", error)
                 REGISTRY.record_runtime_error("callback:" + getattr(func, "__module__", "?").rsplit(".", 1)[-1], error)
                 try:
                     await event.answer(client.STRINGS["ErrorCallback"], show_alert=True)

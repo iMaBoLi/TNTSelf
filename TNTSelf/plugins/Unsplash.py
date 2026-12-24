@@ -37,7 +37,7 @@ STRINGS = {
     "downloading": "**{STR} Downloading Images For Query** ( `{}` )\n\n`{STR} Please Wait . . .`",
     "completed": "**{STR} Images For Query** ( `{}` ) **Downloaded And Sent Successfully!**",
     "credit": "**{STR} Photo By** [{}]({}) **On Unsplash**",
-    "ratelimit": "Rate Limit Reached (Demo Keys Allow 50 Requests Per Hour)",
+    "ratelimit": "**֍ Rate Limit Reached (Demo Keys Allow 50 Requests Per Hour)**",
 }
 
 API = "https://api.unsplash.com"

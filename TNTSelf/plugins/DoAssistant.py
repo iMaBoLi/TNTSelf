@@ -46,8 +46,8 @@ def find_handler(text):
 
 async def suggest(db, request):
     picked, _ = await aiassist.ask(
-        db, "From the plugin list choose at most 4 plugins that can do the user's request. "
-            "Answer only with their exact names, one per line, or NONE.\n\n" + plugin_list(),
+        db, "From The Plugin List Choose At Most 4 Plugins That Can Do The User's Request. "
+            "Answer Only With Their Exact Names, One Per Line, Or NONE.\n\n" + plugin_list(),
         f"Request: {request}")
     lowered = picked.lower()
     names = [name for name in client.HELP
@@ -55,9 +55,9 @@ async def suggest(db, request):
     if not names:
         return None
     answer, _ = await aiassist.ask(
-        db, "Write the single command that fulfils the user's request, using only the commands below. "
-            "Replace <...> with real values and keep <On-Off> values as On or Off. "
-            "Answer with the command line only, or NONE.\n\n" + command_list(names),
+        db, "Write The Single Command That Fulfils The User's Request, Using Only The Commands Below. "
+            "Replace <...> With Real Values And Keep <On-Off> Values As On Or Off. "
+            "Answer With The Command Line Only, Or NONE.\n\n" + command_list(names),
         f"Request: {request}")
     for line in answer.splitlines():
         line = line.strip().strip("`").strip()

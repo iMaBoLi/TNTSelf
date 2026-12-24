@@ -283,7 +283,7 @@ async def listexport(event):
     if not name:
         return await event.edit("**⚠️ Unknown List.** Names: " + ", ".join(f"`{n}`" for n in NAMES))
     if not _items(event.client.DB, LISTS[name]):
-        return await event.edit(client.getstrings(STRINGS)["emptylist"].format(name))
+        return await event.edit("**" + client.getstrings(STRINGS)["emptylist"].format(name) + "**")
     await _send_export(event.client, event.chat_id, event.client.DB, name)
     await event.delete()
 

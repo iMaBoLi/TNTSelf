@@ -2,10 +2,10 @@
 from TNTSelf.functions import aihub
 
 aihub.ChatService(
-    __name__, "Samba", "AI SambaNova", "Large open-source models on SambaNova Cloud.",
+    __name__, "Samba", "AI SambaNova", "Large Open-source Models On SambaNova Cloud.",
     base="https://api.sambanova.ai/v1",
     key_url="https://cloud.sambanova.ai/apis",
-    key_steps=("Sign up without adding a payment method to stay free", "Create an API key", "Copy the key"),
-    limits="The free plan caps requests per minute and day.",
+    key_steps=("Sign Up Without Adding A Payment Method To Stay Free", "Create An API Key", "Copy The Key"),
+    limits="The Free Plan Caps Requests Per Minute And Day.",
     prefer=("gpt-oss", "llama"),
 ).register()

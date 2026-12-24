@@ -1,3 +1,5 @@
+from html import escape
+
 STRINGS = {
     "wait": "**֍ Please Wait . . .**",
     "setup": "**֍ The NTN Self Has Been Start Now!**\n\n**֍ Manager :** {}\n\n**֍ Users:**\n{}\n**֍ Version:** `{}`",
@@ -49,3 +51,8 @@ STRINGS = {
         "Up": "📤 Uploading",
     },
 }
+
+def hbold(text):
+    """Themed bold first line for messages whose content must not be parsed as Markdown (send with parse_mode="html")."""
+    head, sep, tail = str(text).partition("\n")
+    return f"<b>֍ {escape(head, quote=False)}</b>{sep}{escape(tail, quote=False)}"

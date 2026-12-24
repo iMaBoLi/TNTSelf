@@ -146,7 +146,7 @@ async def tonwallet(event):
     except Exception as exc:
         return await event.edit(strings["error"].format(type(exc).__name__))
     if not info.get("ok"):
-        return await event.edit(strings["error"].format(str(info.get("error", "bad address"))[:100]))
+        return await event.edit(strings["error"].format(str(info.get("error", "Bad Address"))[:100]))
     result = info["result"]
     balance = int(result.get("balance", 0)) / 1_000_000_000
     rows = []

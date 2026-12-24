@@ -16,14 +16,14 @@ STRINGS = {
     "breadcrumb": "⌂ Help Center",
     "search_title": "🔎 **SEARCH RESULTS**",
     "search_empty": "No Matching Plugins Or Commands Were Found.",
-    "wait": "⏳ Please Wait...",
-    "unavailable": "Help Center Is Unavailable.",
-    "open_error": "Could Not Open Help Center: ",
+    "wait": "**֍ ⏳ Please Wait...**",
+    "unavailable": "**֍ Help Center Is Unavailable.**",
+    "open_error": "**֍ Could Not Open Help Center:** ",
     "category_missing": "Category Not Found.",
     "plugin_help_missing": "Plugin Help Not Found.",
     "closed": "👋 **Help Center Closed — See You Soon!**",
     "categories_title": "🗂 **HELP CATEGORIES**",
-    "search_no_result_en": "Nothing Found For “{query}”.",
+    "search_no_result_en": "**֍ Nothing Found For “{query}”.**",
     "home_button": "🏠 Home",
     "back_button": "↩️ Back",
     "previous": "◀️ Prev",
@@ -167,9 +167,9 @@ def _category_label(category):
 
 
 
-TIPS = ["Use .Help search <word> to find any command quickly.", "Tap ⭐ inside a plugin page to pin it to your favorites.",
-           "Use .SPPreview on a photo to see every filter at once.", "Use .SFoot PL to open a league directly.",
-           "Use .SGoldCalc 10 18 to value 10 grams of 18K gold."]
+TIPS = ["Use .Help Search <word> To Find Any Command Quickly.", "Tap ⭐ Inside A Plugin Page To Pin It To Your Favorites.",
+           "Use .SPPreview On A Photo To See Every Filter At Once.", "Use .SFoot PL To Open A League Directly.",
+           "Use .SGoldCalc 10 18 To Value 10 Grams Of 18K Gold."]
 
 def _favdb(event):
     account = getattr(event, "user", None) or event.client

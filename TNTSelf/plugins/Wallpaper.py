@@ -40,9 +40,9 @@ client.HELP.update({__NAME__: __INFO__})
 UA = "TNTSelf/1.0 (https://github.com/iMaBoLi/TNTSelf)"
 MAX_BYTES = 45 * 1024 * 1024
 SHAPES = ("any", "phone", "desk", "square")
-SHAPE_NAMES = {"any": "Any shape", "phone": "📱 Phone", "desk": "🖥 Desktop", "square": "⬜ Square"}
+SHAPE_NAMES = {"any": "Any Shape", "phone": "📱 Phone", "desk": "🖥 Desktop", "square": "⬜ Square"}
 QUALITIES = (0, 1920, 3840)
-QUALITY_NAMES = {0: "Any size", 1920: "HD+", 3840: "4K+"}
+QUALITY_NAMES = {0: "Any Size", 1920: "HD+", 3840: "4K+"}
 _STATE = OrderedDict()
 _DOWNLOADS = asyncio.Semaphore(3)
 
@@ -160,7 +160,7 @@ async def _pixabay(query, shape, key):
 async def _bing():
     data = await _json("https://www.bing.com/HPImageArchive.aspx",
                        {"format": "js", "idx": 0, "n": 8, "mkt": "en-US"})
-    return [_item("Bing daily", f"https://www.bing.com{r['urlbase']}_UHD.jpg",
+    return [_item("Bing Daily", f"https://www.bing.com{r['urlbase']}_UHD.jpg",
                   f"https://www.bing.com{r['urlbase']}_1920x1080.jpg", 3840, 2160, r.get("title"),
                   r.get("copyright"), r.get("copyrightlink")) for r in data.get("images", [])]
 
@@ -278,7 +278,7 @@ async def _send(app, chat, items, original=True, reply_to=None):
         ready = [r for r in results if isinstance(r, tuple)]
         if not ready:
             error = results[0]
-            raise error if isinstance(error, WallError) else WallError("The download failed. Try another photo.")
+            raise error if isinstance(error, WallError) else WallError("The Download Failed. Try Another Photo.")
         if len(ready) == 1:
             await app.send_file(chat, ready[0][0], caption=ready[0][1], force_document=original, reply_to=reply_to)
         else:
@@ -314,7 +314,7 @@ def view(o, token):
     filters_row = [
         _btn(o, SHAPE_NAMES[state["shape"]], "shape", token),
         _btn(o, QUALITY_NAMES[state["quality"]], "quality", token),
-        _btn(o, "All sources" if state["source"] == "all" else state["source"], "source", token),
+        _btn(o, "All Sources" if state["source"] == "all" else state["source"], "source", token),
     ]
     close = [_btn(o, "🎲 Shuffle", "shuffle", token), _btn(o, "Close", "close", token, style="danger")]
     if not items:
@@ -325,8 +325,8 @@ def view(o, token):
     text = f"[\u200b]({item['preview']})**{state['title']}**  `{state['pos'] + 1}/{len(items)}`\n\n{_caption(item)}"
     rows = [
         [_btn(o, "◀️", "prev", token), _btn(o, "▶️", "next", token)],
-        [_btn(o, "🖼 Send photo", "photo", token, style="success"), _btn(o, "📁 Original file", "file", token, style="success")],
-        [_btn(o, "❤️ Save", "fav", token), _btn(o, "📦 Next 10 files", "album", token)],
+        [_btn(o, "🖼 Send Photo", "photo", token, style="success"), _btn(o, "📁 Original File", "file", token, style="success")],
+        [_btn(o, "❤️ Save", "fav", token), _btn(o, "📦 Next 10 Files", "album", token)],
         filters_row,
         close,
     ]
@@ -362,10 +362,10 @@ async def wall_callback(event):
         try:
             await _send(app, chat, chosen, original=action != "photo")
         except WallError as error:
-            await app.send_message(chat, f"⚠️ {error}")
+            await app.send_message(chat, f"**֍ ⚠️ Error:** {error}")
         except Exception as error:
             client.LOGS.warning("Wallpaper send failed", exc_info=True)
-            await app.send_message(chat, f"⚠️ Could Not Send The Photo: {type(error).__name__}")
+            await app.send_message(chat, f"**֍ ⚠️ Could Not Send The Photo: {type(error).__name__}**")
         return
     if action == "next":
         state["pos"] += 1
@@ -401,10 +401,10 @@ async def _run(event, work):
     try:
         await work()
     except WallError as error:
-        await event.edit(f"⚠️ {error}")
+        await event.edit(f"**֍ ⚠️ Error:** {error}")
     except Exception as error:
         client.LOGS.warning("Wallpaper command failed", exc_info=True)
-        await event.edit(f"⚠️ Wallpaper Error: {type(error).__name__}")
+        await event.edit(f"**֍ ⚠️ Wallpaper Error: {type(error).__name__}**")
 
 
 async def _open(event, title, items, shape="any"):
@@ -475,7 +475,7 @@ async def wall_random(event):
 @client.Command(command=r"WallDaily")
 async def wall_daily(event):
     async def work():
-        await _open(event, "Photos of the day", await _bing())
+        await _open(event, "Photos Of The Day", await _bing())
     await _run(event, work)
 
 

@@ -8,11 +8,11 @@ __INFO__ = {
     "Commands": {
         "{CMD}CTron <Hash>": {
             "Help": "Check Tron Transaction Status",
-            "Input": {"<Hash>": "Transaction hash (64 hex characters)"}
+            "Input": {"<Hash>": "Transaction Hash (64 Hex Characters)"}
         },
         "{CMD}TronAddr <Address>": {
             "Help": "Check Tron Wallet Status With TRX And TRC20 Balances",
-            "Input": {"<Address>": "Wallet address starting with T"}
+            "Input": {"<Address>": "Wallet Address Starting With T"}
         },
         "{CMD}TronPrice": {
             "Help": "To Get The Current TRX Price"
@@ -23,13 +23,13 @@ client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
     "trx_status": "**{STR} Transaction:** `{hash}`\n**Status:** `{status}`\n**Type:** `{type}`\n**Time:** `{time}`\n**From:** `{owner}`\n**To:** `{to}`\n**Amount:** `{amount}`\n**Fee:** `{fee}` TRX\n**Block:** `{block}`",
-    "trx_not_found": "❌ Transaction not found.",
+    "trx_not_found": "**֍ ❌ Transaction Not Found.**",
     "addr_status": "**{STR} Address:** `{}`\n**Balance:** `{}` TRX{}\n**Bandwidth Free Left:** `{}`\n**Created:** `{}`",
     "tokens": "\n\n**TRC20 Tokens:**\n{}",
-    "addr_not_found": "❌ Address not found or not activated yet.",
-    "missing_input": "❌ Please provide a valid `{}`.",
+    "addr_not_found": "**֍ ❌ Address Not Found Or Not Activated Yet.**",
+    "missing_input": "**֍ ❌ Please Provide A Valid `{}`.**",
     "price": "**{STR} TRX Price:** `${}`\n**24h Change:** `{}%`",
-    "error": "❌ Request failed: `{}`",
+    "error": "**֍ ❌ Request Failed: `{}`**",
 }
 
 TRON_API_URL = "https://api.trongrid.io/v1"
@@ -100,7 +100,7 @@ async def checktrontransaction(event):
     elif contract["type"] == "TriggerSmartContract":
         decoded = decode_trc20(value.get("data", ""))
         to = decoded[0] if decoded else hex_to_base58(value.get("contract_address", "")) if value.get("contract_address") else "-"
-        amount = f"{decoded[1]} (raw TRC20 units)" if decoded else "contract call"
+        amount = f"{decoded[1]} (Raw TRC20 Units)" if decoded else "Contract Call"
     fee = (info or {}).get("fee", 0) / 1_000_000
     await event.edit(client.getstrings(STRINGS)["trx_status"].format(
         hash=txid, status=status, type=contract["type"], time=when(tx["raw_data"].get("timestamp")),
@@ -124,7 +124,7 @@ async def check_tron_address(event):
     rows = []
     for token in (account.get("trc20") or [])[:10]:
         for contract, raw in token.items():
-            rows.append(f"• `{contract[:6]}…{contract[-4:]}`: `{raw}` raw units")
+            rows.append(f"• `{contract[:6]}…{contract[-4:]}`: `{raw}` Raw Units")
     tokens = client.getstrings(STRINGS)["tokens"].format("\n".join(rows)) if rows else ""
     free = account.get("free_net_usage", 0)
     created = when(account.get("create_time"))

@@ -53,7 +53,7 @@ def _guard(func, label):
                 await guarded(func(event))
         except Exception:
             error = format_exc()
-            client.LOGS.error("%s handler failed:\n%s", label, error)
+            client.LOGS.error("%s Handler Failed:\n%s", label, error)
             try:
                 await client.bot.send_message(client.REALM, f"**֍ Error In {label}!**\n\n`{error[-3500:]}`")
             except Exception:
@@ -155,7 +155,7 @@ def UserAction():
                 event.user_id = user_id
                 await guarded(func(event))
             except Exception:
-                client.LOGS.error("UserAction handler failed:\n%s", format_exc())
+                client.LOGS.error("UserAction Handler Failed:\n%s", format_exc())
         client.add_user_handler(RawUpdateHandler(wrapper))
         return func
     return decorator

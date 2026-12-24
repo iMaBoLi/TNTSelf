@@ -23,7 +23,7 @@ async def searchapps(event):
             lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} installs")
         await event.edit("\n".join(lines)[:4000])
     except Exception as exc:
-        await event.edit("Search Failed: " + _clean(exc)[:160])
+        await event.edit("**֍ Search Failed:** " + _clean(exc)[:160])
 
 @client.Command(command=r"GPInfo\s+([A-Za-z0-9_.]+)")
 async def appinfo(event):
@@ -37,7 +37,7 @@ async def appinfo(event):
                 f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} reviews\n"
                 f"⬇️ {data.get('installs', '—')} Installs · 💳 {free}\n"
                 f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")
-        tail = f"\n\n[App page]({url})"
+        tail = f"\n\n[App Page]({url})"
         # Telegram caption limit is 1024 characters.
         room = max(0, 1024 - len(head) - len(tail) - 1)
         desc = _clean(data.get("description") or "")
@@ -56,4 +56,4 @@ async def appinfo(event):
     except exceptions.NotFoundError:
         await event.edit("**֍ No App Found With This ID.**")
     except Exception as exc:
-        await event.edit("Could Not Fetch The App Details: " + _clean(exc)[:180])
+        await event.edit("**֍ Could Not Fetch The App Details:** " + _clean(exc)[:180])

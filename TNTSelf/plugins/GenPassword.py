@@ -22,4 +22,4 @@ async def genpass(event):
         secrets.SystemRandom().shuffle(chars)
         rows.append("".join(chars))
     title=f"🔐 **{count} SECURE PASSWORDS · {length} CHARACTERS**"
-    await event.edit(title+"\n\n"+"\n".join(f"{i}. `{v}`" for i,v in enumerate(rows,1)))
+    await event.edit("**֍ "+title+"**\n\n"+"\n".join(f"{i}. `{v}`" for i,v in enumerate(rows,1)))

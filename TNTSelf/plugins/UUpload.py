@@ -184,13 +184,13 @@ async def urlupload(event):
     raw = event.pattern_match.group(1).strip()
     parts = raw.split(None, 1)
     if not parts:
-        return await event.edit(strings["invlink"].format("No URL was provided"))
+        return await event.edit(strings["invlink"].format("No URL Was Provided"))
     url = parts[0].strip("<>")
     custom_name = parts[1].strip() if len(parts) > 1 else ""
     if not url.startswith(("http://", "https://")):
         url = "https://" + url
     if len(url) > 4096:
-        return await event.edit(strings["invlink"].format("URL too long"))
+        return await event.edit(strings["invlink"].format("URL Too Long"))
 
     path = None
     response = None

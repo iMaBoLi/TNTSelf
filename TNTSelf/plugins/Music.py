@@ -300,7 +300,7 @@ def view_track(o, token, track):
         [_btn(o, "⬇️ Download MP3", "down", token, tid, style="success"), _btn(o, "🎧 Preview", "prev", token, tid)],
         [_btn(o, "📝 Lyrics", "lyr", token, tid), _btn(o, "❤️ Favourite", "fav", token, tid)],
         [_btn(o, "👤 Artist", "art", token, track["artist"]["id"]), _btn(o, "💿 Album", "alb", token, track["album"]["id"])],
-        [_btn(o, "✨ Similar songs", "sim", token, track["artist"]["id"])],
+        [_btn(o, "✨ Similar Songs", "sim", token, track["artist"]["id"])],
         [_btn(o, "‹ Results", "list", token, 0), _btn(o, "Close", "close", style="danger")],
     ]
     return _track_card(track), rows
@@ -315,8 +315,8 @@ async def view_artist(o, token, artist_id):
         lines.append(f"\n[Open On Deezer]({artist['link']})")
     picture = artist.get("picture_xl")
     rows = [
-        [_btn(o, "🔥 Top songs", "top", token, artist_id), _btn(o, "💿 Albums", "albs", token, artist_id)],
-        [_btn(o, "🧑‍🤝‍🧑 Similar artists", "rel", token, artist_id), _btn(o, "📻 Artist mix", "sim", token, artist_id)],
+        [_btn(o, "🔥 Top Songs", "top", token, artist_id), _btn(o, "💿 Albums", "albs", token, artist_id)],
+        [_btn(o, "🧑‍🤝‍🧑 Similar Artists", "rel", token, artist_id), _btn(o, "📻 Artist Mix", "sim", token, artist_id)],
         _close(o),
     ]
     return (f"[\u200b]({picture})" if picture else "") + "\n".join(lines), rows
@@ -336,7 +336,7 @@ async def view_album(o, token, album_id):
     lines += [f"{n}. {t['title']} ({_clock(t.get('duration'))})" for n, t in enumerate(tracks[:30], 1)]
     cover = album.get("cover_xl")
     rows = [
-        [_btn(o, "🎵 Pick a song", "albt", token, album_id), _btn(o, "⬇️ Whole album", "all", token, album_id, style="success")],
+        [_btn(o, "🎵 Pick A Song", "albt", token, album_id), _btn(o, "⬇️ Whole Album", "all", token, album_id, style="success")],
         [_btn(o, "👤 Artist", "art", token, album["artist"]["id"])],
         _close(o),
     ]
@@ -384,7 +384,7 @@ async def music_callback(event):
         elif action == "lyr":
             track = await _track(value)
             found = await _lyrics(track["artist"]["name"], track["title"], track.get("duration"))
-            body = found["plainLyrics"] if found else "No lyrics found."
+            body = found["plainLyrics"] if found else "No Lyrics Found."
             text = f"**📝 {track['title']}** — {track['artist']['name']}\n\n{body}"[:3900]
             rows = [[_btn(owner, "‹ Song", "song", token, value)], _close(owner)]
         elif action == "song":
@@ -397,24 +397,24 @@ async def music_callback(event):
             text, rows = await view_album(owner, token, album_id)
         else:
             if action == "top":
-                kind, title, items = "track", "Top songs", await _list(f"/artist/{value}/top", limit=40)
+                kind, title, items = "track", "Top Songs", await _list(f"/artist/{value}/top", limit=40)
             elif action == "sim":
-                kind, title, items = "track", "Songs you may like", await _list(f"/artist/{value}/radio", limit=40)
+                kind, title, items = "track", "Songs You May Like", await _list(f"/artist/{value}/radio", limit=40)
             elif action == "albs":
                 kind, title, items = "album", "Albums", await _list(f"/artist/{value}/albums", limit=40)
             elif action == "rel":
-                kind, title, items = "artist", "Similar artists", await _list(f"/artist/{value}/related", limit=16)
+                kind, title, items = "artist", "Similar Artists", await _list(f"/artist/{value}/related", limit=16)
             elif action == "albt":
-                kind, title, items = "track", "Album songs", await _list(f"/album/{value}/tracks", limit=50)
+                kind, title, items = "track", "Album Songs", await _list(f"/album/{value}/tracks", limit=50)
             else:
                 return
             text, rows = view_list(owner, _new_state(chat, kind, title, items))
         await event.edit(text, buttons=rows)
     except MusicError as error:
-        await app.send_message(chat, f"⚠️ {error}")
+        await app.send_message(chat, f"**֍ ⚠️ Error:** {error}")
     except Exception as error:
         client.LOGS.exception("Music action failed")
-        await app.send_message(chat, f"⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}")
+        await app.send_message(chat, f"**֍ ⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}**")
 
 
 @client.Inline(pattern=r"^MU:(list|art):([0-9a-f]+)$")
@@ -453,10 +453,10 @@ async def _run(event, work):
     try:
         await work()
     except MusicError as error:
-        await event.edit(f"⚠️ {error}")
+        await event.edit(f"**֍ ⚠️ Error:** {error}")
     except Exception as error:
         client.LOGS.exception("Music command failed")
-        await event.edit(f"⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}")
+        await event.edit(f"**֍ ⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}**")
 
 
 async def _query_from(event):
@@ -478,7 +478,7 @@ async def _query_from(event):
 async def music_search(event):
     async def work():
         query = await _query_from(event)
-        await _open(event, "track", f"Songs for “{query[:50]}”", await _list("/search", q=query, limit=40))
+        await _open(event, "track", f"Songs For “{query[:50]}”", await _list("/search", q=query, limit=40))
     await _run(event, work)
 
 
@@ -494,14 +494,14 @@ async def music_artist(event):
 async def music_album(event):
     async def work():
         query = event.pattern_match.group(1).strip()
-        await _open(event, "album", f"Albums for “{query[:50]}”", await _list("/search/album", q=query, limit=24))
+        await _open(event, "album", f"Albums For “{query[:50]}”", await _list("/search/album", q=query, limit=24))
     await _run(event, work)
 
 
 @client.Command(command=r"MTop")
 async def music_top(event):
     async def work():
-        await _open(event, "track", "🌍 World top songs", await _list("/chart/0/tracks", limit=40))
+        await _open(event, "track", "🌍 World Top Songs", await _list("/chart/0/tracks", limit=40))
     await _run(event, work)
 
 
@@ -550,7 +550,7 @@ async def music_preview(event):
 async def _show_saved(event, key, title):
     items = _saved(event.client, key)
     if not items:
-        return await event.edit(f"{title}: Nothing Yet.")
+        return await event.edit(f"**֍ {title}: Nothing Yet.**")
     lines = [f"**{title}**", ""]
     lines += [f"{n}. {e['name']}\n   `{client.CMD}MDown https://www.deezer.com/track/{e['id']}`" for n, e in enumerate(items[:20], 1)]
     await event.edit("\n".join(lines)[:4000], link_preview=False)
@@ -558,12 +558,12 @@ async def _show_saved(event, key, title):
 
 @client.Command(command=r"MFav")
 async def music_favs(event):
-    await _show_saved(event, "MUSIC_FAVS", "❤️ Favourite songs")
+    await _show_saved(event, "MUSIC_FAVS", "❤️ Favourite Songs")
 
 
 @client.Command(command=r"MHistory")
 async def music_history(event):
-    await _show_saved(event, "MUSIC_HISTORY", "🕘 Last downloads")
+    await _show_saved(event, "MUSIC_HISTORY", "🕘 Last Downloads")
 
 
 @client.Command(command=r"MQuality\s+(128|192|320)")

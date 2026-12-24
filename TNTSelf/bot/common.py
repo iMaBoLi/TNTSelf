@@ -93,7 +93,7 @@ BASE_CHANNELS = tuple(config.CHANNELS)
 
 DEFAULT_SETTINGS = {
     "maintenance": False,
-    "maintenance_text": "🛠 The bot is under maintenance. Please try again later.",
+    "maintenance_text": "🛠 The Bot Is Under Maintenance. Please Try Again Later.",
     "registration": True,
     "trial_minutes": 0,
     "support": "",
@@ -193,11 +193,11 @@ except Exception:  # database not ready; the admin panel retries on use
 ADMIN_PERMS = {
     "users": "👥 Users",
     "broadcast": "📢 Broadcast",
-    "bulk": "🧰 Bulk tools",
-    "settings": "⚙️ Settings & channels",
+    "bulk": "🧰 Bulk Tools",
+    "settings": "⚙️ Settings & Channels",
     "database": "🗂 Database",
     "system": "🖥 System & plugins",
-    "admins": "👮 Manage admins",
+    "admins": "👮 Manage Admins",
 }
 # Admin console route -> permission needed. Routes not listed are open to every admin.
 ROUTE_PERMS = {

@@ -97,9 +97,9 @@ async def p_pl(event):
         f"⚠️ With Runtime Errors: `{len(erroring)}`"
     )
     await _show(event, text, [
-        [_btn("✅ Added plugins", "pa:0"), _btn("➕ Not added plugins", "pn:0")],
-        [_btn("❌ Failed plugins", "pf:0"), _btn("⚠️ Runtime errors", "pe:0")],
-        [_btn("🆕 Latest updates", "up"), _btn("♻️ Reload plugins", "rl")],
+        [_btn("✅ Added Plugins", "pa:0"), _btn("➕ Not Added Plugins", "pn:0")],
+        [_btn("❌ Failed Plugins", "pf:0"), _btn("⚠️ Runtime Errors", "pe:0")],
+        [_btn("🆕 Latest Updates", "up"), _btn("♻️ Reload Plugins", "rl")],
         _home(),
     ])
 
@@ -110,7 +110,7 @@ async def _plugin_list(event, title, names, prefix, page, empty):
     buttons += _pager(prefix, page, pages)
     buttons.append([_btn("🔌 Plugins", "pl"), *_home()])
     await _show(event, f"{title} — `{len(names)}`\n" + ("" if names else f"\n{empty}") +
-                ("\n🟢 loaded · 🔴 failed · ⚠️ runtime errors · ⚪️ no record" if names else ""), buttons)
+                ("\n🟢 Loaded · 🔴 Failed · ⚠️ Runtime Errors · ⚪️ No Record" if names else ""), buttons)
 
 
 async def p_pa(event, page="0"):
@@ -119,17 +119,17 @@ async def p_pa(event, page="0"):
 
 async def p_pn(event, page="0"):
     await _plugin_list(event, "➕ **Not Added Plugins**\n_Files That Exist But Are Not In The Startup List "
-                       "(migrated.py), So They Are Not loaded._", not_added_names(), "pn", page, "Every plugin is added.")
+                       "(migrated.py), So They Are Not loaded._", not_added_names(), "pn", page, "Every Plugin Is Added.")
 
 
 async def p_pf(event, page="0"):
     names = sorted(r.name for r in REGISTRY.records.values() if r.status == "failed")
-    await _plugin_list(event, "❌ **Failed Plugins**", names, "pf", page, "No plugin failed to load.")
+    await _plugin_list(event, "❌ **Failed Plugins**", names, "pf", page, "No Plugin Failed To Load.")
 
 
 async def p_pe(event, page="0"):
     names = [r.name for r in sorted(REGISTRY.records.values(), key=lambda r: -r.runtime_errors) if r.runtime_errors]
-    await _plugin_list(event, "⚠️ **Plugins With Runtime Errors**", names, "pe", page, "No runtime errors.")
+    await _plugin_list(event, "⚠️ **Plugins With Runtime Errors**", names, "pe", page, "No Runtime Errors.")
 
 
 async def p_pd(event, name, back="pa"):
@@ -165,7 +165,7 @@ async def p_rl(event):
     await event.answer("Reloading…")
     failures = await reload_plugins()
     audit(event.sender_id, "reload", len(failures))
-    await _show(event, f"♻️ Reloaded. Failed modules: `{len(failures)}`\n" + "\n".join(f"• `{k}`" for k in failures),
+    await _show(event, f"♻️ Reloaded. Failed Modules: `{len(failures)}`\n" + "\n".join(f"• `{k}`" for k in failures),
                 [[_btn("🔌 Plugins", "pl"), *_home()]])
 
 
@@ -258,15 +258,15 @@ async def p_hc(event):
     users = all_users()
     should_run = [uid for uid, d in users if d.get("Runned")]
     down = [uid for uid in should_run if not (client.clients.get(uid) and client.clients[uid].is_connected)]
-    checks.append(f"{'✅' if not down else '⚠️'} Selfs: `{len(should_run) - len(down)}/{len(should_run)}` connected")
+    checks.append(f"{'✅' if not down else '⚠️'} Selfs: `{len(should_run) - len(down)}/{len(should_run)}` Connected")
     if down:
         checks.append("   Offline: " + ", ".join(f"`{u}`" for u in down[:10]))
     failed = [r.name for r in REGISTRY.records.values() if r.status == "failed"]
-    checks.append(f"{'✅' if not failed else '❌'} Plugins failed: `{len(failed)}`" + (f" ({', '.join(failed[:5])})" if failed else ""))
-    checks.append(f"{'✅' if not REGISTRY.duplicates else '⚠️'} Duplicate commands: `{len(REGISTRY.duplicates)}`")
+    checks.append(f"{'✅' if not failed else '❌'} Plugins Failed: `{len(failed)}`" + (f" ({', '.join(failed[:5])})" if failed else ""))
+    checks.append(f"{'✅' if not REGISTRY.duplicates else '⚠️'} Duplicate Commands: `{len(REGISTRY.duplicates)}`")
     errors_total = sum(r.runtime_errors for r in REGISTRY.records.values())
-    checks.append(f"{'✅' if not errors_total else '⚠️'} Runtime errors: `{errors_total}`")
-    checks.append(f"🚫 Banned users: `{len(banned_users())}`")
+    checks.append(f"{'✅' if not errors_total else '⚠️'} Runtime Errors: `{errors_total}`")
+    checks.append(f"🚫 Banned Users: `{len(banned_users())}`")
     try:
         import psutil
         checks.append(f"💾 RAM: `{psutil.virtual_memory().percent}%` · CPU `{psutil.cpu_percent(interval=None)}%`")

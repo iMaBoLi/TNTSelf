@@ -5,18 +5,18 @@ from TNTSelf.functions.registry import REGISTRY
 
 __NAME__ = "Health"
 __INFO__ = {
-    "Help": "Bot health dashboard (plugin status, errors, duplicate commands) and database backup/restore. (Admins only)",
+    "Help": "Bot Health Dashboard (Plugin Status, Errors, Duplicate Commands) And Database Backup/Restore. (Admins Only)",
     "Commands": {
-        "{CMD}Health": {"Help": "Show the health report. (Admins only)"},
+        "{CMD}Health": {"Help": "Show The Health Report. (Admins Only)"},
         "{CMD}Health <Plugin>": {
-            "Help": "Show status, load time and errors of one plugin. (Admins only)",
-            "Input": {"<Plugin>": "Plugin file name, e.g. Ping."},
+            "Help": "Show Status, Load Time And Errors Of One Plugin. (Admins Only)",
+            "Input": {"<Plugin>": "Plugin File Name, e.g. Ping."},
         },
-        "{CMD}DBBackup": {"Help": "Create a database backup file. (Admins only)"},
-        "{CMD}DBBackups": {"Help": "List database backups. (Admins only)"},
+        "{CMD}DBBackup": {"Help": "Create A Database Backup File. (Admins Only)"},
+        "{CMD}DBBackups": {"Help": "List Database Backups. (Admins Only)"},
         "{CMD}DBRestore <Name>": {
-            "Help": "Restore a database backup (never deletes existing keys). (Admins only)",
-            "Input": {"<Name>": "Backup file name from DBBackups."},
+            "Help": "Restore A Database Backup (Never Deletes Existing Keys). (Admins Only)",
+            "Input": {"<Name>": "Backup File Name From DBBackups."},
         },
     },
 }
@@ -24,18 +24,18 @@ client.HELP.update({__NAME__: __INFO__})
 
 
 STRINGS = {
-    "backup.created": "✅ **Database backup created:** `{name}`",
-    "backup.empty": "ℹ️ No backups exist yet.",
-    "backup.failed": "❌ **Backup operation failed:** {reason}",
-    "backup.list": "🗂 **Available backups:**\n{items}",
-    "backup.restored": "✅ **Backup restored:** `{name}`\nRows applied: `{rows}`",
-    "backup.usage": "⚠️ Usage: `{usage}`",
-    "health.body": "🧩 Plugins: `{loaded}` loaded / `{failed}` failed\n⚠️ Duplicate commands: `{duplicates}`\n🐞 Runtime errors: `{runtime}`\n🗄 DB schema: `v{schema}`\n⏱ Uptime: `{uptime}`",
-    "health.duplicates_header": "⚠️ **Duplicate commands:**",
-    "health.failed_header": "❌ **Failed plugins:**",
-    "health.noisy_header": "🐞 **Plugins with runtime errors:**",
-    "health.plugin": "🧩 **{name}**\nStatus: `{status}`\nLoad time: `{ms} ms`\nCommands: `{commands}`\nRuntime errors: `{errors}`\n{error}",
-    "health.plugin_missing": "❌ Plugin `{name}` was not found.",
+    "backup.created": "✅ **Database Backup Created:** `{name}`",
+    "backup.empty": "**֍ ℹ️ No Backups Exist Yet.**",
+    "backup.failed": "❌ **Backup Operation Failed:** {reason}",
+    "backup.list": "🗂 **Available Backups:**\n{items}",
+    "backup.restored": "✅ **Backup Restored:** `{name}`\nRows Applied: `{rows}`",
+    "backup.usage": "**֍ ⚠️ Usage: `{usage}`**",
+    "health.body": "🧩 Plugins: `{loaded}` Loaded / `{failed}` Failed\n⚠️ Duplicate Commands: `{duplicates}`\n🐞 Runtime Errors: `{runtime}`\n🗄 DB Schema: `v{schema}`\n⏱ Uptime: `{uptime}`",
+    "health.duplicates_header": "⚠️ **Duplicate Commands:**",
+    "health.failed_header": "❌ **Failed Plugins:**",
+    "health.noisy_header": "🐞 **Plugins With Runtime Errors:**",
+    "health.plugin": "🧩 **{name}**\nStatus: `{status}`\nLoad Time: `{ms} ms`\nCommands: `{commands}`\nRuntime Errors: `{errors}`\n{error}",
+    "health.plugin_missing": "**֍ ❌ Plugin `{name}` Was Not Found.**",
     "health.title": "🩺 **Health Report**",
 }
 

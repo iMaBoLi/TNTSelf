@@ -85,7 +85,7 @@ def build_ass(cues, opts, width, height):
     per_line = max(12, int(width * 0.9 / (size * 0.52)))
     style = (f"Style: Default,{FONT},{size},{theme['primary']},{theme['primary']},{theme['outline_c']},{theme['back']},"
              f"{-1 if opts['bold'] else 0},0,0,0,100,100,0,0,{theme['bs']},{outline},{shadow},{align},{margin_h},{margin_h},{margin_v},1")
-    head = (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {width}\nPlayResY: {height}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
+    head = (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {width}\nPlayResY: {height}\nWrapStyle: 0\nScaledBorderAndShadow: Yes\n\n"
             "[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,"
             "StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
             f"{style}\n\n[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text\n")
@@ -282,7 +282,7 @@ async def sub_preview(event):
         at = first["start"] + 0.1
         cues = [dict(cues[len(segs) // 3], start=0, end=3600)]
     else:
-        sample = ["Hello, This Is A Subtitle Sample", "Hello, this is a subtitle sample"]
+        sample = ["Hello, This Is A Subtitle Sample", "Hello, This Is A Subtitle Sample"]
         cues = [{"start": 0, "end": 3600, "lines": sample if o["dual"] or o["target"] == "off" else sample[:1]}]
         at = min(max(job["dur"] * 0.3, 0.0), max(job["dur"] - 0.5, 0.0))
     ass = job["file"] + f".{secrets.token_hex(2)}.ass"

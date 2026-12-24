@@ -60,7 +60,7 @@ MAX_ALBUM = 10
 async def tikwm(path="", **params):
     """Call tikwm. The free API allows one request per second, so retry politely on rate limits."""
     url = API + path + ("?" + urlencode(params) if params else "")
-    last = "No data"
+    last = "No Data"
     for attempt in range(4):
         try:
             data = await get_json(url)
@@ -68,7 +68,7 @@ async def tikwm(path="", **params):
             raise RuntimeError("The TikTok Service Is Blocked Or Unreachable Right Now")
         if data and data.get("code") == 0 and data.get("data") is not None:
             return data["data"]
-        last = (data or {}).get("msg") or "No data"
+        last = (data or {}).get("msg") or "No Data"
         if "limit" in last.lower():
             await asyncio.sleep(1.4)
             continue
@@ -255,7 +255,7 @@ async def deliver(sender, user, chat_id, reply_to, post, action, as_file=False, 
             await sender.send_file(chat_id, path, caption=caption, reply_to=reply_to, force_document=as_file)
         elif action == "avatar":
             if not post["avatar"]:
-                return "author photo"
+                return "Author Photo"
             path = await fetch(post["avatar"], "avatar.jpg")
             await sender.send_file(chat_id, path, caption=f"**{post['name']}** ( @{post['handle']} )", reply_to=reply_to, force_document=as_file)
         elif action == "all":
