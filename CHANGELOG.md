@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.1.0
+
+- 2026-12-24: Image Slicer, iMDb, Filter Video, Market Prices, Mega, Video Shot, Number To Word and the server tools are loaded again
+- 2026-12-24: Smart Edit was rewritten, it now posts from your own account without a manager bot
+- 2026-12-24: The Tron transaction check moved into Wallet Check, and the duplicate Health and Tron Checker plugins were removed
+- 2026-12-24: Removed the assets folder, installreqs.py and unused workflows
+
 ## 3.0.0
 
 - 2026-12-24: The main panel has new pages with every plugin setting, list sizes and Channel Mirror switches

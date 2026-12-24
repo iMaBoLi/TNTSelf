@@ -43,9 +43,8 @@ async def setmegaacc(event):
     await event.edit(client.STRINGS["wait"])
     email = event.pattern_match.group(1)
     password = event.pattern_match.group(2)
-    mega = Mega()
     try:
-        megaacc = mega.login(email, password)
+        megaacc = await asyncio.to_thread(Mega().login, email, password)
         MEGAACCS[event.sender_id] = megaacc
     except Exception as error:
         return await event.edit(client.getstrings(STRINGS)["loginerror"].format(error))

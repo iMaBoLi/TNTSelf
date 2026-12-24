@@ -251,4 +251,13 @@ MIGRATED_PLUGINS = [
     "DoAssistant",
     "Hokm",
     "Mafia",
+    "ImageSlicer",
+    "iMDb",
+    "FilterVideo",
+    "MarketPrices",
+    "Mega",
+    "VideoShot",
+    "NumberToWord",
+    "SmartEdit",
+    "Usage",
 ]

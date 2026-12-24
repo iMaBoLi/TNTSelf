@@ -272,7 +272,7 @@ MODE_INFO = {
     "ANTIEDIT_MODE": "Edited Messages Are Recorded And Shown To You.",
     "AUTODELETE_MODE": "Your Sent Messages Delete Themselves After A Delay.",
     "AUTOEDIT_MODE": "Your Messages Are Edited Automatically As You Send Them.",
-    "SMEDIT_MODE": "Smart Edit Tidies Your Text While You Send It.",
+    "SMEDIT_MODE": "Smart Edit Refreshes The Variables Of Your Posts Every Minute.",
     "DELENEMY_MSGS": "Messages From Enemies Are Removed On Sight.",
     "READALL_MODE": "All Incoming Messages Are Marked As Read.",
     "READMENTION_MODE": "Mentions Are Marked As Read.",

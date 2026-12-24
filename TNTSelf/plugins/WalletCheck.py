@@ -6,7 +6,7 @@ from TNTSelf import client
 
 __NAME__ = "Wallet Check"
 __INFO__ = {
-    "Help": "To Check Balance And Last 10 Transactions Of A Tron Or TON Wallet!",
+    "Help": "To Check Balance And Last 10 Transactions Of A Tron Or TON Wallet, Or One Tron Transaction!",
     "Commands": {
         "{CMD}TronWallet <Address>": {
             "Help": "To Get TRX Balance And The Last 10 Transactions Of A Tron Wallet",
@@ -15,6 +15,10 @@ __INFO__ = {
         "{CMD}TronTokenTxs <Address>": {
             "Help": "To Get The Last 10 TRC20 Token Transfers Of A Tron Wallet ( Like USDT )",
             "Input": {"<Address>": "Tron Wallet Address Starting With T"}
+        },
+        "{CMD}CTron <Hash>": {
+            "Help": "To Get The Status Of A Tron Transaction",
+            "Input": {"<Hash>": "Transaction Hash ( 64 Hex Characters )"}
         },
         "{CMD}TonWallet <Address>": {
             "Help": "To Get TON Balance And The Last 10 Transactions Of A TON Wallet",
@@ -28,12 +32,15 @@ STRINGS = {
     "tron": "**{STR} Tron Wallet:** `{}`\n**{STR} Balance:** `{}` TRX\n\n**{STR} Last {} Transactions:**\n{}",
     "tokens": "**{STR} Last {} TRC20 Transfers Of** `{}`**:**\n\n{}",
     "ton": "**{STR} TON Wallet:** `{}`\n**{STR} Balance:** `{}` TON\n**{STR} State:** `{}`\n\n**{STR} Last {} Transactions:**\n{}",
+    "trx_status": "**{STR} Transaction:** `{hash}`\n**֍ Status:** `{status}`\n**֍ Type:** `{type}`\n**֍ Time:** `{time}`\n**֍ From:** `{owner}`\n**֍ To:** `{to}`\n**֍ Amount:** `{amount}`\n**֍ Fee:** `{fee}` TRX\n**֍ Block:** `{block}`",
+    "trx_not_found": "**֍ Transaction Not Found.**",
     "notx": "**֍ No Transactions Found.**",
     "badaddr": "**֍ Please Provide A Valid `{}`.**",
     "error": "**֍ Request Failed: `{}`**",
 }
 
 TRON_API = "https://api.trongrid.io/v1"
+TRON_NODE = "https://api.trongrid.io/wallet"
 TON_API = "https://toncenter.com/api/v2"
 LIMIT = 10
 ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
@@ -90,6 +97,13 @@ def tron_row(number, tx, wallet):
         line += f"\n    {direction} `{value['amount'] / 1_000_000:,.6f}` TRX · {short(target if sender == wallet else sender)}"
     line += f"\n    `{tx.get('txID', '')[:16]}…`"
     return line
+
+
+def decode_trc20(data):
+    """Return (to_address, raw_amount) from a TRC20 transfer(address,uint256) call, else None."""
+    if not data.startswith("a9059cbb") or len(data) < 8 + 128:
+        return None
+    return hex_to_base58("41" + data[8 + 24:8 + 64]), int(data[8 + 64:8 + 128], 16)
 
 
 @client.Command(command=r"TronWallet (\S+)")
@@ -163,3 +177,34 @@ async def tonwallet(event):
         rows.append(f"**{i}.** {direction} `{amount / 1_000_000_000:,.4f}` TON · {when((tx.get('utime') or 0) * 1000)}"
                     f"\n    {short(peer)} · Fee `{fee:.4f}` · `{str(tx.get('transaction_id', {}).get('hash', ''))[:12]}…`")
     await event.edit(strings["ton"].format(address, f"{balance:,.4f}", result.get("state", "?"), LIMIT, "\n".join(rows) or strings["notx"]))
+
+
+@client.Command(command=r"CTron (\S+)")
+async def checktrontransaction(event):
+    await event.edit(client.STRINGS["wait"])
+    txid = event.pattern_match.group(1).strip()
+    if len(txid) != 64 or any(char not in "0123456789abcdefABCDEF" for char in txid):
+        return await event.edit(client.getstrings(STRINGS)["badaddr"].format("Transaction Hash"))
+    try:
+        tx = await client.functions.request(f"{TRON_NODE}/gettransactionbyid", post=True, json={"value": txid}, re_json=True)
+        info = await client.functions.request(f"{TRON_NODE}/gettransactioninfobyid", post=True, json={"value": txid}, re_json=True)
+    except Exception as exc:
+        return await event.edit(client.getstrings(STRINGS)["error"].format(type(exc).__name__))
+    if not tx or "raw_data" not in tx:
+        return await event.edit(client.getstrings(STRINGS)["trx_not_found"])
+    contract = tx["raw_data"]["contract"][0]
+    value = contract["parameter"]["value"]
+    result = (tx.get("ret") or [{}])[0].get("contractRet") or ("SUCCESS" if info else "PENDING")
+    status = {"SUCCESS": "✅ SUCCESS", "PENDING": "⏳ PENDING"}.get(result, f"❌ {result}")
+    owner = hex_to_base58(value["owner_address"]) if value.get("owner_address") else "Unknown"
+    to, amount = (hex_to_base58(value["to_address"]) if value.get("to_address") else "-"), "-"
+    if "amount" in value:
+        amount = f"{value['amount'] / 1_000_000:,.6f} TRX"
+    elif contract["type"] == "TriggerSmartContract":
+        decoded = decode_trc20(value.get("data", ""))
+        to = decoded[0] if decoded else hex_to_base58(value.get("contract_address", "")) if value.get("contract_address") else "-"
+        amount = f"{decoded[1]} (Raw TRC20 Units)" if decoded else "Contract Call"
+    fee = (info or {}).get("fee", 0) / 1_000_000
+    await event.edit(client.getstrings(STRINGS)["trx_status"].format(
+        hash=txid, status=status, type=contract["type"], time=when(tx["raw_data"].get("timestamp")),
+        owner=owner, to=to, amount=amount, fee=f"{fee:g}", block=(info or {}).get("blockNumber", "pending")))
