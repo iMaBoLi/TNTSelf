@@ -6,7 +6,6 @@ from pyrogram import enums
 from pyrogram.types import ReplyParameters
 
 from TNTSelf import client
-from TNTSelf.functions import realm
 from TNTSelf.functions import aiassist
 from TNTSelf.theme import untouched
 
@@ -127,7 +126,7 @@ async def respond(app, event, text):
     if settings["report"]:
         name = event.from_user.first_name or str(chat_id)
         with untouched():
-            await realm.send(app, "secretary", "send_message", client.getstrings(STRINGS)["report"].format(name, text[:1000], answer[:2000]), parse_mode=enums.ParseMode.DISABLED)
+            await app.send_message(app.REALM, client.getstrings(STRINGS)["report"].format(name, text[:1000], answer[:2000]), parse_mode=enums.ParseMode.DISABLED)
 
 
 @client.Command(onlysudo=False, allowedits=False)

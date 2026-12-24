@@ -6,7 +6,6 @@ import secrets
 from pyrogram import enums
 
 from TNTSelf import client
-from TNTSelf.functions import realm
 from TNTSelf.functions import speechtools as st
 from TNTSelf.theme import untouched
 
@@ -66,7 +65,7 @@ async def convert(app, event, reply):
                                        reply_to_message_id=event.id, parse_mode=enums.ParseMode.DISABLED)
             else:
                 name = event.from_user.first_name or str(event.from_user.id)
-                await realm.send(app, "voice", "send_message", client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
+                await app.send_message(app.REALM, client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
                                        parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
         client.LOGS.warning("Auto voice failed: %s", str(exc)[:500])

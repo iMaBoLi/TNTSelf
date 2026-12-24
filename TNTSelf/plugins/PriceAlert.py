@@ -4,7 +4,6 @@ import re
 import time
 
 from TNTSelf import client
-from TNTSelf.functions import realm
 from TNTSelf.functions.markets import fetch_crypto, fetch_market_data
 
 __NAME__ = "Price Alert"
@@ -130,9 +129,7 @@ async def notify(app, dest, text):
             return await client.bot.send_message(app.me.id, text)
         except Exception as exc:
             client.LOGS.warning("Price alert through the bot failed: %s", exc)
-    if dest in ("Bot", "Realm", "Saved"):
-        return await realm.send(app, "alerts", "send_message", text)
-    await app.send_message(dest, text)
+    await app.send_message(app.REALM if dest in ("Bot", "Realm", "Saved") else dest, text)
 
 
 async def check_alerts():

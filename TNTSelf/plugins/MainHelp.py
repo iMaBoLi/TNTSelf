@@ -106,7 +106,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 CATEGORY_SEEDS = {
-    "Setting": ["Help", "Help2", "Panel", "Panel2", "Manage", "Self", "Bot", "Info", "Ping", "Usage", "Health", "Privacy", "Realm", "BackUp",
+    "Setting": ["Help", "Panel", "Manage", "Self", "Bot", "Info", "Ping", "Usage", "Health", "Privacy", "Realm", "BackUp",
                 "Lists", "Saved Lists", "Save", "Similar"],
     "Manage": ["Quick", "Spector", "White", "Black", "Enemy", "MarkRead", "Online", "Auto", "Love", "Echo", "Foshs",
                "Timer", "Until"],
