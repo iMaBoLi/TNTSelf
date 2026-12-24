@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0
+
+- 2026-12-24: Chess was rewritten with a clock, board side, takebacks, draw claims, move list, rematch and blank empty squares
+- 2026-12-24: Hokm can be played by 2 players, shows the hand by suit, dims unplayable cards and has Play Again
+- 2026-12-24: Fixed the chess board and the football refresh buttons failing with an error
+
 ## 3.5.3
 
 - 2026-12-24: Redeploys are faster: a new version no longer reinstalls the system and Python packages

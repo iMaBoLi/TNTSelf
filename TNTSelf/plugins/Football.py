@@ -527,7 +527,7 @@ async def football_match(event):
     await event.answer("⏳")
     try:
         info = await asyncio.to_thread(fetch_summary, _slug(code), eid)
-        await event.edit(render_summary(info), buttons=[[_b(owner, "🔄", event.data.decode().split(":", 2)[2])], _close(owner, back)])
+        await event.edit(render_summary(info), buttons=[[_b(owner, "🔄", event.data.split(":", 2)[2])], _close(owner, back)])
     except Exception as exc:
         await event.edit(("**֍ Match Details Unavailable:** ") + str(exc)[:200], buttons=[_close(owner, back)])
 
