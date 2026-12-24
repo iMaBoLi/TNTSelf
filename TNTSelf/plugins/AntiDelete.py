@@ -13,20 +13,33 @@ from TNTSelf import client
 from TNTSelf.theme import untouched
 
 __NAME__ = "Anti Delete"
-client.HELP.update({__NAME__: {
-    "Help": "Deleted Private Messages Are Kept In Your Saved Messages.",
+__INFO__ = {
+    "Help": "To Setting Anti Delete For Private Chats!",
     "Commands": {
-        "{CMD}AntiDelete <On/Off>": {
-            "Help": "To Turn It On Or Off.",
-            "Note": "Only Messages That Arrive While It Is On And The Bot Is Running Can Be Recovered."},
-        "{CMD}AntiDeleteMedia <On/Off>": {"Help": "Also Keep Photos, Videos, Voices And Files."},
-        "{CMD}AntiDeleteSize <1-200>": {"Help": "Largest File To Keep, In MB."},
-        "{CMD}AntiDeleteIgnore": {"Help": "In A Private Chat: Do Not Watch It (Send Again To Undo)."},
-        "{CMD}AntiDeleteLog": {"Help": "The Last Deleted Messages."},
-        "{CMD}AntiDeleteClear": {"Help": "To Forget The Kept Messages And The Log."},
-        "{CMD}AntiDeleteStatus": {"Help": "To See The Settings."},
+        "{CMD}AntiDelete <On-Off>": {"Help": "To Turn On-Off Anti Delete", "Note": "Only Messages That Arrive While It Is On Can Be Recovered"},
+        "{CMD}AntiDeleteMedia <On-Off>": {"Help": "To Turn On-Off Save Deleted Medias"},
+        "{CMD}AntiDeleteSize <Size>": {"Help": "To Set Anti Delete File Size Limit", "Input": {"<Size>": "Max File Size ( 1-200 )MB"}},
+        "{CMD}AntiDeleteIgnore": {"Help": "To Add Or Delete This Private Chat On Ignore List"},
+        "{CMD}AntiDeleteLog": {"Help": "To Getting Deleted Messages List"},
+        "{CMD}AntiDeleteClear": {"Help": "To Clean Deleted Messages List"},
+        "{CMD}AntiDeleteStatus": {"Help": "To Getting Anti Delete Settings"},
     },
-}})
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "change": "**{STR} The Anti Delete Has Been {}!**",
+    "media": "**{STR} The Anti Delete Media Has Been {}!**",
+    "size": "**{STR} The Anti Delete File Size Limit Was Set To** ( `{} MB` )",
+    "ignore": "**{STR} This Chat Is Added To Anti Delete Ignore List!**",
+    "unignore": "**{STR} This Chat Is Deleted From Anti Delete Ignore List!**",
+    "empty": "**{STR} The Deleted Messages List Is Empty!**",
+    "list": "{STR} The Deleted Messages List:",
+    "clean": "**{STR} The Deleted Messages List Is Cleaned!**",
+    "status": "**{STR} The Anti Delete Settings:**\n\n**{STR} Mode:** ( `{}` )\n**{STR} Media:** ( `{}` )\n**{STR} File Limit:** ( `{} MB` )\n**{STR} Kept Messages:** ( `{}` )\n**{STR} Ignored Chats:** ( `{}` )",
+    "deleted": "{STR} The Anti Delete Saved A Deleted Message!\n\n{STR} From: {} ( {} )\n{STR} Time: {}",
+    "count": "{STR} The Anti Delete Saved {} Deleted Messages!",
+}
 
 KEY, LOG_KEY = "ANTIDELETE", "ANTIDELETE_LOG"
 ZONE = ZoneInfo("Asia/Tehran")
@@ -101,11 +114,11 @@ EXTENSIONS = {"photo": ".jpg", "video": ".mp4", "voice": ".ogg", "audio": ".mp3"
 
 def header(record):
     when = datetime.fromtimestamp(record["time"], ZONE).strftime("%Y/%m/%d %H:%M")
-    text = f"֍ Deleted Message\n\n֍ From: {record['name']} ({record['chat']})\n֍ Sent: {when}"
+    text = client.getstrings(STRINGS)["deleted"].format(record["name"], record["chat"], when)
     if record.get("media"):
-        text += f"\n֍ Media: {record['media'].replace('_', ' ').title()}"
+        text += f"\n{client.STR} Media: {record['media'].replace('_', ' ').title()}"
     if record.get("original") is not None:
-        text += f"\n֍ Before Edit: {record['original']}"
+        text += f"\n{client.STR} Before Edit: {record['original']}"
     if record["text"]:
         text += f"\n\n{record['text']}"
     return text
@@ -119,7 +132,7 @@ async def report(app, records):
             path = folder + f"deleted_{int(time.time())}.txt"
             with open(path, "w", encoding="utf-8") as file:
                 file.write("\n\n----------\n\n".join(header(record) for record in records))
-            await app.send_document("me", path, caption=f"֍ {len(records)} Deleted Messages")
+            await app.send_document("me", path, caption=client.getstrings(STRINGS)["count"].format(len(records)))
             os.remove(path)
             return
         for record in records:
@@ -167,15 +180,15 @@ async def antidelete_power(event):
     field = "media" if event.pattern_match.group(1) else "on"
     value = event.pattern_match.group(2).lower() == "on"
     put(event.client, field, value)
-    name = "Anti Delete Media" if field == "media" else "Anti Delete"
-    await event.edit(f"**֍ {name} Is** `{'On' if value else 'Off'}`")
+    showchange = client.STRINGS["On"] if value else client.STRINGS["Off"]
+    await event.edit(client.getstrings(STRINGS)["media" if field == "media" else "change"].format(showchange))
 
 
 @client.Command(command=r"AntiDeleteSize\s+(\d+)")
 async def antidelete_size(event):
     value = max(1, min(int(event.pattern_match.group(1)), 200))
     put(event.client, "size", value)
-    await event.edit(f"**֍ Files Up To** `{value} MB` **Are Kept.**")
+    await event.edit(client.getstrings(STRINGS)["size"].format(value))
 
 
 @client.Command(command="AntiDeleteIgnore")
@@ -184,15 +197,15 @@ async def antidelete_ignore(event):
     added = event.chat_id not in ignored
     ignored = ignored + [event.chat_id] if added else [c for c in ignored if c != event.chat_id]
     put(event.client, "ignored", ignored)
-    await event.edit(f"**֍ This Chat Is {'Ignored' if added else 'Watched'} Now.**")
+    await event.edit(client.getstrings(STRINGS)["ignore" if added else "unignore"])
 
 
 @client.Command(command="AntiDeleteLog")
 async def antidelete_log(event):
     rows = event.client.DB.get_key(LOG_KEY) or []
     if not rows:
-        return await event.edit("**֍ No Deleted Message Has Been Recorded Yet.**")
-    lines = ["֍ Deleted Messages", ""]
+        return await event.edit(client.getstrings(STRINGS)["empty"])
+    lines = [client.getstrings(STRINGS)["list"], ""]
     lines += [f"{datetime.fromtimestamp(when, ZONE):%m/%d %H:%M} - {name}: {text}" for when, name, text in reversed(rows)]
     with untouched():
         await event.edit("\n".join(lines)[:4000], parse_mode=enums.ParseMode.DISABLED)
@@ -203,13 +216,12 @@ async def antidelete_clear(event):
     for record in CACHE.pop(event.client.me.id, {}).values():
         drop_file(record)
     event.client.DB.del_key(LOG_KEY)
-    await event.edit("**֍ The Kept Messages And The Log Are Cleared.**")
+    await event.edit(client.getstrings(STRINGS)["clean"])
 
 
 @client.Command(command="AntiDeleteStatus")
 async def antidelete_status(event):
     data = load(event.client)
-    await event.edit(f"**֍ Anti Delete**\n\n**֍ Status:** `{'On' if data['on'] else 'Off'}`\n"
-                     f"**֍ Media:** `{'On' if data['media'] else 'Off'}`\n**֍ File Limit:** `{data['size']} MB`\n"
-                     f"**֍ Kept Now:** `{len(CACHE.get(event.client.me.id, {}))}`\n"
-                     f"**֍ Ignored Chats:** `{len(data['ignored'])}`")
+    await event.edit(client.getstrings(STRINGS)["status"].format(
+        client.STRINGS["On"] if data["on"] else client.STRINGS["Off"], client.STRINGS["On"] if data["media"] else client.STRINGS["Off"],
+        data["size"], len(CACHE.get(event.client.me.id, {})), len(data["ignored"])))

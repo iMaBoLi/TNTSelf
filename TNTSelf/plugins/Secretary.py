@@ -10,25 +10,37 @@ from TNTSelf.functions import aiassist
 from TNTSelf.theme import untouched
 
 __NAME__ = "Secretary"
-client.HELP.update({__NAME__: {
-    "Help": "AI Secretary: Answers Your Private Messages In Your Own Style While You Are Away.",
+__INFO__ = {
+    "Help": "To Setting AI Secretary For Private Chats!",
     "Commands": {
-        "{CMD}Secretary <On/Off>": {
-            "Help": "To Turn The Secretary On Or Off.",
-            "Note": "Private Messages Are Sent To An External AI Service."},
-        "{CMD}SecretaryStyle <Text/Off>": {"Help": "How You Talk (Example: Short And Friendly)."},
-        "{CMD}SecretaryInfo <Text/Off>": {"Help": "What It May Tell People (Example: I Am Back At 6 PM)."},
-        "{CMD}SecretaryMode <Offline/Always>": {"Help": "Answer Only While You Are Offline, Or Always."},
-        "{CMD}SecretaryDelay <Seconds>": {"Help": "Waiting Time; Nothing Is Sent If You Answer First."},
-        "{CMD}SecretaryLimit <Number>": {"Help": "Most Answers Per Chat In One Hour."},
-        "{CMD}SecretaryWho <All/Contacts>": {"Help": "Who Gets Answers."},
-        "{CMD}SecretaryIgnore": {"Help": "In A Private Chat: Never Answer This Person (Send Again To Undo)."},
-        "{CMD}SecretaryMark <On/Off>": {"Help": "Put A Robot Sign Before The Answers."},
-        "{CMD}SecretaryReport <On/Off>": {"Help": "Copy Every Question And Answer To Saved Messages."},
-        "{CMD}SecretaryTest <Text>": {"Help": "To See What It Would Answer."},
-        "{CMD}SecretaryStatus": {"Help": "To See The Settings."},
+        "{CMD}Secretary <On-Off>": {"Help": "To Turn On-Off Secretary", "Note": "Private Messages Are Sent To An External AI Service"},
+        "{CMD}SecretaryStyle <Text-Off>": {"Help": "To Set Secretary Talking Style", "Input": {"<Text-Off>": "Example: Short And Friendly"}},
+        "{CMD}SecretaryInfo <Text-Off>": {"Help": "To Set Secretary Information", "Input": {"<Text-Off>": "Example: I Am Back At 6 PM"}},
+        "{CMD}SecretaryMode <Offline-Always>": {"Help": "To Set Secretary Answer Mode"},
+        "{CMD}SecretaryDelay <Time>": {"Help": "To Set Secretary Answer Delay", "Input": {"<Time>": "Delay Time ( 0-3600 )Seconds"}},
+        "{CMD}SecretaryLimit <Limit>": {"Help": "To Set Secretary Answer Limit", "Input": {"<Limit>": "Answers Per Chat In One Hour ( 1-50 )"}},
+        "{CMD}SecretaryWho <All-Contacts>": {"Help": "To Set Who Gets Secretary Answers"},
+        "{CMD}SecretaryIgnore": {"Help": "To Add Or Delete This Private Chat On Ignore List"},
+        "{CMD}SecretaryMark <On-Off>": {"Help": "To Turn On-Off Robot Sign On Answers"},
+        "{CMD}SecretaryReport <On-Off>": {"Help": "To Turn On-Off Send Answers Report To Saved Messages"},
+        "{CMD}SecretaryTest <Text>": {"Help": "To Test Secretary Answer"},
+        "{CMD}SecretaryStatus": {"Help": "To Getting Secretary Settings"},
     },
-}})
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "change": "**{STR} The Secretary Has Been {}!**",
+    "flag": "**{STR} The Secretary {} Has Been {}!**",
+    "save": "**{STR} The Secretary {} Was Saved!**",
+    "clean": "**{STR} The Secretary {} Is Cleaned!**",
+    "set": "**{STR} The Secretary {} Was Set To** ( `{}` )",
+    "ignore": "**{STR} This Chat Is Added To Secretary Ignore List!**",
+    "unignore": "**{STR} This Chat Is Deleted From Secretary Ignore List!**",
+    "error": "**{STR} The Secretary Answer Is Not Completed:**\n\n`{}`",
+    "status": "**{STR} The Secretary Settings:**\n\n**{STR} Mode:** ( `{}` )\n**{STR} Answer Mode:** ( `{}` )\n**{STR} Who:** ( `{}` )\n**{STR} Delay:** ( `{}` )\n**{STR} Limit:** ( `{}` )\n**{STR} Robot Sign:** ( `{}` )\n**{STR} Report:** ( `{}` )\n**{STR} Ignored Chats:** ( `{}` )\n**{STR} Style:** ( `{}` )\n**{STR} Information:** ( `{}` )",
+    "report": "{STR} The Secretary Answered To {}!\n\n{STR} Message: {}\n\n{STR} Answer: {}",
+}
 
 KEY = "SECRETARY"
 DEFAULTS = {"on": False, "style": "", "info": "", "mode": "Offline", "delay": 30, "limit": 5, "who": "All",
@@ -114,8 +126,7 @@ async def respond(app, event, text):
     if settings["report"]:
         name = event.from_user.first_name or str(chat_id)
         with untouched():
-            await app.send_message("me", f"֍ Secretary Answered {name}\n\n֍ Message: {text[:1000]}\n\n"
-                                         f"֍ Answer: {answer[:2000]}", parse_mode=enums.ParseMode.DISABLED)
+            await app.send_message("me", client.getstrings(STRINGS)["report"].format(name, text[:1000], answer[:2000]), parse_mode=enums.ParseMode.DISABLED)
 
 
 @client.Command(onlysudo=False, allowedits=False)
@@ -153,7 +164,7 @@ async def secretary_messages(event):
 async def secretary_power(event):
     value = event.pattern_match.group(1).lower() == "on"
     put(event.client, "on", value)
-    await event.edit(f"**֍ The Secretary Is** `{'On' if value else 'Off'}`")
+    await event.edit(client.getstrings(STRINGS)["change"].format(client.STRINGS["On"] if value else client.STRINGS["Off"]))
 
 
 @client.Command(command=r"Secretary(Style|Info)\s+([\s\S]+)")
@@ -162,14 +173,14 @@ async def secretary_text(event):
     value = event.pattern_match.group(2).strip()[:800]
     value = "" if value.lower() == "off" else value
     put(event.client, field, value)
-    await event.edit(f"**֍ Secretary {field.title()} Is {'Set' if value else 'Cleared'}.**")
+    await event.edit(client.getstrings(STRINGS)["save" if value else "clean"].format(field.title()))
 
 
 @client.Command(command=r"SecretaryMode\s+(Offline|Always)")
 async def secretary_mode(event):
     value = event.pattern_match.group(1).title()
     put(event.client, "mode", value)
-    await event.edit(f"**֍ Secretary Mode:** `{value}`")
+    await event.edit(client.getstrings(STRINGS)["set"].format("Answer Mode", value))
 
 
 @client.Command(command=r"Secretary(Delay|Limit)\s+(\d+)")
@@ -178,14 +189,14 @@ async def secretary_number(event):
     top = 3600 if field == "delay" else 50
     value = max(0 if field == "delay" else 1, min(int(event.pattern_match.group(2)), top))
     put(event.client, field, value)
-    await event.edit(f"**֍ Secretary {field.title()}:** `{value}`")
+    await event.edit(client.getstrings(STRINGS)["set"].format(field.title(), value))
 
 
 @client.Command(command=r"SecretaryWho\s+(All|Contacts)")
 async def secretary_who(event):
     value = event.pattern_match.group(1).title()
     put(event.client, "who", value)
-    await event.edit(f"**֍ The Secretary Answers:** `{value}`")
+    await event.edit(client.getstrings(STRINGS)["set"].format("Who", value))
 
 
 @client.Command(command="SecretaryIgnore")
@@ -194,7 +205,7 @@ async def secretary_ignore(event):
     added = event.chat_id not in ignored
     ignored = ignored + [event.chat_id] if added else [c for c in ignored if c != event.chat_id]
     put(event.client, "ignored", ignored)
-    await event.edit(f"**֍ This Chat Is {'Ignored' if added else 'Answered'} Now.**")
+    await event.edit(client.getstrings(STRINGS)["ignore" if added else "unignore"])
 
 
 @client.Command(command=r"Secretary(Mark|Report)\s+(On|Off)")
@@ -202,7 +213,7 @@ async def secretary_flag(event):
     field = event.pattern_match.group(1).lower()
     value = event.pattern_match.group(2).lower() == "on"
     put(event.client, field, value)
-    await event.edit(f"**֍ Secretary {field.title()}:** `{'On' if value else 'Off'}`")
+    await event.edit(client.getstrings(STRINGS)["flag"].format(field.title(), client.STRINGS["On"] if value else client.STRINGS["Off"]))
 
 
 @client.Command(command=r"SecretaryTest\s+([\s\S]+)")
@@ -210,7 +221,7 @@ async def secretary_test(event):
     try:
         answer = await compose(event.client, None, event.pattern_match.group(1), load(event.client))
     except Exception as exc:
-        return await event.edit(f"**֍ The AI Did Not Answer:**\n\n`{str(exc)[:300]}`")
+        return await event.edit(client.getstrings(STRINGS)["error"].format(str(exc)[:300]))
     with untouched():
         await event.edit(answer, parse_mode=enums.ParseMode.DISABLED)
 
@@ -218,10 +229,7 @@ async def secretary_test(event):
 @client.Command(command="SecretaryStatus")
 async def secretary_status(event):
     data = load(event.client)
-    await event.edit(f"**֍ AI Secretary**\n\n**֍ Status:** `{'On' if data['on'] else 'Off'}`\n"
-                     f"**֍ Mode:** `{data['mode']}`\n**֍ Answers:** `{data['who']}`\n"
-                     f"**֍ Delay:** `{data['delay']}s`\n**֍ Limit Per Hour:** `{data['limit']}`\n"
-                     f"**֍ Robot Sign:** `{'On' if data['mark'] else 'Off'}`\n"
-                     f"**֍ Report:** `{'On' if data['report'] else 'Off'}`\n"
-                     f"**֍ Ignored Chats:** `{len(data['ignored'])}`\n"
-                     f"**֍ Style:** `{data['style'] or 'None'}`\n**֍ Notes:** `{data['info'] or 'None'}`")
+    await event.edit(client.getstrings(STRINGS)["status"].format(
+        client.STRINGS["On"] if data["on"] else client.STRINGS["Off"], data["mode"], data["who"], f"{data['delay']}s", data["limit"],
+        client.STRINGS["On"] if data["mark"] else client.STRINGS["Off"], client.STRINGS["On"] if data["report"] else client.STRINGS["Off"],
+        len(data["ignored"]), data["style"] or "None", data["info"] or "None"))

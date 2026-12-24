@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.2
+
+- 2026-12-24: Texts of Auto Voice, Anti Delete, Secretary, Channel Mirror and Price Alert match the older plugins
+
 ## 2.1.1
 
 - 2026-12-24: RULES.md requires plugin texts to follow a similar existing command

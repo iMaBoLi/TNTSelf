@@ -2,7 +2,7 @@
 
 <img src="assets/hero.svg" alt="TNT Self" width="100%">
 
-![version](https://img.shields.io/badge/version-2.1.1-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
+![version](https://img.shields.io/badge/version-2.1.2-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
 
 **[Powers](#powers)** · **[Commands](#command-deck)** · **[Start](#boot-sequence)** · **[Config](#control-room)** · **[فارسی](#persian)** · **[Changelog](CHANGELOG.md)**
 

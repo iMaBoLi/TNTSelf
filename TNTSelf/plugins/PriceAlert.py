@@ -7,21 +7,39 @@ from TNTSelf import client
 from TNTSelf.functions.markets import fetch_crypto, fetch_market_data
 
 __NAME__ = "Price Alert"
-client.HELP.update({__NAME__: {
-    "Help": "Get Told When Dollar, Gold, Coins Or Crypto Reach Your Price.",
+__INFO__ = {
+    "Help": "To Setting Price Alerts For Dollar, Gold, Coins And Crypto!",
     "Commands": {
-        "{CMD}Alert <Asset> [> Or <] <Price>": {
-            "Help": "To Add An Alert (Toman; Add $ For A Dollar Price Of A Crypto).",
-            "Note": "Examples: Alert Dollar 120000, Alert Gold > 15m, Alert Btc < 60000$, Alert Eth 5%"},
-        "{CMD}Alerts": {"Help": "To See Your Alerts And The Current Prices."},
-        "{CMD}AlertDel <Number/All>": {"Help": "To Delete An Alert."},
-        "{CMD}AlertRepeat <Number> <On/Off>": {"Help": "Alert Again Each Time The Price Returns To The Target."},
-        "{CMD}AlertPrice <Asset>": {"Help": "The Current Price Of An Asset."},
-        "{CMD}AlertAssets": {"Help": "The List Of Asset Names."},
-        "{CMD}AlertDest <Bot/Saved/Here>": {"Help": "Where The Alerts Are Sent."},
-        "{CMD}AlertReport <Hours/Off>": {"Help": "A Price Report Of Your Alert Assets Every Few Hours."},
+        "{CMD}Alert <Asset> <Price>": {"Help": "To Add Price Alert", "Input": {"<Asset>": "Asset Name (See AlertAssets)", "<Price>": "Toman Price, Add $ For Dollar Price Or % For Percent; > Or < Before It Is Optional"}, "Note": "Examples: Alert Dollar 120000, Alert Gold > 15m, Alert Btc < 60000$, Alert Eth 5%"},
+        "{CMD}Alerts": {"Help": "To Getting Price Alert List"},
+        "{CMD}AlertDel <Number-All>": {"Help": "To Delete Alert From Price Alert List"},
+        "{CMD}AlertRepeat <Number> <On-Off>": {"Help": "To Turn On-Off Alert Repeat"},
+        "{CMD}AlertPrice <Asset>": {"Help": "To Getting Asset Price"},
+        "{CMD}AlertAssets": {"Help": "To Getting Assets List"},
+        "{CMD}AlertDest <Bot-Saved-Here>": {"Help": "To Set Where Alerts Are Sent"},
+        "{CMD}AlertReport <Hours-Off>": {"Help": "To Set Price Report Time", "Input": {"<Hours-Off>": "Every ( 1-168 ) Hours"}},
     },
-}})
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "unknown": "**{STR} The Asset Is Not Found! See** `{}AlertAssets`",
+    "notvalid": "**{STR} The Price Is Not Valid!**",
+    "noprice": "**{STR} The Price Is Not Available. Try Again Shortly!**",
+    "limit": "**{STR} The Price Alert List Limit Is** ( `{}` )",
+    "add": "**{STR} The Alert** ( `{}` ) **Is Added To Price Alert List:** ( `{}` )\n\n**{STR} Now:** ( `{}` )",
+    "empty": "**{STR} The Price Alert List Is Empty!**",
+    "list": "**{STR} The Price Alert List:**",
+    "notin": "**{STR} The Alert Not In Price Alert List!**",
+    "del": "**{STR} The Alert Is Deleted From Price Alert List!**",
+    "clean": "**{STR} The Price Alert List Is Cleaned!**",
+    "repeat": "**{STR} The Alert** ( `{}` ) **Repeat Has Been {}!**",
+    "assets": "**{STR} The Assets List:**",
+    "dest": "**{STR} The Price Alert Destination Was Set To** ( `{}` )",
+    "report": "**{STR} The Price Report Was Set To** ( `{}` )",
+    "alert": "**{STR} The Price Alert!** 🔔\n\n**{STR} Alert:** ( `{}` )\n**{STR} Now:** ( `{}` )",
+    "reportlist": "**{STR} The Price Report:**",
+}
 
 KEY = "PRICE_ALERTS"
 MAX_ALERTS = 30
@@ -133,8 +151,7 @@ async def check_alerts():
                 if price is not None:
                     hit = reached(item, price)
                     if hit and item["armed"]:
-                        messages.append(f"**֍ Price Alert!** 🔔\n\n**֍ {describe(item)}**\n"
-                                        f"**֍ Now:** `{money(price, item['unit'])}`")
+                        messages.append(client.getstrings(STRINGS)["alert"].format(describe(item), money(price, item['unit'])))
                         changed = True
                         remove = not item["repeat"]
                         item["armed"] = False
@@ -147,8 +164,8 @@ async def check_alerts():
             data["items"] = keep
             if due[app.me.id] and data["items"]:
                 pairs = dict.fromkeys((i["asset"], i["unit"]) for i in data["items"])
-                lines = [f"**֍ {label(a)}:** `{money(current.get((a, u)), u)}`" for a, u in pairs]
-                messages.append("**֍ Price Report**\n\n" + "\n".join(lines))
+                lines = [f"**{client.STR} {label(a)}:** ( `{money(current.get((a, u)), u)}` )" for a, u in pairs]
+                messages.append(client.getstrings(STRINGS)["reportlist"] + "\n\n" + "\n".join(lines))
                 data["reported"], changed = now, True
             if changed:
                 save(app, data)
@@ -172,42 +189,41 @@ async def alert_add(event):
     name, op, raw, sign = event.pattern_match.groups()
     asset = asset_of(name)
     if not asset:
-        return await event.edit(f"**֍ Unknown Asset. See** `{client.CMD}AlertAssets`")
+        return await event.edit(client.getstrings(STRINGS)["unknown"].format(client.CMD))
     try:
         value = number_of(raw)
     except ValueError:
         value = 0
     if value <= 0:
-        return await event.edit("**֍ The Price Is Not Valid.**")
+        return await event.edit(client.getstrings(STRINGS)["notvalid"])
     dollars = ASSETS[asset][2] if asset in ASSETS else sign == "$"
     unit = "$" if dollars else "T"
     price = (await prices({asset})).get((asset, unit))
     if price is None:
-        return await event.edit("**֍ The Current Price Is Not Available. Try Again Shortly.**")
+        return await event.edit(client.getstrings(STRINGS)["noprice"])
     data = load(event.client)
     if len(data["items"]) >= MAX_ALERTS:
-        return await event.edit(f"**֍ You Can Have Up To** `{MAX_ALERTS}` **Alerts.**")
+        return await event.edit(client.getstrings(STRINGS)["limit"].format(MAX_ALERTS))
     op = "%" if sign == "%" else op or (">" if value > price else "<")
     item = {"asset": asset, "unit": unit, "op": op, "value": value, "base": price, "armed": True, "repeat": op == "%"}
     data["items"].append(item)
     save(event.client, data)
-    await event.edit(f"**֍ Alert** `#{len(data['items'])}` **Added:** `{describe(item)}`\n\n"
-                     f"**֍ Now:** `{money(price, unit)}`")
+    await event.edit(client.getstrings(STRINGS)["add"].format(len(data['items']), describe(item), money(price, unit)))
 
 
 @client.Command(command="Alerts")
 async def alert_list(event):
     data = load(event.client)
     if not data["items"]:
-        return await event.edit("**֍ There Is No Price Alert.**")
+        return await event.edit(client.getstrings(STRINGS)["empty"])
     current = await prices({item["asset"] for item in data["items"]})
-    lines = ["**֍ Price Alerts**", ""]
+    lines = [client.getstrings(STRINGS)["list"], ""]
     for number, item in enumerate(data["items"], 1):
         repeat = " 🔁" if item["repeat"] else ""
         lines.append(f"`#{number}` **{describe(item)}**{repeat}\n▪️ **Now:** "
                      f"`{money(current.get((item['asset'], item['unit'])), item['unit'])}`")
-    lines += ["", f"**֍ Sent To:** `{data['dest']}`",
-              f"**֍ Report:** `{'Every ' + str(data['report']) + 'h' if data['report'] else 'Off'}`"]
+    lines += ["", f"**{client.STR} Sent To:** ( `{data['dest']}` )",
+              f"**{client.STR} Report:** ( `{'Every ' + str(data['report']) + 'h' if data['report'] else 'Off'}` )"]
     await event.edit("\n".join(lines))
 
 
@@ -216,12 +232,14 @@ async def alert_del(event):
     data, target = load(event.client), event.pattern_match.group(1)
     if target.lower() == "all":
         data["items"] = []
+        save(event.client, data)
+        return await event.edit(client.getstrings(STRINGS)["clean"])
     elif 1 <= int(target) <= len(data["items"]):
         data["items"].pop(int(target) - 1)
     else:
-        return await event.edit("**֍ The Alert Was Not Found.**")
+        return await event.edit(client.getstrings(STRINGS)["notin"])
     save(event.client, data)
-    await event.edit("**֍ Done.**")
+    await event.edit(client.getstrings(STRINGS)["del"])
 
 
 @client.Command(command=r"AlertRepeat\s+(\d+)\s+(On|Off)")
@@ -229,26 +247,26 @@ async def alert_repeat(event):
     data = load(event.client)
     number, value = int(event.pattern_match.group(1)), event.pattern_match.group(2).lower() == "on"
     if not 1 <= number <= len(data["items"]):
-        return await event.edit("**֍ The Alert Was Not Found.**")
+        return await event.edit(client.getstrings(STRINGS)["notin"])
     data["items"][number - 1]["repeat"] = value
     save(event.client, data)
-    await event.edit(f"**֍ Alert** `#{number}` **Repeat:** `{'On' if value else 'Off'}`")
+    await event.edit(client.getstrings(STRINGS)["repeat"].format(number, client.STRINGS["On"] if value else client.STRINGS["Off"]))
 
 
 @client.Command(command=r"AlertPrice\s+(\S+)")
 async def alert_price(event):
     asset = asset_of(event.pattern_match.group(1))
     if not asset:
-        return await event.edit(f"**֍ Unknown Asset. See** `{client.CMD}AlertAssets`")
+        return await event.edit(client.getstrings(STRINGS)["unknown"].format(client.CMD))
     current = await prices({asset})
-    lines = [f"**֍ {label(asset)}**", ""] + [f"**֍ Price:** `{money(v, unit)}`" for (_, unit), v in current.items()]
-    await event.edit("\n".join(lines) if current else "**֍ The Price Is Not Available. Try Again Shortly.**")
+    lines = [f"**{client.STR} {label(asset)}**", ""] + [f"**{client.STR} Price:** ( `{money(v, unit)}` )" for (_, unit), v in current.items()]
+    await event.edit("\n".join(lines) if current else client.getstrings(STRINGS)["noprice"])
 
 
 @client.Command(command="AlertAssets")
 async def alert_assets(event):
-    lines = ["**֍ Assets**", ""] + [f"▪️ `{name}` : {value[1]}" for name, value in ASSETS.items()]
-    lines += ["", "**֍ Crypto:** " + ", ".join(f"`{name}`" for name in CRYPTOS)]
+    lines = [client.getstrings(STRINGS)["assets"], ""] + [f"▪️ `{name}` : {value[1]}" for name, value in ASSETS.items()]
+    lines += ["", f"**{client.STR} Crypto:** " + ", ".join(f"`{name}`" for name in CRYPTOS)]
     await event.edit("\n".join(lines))
 
 
@@ -258,7 +276,7 @@ async def alert_dest(event):
     value = event.pattern_match.group(1).title()
     data["dest"] = event.chat_id if value == "Here" else value
     save(event.client, data)
-    await event.edit(f"**֍ Alerts Are Sent To** `{value}`")
+    await event.edit(client.getstrings(STRINGS)["dest"].format(value))
 
 
 @client.Command(command=r"AlertReport\s+(\d+|Off)")
@@ -267,4 +285,4 @@ async def alert_report(event):
     raw = event.pattern_match.group(1)
     data["report"], data["reported"] = (min(int(raw), 168) if raw.isdigit() else 0), 0
     save(event.client, data)
-    await event.edit(f"**֍ Price Report:** `{'Every ' + str(data['report']) + 'h' if data['report'] else 'Off'}`")
+    await event.edit(client.getstrings(STRINGS)["report"].format(f"Every {data['report']}h" if data["report"] else "Off"))

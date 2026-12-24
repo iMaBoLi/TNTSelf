@@ -10,18 +10,26 @@ from TNTSelf.functions import speechtools as st
 from TNTSelf.theme import untouched
 
 __NAME__ = "Auto Voice"
-client.HELP.update({__NAME__: {
-    "Help": "Voice Messages In Private Chats Are Turned Into Text Automatically.",
+__INFO__ = {
+    "Help": "To Setting Auto Voice To Text For Private Chats!",
     "Commands": {
-        "{CMD}AutoVoice <On/Off>": {
-            "Help": "To Turn It On Or Off.",
-            "Note": "The Language Is The One Set With ToTextLang (Default: Fa)."},
-        "{CMD}AutoVoiceReply <On/Off>": {
-            "Help": "On: Reply In The Chat, The Other Side Sees The Text. Off: Send It To Saved Messages (Default)."},
-        "{CMD}AutoVoiceIgnore": {"Help": "In A Private Chat: Do Not Convert It (Send Again To Undo)."},
-        "{CMD}AutoVoiceStatus": {"Help": "To See The Settings."},
+        "{CMD}AutoVoice <On-Off>": {"Help": "To Turn On-Off Auto Voice", "Note": "The Language Is The One Set With ToTextLang (Default: Fa)"},
+        "{CMD}AutoVoiceReply <On-Off>": {"Help": "To Turn On-Off Reply Voice Text In The Chat (Off: Send To Saved Messages)"},
+        "{CMD}AutoVoiceIgnore": {"Help": "To Add Or Delete This Private Chat On Ignore List"},
+        "{CMD}AutoVoiceStatus": {"Help": "To Getting Auto Voice Settings"},
     },
-}})
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "change": "**{STR} The Auto Voice Has Been {}!**",
+    "reply": "**{STR} The Auto Voice Reply Has Been {}!**",
+    "ignore": "**{STR} This Chat Is Added To Auto Voice Ignore List!**",
+    "unignore": "**{STR} This Chat Is Deleted From Auto Voice Ignore List!**",
+    "status": "**{STR} The Auto Voice Settings:**\n\n**{STR} Mode:** ( `{}` )\n**{STR} Reply:** ( `{}` )\n**{STR} Ignored Chats:** ( `{}` )",
+    "text": "{STR} Voice Text:\n\n{}",
+    "saved": "{STR} Voice From {} ( {} ):\n\n{}",
+}
 
 KEY = "AUTOVOICE"
 DEFAULTS = {"on": False, "reply": False, "ignored": []}
@@ -52,11 +60,11 @@ async def convert(app, event, reply):
         text = st.plain_text(segments)
         with untouched():
             if reply:
-                await app.send_message(event.chat_id, f"֍ Voice Text:\n\n{text}"[:4096],
+                await app.send_message(event.chat_id, client.getstrings(STRINGS)["text"].format(text)[:4096],
                                        reply_to_message_id=event.id, parse_mode=enums.ParseMode.DISABLED)
             else:
                 name = event.from_user.first_name or str(event.from_user.id)
-                await app.send_message("me", f"֍ Voice From {name} ({event.chat_id})\n\n{text}"[:4096],
+                await app.send_message("me", client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
                                        parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
         client.LOGS.warning("Auto voice failed: %s", str(exc)[:500])
@@ -84,8 +92,8 @@ async def autovoice_power(event):
     field = "reply" if event.pattern_match.group(1) else "on"
     value = event.pattern_match.group(2).lower() == "on"
     put(event.client, field, value)
-    name = "Auto Voice Reply" if field == "reply" else "Auto Voice"
-    await event.edit(f"**֍ {name} Is** `{'On' if value else 'Off'}`")
+    showchange = client.STRINGS["On"] if value else client.STRINGS["Off"]
+    await event.edit(client.getstrings(STRINGS)["reply" if field == "reply" else "change"].format(showchange))
 
 
 @client.Command(command="AutoVoiceIgnore")
@@ -94,12 +102,12 @@ async def autovoice_ignore(event):
     added = event.chat_id not in ignored
     ignored = ignored + [event.chat_id] if added else [c for c in ignored if c != event.chat_id]
     put(event.client, "ignored", ignored)
-    await event.edit(f"**֍ This Chat Is {'Ignored' if added else 'Converted'} Now.**")
+    await event.edit(client.getstrings(STRINGS)["ignore" if added else "unignore"])
 
 
 @client.Command(command="AutoVoiceStatus")
 async def autovoice_status(event):
     settings = load(event.client)
-    await event.edit(f"**֍ Auto Voice:** `{'On' if settings['on'] else 'Off'}`\n"
-                     f"**֍ Text Goes To:** `{'The Chat' if settings['reply'] else 'Saved Messages'}`\n"
-                     f"**֍ Ignored Chats:** `{len(settings['ignored'])}`")
+    await event.edit(client.getstrings(STRINGS)["status"].format(
+        client.STRINGS["On"] if settings["on"] else client.STRINGS["Off"],
+        "The Chat" if settings["reply"] else "Saved Messages", len(settings["ignored"])))

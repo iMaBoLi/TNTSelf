@@ -9,26 +9,44 @@ from TNTSelf.functions.translate import tr_translate
 from TNTSelf.theme import untouched
 
 __NAME__ = "Mirror"
-client.HELP.update({__NAME__: {
-    "Help": "Mirror Channel Posts Into Your Channel, With Word Filters And Translation.",
+__INFO__ = {
+    "Help": "To Setting Mirror Channels Posts!",
     "Commands": {
-        "{CMD}MirrorAdd <Source> [Target]": {
-            "Help": "To Mirror A Channel (Username, Link Or ID). Without Target, This Chat Is Used."},
-        "{CMD}MirrorList": {"Help": "To See The Routes And Their Numbers."},
-        "{CMD}MirrorDel <Number/All>": {"Help": "To Delete A Route."},
-        "{CMD}MirrorOn <Number> / {CMD}MirrorOff <Number>": {"Help": "To Resume Or Pause A Route."},
-        "{CMD}MirrorInclude <Number> <A|B/Clear>": {"Help": "Only Posts With One Of These Words."},
-        "{CMD}MirrorExclude <Number> <A|B/Clear>": {"Help": "Skip Posts With One Of These Words."},
-        "{CMD}MirrorTranslate <Number> <Lang/Off>": {"Help": "To Translate The Text (fa, en, ...)."},
-        "{CMD}MirrorMode <Number> <Copy/Forward>": {
-            "Help": "Copy Hides The Source; Forward Shows It And Keeps The Post Unchanged."},
-        "{CMD}MirrorMedia <Number> <All/Text/Media>": {"Help": "Which Kind Of Posts."},
-        "{CMD}MirrorReplace <Number> <Old => New/Clear>": {"Help": "To Replace A Text In The Posts."},
-        "{CMD}MirrorNoLinks <Number> <On/Off>": {"Help": "To Remove Links And Usernames."},
-        "{CMD}MirrorFooter <Number> <Text/Off>": {"Help": "A Text Under Every Post."},
-        "{CMD}MirrorLast <Number> <1-30>": {"Help": "To Mirror The Latest Old Posts."},
+        "{CMD}MirrorAdd <Source> [Target]": {"Help": "To Add Channel On Mirror List", "Input": {"<Source>": "Username, Link Or ID", "[Target]": "Target Chat (Default: This Chat)"}},
+        "{CMD}MirrorList": {"Help": "To Getting Mirror List"},
+        "{CMD}MirrorDel <Number-All>": {"Help": "To Delete Route From Mirror List"},
+        "{CMD}MirrorOn <Number>": {"Help": "To Turn On Mirror Route"},
+        "{CMD}MirrorOff <Number>": {"Help": "To Turn Off Mirror Route"},
+        "{CMD}MirrorInclude <Number> <A|B-Clear>": {"Help": "To Set Include Words (Only Posts With These Words)"},
+        "{CMD}MirrorExclude <Number> <A|B-Clear>": {"Help": "To Set Exclude Words (Skip Posts With These Words)"},
+        "{CMD}MirrorTranslate <Number> <Lang-Off>": {"Help": "To Set Translate Language (fa, en, ...)"},
+        "{CMD}MirrorMode <Number> <Copy-Forward>": {"Help": "To Set Mirror Send Mode"},
+        "{CMD}MirrorMedia <Number> <All-Text-Media>": {"Help": "To Set Mirror Posts Type"},
+        "{CMD}MirrorReplace <Number> <Old => New-Clear>": {"Help": "To Set Replace Text On Posts"},
+        "{CMD}MirrorNoLinks <Number> <On-Off>": {"Help": "To Turn On-Off Remove Links And Usernames"},
+        "{CMD}MirrorFooter <Number> <Text-Off>": {"Help": "To Set Footer Text For Posts"},
+        "{CMD}MirrorLast <Number> <Count>": {"Help": "To Mirror The Latest Old Posts", "Input": {"<Count>": "Posts Count ( 1-30 )"}},
     },
-}})
+}
+client.HELP.update({__NAME__: __INFO__})
+
+STRINGS = {
+    "power": "**{STR} The Mirror Route** ( `{}` ) **Has Been {}!**",
+    "notchat": "**{STR} The Chat Was Not Found. Join It First!**",
+    "loop": "**{STR} This Mirror Route Would Make A Loop!**",
+    "already": "**{STR} This Route Is Alredy In Mirror List!**",
+    "limit": "**{STR} The Mirror List Limit Is** ( `{}` ) **Routes!**",
+    "add": "**{STR} The Route** ( `{}` ) **Is Added To Mirror List:** ( `{} → {}` )",
+    "empty": "**{STR} The Mirror List Is Empty!**",
+    "list": "**{STR} The Mirror List:**",
+    "notin": "**{STR} The Route Not In Mirror List!**",
+    "del": "**{STR} The Route Is Deleted From Mirror List!**",
+    "clean": "**{STR} The Mirror List Is Cleaned!**",
+    "set": "**{STR} The Mirror Route** ( `{}` ) **{} Was Set To** ( `{}` )",
+    "notvalid": "**{STR} The Value Is Not Valid!**",
+    "replace": "**{STR} The Replace Text Must Be Like** ( `Old => New` )",
+    "last": "**{STR} The Latest Posts Are Mirrored:** ( `{}` )",
+}
 
 KEY = "MIRROR"
 ARABIC = str.maketrans("يك", "یک")
@@ -183,28 +201,28 @@ async def mirror_add(event):
         target_value = event.pattern_match.group(2)
         target = await find_chat(app, target_value) if target_value else await app.get_chat(event.chat_id)
     except Exception:
-        return await event.edit("**֍ The Chat Was Not Found. Join It First.**")
+        return await event.edit(client.getstrings(STRINGS)["notchat"])
     routes = load(app)
     if loops(routes, source.id, target.id):
-        return await event.edit("**֍ This Route Would Make A Loop.**")
+        return await event.edit(client.getstrings(STRINGS)["loop"])
     if any(r["source"] == source.id and r["target"] == target.id for r in routes):
-        return await event.edit("**֍ This Route Already Exists.**")
+        return await event.edit(client.getstrings(STRINGS)["already"])
     if len(routes) >= 30:
-        return await event.edit("**֍ You Can Have Up To** `30` **Routes.**")
+        return await event.edit(client.getstrings(STRINGS)["limit"].format(30))
     routes.append({"source": source.id, "from": source.title or source.first_name, "target": target.id,
                    "to": target.title or target.first_name or "Saved Messages", "on": True, "include": [],
                    "exclude": [], "translate": None, "mode": "Copy", "media": "All", "replace": [],
                    "nolinks": False, "footer": "", "count": 0, "error": None})
     save(app, routes)
-    await event.edit(f"**֍ Route** `#{len(routes)}` **Added:** {routes[-1]['from']} → {routes[-1]['to']}")
+    await event.edit(client.getstrings(STRINGS)["add"].format(len(routes), routes[-1]["from"], routes[-1]["to"]))
 
 
 @client.Command(command="MirrorList")
 async def mirror_list(event):
     routes = load(event.client)
     if not routes:
-        return await event.edit("**֍ There Is No Mirror Route.**")
-    lines = ["**֍ Mirror Routes**", ""]
+        return await event.edit(client.getstrings(STRINGS)["empty"])
+    lines = [client.getstrings(STRINGS)["list"], ""]
     for number, r in enumerate(routes, 1):
         extras = [r["mode"], r["media"]]
         extras += [f"Include: {', '.join(r['include'])}"] if r["include"] else []
@@ -225,28 +243,32 @@ async def mirror_del(event):
     routes, target = load(event.client), event.pattern_match.group(1)
     if target.lower() == "all":
         routes = []
+        save(event.client, routes)
+        return await event.edit(client.getstrings(STRINGS)["clean"])
     elif 1 <= int(target) <= len(routes):
         routes.pop(int(target) - 1)
     else:
-        return await event.edit("**֍ The Route Was Not Found.**")
+        return await event.edit(client.getstrings(STRINGS)["notin"])
     save(event.client, routes)
-    await event.edit("**֍ Done.**")
+    await event.edit(client.getstrings(STRINGS)["del"])
 
 
 async def change(event, number, field, value, shown):
     routes = load(event.client)
     number = int(number)
     if not 1 <= number <= len(routes):
-        return await event.edit("**֍ The Route Was Not Found.**")
+        return await event.edit(client.getstrings(STRINGS)["notin"])
     routes[number - 1][field] = value(routes[number - 1][field]) if callable(value) else value
     save(event.client, routes)
-    await event.edit(f"**֍ Route** `#{number}` - **{field.title()}:** `{shown}`")
+    if field == "on":
+        return await event.edit(client.getstrings(STRINGS)["power"].format(number, shown))
+    await event.edit(client.getstrings(STRINGS)["set"].format(number, field.title(), shown))
 
 
 @client.Command(command=r"Mirror(On|Off)\s+(\d+)")
 async def mirror_power(event):
     value = event.pattern_match.group(1).lower() == "on"
-    await change(event, event.pattern_match.group(2), "on", value, "Yes" if value else "No")
+    await change(event, event.pattern_match.group(2), "on", value, client.STRINGS["On"] if value else client.STRINGS["Off"])
 
 
 @client.Command(command=r"Mirror(Include|Exclude)\s+(\d+)\s+(.+)")
@@ -267,7 +289,7 @@ async def mirror_translate(event):
 async def mirror_kind(event):
     field, number, value = [part.title() for part in event.pattern_match.groups()]
     if value not in (("Copy", "Forward") if field == "Mode" else ("All", "Text", "Media")):
-        return await event.edit("**֍ The Value Is Not Valid.**")
+        return await event.edit(client.getstrings(STRINGS)["notvalid"])
     await change(event, number, field.lower(), value, value)
 
 
@@ -278,7 +300,7 @@ async def mirror_replace(event):
         return await change(event, number, "replace", [], "Cleared")
     old, sep, new = raw.partition("=>")
     if not sep or not old.strip():
-        return await event.edit("**֍ Write It As** `Old => New`")
+        return await event.edit(client.getstrings(STRINGS)["replace"])
     pair = [old.strip(), new.strip()]
     await change(event, number, "replace", lambda pairs: pairs + [pair], f"{pair[0]} => {pair[1]}")
 
@@ -301,7 +323,7 @@ async def mirror_last(event):
     app, routes = event.client, load(event.client)
     number, count = int(event.pattern_match.group(1)), max(1, min(int(event.pattern_match.group(2)), 30))
     if not 1 <= number <= len(routes):
-        return await event.edit("**֍ The Route Was Not Found.**")
+        return await event.edit(client.getstrings(STRINGS)["notin"])
     route = routes[number - 1]
     posts = {}
     async for message in app.get_chat_history(route["source"], limit=count * 10):
@@ -321,4 +343,4 @@ async def mirror_last(event):
         except Exception as exc:
             client.LOGS.warning("Mirror backfill failed: %s", exc)
         await asyncio.sleep(2)
-    await event.edit(f"**֍ Mirrored:** `{sent}` **Posts**")
+    await event.edit(client.getstrings(STRINGS)["last"].format(sent))
