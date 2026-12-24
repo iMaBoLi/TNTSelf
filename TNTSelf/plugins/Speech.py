@@ -270,7 +270,7 @@ async def ttsvoices(event):
             code = item["Locale"].split("-")[0]
             langs[code] = langs.get(code, 0) + 1
         line = "  ".join(f"`{k}`({v})" for k, v in sorted(langs.items()))
-        return await event.edit(f"**{len(voices)} voices, {len(langs)} Languages:**\n\n{line}\n\n**Example:** `TTSVoices fa`")
+        return await event.edit(f"**{len(voices)} Voices, {len(langs)} Languages:**\n\n{line}\n\n**Example:** `TTSVoices fa`")
     found = [v for v in voices if query in v["ShortName"].lower() or query in v["Locale"].lower() or query == v["Gender"].lower()]
     if not found:
         return await event.edit(client.getstrings(STRINGS)["tts_novoice"].format(query))

@@ -263,7 +263,7 @@ class Service:
 
     def guide(self):
         c = "." + self.cmd
-        lines = [f"{self.name} guide", self.about, ""]
+        lines = [f"{self.name} Guide", self.about, ""]
         if self.key_url:
             usage = " ".join(f"<{part}>" for part in self.key_parts)
             lines += ["Get A Free Key:", f"URL: {self.key_url}"]

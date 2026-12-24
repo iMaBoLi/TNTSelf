@@ -280,7 +280,7 @@ def view_list(o, token, page=0):
             owner = (item.get("artist") or {}).get("name")
             lines.append(f"**{n + 1}.** 💿 {item['title']}" + (f" — `{owner}`" if owner else ""))
         else:
-            lines.append(f"**{n + 1}.** 👤 {item['name']} ({item.get('nb_fan', 0):,} fans)")
+            lines.append(f"**{n + 1}.** 👤 {item['name']} ({item.get('nb_fan', 0):,} Fans)")
         numbers.append(_btn(o, str(n + 1), kind, token, n))
     rows = [numbers[i:i + 4] for i in range(0, len(numbers), 4)]
     nav = []
@@ -327,7 +327,7 @@ async def view_album(o, token, album_id):
     tracks = (album.get("tracks") or {}).get("data") or []
     genres = ", ".join(g["name"] for g in (album.get("genres") or {}).get("data") or [])
     lines = [f"**💿 {album['title']}**", f"**👤 {album['artist']['name']}**", "",
-             f"📅 `{album.get('release_date', '-')}`  🎵 `{album.get('nb_tracks', len(tracks))}` songs  ⏱ `{_clock(album.get('duration'))}`"]
+             f"📅 `{album.get('release_date', '-')}`  🎵 `{album.get('nb_tracks', len(tracks))}` Songs  ⏱ `{_clock(album.get('duration'))}`"]
     if genres:
         lines.append(f"🎼 {genres}")
     if album.get("label"):
@@ -375,7 +375,7 @@ async def music_callback(event):
                 except Exception:
                     failed += 1
                     client.LOGS.warning("Album track download failed", exc_info=True)
-            return await app.send_message(chat, f"**֍ Album Finished: {len(tracks) - failed} sent, {failed} Failed.**")
+            return await app.send_message(chat, f"**֍ Album Finished: {len(tracks) - failed} Sent, {failed} Failed.**")
         await event.answer()
         if action == "list":
             text, rows = view_list(owner, token, value)

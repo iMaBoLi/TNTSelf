@@ -107,7 +107,7 @@ async def pdftoimage_convert(event):
         try:
             pages = parse_pages(event.pattern_match.group(1), len(doc))
         except ValueError as exc:
-            return await event.edit(f"**⚠️** `{exc}` — the PDF has `{len(doc)}` Pages.")
+            return await event.edit(f"**⚠️** `{exc}` — The PDF Has `{len(doc)}` Pages.")
         await event.edit(client.getstrings(STRINGS)["converting"].format(len(pages)))
         stem = re.sub(r"\W", "", os.path.splitext(os.path.basename(path))[0])[:8] or secrets.token_hex(2)
         for i in range(0, len(pages), 9):

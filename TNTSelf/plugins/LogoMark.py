@@ -109,7 +109,7 @@ async def stamp_video(src, logo, output, size, where, opacity, margin):
            f"-c:a copy -movflags +faststart {shlex.quote(output)}")
     out, err = await client.functions.runcmd(cmd)
     if not os.path.exists(output):
-        raise RuntimeError((err or "ffmpeg failed")[-150:])
+        raise RuntimeError((err or "ffmpeg Failed")[-150:])
     return width, height, round(duration)
 
 

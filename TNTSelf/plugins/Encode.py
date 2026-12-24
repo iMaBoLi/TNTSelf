@@ -90,7 +90,7 @@ async def run(event, table, verb):
     try:
         result = table[kind](text)
     except (ValueError, binascii.Error, UnicodeDecodeError):
-        return await event.edit(hbold(f"❌ This Text Is Not Valid {kind} to {verb}."), parse_mode="html")
+        return await event.edit(hbold(f"❌ This Text Is Not Valid {kind} To {verb}."), parse_mode="html")
     note = " ( Shift 3 )" if kind == "caesar" else ""
     await event.edit(f"🔐 {verb.upper()} · {kind}{note}\n\n{result}"[:4000], parse_mode="")
 

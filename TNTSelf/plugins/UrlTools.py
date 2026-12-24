@@ -116,5 +116,5 @@ async def cleanurl(event):
     if not link:
         return await event.edit(hbold("❌ Write A Link Or Reply To A Message That Has One."), parse_mode="html")
     cleaned = strip_tracking(link)
-    note = "Nothing To Remove." if cleaned == link else f"Removed {len(link) - len(cleaned)} characters."
+    note = "Nothing To Remove." if cleaned == link else f"Removed {len(link) - len(cleaned)} Characters."
     await event.edit(hbold(f"🧼 CLEAN LINK\n\n{cleaned}\n\n{note}"), parse_mode="html", link_preview=False)

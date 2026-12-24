@@ -356,7 +356,7 @@ async def phonecompare(event, strings):
     if not first or not second:
         return await event.edit(strings["notfound"])
     other = {(t, k): v for t, rows in second["sections"] for k, v in rows}
-    lines = [f"**⚖️ {first['name']}  vs  {second['name']}**", "",
+    lines = [f"**⚖️ {first['name']}  Vs  {second['name']}**", "",
              f"💰 **Price:** 1️⃣ {first['price'] or '-'} | 2️⃣ {second['price'] or '-'}",
              f"⭐ **Rating:** 1️⃣ {first['rating'] or '-'} | 2️⃣ {second['rating'] or '-'}"]
     for title, rows in first["sections"]:

@@ -391,13 +391,13 @@ def _ctx_line(ctx):
         return "none"
     parts = []
     if ctx.get("kind") and ctx["kind"] != "none":
-        parts.append(f"a {ctx['kind']} message")
+        parts.append(f"a {ctx['kind']} Message")
     if ctx.get("username"):
         parts.append(f"@{ctx['username']}")
     elif ctx.get("user"):
         parts.append(f"User `{ctx['user']}`")
     if ctx.get("link"):
-        parts.append("a link")
+        parts.append("A Link")
     if ctx.get("chat"):
         parts.append(f"Chat `{ctx['chat']}`")
     return ", ".join(parts) or "none"
@@ -640,7 +640,7 @@ def view_list(app, o, token, page=0):
     pages = max(1, (len(ids) + PAGE - 1) // PAGE)
     page = max(0, min(_int(page), pages - 1))
     chunk = ids[page * PAGE:(page + 1) * PAGE]
-    lines = [f"**{title}**", f"Page {page + 1}/{pages} · {len(ids)} command(s)", ""]
+    lines = [f"**{title}**", f"Page {page + 1}/{pages} · {len(ids)} Command(s)", ""]
     buttons = []
     for number, index in enumerate(chunk, page * PAGE + 1):
         item = items[index]
@@ -820,7 +820,7 @@ def view_playbook(app, o, pb_id):
         number = next((i for i, step in enumerate(steps, 1) if step["slug"] == slug), 1)
         rows.append([
             _btn(o, f"▶ Open Step {number}", "cmd", next_step["index"], style="success"),
-            _btn(o, f"✓ Step {number} done", "pbt", pb_id, slug, style="success"),
+            _btn(o, f"✓ Step {number} Done", "pbt", pb_id, slug, style="success"),
         ])
     else:
         rows.append([_btn(o, "↺ Restart Playbook", "pbr", pb_id)])
@@ -992,7 +992,7 @@ async def help3_search_inline(event):
             syntax, text=_cmd_text(index), buttons=buttons, description=item["help"][:90]))
     if not results:
         text, rows = view_home(app, owner) if not query else (
-            f"**No Command Matches**\n\n`{query[:120]}`\n\nTry fewer words, or ask `{client.CMD}Help2` In A Sentence.",
+            f"**No Command Matches**\n\n`{query[:120]}`\n\nTry Fewer Words, Or Ask `{client.CMD}Help2` In A Sentence.",
             _foot(owner, [_btn(owner, "🎬 Playbooks", "pbs")]),
         )
         results.append(event.builder.article("Help 3", text=text, buttons=rows))
@@ -1070,7 +1070,7 @@ async def _open_inline(app, event, query):
             await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        fallback = f"Could Not Open The Workbench: {str(exc)[:140]}\nOpen It With `{client.CMD}Help3`."
+        fallback = f"**֍ Could Not Open The Workbench:** {str(exc)[:140]}\nOpen It With `{client.CMD}Help3`."
         await event.edit(fallback)
 
 

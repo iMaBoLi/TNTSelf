@@ -500,7 +500,7 @@ def view_home(db, owner):
     if findings:
         first = findings[0]
         lines.append(f"{_SEV_ICON.get(first['sev'], '•')} {first['msg']} — {_who(first['uid'])}")
-    lines.append(f"Tip: `{client.CMD}Manage2 <id>` opens a dossier, `{client.CMD}M2Tag` Edits Tags.")
+    lines.append(f"Tip: `{client.CMD}Manage2 <id>` Opens A Dossier, `{client.CMD}M2Tag` Edits Tags.")
     rows = [
         [_btn(owner, "🗂 Lists", "lists", style="success"), _btn(owner, "🏷 Tags", "tags")],
         [_btn(owner, "🔍 Audit", "audit"), _btn(owner, "⟳ Refresh", "home")],
@@ -1024,7 +1024,7 @@ async def _find_reply(event, db, query):
     if not found:
         return await event.edit(f"**🔎 No People Match** `{query[:100]}`\n\n"
                                 f"Search Checks IDs, Tags And Note Text.")
-    lines = [f"**🔎 Search: {query[:60]}**", f"{len(found)} match(es)", ""]
+    lines = [f"**🔎 Search: {query[:60]}**", f"{len(found)} Match(Es)", ""]
     for uid, _score in found:
         tags = _tags(db, uid)
         note = _note(db, uid)
@@ -1034,7 +1034,7 @@ async def _find_reply(event, db, query):
         if note:
             line += " · " + note[:50]
         lines.append(line)
-    lines += ["", f"Open A Dossier: `{client.CMD}Manage2 <id>` · console: `{client.CMD}Manage2`"]
+    lines += ["", f"Open A Dossier: `{client.CMD}Manage2 <id>` · Console: `{client.CMD}Manage2`"]
     await event.edit("\n".join(lines)[:4000])
 
 
@@ -1052,7 +1052,7 @@ async def m2_audit_cmd(event):
     db = _db(event)
     findings = _audit(db)
     score = _health(findings)
-    lines = ["**🔍 PEOPLE AUDIT**", f"Health Score: **{score}/100** · {len(findings)} finding(s)", ""]
+    lines = ["**🔍 PEOPLE AUDIT**", f"Health Score: **{score}/100** · {len(findings)} Finding(s)", ""]
     if not findings:
         lines.append("No Conflicts Or Orphans Found. Every List Looks Consistent.")
     for finding in findings[:25]:

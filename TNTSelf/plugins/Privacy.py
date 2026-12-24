@@ -178,7 +178,7 @@ async def privpreset(event):
     preset = event.data_match.group(1).decode()
     await event.answer("Applying ...")
     done = await _preset(event.user, preset)
-    text = f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** ({len(done)} settings)\n\n" + client.getstrings(STRINGS)["menu"]
+    text = f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** ({len(done)} Settings)\n\n" + client.getstrings(STRINGS)["menu"]
     await event.edit(text=text, buttons=await main_buttons(event))
 
 

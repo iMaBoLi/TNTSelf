@@ -64,7 +64,7 @@ async def send_error_digest():
     if not items:
         return
     total = sum(n for _, _, n in items)
-    lines = [f"TNTSelf Daily Error Report: {total} errors, {len(items)} kinds", ""]
+    lines = [f"TNTSelf Daily Error Report: {total} Errors, {len(items)} Kinds", ""]
     for plugin, error, count in items[:25]:
         lines.append(f"{count}x [{plugin}] {error}")
     if len(items) > 25:

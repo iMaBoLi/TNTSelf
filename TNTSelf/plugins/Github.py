@@ -121,7 +121,7 @@ async def _caption(info, branch, size, count):
         _clean(info.get("description"), 180) or "No Description",
         "",
         f"👤 Owner: `{info['owner']['login']}`",
-        f"🌿 Branch: `{_clean(branch, 60)}` (default: `{_clean(info['default_branch'], 40)}`, Total: {count})",
+        f"🌿 Branch: `{_clean(branch, 60)}` (Default: `{_clean(info['default_branch'], 40)}`, Total: {count})",
         f"⭐ {info['stargazers_count']:,} · 🍴 {info['forks_count']:,} · 👁 {info.get('subscribers_count', 0):,} · 🐛 {info['open_issues_count']:,}",
         f"💻 {language}",
         f"📄 License: {_clean(license_name, 50)}",

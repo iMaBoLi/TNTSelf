@@ -792,7 +792,7 @@ def view_home(app, o, c):
     if active_ovr:
         lines += ["", "**Timers Running**"]
         for key, entry, until in active_ovr[:5]:
-            lines.append(f"⏳ **{_label(key)}** → {entry.get('v')} · {_span(until - now)} left")
+            lines.append(f"⏳ **{_label(key)}** → {entry.get('v')} · {_span(until - now)} Left")
     events = _upcoming_events(app, now, 3)
     if events:
         lines += ["", "**Next Up**"] + [_event_line(t, k, v, kind, now) for t, k, v, kind in events]
@@ -842,7 +842,7 @@ def view_cats(app, o, c):
     rows = []
     for i, (title, members) in enumerate(_areas()):
         on = sum(1 for k in members if snap.get(k, ("OFF", ""))[0] == "ON")
-        lines.append(f"**{title}**: {on}/{len(members)} on")
+        lines.append(f"**{title}**: {on}/{len(members)} On")
         rows.append(_btn(o, c, f"{title} · {on}/{len(members)}", "cat", i))
     rows = _grid(rows)
     rows.append([_btn(o, c, "🛠 Styles (Font, Edit, Actions)", "sty")])
@@ -979,7 +979,7 @@ def view_dial(app, o, c):
     if diffs:
         lines += [f"{'▶ Start' if v == 'ON' else '■ Stop'} {_label(k)}" for k, v in diffs[:16]]
         if len(diffs) > 16:
-            lines.append(f"…and {len(diffs) - 16} more")
+            lines.append(f"…And {len(diffs) - 16} More")
     elif not base_diffs:
         lines.append("The Effective State Already Matches This Composition.")
     rows = []
@@ -1009,7 +1009,7 @@ def view_forecast(app, o, c):
     if active_ovr:
         lines.append("**Countdowns**")
         for key, entry, until in active_ovr[:8]:
-            lines.append(f"⏳ {_label(key)} → {entry.get('v')} · {_span(until - now)} left")
+            lines.append(f"⏳ {_label(key)} → {entry.get('v')} · {_span(until - now)} Left")
         lines.append("")
     if rules:
         lines.append(f"**Daily Windows:** {len(rules)}")
@@ -1017,14 +1017,14 @@ def view_forecast(app, o, c):
             lines.append(f"• {rule.get('start')}–{rule.get('end')} {rule.get('value')} · "
                          f"{_label(rule.get('key'))} ({_days_label(rule.get('days'))})")
         if len(rules) > 8:
-            lines.append(f"…and {len(rules) - 8} more")
+            lines.append(f"…And {len(rules) - 8} More")
         lines.append("")
     if events:
         lines.append("**Upcoming Transitions**")
         for stamp, key, value, kind in events[:24]:
             lines.append(_event_line(stamp, key, value, kind, now))
         if len(events) > 24:
-            lines.append(f"…and {len(events) - 24} more")
+            lines.append(f"…And {len(events) - 24} More")
     else:
         lines.append("No Automatic Transitions In The Next 24 Hours.")
     rows = [[_btn(o, c, "⟳ Refresh", "fcst"), _btn(o, c, "🎚 Dial", "dial")]]
@@ -1069,7 +1069,7 @@ def view_journal(app, o, c):
             if isinstance(change, list) and len(change) >= 3:
                 lines.append(f"      {_name_of(change[0])}: {change[1] or '-'} → {change[2] or '-'}")
         if len(changes) > 4:
-            lines.append(f"      …and {len(changes) - 4} more")
+            lines.append(f"      …And {len(changes) - 4} More")
     rows = [[_btn(o, c, "⟳ Refresh", "jrn")]]
     rows += _foot(o, c)
     return "\n".join(lines)[:3900], rows

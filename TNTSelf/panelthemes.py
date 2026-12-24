@@ -387,7 +387,7 @@ def themes_rows(event, chatid):
     th = theme(event)
     deco = th["pagedeco"]
     rows.append([mp._button(event, f"{deco} Font  ›  {FONTS[font_index(event)][0]} {deco}", f"Font:{chatid}")])
-    rows.append([mp._button(event, f"Tap The Font Button To Cycle Through {len(FONTS) - 1} fonts", "Empty")])
+    rows.append([mp._button(event, f"Tap The Font Button To Cycle Through {len(FONTS) - 1} Fonts", "Empty")])
     return rows
 
 

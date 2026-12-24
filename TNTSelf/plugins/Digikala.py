@@ -208,7 +208,7 @@ def _card(product, index, detail=True):
         if original > selling:
             price_line += f"  <s>{_money(original)}</s>  🔻 {discount}%"
         lines.append(price_line)
-    lines.append(f"⭐ {_stars(rate)}" + (f" ({count:,} reviews)" if count else ""))
+    lines.append(f"⭐ {_stars(rate)}" + (f" ({count:,} Reviews)" if count else ""))
     if seller.get("title") or seller.get("name"):
         lines.append("🏪 " + escape(str(seller.get("title") or seller.get("name"))))
     if detail:
@@ -273,10 +273,10 @@ async def digikalasearch(event):
         if opts["avail"]:
             extras.append("In Stock")
         if opts["min"] or opts["max"]:
-            extras.append(f"{opts['min'] or 0:,} - {opts['max'] or '∞'} Toman" if opts["max"] else f"from {opts['min']:,} Toman")
+            extras.append(f"{opts['min'] or 0:,} - {opts['max'] or '∞'} Toman" if opts["max"] else f"From {opts['min']:,} Toman")
         if extras:
             header += "\n🔧 " + " · ".join(extras)
-        header += f"\n📦 Showing {len(products)}" + (f" of {total:,}" if total else "")
+        header += f"\n📦 Showing {len(products)}" + (f" Of {total:,}" if total else "")
         text = _fit(header, products)
         first_image = next((_image(p) for p in products if _image(p)), "")
         buttons = [[Button.url(f"{i}. {_clean(p.get('title_fa') or p.get('title_en'), 40)}", _url(p))]
@@ -331,7 +331,7 @@ def _detail_text(product, trim=0):
         if original > selling:
             line += f"  <s>{_money(original)}</s>  🔻 {discount}%"
         lines.append(line)
-    lines.append(f"⭐ {_stars(rate)}" + (f" ({count:,} reviews)" if count else ""))
+    lines.append(f"⭐ {_stars(rate)}" + (f" ({count:,} Reviews)" if count else ""))
 
     variants = [v for v in product.get("variants") or [] if isinstance(v, dict)]
     colors = []

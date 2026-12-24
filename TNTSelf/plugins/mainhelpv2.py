@@ -244,7 +244,7 @@ def view_home(app, o):
         "Pick It Below And I Will Show Only What Works On It.",
         f"Or Reply To Any Message With `{client.CMD}Help2`.",
         f"Or Just Ask: `{client.CMD}Help2 Download Music`", "",
-        f"Explored: {'▰' * filled}{'▱' * (10 - filled)}  {done}/{len(items)} commands",
+        f"Explored: {'▰' * filled}{'▱' * (10 - filled)}  {done}/{len(items)} Commands",
     ])
     rows = _grid([_btn(o, label, "kind", key) for key, (label, _w) in KINDS.items() if _for(key)])
     rows.append([_btn(o, "🎲 Surprise Me", "new", style="success"), _btn(o, "🔥 My Favourites", "top")])

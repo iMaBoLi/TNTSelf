@@ -115,7 +115,7 @@ async def unit(event):
         return await event.edit("\n".join(lines)[:4000], parse_mode="")
     result = convert(value, source, target)
     if result is None:
-        return await event.edit(hbold(f"❌ Cannot Convert {source} to {target}. They Are Different Kinds Of Units."), parse_mode="html")
+        return await event.edit(hbold(f"❌ Cannot Convert {source} To {target}. They Are Different Kinds Of Units."), parse_mode="html")
     await event.edit(f"⚖️ {fmt(value)} {label(source_n)} = {fmt(result)} {label(normal(target))}", parse_mode="")
 
 

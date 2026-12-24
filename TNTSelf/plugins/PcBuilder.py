@@ -154,7 +154,7 @@ def problems(build):
     psu, cooler = PSU.get(build.get("psu")), COOLER.get(build.get("cooler"))
     case = CASE.get(build.get("case"))
     if cpu and board and cpu[0] != board[0]:
-        errors.append(f"CPU Socket {cpu[0]} Does Not Fit The {board[0]} board")
+        errors.append(f"CPU Socket {cpu[0]} Does Not Fit The {board[0]} Board")
     if ram and board and ram[0] != board[1]:
         errors.append(f"The Board Needs {board[1]} Memory, Not {ram[0]}")
     if cpu and ram and cpu[0] == "AM4" and ram[0] != "DDR4":

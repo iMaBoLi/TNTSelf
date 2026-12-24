@@ -216,7 +216,7 @@ async def cleanlist(event):
 async def _export(db, name):
     items = _items(db, LISTS[name])
     is_dict = isinstance(db.get_key(LISTS[name]), dict)
-    lines = [f"{name} — {len(items)} items", ""]
+    lines = [f"{name} — {len(items)} Items", ""]
     for n, (key, value) in enumerate(items, 1):
         lines.append(f"{n}. {key} -> {value}" if is_dict else f"{n}. {value}")
     return "\n".join(lines)

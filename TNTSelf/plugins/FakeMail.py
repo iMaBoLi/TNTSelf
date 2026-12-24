@@ -623,7 +623,7 @@ def render_list(box, messages, fresh):
         code = f"  Code: `{item['code']}`" if item["code"] else ""
         lines.append(f"**{number}.** {tag}`{item['from'] or '-'}`\n      {item['subject']}{code}")
     if len(messages) > 15:
-        lines.append(f"... And {len(messages) - 15} more")
+        lines.append(f"... And {len(messages) - 15} More")
     return "\n".join(lines)
 
 
@@ -859,7 +859,7 @@ async def mail_file(event):
         item = await service.read(box, mid)
         number = int(event.pattern_match.group(3))
         if not 1 <= number <= len(item["attachments"]):
-            raise MailError(f"This Message Has {len(item['attachments'])} attachment(s)")
+            raise MailError(f"This Message Has {len(item['attachments'])} Attachment(s)")
         att = item["attachments"][number - 1]
         if not att["ok"]:
             raise MailError("The Service Blocked This Attachment")

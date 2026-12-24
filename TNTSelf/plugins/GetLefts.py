@@ -19,7 +19,7 @@ async def getlefts(event):
             try: user=await event.client.get_entity((log.user.id if getattr(log, "user", None) else getattr(getattr(log, "member", None), "user", None) and log.member.user.id))
             except Exception: continue
             age=client.functions.convert_time((datetime.now(timezone.utc)-log.date.replace(tzinfo=timezone.utc)).total_seconds()) if log.date else "?"
-            rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} ago")
+            rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} Ago")
             if len(rows)>=30: break
         await event.edit(f"🚪 **RECENT LEAVES · {getattr(chat,'title','Chat')}**\n\n"+("\n".join(rows) if rows else "Nothing Recorded Recently."))
     except Exception as exc: await event.edit("**֍ Could Not Fetch The Log:** "+str(exc)[:180])

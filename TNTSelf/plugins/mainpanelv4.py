@@ -185,7 +185,7 @@ def view_scene(app, o, index):
              f"Applying Changes **{len(changes)}** Switch(Es):"]
     lines += [f"{'▶' if v == 'ON' else '■'} {_label(k)} → {v}" for k, v in list(changes.items())[:25]]
     if len(changes) > 25:
-        lines.append(f"…and {len(changes) - 25} more")
+        lines.append(f"…And {len(changes) - 25} More")
     rows = []
     if changes:
         rows.append([_btn(o, f"✓ Apply ({len(changes)})", "apply", index, style="success")])

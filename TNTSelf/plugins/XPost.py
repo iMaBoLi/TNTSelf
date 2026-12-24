@@ -252,9 +252,9 @@ def info_text(post, short=False):
         videos = len(media) - photos
         part = []
         if photos:
-            part.append(f"{photos} photo")
+            part.append(f"{photos} Photo")
         if videos:
-            part.append(f"{videos} video")
+            part.append(f"{videos} Video")
         durations = [m["duration"] for m in media if m.get("duration")]
         extra = f" ( {human_time(durations[0])} )" if durations else ""
         lines.append("**Media:** `" + ", ".join(part) + "`" + extra)

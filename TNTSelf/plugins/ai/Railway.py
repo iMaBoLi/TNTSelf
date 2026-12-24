@@ -800,8 +800,8 @@ async def chats_list(event):
     for chat in chats:
         current = " 🟢" if chat["id"] == db.get_key("RAILWAY_CHAT") else ""
         where = f" · {chat['account']}: {chat['project']}/{chat['env']}" if chat["account"] else ""
-        lines.append(f"{chat['id']}. {chat['title'] or '(empty)'}{where} "
-                     f"· {len(_history(db, chat['id']))} messages{current}")
+        lines.append(f"{chat['id']}. {chat['title'] or '(Empty)'}{where} "
+                     f"· {len(_history(db, chat['id']))} Messages{current}")
     lines.append(f"\nContinue: {client.CMD}RwOpen <Number>")
     await _show(event, "\n".join(lines))
 

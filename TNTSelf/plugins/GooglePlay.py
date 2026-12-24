@@ -20,7 +20,7 @@ async def searchapps(event):
             return await event.edit("**֍ No Apps Found.**")
         lines = [f"📱 **Google Play · {_clean(query)}**", ""]
         for index, item in enumerate(items, 1):
-            lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} installs")
+            lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} Installs")
         await event.edit("\n".join(lines)[:4000])
     except Exception as exc:
         await event.edit("**֍ Search Failed:** " + _clean(exc)[:160])
@@ -34,7 +34,7 @@ async def appinfo(event):
         free = "Free" if data.get("free") else f"{data.get('price', '—')} {data.get('currency', '')}"
         url = data.get("url") or "https://play.google.com/store/apps/details?id=" + appid
         head = (f"📱 **{_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
-                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} reviews\n"
+                f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} Reviews\n"
                 f"⬇️ {data.get('installs', '—')} Installs · 💳 {free}\n"
                 f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")
         tail = f"\n\n[App Page]({url})"

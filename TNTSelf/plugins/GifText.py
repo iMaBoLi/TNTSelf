@@ -130,7 +130,7 @@ async def render(job):
                f"-an -c:v libx264 -preset veryfast -movflags +faststart {shlex.quote(output)}")
         _, err = await client.functions.runcmd(cmd)
         if not os.path.exists(output):
-            raise RuntimeError((err or "ffmpeg failed")[-150:])
+            raise RuntimeError((err or "ffmpeg Failed")[-150:])
         return output, width, height
     finally:
         if os.path.exists(overlay):

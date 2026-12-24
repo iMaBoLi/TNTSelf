@@ -86,7 +86,7 @@ def need_ffmpeg():
 async def ffmpeg(*args, timeout=900):
     code, _, err = await run([need_ffmpeg(), "-y", "-hide_banner", "-loglevel", "error", *args], timeout)
     if code != 0:
-        raise RuntimeError((err or "ffmpeg failed").strip()[-300:])
+        raise RuntimeError((err or "ffmpeg Failed").strip()[-300:])
 
 
 async def probe(path):
@@ -225,7 +225,7 @@ async def transcribe(source, lang, folder, token, progress=None, max_seconds=MAX
                         [need_ffmpeg(), "-hide_banner", "-loglevel", "error", "-ss", f"{start:.3f}", "-t", f"{end - start:.3f}",
                          "-i", full, "-c:a", "flac", "-f", "flac", "pipe:1"], 120, capture_out=True)
                     if code != 0 or not data:
-                        raise RuntimeError((err or "ffmpeg failed").strip()[-200:])
+                        raise RuntimeError((err or "ffmpeg Failed").strip()[-200:])
                     text = await _recognize(session, data, lang)
                     results[index] = {"start": round(start, 2), "end": round(end, 2), "text": text}
                     done += 1

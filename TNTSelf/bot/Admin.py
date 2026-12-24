@@ -309,7 +309,7 @@ async def r_stats(event):
         f"👥 Total Users: `{len(users)}`",
         f"✅ Verified: `{len(verified)}`   ❔ Unverified: `{len(users) - len(verified)}`",
         f"🟡 Active Subscriptions: `{len(now_active)}`",
-        f"🟢 Running Selfs: `{sum(1 for uid, _ in users if _is_running(uid))}` (connected sessions: `{len(client.clients)}`)",
+        f"🟢 Running Selfs: `{sum(1 for uid, _ in users if _is_running(uid))}` (Connected Sessions: `{len(client.clients)}`)",
         f"⚪️ Expired: `{expired}`",
         f"🚫 Banned: `{len(banned_users())}`",
         f"🕒 Total Remaining Time: `{convert_expire(total_minutes)}`",
@@ -318,8 +318,8 @@ async def r_stats(event):
         "**Runtime**",
         f"⏱ Uptime: `{_fmt_dur(time.time() - client.START_TIME)}`",
         f"🐍 Python `{platform.python_version()}` · TNTSelf `{client.__version__}`",
-        f"🗄 DB: `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}` · schema `{client.DB.schema_version()}` · rows `{rows}` · owners `{owners}`",
-        f"🔌 Plugins: `{len(client.PLUGINS)}` user / `{len(client.bot.PLUGINS)}` Bot",
+        f"🗄 DB: `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}` · Schema `{client.DB.schema_version()}` · Rows `{rows}` · Owners `{owners}`",
+        f"🔌 Plugins: `{len(client.PLUGINS)}` User / `{len(client.bot.PLUGINS)}` Bot",
         f"⌨️ Registered Commands: `{len(client.COMMANDS)}`",
     ]
     try:
@@ -327,8 +327,8 @@ async def r_stats(event):
         process = psutil.Process()
         memory = psutil.virtual_memory()
         lines += [
-            f"💾 RAM (Bot): `{_fmt_size(process.memory_info().rss)}` · system `{memory.percent}%`",
-            f"🧠 CPU: `{psutil.cpu_percent(interval=None)}%` · threads `{process.num_threads()}`",
+            f"💾 RAM (Bot): `{_fmt_size(process.memory_info().rss)}` · System `{memory.percent}%`",
+            f"🧠 CPU: `{psutil.cpu_percent(interval=None)}%` · Threads `{process.num_threads()}`",
         ]
     except Exception:
         pass
@@ -513,7 +513,7 @@ async def r_ua(event, uid, action):
         client.DB.set_key(uid, data)
         audit(admin, f"time_{action}", f"{uid}:{minutes}")
         await _notify(uid, f"🕒 Your Subscription Was Updated By An Administrator.\nRemaining: `{convert_expire(data['Expires'])}`")
-        await event.respond(f"**֍ ✅ `{uid}` now has `{convert_expire(data['Expires'])}`.**")
+        await event.respond(f"**֍ ✅ `{uid}` Now Has `{convert_expire(data['Expires'])}`.**")
         return await _user_card(event, uid)
 
     if action == "zero":
@@ -815,7 +815,7 @@ async def r_bg(event, audience=None):
     if minutes is None:
         return
     PENDING[event.sender_id] = {"type": "gift", "ids": ids, "minutes": minutes}
-    await event.respond(f"**֍ 🎁 Add `{convert_expire(minutes)}` to `{len(ids)}` User(s)?**",
+    await event.respond(f"**֍ 🎁 Add `{convert_expire(minutes)}` To `{len(ids)}` User(s)?**",
                         buttons=[[_btn("✅ Confirm", "bggo"), _btn("❌ Cancel", "bccancel")]])
 
 
@@ -968,7 +968,7 @@ async def r_adm(event, action=None, target=None, perm=None):
             buttons.append([Button.inline(f"🔒 {uid} (Env · Full Access)", data="BotEmpty:env")])
         else:
             count = len(get_perms(uid))
-            buttons.append([_btn(f"🔑 {uid} · {count}/{len(ADMIN_PERMS)} access", f"adm:perm:{uid}"),
+            buttons.append([_btn(f"🔑 {uid} · {count}/{len(ADMIN_PERMS)} Access", f"adm:perm:{uid}"),
                             _btn("🗑", f"adm:del:{uid}")])
     buttons.append([_btn("➕ Add Admin", "adm:add")])
     buttons.append(_home_btn())
@@ -1086,8 +1086,8 @@ async def r_db(event, action=None, arg=None):
     text = (
         "🗂 **Database**\n\n"
         f"Engine: `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}`\n"
-        f"Schema: `{client.DB.schema_version()}` · rows `{rows}` · owners `{owners}`\n"
-        f"Backups: `{len(client.DB.list_backups())}` in `{client.DB.backup_dir()}`"
+        f"Schema: `{client.DB.schema_version()}` · Rows `{rows}` · Owners `{owners}`\n"
+        f"Backups: `{len(client.DB.list_backups())}` In `{client.DB.backup_dir()}`"
     )
     await _show(event, text, [
         [_btn("📤 Export (Redacted)", "db:exp"), _btn("🔓 Export FULL", "db:expfull")],
@@ -1146,7 +1146,7 @@ async def r_sys(event, action=None, arg=None):
         summary = REGISTRY.summary()
         failed = [r for r in REGISTRY.records.values() if r.status == "failed"]
         erroring = sorted((r for r in REGISTRY.records.values() if r.runtime_errors), key=lambda r: -r.runtime_errors)[:8]
-        lines = [f"🔌 **Plugins**\n\nTotal `{summary['total']}` · loaded `{summary['loaded']}` · failed `{summary['failed']}` · duplicate cmds `{summary['duplicates']}` · runtime errors `{summary['runtime_errors']}`"]
+        lines = [f"🔌 **Plugins**\n\nTotal `{summary['total']}` · Loaded `{summary['loaded']}` · Failed `{summary['failed']}` · Duplicate Cmds `{summary['duplicates']}` · Runtime Errors `{summary['runtime_errors']}`"]
         for record in failed:
             lines.append(f"\n❌ `{record.name}`: {record.error[:150]}")
         for record in erroring:

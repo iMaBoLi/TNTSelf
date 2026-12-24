@@ -239,10 +239,10 @@ def view_home(app, o, c):
     lines = ["**AUTOMATION CENTRE**", f"`{datetime.now(TZ):%H:%M}`  ·  {len(active)} of {len(keys)} running", ""]
     lines.append("**Running Now**")
     for key in active[:14]:
-        tail = f"  ⏳ {_span(timers[key]['until'] - time.time())} left" if key in timers else ""
+        tail = f"  ⏳ {_span(timers[key]['until'] - time.time())} Left" if key in timers else ""
         lines.append(f"🟢 {_label(key)}{tail}")
     if len(active) > 14:
-        lines.append(f"…and {len(active) - 14} more")
+        lines.append(f"…And {len(active) - 14} More")
     if not active:
         lines.append("Nothing. Your Account Is Quiet.")
     paused = [(k, t) for k, t in timers.items() if not _is_on(app, k)]
@@ -275,7 +275,7 @@ def view_card(app, o, c, index):
         lines += ["", f"⏳ Goes Back To **{timers[key]['back']}** In {_span(timers[key]['until'] - time.time())}"]
     own = [r for r in rules if r["key"] == key]
     if own:
-        lines += ["", "**Daily Windows**"] + [f"• On From {r['on']} to {r['off']}" for r in own]
+        lines += ["", "**Daily Windows**"] + [f"• On From {r['on']} To {r['off']}" for r in own]
     last = next((h for h in _load(app, HISTORY, list) if any(ch[0] == key for ch in h["changes"])), None)
     if last:
         lines += ["", f"Last Change: {datetime.fromtimestamp(last['t'], TZ):%d %b %H:%M} ({last['why']})"]
@@ -333,7 +333,7 @@ def view_scenes(app, o, c):
     rows = []
     for i, (name, changes, own) in enumerate(_scenes(app)):
         count = len(_diff(app, changes))
-        lines.append(f"{'⭐' if own else '🎬'} **{name}**: " + ("Active Now" if not count else f"{count} change(s)"))
+        lines.append(f"{'⭐' if own else '🎬'} **{name}**: " + ("Active Now" if not count else f"{count} Change(s)"))
         rows.append(_btn(o, c, f"{'⭐' if own else '🎬'} {name}", "scene", i))
     lines += ["", f"Name Your Own: `{client.CMD}Panel2 Save Sleep`"]
     rows = _grid(rows) + [[_btn(o, c, "＋ Save Current Setup", "snap", style="success")], _home_row(o, c)]
@@ -348,12 +348,12 @@ def view_scene(app, o, c, index):
         lines.append("Applying It Will:")
         lines += [f"{'▶ Start' if v == 'ON' else '■ Stop'} {_label(k)}" for k, v in diff[:30]]
         if len(diff) > 30:
-            lines.append(f"…and {len(diff) - 30} more")
+            lines.append(f"…And {len(diff) - 30} More")
     else:
         lines.append("Your Setup Already Matches This Scene.")
     rows = []
     if diff:
-        rows.append([_btn(o, c, f"Apply {len(diff)} change(s)", "run", index, style="success")])
+        rows.append([_btn(o, c, f"Apply {len(diff)} Change(s)", "run", index, style="success")])
     if own:
         rows.append([_btn(o, c, "Delete Scene", "drop", index, style="danger")])
     rows.append([_btn(o, c, "‹ Scenes", "scenes")])
@@ -364,9 +364,9 @@ def view_scene(app, o, c, index):
 def view_sched(app, o, c):
     timers, rules = _load(app, TIMERS, dict), _load(app, RULES, list)
     lines = ["**SCHEDULE**", f"Time Zone: {TZ.key}", "", "**Countdowns**"]
-    lines += [f"⏳ {_label(k)} → {t['back']} in {_span(t['until'] - time.time())}" for k, t in timers.items()] or ["None"]
+    lines += [f"⏳ {_label(k)} → {t['back']} In {_span(t['until'] - time.time())}" for k, t in timers.items()] or ["None"]
     lines += ["", "**Daily Windows**"]
-    lines += [f"{i}. {_label(r['key'])}: {r['on']} to {r['off']}" for i, r in enumerate(rules, 1)] or ["None"]
+    lines += [f"{i}. {_label(r['key'])}: {r['on']} To {r['off']}" for i, r in enumerate(rules, 1)] or ["None"]
     lines += ["", f"Custom Window: `{client.CMD}Panel2 Window 01:00-08:30 Anti Spam`"]
     rows = _grid([_btn(o, c, f"✕ Window {i + 1}", "delwin", i, style="danger") for i in range(len(rules))], 3)
     rows.append(_home_row(o, c))
