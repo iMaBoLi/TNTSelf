@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0
+
+- 2026-12-24: Poll creates polls, public polls, multiple choice polls and quizzes
+- 2026-12-24: The manager bot has gift and discount codes, friend invitations with free days and support tickets
+- 2026-12-24: Login Alert lists the active devices and reports new logins to the realm
+- 2026-12-24: Post Queue publishes channel posts one by one with a chosen time between them
+- 2026-12-24: The main panel has switches for Login Alert and Post Queue
+
 ## 3.2.0
 
 - 2026-12-24: Tag All mentions group members or admins in batches, with stop, count and sleep settings

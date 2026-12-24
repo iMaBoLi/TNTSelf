@@ -4,7 +4,7 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-3.2.0-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-4.0.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -60,7 +60,7 @@
 
 <div align="center">
 
-| 264 | 1077 | 22 | 17 |
+| 267 | 1091 | 22 | 17 |
 |:---:|:---:|:---:|:---:|
 | plugins | commands | AI services | panel themes |
 
@@ -324,10 +324,10 @@ Every chat service shares one history: start with one, continue with another. Se
 
 ## Command reference
 
-All **1077 commands** from **264 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
+All **1091 commands** from **267 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
 
 <details>
-<summary><b>Settings and system</b> &nbsp;<sub>15 plugins / 53 commands</sub><br>Help, panel, realm, backups and saved content</summary>
+<summary><b>Settings and system</b> &nbsp;<sub>16 plugins / 55 commands</sub><br>Help, panel, realm, backups and saved content</summary>
 <br>
 
 | Plugin | What it does | Commands |
@@ -341,6 +341,7 @@ All **1077 commands** from **264 plugins**. Open a section to browse it. `<Value
 | **Ping** | Check Ping And Uptime | `.Ping` |
 | **Usage** | Administrator-only Diagnostics For Server Resources, Logs, Files, Network Speed And Trusted Maintenance Commands | `.Usage` `.Logs` `.File <Path>` `.Run <Code>` `.Ls <Path>` `.STest` `.Cat <Path>` `.Sh <Command>` |
 | **Privacy** | Manage Every Telegram Privacy Setting From One Panel, With Presets, Backup / Restore And A Text Status | `.Privacy` `.PrivacyStatus` `.PrivSet <Setting> <Everybody\|Contacts\|Nobody>` `.PrivPreset <Max\|Open>` |
+| **Login Alert** | See Active Devices And Get Alert Of New Logins | `.Sessions` `.LoginAlert <On-Off>` |
 | **Realm** | Setting Your Realm Chat | `.SetRealm` |
 | **BackUp** | Setting Your BackUp Channel | `.SetBackUp` |
 | **Lists** | Browse, Search, Edit And Export Every List You Saved (With Pages, Per-item Delete And Counts) | `.Lists` `.ListSearch <Text>` `.ListExport <Name>` `.ListCount` |
@@ -373,7 +374,7 @@ All **1077 commands** from **264 plugins**. Open a section to browse it. `<Value
 </details>
 
 <details>
-<summary><b>Groups and channels</b> &nbsp;<sub>23 plugins / 80 commands</sub><br>Moderation, guard, welcome, mirroring and statistics</summary>
+<summary><b>Groups and channels</b> &nbsp;<sub>25 plugins / 92 commands</sub><br>Moderation, guard, welcome, mirroring and statistics</summary>
 <br>
 
 | Plugin | What it does | Commands |
@@ -401,6 +402,8 @@ All **1077 commands** from **264 plugins**. Open a section to browse it. `<Value
 | **Mirror** | Setting Mirror Channels Posts | `.MirrorAdd <Source> [Target]` `.MirrorList` `.MirrorDel <Number-All>` `.MirrorOn <Number>` `.MirrorOff <Number>` `.MirrorInclude <Number> <A\|B-Clear>` `.MirrorExclude <Number> <A\|B-Clear>` `.MirrorTranslate <Number> <Lang-Off>` `.MirrorMode <Number> <Copy-Forward>` `.MirrorMedia <Number> <All-Text-Media>` `.MirrorReplace <Number> <Old => New-Clear>` `.MirrorNoLinks <Number> <On-Off>` `.MirrorFooter <Number> <Text-Off>` `.MirrorLast <Number> <Count>` |
 | **Tag All** | Tag The Members Of Groups | `.TagAll <Text>` `.TagAdmins <Text>` `.TagStop` `.SetTagCount <Count>` `.SetTagSleep <Time>` |
 | **Clean Deleted** | Clean Deleted Accounts From Groups | `.CleanDeleted` |
+| **Poll** | Create Polls And Quizzes | `.Poll <Question> \| <Option> \| <Option>` `.PublicPoll` `.MultiPoll` `.Quiz <Number> <Question> \| <Option> \| <Option>` |
+| **Post Queue** | Publish Channel Posts From A Queue | `.SetQueueChat <Target>` `.QueueAdd` `.QueueList` `.DelQueue <Number>` `.CleanQueueList` `.QueueNow` `.Queue <On-Off>` `.SetQueueSleep <Time>` |
 
 </details>
 
@@ -746,6 +749,7 @@ Use these inside your saved messages (welcome, secretary, auto message, names an
 | `/setting` | Personal settings and time zone |
 | `/commands` | Command center |
 | `/id` | Show your Telegram ID |
+| `/redeem <code>` | Use a gift or discount code |
 
 </td>
 <td valign="top">
@@ -759,6 +763,12 @@ Use these inside your saved messages (welcome, secretary, auto message, names an
 </td>
 </tr>
 </table>
+
+**Shop and support buttons**
+
+- **Redeem Code:** gift codes add subscription time, discount codes are saved for the next purchase. Admins create them in **Codes**.
+- **Invite Friends:** when an invited friend gets paid time, the inviter gets free days (3 by default). Set it in **Referrals**.
+- **Support Ticket:** users write inside the bot, admins reply or close from the message or from **Tickets**.
 
 > [!CAUTION]
 > The **Usage** plugin gives admins `.Run` and `.Sh`, which execute Python and shell commands on your server. Keep `ADMINS` limited to people you fully trust.
