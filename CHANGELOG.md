@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.0
+
+- 2026-12-24: The main panel has new pages with every plugin setting, list sizes and Channel Mirror switches
+- 2026-12-24: Snapshot, restore, reset, view and export of the panel cover the new settings, and export is sent to Saved Messages
+- 2026-12-24: Repeat All and Reaction All switches in the panel now work
+- 2026-12-24: Removed realm topics
+- 2026-12-24: Removed the extra Help, Panel and Manage versions
+
 ## 2.2.0
 
 - 2026-12-24: In a topic group realm, Anti Delete, Auto Voice, Secretary and alerts each get their own topic

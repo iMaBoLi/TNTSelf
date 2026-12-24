@@ -344,7 +344,7 @@ def home_buttons(event, chatid):
         label = th["home"].format(i=icon(th, page), n=_case(name, th["case"])).strip()
         return mp._button(event, label, f"Page:{chatid}:{page}")
 
-    buttons = [page_button(page) for page in range(1, 10)]
+    buttons = [page_button(page) for page in mp.PAGE_ORDER if page != 10]
     rows += [buttons[i:i + th["hcols"]] for i in range(0, len(buttons), th["hcols"])]
     rows.append(_rule(event))
     deco = th["pagedeco"]
@@ -355,13 +355,14 @@ def home_buttons(event, chatid):
 def nav(event, chatid, page):
     mp = _mp()
     th = theme(event)
-    total = mp.PAGES_COUNT
-    prev_page = page - 1 if page > 1 else total
-    next_page = page + 1 if page < total else 1
+    order = mp.PAGE_ORDER
+    total = len(order)
+    index = order.index(page) if page in order else 0
+    prev_page, next_page = order[index - 1], order[(index + 1) % total]
     return [divider(event),
             [mp._button(event, th["prev"], f"Page:{chatid}:{prev_page}"),
              mp._button(event, th["next"], f"Page:{chatid}:{next_page}")],
-            [mp._button(event, th["pageind"].format(f"{page}/{total}"), "Empty"),
+            [mp._button(event, th["pageind"].format(f"{index + 1}/{total}"), "Empty"),
              mp._button(event, th["homebtn"], f"Page:{chatid}:0")]]
 
 

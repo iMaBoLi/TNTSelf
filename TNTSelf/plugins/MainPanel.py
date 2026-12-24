@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import os
 import time
 from datetime import datetime
 from TNTSelf.compat import Button
 from TNTSelf import client
+from TNTSelf import panelsettings
 
 STRINGS = {
     "home_title": "TNT Self · Control Center",
@@ -71,8 +73,8 @@ STRINGS = {
     "mode_MUTEPV_MODE": "Mute Private",
     "mode_LOVKPV_MODE": "Lock Private",
     "mode_ANTI_SPAM": "Anti Spam",
-    "mode_REPEAT_ALL": "Repeat",
-    "mode_REACTION_ALL": "Reaction",
+    "mode_REPEAT_MODE": "Repeat",
+    "mode_REACTION_MODE": "Reaction",
     "mode_POKER_ALL": "Poker",
     "mode_ANTIFORWARD_MODE": "Anti Forward",
     "mode_ANTIEDIT_MODE": "Anti Edit",
@@ -89,7 +91,6 @@ STRINGS = {
     "mode_AUTOTR_MODE": "Auto Translate",
     "mode_COMMENT_MODE": "Comment",
     "mode_LOVE_MODE": "Love",
-    "mode_ALARM_MODE": "Alarm",
     "mode_WELCOME_MODE": "Welcome",
     "mode_GOODBY_MODE": "Goodbye",
     "mode_AUTOJOIN_MODE": "Auto Join",
@@ -194,7 +195,10 @@ __INFO__ = {
 }
 client.HELP.update({__NAME__: __INFO__})
 
-PAGES_COUNT = 10
+PAGES_COUNT = 23  # highest page id
+PAGE_ORDER = (1, 2, 3, 4, 5, 6, 7, *panelsettings.PAGE_IDS, 8, 9, 10)
+for _page, (_title, _about) in panelsettings.PAGE_INFO.items():
+    STRINGS[f"page_{_page}_name"], STRINGS[f"page_{_page}_desc"] = _title, _about
 
 PAGE_META = {
     1: "◆", 2: "◆", 3: "◆", 4: "◆", 5: "◆", 6: "◆", 7: "◆", 8: "◆", 9: "◆",
@@ -204,11 +208,11 @@ BASE_BOOL_DEFAULTS = {
     "SELFALL": "ON", "ONLINE_MODE": "OFF", "QUICK_MODE": "ON", "NAME_MODE": "OFF", "BIO_MODE": "OFF", "RANDPROF_MODE": "OFF",
     "SIMILAR_MODE": "OFF", "AUTO_MODE": "OFF", "SIGN_MODE": "OFF", "EMOJI_MODE": "OFF", "MEDIAPV_MODE": "OFF",
     "TIMER_MODE": "OFF", "MUTEPV_MODE": "OFF", "LOVKPV_MODE": "OFF", "ANTI_SPAM": "ON",
-    "REPEAT_ALL": "OFF", "REACTION_ALL": "OFF", "POKER_ALL": "OFF",
+    "REPEAT_MODE": "OFF", "REACTION_MODE": "OFF", "POKER_ALL": "OFF",
     "ANTIFORWARD_MODE": "OFF", "ANTIEDIT_MODE": "OFF", "AUTODELETE_MODE": "OFF", "AUTOEDIT_MODE": "OFF",
     "SMEDIT_MODE": "OFF", "DELENEMY_MSGS": "OFF", "READALL_MODE": "OFF", "READMENTION_MODE": "OFF",
     "READPV_MODE": "OFF", "READGP_MODE": "OFF", "READCH_MODE": "OFF",
-    "RMUSIC_MODE": "OFF", "AUTOTR_MODE": "OFF", "COMMENT_MODE": "OFF", "LOVE_MODE": "OFF", "ALARM_MODE": "OFF",
+    "RMUSIC_MODE": "OFF", "AUTOTR_MODE": "OFF", "COMMENT_MODE": "OFF", "LOVE_MODE": "OFF",
     "WELCOME_MODE": "OFF", "GOODBY_MODE": "OFF", "AUTOJOIN_MODE": "OFF", "AUTOLEAVE_MODE": "OFF",
     "CHSIGN_MODE": "OFF", "ANTISPAMPV_MODE": "OFF", "ANTISPAMPVWARN_MODE": "OFF",
     "COPYACTION_MODE": "OFF", "ACTION_MODE": "OFF",
@@ -221,8 +225,8 @@ CATEGORY_KEYS = {
     "profile": ("", ["NAME_MODE", "BIO_MODE", "RANDPROF_MODE", "SIMILAR_MODE", "SIGN_MODE", "EMOJI_MODE"]),
     "activity": ("", ["ONLINE_MODE", "QUICK_MODE", "AUTO_MODE", "TIMER_MODE", "MEDIAPV_MODE", "MUTEPV_MODE", "LOVKPV_MODE"]),
     "security": ("", ["ANTI_SPAM", "ANTIFORWARD_MODE", "ANTIEDIT_MODE", "DELENEMY_MSGS", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]),
-    "automation": ("", ["REPEAT_ALL", "REACTION_ALL", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
-    "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
+    "automation": ("", ["REPEAT_MODE", "REACTION_MODE", "POKER_ALL", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]),
+    "extra": ("", ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE"]),
 }
 PANEL_DECO, PANEL_LINE = "·", "─────────────────────"
 ICON_ON, ICON_OFF = "✔", "✖"
@@ -236,11 +240,11 @@ MODE_ICONS = {
 
 
 PRESETS = {
-    "focus": {"SELFALL": "ON", "ANTI_SPAM": "ON", "READMENTION_MODE": "ON", "ONLINE_MODE": "OFF", "WELCOME_MODE": "OFF", "REPEAT_ALL": "OFF",
-              "REACTION_ALL": "OFF", "POKER_ALL": "OFF", "RMUSIC_MODE": "OFF", "ALARM_MODE": "OFF", "QUICK_MODE": "ON"},
+    "focus": {"SELFALL": "ON", "ANTI_SPAM": "ON", "READMENTION_MODE": "ON", "ONLINE_MODE": "OFF", "WELCOME_MODE": "OFF", "REPEAT_MODE": "OFF",
+              "REACTION_MODE": "OFF", "POKER_ALL": "OFF", "RMUSIC_MODE": "OFF", "QUICK_MODE": "ON"},
     "privacy": {"SELFALL": "ON", "ANTI_SPAM": "ON", "ANTIFORWARD_MODE": "ON", "ANTIEDIT_MODE": "ON", "ANTISPAMPV_MODE": "ON",
                 "ANTISPAMPVWARN_MODE": "ON", "DELENEMY_MSGS": "ON", "MUTEPV_MODE": "ON", "ONLINE_MODE": "OFF", "READALL_MODE": "OFF"},
-    "social": {"SELFALL": "ON", "QUICK_MODE": "ON", "REACTION_ALL": "ON", "WELCOME_MODE": "ON", "GOODBY_MODE": "ON", "LOVE_MODE": "ON",
+    "social": {"SELFALL": "ON", "QUICK_MODE": "ON", "REACTION_MODE": "ON", "WELCOME_MODE": "ON", "GOODBY_MODE": "ON", "LOVE_MODE": "ON",
                "RMUSIC_MODE": "ON", "ONLINE_MODE": "ON", "ANTI_SPAM": "ON"},
     "minimal": {key: ("ON" if key in ("SELFALL", "QUICK_MODE", "ANTI_SPAM") else "OFF") for key in BASE_BOOL_DEFAULTS},
 }
@@ -261,8 +265,8 @@ MODE_INFO = {
     "MUTEPV_MODE": "Private Chats From Selected Users Stay Silent.",
     "LOVKPV_MODE": "Private Chats Are Locked To The Allowed Users.",
     "ANTI_SPAM": "Flooding In Your Chats Is Detected And Stopped.",
-    "REPEAT_ALL": "Your Messages Are Repeated Back In Chosen Chats.",
-    "REACTION_ALL": "Reactions Are Added To Incoming Messages.",
+    "REPEAT_MODE": "Your Messages Are Repeated Back In Chosen Chats.",
+    "REACTION_MODE": "Reactions Are Added To Incoming Messages.",
     "POKER_ALL": "Poker Replies Are Sent In Chosen Chats.",
     "ANTIFORWARD_MODE": "Forwarded Messages Are Blocked Or Reported.",
     "ANTIEDIT_MODE": "Edited Messages Are Recorded And Shown To You.",
@@ -279,7 +283,6 @@ MODE_INFO = {
     "AUTOTR_MODE": "Your Messages Are Translated Automatically.",
     "COMMENT_MODE": "A Comment Is Posted Under New Channel Posts.",
     "LOVE_MODE": "Love Messages Are Sent On Schedule.",
-    "ALARM_MODE": "Alarms Ring At The Times You Set.",
     "WELCOME_MODE": "New Members Get A Welcome Message.",
     "GOODBY_MODE": "Members Who Leave Get A Goodbye Message.",
     "AUTOJOIN_MODE": "You Join Links You Receive Automatically.",
@@ -319,7 +322,9 @@ def _snapshot(event):
     db = _db(event)
     data = {key: db.get_key(key) for key in list(_defaults(event)) + list(LIST_DEFAULTS)
             + ["TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"]}
-    return {k: v for k, v in data.items() if v is not None}
+    data = {k: v for k, v in data.items() if v is not None}
+    data["CFG"] = panelsettings.dump(event)
+    return data
 
 def _restore(event, data):
     db = _db(event)
@@ -331,6 +336,7 @@ def _restore(event, data):
             db.set_key(key, defaults[key])
         else:
             db.set_key(key, None)
+    panelsettings.restore(event, data.get("CFG"))
 
 def _name(event, key):
     return _tx("mode_" + key)
@@ -507,8 +513,8 @@ def _build_page(event, chatid, page):
         rows.append([_mode_button(event, "ANTI_SPAM", default="ON")])
     elif page == 2:
         rows += _section(event, "automation")
-        for key in ("REPEAT", "REACTION", "POKER"):
-            rows.append([_chat_button(event, key + "_CHATS", chatid, []), _mode_button(event, key + "_ALL")])
+        for key, switch in (("REPEAT", "REPEAT_MODE"), ("REACTION", "REACTION_MODE"), ("POKER", "POKER_ALL")):
+            rows.append([_chat_button(event, key + "_CHATS", chatid, []), _mode_button(event, switch)])
         rows += _section(event, "message_handling")
         keys = ["ANTIFORWARD_MODE", "ANTIEDIT_MODE", "AUTODELETE_MODE", "AUTOEDIT_MODE", "SMEDIT_MODE", "DELENEMY_MSGS", "READALL_MODE", "READMENTION_MODE", "READPV_MODE", "READGP_MODE", "READCH_MODE"]
         controls = [_mode_button(event, key) for key in keys]
@@ -516,7 +522,7 @@ def _build_page(event, chatid, page):
         rows += _chunks(controls, 2)
     elif page == 3:
         rows += _section(event, "extra")
-        keys = ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "ALARM_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]
+        keys = ["RMUSIC_MODE", "AUTOTR_MODE", "COMMENT_MODE", "LOVE_MODE", "WELCOME_MODE", "GOODBY_MODE", "AUTOJOIN_MODE", "AUTOLEAVE_MODE", "CHSIGN_MODE", "ANTISPAMPV_MODE", "ANTISPAMPVWARN_MODE"]
         rows += _chunks([_mode_button(event, key) for key in keys], 2)
         rows += _section(event, "antispam_type")
         rows.append([_mode_button(event, "ANTISPAMPV_TYPE", "Mode", "Mute", "Mute", _tx("mute")),
@@ -556,6 +562,8 @@ def _build_page(event, chatid, page):
     elif page == 10:
         rows += _section(event, "themes")
         rows += _th().themes_rows(event, chatid)
+    elif page in panelsettings.PAGE_IDS:
+        rows += panelsettings.rows(event, int(chatid), page)
     elif page == 9:
         rows += _section(event, "presets")
         rows += _chunks([_button(event, _tx("preset_" + name), f"Preset:{name}:{chatid}:9") for name in PRESETS], 2)
@@ -584,7 +592,7 @@ def _label_style(event, label, data):
         return "default"
     if "Close" in data:
         return "danger"
-    if ":Set:" in data or ":Chat:" in data:
+    if ":Set:" in data or ":Chat:" in data or ":Tog:" in data:
         try:
             th = _th().theme(event)
             on, off = th["on"], th["off"]
@@ -743,42 +751,49 @@ async def bulkaction(event):
     notice = f"{_tx('enabled_all' if state == 'ON' else 'disabled_all')} {label}"
     await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, panel_page), buttons=_buttons(event, panel_chatid, panel_page))
 
-@client.Callback(data=r"^TP:(\d+):ViewConfig:(-?\d+):(\d+)$")
-async def viewconfig(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
+def _config_lines(event, chatid):
     db = _db(event)
-    lines = [_tx("config_title"), ""]
+    lines = []
     for key, default in _defaults(event).items():
         value = db.get_key(key)
         lines.append(f"• {key}: {value if value is not None else default}")
-        lines.append(f"• {key}: {value if value is not None else default}")
+    for key in LIST_DEFAULTS:
+        lines.append(f"• {key}: {db.get_key(key) or []}")
     for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
         value = db.get_key(key)
         if value is not None:
             lines.append(f"• {key}: {value}")
-    buttons = [[_button(event, _tx("back"), f"Page:{chatid}:{page}")]]
-    await event.edit(text=_fx(event, "\n".join(lines)[:3900]), buttons=_inline_only(buttons, event))
+    return lines + panelsettings.summary(event, chatid)
 
+
+@client.Callback(data=r"^TP:(\d+):ViewConfig:(-?\d+):(\d+)(?::(\d+))?$")
+async def viewconfig(event):
+    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
+    lines = _config_lines(event, chatid)
+    parts = [lines[i:i + 40] for i in range(0, len(lines), 40)]
+    part = int(event.data_match.group(4) or 0) % len(parts)
+    buttons = []
+    if len(parts) > 1:
+        buttons.append([_button(event, f"{_tx('next')} {part + 1}/{len(parts)}",
+                                f"ViewConfig:{chatid}:{page}:{(part + 1) % len(parts)}")])
+    buttons.append([_button(event, _tx("back"), f"Page:{chatid}:{page}")])
+    text = "\n".join([_tx("config_title"), "", *parts[part]])
+    await event.edit(text=_fx(event, text[:3900]), buttons=_inline_only(buttons, event))
 
 
 @client.Callback(data=r"^TP:(\d+):ExportConfig:(-?\d+):(\d+)$")
 async def export_config(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    db = _db(event)
-    lines = [_tx("config_title"), ""]
-    for key, default in _defaults(event).items():
-        value = db.get_key(key)
-        lines.append(f"{key} = {value if value is not None else default}")
-        lines.append(f"{key} = {value if value is not None else default}")
-    for key in LIST_DEFAULTS:
-        value = db.get_key(key)
-        lines.append(f"{key} = {value if value is not None else []}")
-    for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE", "PANEL_LOOK", "PANEL_FONT"):
-        value = db.get_key(key)
-        if value is not None:
-            lines.append(f"{key} = {value}")
-    await event.edit(text=themed("CONFIG EXPORT\n\n" + "\n".join(lines)[:3700]),
-                     buttons=_inline_only([[_button(event, _tx("back"), f"Page:{chatid}:{page}")]], event))
+    chatid = int(event.data_match.group(2))
+    account = _account(event)
+    os.makedirs(account.PATH, exist_ok=True)
+    path = os.path.join(account.PATH, "PanelConfig.txt")
+    with open(path, "w", encoding="utf-8") as file:
+        file.write("\n".join([_tx("config_title"), "", *_config_lines(event, chatid)]))
+    try:
+        await account.send_document("me", path, caption=themed("**֍ Configuration Export**"))
+    finally:
+        os.remove(path)
+    await event.answer("The Configuration Was Sent To Saved Messages.", alert=True)
 
 @client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
 async def resetask(event):
@@ -797,6 +812,7 @@ async def resetconfirm(event):
         db.set_key(key, list(default))
     for key in ("TIME_FONT", "EDIT_MODE", "ACTION_TYPE", "ANTISPAMPV_TYPE"):
         db.set_key(key, None)
+    panelsettings.reset(event)
     await event.edit(text=_fx(event, _tx("reset_done")) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):ClosePanel$")
