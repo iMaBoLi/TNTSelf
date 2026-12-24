@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.1
+
+- 2026-12-24: The font page of the panel has Previous and Next buttons and no longer shows the font count
+- 2026-12-24: The page counter at the bottom of the panel has a new look in every theme
+
 ## 3.5.0
 
 - 2026-12-24: New users can take a free trial from the main menu or the store, and admins set its length in Store & Sales
