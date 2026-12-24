@@ -4,7 +4,7 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-4.0.0-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-5.0.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -60,7 +60,7 @@
 
 <div align="center">
 
-| 267 | 1091 | 22 | 17 |
+| 268 | 1094 | 22 | 17 |
 |:---:|:---:|:---:|:---:|
 | plugins | commands | AI services | panel themes |
 
@@ -324,7 +324,7 @@ Every chat service shares one history: start with one, continue with another. Se
 
 ## Command reference
 
-All **1091 commands** from **267 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
+All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
 
 <details>
 <summary><b>Settings and system</b> &nbsp;<sub>16 plugins / 55 commands</sub><br>Help, panel, realm, backups and saved content</summary>
@@ -592,12 +592,13 @@ All **1091 commands** from **267 plugins**. Open a section to browse it. `<Value
 </details>
 
 <details>
-<summary><b>Media studio</b> &nbsp;<sub>24 plugins / 69 commands</sub><br>Photo, video and audio editing</summary>
+<summary><b>Media studio</b> &nbsp;<sub>25 plugins / 72 commands</sub><br>Photo, video and audio editing</summary>
 <br>
 
 | Plugin | What it does | Commands |
 |---|---|---|
-| **Quote Sticker** | Make A Stylish Quote Sticker From A Message ( All Languages And Emojis ) | `.Q` `.Q <theme>` `.Q <theme> <count>` `.QTheme <theme>` `.QList` |
+| **Quote Sticker** | Make A Stylish Quote Sticker From A Message ( All Languages And Emojis ) | `.Q` `.Q <theme>` `.Q <theme> <count>` `.Q png` `.QTheme <theme>` `.QList` |
+| **Export Chat** | Save Messages As A Themed, Searchable HTML Page ( 12 Themes, All Languages And Emojis ), Or As TXT / JSON | `.ExportChat [Count] [Theme] [html-txt-json] [media]` `.SetExportTheme <Theme>` `.ExportThemes` |
 | **Convert Video** | Convert Video And Gif Formats | `.ToVideo` `.ToVNote` `.ToGif` `.ToMP3` `.ToVoice` `.ToMute` |
 | **Gif Text** | Add Text On Telegram Gifs With Glass Buttons For Size, Position And Color | `.GifText <Text>` |
 | **Convert Photo** | Convert Your Photo Formats | `.ToPhoto` `.ToSticker` `.ToJPG` `.ToPNG` `.ToWebP` `.ToPDF` `.ToICO` |
@@ -766,6 +767,8 @@ Use these inside your saved messages (welcome, secretary, auto message, names an
 
 **Shop and support buttons**
 
+- **Store:** set your card and plans in **Store & Sales**. Users buy or renew with a card transfer receipt (you approve it) or their wallet, for themselves or as a gift code. Saved discount codes apply to the price.
+- **Sales reports:** money received, plans sold and top buyers per day, week, month or year, a CSV export and a daily report.
 - **Redeem Code:** gift codes add subscription time, discount codes are saved for the next purchase. Admins create them in **Codes**.
 - **Invite Friends:** when an invited friend gets paid time, the inviter gets free days (3 by default). Set it in **Referrals**.
 - **Support Ticket:** users write inside the bot, admins reply or close from the message or from **Tickets**.

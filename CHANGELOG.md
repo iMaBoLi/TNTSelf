@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.0
+
+- 2026-12-24: The manager bot has a subscription store with plans, card transfer and wallet payments, gift purchases and automatic discounts
+- 2026-12-24: Admins review payments, change wallets and get sales reports, a CSV export and a daily report
+- 2026-12-24: Expiry reminders have a Renew button
+- 2026-12-24: Export Chat saves messages as a themed HTML page, TXT or JSON
+- 2026-12-24: Quote Sticker draws formatting and every message kind, has new themes and PNG output
+
 ## 4.0.0
 
 - 2026-12-24: Poll creates polls, public polls, multiple choice polls and quizzes
