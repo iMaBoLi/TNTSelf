@@ -57,16 +57,6 @@ def G(label, name):
     return _item("guard", label, "GUARD_CHATS", name=name)
 
 
-def S(label, key, command, field=None, clear=True):
-    """A text, key or template: shows whether it is set and which command sets it."""
-    return _item("status", label, key, path=_path(field), command=command, clear=clear)
-
-
-def N(label, key, command, field=None):
-    """A list: shows how many items it has."""
-    return _item("count", label, key, path=_path(field), command=command)
-
-
 def _seconds(values):
     names = {0: "Off"}
     out = []
@@ -130,8 +120,7 @@ PAGE_INFO = {
     18: ("Time & Profile", "Name And Bio Rotators, Time Zone And Random Profile"),
     19: ("Reminders", "Prayer Times And Birthdays"),
     20: ("Chat Options", "Echo, Reactions, Similar Commands And Edit Modes"),
-    21: ("Accounts & Keys", "What Is Set And Which Command Sets It"),
-    22: ("Lists", "Size Of Every List And The Command That Fills It"),
+    21: ("Account", "Realm Chat And Telegram Privacy"),
     23: ("Channel Mirror", "Switches Of Every Mirror Route"),
 }
 PAGE_IDS = tuple(PAGE_INFO)
@@ -151,7 +140,7 @@ def _mirror_sections(routes):
             C("Translate", "MIRROR", [(None, "Off")] + LANGS, None, "translate"),
         ]
         sections.append((title, [{**item, "route": index} for item in items]))
-    return sections or [("Mirror", [N("Mirrors", "MIRROR", "MirrorAdd <Source>")])]
+    return sections
 
 
 def pages(routes=()):
@@ -160,10 +149,7 @@ def pages(routes=()):
         11: [
             ("Monshi", [
                 T("Pv Monshi", "MONSHIPV_MODE"), T("Offline Monshi", "OFFLINEMONSHI_MODE"),
-                S("Monshi Message", "MONSHIPV_MESSAGE", "SetMonshiPv (Reply)"),
-                S("Offline Message", "OFFLINEMONSHI_MESSAGE", "SetOfflineMonshi (Reply)"),
                 C("Auto Answer Sleep", "AUTO_SLEEP", _seconds((60, 300, 600, 1800, 3600, 21600)), 600),
-                S("Auto Message", "AUTO_MESSAGE", "SetAuto (Reply)"),
             ]),
             ("Secretary", [
                 B("Secretary", "SECRETARY", "on"),
@@ -173,8 +159,6 @@ def pages(routes=()):
                 C("Hourly Limit", "SECRETARY", [1, 3, 5, 10, 20, 50], 5, "limit"),
                 B("Robot Sign", "SECRETARY", "mark", True), B("Report", "SECRETARY", "report", True),
                 L("This Chat", "SECRETARY", "ignored"),
-                S("Style", "SECRETARY", "SecretaryStyle <Text>", "style"),
-                S("Information", "SECRETARY", "SecretaryInfo <Text>", "info"),
             ]),
         ],
         12: [
@@ -189,8 +173,6 @@ def pages(routes=()):
                 C("Enemy Sleep", "ENEMY_SLEEP", _seconds((0, 2, 5, 10, 30, 60)), 0),
                 C("Auto Delete After", "AUTODELETE_SLEEP", _seconds((30, 60, 300, 600, 3600, 21600)), 600),
                 T("Spector Pause", "SPECTOR_PAUSE"),
-                S("Spam Message", "ANTISPAM_MEDIA", "SetAntiSpam (Reply)"),
-                S("Warn Message", "ANTISPAMWARN_MEDIA", "SetAntiSpamWarn (Reply)"),
             ]),
         ],
         13: [
@@ -238,7 +220,6 @@ def pages(routes=()):
                 C("Rate", "TTS_DEFAULTS", [-50, -25, 0, 25, 50, 100], 0, "rate"),
                 C("Pitch", "TTS_DEFAULTS", [-50, -25, 0, 25, 50], 0, "pitch"),
                 C("Volume", "TTS_DEFAULTS", [-50, -25, 0, 25, 50], 0, "volume"),
-                S("Voice Name", "TTS_DEFAULTS", "TTSSet voice <Name>", "voice", clear=True),
             ]),
             ("Auto Translate", [
                 C("Language", "AUTOTR_LANG", LANGS, "fa"),
@@ -252,7 +233,6 @@ def pages(routes=()):
                 C("Context", "SUGGEST", [0, 4, 8, 15, 30], 8, "context"),
                 C("Language", "SUGGEST", [("Auto", "Auto"), ("Fa", "Persian"), ("En", "English")], "Auto", "lang"),
                 B("Emoji", "SUGGEST", "emoji", True),
-                S("Style", "SUGGEST", "SuggestStyle <Text>", "style"),
             ]),
             ("Assistant", [C("AI Service", "AI_ASSIST", _ai_services(), None)]),
         ],
@@ -274,11 +254,6 @@ def pages(routes=()):
                                              (["darkred", "white"], "Red / White")], None),
                 C("Logo Opacity", "LOGO_OPACITY", [(n, f"{n}%") for n in (25, 50, 75, 100)], 100),
                 C("Logo Margin", "LOGO_MARGIN", [0, 10, 20, 40, 80, 150], 20),
-            ]),
-            ("Files", [
-                S("Logo", "LOGO_FILE", "SetLogo (Reply)", clear=False),
-                S("File Cover", "FILE_COVER", "SetCover (Reply)", clear=False),
-                S("RmBg Background", "RMBG_BACK", "SetRmBgBack (Reply)"),
             ]),
         ],
         17: [
@@ -317,20 +292,16 @@ def pages(routes=()):
                 C("Early", "AZAN_BEFORE", [(n, f"{n}m") for n in (0, 5, 10, 15, 30)], 0),
                 *[_item("pick", name, "AZAN_PICK", name=name)
                   for name in ("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")],
-                S("City", "AZAN_CITY", "AzanSet <City>", clear=False),
             ]),
             ("Birthdays", [
                 C("Send Time", "BIRTHDAY_TIME", ["00:00", "08:00", "09:00", "12:00", "18:00", "21:00"], "09:00"),
                 C("Remind Before", "BIRTHDAY_BEFORE", [(n, f"{n} Days") for n in (0, 1, 2, 3, 7)], 1),
-                S("Greeting", "BIRTHDAY_MSG", "BirthdayMsg <Text>"),
-                N("Birthdays", "BIRTHDAYS", "AddBirthday <Date> <Name>"),
             ]),
         ],
         20: [
             ("Echo", [
                 T("Echo", "ECHO_MODE", "ON"),
                 C("Echo Sleep", "ECHO_SLEEP", _seconds((0, 2, 5, 15, 60)), 0),
-                N("Echo Users", "ECHO_USERS", "AddEcho (Reply)"),
             ]),
             ("Reaction", [C("Reaction Emoji", "REACTION_EMOJI",
                             [("random", "Random"), "👍", "❤", "🔥", "😁", "🤔", "👏"], "random")]),
@@ -345,57 +316,7 @@ def pages(routes=()):
                 C("Tag Sleep", "TAGALL", _seconds((1, 3, 5, 10, 30, 60)), 3, "sleep"),
             ]),
         ],
-        21: [
-            ("Chats", [
-                _item("realm", "Realm Chat", "REALM_CHAT", command="SetRealm"),
-                S("BackUp Channel", "BACKUP_CH", "SetBackUp (In The Channel)", clear=False),
-                S("Custom Bot", "BOTSESSION", "SetBot <Token>", clear=False),
-            ]),
-            ("Keys", [
-                S("Pixabay", "PIXABAY_APIKEY", "SetPixabayKey <Key>"),
-                S("Unsplash", "UNSPLASH_APIKEY", "SetUnsplashKey <Key>"),
-                S("Spotify", "SPOTIFY_KEY", "SetSpotifyKey <ClientId>|<ClientSecret>"),
-                S("Dropbox", "DROPBOX_TOKEN", "SetUPKey Dropbox <Token>"),
-                S("Mega", "MEGA_ACCOUNT", "SetMega <Email>:<Password>"),
-                S("Instagram", "INSTAGRAM_SESSION", "INLogin <SessionId>"),
-            ]),
-            ("Texts", [
-                S("Sign Text", "SIGN_TEXT", "SetSign <Text>"),
-                S("Edit Emojis", "EDIT_EMOJIS", "SetEmoji <Emoji1>-<Emoji2>"),
-                S("Love Message", "LOVE_MESSAGE", "SetLove (Reply)"),
-                S("Bank Card", "BANK_CARD", "SetCard '<Number>' <Name>"),
-            ]),
-        ],
-        22: [
-            ("People", [
-                N("White List", "WHITE_LIST", "AddWhite"), N("Black List", "BLACK_LIST", "AddBlack"),
-                N("Enemies", "ENEMY_LIST", "AddEnemy"), N("Love", "LOVE_LIST", "AddLove"),
-                N("Muted Pv", "MUTEPV_USERS", "AddMutePv"), N("Auto Chats", "AUTO_CHATS", "AddAuto"),
-            ]),
-            ("Contents", [
-                N("Quicks", "QUICK_LIST", "AddQuick"), N("Saved", "SAVED_LIST", "Save"),
-                N("Fosh", "FOSH_LIST", "AddFosh <Text>"), N("Filter Words", "FILTERPV_WORDS", "AddFilterPv <Word>"),
-                N("Repeat", "REPEAT_LIST", "NewRepeat <Text>"), N("Names", "NAME_LIST", "NewName <Text>"),
-                N("Bios", "BIO_LIST", "NewBio <Text>"), N("Timers", "TIMER_LIST", "NewTimer <Name>"),
-                N("Untils", "UNTIL_LIST", "NewUntil"), N("Love Times", "LOVETIME_LIST", "AddLoveTime <Time>"),
-                N("Smart Edits", "SMEDIT_MESSAGES", "AddSmartEdit"),
-            ]),
-            ("Templates And Rules", [
-                N("Welcome", "WELCOME_CHATS", "SetWelcome"), N("Goodbye", "GOODBY_CHATS", "SetGoodby"),
-                N("Comment", "COMMENT_CHATS", "SetComment"), N("Channel Sign", "CHSIGN_CHATS", "SetChSign"),
-                N("Mirrors", "MIRROR", "MirrorAdd <Source>"),
-                N("Watch Words", "WATCH", "Watch <Word>", "words"),
-                N("Price Alerts", "PRICE_ALERTS", "Alert <Asset> <Price>", "items"),
-                N("Feeds", "FEEDS", "AddFeed <Url>", "items"),
-                N("Queued Posts", "POST_QUEUE", "QueueAdd (Reply)", "items"),
-                N("Phone Alerts", "PHONE_ALERTS", "PhoneAlert <Model>/<Price>"),
-                N("Budgets", "LEDGER_BUDGET", "Budget <Category> <Amount>"),
-            ]),
-            ("Spector", [
-                N(spec.replace("_", " ").title(), f"SPECTOR_{spec}", "Spector (Reply)")
-                for spec in ("SEND_MESSAGE", "EDIT_MESSAGE", "STATUS", "ACTION", "READ_PV", "JOIN_GROUPS", "LEAVE_GROUPS")
-            ]),
-        ],
+        21: [("Account", [_item("realm", "Realm Chat Here", "REALM_CHAT")])],
         23: _mirror_sections(routes),
     }
 
@@ -468,6 +389,8 @@ def _state(event, item, chatid):
         return bool((chats.get(str(chatid)) or {}).get(item["name"]))
     if kind == "azan":
         return _read(event, item) is not None
+    if kind == "realm":
+        return _read(event, item) == chatid
     if kind == "pick":
         return item["name"] in _read(event, item, ["Fajr", "Dhuhr", "Maghrib"])
     raise ValueError(kind)
@@ -497,23 +420,15 @@ def _shown(event, item, chatid):
 # ---------------------------------------------------------------- buttons
 def _button(event, item, chatid, page, address):
     mp = _mp()
-    kind, label = item["kind"], item["label"]
     tail = f"{address}:{chatid}:{page}"
-    if kind in ("onoff", "bool", "chat", "guard", "azan", "pick"):
-        return mp._button(event, _th().fmt_label(event, label, _state(event, item, chatid)), f"Tog:{tail}")
-    if kind in ("cycle", "region"):
-        return mp._button(event, f"{label}: {_shown(event, item, chatid)}", f"Cyc:{tail}")
-    if kind == "count":
-        value = _read(event, item)
-        size = len(value) if isinstance(value, (list, dict)) else int(bool(value))
-        return mp._button(event, f"{label}: {size}", f"Info:{tail}")
-    value = _read(event, item)
-    return mp._button(event, f"{label}: {'Set' if value else 'Not Set'}", f"Info:{tail}")
+    if item["kind"] in ("cycle", "region"):
+        return mp._button(event, f"{item['label']}: {_shown(event, item, chatid)}", f"Cyc:{tail}")
+    return mp._button(event, _th().fmt_label(event, item["label"], _state(event, item, chatid)), f"Tog:{tail}")
 
 
 def rows(event, chatid, page):
     mp = _mp()
-    sections = pages(_routes(event))[page]
+    sections = pages(_routes(event)).get(page, [])
     out = []
     for section, (title, items) in enumerate(sections):
         if section:
@@ -524,6 +439,8 @@ def rows(event, chatid, page):
         out += mp._chunks(buttons, 2)
     if page == 21:
         out.append([mp._button(event, "Telegram Privacy", f"Privacy:{chatid}:{page}")])
+    if page == 23 and not sections:
+        out.append([mp._button(event, "No Mirror Route Yet", "Empty")])
     return out
 
 
@@ -553,6 +470,10 @@ def _toggle(event, item, chatid):
         _write(event, item, chats)
     elif kind == "azan":
         _write(event, item, chatid if on else None)
+    elif kind == "realm":
+        _write(event, item, chatid if on else None)
+        account = _mp()._account(event)
+        account.REALM = chatid if on else account.me.id
     elif kind == "pick":
         picked = [name for name in _read(event, item, ["Fajr", "Dhuhr", "Maghrib"]) if name != item["name"]]
         if on:
@@ -586,7 +507,7 @@ async def change_setting(event):
     item = _find(event, address)
     if not item:
         return await event.answer(_mp()._tx("not_found"), alert=True)
-    if item["kind"] == "guard" and chatid > 0:
+    if item["kind"] in ("guard", "realm") and chatid > 0:
         return await event.answer("Open The Panel In A Group For This Setting.", alert=True)
     if item["kind"] == "azan" and not _mp()._db(event).get_key("AZAN_CITY"):
         return await event.answer(f"First Save Your City: {client.CMD}AzanSet <City>", alert=True)
@@ -597,43 +518,6 @@ async def change_setting(event):
         return await _redraw(event, chatid, page, f"**{item['label']}** Is Now **{'ON' if on else 'OFF'}**", on)
     shown = _cycle(event, item, chatid)
     await _redraw(event, chatid, page, f"**{item['label']}** Is Now Set To **{shown}**")
-
-
-@client.Callback(data=r"^TP:(\d+):Info:([\d.]+):(-?\d+):(\d+)$")
-async def setting_info(event):
-    address = event.data_match.group(2).decode()
-    chatid, page = int(event.data_match.group(3)), int(event.data_match.group(4))
-    item = _find(event, address)
-    if not item:
-        return await event.answer(_mp()._tx("not_found"), alert=True)
-    command = client.CMD + item["command"]
-    if item["kind"] == "count" or not item.get("clear") or not _read(event, item):
-        return await event.answer(f"{item['label']}\n\nCommand: {command}"[:200], alert=True)
-    mp = _mp()
-    buttons = mp._inline_only([[mp._button(event, "Clear", f"Clear:{address}:{chatid}:{page}"),
-                                mp._button(event, mp._tx("back"), f"Page:{chatid}:{page}")]], event)
-    await event.edit(text=mp._fx(event, f"**{item['label']}** Is Set.\n\nChange It With `{command}`"), buttons=buttons)
-
-
-@client.Callback(data=r"^TP:(\d+):Clear:([\d.]+):(-?\d+):(\d+)$")
-async def clear_setting(event):
-    item = _find(event, event.data_match.group(2).decode())
-    chatid, page = int(event.data_match.group(3)), int(event.data_match.group(4))
-    if not item or not item.get("clear"):
-        return await event.answer(_mp()._tx("not_found"), alert=True)
-    _write(event, item, None)
-    await _redraw(event, chatid, page, f"**{item['label']}** Was Cleared", False)
-
-
-@client.Callback(data=r"^TP:(\d+):Realm:(-?\d+):(\d+)$")
-async def set_realm(event):
-    chatid, page = int(event.data_match.group(2)), int(event.data_match.group(3))
-    if chatid > 0:
-        return await event.answer("Open The Panel In A Group For This Setting.", alert=True)
-    mp = _mp()
-    mp._db(event).set_key("REALM_CHAT", chatid)
-    mp._account(event).REALM = chatid
-    await _redraw(event, chatid, page, "This Chat Is Saved As **Realm Chat**")
 
 
 @client.Callback(data=r"^TP:(\d+):Privacy:(-?\d+):(\d+)$")

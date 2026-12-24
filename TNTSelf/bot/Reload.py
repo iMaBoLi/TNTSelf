@@ -11,12 +11,17 @@ async def reload_plugins():
     client.HELP.clear()
     client.COMMANDS.clear()
 
-    prefixes = ("TNTSelf.events", "TNTSelf.functions", "TNTSelf.plugins", "TNTSelf.bot")
+    prefixes = ("TNTSelf.events", "TNTSelf.functions", "TNTSelf.plugins", "TNTSelf.bot", "TNTSelf.panel")
     for module_name in list(sys.modules):
         if module_name.startswith(prefixes) and module_name not in {
             "TNTSelf.functions.database", "TNTSelf.bot.common"
         }:
             sys.modules.pop(module_name, None)
+    # "from TNTSelf import x" reuses the package attribute, so drop it to run the module again.
+    package = sys.modules["TNTSelf"]
+    for name in ("panelsettings", "panelthemes"):
+        if hasattr(package, name):
+            delattr(package, name)
     importlib.invalidate_caches()
 
     # Import the package first so event decorators and shared functions are refreshed.

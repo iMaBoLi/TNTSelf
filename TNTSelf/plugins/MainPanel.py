@@ -5,7 +5,7 @@ import time
 from datetime import datetime
 from TNTSelf.compat import Button
 from TNTSelf import client
-from TNTSelf import panelsettings
+from TNTSelf import panelsettings, panelthemes  # noqa: F401  (registers the theme buttons)
 
 STRINGS = {
     "home_title": "TNT Self · Control Center",
