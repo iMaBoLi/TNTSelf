@@ -1127,6 +1127,21 @@ async def _restore(event, name):
 
 
 # ---------------------------------------------------------------- system ---
+_RESTART = set()   # keeps the restart task referenced until the process is replaced
+
+
+async def _restart_process():
+    await asyncio.sleep(1)
+    try:
+        if client.scheduler.running:
+            client.scheduler.shutdown(wait=False)
+        await client.close()
+    except Exception:
+        client.LOGS.exception("Shutdown before restart failed")
+    finally:
+        os.execv(sys.executable, [sys.executable, "-m", "TNTSelf"])
+
+
 def _tail(path, lines=40):
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as stream:
@@ -1219,13 +1234,9 @@ async def r_sys(event, action=None, arg=None):
     if action == "restartok":
         audit(admin, "restart_process")
         await _show(event, "🔁 Restarting… The Bot Will Be Back In A Few Seconds.")
-        await asyncio.sleep(1)
-        try:
-            if client.scheduler.running:
-                client.scheduler.shutdown(wait=False)
-            await client.close()
-        finally:
-            os.execv(sys.executable, [sys.executable, "-m", "TNTSelf"])
+        # Stopping the bot waits for its handlers, so the restart must run outside this one.
+        _RESTART.add(asyncio.create_task(_restart_process()))
+        return
     if action == "sessions":
         lines = [f"**֍ Connected Sessions** — `{len(client.clients)}`\n"]
         for uid, telegram_client in client.clients.items():

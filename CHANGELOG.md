@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.1
+
+- 2026-12-24: Fixed the Restart Bot button leaving the bot switched off
+
 ## 3.7.0
 
 - 2026-12-24: A full backup is sent to the admins by the bot every 6 hours, and /backup sends one at any time

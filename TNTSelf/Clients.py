@@ -229,11 +229,13 @@ class MultiClients:
             await shutdown(custom_bot)
             return None, None
 
-    async def close(self):
+    async def close(self, timeout=10):
         clients = [*self.clients.values(), *self._extra_clients]
         if self.bot:
             clients.append(self.bot)
-        await asyncio.gather(*(shutdown(item) for item in clients), return_exceptions=True)
+        # Client.stop() waits for running handlers, so a busy one must not block the exit.
+        if clients:
+            await asyncio.wait([asyncio.ensure_future(shutdown(item)) for item in clients], timeout=timeout)
         databases = list(self._databases)
         global_database = getattr(self, "DB", None)
         if global_database and global_database not in databases:
