@@ -14,6 +14,20 @@ MCIDS = OrderedDict()
 # (compiled pattern, handler) of every command, so .Do can run one on request.
 HANDLERS = []
 
+# Plugins whose commands show the "Please Wait" message before they start working.
+WAIT_FIRST = set("""
+AiHub Cloudflare CloudflareImage Cohere Dream Gemini Groq GroqSpeech Horde HordeImage Kilo
+Mistral Mlvoca Nvidia OVH OVHImage OVHSpeech OVHVision OpenRouter Pollinations PollinationsImage
+SambaNova ZAI
+Battleship Blackjack BombPass DiceDuel DotsBoxes EsmFamil Hangman HigherOrLower Hokm Mafia
+MathRace Memory Mines Nim Pig RPS Reaction Trivia TugWar WordGuess
+Archive Birthdays CarPrice Collage CommonChats Define DoAssistant DotPhoto Dub Encode FakeData
+FakeLocation GifText Guard Ledger MarketPrices Mobile Music NetTools Notes Ocr PcBuilder PhotoLab
+PrayerTimes QuoteSticker RandomProfile Remind Speech Subtitle Summary TikTok Title ToText Todo
+TranslateVoice Unit UnixTime UrlTools UserMsgs UserStatus VoiceChat WalletCheck Wallpaper WebShot
+XPost mainhelpv2 mainhelpv3 mainmanagev2 mainpanelv2 mainpanelv3 mainpanelv4
+""".split())
+
 
 def Command(
     command=None,
@@ -88,6 +102,12 @@ def Command(
                 event.is_white = sender_id in (app.DB.get_key("WHITE_LIST") or [])
                 if not event.is_sudo and event.is_black:
                     return
+                # Only the owner's own message can be edited, members get a reply.
+                if command and not custom and plugin_name in WAIT_FIRST and (event.is_sudo or event.out):
+                    try:
+                        await event.edit(client.STRINGS["wait"])
+                    except Exception as exc:
+                        client.LOGS.debug("Could not show the wait message: %s", exc)
                 await guarded(func(event))
             except Exception:
                 error = str(format_exc())

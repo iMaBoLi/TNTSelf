@@ -13,7 +13,7 @@ import mimetypes
 import os
 from typing import Any
 
-from pyrogram import Client, enums
+from pyrogram import Client, enums, errors
 from pyrogram.types import (
     CallbackQuery, ForceReply, InlineKeyboardButton, InlineKeyboardMarkup, InlineQuery,
     KeyboardButton, LinkPreviewOptions, Message, Photo, ReplyKeyboardMarkup, ReplyKeyboardRemove,
@@ -342,13 +342,17 @@ async def _msg_edit(self, text=None, buttons=None, file=None, parse_mode=None, l
         raise NotImplementedError("Editing Media Is Not Supported Through message.edit()")
     if text is None:
         return await self._client.edit_message_reply_markup(self.chat.id, self.id, kwargs["reply_markup"])
-    if self.media and not self.web_page:
-        return await self.edit_caption(text, **kwargs)
-    preview = _preview(link_preview)
-    if preview is not None:
-        kwargs["link_preview_options"] = preview
-    kwargs.update(extra)
-    return await self.edit_text(text, **kwargs)
+    try:
+        if self.media and not self.web_page:
+            return await self.edit_caption(text, **kwargs)
+        preview = _preview(link_preview)
+        if preview is not None:
+            kwargs["link_preview_options"] = preview
+        kwargs.update(extra)
+        return await self.edit_text(text, **kwargs)
+    except errors.MessageNotModified:
+        # The message already shows this text, e.g. a second "Please Wait".
+        return self
 
 
 async def _msg_respond(self, text=None, **kwargs):
