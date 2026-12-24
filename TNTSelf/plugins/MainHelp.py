@@ -134,7 +134,7 @@ CATEGORY_SEEDS = {
                 "Global Search"],
     "Groups": ["Title", "Chat Info", "Stats", "Chat Stories", "Search", "Ban", "Kick", "Mute", "Get Joins", "Get Lefts",
                "Get Users", "Invite VC", "Slow Mode", "Auto Join", "Auto Leave", "Welcome", "GoodBy", "Comment",
-               "Channel Sign", "Guard", "Mirror", "Tag All", "Clean Deleted"],
+               "Channel Sign", "Guard", "Mirror", "Tag All", "Clean Deleted", "Poll"],
     "Private": ["MutePv", "Pv Mute", "LockPv", "Anti Spam", "Filter Pv", "Filter Media Pv", "Media Save", "Timer Save", "Clean Medias",
                 "Monshi Pv", "Offline Monshi", "Secretary", "Anti Delete"],
     "Users": ["User Info", "Get Profiles", "Get Stories", "Common Chats", "User Status", "User Msgs"],
