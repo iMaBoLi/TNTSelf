@@ -2,7 +2,8 @@
 
 Every script and emoji is supported: each character is drawn with the first installed font
 that has it, right-to-left text is ordered here and shaped by libraqm, color emoji come from
-Noto Color Emoji and premium emoji from Telegram.
+Noto Color Emoji and premium emoji from Telegram. Text formatting (bold, italic, underline,
+strike, spoiler, code, quote, links) and every kind of message are drawn too.
 """
 
 import asyncio
@@ -25,11 +26,12 @@ from TNTSelf import client
 
 __NAME__ = "Quote Sticker"
 __INFO__ = {
-    "Help": "To Make A Stylish Quote Sticker From A Message ( All Languages And Emojis )!",
+    "Help": "To Make A Stylish Quote Sticker From Any Message ( All Languages, Emojis And Formatting )!",
     "Commands": {
         "{CMD}Q": {"Help": "Reply: To Make A Sticker With Your Default Theme"},
         "{CMD}Q <theme>": {"Help": "Reply: To Use A Theme ( Or Random )"},
         "{CMD}Q <theme> <count>": {"Help": "Reply: To Quote Several Messages In A Row ( Up To 8 )"},
+        "{CMD}Q png": {"Help": "Reply: To Get A Full Size Image File Instead Of A Sticker", "Note": "Can Be Mixed With Theme And Count, e.g. Q galaxy 3 png"},
         "{CMD}QTheme <theme>": {"Help": "To Set The Default Theme"},
         "{CMD}QList": {"Help": "To List The Themes"},
     },
@@ -45,8 +47,15 @@ STRINGS = {
 }
 
 KEY = "QUOTE_THEME"
+QUOTE_INDENT = 26
+STYLES = {
+    "BOLD": "bold", "ITALIC": "italic", "UNDERLINE": "underline", "STRIKETHROUGH": "strike", "SPOILER": "spoiler",
+    "CODE": "code", "PRE": "code", "BLOCKQUOTE": "quote", "EXPANDABLE_BLOCKQUOTE": "quote",
+    **{name: "link" for name in ("URL", "TEXT_LINK", "MENTION", "TEXT_MENTION", "HASHTAG", "CASHTAG", "EMAIL",
+                                 "PHONE_NUMBER", "BOT_COMMAND", "BANK_CARD_NUMBER")},
+}
 MAX_COUNT = 8
-MAX_CHARS = 900
+MAX_CHARS = 2000
 NAME_COLORS = ["#ff7b72", "#ffa657", "#e3b341", "#7ee787", "#56d4dd", "#79c0ff", "#d2a8ff", "#ff9bce"]
 
 # bg: list of colors (two or more make a diagonal gradient). name None: a color per sender.
@@ -61,6 +70,11 @@ THEMES = {
     "gold": {"bg": ["#121212", "#262016"], "text": "#f7ecd0", "name": "#ffd25a", "muted": "#a8946a", "border": "#d4a437"},
     "matrix": {"bg": ["#020b02"], "text": "#39ff6a", "name": "#b6ffc8", "muted": "#1f9e45", "border": "#1f9e45", "lines": True},
     "paper": {"bg": ["#f6ecd2"], "text": "#3b2f20", "name": "#8a3b12", "muted": "#8d7b60", "border": "#c9b58c", "lines": True},
+    "aurora": {"bg": ["#061a2e", "#0f6b5c", "#3a1c71"], "text": "#f4fffb", "name": "#9dffcf", "muted": "#a6cfc6", "stars": True},
+    "candy": {"bg": ["#a18cd1", "#fbc2eb", "#a6c1ee"], "text": "#2d1b46", "name": "#5b1a86", "muted": "#5f4b7a"},
+    "mono": {"bg": ["#000000"], "text": "#ffffff", "name": "#ffffff", "muted": "#8c8c8c", "border": "#ffffff"},
+    "persian": {"bg": ["#06373f", "#0b6e78"], "text": "#fdf6e3", "name": "#f4c95d", "muted": "#9fc7c4", "border": "#f4c95d"},
+    "telegram": {"bg": ["#effdde"], "text": "#111b0d", "name": None, "muted": "#5fa84e"},
 }
 
 
@@ -82,6 +96,8 @@ def installed_fonts(bold):
 
     def rank(path):
         name = os.path.basename(path)
+        if name.lower().startswith("unifont"):  # covers nearly everything, but looks pixelated
+            return 2, 0, len(name), name
         mismatch = ("Bold" in name) != bold
         for position, prefix in enumerate(PREFERRED):
             if name.startswith(prefix):
@@ -119,6 +135,12 @@ def font_for(codes, bold):
     return fonts[0] if fonts else None
 
 
+@lru_cache(maxsize=1)
+def mono_fonts():
+    return sorted(path for path in glob.glob("/usr/share/fonts/**/*Mono*.[ot]tf", recursive=True)
+                  if "Bold" not in path and "Oblique" not in path and "Italic" not in path)
+
+
 @lru_cache(maxsize=256)
 def load_font(path, size):
     if not path:
@@ -146,9 +168,15 @@ def emoji_image(cluster):
 
 
 # ------------------------------------------------------------------ text layout
-def clusters_of(text, custom=None):
-    """[(grapheme, custom emoji image or None)]; custom maps a text index to an image."""
-    custom = custom or {}
+class Styled(str):
+    """A grapheme that carries its formatting."""
+
+    style = frozenset()
+
+
+def clusters_of(text, custom=None, styles=None):
+    """[(grapheme, custom emoji image or None)]; custom and styles map a text index."""
+    custom, styles = custom or {}, styles or {}
     result = []
     for match in regex.finditer(r"\X", text):
         cluster = match.group()
@@ -160,6 +188,10 @@ def clusters_of(text, custom=None):
         elif image is None:
             cluster = "".join(char for char in cluster
                               if char == "\n" or (char not in BIDI_CONTROLS and unicodedata.category(char) not in ("Cc", "Cs")))
+        style = styles.get(match.start())
+        if style and cluster != "\n":
+            cluster = Styled(cluster)
+            cluster.style = style
         if cluster or image is not None:
             result.append((cluster, image))
     while result and result[0][1] is None and not result[0][0].strip():
@@ -221,6 +253,8 @@ class Atom:
 
     def __init__(self, cluster, image, level, size, bold, previous):
         self.text, self.level, self.path, self.image = cluster, level, None, None
+        self.style = getattr(cluster, "style", frozenset())
+        bold = bold or "bold" in self.style
         if image is None and EMOJI.search(cluster):
             image = emoji_image(cluster)
         if image is not None:
@@ -231,7 +265,10 @@ class Atom:
             return
         codes = tuple(ord(char) for char in cluster if unicodedata.category(char) not in ("Cf", "Mn"))
         # Spaces and punctuation stay in the neighbour's font so shaping is not broken apart.
-        if previous and coverage(previous).issuperset(codes) and not any(char.isalpha() for char in cluster):
+        mono = "code" in self.style and next((path for path in mono_fonts() if coverage(path).issuperset(codes)), None)
+        if mono:
+            self.path = mono
+        elif previous and coverage(previous).issuperset(codes) and not any(char.isalpha() for char in cluster):
             self.path = previous
         else:
             self.path = font_for(codes, bold) if codes else previous or font_for((32,), bold)
@@ -261,11 +298,12 @@ def runs_of(atoms, size):
     runs = []
     for atom in atoms:
         last = runs[-1] if runs else None
-        if atom.image is None and last and last["image"] is None and (last["path"], last["level"]) == (atom.path, atom.level):
+        if (atom.image is None and last and last["image"] is None
+                and (last["path"], last["level"], last["style"]) == (atom.path, atom.level, atom.style)):
             last["text"] += atom.text
         else:
             runs.append({"text": atom.text, "path": atom.path, "level": atom.level, "image": atom.image,
-                         "width": atom.width})
+                         "style": atom.style, "width": atom.width})
     for run in runs:
         if run["image"] is None:
             text, options = shaped(run["text"], run["level"])
@@ -285,7 +323,9 @@ def make_line(atoms, rtl, size):
     while atoms and atoms[-1].image is None and atoms[-1].text == " ":
         atoms = atoms[:-1]
     runs = runs_of(atoms, size)
-    return {"runs": runs, "rtl": rtl, "width": sum(run["width"] for run in runs)}
+    quoted = any("quote" in run["style"] for run in runs)
+    return {"runs": runs, "rtl": rtl, "quote": quoted,
+            "width": sum(run["width"] for run in runs) + (QUOTE_INDENT if quoted else 0)}
 
 
 def wrap(clusters, size, width, bold=False):
@@ -308,19 +348,20 @@ def wrap(clusters, size, width, bold=False):
         if word:
             words.append(word)
         current, used = [], 0
+        limit = width - (QUOTE_INDENT if any("quote" in word[0].style for word in words) else 0)
         for word in words:
-            length = make_line(word, rtl, size)["width"]  # shaped width, joined letters are narrower
+            length = sum(run["width"] for run in make_line(word, rtl, size)["runs"])  # shaped, joined letters are narrower
             space = sum(atom.width for atom in word if atom.text == " ")
-            if current and used + length > width:
+            if current and used + length > limit:
                 lines.append(make_line(current, rtl, size))
                 current, used = [], 0
-            if used + length + space <= width:
+            if used + length + space <= limit:
                 current += word
                 used += length + space
                 continue
             for atom in word:
                 # A single word wider than the bubble is cut between graphemes.
-                if current and used + atom.width > width and atom.text != " ":
+                if current and used + atom.width > limit and atom.text != " ":
                     lines.append(make_line(current, rtl, size))
                     current, used = [], 0
                 current.append(atom)
@@ -342,16 +383,50 @@ def single_line(clusters, size, width, bold=False):
     return make_line(atoms, rtl, size)
 
 
-def draw_line(image, x, y, line, size, color):
+def composite(image, layer, x, y):
+    """alpha_composite that also accepts a position outside the image."""
+    left, top = max(0, -x), max(0, -y)
+    if left < layer.width and top < layer.height:
+        image.alpha_composite(layer.crop((left, top, layer.width, layer.height)), (x + left, y + top))
+
+
+def draw_run(image, x, baseline, run, size, color):
+    style, width = run["style"], run["width"]
+    pad = size // 2
+    layer = Image.new("RGBA", (int(width) + pad * 2 + 2, int(size * 1.8)), (0, 0, 0, 0))
+    draw, base = ImageDraw.Draw(layer), int(size * 1.2)
+    if run["image"] is not None:
+        composite(layer, run["image"], pad + 1, base - int(size * 0.95))
+    else:
+        text, options = shaped(run["text"], run["level"])
+        draw.text((pad, base), text, font=load_font(run["path"], size), fill=color, anchor="ls", **options)
+    thick = max(2, size // 16)
+    if "underline" in style:
+        draw.rectangle((pad, base + size * 0.14, pad + width, base + size * 0.14 + thick), fill=color)
+    if "strike" in style:
+        draw.rectangle((pad, base - size * 0.3, pad + width, base - size * 0.3 + thick), fill=color)
+    if "italic" in style:  # slanted here, so it works for every script and font
+        layer = layer.transform(layer.size, Image.AFFINE, (1, 0.2, -0.2 * base, 0, 1, 0), Image.BICUBIC)
+    if "spoiler" in style:
+        layer = layer.filter(ImageFilter.GaussianBlur(size * 0.22))
+    if "code" in style:
+        back = Image.new("RGBA", layer.size, (0, 0, 0, 0))
+        ImageDraw.Draw(back).rounded_rectangle((pad - 3, base - size, pad + width + 3, base + size * 0.3), 8,
+                                               fill=(128, 128, 128, 70))
+        composite(image, back, int(x) - pad, baseline - base)
+    composite(image, layer, int(x) - pad, baseline - base)
+
+
+def draw_line(image, x, y, line, size, color, accent=None):
     """Draw a line with its left edge at x and its top at y."""
-    draw = ImageDraw.Draw(image)
     baseline = y + int(size * 1.05)
+    if line.get("quote"):
+        bar = x + line["width"] - 8 if line["rtl"] else x
+        ImageDraw.Draw(image).rectangle((bar, y, bar + 7, y + int(size * 1.5)), fill=accent or color)
+        x += 0 if line["rtl"] else QUOTE_INDENT
     for run in line["runs"]:
-        if run["image"] is not None:
-            image.alpha_composite(run["image"], (int(x) + 1, max(0, baseline - int(size * 0.95))))
-        else:
-            text, options = shaped(run["text"], run["level"])
-            draw.text((x, baseline), text, font=load_font(run["path"], size), fill=color, anchor="ls", **options)
+        linked = accent and run["style"] & {"link", "code"}
+        draw_run(image, x, baseline, run, size, accent if linked else color)
         x += run["width"]
 
 
@@ -463,7 +538,8 @@ def draw_bubble(entry, theme, first):
         bubble.paste(picture, (x, y), mask)
         y += picture.height + 16
     for line in lines:
-        draw_line(bubble, size[0] - pad - line["width"] if line["rtl"] else pad, y, line, text_size, theme["text"])
+        draw_line(bubble, size[0] - pad - line["width"] if line["rtl"] else pad, y, line, text_size, theme["text"],
+                  accent)
         y += line_height
     draw_line(bubble, size[0] - pad - clock["width"], size[1] - 56, clock, small_size, theme["muted"])
 
@@ -473,7 +549,7 @@ def draw_bubble(entry, theme, first):
     return bubble
 
 
-def render(entries, theme_name, path):
+def render(entries, theme_name, path, sticker=True):
     theme = THEMES[theme_name]
     avatar_size, gap, margin = 112, 18, 26
     rows, previous = [], None
@@ -499,6 +575,8 @@ def render(entries, theme_name, path):
             canvas.alpha_composite(circle_avatar(entry, avatar_size), (margin, y))
         y += bubble.height + 16
 
+    if not sticker:
+        return canvas.save(path, "PNG")
     # Stickers need one side of exactly 512 pixels and the other at most 512.
     scale = 512 / max(canvas.size)
     size = (max(1, min(512, round(canvas.width * scale))), max(1, min(512, round(canvas.height * scale))))
@@ -527,10 +605,6 @@ def sender_of(message):
         return message.from_user.id, display_name(message.from_user), message.from_user
     chat = message.sender_chat or message.chat
     return abs(chat.id), chat.title or "Chat", chat
-
-
-def media_label(message):
-    return f"[{message.media.value.replace('_', ' ').title()}]" if message.media else ""
 
 
 async def download(app, file_id, path):
@@ -570,10 +644,93 @@ async def custom_emojis(app, text, entities, folder):
     }
 
 
+def styles_of(text, entities):
+    """{text index: frozenset of styles} from the message entities (their offsets are UTF-16)."""
+    encoded = text.encode("utf-16-le")
+    found = {}
+    for entity in entities or []:
+        style = STYLES.get(getattr(entity.type, "name", ""))
+        if not style:
+            continue
+        start = len(encoded[:entity.offset * 2].decode("utf-16-le", "ignore"))
+        end = len(encoded[:(entity.offset + entity.length) * 2].decode("utf-16-le", "ignore"))
+        for index in range(start, end):
+            found.setdefault(index, set()).add(style)
+    return {index: frozenset(style) for index, style in found.items()}
+
+
+def clock_of(seconds):
+    return f"{int(seconds or 0) // 60}:{int(seconds or 0) % 60:02d}"
+
+
+def describe_media(message):
+    """A few lines that tell what a message without a picture holds."""
+    kind = getattr(message.media, "value", None)
+    media = getattr(message, kind, None) if kind else None
+    if media is None:
+        return ""
+    if kind == "voice":
+        return f"\U0001F3A4 {clock_of(media.duration)}"
+    if kind == "audio":
+        title = " - ".join(part for part in (media.performer, media.title) if part) or media.file_name or "Audio"
+        return f"\U0001F3B5 {title}\n{clock_of(media.duration)}"
+    if kind == "document":
+        return f"\U0001F4CE {media.file_name or 'File'}\n{(media.file_size or 0) / 1048576:.1f} MB"
+    if kind == "poll":
+        lines = [f"\U0001F4CA {media.question}"]
+        lines += [f"\u25ab\ufe0f {option.text}" for option in media.options]
+        return "\n".join(lines)
+    if kind == "contact":
+        name = " ".join(part for part in (media.first_name, media.last_name) if part)
+        return f"\U0001F464 {name}\n{media.phone_number}"
+    if kind == "location":
+        return f"\U0001F4CD {media.latitude:.5f}, {media.longitude:.5f}"
+    if kind == "venue":
+        return f"\U0001F4CD {media.title}\n{media.address}"
+    if kind == "dice":
+        return f"{media.emoji} {media.value}"
+    return f"[{kind.replace('_', ' ').title()}]"
+
+
+def waveform(data, color, path):
+    """The bars of a voice message (5-bit samples) as a picture."""
+    bits = int.from_bytes(data, "little")
+    values = [(bits >> (5 * index)) & 31 for index in range(len(data) * 8 // 5)]
+    image = Image.new("RGBA", (len(values) * 8, 80), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for index, value in enumerate(values):
+        half = 3 + value
+        draw.rounded_rectangle((index * 8, 40 - half, index * 8 + 4, 40 + half), 2, fill=color)
+    image.save(path, "PNG")
+    return path
+
+
+def decorate(path, round_video, play):
+    """Cut a video message into a circle and put a play mark on moving media."""
+    with Image.open(path) as source:
+        image = source.convert("RGBA")
+    if image.width < 320:
+        image = image.resize((320, max(1, image.height * 320 // image.width)), Image.LANCZOS)
+    if round_video:
+        side = min(image.size)
+        image = image.crop(((image.width - side) // 2, (image.height - side) // 2,
+                            (image.width + side) // 2, (image.height + side) // 2))
+        image.putalpha(rounded_mask(image.size, side // 2))
+    if play:
+        overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        draw = ImageDraw.Draw(overlay)
+        x, y, r = image.width // 2, image.height // 2, max(20, min(image.size) // 8)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=(0, 0, 0, 140))
+        draw.polygon(((x - r // 3, y - r // 2), (x - r // 3, y + r // 2), (x + r // 2, y)), fill=(255, 255, 255, 235))
+        image = Image.alpha_composite(image, overlay)
+    image.save(path, "PNG")
+    return path
+
+
 async def message_clusters(app, message, folder):
     text = str(message.text or message.caption or "")
     entities = message.entities if message.text else message.caption_entities
-    return clusters_of(text, await custom_emojis(app, text, entities, folder))
+    return clusters_of(text, await custom_emojis(app, text, entities, folder), styles_of(text, entities))
 
 
 async def build_entry(app, message, folder, avatars):
@@ -583,22 +740,33 @@ async def build_entry(app, message, folder, avatars):
         avatars[sender] = await download(app, photo.big_file_id, f"{folder}avatar_{sender}.jpg") if photo else None
     picture = None
     sticker = message.sticker
+    kind = getattr(message.media, "value", "")
+    media = getattr(message, kind, None) if kind else None
+    thumbs = getattr(media, "thumbs", None)
     if message.photo:
         picture = await download(app, message.photo.file_id, f"{folder}{message.id}.jpg")
     elif sticker and not (sticker.is_animated or sticker.is_video):
         picture = await download(app, sticker.file_id, f"{folder}{message.id}.webp")
-    elif sticker and sticker.thumbs:
-        picture = await download(app, sticker.thumbs[-1].file_id, f"{folder}{message.id}.jpg")
+    elif thumbs and kind != "audio":
+        picture = await download(app, thumbs[-1].file_id, f"{folder}{message.id}.jpg")
+        if picture and kind in ("video", "animation", "video_note"):
+            picture = await asyncio.to_thread(decorate, picture, kind == "video_note", True)
+    elif kind == "voice" and media.waveform:
+        picture = waveform(media.waveform, NAME_COLORS[sender % len(NAME_COLORS)], f"{folder}{message.id}.png")
     text = await message_clusters(app, message, folder)
+    # Pictures speak for themselves, files and polls need words.
+    extra = describe_media(message) if not picture or kind in ("voice", "document") else ""
+    if extra:
+        text = clusters_of(extra) + ([("\n", None)] + text if text else [])
     if not text and not picture:
-        text = clusters_of(media_label(message) or "...")
+        text = clusters_of("...")
     if len(text) > MAX_CHARS:
         text = text[:MAX_CHARS] + [("\u2026", None)]
     reply = None
     original = message.reply_to_message
     # Forum topic messages "reply" to the topic service message; skip those.
     if original and not original.service:
-        preview = await message_clusters(app, original, folder) or clusters_of(media_label(original) or "...")
+        preview = await message_clusters(app, original, folder) or clusters_of(describe_media(original) or "...")
         reply = (clusters_of(sender_of(original)[1]) or clusters_of("User"), preview[:120])
     return {
         "sender": sender,
@@ -612,17 +780,18 @@ async def build_entry(app, message, folder, avatars):
 
 
 # ------------------------------------------------------------------ commands
-@client.Command(command=r"Q(?:\s+(\w+))?(?:\s+(\w+))?")
+@client.Command(command=r"Q((?:\s+\w+){0,3})")
 async def quote(event):
     if not event.is_reply or not event.reply_message:
         return await event.edit(client.getstrings(STRINGS)["reply"])
     app = event.client
     theme, count = app.DB.get_key(KEY) or "night", 1
-    for argument in (event.pattern_match.group(1), event.pattern_match.group(2)):
-        if not argument:
-            continue
+    as_file = False
+    for argument in (event.pattern_match.group(1) or "").split():
         argument = argument.lower()
-        if argument.isdigit():
+        if argument == "png":
+            as_file = True
+        elif argument.isdigit():
             count = max(1, min(MAX_COUNT, int(argument)))
         elif argument == "random" or argument in THEMES:
             theme = argument
@@ -648,9 +817,13 @@ async def quote(event):
                 ][:count - 1]
         avatars = {}
         entries = [await build_entry(app, message, folder, avatars) for message in messages]
-        sticker = folder + "quote.webp"
-        await asyncio.to_thread(render, entries, theme, sticker)
-        await app.send_sticker(event.chat_id, sticker, reply_parameters=ReplyParameters(message_id=first.id))
+        output = folder + ("quote.png" if as_file else "quote.webp")
+        await asyncio.to_thread(render, entries, theme, output, not as_file)
+        target = ReplyParameters(message_id=first.id)
+        if as_file:
+            await app.send_document(event.chat_id, output, reply_parameters=target)
+        else:
+            await app.send_sticker(event.chat_id, output, reply_parameters=target)
         await event.delete()
     except Exception as error:
         client.LOGS.warning("Quote sticker failed: %s", error)
