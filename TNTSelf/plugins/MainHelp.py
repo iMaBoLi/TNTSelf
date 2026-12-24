@@ -127,7 +127,7 @@ CATEGORY_SEEDS = {
     "Games": ["Doz", "Chess", "4inARow", "RPS", "Dice Duel", "Reaction Race", "Emojis", "Nim", "Math Race", "Memory Match", "Mines Duel",
               "Pig Dice", "Tug Of War", "Hangman Duel", "Blackjack Duel",
               "Battleship Duel", "Bomb Pass", "Higher Or Lower", "Trivia Quiz", "Esm Famil", "Word Guess", "Hokm", "Mafia", "Coins"],
-    "Fun": ["Wikipedia", "Poem", "Bank Card", "Fake Contact", "Number To Word", "Password"],
+    "Fun": ["Wrapped", "Wikipedia", "Poem", "Bank Card", "Fake Contact", "Number To Word", "Password"],
     "Account": ["My Info", "Share Me", "Edit Profile", "Set Profile", "Copy Profile", "Random Profile", "Del Profiles", "Clean Profiles",
                 "Contact", "Del Contacts", "Name Time", "Bio Time", "Manage Time", "Random Music", "My Stickers",
                 "Copy Sticker", "Clean Stickers", "Clean Gifs", "Clean Blocks", "Block Bots", "Left", "Chats Count",
