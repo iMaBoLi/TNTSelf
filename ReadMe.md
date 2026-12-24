@@ -176,9 +176,11 @@ Some plugins need their own API keys and ask for them through their commands.
 ## First Run
 
 1. Open your manager bot and send `/start`.
-2. Choose **Install Self** and share your own phone number.
-3. Enter the login code, and your two step password if you have one.
+2. Share your own phone number with the contact button.
+3. Choose **Install Self**, then log in with your phone number (code and two step password) or import a StringSession.
 4. Send `.Help` from your account.
+
+Installing needs an active subscription, or an ID listed in `ADMINS`.
 
 Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/reload`, `/id`.
 
