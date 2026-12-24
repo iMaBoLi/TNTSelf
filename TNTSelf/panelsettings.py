@@ -264,6 +264,8 @@ def pages(routes=()):
                 L("VC Autoplay Here", "VC_AUTOPLAY", inverted=False),
             ]),
             ("Style", [
+                C("Export Theme", "EXPORT_THEME",
+                  _plugin_names("ExportChat", "THEMES", ["telegram", "night"]), "telegram"),
                 C("Quote Theme", "QUOTE_THEME",
                   _plugin_names("QuoteSticker", "THEMES", ["night", "light"]) + ["random"], "night"),
                 C("Wrapped Theme", "WRAPPED_THEME", _plugin_names("Wrapped", "THEMES", ["Night"]), "Night"),

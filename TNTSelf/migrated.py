@@ -19,6 +19,7 @@ MIGRATED_PLUGINS = [
     "Poll",
     "LoginAlert",
     "PostQueue",
+    "ExportChat",
     "CleanDeleted",
     "Feed",
     "Info",

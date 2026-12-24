@@ -667,7 +667,7 @@ def describe_media(message):
     """A few lines that tell what a message without a picture holds."""
     kind = getattr(message.media, "value", None)
     media = getattr(message, kind, None) if kind else None
-    if media is None:
+    if media is None or kind.startswith("web_page"):
         return ""
     if kind == "voice":
         return f"\U0001F3A4 {clock_of(media.duration)}"

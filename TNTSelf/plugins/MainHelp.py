@@ -121,7 +121,7 @@ CATEGORY_SEEDS = {
     "Usage": ["Voice Chat", "Music", "Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Feed", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
               "Pixabay", "Weather", "Country Info", "Wallpaper"],
-    "Convert": ["Quote Sticker", "Convert Video", "Gif Text", "Convert Photo", "Photo Lab", "Filter Video", "Collage Studio", "Combine Photo",
+    "Convert": ["Quote Sticker", "Export Chat", "Convert Video", "Gif Text", "Convert Photo", "Photo Lab", "Filter Video", "Collage Studio", "Combine Photo",
                 "ReSize Photo", "Color Photo", "Flip Photo", "Invert Photo", "Dot Photo", "Round Photo", "Swirl Photo", "Rotater",
                 "Trim Video", "Trim Audio", "Edit Duration", "Music Info", "Extract Audio", "Video Shot", "Subtitle", "Dub"],
     "Games": ["Doz", "Chess", "4inARow", "RPS", "Dice Duel", "Reaction Race", "Emojis", "Nim", "Math Race", "Memory Match", "Mines Duel",
