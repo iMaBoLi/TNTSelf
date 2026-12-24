@@ -17,7 +17,7 @@ client.HELP.update({__NAME__: {
         "{CMD}Capsule <Time> [Text]": {
             "Help": "To Lock A Capsule For This Chat (Reply To A Message Or File To Put It Inside).",
             "Note": "Time: 10m, 2h, 30d, 2w, 6mo, 1y, 1y6mo, 2027-03-21, 1406/01/01 Or 2027-03-21_18:30."},
-        "{CMD}CapsuleMe <Time> [Text]": {"Help": "A Capsule To Your Future Self, Opened In Saved Messages."},
+        "{CMD}CapsuleMe <Time> [Text]": {"Help": "A Capsule To Your Future Self, Opened In Realm Chat."},
         "{CMD}Capsules [Here]": {"Help": "To See The Locked Capsules And Their Countdown."},
         "{CMD}CapsuleDelay <Number> <Time>": {"Help": "To Move The Opening Further."},
         "{CMD}CapsuleRepeat <Number> <Yearly/Monthly/Weekly/Off>": {"Help": "To Open It Again Every Period."},
@@ -99,7 +99,7 @@ async def open_capsule(app, item):
         await app.send_message(item["chat"], (header + body)[:4096])
     if item.get("media"):
         with untouched():
-            await app.copy_message(item["chat"], "me", item["media"])
+            await app.copy_message(item["chat"], item.get("vault", "me"), item["media"])
 
 
 async def lock(event, chat_id, title):
@@ -112,7 +112,7 @@ async def lock(event, chat_id, title):
     media = None
     if reply and reply.media and not reply.web_page:
         try:
-            media = (await app.copy_message("me", event.chat_id, reply.id)).id
+            media = (await app.copy_message(app.REALM, event.chat_id, reply.id)).id
         except Exception as exc:
             client.LOGS.warning("Capsule copy failed: %s", exc)
             return await event.edit("**֍ This File Can Not Be Copied, So It Can Not Be Locked.**")
@@ -125,7 +125,7 @@ async def lock(event, chat_id, title):
         return await event.edit(f"**֍ You Can Lock Up To** `{MAX_CAPSULES}` **Capsules.**")
     number = data["next"]
     data["next"] = number + 1
-    data["items"][str(number)] = {"chat": chat_id, "title": title, "text": text[:3800], "media": media,
+    data["items"][str(number)] = {"chat": chat_id, "title": title, "text": text[:3800], "media": media, "vault": app.REALM,
                                   "created": time.time(), "due": moment.timestamp(), "repeat": None, "tries": 0}
     save(app, data)
     await event.edit(f"**֍ Capsule** `#{number}` **Is Locked!** 🔒\n\n**֍ Opens On:** `{when_text(moment.timestamp())}`\n"
@@ -140,7 +140,7 @@ async def capsule(event):
 
 @client.Command(command=r"CapsuleMe\s+(\S+)(?:\s+([\s\S]+))?", allowedits=False)
 async def capsule_me(event):
-    await lock(event, "me", "Saved Messages")
+    await lock(event, event.client.REALM, "Realm Chat")
 
 
 @client.Command(command=r"Capsules(?:\s+(Here))?")
@@ -241,7 +241,7 @@ async def open_due():
                     item["due"] = time.time() + 600
                 elif error:
                     data["items"].pop(number)
-                    await app.send_message("me", f"**֍ Capsule** `#{number}` **Could Not Be Sent To {item['title']}.**\n\n"
+                    await app.send_message(app.REALM, f"**֍ Capsule** `#{number}` **Could Not Be Sent To {item['title']}.**\n\n"
                                                  f"{item.get('text') or ''}"[:4096])
                 elif item.get("repeat"):
                     item["tries"] = 0

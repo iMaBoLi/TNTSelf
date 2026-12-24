@@ -14,7 +14,7 @@ __INFO__ = {
     "Help": "To Setting Auto Voice To Text For Private Chats!",
     "Commands": {
         "{CMD}AutoVoice <On-Off>": {"Help": "To Turn On-Off Auto Voice", "Note": "The Language Is The One Set With ToTextLang (Default: Fa)"},
-        "{CMD}AutoVoiceReply <On-Off>": {"Help": "To Turn On-Off Reply Voice Text In The Chat (Off: Send To Saved Messages)"},
+        "{CMD}AutoVoiceReply <On-Off>": {"Help": "To Turn On-Off Reply Voice Text In The Chat (Off: Send To Realm Chat)"},
         "{CMD}AutoVoiceIgnore": {"Help": "To Add Or Delete This Private Chat On Ignore List"},
         "{CMD}AutoVoiceStatus": {"Help": "To Getting Auto Voice Settings"},
     },
@@ -64,7 +64,7 @@ async def convert(app, event, reply):
                                        reply_to_message_id=event.id, parse_mode=enums.ParseMode.DISABLED)
             else:
                 name = event.from_user.first_name or str(event.from_user.id)
-                await app.send_message("me", client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
+                await app.send_message(app.REALM, client.getstrings(STRINGS)["saved"].format(name, event.chat_id, text)[:4096],
                                        parse_mode=enums.ParseMode.DISABLED)
     except Exception as exc:
         client.LOGS.warning("Auto voice failed: %s", str(exc)[:500])
@@ -110,4 +110,4 @@ async def autovoice_status(event):
     settings = load(event.client)
     await event.edit(client.getstrings(STRINGS)["status"].format(
         client.STRINGS["On"] if settings["on"] else client.STRINGS["Off"],
-        "The Chat" if settings["reply"] else "Saved Messages", len(settings["ignored"])))
+        "The Chat" if settings["reply"] else "Realm Chat", len(settings["ignored"])))

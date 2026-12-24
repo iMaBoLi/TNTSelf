@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.3
+
+- 2026-12-24: Saved content and reports go to the realm chat of each account (Anti Delete, Auto Voice, Secretary, Suggest, Watch, Price Alert, Capsule, Reminders, Birthdays, Ledger, Cover)
+- 2026-12-24: Fixed Timer Save, Auto Join, Auto Leave and Spector sending every account to the global admin realm
+
 ## 2.1.2
 
 - 2026-12-24: Texts of Auto Voice, Anti Delete, Secretary, Channel Mirror and Price Alert match the older plugins

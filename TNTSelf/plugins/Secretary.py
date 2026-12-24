@@ -22,7 +22,7 @@ __INFO__ = {
         "{CMD}SecretaryWho <All-Contacts>": {"Help": "To Set Who Gets Secretary Answers"},
         "{CMD}SecretaryIgnore": {"Help": "To Add Or Delete This Private Chat On Ignore List"},
         "{CMD}SecretaryMark <On-Off>": {"Help": "To Turn On-Off Robot Sign On Answers"},
-        "{CMD}SecretaryReport <On-Off>": {"Help": "To Turn On-Off Send Answers Report To Saved Messages"},
+        "{CMD}SecretaryReport <On-Off>": {"Help": "To Turn On-Off Send Answers Report To Realm Chat"},
         "{CMD}SecretaryTest <Text>": {"Help": "To Test Secretary Answer"},
         "{CMD}SecretaryStatus": {"Help": "To Getting Secretary Settings"},
     },
@@ -126,7 +126,7 @@ async def respond(app, event, text):
     if settings["report"]:
         name = event.from_user.first_name or str(chat_id)
         with untouched():
-            await app.send_message("me", client.getstrings(STRINGS)["report"].format(name, text[:1000], answer[:2000]), parse_mode=enums.ParseMode.DISABLED)
+            await app.send_message(app.REALM, client.getstrings(STRINGS)["report"].format(name, text[:1000], answer[:2000]), parse_mode=enums.ParseMode.DISABLED)
 
 
 @client.Command(onlysudo=False, allowedits=False)

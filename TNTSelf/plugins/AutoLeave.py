@@ -33,6 +33,6 @@ async def autoleave(event):
                 chat = await event.get_chat()
                 await event.client.leave_chat(chat.id)
                 text = client.getstrings(STRINGS)["autoleave"].format(chat.id, (chat.username or chat.title))
-                await event.client.send_message(client.REALM, text)
+                await event.client.send_message(event.client.REALM, text)
             except:
                 pass

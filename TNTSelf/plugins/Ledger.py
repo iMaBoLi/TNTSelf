@@ -219,8 +219,8 @@ async def ledgerexport(event):
                 # A leading formula sign would be executed by spreadsheet apps.
                 safe = [("'" + v) if v[:1] in "=+-@" else v for v in (r["cat"], r["note"])]
                 writer.writerow([r["id"], r["date"], "income" if r["kind"] == "in" else "expense", r["amount"], *safe])
-        await event.client.send_file("me", path, caption="**֍ Ledger Export**", force_document=True)
-        await event.edit("**֍ The CSV Was Sent To Your Saved Messages.**")
+        await event.client.send_file(event.client.REALM, path, caption="**֍ Ledger Export**", force_document=True)
+        await event.edit("**֍ The CSV Was Sent To Your Realm Chat.**")
     finally:
         if os.path.exists(path):
             os.remove(path)

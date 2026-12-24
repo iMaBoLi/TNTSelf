@@ -96,7 +96,7 @@ async def setcover(event):
             return await event.edit(client.getstrings(STRINGS)["notcover"])
         path = await event.client.download_media(fid, file_name=event.client.PATH + f"CT-{secrets.token_hex(3)}.jpg")
         try:
-            sent = await event.client.send_file("me", path)
+            sent = await event.client.send_file(event.client.REALM, path)
             info = await sent.save()
         finally:
             if path and os.path.exists(path):

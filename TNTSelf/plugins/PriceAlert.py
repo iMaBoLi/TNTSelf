@@ -16,7 +16,7 @@ __INFO__ = {
         "{CMD}AlertRepeat <Number> <On-Off>": {"Help": "To Turn On-Off Alert Repeat"},
         "{CMD}AlertPrice <Asset>": {"Help": "To Getting Asset Price"},
         "{CMD}AlertAssets": {"Help": "To Getting Assets List"},
-        "{CMD}AlertDest <Bot-Saved-Here>": {"Help": "To Set Where Alerts Are Sent"},
+        "{CMD}AlertDest <Bot-Realm-Here>": {"Help": "To Set Where Alerts Are Sent"},
         "{CMD}AlertReport <Hours-Off>": {"Help": "To Set Price Report Time", "Input": {"<Hours-Off>": "Every ( 1-168 ) Hours"}},
     },
 }
@@ -129,7 +129,7 @@ async def notify(app, dest, text):
             return await client.bot.send_message(app.me.id, text)
         except Exception as exc:
             client.LOGS.warning("Price alert through the bot failed: %s", exc)
-    await app.send_message("me" if dest in ("Bot", "Saved") else dest, text)
+    await app.send_message(app.REALM if dest in ("Bot", "Realm", "Saved") else dest, text)
 
 
 async def check_alerts():
@@ -270,10 +270,10 @@ async def alert_assets(event):
     await event.edit("\n".join(lines))
 
 
-@client.Command(command=r"AlertDest\s+(Bot|Saved|Here)")
+@client.Command(command=r"AlertDest\s+(Bot|Realm|Saved|Here)")
 async def alert_dest(event):
     data = load(event.client)
-    value = event.pattern_match.group(1).title()
+    value = event.pattern_match.group(1).title().replace("Saved", "Realm")
     data["dest"] = event.chat_id if value == "Here" else value
     save(event.client, data)
     await event.edit(client.getstrings(STRINGS)["dest"].format(value))

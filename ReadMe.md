@@ -2,7 +2,7 @@
 
 <img src="assets/hero.svg" alt="TNT Self" width="100%">
 
-![version](https://img.shields.io/badge/version-2.1.2-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
+![version](https://img.shields.io/badge/version-2.1.3-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
 
 **[Powers](#powers)** · **[Commands](#command-deck)** · **[Start](#boot-sequence)** · **[Config](#control-room)** · **[فارسی](#persian)** · **[Changelog](CHANGELOG.md)**
 
@@ -101,7 +101,7 @@ FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Doc
 
 <p align="center"><img src="assets/secretary.svg" alt="Someone writes, Self waits 30 seconds, the secretary replies" width="100%"></p>
 
-The reply is marked with a robot sign and copied to Saved Messages.
+The reply is marked with a robot sign and copied to the realm chat.
 
 ## Build Your Own Plugin
 

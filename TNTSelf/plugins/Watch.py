@@ -24,7 +24,7 @@ client.HELP.update({__NAME__: {
         "{CMD}WatchExclude <Word/Clear>": {"Help": "Skip Messages Containing This Word (Send Again To Remove)."},
         "{CMD}WatchIgnore": {"Help": "To Ignore This Chat (Send Again To Remove)."},
         "{CMD}WatchScope <All/Groups/Channels/Private>": {"Help": "To Choose Where To Watch."},
-        "{CMD}WatchDest <Bot/Saved/Here>": {"Help": "To Choose Where The Alerts Are Sent."},
+        "{CMD}WatchDest <Bot/Realm/Here>": {"Help": "To Choose Where The Alerts Are Sent."},
         "{CMD}WatchWhole <On/Off>": {"Help": "To Match Whole Words Only."},
         "{CMD}WatchQuiet <00-08/Off>": {"Help": "No Alerts In These Hours (Tehran Time)."},
         "{CMD}WatchCooldown <Seconds>": {"Help": "Time Between Two Alerts Of One Word In One Chat."},
@@ -119,7 +119,7 @@ async def deliver(app, dest, text):
                 return await client.bot.send_message(app.me.id, text, **options)
             except Exception as exc:
                 client.LOGS.warning("Watch alert through the bot failed: %s", exc)
-        await app.send_message("me" if dest in ("Bot", "Saved") else dest, text, **options)
+        await app.send_message(app.REALM if dest in ("Bot", "Realm", "Saved") else dest, text, **options)
 
 
 @client.Command(onlysudo=False)
@@ -251,10 +251,10 @@ async def watch_scope(event):
     await event.edit(f"**֍ Watching In:** `{data['scope']}`")
 
 
-@client.Command(command=r"WatchDest\s+(Bot|Saved|Here)")
+@client.Command(command=r"WatchDest\s+(Bot|Realm|Saved|Here)")
 async def watch_dest(event):
     data = load(event.client)
-    dest = event.pattern_match.group(1).title()
+    dest = event.pattern_match.group(1).title().replace("Saved", "Realm")
     data["dest"] = event.chat_id if dest == "Here" else dest
     save(event.client, data)
     note = "\n**֍ Start The Manager Bot So It Can Message You.**" if dest == "Bot" else ""

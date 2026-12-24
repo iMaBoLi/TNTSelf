@@ -119,8 +119,11 @@ def paused(app):
     return (app.DB.get_key("SPECTOR_PAUSE") or "OFF") == "ON"
 
 
-async def notify(text):
-    await client.bot.send_message(client.REALM, text)
+async def notify(app, text):
+    try:
+        await client.bot.send_message(app.REALM, text)
+    except Exception:  # the manager bot is not in this account's realm chat
+        await app.send_message(app.REALM, text)
 
 
 _LAST = {}
@@ -158,7 +161,7 @@ async def sendmessagespec(event):
         mention = await mention_of(event.client, event.sender_id)
         where = message_where(event, "`In Your Pv`")
         text = client.getstrings(STRINGS)["specsendmessage"].format(mention, event.sender_id, where, now())
-        await notify(text)
+        await notify(event.client, text)
 
 
 async def editmessagespec(app, event):
@@ -169,7 +172,7 @@ async def editmessagespec(app, event):
             mention = await mention_of(app, event.sender_id)
             where = message_where(event, "In Your Pv")
             text = client.getstrings(STRINGS)["speceditmessage"].format(mention, event.sender_id, where, now())
-            await notify(text)
+            await notify(app, text)
     except Exception:
         client.LOGS.error("Spector Edit Handler Failed:\n%s", format_exc())
 
@@ -191,7 +194,7 @@ async def rawspec(app, update, users, chats):
             if update.user_id in lists and not throttle(("st", update.user_id, status)):
                 mention = await mention_of(app, update.user_id)
                 text = client.getstrings(STRINGS)["specstatus"].format(mention, update.user_id, status, now())
-                await notify(text)
+                await notify(app, text)
         elif isinstance(update, raw.types.UpdateReadHistoryOutbox):
             if not isinstance(update.peer, raw.types.PeerUser): return
             userid = update.peer.user_id
@@ -200,7 +203,7 @@ async def rawspec(app, update, users, chats):
             if userid in lists and not throttle(("rd", userid), 10):
                 mention = await mention_of(app, userid)
                 text = client.getstrings(STRINGS)["specreadpv"].format(mention, userid, now())
-                await notify(text)
+                await notify(app, text)
     except Exception:
         client.LOGS.error("Spector Raw Handler Failed:\n%s", format_exc())
 
@@ -227,7 +230,7 @@ async def actionspec(event):
         mention = await mention_of(event.client, event.user_id)
         where = "In Your Pv" if event.chat_id > 0 else "In A Chat"
         text = client.getstrings(STRINGS)["specaction"].format(mention, event.user_id, ACTIONS[event.action], where, now())
-        await notify(text)
+        await notify(event.client, text)
 
 
 @client.ChatAction()
@@ -240,7 +243,7 @@ async def joingroupspec(event):
         mention = await mention_of(event.client, userid)
         chat = await event.get_chat()
         text = client.getstrings(STRINGS)["specjoingroup"].format(mention, userid, chat.title, chat.id, now())
-        await notify(text)
+        await notify(event.client, text)
 
 
 @client.ChatAction()
@@ -253,7 +256,7 @@ async def leavegroupspec(event):
         mention = await mention_of(event.client, userid)
         chat = await event.get_chat()
         text = client.getstrings(STRINGS)["specleavegroup"].format(mention, userid, chat.title, chat.id, now())
-        await notify(text)
+        await notify(event.client, text)
 
 
 

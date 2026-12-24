@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     CHROME_BIN=/usr/bin/chromium \
     CHROMEDRIVER=/usr/bin/chromedriver \
-    TNTSELF_VERSION=2.1.2 \
+    TNTSELF_VERSION=2.1.3 \
     TRANSFER_PART_SIZE_KB=512 \
     MAINPATH=/data/downloads/
 

@@ -33,6 +33,6 @@ async def autojoin(event):
                 chat = await event.get_chat()
                 await event.client.join_chat(chat.username or chat.id)
                 text = client.getstrings(STRINGS)["autojoin"].format(chat.id, (chat.username or chat.title))
-                await event.client.send_message(client.REALM, text)
+                await event.client.send_message(event.client.REALM, text)
             except:
                 pass

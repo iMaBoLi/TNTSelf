@@ -31,7 +31,7 @@ client.HELP.update({__NAME__: {
         "{CMD}Pick <1-3>": {"Help": "To Send That Suggestion As A Reply."},
         "{CMD}SuggestMore": {"Help": "To Get Three New Replies."},
         "{CMD}Rewrite <Tone> [Text]": {"Help": "To Rewrite Your Text Or The Replied Message."},
-        "{CMD}SuggestShow <Saved/Here>": {"Help": "Where The Suggestions Appear (Saved Messages By Default)."},
+        "{CMD}SuggestShow <Realm-Here>": {"Help": "Where The Suggestions Appear (Realm Chat By Default)."},
         "{CMD}SuggestContext <0-30>": {"Help": "How Many Previous Messages The AI Reads."},
         "{CMD}SuggestLang <Auto/Fa/En>": {"Help": "The Language Of The Replies."},
         "{CMD}SuggestEmoji <On/Off>": {"Help": "Emojis In The Replies."},
@@ -41,7 +41,7 @@ client.HELP.update({__NAME__: {
 }})
 
 KEY = "SUGGEST"
-DEFAULTS = {"show": "Saved", "context": 8, "lang": "Auto", "emoji": True, "style": ""}
+DEFAULTS = {"show": "Realm", "context": 8, "lang": "Auto", "emoji": True, "style": ""}
 PENDING = {}  # account -> the last request and its replies
 SYSTEM = ("You write chat replies for the user to send. Reply with exactly 3 different options and nothing else. "
           "Separate the options with a line containing only ===. No numbering, no labels, no quotes. "
@@ -133,7 +133,7 @@ async def present(event, request):
     if load(app)["show"] == "Here":
         return await aihub.show(event, text)
     with untouched():
-        await app.send_message("me", text[:4000])
+        await app.send_message(app.REALM, text[:4000])
     await event.delete()
 
 
@@ -193,9 +193,9 @@ async def rewrite(event):
     aihub.spawn(event, work())
 
 
-@client.Command(command=r"SuggestShow\s+(Saved|Here)")
+@client.Command(command=r"SuggestShow\s+(Realm|Saved|Here)")
 async def suggest_show(event):
-    value = event.pattern_match.group(1).title()
+    value = event.pattern_match.group(1).title().replace("Saved", "Realm")
     put(event.client, "show", value)
     await event.edit(f"**֍ Suggestions Will Appear In** `{value}`")
 

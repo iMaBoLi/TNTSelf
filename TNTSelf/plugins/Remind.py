@@ -8,10 +8,10 @@ from TNTSelf.functions.strings import hbold
 
 __NAME__ = "Remind"
 __INFO__ = {
-    "Help": "To Set Reminders That Telegram Itself Sends To Your Saved Messages At The Right Time, Even If Self Is Offline!",
+    "Help": "To Set Reminders That Telegram Itself Sends To Your Realm Chat At The Right Time, Even If Self Is Offline!",
     "Commands": {
         "{CMD}Remind <Time> <Text>": {
-            "Help": "To Schedule A Reminder In Your Saved Messages ( Or Reply To A Message To Remind About It )",
+            "Help": "To Schedule A Reminder In Your Realm Chat ( Or Reply To A Message To Remind About It )",
             "Input": {"<Time>": "10m, 2h, 1d, 1h30m, Or A Clock Time Like 18:30 ( Today Or Tomorrow )", "<Text>": "Reminder Text"},
             "Reply": ["Text"],
             "Note": "Time Zone Is Asia/Tehran For Clock Times. Minimum 1 Minute, Maximum 365 Days."
@@ -64,20 +64,22 @@ async def remind(event):
     if not text:
         return await event.edit(hbold("❌ Write The Reminder Text Or Reply To A Message."), parse_mode="html")
     try:
-        await event.client.send_message("me", hbold(f"⏰ REMINDER\n\n{text}"[:4000]), schedule_date=target,
+        await event.client.send_message(event.client.REALM, hbold(f"⏰ REMINDER\n\n{text}"[:4000]), schedule_date=target,
                                         parse_mode="html")
     except Exception as exc:
         return await event.edit(hbold("֍ Could Not Schedule The Reminder: " + str(exc)[:150]), parse_mode="html")
     left = target - now
     hours, rest = divmod(int(left.total_seconds()), 3600)
-    await event.edit(hbold(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Saved Messages."),
+    await event.edit(hbold(f"⏰ Reminder Set For {target:%Y/%m/%d %H:%M} ( In {hours}h {rest // 60}m ). It Will Arrive In Your Realm Chat."),
                      parse_mode="html")
 
 
 @client.Command(command=r"Reminders")
 async def reminders(event):
     try:
-        items = await event.client.get_scheduled_messages("me")
+        items = []
+        for chat in dict.fromkeys((event.client.REALM, event.client.me.id)):  # old reminders are in "me"
+            items += await event.client.get_scheduled_messages(chat)
     except Exception as exc:
         return await event.edit(hbold("֍ Could Not Read Reminders: " + str(exc)[:150]), parse_mode="html")
     items = [m for m in items if (m.text or "").startswith("⏰ REMINDER")]
@@ -88,5 +90,5 @@ async def reminders(event):
         when = message.date.astimezone(ZONE) if message.date.tzinfo else message.date.replace(tzinfo=ZoneInfo("UTC")).astimezone(ZONE)
         body = message.text.split("\n\n", 1)[-1].replace("\n", " ")
         lines.append(f"{index}. {when:%Y/%m/%d %H:%M} · {body[:60]}")
-    lines += ["", "To Cancel One, Delete It From Scheduled Messages In Saved Messages."]
+    lines += ["", "To Cancel One, Delete It From Scheduled Messages In Realm Chat Or Saved Messages."]
     await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")

@@ -1,4 +1,4 @@
-"""Keep the private messages that the other side deletes, and copy them to Saved Messages."""
+"""Keep the private messages that the other side deletes, and copy them to the realm chat."""
 import asyncio
 import os
 import time
@@ -132,16 +132,16 @@ async def report(app, records):
             path = folder + f"deleted_{int(time.time())}.txt"
             with open(path, "w", encoding="utf-8") as file:
                 file.write("\n\n----------\n\n".join(header(record) for record in records))
-            await app.send_document("me", path, caption=client.getstrings(STRINGS)["count"].format(len(records)))
+            await app.send_document(app.REALM, path, caption=client.getstrings(STRINGS)["count"].format(len(records)))
             os.remove(path)
             return
         for record in records:
             text = header(record)
             if record.get("file") and os.path.exists(record["file"]):
-                await app.send_document("me", record["file"], caption=text[:1024],
+                await app.send_document(app.REALM, record["file"], caption=text[:1024],
                                         parse_mode=enums.ParseMode.DISABLED)
             else:
-                await app.send_message("me", text[:4096], parse_mode=enums.ParseMode.DISABLED)
+                await app.send_message(app.REALM, text[:4096], parse_mode=enums.ParseMode.DISABLED)
             await asyncio.sleep(1)
 
 

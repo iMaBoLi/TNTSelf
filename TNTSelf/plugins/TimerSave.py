@@ -4,7 +4,7 @@ import secrets
 
 __NAME__ = "Timer Save"
 __INFO__ = {
-    "Help": "To Save Every Timer Media (Photo, Video, Gif, Voice, Music, File, ...) In Your Pv!",
+    "Help": "To Save Every Timer Media (Photo, Video, Gif, Voice, Music, File, ...) In Realm Chat!",
     "Commands": {
         "{CMD}TSave <On-Off>": {
             "Help": "To Turn On-Off Timer Media Save"
@@ -56,7 +56,7 @@ async def timermedias(event):
         file = await event.download_media(client.PATH + f"TSave-{secrets.token_hex(4)}")
         if not file or not os.path.exists(file):
             return
-        await event.client.send_file(client.REALM, file, caption=caption)
+        await event.client.send_file(event.client.REALM, file, caption=caption)
     finally:
         if file and os.path.exists(file):
             try:

@@ -24,7 +24,7 @@ __INFO__ = {
         "{CMD}BirthdayChat <ID> <On-Off>": {"Help": "Congratulate In The Current Chat"},
         "{CMD}BirthdayMsg <Text>": {"Help": "Custom Greeting With {name} And {age}, Off To Reset"},
         "{CMD}BirthdayTime <HH:MM>": {"Help": "When Greetings And Reminders Are Sent"},
-        "{CMD}BirthdayRemind <Days>": {"Help": "Remind Me Some Days Before In Saved Messages"},
+        "{CMD}BirthdayRemind <Days>": {"Help": "Remind Me Some Days Before In Realm Chat"},
         "{CMD}BirthdayTest <ID>": {"Help": "To Preview The Greeting"},
     }
 }
@@ -266,7 +266,7 @@ async def birthday_tick():
                 try:
                     days = upcoming(item)[0]
                     note = "Today" if days == 0 else f"In {days} Days"
-                    await app.send_message("me", f"**֍ Birthday Reminder ({note}):\n{line(item)}**")
+                    await app.send_message(app.REALM, f"**֍ Birthday Reminder ({note}):\n{line(item)}**")
                     if days == 0 and item.get("auto") and item["user"]:
                         await app.send_message(item["user"], greeting(app, item))
                     if days == 0 and item.get("chat") and not (item.get("auto") and item["chat"] == item["user"]):
