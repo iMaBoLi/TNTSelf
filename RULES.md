@@ -12,6 +12,13 @@ Read this file before any change in this repository.
 - Push directly to `main`. Never force push or rewrite history without the owner's approval.
 - Never write tokens, passwords or sessions into files, commit messages or remote URLs.
 
+## Plugin texts (very important, mandatory)
+Every text of a new or changed plugin must match the rest of the project. Before writing any text:
+1. Find an existing plugin with a command like the new one: `git grep -n "<On/Off>\|Command(command=" TNTSelf/plugins`, narrowed to the same kind (on/off switch, status, list, add, delete, search, download).
+2. Read its `__INFO__` / `client.HELP` block, `STRINGS` and `event.edit` replies.
+3. Write the new texts the same way: wording, language, Title Case, `**֍ ...**` headers, backticked values, line layout, "please wait" and error messages, and help entries (`Help`, `Input`, `Note`, `Reply`).
+4. Never invent a new style, emoji set or message format. If no similar command exists, follow the closest one.
+
 ## Version
 Bump once per task, sized by how much changed (MAJOR.MINOR.PATCH):
 

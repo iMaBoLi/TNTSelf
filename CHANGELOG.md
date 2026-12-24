@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1
+
+- 2026-12-24: RULES.md requires plugin texts to follow a similar existing command
+
 ## 2.1.0
 
 - 2026-12-24: Auto Voice turns private voice messages into text (`.AutoVoice On`)
