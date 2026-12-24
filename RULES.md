@@ -20,13 +20,15 @@ Every text of a new or changed plugin must match the rest of the project. Before
 4. Never invent a new style, emoji set or message format. If no similar command exists, follow the closest one.
 
 ## Version
-Bump once per task, sized by how much changed (MAJOR.MINOR.PATCH):
+Bump once per task (MAJOR.MINOR.PATCH), however many things the task changes. Keep the number slow:
 
 | Change | Bump | Example |
 |---|---|---|
-| Fixes, docs, small tweaks | PATCH | 2.0.0 to 2.0.1 |
-| New plugin, command or feature | MINOR | 2.0.1 to 2.1.0 |
-| Large rework, breaking change, or many features at once | MAJOR | 2.1.0 to 3.0.0 |
+| Fixes, docs, tweaks, improvements or removals in existing features | PATCH | 3.5.0 to 3.5.1 |
+| One or more new plugins or big features | MINOR | 3.5.1 to 3.6.0 |
+| Only when the owner asks for it | MAJOR | 3.6.0 to 4.0.0 |
+
+When unsure, use PATCH.
 
 Update all of these together:
 - `VERSION`
