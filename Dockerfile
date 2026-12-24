@@ -28,6 +28,8 @@ RUN uv pip install --system --no-cache -r requirements.txt \
     && python -c "from Crypto.PublicKey import RSA; from mega import Mega"
 
 COPY . .
+# Untouched copy of the deployed code, added to every backup.
+RUN cp -a /app /opt/tntself-source
 
 RUN python -m compileall -q TNTSelf
 RUN mkdir -p /data/downloads

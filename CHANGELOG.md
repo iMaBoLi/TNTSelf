@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.1
+
+- 2026-12-24: Backups now include the full source code of the deployed version in a `source` folder
+
 ## 3.8.0
 
 - 2026-12-24: Sign and Channel Sign got saved and random signs, per chat and per channel settings, position, variables, a sign for all channels and signing of old posts

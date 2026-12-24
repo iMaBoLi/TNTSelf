@@ -15,6 +15,8 @@ from .common import apply_persistent_config, audit, has_perm
 
 KEEP_AUTO = 28                       # local copies of automatic backups (7 days)
 MAX_UPLOAD = 500 * 1048576
+# Copy of the deployed code, made by the Dockerfile before anything is written next to it.
+SOURCE_DIR = Path("/opt/tntself-source")
 # Settings of the server itself. DATABASE_URL is left out: a restore always goes into the current database.
 ENV_NAMES = ("API_ID", "API_HASH", "BOT_TOKEN", "BOT_SESSION", "SESSIONS_JSON", "ADMINS", "CHANNELS", "REALM",
              "LOG_GROUP_ID", "BACKFILES", "MAX_SIZE", "MAINPATH", "DB_SSLMODE")
@@ -44,6 +46,9 @@ def _write_zip(prefix):
         archive.writestr("info.json", json.dumps({"version": client.__version__, "created_at": int(time.time())}))
         if Path("TNT.log").is_file():
             archive.write("TNT.log", "TNT.log")
+        for file in sorted(SOURCE_DIR.rglob("*")):
+            if file.is_file():
+                archive.write(file, Path("source") / file.relative_to(SOURCE_DIR))
     for old in sorted(client.DB.backup_dir().glob("auto-*.json"))[:-KEEP_AUTO]:
         old.unlink(missing_ok=True)
     return target, len(rows), len({row[0] for row in rows})
@@ -54,7 +59,7 @@ async def send_backup(admins, prefix="auto"):
     path, rows, users = await asyncio.to_thread(_write_zip, prefix)
     caption = (f"**֍ 💾 TNTSelf Backup** ( `{client.__version__}` )\n\n"
                f"Date: `{time.strftime('%Y-%m-%d %H:%M')}`\nRows: `{rows}` · Accounts: `{users}`\n\n"
-               "Reply `/restore` To This File To Restore It.\n⚠️ It Contains Sessions And Tokens, Keep It Private.")
+               "Reply `/restore` To This File To Restore It.\nThe Deployed Source Code Is In The `source` Folder.\n⚠️ It Contains Sessions And Tokens, Keep It Private.")
     sent = 0
     try:
         for admin in admins:
