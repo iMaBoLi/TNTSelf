@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.3
+
+- 2026-12-24: Redeploys are faster: a new version no longer reinstalls the system and Python packages
+
 ## 3.5.2
 
 - 2026-12-24: The page counter of the panel is back in its old place and style, inside quotation marks

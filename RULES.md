@@ -32,7 +32,6 @@ When unsure, use PATCH.
 
 Update all of these together:
 - `VERSION`
-- `TNTSELF_VERSION` in `Dockerfile`
 - fallback version in `TNTSelf/__init__.py`
 - version badge in `ReadMe.md`
 - new entry at the top of `CHANGELOG.md`

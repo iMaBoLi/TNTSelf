@@ -5,11 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     CHROME_BIN=/usr/bin/chromium \
     CHROMEDRIVER=/usr/bin/chromedriver \
-    TNTSELF_VERSION=3.5.2 \
     TRANSFER_PART_SIZE_KB=512 \
     MAINPATH=/data/downloads/
-
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
 WORKDIR /app
 
@@ -23,6 +20,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr-por tesseract-ocr-nld \
     && rm -rf /var/lib/apt/lists/*
 
+# Keep everything that changes often below the apt layer, so a redeploy reuses it from the cache.
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 COPY requirements.txt .
 RUN uv pip install --system --no-cache -r requirements.txt \
     && uv pip install --system --no-cache --no-deps mega.py \
