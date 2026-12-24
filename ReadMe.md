@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="TNT Self" width="100%">
-
 ![version](https://img.shields.io/badge/version-3.0.0-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
 
 **[Powers](#powers)** · **[Commands](#command-deck)** · **[Start](#boot-sequence)** · **[Config](#control-room)** · **[فارسی](#persian)** · **[Changelog](CHANGELOG.md)**
@@ -10,10 +8,7 @@
 
 A Telegram userbot with a manager bot that installs and runs your sessions. Every feature is one dot command away.
 
-<p align="center"><img src="assets/stats.svg" alt="250+ plugins, 860+ command handlers, 23 group games, 20+ AI models" width="100%"></p>
 ## Powers
-
-<p align="center"><img src="assets/powers.svg" alt="AI, Autopilot, Media, Games, Groups, Daily Life" width="100%"></p>
 
 <details>
 <summary><b>Everything inside</b></summary>
@@ -29,8 +24,6 @@ A Telegram userbot with a manager bot that installs and runs your sessions. Ever
 
 ## Command Deck
 
-<p align="center"><img src="assets/deck.svg" alt="Example commands and replies" width="100%"></p>
-
 | Type this | To get |
 |---|---|
 | `.Help` | Every plugin, by category |
@@ -42,8 +35,6 @@ A Telegram userbot with a manager bot that installs and runs your sessions. Ever
 | `.Wrapped` | An image card of your week, month or year |
 
 ## Boot Sequence
-
-<p align="center"><img src="assets/boot.svg" alt="Clone, build, install, enjoy" width="100%"></p>
 
 **01. Clone and configure**
 
@@ -95,17 +86,11 @@ FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Doc
 
 ## Under The Hood
 
-<p align="center"><img src="assets/flow.svg" alt="You, manager bot, session, database, userbot, plugins, Telegram and APIs" width="100%"></p>
-
 ## One Secretary Reply
-
-<p align="center"><img src="assets/secretary.svg" alt="Someone writes, Self waits 30 seconds, the secretary replies" width="100%"></p>
 
 The reply is marked with a robot sign and copied to the realm chat.
 
 ## Build Your Own Plugin
-
-<p align="center"><img src="assets/plugin.svg" alt="Plugin code being typed" width="100%"></p>
 
 Create `TNTSelf/plugins/Hello.py`:
 
@@ -138,8 +123,6 @@ TNTSelf/
 
 ## Control Room
 
-<p align="center"><img src="assets/config.svg" alt="Main settings" width="100%"></p>
-
 | Variable | Required | Description |
 |---|:---:|---|
 | `API_ID` | Yes | From [my.telegram.org](https://my.telegram.org) |
@@ -165,8 +148,6 @@ Some plugins need their own API keys and ask for them through their commands.
 Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/reload`, `/id`.
 
 ## Troubleshooting
-
-<p align="center"><img src="assets/radar.svg" alt="Quick fixes" width="100%"></p>
 
 <details>
 <summary><b>A command does nothing</b></summary>
@@ -198,8 +179,6 @@ In PostgreSQL when `DATABASE_URL` is set, otherwise in SQLite. Downloads go to `
 
 ## Safety First
 
-<p align="center"><img src="assets/safety.svg" alt="Keep your session private" width="100%"></p>
-
 > [!WARNING]
 > A session string gives full access to a Telegram account. Never share it, your login code or your 2FA password. Keep the manager bot private and check the admin IDs.
 
@@ -211,8 +190,6 @@ Userbots are subject to Telegram's terms. Automating an account too aggressively
 <a id="persian"></a>
 
 ## فارسی
-
-<p align="center"><img src="assets/persian.svg" alt="راهنمای فارسی" width="100%"></p>
 
 <div dir="rtl">
 
@@ -228,8 +205,6 @@ Userbots are subject to Telegram's terms. Automating an account too aggressively
 برای نصب، `.env` را پر کنید و با Docker اجرا کنید. بخش [Boot Sequence](#boot-sequence) همهٔ مراحل را دارد.
 
 </div>
-
-<p align="center"><img src="assets/footer.svg" alt="TNT Self" width="100%"></p>
 
 <div align="center">
 
