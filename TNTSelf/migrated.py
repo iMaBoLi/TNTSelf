@@ -7,6 +7,7 @@ here once it works with the new framework.
 MIGRATED_PLUGINS = [
     "Coins",
     "Wrapped",
+    "Watch",
     "Info",
     "Len",
     "Ping",

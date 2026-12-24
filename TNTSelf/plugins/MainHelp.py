@@ -116,7 +116,7 @@ CATEGORY_SEEDS = {
     "AI": ["AI Hub", "Summary", "Do Assistant", "AI Gemini", "AI Dream", "AI OVH", "AI OVH Image", "AI OVH Vision", "AI OVH Speech", "AI Pollinations", "AI Pollinations Image", "AI Kilo", "AI Horde", "AI Horde Image", "AI Mlvoca", "AI Groq", "AI Groq Speech", "AI OpenRouter", "AI Mistral", "AI Cohere", "AI Nvidia", "AI SambaNova", "AI ZAI", "AI Cloudflare", "AI Cloudflare Image"],
     "Tools": ["Calculator", "Text Studio", "File Digest", "Link Preview", "Archive", "Translate", "Time", "Convert Date", "Unix Time", "Fake Data", "Fake Location", "FakeMail",
               "Shazam", "Speech", "Ocr", "QrCode", "PDF To Image", "RemoveBg", "Logo",
-              "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len", "Notes", "Todo", "Encode", "Net Tools", "Url Tools", "Define", "Unit", "Remind",
+              "Image Slicer", "Web Shot", "Cover File", "UrlUpload", "Upload Site", "Tron Checker", "Car Price", "Wallet Check", "Len", "Notes", "Todo", "Encode", "Net Tools", "Url Tools", "Define", "Unit", "Remind", "Watch",
               "To Text", "Translate Voice", "Ledger", "Birthdays", "Prayer Times"],
     "Usage": ["Voice Chat", "Music", "Youtube", "Instagram", "X Download", "TikTok", "Aparat", "SoundCloud", "Spotify", "Mega", "Github", "iMDb", "Google Search",
               "Google Play", "Football", "News", "Market Prices", "Digikala", "Torob", "Pinterest", "Unsplash",
