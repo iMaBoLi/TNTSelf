@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.5.2
+
+- 2026-12-24: The page counter of the panel is back in its old place and style, inside quotation marks
+
 ## 3.5.1
 
 - 2026-12-24: The font page of the panel has Previous and Next buttons and no longer shows the font count
