@@ -18,7 +18,7 @@ from pyrogram import Client, enums
 from pyrogram.types import InputTextMessageContent, Message
 
 SYMBOL = "֍"
-_MARKS = (SYMBOL, "🚆")  # Railway messages keep their own mark
+_MARKS = (SYMBOL,)
 _SKIP_START = ("/", ".", "@", "http://", "https://", "tg://", ">", "```", "<pre", "<blockquote")
 _HTML_TAG = re.compile(r"<(/?)(b|strong|i|em|u|s|a|code|spoiler|tg-spoiler|tg-emoji|emoji)\b[^<>]*>")
 # Same convention as the plugins: the theme symbol replaces a leading emoji.
