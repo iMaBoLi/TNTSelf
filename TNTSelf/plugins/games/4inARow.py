@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby, FIRST_MOVE, first_player
 import random
@@ -161,11 +162,12 @@ async def drop4inarow(event):
             games.pop(game_id, None)
             save_games(event, games)
             text = client.getstrings(STRINGS)["wingame"].format(mention(event.sender_id), piece, display_board(game["board"], marks=win))
+            text += economy.duel(game, event.sender_id, "4-In-A-Row")
             return await event.edit(text=text, buttons=None)
         if game["moves"] == rows * cols:
             games.pop(game_id, None)
             save_games(event, games)
-            return await event.edit(client.getstrings(STRINGS)["drawgame"].format(display_board(game["board"])), buttons=None)
+            return await event.edit(client.getstrings(STRINGS)["drawgame"].format(display_board(game["board"])) + economy.draw(game, "4-In-A-Row"), buttons=None)
         game["turn"] = game["player2"] if str(game["turn"]) == str(game["player1"]) else game["player1"]
         save_games(event, games)
         text = client.getstrings(STRINGS)["turngame"].format(mention(game["turn"]), game["players"][str(game["turn"])], game["moves"],
@@ -189,4 +191,4 @@ async def resign4inarow(event):
     save_games(event, games)
     text = client.getstrings(STRINGS)["resigned"].format(mention(event.sender_id), mention(winner), game["players"][str(winner)],
                                                          display_board(game["board"]))
-    await event.edit(text=text, buttons=None)
+    await event.edit(text=text + economy.duel(game, winner, "4-In-A-Row"), buttons=None)

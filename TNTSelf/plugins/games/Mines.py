@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -113,14 +114,16 @@ async def openmines(event):
         games.pop(game_id, None)
         STORE.save(games)
         other = game["player2"] if event.sender_id == game["player1"] else game["player1"]
-        return await event.edit(text=strings["lose"].format(mention(event.sender_id), mention(other)),
+        return await event.edit(text=strings["lose"].format(mention(event.sender_id), mention(other))
+                                + economy.duel(game, other, "Mines"),
                                 buttons=keyboard(game_id, game, reveal=True))
     game["opened"].append(index)
     size, mines = dims(game)
     if len(game["opened"]) >= size * size - mines:
         games.pop(game_id, None)
         STORE.save(games)
-        return await event.edit(text=strings["clear"], buttons=keyboard(game_id, game, reveal=True))
+        return await event.edit(text=strings["clear"] + economy.draw(game, "Mines"),
+                                buttons=keyboard(game_id, game, reveal=True))
     game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))

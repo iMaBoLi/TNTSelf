@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby, FIRST_MOVE, first_player
 import random
@@ -158,13 +159,13 @@ async def movedozgame(event):
         buttons = create_board_buttons(event, game_id, complete=True, line=line)
         games.pop(game_id, None)
         save_games(event, games)
-        return await event.edit(text=text, buttons=buttons)
+        return await event.edit(text=text + economy.duel(game, event.sender_id, "Doz"), buttons=buttons)
     if game["moves"] == len(game["board"]) ** 2:
         save_games(event, games)
         buttons = create_board_buttons(event, game_id, complete=True)
         games.pop(game_id, None)
         save_games(event, games)
-        return await event.edit(client.getstrings(STRINGS)["drawgame"], buttons=buttons)
+        return await event.edit(client.getstrings(STRINGS)["drawgame"] + economy.draw(game, "Doz"), buttons=buttons)
     game["turn"] = game["player2"] if str(game["turn"]) == str(game["player1"]) else game["player1"]
     save_games(event, games)
     text = client.getstrings(STRINGS)["turngame"].format(mention(game["turn"]), game["players"][str(game["turn"])], game["moves"])
@@ -186,7 +187,7 @@ async def resigndozgame(event):
     games.pop(game_id, None)
     save_games(event, games)
     text = client.getstrings(STRINGS)["resigned"].format(mention(event.sender_id), mention(winner), game["players"][str(winner)])
-    await event.edit(text=text, buttons=buttons)
+    await event.edit(text=text + economy.duel(game, winner, "Doz"), buttons=buttons)
 
 
 @client.Callback(data="FillCell", onlysubs=False)

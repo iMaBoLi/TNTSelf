@@ -5,6 +5,7 @@ API and are intentionally not loaded until they are migrated. Add a plugin name
 here once it works with the new framework.
 """
 MIGRATED_PLUGINS = [
+    "Coins",
     "Info",
     "Len",
     "Ping",

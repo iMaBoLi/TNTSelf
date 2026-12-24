@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby
 import secrets
@@ -86,6 +87,7 @@ async def pulltug(event):
     if abs(game["pos"]) >= limit:
         games.pop(game_id, None)
         STORE.save(games)
-        return await event.edit(text=strings["win"].format(p1, p2, rope(game["pos"], limit), mention(event.sender_id)))
+        return await event.edit(text=strings["win"].format(p1, p2, rope(game["pos"], limit), mention(event.sender_id))
+                                + economy.duel(game, event.sender_id, "Tug Of War"))
     STORE.save(games)
     await event.edit(text=strings["board"].format(p1, p2, rope(game["pos"], limit)), buttons=keyboard(game_id))

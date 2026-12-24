@@ -4,6 +4,7 @@ import time
 from TNTSelf.compat import Button
 
 from TNTSelf import client
+from TNTSelf.functions import economy
 
 
 def mention(user_id):
@@ -51,6 +52,8 @@ class Lobby:
     def __init__(self, prefix, title, emoji, spec, load, save, start, note=""):
         self.prefix, self.title, self.emoji = prefix, title, emoji
         self.spec, self.load, self.save, self.start, self.note = spec, load, save, start, note
+        # Every lobby game can be played for coins; the loser pays the winner at the end.
+        self.spec = list(spec) + [("bet", "Bet Coins", [0, 10, 25, 50, 100, 250, 500])]
         client.Callback(data=prefix + r"Join\:(.*)", onlysubs=False)(self._join)
         client.Callback(data=prefix + r"Opt\:(.*)\:(\d+)", onlysubs=False)(self._option)
         client.Callback(data=prefix + r"Go\:(.*)", onlysubs=False)(self._go)
@@ -66,7 +69,7 @@ class Lobby:
         if self.spec:
             lines.append("**֍ Settings** (Only The Host Can Change Them):")
             for key, label, _ in self.spec:
-                lines.append(f"▪️ {label}: `{game['settings'][key]}`")
+                lines.append(f"▪️ {label}: `{game['settings'].get(key, 0)}`")
             lines.append("")
         if self.note:
             lines += [self.note, ""]
@@ -75,7 +78,7 @@ class Lobby:
         return "\n".join(lines)
 
     def buttons(self, game_id, game):
-        opts = [Button.inline(f"{label}: {game['settings'][key]}", f"{self.prefix}Opt:{game_id}:{i}")
+        opts = [Button.inline(f"{label}: {game['settings'].get(key, 0)}", f"{self.prefix}Opt:{game_id}:{i}")
                 for i, (key, label, _) in enumerate(self.spec)]
         rows = [opts[i:i + 2] for i in range(0, len(opts), 2)]
         if game["player2"]:
@@ -111,6 +114,8 @@ class Lobby:
             return await event.answer("🚫 The Game Is Full!", alert=True)
         if event.sender_id == game["player1"]:
             return await event.answer("🚫 You Cannot Play Against With Yourself!", alert=True)
+        if not economy.can_bet(event.sender_id, game):
+            return await event.answer("🚫 Your Coins Are Not Enough For This Bet!", alert=True)
         game["player2"] = event.sender_id
         self.save(games)
         await self._refresh(event, game_id, game)
@@ -124,7 +129,7 @@ class Lobby:
         if game.get("started"):
             return await event.answer("🚫 The Game Is Already Started!", alert=True)
         key, _, values = self.spec[int(event.data_match.group(2))]
-        current = game["settings"][key]
+        current = game["settings"].get(key, values[0])
         game["settings"][key] = values[(values.index(current) + 1) % len(values)] if current in values else values[0]
         self.save(games)
         await self._refresh(event, game_id, game)
@@ -137,6 +142,8 @@ class Lobby:
             return await event.answer("🚫 Only The Host Can Start The Game!", alert=True)
         if not game["player2"] or game.get("started"):
             return await event.answer("⏳ Wait For A Guest To Join!", alert=True)
+        if not (economy.can_bet(game["player1"], game) and economy.can_bet(game["player2"], game)):
+            return await event.answer("🚫 A Player Does Not Have Enough Coins For This Bet!", alert=True)
         game["started"] = True
         await self.start(event, games, game_id, game)
 

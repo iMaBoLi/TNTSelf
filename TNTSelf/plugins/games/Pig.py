@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -129,7 +130,8 @@ async def holdpig(event):
     if game["score"][key] >= int(game["settings"]["goal"]):
         games.pop(game_id, None)
         STORE.save(games)
-        return await event.edit(text=client.getstrings(STRINGS)["win"].format(score(game), mention(event.sender_id)))
+        return await event.edit(text=client.getstrings(STRINGS)["win"].format(score(game), mention(event.sender_id))
+                                + economy.duel(game, event.sender_id, "Pig Dice"))
     game["turn"] = other(game, event.sender_id)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id))

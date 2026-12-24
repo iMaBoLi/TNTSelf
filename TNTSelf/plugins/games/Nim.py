@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import secrets
@@ -101,7 +102,8 @@ async def takenim(event):
         other = game["player2"] if event.sender_id == game["player1"] else game["player1"]
         winner = event.sender_id if game["settings"]["rule"] == "Last Wins" else other
         return await event.edit(text=strings["win"].format(
-            mention(game["player1"]), mention(game["player2"]), mention(winner), game["moves"]))
+            mention(game["player1"]), mention(game["player2"]), mention(winner), game["moves"])
+            + economy.duel(game, winner, "Nim"))
     game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game["left"], maxtake))

@@ -6,6 +6,7 @@ import time
 from collections import Counter
 
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button, markup
 from TNTSelf.functions.strings import themed
 
@@ -176,7 +177,9 @@ async def finish(game, team):
     lines = [f"**֍ Winner: {team}**", "", game["news"], ""]
     lines += [f"{'▪️' if u in game['alive'] else '▫️'} {name_of(game, u)}: {ROLES[game['roles'][u]][0]}"
               for u in game["names"]]
-    await show(game, ("\n".join(lines), []))
+    won = [u for u in game["names"] if (game["roles"][u] in EVIL) == (team == "Mafia")]
+    coins = economy.result("Mafia", won, [u for u in game["names"] if u not in won])
+    await show(game, ("\n".join(lines) + coins, []))
 
 
 async def announce(game):

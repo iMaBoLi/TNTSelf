@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -117,7 +118,11 @@ async def finish(event, games, game_id, game):
         result = f"**֍ Winner:** {mention(game['player2'])}"
     else:
         result = f"**֍ Winner:** {mention(game['player1'])}"
-    await event.edit(text=client.getstrings(STRINGS)["end"].format(table(game), result))
+    if "Draw" in result:
+        coins = economy.draw(game, "Blackjack")
+    else:
+        coins = economy.duel(game, game["player2" if str(game["player2"]) in result else "player1"], "Blackjack")
+    await event.edit(text=client.getstrings(STRINGS)["end"].format(table(game), result) + coins)
 
 
 async def advance(event, games, game_id, game):

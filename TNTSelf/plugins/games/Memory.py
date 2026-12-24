@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -127,9 +128,10 @@ async def flipmemory(event):
             STORE.save(games)
             s1, s2 = (game["score"][str(game["player1"])], game["score"][str(game["player2"])])
             if s1 == s2:
-                return await event.edit(text=strings["draw"].format(score(game)))
+                return await event.edit(text=strings["draw"].format(score(game)) + economy.draw(game, "Memory Match"))
             return await event.edit(text=strings["win"].format(
-                score(game), mention(game["player1"] if s1 > s2 else game["player2"])))
+                score(game), mention(game["player1"] if s1 > s2 else game["player2"]))
+                + economy.duel(game, game["player1" if s1 > s2 else "player2"], "Memory Match"))
         STORE.save(games)
         return await event.edit(text=render(game), buttons=keyboard(game_id, game))
     # Mismatch: show both cards, then pass the turn.

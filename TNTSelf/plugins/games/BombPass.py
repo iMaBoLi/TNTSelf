@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -91,7 +92,7 @@ async def pressbomb(event):
         other = game["player2"] if event.sender_id == game["player1"] else game["player1"]
         text = strings["boom"].format(mention(game["player1"]), mention(game["player2"]),
                                       mention(event.sender_id), mention(other))
-        return await event.edit(text=text)
+        return await event.edit(text=text + economy.duel(game, other, "Bomb Pass"))
     game["holder"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id))

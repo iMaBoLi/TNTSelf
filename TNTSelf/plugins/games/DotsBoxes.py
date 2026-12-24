@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import secrets
@@ -133,6 +134,10 @@ async def drawline(event):
         else:
             result = strings["winner"].format(mention(game["player1"] if first > second else game["player2"]))
         text = strings["end"].format(mention(game["player1"]), first, mention(game["player2"]), second, result)
+        if first == second:
+            text += economy.draw(game, "Dots And Boxes")
+        else:
+            text += economy.duel(game, game["player1" if first > second else "player2"], "Dots And Boxes")
         return await event.edit(text=text, buttons=keyboard(game_id, game))
     if not scored:
         game["turn"] = game["player2"] if game["turn"] == game["player1"] else game["player1"]

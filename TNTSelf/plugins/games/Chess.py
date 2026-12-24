@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby
 import random
@@ -209,11 +210,11 @@ async def apply_move(event, game_id, game, move):
     game["draw"] = None
     if board.is_checkmate():
         text = client.getstrings(STRINGS)["win_message"].format(mention(user_of(game, mover)), emoji_of(mover), f"`{game['last']}`")
-        return await finish(event, game_id, text)
+        return await finish(event, game_id, text + economy.duel(game, user_of(game, mover), "Chess"))
     reason = ("Stalemate" if board.is_stalemate() else "Insufficient Material" if board.is_insufficient_material()
               else "75-move Rule" if board.is_seventyfive_moves() else "Fivefold Repetition" if board.is_fivefold_repetition() else "")
     if reason:
-        return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format(reason))
+        return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format(reason) + economy.draw(game, "Chess"))
     await event.edit(text=turn_text(game), buttons=generate_chess_buttons(board, game_id))
 
 
@@ -268,7 +269,7 @@ async def resign_chess(event):
         return await event.answer(client.getstrings(STRINGS)["not_player"], alert=True)
     winner = not color
     text = client.getstrings(STRINGS)["resign_message"].format(mention(event.sender_id), mention(user_of(game, winner)), emoji_of(winner))
-    await finish(event, game_id, text)
+    await finish(event, game_id, text + economy.duel(game, user_of(game, winner), "Chess"))
 
 
 @client.Callback(data=r"DrawChess:(.*?)", onlysubs=False)
@@ -282,7 +283,7 @@ async def draw_chess(event):
     if game["settings"]["drawoffer"] != "On":
         return await event.answer("🚫 Draw Offers Are Disabled In This Game!", alert=True)
     if game["draw"] and game["draw"] != event.sender_id:
-        return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format("Agreement"))
+        return await finish(event, game_id, client.getstrings(STRINGS)["draw_message"].format("Agreement") + economy.draw(game, "Chess"))
     game["draw"] = event.sender_id
     await event.answer(client.getstrings(STRINGS)["draw_offered"])
     text = turn_text(game, client.getstrings(STRINGS)["draw_offer"].format(mention(event.sender_id)))

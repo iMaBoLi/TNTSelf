@@ -10,6 +10,7 @@ from TNTSelf.guard import guarded
 from TNTSelf import client, config
 from .BotCommand import checksub
 from TNTSelf.functions.strings import hbold
+from TNTSelf.functions import economy
 
 
 async def checkSender(event):
@@ -33,6 +34,7 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
         async def wrapper(app, event):
             try:
                 sender_id = int(event.sender_id or 0)
+                economy.remember(event.from_user)
                 from TNTSelf.bot.common import access_block_reason
                 blocked = access_block_reason(sender_id)
                 if blocked:

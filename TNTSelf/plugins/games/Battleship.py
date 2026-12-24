@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -173,7 +174,7 @@ async def firebattle(event):
             lines.append("".join(row))
         text = strings["win"].format(mention(game["player1"]), mention(game["player2"]),
                                      mention(event.sender_id), "\n".join(lines), mention(event.sender_id))
-        return await event.edit(text=text)
+        return await event.edit(text=text + economy.duel(game, event.sender_id, "Battleship"))
     if not (hit and game["settings"]["onhit"] == "Extra Shot"):
         game["turn"] = game["player2"] if event.sender_id == game["player1"] else game["player1"]
     STORE.save(games)

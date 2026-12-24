@@ -4,6 +4,7 @@ import secrets
 import time
 
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button, markup
 from TNTSelf.functions.strings import themed
 
@@ -184,7 +185,8 @@ async def end_hand(game, team):
         save_result(game, team)
         winners = " And ".join(name_of(game, seat) for seat in (team, team + 2))
         return await show_table(game, (f"**֍ Hokm Is Over**\n\nWinners: {winners}\n"
-                                       f"Result: `{game['score'][0]}` - `{game['score'][1]}`", []))
+                                       f"Result: `{game['score'][0]}` - `{game['score'][1]}`"
+                                       + economy.result("Hokm", game["players"][team::2], game["players"][1 - team::2]), []))
     if team != hakem_team:
         game["hakem"] = (game["hakem"] + 1) % 4
     game["last"] = result

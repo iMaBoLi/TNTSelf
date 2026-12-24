@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -125,7 +126,8 @@ async def guesshigher(event):
         if game["score"][pid] >= int(game["settings"]["target"]):
             games.pop(game_id, None)
             STORE.save(games)
-            return await event.edit(text=strings["win"].format(score(game), mention(event.sender_id)))
+            return await event.edit(text=strings["win"].format(score(game), mention(event.sender_id))
+                                    + economy.duel(game, event.sender_id, "Higher Or Lower"))
     else:
         if game["settings"]["onwrong"] == "Lose Point":
             game["score"][pid] = max(0, game["score"][pid] - 1)

@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first_player
 import random
@@ -127,6 +128,10 @@ async def guesshang(event):
         STORE.save(games)
         s1, s2 = game["score"][str(game["player1"])], game["score"][str(game["player2"])]
         result = "**֍ It's A Draw!**" if s1 == s2 else f"**֍ Winner:** {mention(game['player1'] if s1 > s2 else game['player2'])}"
-        return await event.edit(text=strings["end"].format(score(game), game["word"], result))
+        if s1 == s2:
+            coins = economy.draw(game, "Hangman")
+        else:
+            coins = economy.duel(game, game["player1" if s1 > s2 else "player2"], "Hangman")
+        return await event.edit(text=strings["end"].format(score(game), game["word"], result) + coins)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))

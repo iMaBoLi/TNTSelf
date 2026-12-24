@@ -6,6 +6,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.strings import themed
 
@@ -212,13 +213,15 @@ def finish(game, uid, won):
         row = update_stats(player, game["names"].get(player, str(player)), winner, points if winner else 0, used)
         if player == uid:
             streak = row["streak"]
+    winners = [uid] if won and game["settings"]["mode"] == "Duel" else list(players) if won else []
+    coins = economy.result("Word Guess", winners, [p for p in players if p not in winners])
     if not won:
-        return f"😔 Game Over. {answer}"
+        return f"😔 Game Over. {answer}{coins}"
     note = f"🎉 {person(game, uid)} Found The Word! {answer}\n**֍ Points:** `{points}` · 🔥 Win Streak: `{streak}`"
     if daily:
         squares = "\n".join("".join(marks(g, game["word"])[::-1]) for g, _ in game["guesses"])
         note += f"\n\n{squares}"
-    return note
+    return note + coins
 
 
 def begin(game):

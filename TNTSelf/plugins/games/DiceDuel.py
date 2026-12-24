@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby
 import random
@@ -128,7 +129,7 @@ async def rolldice(event):
         text = client.getstrings(STRINGS)["win"].format(table(game), mention(winner))
         games.pop(game_id, None)
         save_games(event, games)
-        return await event.edit(text=text)
+        return await event.edit(text=text + economy.duel(game, winner, "Dice Duel"))
     text = f"**֍ {mention(winner)} Won Round {game['round']}!**\n\n{table(game)}\n\n**{client.STR} Next Round, Roll:**"
     game["round"] += 1
     game["rolls"] = {}

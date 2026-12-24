@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby
 import asyncio
@@ -146,7 +147,7 @@ async def pressreact(event):
         games.pop(game_id, None)
         save_games(event, games)
         text = f"{note}\n\n**֍ Reaction Race Is Ended!**\n\n{scoreline(game)}\n\n**֍ Winner:** {mention(winner)}"
-        return await event.edit(text=text)
+        return await event.edit(text=text + economy.duel(game, winner, "Reaction Race"))
     game["round"] += 1
     game["state"] = "between"
     save_games(event, games)

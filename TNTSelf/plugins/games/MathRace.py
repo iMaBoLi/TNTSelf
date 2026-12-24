@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Store, mention, Lobby
 import random
@@ -136,7 +137,7 @@ async def answermath(event):
     if game["score"][pid] >= int(game["settings"]["target"]):
         games.pop(game_id, None)
         STORE.save(games)
-        return await event.edit(text=strings["win"].format(score(game), mention(pid)))
+        return await event.edit(text=strings["win"].format(score(game), mention(pid)) + economy.duel(game, pid, "Math Race"))
     new_round(game)
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))

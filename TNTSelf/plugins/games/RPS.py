@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby
 import secrets
@@ -137,7 +138,7 @@ async def pickrps(event):
         games.pop(game_id, None)
         save_games(event, games)
         text = client.getstrings(STRINGS)["win"].format(*args, mention(leader))
-        return await event.edit(text=themed(text))
+        return await event.edit(text=themed(text) + economy.duel(game, leader, "Rock Paper Scissors"))
     last = "**֍ Draw!**" if c1 == c2 else f"**֍ Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
     text = f"{mention(p1)} : {NAMES[c1]}\n{mention(p2)} : {NAMES[c2]}\n\n{last}\n\n"
     game["round"] += 1

@@ -9,6 +9,7 @@ import secrets
 import time
 
 from TNTSelf import client
+from TNTSelf.functions import economy
 from TNTSelf.compat import Button, markup
 from TNTSelf.functions.strings import themed
 
@@ -215,7 +216,9 @@ def final_text(game):
         row["points"] += game["scores"][uid]
         stats[str(uid)] = row
     client.DB.set_key(STATS_KEY, stats)
-    return "\n".join(lines)
+    won = [u for u in game["players"] if best > 0 and game["scores"][u] == best]
+    coins = economy.result("Esm Famil", won, [u for u in game["players"] if u not in won]) if len(game["players"]) > 1 else ""
+    return "\n".join(lines) + coins
 
 
 def top_text():
