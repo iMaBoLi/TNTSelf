@@ -1,5 +1,6 @@
 import re
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__="Get Content"
 __INFO__={"Help":"Fetch A Telegram Post By Public Or Private Message Link, Including Media.","Commands":{"{CMD}GetContent <Link>":{"Help":"Fetch A Telegram Post.","Input":{"<Link>":"t.me/Channel/123 Or t.me/C/123/456"}}}}
@@ -24,7 +25,7 @@ async def getcontent(event):
                 return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
             path=await msg.download_media(file=event.client.PATH,progress_callback=event.progress(download=True))
             try:
-                await event.client.send_file(event.chat_id,path,caption=(msg.message or "")[:1024],supports_streaming=True,progress_callback=event.progress(upload=True))
+                await event.client.send_file(event.chat_id,path,caption=Raw((msg.message or "")[:1024]),supports_streaming=True,progress_callback=event.progress(upload=True))
             finally:
                 import os
                 if path and os.path.exists(path): os.remove(path)

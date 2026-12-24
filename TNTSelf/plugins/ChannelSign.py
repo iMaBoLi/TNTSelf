@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 from jdatetime import datetime
 import random
 
@@ -100,4 +101,4 @@ async def autochsign(event):
     if chsignmode == "ON" and event.chat_id in chats:
         signtext = chats[event.chat_id]
         newtext = signtext if not event.text else event.text + "\n\n" + signtext
-        await event.edit(newtext)
+        await event.edit(Raw(newtext))

@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import jdatetime
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Birthdays"
 __INFO__ = {
@@ -106,9 +107,11 @@ def line(item):
 
 def greeting(app, item):
     _, year = upcoming(item)
-    template = app.DB.get_key("BIRTHDAY_MSG") or random.choice(GREETINGS)
+    custom = app.DB.get_key("BIRTHDAY_MSG")
+    template = custom or random.choice(GREETINGS)
     age = str(year - item["y"]) if item["y"] else ""
-    return template.replace("{name}", item["name"]).replace("{age}", age)
+    text = template.replace("{name}", item["name"]).replace("{age}", age)
+    return Raw(text) if custom else text
 
 
 def find(app, number):

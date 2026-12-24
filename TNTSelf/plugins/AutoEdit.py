@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 from .Variebels import add_items
 
 __NAME__ = "Auto Edit"
@@ -32,4 +33,4 @@ async def autoedit(event):
         tfont = event.client.DB.get_key("TIME_FONT") or 1
         newtext = await add_items(event.text, time=True, font=tfont, event=event, user=event.sender, chat=event.chat)
         if newtext != event.text:
-            await event.edit(newtext)
+            await event.edit(Raw(newtext))

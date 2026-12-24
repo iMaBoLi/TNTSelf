@@ -1,6 +1,7 @@
 import random
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Edit Modes"
 __INFO__ = {
@@ -149,7 +150,7 @@ async def editonce(event):
     styled = style_text(mode, event.pattern_match.group(2), event)
     if styled is None:
         return await event.edit("**֍ Unknown Mode.**")
-    await event.edit(styled)
+    await event.edit(Raw(styled))
 
 
 @client.Command(allowedits=False, checkCmd=True)
@@ -162,6 +163,6 @@ async def editmodes(event):
     styled = style_text(editmode, event.raw_text, event)
     if styled and styled != event.raw_text:
         try:
-            await event.edit(styled)
+            await event.edit(Raw(styled))
         except Exception:
             pass

@@ -3,6 +3,7 @@ import re
 import time
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 from TNTSelf.events.Command import HANDLERS
 from TNTSelf.functions import aiassist, aihub
 
@@ -89,7 +90,7 @@ async def do_confirm(event):
         return await event.edit("**֍ There Is No Command To Run.**")
     reply = event.reply_message or reply
     match, handler = find_handler(command)
-    message = await event.client.edit_message_text(event.chat_id, event.id, command, parse_mode=None)
+    message = await event.client.edit_message_text(event.chat_id, event.id, Raw(command), parse_mode=None)
     message.reply_to_message = reply
     message.reply_to_message_id = reply.id if reply else None
     message.matches = [match]

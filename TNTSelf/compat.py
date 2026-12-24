@@ -19,6 +19,8 @@ from pyrogram.types import (
     KeyboardButton, LinkPreviewOptions, Message, Photo, ReplyKeyboardMarkup, ReplyKeyboardRemove,
 )
 
+from TNTSelf import theme
+
 _MARKUPS = (InlineKeyboardMarkup, ReplyKeyboardMarkup, ReplyKeyboardRemove, ForceReply)
 
 
@@ -658,13 +660,14 @@ def _install_extras():
 
     async def send_copy(self, chat_id, message, text=None, reply_to=None, **extra):
         """Re-send ``message`` (text or media) to ``chat_id``, optionally with new text."""
-        def md(value):
-            return getattr(value, "markdown", value) if value else ""
-        if message.media and not message.web_page:
-            caption = text if text is not None else md(message.caption)
-            return await send_file(self, chat_id, message, caption=caption, reply_to=reply_to, **extra)
-        body = text if text is not None else md(message.text)
-        return await _send(self, chat_id, body, reply_to=reply_to, **extra)
+        with theme.untouched():
+            def md(value):
+                return getattr(value, "markdown", value) if value else ""
+            if message.media and not message.web_page:
+                caption = text if text is not None else md(message.caption)
+                return await send_file(self, chat_id, message, caption=caption, reply_to=reply_to, **extra)
+            body = text if text is not None else md(message.text)
+            return await _send(self, chat_id, body, reply_to=reply_to, **extra)
     Client.send_copy = send_copy
 
     # ----- permissions (Telethon semantics: every flag defaults to "allowed")
@@ -760,6 +763,7 @@ _ACTIONS = {
 
 
 def install():
+    theme.install(_parse_mode)
     _install_message()
     _install_callback()
     _install_inline()

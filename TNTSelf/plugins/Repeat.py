@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Repeat"
 __INFO__ = {
@@ -106,5 +107,5 @@ async def repeat(event):
     if remode == "ON" or event.chat_id in rechats:
         for repeat in repeats:
             if repeat in event.text:
-                await event.respond(repeat)
+                await event.respond(Raw(repeat))
                 break

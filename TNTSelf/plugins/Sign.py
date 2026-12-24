@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Sign"
 __INFO__ = {
@@ -46,4 +47,4 @@ async def autosign(event):
         current = event.text or event.caption
         current = getattr(current, "markdown", current)
         newtext = signtext if not current else current + "\n\n" + signtext
-        await event.edit(newtext)
+        await event.edit(Raw(newtext))

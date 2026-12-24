@@ -3,6 +3,7 @@ import re
 import tempfile
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Translate"
 __INFO__ = {
@@ -81,7 +82,7 @@ async def _run(event, arg, back=False, send=False):
     head = f"**֍ {_name(detected)}**" + (" → " + ", ".join(f"`{c}`" for c in targets)) + "\n\n" if len(targets) > 1 or back else ""
     result = (head + "\n\n".join(lines))[:4000]
     if send and event.reply_message:
-        await event.client.send_message(event.chat_id, result, reply_to=event.reply_message.id)
+        await event.client.send_message(event.chat_id, Raw(result), reply_to=event.reply_message.id)
         return await event.delete()
     await event.edit(result)
 

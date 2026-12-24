@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Emoji"
 __INFO__ = {
@@ -51,6 +52,6 @@ async def emoji(event):
     emoji2 = emojis.split("-")[1]
     ntext = emoji1 + " " + event.text + " " + emoji2
     try:
-        await event.edit(ntext)
+        await event.edit(Raw(ntext))
     except:
         pass

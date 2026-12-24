@@ -9,6 +9,7 @@ import random
 import time
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 from TNTSelf.compat import Button
 
 __NAME__ = "Echo"
@@ -240,7 +241,7 @@ async def echomessage(event):
         elif mode == "Reply":
             await app.send_copy(event.chat_id, event, reply_to=event.id)
         elif mode in ("Reverse", "Mock", "Spaced") and event.text:
-            await event.respond(transform(mode, str(event.text))[:4096])
+            await event.respond(Raw(transform(mode, str(event.text))[:4096]))
         else:
             await app.send_copy(event.chat_id, event)
     fresh = options(app.DB, userid)

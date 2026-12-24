@@ -1,4 +1,5 @@
 from TNTSelf import client
+from TNTSelf.theme import Raw
 from TNTSelf.compat import Button
 import asyncio, random
 import os
@@ -130,7 +131,7 @@ async def enemyfosh(event):
         FOSHS = event.client.DB.get_key("FOSH_LIST") or client.functions.FOSHS
         fosh = random.choice(FOSHS)
         await asyncio.sleep(int(sleep))
-        await event.reply(fosh)
+        await event.reply(Raw(fosh))
         if delete == "ON" and event.is_private:
             await event.delete()
 

@@ -1,6 +1,7 @@
 import re
 
 from TNTSelf import client
+from TNTSelf.theme import Raw
 
 __NAME__ = "Auto Translate"
 __INFO__ = {
@@ -102,6 +103,6 @@ async def autotr(event):
         quoted = "\n".join("> " + line for line in text.split("\n"))
         out = out + "\n\n" + quoted
     try:
-        await event.edit(out)
+        await event.edit(Raw(out))
     except Exception:
         pass
