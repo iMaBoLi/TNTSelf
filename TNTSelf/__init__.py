@@ -2,6 +2,15 @@ import asyncio
 import glob
 import logging
 import os
+
+# uvloop must be the event loop policy before any library creates a loop, so every
+# loop of the project (the main one and those in worker threads) is a uvloop loop.
+try:
+    import uvloop
+except ImportError:  # not available on Windows
+    uvloop = None
+else:
+    asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
@@ -34,6 +43,7 @@ if not LOGS.handlers:
 
 loop = asyncio.new_event_loop()
 asyncio.set_event_loop(loop)
+LOGS.info("Event loop: %s", "uvloop" if uvloop else "asyncio")
 
 config.validate()
 
