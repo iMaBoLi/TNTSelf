@@ -254,7 +254,7 @@ def _caption(item):
     title = re.sub(r"[\[\]`*_]", " ", item["title"]).strip() or "Wallpaper"
     size = f" · `{item['w']}×{item['h']}`" if item["w"] else ""
     author = re.sub(r"[\[\]`*_]", " ", item["author"]).strip()
-    lines = [f"**🖼 {title}**", f"{item['source']}{size}"]
+    lines = [f"**֍ {title}**", f"{item['source']}{size}"]
     if author:
         lines.append(f"👤 {author}")
     lines.append(f"[Source Page]({item['page']})")
@@ -362,10 +362,10 @@ async def wall_callback(event):
         try:
             await _send(app, chat, chosen, original=action != "photo")
         except WallError as error:
-            await app.send_message(chat, f"**֍ ⚠️ Error:** {error}")
+            await app.send_message(chat, f"**֍ Error:** {error}")
         except Exception as error:
             client.LOGS.warning("Wallpaper send failed", exc_info=True)
-            await app.send_message(chat, f"**֍ ⚠️ Could Not Send The Photo: {type(error).__name__}**")
+            await app.send_message(chat, f"**֍ Could Not Send The Photo: {type(error).__name__}**")
         return
     if action == "next":
         state["pos"] += 1
@@ -401,10 +401,10 @@ async def _run(event, work):
     try:
         await work()
     except WallError as error:
-        await event.edit(f"**֍ ⚠️ Error:** {error}")
+        await event.edit(f"**֍ Error:** {error}")
     except Exception as error:
         client.LOGS.warning("Wallpaper command failed", exc_info=True)
-        await event.edit(f"**֍ ⚠️ Wallpaper Error: {type(error).__name__}**")
+        await event.edit(f"**֍ Wallpaper Error: {type(error).__name__}**")
 
 
 async def _open(event, title, items, shape="any"):
@@ -491,8 +491,8 @@ async def wall_fav(event):
             await event.delete()
         return await _run(event, work)
     if not saved:
-        return await event.edit("**֍ ❤️ No Saved Wallpapers Yet.**")
-    lines = ["**❤️ Saved Wallpapers**", ""]
+        return await event.edit("**֍ No Saved Wallpapers Yet.**")
+    lines = ["**֍ Saved Wallpapers**", ""]
     lines += [f"{n}. [{e['source']} {e['w']}×{e['h']}]({e['page']})" for n, e in enumerate(saved[:25], 1)]
     lines.append(f"\nDownload With `{client.CMD}WallFav <number>`")
     await event.edit("\n".join(lines)[:4000], link_preview=False)

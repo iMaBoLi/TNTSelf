@@ -29,7 +29,7 @@ async def gitrepo(event):
     try:
         d=await _get(f"{API}/repos/{owner}/{repo}")
         if not d:return await event.edit("**֍ Repository Not Found Or It Is Private.**")
-        text=(f"📦 **{d['full_name']}**\n\n⭐ Stars: **{d['stargazers_count']:,}** · 🍴 Forks: **{d['forks_count']:,}**\n"
+        text=(f"**֍ {d['full_name']}**\n\n⭐ Stars: **{d['stargazers_count']:,}** · 🍴 Forks: **{d['forks_count']:,}**\n"
               f"👁 Watchers: **{d['watchers_count']:,}** · 🐛 Issues: **{d['open_issues_count']:,}**\n"
               f"🌿 Branch: `{d['default_branch']}` · 💻 {d.get('language') or 'Unknown'}\n"
               f"🗓 Updated: `{d['updated_at'][:10]}`\n\n{(d.get('description') or 'No Description')[:700]}\n\n[Open Repository]({d['html_url']})")
@@ -43,7 +43,7 @@ async def gituser(event):
     try:
         d=await _get(f"{API}/users/{name}")
         if not d:return await event.edit("**֍ User Not Found.**")
-        text=(f"👤 **{d['login']}** · {d.get('name') or '—'}\n\n🆔 `{d['id']}` · 👥 Followers: **{d['followers']:,}**\n"
+        text=(f"**֍ {d['login']}** · {d.get('name') or '—'}\n\n🆔 `{d['id']}` · 👥 Followers: **{d['followers']:,}**\n"
               f"Following: **{d['following']:,}** · Repositories: **{d['public_repos']:,}** · Gists: **{d['public_gists']:,}**\n"
               f"🏢 {d.get('company') or '—'} · 📍 {d.get('location') or '—'}\n\n{(d.get('bio') or 'No Bio')[:500]}\n\n[GitHub Profile]({d['html_url']})")
         if d.get("avatar_url"):
@@ -67,7 +67,7 @@ async def gitsearch(event):
         d=await _get(f"{API}/search/repositories?q={quote(q)}&sort=stars&order=desc&per_page=8")
         items=d.get("items",[]) if d else []
         if not items:return await event.edit("**֍ No Repositories Found For This Search.**")
-        lines=[f"🔎 **GitHub · {q}**",""]
+        lines=[f"**֍ GitHub · {q}**",""]
         for i,x in enumerate(items,1):
             lines += [f"{i}. [{x['full_name']}]({x['html_url']}) · ⭐ {x['stargazers_count']:,}",(x.get("description") or "No Description")[:150]]
         await event.edit("\n".join(lines),link_preview=False)
@@ -193,7 +193,7 @@ def _panel(owner, token, page=0):
                      button("»", "page", (page + 1) % pages)])
     rows.append([button(client.STRINGS["inline"]["Close"], "close")])
     count = f"{len(names)}+" if data["more"] else len(names)
-    text = (f"📦 **GitHub Download**\n\n`{info['full_name']}`\n⭐ {info['stargazers_count']:,} · "
+    text = (f"**֍ GitHub Download**\n\n`{info['full_name']}`\n⭐ {info['stargazers_count']:,} · "
             f"🌿 Branches: {count}\n\n**Select A Branch:**")
     return text, rows
 

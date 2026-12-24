@@ -18,16 +18,16 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Doz Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Doz Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
-    "startgame": "**🎮 The New Doz Game Is Started!**\n\n**{STR} Players:**\n\n{} : ( ❌ )\n{} : ( ⭕ )\n\n**{STR} Its** ( {} - {} ) **Turn!**",
+    "startgame": "**֍ The New Doz Game Is Started!**\n\n**{STR} Players:**\n\n{} : ( ❌ )\n{} : ( ⭕ )\n\n**{STR} Its** ( {} - {} ) **Turn!**",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notturn": "🚫 Its Not Your Turn!",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notcell": "🚫 This Cell Is Already Taken!",
-    "wingame": "**{STR} The Doz Game Is Ended!**\n\n**🎉 Player** ( {} - `{}` ) **Wins!**",
-    "resigned": "**{STR} The Doz Game Is Ended!**\n\n**🏳️ Player** ( {} ) **Resigned!**\n**🎉 Winner:** ( {} - `{}` )",
-    "drawgame": "**{STR} The Doz Game Is Ended!**\n\n**⚖️ Its A Draw!**",
+    "wingame": "**{STR} The Doz Game Is Ended!**\n\n**֍ Player** ( {} - `{}` ) **Wins!**",
+    "resigned": "**{STR} The Doz Game Is Ended!**\n\n**֍ Player** ( {} ) **Resigned!**\n**֍ Winner:** ( {} - `{}` )",
+    "drawgame": "**{STR} The Doz Game Is Ended!**\n\n**֍ Its A Draw!**",
     "turngame": "`{STR} Next Move . . .`\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n**{STR} Moves:** `{}`",
     "fillcell": "{STR} This Cell Is Already Filled!",
     "notmove": "{STR} The Game Is Ended Or Not Found!",

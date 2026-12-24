@@ -18,5 +18,5 @@ async def show_time(event):
         local = datetime.now(timezone.utc).astimezone(ZoneInfo(region))
     utc = datetime.now(timezone.utc)
     jalali = jdatetime.datetime.fromgregorian(datetime=local)
-    text = f"🕒 **TIME & DATE**\n\n🌍 UTC: {utc:%H:%M:%S} · {utc:%Y/%m/%d}\n📍 Time Zone: {region}\n🕰 Local: {local:%H:%M:%S} · {local:%Y/%m/%d}\n📅 Weekday: {local:%A}\n🌙 Persian Date: {jalali:%Y/%m/%d}"
+    text = f"**֍ TIME & DATE**\n\n🌍 UTC: {utc:%H:%M:%S} · {utc:%Y/%m/%d}\n📍 Time Zone: {region}\n🕰 Local: {local:%H:%M:%S} · {local:%Y/%m/%d}\n📅 Weekday: {local:%A}\n🌙 Persian Date: {jalali:%Y/%m/%d}"
     await event.edit(text)

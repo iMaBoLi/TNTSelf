@@ -115,4 +115,4 @@ async def sendsimilar(event):
             return
         close = difflib.get_close_matches(word, list(known), n=3, cutoff=0.75)
         if close:
-            await _reply(event, "**🤔 Did You Mean:**\n" + "\n".join(f"> `{known[c][1]}`" for c in close))
+            await _reply(event, "**֍ Did You Mean:**\n" + "\n".join(f"> `{known[c][1]}`" for c in close))

@@ -58,7 +58,7 @@ async def settrlang(event):
 async def settrstyle(event):
     style = event.pattern_match.group(1).upper()
     _db(event).set_key("AUTOTR_STYLE", style)
-    await event.edit(f"**{client.STRINGS.get('Start', '•')} Auto Translate Style:** `{style.title()}`")
+    await event.edit(f"**֍ {client.STRINGS.get('Start', '•')} Auto Translate Style:** `{style.title()}`")
 
 
 @client.Command(command=r"AutoTrChat (On|Off)")
@@ -76,7 +76,7 @@ async def trstatus(event):
     db = _db(event)
     ignored = _ignored(event)
     lang = db.get_key("AUTOTR_LANG") or "fa"
-    text = (f"🌐 **Auto Translate**\n\n**Mode:** `{db.get_key('AUTOTR_MODE') or 'OFF'}`\n"
+    text = (f"**֍ Auto Translate**\n\n**Mode:** `{db.get_key('AUTOTR_MODE') or 'OFF'}`\n"
             f"**Language:** `{lang}` ({client.functions.TRLANGS.get(lang, '?').title()})\n"
             f"**Style:** `{(db.get_key('AUTOTR_STYLE') or 'REPLACE').title()}`\n"
             f"**This Chat:** `{'OFF' if event.chat_id in ignored else 'ON'}`\n"

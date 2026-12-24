@@ -77,11 +77,11 @@ async def createqrcode(event):
             return await event.edit(client.STRINGS["replytext"])
         text = str(event.reply_message.text or event.reply_message.caption)
     if len(text) > 2000:
-        return await event.edit("**⚠️ Text Is Too Long For A QR Code (Max 2000).**")
+        return await event.edit("**֍ Text Is Too Long For A QR Code (Max 2000).**")
     try:
         await _send(event, text)
     except Exception as exc:
-        await event.edit(f"**❌ Failed:** `{str(exc)[:150]}`")
+        await event.edit(f"**֍ Failed:** `{str(exc)[:150]}`")
 
 
 @client.Command(command=r"QrColor (.+)")
@@ -123,7 +123,7 @@ async def qrcontact(event):
     await event.edit(client.STRINGS["wait"])
     parts = [p.strip() for p in event.pattern_match.group(1).split("|")]
     if len(parts) < 2:
-        return await event.edit("**⚠️ Usage:** `QrContact Name|Phone|Email`")
+        return await event.edit("**֍ Usage:** `QrContact Name|Phone|Email`")
     lines = ["BEGIN:VCARD", "VERSION:3.0", f"FN:{parts[0]}", f"TEL:{parts[1]}"]
     if len(parts) > 2 and parts[2]:
         lines.append(f"EMAIL:{parts[2]}")
@@ -138,12 +138,12 @@ async def qrlogo(event):
         return await event.edit(reply)
     text = (event.reply_message.caption or "").strip()
     if not text:
-        return await event.edit("**⚠️ The Replied Photo Needs A Caption (The QR Text).**")
+        return await event.edit("**֍ The Replied Photo Needs A Caption (The QR Text).**")
     logo = await event.reply_message.download_media(event.client.PATH)
     try:
         await _send(event, text, logo)
     except Exception as exc:
-        await event.edit(f"**❌ Failed:** `{str(exc)[:150]}`")
+        await event.edit(f"**֍ Failed:** `{str(exc)[:150]}`")
     finally:
         if logo and os.path.exists(logo):
             os.remove(logo)

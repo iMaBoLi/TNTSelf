@@ -214,9 +214,9 @@ async def phone(event, strings):
     info = await load_phone(event.pattern_match.group(1).strip())
     if not info:
         return await event.edit(strings["notfound"])
-    lines = [f"**📱 {info['name']}**", ""]
-    lines.append(f"💰 **Price:** `{info['price'] or '-'}`")
-    lines.append(f"⭐ **Rating:** `{info['rating'] or '-'}`")
+    lines = [f"**֍ {info['name']}**", ""]
+    lines.append(f"**֍ Price:** `{info['price'] or '-'}`")
+    lines.append(f"**֍ Rating:** `{info['rating'] or '-'}`")
     wanted = ("تاریخ معرفی", "وزن", "اندازه", "رزولوشن", "وضوح", "سیستم عامل", "تراشه", "پردازنده",
               "حافظه داخلی", "رم", "دوربین", "ظرفیت", "باتری")
     picked = []
@@ -233,7 +233,7 @@ async def phonespecs(event, strings):
     info = await load_phone(event.pattern_match.group(1).strip())
     if not info or not info["sections"]:
         return await event.edit(strings["notfound"])
-    parts, chunk = [], f"**📱 {info['name']}**\n"
+    parts, chunk = [], f"**֍ {info['name']}**\n"
     for title, rows in info["sections"]:
         block = f"\n**◆ {title}**\n" + "\n".join(f"• {k}: {v[:200]}" for k, v in rows)
         if len(chunk) + len(block) > LIMIT:
@@ -256,7 +256,7 @@ async def phonespec(event, strings):
     found = [(t, r) for t, r in info["sections"] if wanted in t]
     if not found:
         return await event.edit(strings["nosection"].format(", ".join(t for t, _ in info["sections"])))
-    lines = [f"**📱 {info['name']}**"]
+    lines = [f"**֍ {info['name']}**"]
     for title, rows in found:
         lines += ["", f"**◆ {title}**"] + [f"• {k}: {v}" for k, v in rows]
     await show(event, lines)
@@ -268,7 +268,7 @@ async def phonesearch(event, strings):
     results = await search(event.pattern_match.group(1).strip())
     if not results:
         return await event.edit(strings["notfound"])
-    lines = ["**🔎 Phones:**", ""]
+    lines = ["**֍ Phones:**", ""]
     lines += [f"**{n}.** [{name}]({BASE + path})" for n, (_pid, path, name) in enumerate(results[:30], 1)]
     await show(event, lines)
 
@@ -281,7 +281,7 @@ async def phoneprice(event, strings):
     if not rows:
         return await event.edit(strings["noprice"].format(query))
     rows.sort(key=lambda r: (r[0].lower() != query.lower(), len(r[0]), r[1]))
-    lines = [f"**💰 Shop Prices:** `{query}`", ""]
+    lines = [f"**֍ Shop Prices:** `{query}`", ""]
     lines += [f"• [{name}]({url}) — `{money(price)}` — {shop}" for name, price, shop, url in rows[:30]]
     await show(event, lines)
 
@@ -296,7 +296,7 @@ async def phonetorob(event, strings):
     items = [i for i in response.json().get("results", []) if i.get("price")]
     if not items:
         return await event.edit(strings["notfound"])
-    lines = [f"**🛒 Torob:** `{query}`", ""]
+    lines = [f"**֍ Torob:** `{query}`", ""]
     seen = set()
     for item in items:
         name = clean(item.get("name1")).replace("[", "(").replace("]", ")")
@@ -322,7 +322,7 @@ async def phonebudget(event, strings):
     if not rows:
         return await event.edit(strings["notfound"])
     rows.sort(key=lambda r: -r[1])
-    title = f"**💵 Phones From {low} To {high} Million Toman**"
+    title = f"**֍ Phones From {low} To {high} Million Toman**"
     await show(event, [title, ""] + model_lines(rows))
 
 
@@ -336,7 +336,7 @@ async def phonebrand(event, strings):
     rows = unique_models(await price_rows(brandid=BRANDS[brand], pagesize=200))
     if not rows:
         return await event.edit(strings["notfound"])
-    await show(event, [f"**🏷 {brand.title()} Prices**", ""] + model_lines(rows))
+    await show(event, [f"**֍ {brand.title()} Prices**", ""] + model_lines(rows))
 
 
 @client.Command(command="PhoneNew")
@@ -345,7 +345,7 @@ async def phonenew(event, strings):
     rows = unique_models(await price_rows(duration=3, pagesize=100))
     if not rows:
         return await event.edit(strings["notfound"])
-    await show(event, ["**🆕 Latest Phone Prices**", ""] + model_lines(rows))
+    await show(event, ["**֍ Latest Phone Prices**", ""] + model_lines(rows))
 
 
 @client.Command(command="PhoneCompare (.+?) vs (.+)")
@@ -356,9 +356,9 @@ async def phonecompare(event, strings):
     if not first or not second:
         return await event.edit(strings["notfound"])
     other = {(t, k): v for t, rows in second["sections"] for k, v in rows}
-    lines = [f"**⚖️ {first['name']}  Vs  {second['name']}**", "",
-             f"💰 **Price:** 1️⃣ {first['price'] or '-'} | 2️⃣ {second['price'] or '-'}",
-             f"⭐ **Rating:** 1️⃣ {first['rating'] or '-'} | 2️⃣ {second['rating'] or '-'}"]
+    lines = [f"**֍ {first['name']}  Vs  {second['name']}**", "",
+             f"**֍ Price:** 1️⃣ {first['price'] or '-'} | 2️⃣ {second['price'] or '-'}",
+             f"**֍ Rating:** 1️⃣ {first['rating'] or '-'} | 2️⃣ {second['rating'] or '-'}"]
     for title, rows in first["sections"]:
         diff = [(k, v, other[(title, k)]) for k, v in rows if (title, k) in other and other[(title, k)] != v]
         if diff:
@@ -392,7 +392,7 @@ async def phonephoto(event, strings):
             files.append(path_)
         if not files:
             return await event.edit(strings["notfound"])
-        await event.client.send_file(event.chat_id, files, caption=f"**📱 {name}**")
+        await event.client.send_file(event.chat_id, files, caption=f"**֍ {name}**")
         await event.delete()
     finally:
         for item in files:
@@ -423,7 +423,7 @@ async def phonealerts(event):
     alerts = event.client.DB.get_key(ALERT_KEY) or []
     if not alerts:
         return await event.edit(strings["noalerts"])
-    lines = ["**🔔 Price Alerts:**", ""]
+    lines = ["**֍ Price Alerts:**", ""]
     lines += [f"**{n}.** `{a['name']}` ≤ `{money(a['target'])}`" for n, a in enumerate(alerts, 1)]
     await event.edit("\n".join(lines))
 

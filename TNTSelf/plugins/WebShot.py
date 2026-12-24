@@ -42,9 +42,9 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "screensite": "**{STR} Screenshot Captured Successfully!**\n\n**{STR} Site:** ( `{}` )\n**{STR} Title:** ( `{}` )\n**{STR} Type:** ( `{}` )  **Time:** ( `{}s` )",
     "invsite": "**{STR} Could Not Capture This Website:**\n\n`{}`",
-    "wait": "⏳ **Opening The Website And Capturing The Page...**",
+    "wait": "**֍ Opening The Website And Capturing The Page...**",
     "too_large": "⚠️ This Page Is Too Large To Capture Safely.",
-    "usage": "**⚠️ Send A Website URL**, e.g. `WebShot example.com mobile dark`.",
+    "usage": "**֍ Send A Website URL**, e.g. `WebShot example.com mobile dark`.",
     "set": "**{STR} Screenshot Default** `{}` **=** `{}`",
     "badset": "**{STR} Invalid Key/Value.** Send `WebShotInfo` To See The Options.",
     "reset": "**{STR} Screenshot Defaults Were Reset.**",
@@ -524,7 +524,7 @@ async def shotset(event):
 @client.Command(command="WebShotInfo")
 async def shotinfo(event):
     d = _defaults(event.client.DB)
-    lines = ["**📸 Screenshot Defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
+    lines = ["**֍ Screenshot Defaults**\n"] + [f"• **{k}:** `{v}`" for k, v in d.items()]
     lines.append("\n**Options:** `mobile` `tablet` `dark` `clean` `full` `photo` `jpg` `webp` `pdf` `hide=css` `wait=css` `w=1280` `h=720` `scale=2` `delay=3` `sel=#id`")
     lines.append("**Example:** `WebShot example.com mobile dark full scale=2`")
     await event.edit("\n".join(lines))
@@ -538,10 +538,10 @@ async def shotreset(event):
 
 @client.Command(command="WebShotDebug")
 async def shotdebug(event):
-    await event.edit("⏳ **Testing The Browser...**")
+    await event.edit("**֍ Testing The Browser...**")
     binary = os.getenv("CHROME_BIN") or shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
     driver_path = os.getenv("CHROMEDRIVER") or shutil.which("chromedriver")
-    lines = ["**🛠 Screenshot Self-test**\n",
+    lines = ["**֍ Screenshot Self-test**\n",
              f"**Browser:** `{binary or 'NOT FOUND'}`",
              f"**Driver:** `{driver_path or 'Not Set (Selenium Manager)'}`"]
 

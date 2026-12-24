@@ -106,7 +106,7 @@ async def _run(event, raw):
             body = translated if only_translation else f"[{source}]\n{original}\n\n[{target}]\n{translated}"
             await asyncio.to_thread(lambda: open(path, "w", encoding="utf-8").write(body))
             try:
-                await event.client.send_file(event.chat_id, path, caption=f"**Voice Translation** ( `{source}` > `{target}` )",
+                await event.client.send_file(event.chat_id, path, caption=f"**֍ Voice Translation** ( `{source}` > `{target}` )",
                                              reply_to=event.reply_message.id, force_document=True)
             finally:
                 Speech._rm(path)

@@ -123,12 +123,12 @@ def _rm(*paths):
 
 def _caption(t):
     link = t.get("webpage_url") or t.get("url") or ""
-    text = (f"**🎧 {t.get('title')}**\n\n**👤 Artist:** `{t.get('uploader') or '-'}`\n"
+    text = (f"**֍ {t.get('title')}**\n\n**֍ Artist:** `{t.get('uploader') or '-'}`\n"
             f"**▶️ Plays:** `{_num(t.get('view_count'))}`  **❤️** `{_num(t.get('like_count'))}`  **🔁** `{_num(t.get('repost_count'))}`\n"
-            f"**⏱ Duration:** `{_tstr(t.get('duration'))}`")
+            f"**֍ Duration:** `{_tstr(t.get('duration'))}`")
     genres = t.get("genres") or ([t["genre"]] if t.get("genre") else [])
     if genres:
-        text += f"\n**🏷 Genre:** `{', '.join(genres)}`"
+        text += f"\n**֍ Genre:** `{', '.join(genres)}`"
     return text + f"\n\n{link}"
 
 
@@ -142,7 +142,7 @@ async def send_track(event, url, info=None, status=None):
         if not info or not info.get("duration"):
             info = await info_of(url)
         if status:
-            await status(f"**⬇️ Downloading** `{info.get('title')}` ...")
+            await status(f"**֍ Downloading** `{info.get('title')}` ...")
         await asyncio.to_thread(_dl, url, base)
         path = base + ".mp3"
         if not os.path.exists(path):
@@ -166,7 +166,7 @@ async def guard(event, coro):
     try:
         await coro
     except Exception as e:
-        await event.edit(f"**❌ SoundCloud Error:**\n`{_clean(e)[-400:]}`")
+        await event.edit(f"**֍ SoundCloud Error:**\n`{_clean(e)[-400:]}`")
 
 
 def _start(event, coro):
@@ -190,10 +190,10 @@ async def do_down(event, text):
             return await do_tracks(event, url, 3)
         await send_track(event, url, status=event.edit)
     else:
-        await event.edit(f"**🔎 Searching** `{text}` ...")
+        await event.edit(f"**֍ Searching** `{text}` ...")
         results = await search(text, 1)
         if not results:
-            return await event.edit(f"**⚠️ Nothing Found For** `{text}`")
+            return await event.edit(f"**֍ Nothing Found For** `{text}`")
         first = results[0]
         await send_track(event, first.get("webpage_url") or first.get("url"), None, event.edit)
     await event.delete()
@@ -203,13 +203,13 @@ async def do_set(event, url, count):
     data = await info_of(url, True, count)
     entries = [e for e in (data.get("entries") or []) if e][:count]
     if not entries:
-        return await event.edit("**⚠️ The Playlist Is Empty Or Private.**")
+        return await event.edit("**֍ The Playlist Is Empty Or Private.**")
     for n, e in enumerate(entries, 1):
-        await event.edit(f"**📀 {data.get('title')}** — `{n}/{len(entries)}`")
+        await event.edit(f"**֍ {data.get('title')}** — `{n}/{len(entries)}`")
         try:
             await send_track(event, e.get("webpage_url") or e.get("url"))
         except Exception as ex:
-            await event.client.send_message(event.chat_id, f"**⚠️ Skipped** `{e.get('title')}`: `{_clean(ex)[-120:]}`")
+            await event.client.send_message(event.chat_id, f"**֍ Skipped** `{e.get('title')}`: `{_clean(ex)[-120:]}`")
     await event.delete()
 
 
@@ -239,8 +239,8 @@ async def do_search(event, query, sort=None, count=8):
     results = await search(query, count if not sort else 20, sort)
     results = results[:count]
     if not results:
-        return await event.edit(f"**⚠️ Nothing Found For** `{query}`")
-    text = f"**🔎 SoundCloud {'Top' if sort else 'Search'}:** `{query}`\n\n"
+        return await event.edit(f"**֍ Nothing Found For** `{query}`")
+    text = f"**֍ SoundCloud {'Top' if sort else 'Search'}:** `{query}`\n\n"
     for n, r in enumerate(results, 1):
         link = r.get("webpage_url") or r.get("url")
         text += (f"**{n}.** [{r.get('title')}]({link})\n   👤 `{r.get('uploader') or '-'}` · ⏱ `{_tstr(r.get('duration'))}` · "
@@ -267,7 +267,7 @@ async def do_track(event, text):
     if not url:
         res = await search(text, 1)
         if not res:
-            return await event.edit(f"**⚠️ Nothing Found For** `{text}`")
+            return await event.edit(f"**֍ Nothing Found For** `{text}`")
         url = res[0].get("webpage_url") or res[0].get("url")
     t = await info_of(url)
     caption = _caption(t)
@@ -298,9 +298,9 @@ async def do_user(event, target):
     data = await info_of(url.rstrip("/") + "/tracks" if _kind(url) == "user" and "/tracks" not in url else url, True, 5)
     entries = [e for e in (data.get("entries") or []) if e]
     name = data.get("uploader") or data.get("title") or target
-    text = f"**👤 {name}**\n\n**🔗** {data.get('webpage_url') or url}\n**🆔 ID:** `{data.get('id')}`\n"
+    text = f"**֍ {name}**\n\n**🔗** {data.get('webpage_url') or url}\n**֍ ID:** `{data.get('id')}`\n"
     if entries:
-        text += "\n**🎶 Latest Tracks:**\n"
+        text += "\n**֍ Latest Tracks:**\n"
         for n, e in enumerate(entries[:5], 1):
             link = e.get("webpage_url") or e.get("url")
             text += f"{n}. [{e.get('title')}]({link}) · ▶️ `{_num(e.get('view_count'))}`\n"
@@ -325,24 +325,24 @@ async def scset(event):
     await event.edit(client.STRINGS["wait"])
     url = _link(event.pattern_match.group(1))
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud Playlist Link.**")
+        return await event.edit("**֍ Invalid SoundCloud Playlist Link.**")
     _start(event, do_set(event, url, _count(event.pattern_match.group(2), 5, 15)))
 
 
 async def do_cover(event, text):
     url = _link(text)
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud Link.**")
+        return await event.edit("**֍ Invalid SoundCloud Link.**")
     t = await info_of(url)
     thumbs = [x["url"] for x in (t.get("thumbnails") or []) if x.get("url")]
     cover = _hq(t.get("thumbnail") or (thumbs[-1] if thumbs else None))
     if not cover:
-        return await event.edit("**⚠️ This Track Has No Cover.**")
+        return await event.edit("**֍ This Track Has No Cover.**")
     path = _folder(event) + f"SCC-{secrets.token_hex(4)}.jpg"
     if not (await _fetch(cover, path) or await _fetch(t.get("thumbnail"), path)):
-        return await event.edit("**⚠️ Could Not Download The Cover.**")
+        return await event.edit("**֍ Could Not Download The Cover.**")
     try:
-        await event.client.send_file(event.chat_id, path, caption=f"**🖼 {t.get('title')}**", force_document=True)
+        await event.client.send_file(event.chat_id, path, caption=f"**֍ {t.get('title')}**", force_document=True)
     finally:
         _rm(path)
     await event.delete()
@@ -357,12 +357,12 @@ async def sccover(event):
 async def do_related(event, text):
     url = _link(text)
     if not url:
-        return await event.edit("**⚠️ Invalid SoundCloud Track Link.**")
+        return await event.edit("**֍ Invalid SoundCloud Track Link.**")
     data = await info_of(url.split("?")[0].rstrip("/") + "/recommended", True, 10)
     entries = [e for e in (data.get("entries") or []) if e][:10]
     if not entries:
-        return await event.edit("**⚠️ No Similar Tracks Found.**")
-    out = "**🎼 Similar Tracks:**\n\n"
+        return await event.edit("**֍ No Similar Tracks Found.**")
+    out = "**֍ Similar Tracks:**\n\n"
     for n, e in enumerate(entries, 1):
         link = e.get("webpage_url") or e.get("url")
         out += f"**{n}.** [{e.get('title')}]({link}) — `{e.get('uploader') or '-'}`\n   [⬇️ Download](http://t.me/share/text?text={client.CMD}SCDown+{link})\n"

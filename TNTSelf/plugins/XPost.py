@@ -237,7 +237,7 @@ def find_link(event, arg):
 def info_text(post, short=False):
     where = "X" if post["src"] == "x" else "Facebook"
     who = f"{post['name']} ( @{post['handle']} )" if post["handle"] and post["src"] == "x" else post["name"] or "-"
-    lines = [f"**{where} Post**", "", f"**Author:** {who}" + (" ✔️" if post["verified"] else ""),
+    lines = [f"**֍ {where} Post**", "", f"**Author:** {who}" + (" ✔️" if post["verified"] else ""),
              f"**Date:** `{post['date']}`"]
     if post["lang"]:
         lines[-1] += f"  **Lang:** `{post['lang']}`"
@@ -553,7 +553,7 @@ async def xuser(event):
             website = user["website"]
             lines.append(f"**Website:** {website.get('url') if isinstance(website, dict) else website}")
         if user.get("protected"):
-            lines.append("**Protected Account**")
+            lines.append("**֍ Protected Account**")
         if user.get("description"):
             lines += ["", clip(user["description"], 300)]
         lines += ["", user.get("url") or f"https://x.com/{name}"]
@@ -568,7 +568,7 @@ async def xuser(event):
         if user.get("banner_url"):
             banner = await http_download(user["banner_url"], folder + f"{token}-bn.jpg")
             created.append(banner)
-            await event.client.send_file(event.chat_id, banner, caption="**Banner**")
+            await event.client.send_file(event.chat_id, banner, caption="**֍ Banner**")
         await event.delete()
     except Exception as exc:
         await event.edit(strings["error"].format(clip(clean(exc), 300)))

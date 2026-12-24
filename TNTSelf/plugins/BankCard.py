@@ -29,16 +29,16 @@ async def set_card(event):
 async def get_card(event):
     card = event.client.DB.get_key("BANK_CARD") or {}
     if not card: return await event.edit("**֍ No Card Is Saved.**")
-    text = ("💳 **SAVED CARD**\n\nNumber: ") + "**** **** **** " + str(card.get("NUMBER", ""))[-4:] + ("\nName: ") + str(card.get("NAME", ""))
+    text = ("**֍ SAVED CARD**\n\nNumber: ") + "**** **** **** " + str(card.get("NUMBER", ""))[-4:] + ("\nName: ") + str(card.get("NAME", ""))
     await event.edit(text)
 
 @client.Command(command="CardFull")
 async def get_card_full(event):
     card = event.client.DB.get_key("BANK_CARD") or {}
     if not card: return await event.edit("**֍ No Card Is Saved.**")
-    await event.edit(("⚠️ **FULL CARD NUMBER**\n\n") + str(card.get("NUMBER", "")) + "\n" + str(card.get("NAME", "")))
+    await event.edit(("**֍ FULL CARD NUMBER**\n\n") + str(card.get("NUMBER", "")) + "\n" + str(card.get("NAME", "")))
 
 @client.Command(command="DelCard")
 async def del_card(event):
     event.client.DB.del_key("BANK_CARD")
-    await event.edit("**֍ 🗑 Saved Card Data Deleted.**")
+    await event.edit("**֍ Saved Card Data Deleted.**")

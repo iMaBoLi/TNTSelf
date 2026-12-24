@@ -229,13 +229,13 @@ def render_funds(data):
 
 
 async def _run(event, render, **kw):
-    await event.edit("**֍ ⏳ Fetching Market Prices...**")
+    await event.edit("**֍ Fetching Market Prices...**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         await event.edit(render(data, **kw) if kw else render(data), link_preview=False)
     except Exception as exc:
         client.LOGS.warning("Market prices failed: %s", exc)
-        await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
+        await event.edit("**֍ Could Not Reach TGJU. Try Again Shortly.**")
 
 
 @client.Command(command=r"SMarket")
@@ -263,18 +263,18 @@ async def gold_calc(event):
     grams = _num(event.pattern_match.group(1))
     carat = int(event.pattern_match.group(2) or 18)
     if not grams or grams <= 0 or not 1 <= carat <= 24:
-        return await event.edit("**֍ ❌ Invalid Weight Or Carat.**")
+        return await event.edit("**֍ Invalid Weight Or Carat.**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         base = (data.get("geram24") or {}).get("price") or ((data.get("geram18") or {}).get("price", 0) * 24 / 18)
         if not base:
             raise RuntimeError("No Price")
         total = base * carat / 24 * grams
-        text = (f"🧮 **Gold Calculator**\n\n⚖️ {grams:g} G · {carat}K\n"
-                f"💰 **{_toman(total)}** Toman\n\n_Spot Price Only; Excludes Making Fee And VAT_")
+        text = (f"**֍ Gold Calculator**\n\n⚖️ {grams:g} G · {carat}K\n"
+                f"**֍ {_toman(total)}** Toman\n\n_Spot Price Only; Excludes Making Fee And VAT_")
         await event.edit(text)
     except Exception:
-        await event.edit("**֍ ❌ Could Not Fetch Prices.**")
+        await event.edit("**֍ Could Not Fetch Prices.**")
 
 
 @client.Command(command=r"SCoinCalc\s+(\d+)\s+(\S+)")
@@ -282,15 +282,15 @@ async def coin_calc(event):
     count = int(event.pattern_match.group(1))
     slug = COIN_ALIASES.get(event.pattern_match.group(2).lower())
     if not slug or not 0 < count <= 100000:
-        return await event.edit("**֍ ❌ Invalid Type Or Count; Use Emami / Bahar / Nim / Rob / Geram**")
+        return await event.edit("**֍ Invalid Type Or Count; Use Emami / Bahar / Nim / Rob / Geram**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
         row = data[slug]
         label = next(i[2] for i in COIN_ITEMS if i[0] == slug)
-        await event.edit(f"🧮 **Coin Calculator**\n\n🪙 {count} × {label}\n"
-                         f"💰 **{_toman(row['price'] * count)}** Toman")
+        await event.edit(f"**֍ Coin Calculator**\n\n🪙 {count} × {label}\n"
+                         f"**֍ {_toman(row['price'] * count)}** Toman")
     except Exception:
-        await event.edit("**֍ ❌ Could Not Fetch Prices.**")
+        await event.edit("**֍ Could Not Fetch Prices.**")
 
 
 # ---- currency (former CurrencyPrice) -------------------------------------
@@ -347,22 +347,22 @@ def _currency_rates():
 
 @client.Command(command="S(Currency|OCurrency)")
 async def getcurrency(event):
-    await event.edit("**֍ ⏳ Fetching Currency Prices...**")
+    await event.edit("**֍ Fetching Currency Prices...**")
     minor = event.pattern_match.group(1).lower() == "ocurrency"
     try:
         items = await asyncio.to_thread(get_currency, minor)
     except Exception as exc:
         client.LOGS.warning("Currency prices failed: %s", exc)
-        return await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
+        return await event.edit("**֍ Could Not Reach TGJU. Try Again Shortly.**")
     if not items:
-        return await event.edit("**֍ ❌ No Currency Prices Found.**")
+        return await event.edit("**֍ No Currency Prices Found.**")
     title = "Other Currency Prices" if minor else "Currency Prices"
     lines = []
     for item in list(items.values())[:60]:
         arrow = "🟢" if item["change"] > 0 else "🔴" if item["change"] < 0 else "⚪️"
         pct = f" {arrow} {abs(item['pct']):.2f}%" if item["change"] else ""
         lines.append(f"• {item['name_en']} (`{item['code']}`): **{_toman(item['price'])}** T{pct}")
-    await event.edit("\n".join([f"💱 **{title}**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
+    await event.edit("\n".join([f"**֍ {title}**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
 
 
 @client.Command(command=r"SConvert\s+([\d.,\u06f0-\u06f9]+)\s+([A-Za-z]{3,5})\s+([A-Za-z]{3,5})")
@@ -370,38 +370,38 @@ async def currency_convert(event):
     amount = _num(event.pattern_match.group(1))
     src, dst = event.pattern_match.group(2).upper(), event.pattern_match.group(3).upper()
     if not amount or amount <= 0:
-        return await event.edit("**֍ ❌ Invalid Amount.**")
+        return await event.edit("**֍ Invalid Amount.**")
     try:
         rates = await asyncio.to_thread(_currency_rates)
     except Exception:
-        return await event.edit("**֍ ❌ Could Not Fetch Prices.**")
+        return await event.edit("**֍ Could Not Fetch Prices.**")
     if src not in rates or dst not in rates:
         known = ", ".join(sorted(set(rates) - {"IRR", "RIAL", "TOMAN"})[:40])
-        return await event.edit(f"**֍ ❌ Unknown Code. Known: `{known}`**")
+        return await event.edit(f"**֍ Unknown Code. Known: `{known}`**")
     value = amount * rates[src] / rates[dst]
     shown = f"{value:,.0f}" if value >= 100 else f"{value:,.4f}"
-    await event.edit(f"💱 **Currency Converter**\n\n`{amount:g} {src}` = **{shown} {dst}**\n\n{_stamp()}")
+    await event.edit(f"**֍ Currency Converter**\n\n`{amount:g} {src}` = **{shown} {dst}**\n\n{_stamp()}")
 
 
 @client.Command(command=r"SPrice\s+(.+)")
 async def price_search(event):
     query = event.pattern_match.group(1).strip().lower().replace(" ", "_")
-    await event.edit("**֍ ⏳ Fetching Market Prices...**")
+    await event.edit("**֍ Fetching Market Prices...**")
     try:
         data = await asyncio.to_thread(fetch_market_data)
     except Exception:
-        return await event.edit("**֍ ❌ Could Not Reach TGJU. Try Again Shortly.**")
+        return await event.edit("**֍ Could Not Reach TGJU. Try Again Shortly.**")
     english = {slug: label for items in (GOLD_ITEMS, COIN_ITEMS, CURRENCY_ITEMS, WORLD_ITEMS) for slug, _, label in items}
     for slug, (name, code) in CURRENCY_NAMES.items():
         english.setdefault(slug, name)
     found = [slug for slug in data if query in slug or query in english.get(slug, "").lower().replace(" ", "_")]
     if not found:
-        return await event.edit("**֍ ❌ Nothing Found. Try `dollar`, `ons`, `sekee`, `geram18` ...**")
+        return await event.edit("**֍ Nothing Found. Try `dollar`, `ons`, `sekee`, `geram18` ...**")
     lines = []
     for slug in found[:15]:
         label = english.get(slug, slug)
         lines.append(f"• **{label}** (`{slug}`): {_fmt(data[slug], usd=slug in ('ons', 'silver') or slug.startswith('crypto-'))}")
-    await event.edit("\n".join(["🔎 **Price Search**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
+    await event.edit("\n".join(["**֍ Price Search**", ""] + lines + ["", _stamp()])[:3900], link_preview=False)
 
 
 # ---- crypto (former CryptoPrice) -----------------------------------------
@@ -474,26 +474,26 @@ def _arrow(pct):
 
 @client.Command(command="SCrypto ?(.*)?")
 async def cryptoprice(event):
-    await event.edit("**֍ ⏳ Fetching Crypto Prices...**")
+    await event.edit("**֍ Fetching Crypto Prices...**")
     query = (event.pattern_match.group(1) or "").strip().lower()
     symbols = [query] if query else BEST_CRYPTOS
     try:
         data = await asyncio.to_thread(fetch_crypto, symbols)
     except Exception as exc:
         client.LOGS.warning("Crypto prices failed: %s", exc)
-        return await event.edit("**֍ ❌ Could Not Fetch Crypto Prices. Try Again Shortly.**")
+        return await event.edit("**֍ Could Not Fetch Crypto Prices. Try Again Shortly.**")
     if query:
         info = data.get(query)
         if not info:
-            return await event.edit(f"**֍ ❌ The Crypto `{query}` Was Not Found.**")
-        text = (f"🪙 **{query.upper()}**\n\n• Price: **{_cmoney(info['rial'])}**\n• USD: **{_cusd(info['usd'])}**\n"
+            return await event.edit(f"**֍ The Crypto `{query}` Was Not Found.**")
+        text = (f"**֍ {query.upper()}**\n\n• Price: **{_cmoney(info['rial'])}**\n• USD: **{_cusd(info['usd'])}**\n"
                 f"• High: {_cmoney(info['high'])}\n• Low: {_cmoney(info['low'])}\n"
                 f"• Change: {_arrow(info['pct'])} {info['pct']:+.2f}%\n\n🔗 {info['source']}")
     else:
         lines = [f"• **{sym.upper()}**: {_cmoney(info['rial'])} · {_cusd(info['usd'])} {_arrow(info['pct'])} {abs(info['pct']):.2f}%"
                  for sym, info in ((s, data[s]) for s in symbols if s in data)]
         source = next(iter(data.values()))["source"] if data else "-"
-        text = "\n".join(["🪙 **Best Crypto Prices**", ""] + lines + ["", f"🔗 {source}"])
+        text = "\n".join(["**֍ Best Crypto Prices**", ""] + lines + ["", f"🔗 {source}"])
     await event.edit(text, link_preview=False)
 
 
@@ -502,13 +502,13 @@ async def crypto_calc(event):
     amount = _num(event.pattern_match.group(1))
     sym = event.pattern_match.group(2).lower()
     if not amount or amount <= 0:
-        return await event.edit("**֍ ❌ Invalid Amount.**")
+        return await event.edit("**֍ Invalid Amount.**")
     try:
         info = (await asyncio.to_thread(fetch_crypto, [sym])).get(sym)
     except Exception:
-        return await event.edit("**֍ ❌ Could Not Fetch Crypto Prices. Try Again Shortly.**")
+        return await event.edit("**֍ Could Not Fetch Crypto Prices. Try Again Shortly.**")
     if not info:
-        return await event.edit(f"**֍ ❌ The Crypto `{sym}` Was Not Found.**")
+        return await event.edit(f"**֍ The Crypto `{sym}` Was Not Found.**")
     usd = f"{amount * info['usd']:,.2f}$" if info["usd"] else "-"
     rial = _cmoney(amount * info["rial"]) if info["rial"] else "-"
-    await event.edit(f"🧮 **Crypto Calculator**\n\n🪙 {amount:g} {sym.upper()}\n💵 **{usd}**\n💰 **{rial}**\n\n🔗 {info['source']}")
+    await event.edit(f"**֍ Crypto Calculator**\n\n🪙 {amount:g} {sym.upper()}\n**֍ {usd}**\n**֍ {rial}**\n\n🔗 {info['source']}")

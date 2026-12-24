@@ -20,13 +20,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Blackjack Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Blackjack Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🃏 Blackjack Duel**\n\n{}\n\n**{STR} Turn:** {}",
-    "end": "**🃏 Blackjack Duel Is Ended!**\n\n{}\n\n{}",
+    "board": "**֍ Blackjack Duel**\n\n{}\n\n**{STR} Turn:** {}",
+    "end": "**֍ Blackjack Duel Is Ended!**\n\n{}\n\n{}",
 }
 
 STORE = Store("BLACKJACK_GAMES")
@@ -112,11 +112,11 @@ async def finish(event, games, game_id, game):
     target = int(game["settings"]["target"])
     v1, v2 = (tval(game, game["hands"][str(game[k])]) for k in ("player1", "player2"))
     if v1 > target and v2 > target or (v1 == v2 and v1 <= target):
-        result = "**🤝 It's A Draw!**"
+        result = "**֍ It's A Draw!**"
     elif v1 > target or (v2 <= target and v2 > v1):
-        result = f"**🎉 Winner:** {mention(game['player2'])}"
+        result = f"**֍ Winner:** {mention(game['player2'])}"
     else:
-        result = f"**🎉 Winner:** {mention(game['player1'])}"
+        result = f"**֍ Winner:** {mention(game['player1'])}"
     await event.edit(text=client.getstrings(STRINGS)["end"].format(table(game), result))
 
 

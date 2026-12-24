@@ -91,7 +91,7 @@ async def p_pl(event):
     failed = [r for r in REGISTRY.records.values() if r.status == "failed"]
     erroring = [r for r in REGISTRY.records.values() if r.runtime_errors]
     text = (
-        "🔌 **Plugins**\n\n"
+        "**֍ Plugins**\n\n"
         f"📁 Plugin Files: `{len(files)}`\n"
         f"✅ Added (Loaded At Startup): `{len(added)}`\n"
         f"➕ Not Added: `{len(missing)}`\n"
@@ -116,29 +116,29 @@ async def _plugin_list(event, title, names, prefix, page, empty):
 
 
 async def p_pa(event, page="0"):
-    await _plugin_list(event, "✅ **Added Plugins**", added_names(), "pa", page, "None.")
+    await _plugin_list(event, "**֍ Added Plugins**", added_names(), "pa", page, "None.")
 
 
 async def p_pn(event, page="0"):
-    await _plugin_list(event, "➕ **Not Added Plugins**\n_Files That Exist But Are Not In The Startup List "
+    await _plugin_list(event, "**֍ Not Added Plugins**\n_Files That Exist But Are Not In The Startup List "
                        "(migrated.py), So They Are Not loaded._", not_added_names(), "pn", page, "Every Plugin Is Added.")
 
 
 async def p_pf(event, page="0"):
     names = sorted(r.name for r in REGISTRY.records.values() if r.status == "failed")
-    await _plugin_list(event, "❌ **Failed Plugins**", names, "pf", page, "No Plugin Failed To Load.")
+    await _plugin_list(event, "**֍ Failed Plugins**", names, "pf", page, "No Plugin Failed To Load.")
 
 
 async def p_pe(event, page="0"):
     names = [r.name for r in sorted(REGISTRY.records.values(), key=lambda r: -r.runtime_errors) if r.runtime_errors]
-    await _plugin_list(event, "⚠️ **Plugins With Runtime Errors**", names, "pe", page, "No Runtime Errors.")
+    await _plugin_list(event, "**֍ Plugins With Runtime Errors**", names, "pe", page, "No Runtime Errors.")
 
 
 async def p_pd(event, name, back="pa"):
     files = all_plugin_files()
     path = files.get(name)
     record = REGISTRY.records.get(name)
-    lines = [f"🔌 **{name}**\n"]
+    lines = [f"**֍ {name}**\n"]
     lines.append("Status: " + ("✅ Added" if name in MIGRATED_PLUGINS else "➕ Not Added (Not Loaded)"))
     if path:
         stat = path.stat()
@@ -201,7 +201,7 @@ def _changelog(limit=12):
 
 
 async def p_up(event):
-    lines = [f"🆕 **Latest Updates**\n\n🔖 Version: `{client.__version__}`"]
+    lines = [f"**֍ Latest Updates**\n\n🔖 Version: `{client.__version__}`"]
     sha = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "")[:7]
     message = (os.environ.get("RAILWAY_GIT_COMMIT_MESSAGE") or "").splitlines()
     if sha:
@@ -215,7 +215,7 @@ async def p_up(event):
         lines.append("No History Available Here (The Deployed Image Has No Git Data).")
     newest = sorted(((p.stat().st_mtime, n) for n, p in all_plugin_files().items()), reverse=True)[:5]
     if newest:
-        lines.append("\n📝 **Recently Modified Plugin Files**")
+        lines.append("\n**֍ Recently Modified Plugin Files**")
         for mtime, name in newest:
             lines.append(f"• `{name}` — {time.strftime('%Y-%m-%d %H:%M', time.localtime(mtime))}")
     await _show(event, "\n".join(lines), [[_btn("🔄 Refresh", "up"), _btn("🔌 Plugins", "pl")], _home()])
@@ -231,7 +231,7 @@ async def p_ex(event, hours="72"):
         if 0 < minutes <= limit:
             rows.append((minutes, uid))
     rows.sort()
-    lines = [f"⏳ **Expiring Within {hours}h** — `{len(rows)}` User(s)\n"]
+    lines = [f"**֍ Expiring Within {hours}h** — `{len(rows)}` User(s)\n"]
     buttons = []
     for minutes, uid in rows[:15]:
         lines.append(f"• `{uid}` — {convert_expire(minutes)}")
@@ -274,7 +274,7 @@ async def p_hc(event):
         checks.append(f"💾 RAM: `{psutil.virtual_memory().percent}%` · CPU `{psutil.cpu_percent(interval=None)}%`")
     except Exception:
         pass
-    await _show(event, "🩺 **Health Check**\n\n" + "\n".join(checks), [[_btn("🔄 Again", "hc")], _home()])
+    await _show(event, "**֍ Health Check**\n\n" + "\n".join(checks), [[_btn("🔄 Again", "hc")], _home()])
 
 
 ROUTES = {

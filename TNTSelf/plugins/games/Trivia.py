@@ -17,13 +17,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Trivia Quiz Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Trivia Quiz Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "locked": "🔒 You Already Answered Wrong This Round!",
-    "round": "**🧠 Trivia Quiz - Round {}** `{}`\n\n{}\n\n**❓ {}**\n\n{}\n\n**{STR} First To {} Wins!**",
-    "win": "**🧠 Trivia Quiz Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
+    "round": "**֍ Trivia Quiz - Round {}** `{}`\n\n{}\n\n**֍ {}**\n\n{}\n\n**{STR} First To {} Wins!**",
+    "win": "**֍ Trivia Quiz Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("TRIVIA_GAMES", 3600)

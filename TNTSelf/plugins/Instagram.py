@@ -401,7 +401,7 @@ def _caption(media, link=None):
     text = (media["caption"] or "").strip()
     if len(text) > 600:
         text = text[:600] + "…"
-    cap = f"**📸 Instagram:** {link or ''}\n**👤 Publisher:** {who}\n"
+    cap = f"**֍ Instagram:** {link or ''}\n**֍ Publisher:** {who}\n"
     cap += f"**❤️** `{media['likes']}`  **💬** `{media['comments']}`"
     if media["views"]:
         cap += f"  **👁** `{media['views']}`"
@@ -448,13 +448,13 @@ async def send_media(event, media, caption):
 def _err(error):
     key = str(error)
     if key == "nosession":
-        return "**⚠️ Stories And Highlights Need A Session.**\nUse `INLogin <SessionID>`."
+        return "**֍ Stories And Highlights Need A Session.**\nUse `INLogin <SessionID>`."
     if key == "nostory":
-        return "**⚠️ No Active Story Was Found.**"
+        return "**֍ No Active Story Was Found.**"
     if key == "notuser":
-        return "**⚠️ The User Was Not Found.**"
+        return "**֍ The User Was Not Found.**"
     hint = "\n\n💡 Instagram Limited The Server IP. Save An Optional Session With `INLogin <SessionID>` To Use The Mobile API." if re.search(r"403|429|empty|missing|no session", key) else ""
-    return f"**❌ Could Not Download.** The Post Is Private Or Deleted, Or Instagram Limited The Request.\n`{key[:200]}`{hint}"
+    return f"**֍ Could Not Download.** The Post Is Private Or Deleted, Or Instagram Limited The Request.\n`{key[:200]}`{hint}"
 
 
 def _sid(event):
@@ -471,14 +471,14 @@ async def run(event, coro):
 # ----------------------------------------------------------------- actions
 async def handle_post(event, code, link):
     media = await get_post(code, _sid(event))
-    await event.edit(f"**⬇️ Downloading** ( `{len(media['items'])}` ) **File(s) ...**")
+    await event.edit(f"**֍ Downloading** ( `{len(media['items'])}` ) **File(s) ...**")
     await send_media(event, media, _caption(media, link))
     await event.delete()
 
 
 async def handle_stories(event, target):
     stories = await get_stories(target, _sid(event))
-    await event.edit(f"**⬇️ Downloading** ( `{len(stories)}` ) **Story ...**")
+    await event.edit(f"**֍ Downloading** ( `{len(stories)}` ) **Story ...**")
     for media in stories:
         await send_media(event, media, _caption(media))
     await event.delete()
@@ -490,16 +490,16 @@ async def handle_user(event, username):
         return await event.edit(_err("notuser"))
     posts = user.get("edge_owner_to_timeline_media") or {}
     flags = ("🔒 Private" if user.get("is_private") else "🌐 Public") + (" · ✅ Verified" if user.get("is_verified") else "")
-    cap = (f"**👤 Name:** `{user.get('full_name') or '—'}`\n**🔗 Username:** `{user.get('username')}`\n"
-           f"**🆔 ID:** `{user.get('id', '—')}`\n**👥 Followers:** `{(user.get('edge_followed_by') or {}).get('count', '?')}`\n"
-           f"**➡️ Following:** `{(user.get('edge_follow') or {}).get('count', '?')}`\n**🖼 Posts:** `{posts.get('count', '?')}`\n"
+    cap = (f"**֍ Name:** `{user.get('full_name') or '—'}`\n**֍ Username:** `{user.get('username')}`\n"
+           f"**֍ ID:** `{user.get('id', '—')}`\n**֍ Followers:** `{(user.get('edge_followed_by') or {}).get('count', '?')}`\n"
+           f"**֍ Following:** `{(user.get('edge_follow') or {}).get('count', '?')}`\n**֍ Posts:** `{posts.get('count', '?')}`\n"
            f"**{flags}**\n")
     if user.get("category_name"):
-        cap += f"**🏷 Category:** `{user['category_name']}`\n"
+        cap += f"**֍ Category:** `{user['category_name']}`\n"
     if user.get("external_url"):
-        cap += f"**🌐 Link:** {user['external_url']}\n"
+        cap += f"**֍ Link:** {user['external_url']}\n"
     if user.get("biography"):
-        cap += f"\n**📝 Bio:**\n{user['biography']}"
+        cap += f"\n**֍ Bio:**\n{user['biography']}"
     pic = user.get("profile_pic_url_hd") or user.get("profile_pic_url")
     if pic:
         path = await download(pic, _path(event, f"inuser{int(time.time())}.jpg"))
@@ -531,9 +531,9 @@ async def handle_posts(event, username, count):
         return await event.edit(_err("notuser"))
     edges = (user.get("edge_owner_to_timeline_media") or {}).get("edges") or []
     if user.get("is_private"):
-        return await event.edit("**🔒 This Account Is Private.**")
+        return await event.edit("**֍ This Account Is Private.**")
     if not edges:
-        return await event.edit("**⚠️ No Post Was Found (Or Instagram Does Not List Posts Without Login).**")
+        return await event.edit("**֍ No Post Was Found (Or Instagram Does Not List Posts Without Login).**")
     for edge in edges[:count]:
         node = edge["node"]
         code = node.get("shortcode")
@@ -550,10 +550,10 @@ async def handle_audio(event, code):
     media = await get_post(code, _sid(event))
     video = next((i for i in media["items"] if i["type"] == "video"), None)
     if not video:
-        return await event.edit("**⚠️ This Post Has No Video.**")
+        return await event.edit("**֍ This Post Has No Video.**")
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        return await event.edit("**❌ FFmpeg Is Not Installed.**")
+        return await event.edit("**֍ FFmpeg Is Not Installed.**")
     stamp = int(time.time() * 1000)
     src, dst = _path(event, f"inaud{stamp}.mp4"), _path(event, f"inaud{stamp}.mp3")
     try:
@@ -562,9 +562,9 @@ async def handle_audio(event, code):
                                                     stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         await proc.wait()
         if not os.path.exists(dst):
-            return await event.edit("**❌ Audio Extraction Failed.**")
+            return await event.edit("**֍ Audio Extraction Failed.**")
         attrs = [types.DocumentAttributeAudio(duration=int(video.get("duration") or 0), title=f"{media['user']} - {code}", performer=media["user"])]
-        await event.client.send_file(event.chat_id, dst, caption=f"**🎵 Audio Of** `{code}`", attributes=attrs)
+        await event.client.send_file(event.chat_id, dst, caption=f"**֍ Audio Of** `{code}`", attributes=attrs)
     finally:
         for p in (src, dst):
             if os.path.exists(p):
@@ -577,11 +577,11 @@ async def handle_caption(event, code):
     text = media["caption"] or "—"
     tags = " ".join(sorted(set(re.findall(r"#\w+", text))))
     mentions = " ".join(sorted(set(re.findall(r"@[\w.]+", text))))
-    out = f"**📝 Caption** (@{media['user']}):\n\n{text}"
+    out = f"**֍ Caption** (@{media['user']}):\n\n{text}"
     if tags:
         out += f"\n\n**#️⃣ Hashtags:**\n{tags}"
     if mentions:
-        out += f"\n\n**👥 Mentions:**\n{mentions}"
+        out += f"\n\n**֍ Mentions:**\n{mentions}"
     await event.edit(out[:4000], link_preview=False)
 
 
@@ -613,7 +613,7 @@ async def instasmart(event):
     elif kind == "user":
         _start(event, handle_user(event, value))
     else:
-        await event.edit("**⚠️ The Link Or Username Is Invalid.**")
+        await event.edit("**֍ The Link Or Username Is Invalid.**")
 
 
 @client.Command(command=r"INPost (.*)")
@@ -622,7 +622,7 @@ async def instapostdl(event):
     text = event.pattern_match.group(1)
     kind, value = parse_target(text)
     if kind != "post":
-        return await event.edit("**⚠️ The Post Or Reel Link Is Invalid.**")
+        return await event.edit("**֍ The Post Or Reel Link Is Invalid.**")
     _start(event, handle_post(event, value, text.strip()))
 
 
@@ -633,7 +633,7 @@ async def instastorydl(event):
     if kind == "user":
         kind, value = "story", (value, None)
     if kind != "story":
-        return await event.edit("**⚠️ The Story Link Or Username Is Invalid.**")
+        return await event.edit("**֍ The Story Link Or Username Is Invalid.**")
     _start(event, handle_stories(event, (kind, value)))
 
 
@@ -642,7 +642,7 @@ async def instahighlight(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "highlight":
-        return await event.edit("**⚠️ The Highlight Link Is Invalid.**")
+        return await event.edit("**֍ The Highlight Link Is Invalid.**")
     _start(event, handle_stories(event, (kind, value)))
 
 
@@ -679,7 +679,7 @@ async def instaaudio(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ The Link Is Invalid.**")
+        return await event.edit("**֍ The Link Is Invalid.**")
     _start(event, handle_audio(event, value))
 
 
@@ -688,7 +688,7 @@ async def instacaption(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ The Link Is Invalid.**")
+        return await event.edit("**֍ The Link Is Invalid.**")
     _start(event, handle_caption(event, value))
 
 
@@ -697,7 +697,7 @@ async def instathumb(event):
     await event.edit(client.STRINGS["wait"])
     kind, value = parse_target(event.pattern_match.group(1))
     if kind != "post":
-        return await event.edit("**⚠️ The Link Is Invalid.**")
+        return await event.edit("**֍ The Link Is Invalid.**")
     _start(event, handle_thumb(event, value))
 
 
@@ -709,12 +709,12 @@ async def instalogin(event):
         js = await _get_json("https://i.instagram.com/api/v1/accounts/current_user/?edit=true", {"User-Agent": APP_UA}, sessionid)
         name = js["user"]["username"]
     except Exception:
-        return await event.edit("**❌ The Session ID Is Invalid.**")
+        return await event.edit("**֍ The Session ID Is Invalid.**")
     event.client.DB.set_key(SESSION_KEY, sessionid)
-    await event.edit(f"**✅ The Session Of** `{name}` **Was Saved. (Only For Stories And Highlights)**")
+    await event.edit(f"**֍ The Session Of** `{name}` **Was Saved. (Only For Stories And Highlights)**")
 
 
 @client.Command(command=r"INLogout")
 async def instalogout(event):
     event.client.DB.del_key(SESSION_KEY)
-    await event.edit("**✅ The Instagram Session Was Deleted.**")
+    await event.edit("**֍ The Instagram Session Was Deleted.**")

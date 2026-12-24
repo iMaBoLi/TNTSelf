@@ -99,7 +99,7 @@ def remember(game, user, uid):
 
 
 def lobby_view(game):
-    lines = ["**🔤 Word Guess Game**", "", f"👑 Host: {person(game, game['host'])}"]
+    lines = ["**֍ Word Guess Game**", "", f"👑 Host: {person(game, game['host'])}"]
     if game["settings"]["mode"] == "Duel":
         lines.append(f"👤 Opponent: {person(game, game['guest']) if game['guest'] else '⏳ Waiting'}")
     lines += ["", "Solo: Host Only · Group: Everyone · Duel: Two Players In Turns · Daily: The Shared Word Of Today"]
@@ -146,7 +146,7 @@ def board_rows(game):
 
 def board_text(game, note=""):
     settings = game["settings"]
-    lines = [f"**🔤 Word Guess · {settings['mode']}**",
+    lines = [f"**֍ Word Guess · {settings['mode']}**",
              f"Length: `{settings['length']}` · Guesses: `{len(game['guesses'])}/{settings['tries']}`"]
     if settings["mode"] != "Daily":
         lines.append(f"Topic: `{settings['topic']}`")
@@ -262,7 +262,7 @@ async def wordcallback(event):
     arg = int(event.data_match.group(3))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.edit("**This Game Is Over Or Was Not Found. Create A New One.**")
+        return await event.edit("**֍ This Game Is Over Or Was Not Found. Create A New One.**")
     if action == "top":
         return await event.answer(top_text()[:200], alert=True)
     host = uid == game["host"]
@@ -270,7 +270,7 @@ async def wordcallback(event):
     if not game["started"]:
         if action == "cancel" and host:
             GAMES.pop(gid, None)
-            return await event.edit("**❌ The Game Was Cancelled.**")
+            return await event.edit("**֍ The Game Was Cancelled.**")
         if action == "join":
             if host or game["guest"]:
                 return await event.answer("There Is No Free Opponent Seat.", alert=True)

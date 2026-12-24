@@ -310,7 +310,7 @@ def _cleanup(*paths):
 async def _fetch_image(event):
     reply = getattr(event, "reply_message", None)
     if not _is_image(reply):
-        await event.edit("**֍ ⚠️ Reply To A Photo First.**")
+        await event.edit("**֍ Reply To A Photo First.**")
         return None
     return await reply.download_media(file=event.client.PATH)
 
@@ -322,10 +322,10 @@ async def _send(event, output, caption):
 async def _run_filter(event, requested, strength=100):
     name = _normalise(requested)
     if name not in FILTERS:
-        return await event.edit("**֍ ❌ Filter Not Found. Use SPFilters.**")
+        return await event.edit("**֍ Filter Not Found. Use SPFilters.**")
     source = output = None
     try:
-        await event.edit("**֍ 🎨 Processing Photo...**")
+        await event.edit("**֍ Processing Photo...**")
         source = await _fetch_image(event)
         if not source:
             return
@@ -338,7 +338,7 @@ async def _run_filter(event, requested, strength=100):
         await _send(event, output, (f"✨ {label} Filter Applied.\n🧪 Photo Lab · {len(FILTERS)} Free Filters"))
     except Exception as exc:
         client.LOGS.exception("Photo Lab failed")
-        await event.edit(("**֍ ❌ Photo Processing Failed:** ") + str(exc)[:180])
+        await event.edit(("**֍ Photo Processing Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -366,10 +366,10 @@ async def photolab_chain(event):
     names = [_normalise(n) for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
     bad = [n for n in names if n not in FILTERS]
     if not names or bad or len(names) > 6:
-        return await event.edit(("**֍ ❌ Invalid Filter:** ") + (", ".join(bad) or "1-6 Filters"))
+        return await event.edit(("**֍ Invalid Filter:** ") + (", ".join(bad) or "1-6 Filters"))
     source = output = None
     try:
-        await event.edit("**֍ 🎨 Processing...**")
+        await event.edit("**֍ Processing...**")
         source = await _fetch_image(event)
         if not source:
             return
@@ -384,7 +384,7 @@ async def photolab_chain(event):
         await _send(event, output, "🔗 " + " → ".join(names))
     except Exception as exc:
         client.LOGS.exception("Photo Lab chain failed")
-        await event.edit(("**֍ ❌ Processing Failed:** ") + str(exc)[:180])
+        await event.edit(("**֍ Processing Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -413,7 +413,7 @@ async def photolab_preview(event):
     names = [n for n in names if n not in ("gray", "grey")][:60]
     source = output = None
     try:
-        await event.edit("**֍ 🖼 Building Preview Sheet...**")
+        await event.edit("**֍ Building Preview Sheet...**")
         source = await _fetch_image(event)
         if not source:
             return
@@ -425,7 +425,7 @@ async def photolab_preview(event):
         await _send(event, output, ("🎞 Filter Preview; Apply With SP<name>."))
     except Exception as exc:
         client.LOGS.exception("Photo Lab preview failed")
-        await event.edit(("**֍ ❌ Preview Failed:** ") + str(exc)[:180])
+        await event.edit(("**֍ Preview Failed:** ") + str(exc)[:180])
     finally:
         _cleanup(source, output)
 
@@ -449,7 +449,7 @@ GROUPS = {
     "creative": ("🧪 Creative", sorted(EXTRA_FILTERS)),
 }
 MAX_CHAIN = 5
-PANEL_TEXT = ("🎨 **Photo Lab**\n\n**Group:** `{group}`  **Page:** `{page}/{pages}`\n**Strength:** `{strength}%`\n"
+PANEL_TEXT = ("**֍ Photo Lab**\n\n**Group:** `{group}`  **Page:** `{page}/{pages}`\n**Strength:** `{strength}%`\n"
               "**Chain:** {chain}\n\nTap Filters To Add Them To The Chain, Then Press Apply.")
 
 
@@ -485,10 +485,10 @@ def lab_panel(job, token):
 
 @client.Command(command=r"SPLab")
 async def photolab_panel(event):
-    await event.edit("**֍ 🎨 Opening Photo Lab...**")
+    await event.edit("**֍ Opening Photo Lab...**")
     reply = getattr(event, "reply_message", None)
     if not _is_image(reply):
-        return await event.edit("**֍ ⚠️ Reply To A Photo First.**")
+        return await event.edit("**֍ Reply To A Photo First.**")
     token = secrets.token_hex(nbytes=5)
     path = await reply.download_media(file=event.client.PATH + f"PhotoLab-{token}-src")
     jobs = event.client.DB.get_key(KEY) or {}
@@ -556,7 +556,7 @@ async def photolab_cancel(event):
     if job:
         _cleanup(job.get("file"))
         event.user.DB.set_key(KEY, jobs)
-    await event.edit("**֍ ❌ Photo Lab Request Cancelled.**")
+    await event.edit("**֍ Photo Lab Request Cancelled.**")
 
 
 @client.Callback(data=r"PLApply\:(.*)")
@@ -572,7 +572,7 @@ async def photolab_apply(event):
     output = str(Path(event.user.PATH) / f"photolab-{secrets.token_hex(5)}.jpg")
     chain, strength, source = list(job["chain"]), job["strength"], job["file"]
     try:
-        await event.edit("**֍ 🎨 Processing Photo...**")
+        await event.edit("**֍ Processing Photo...**")
         def work():
             with Image.open(source) as image:
                 current = ImageOps.exif_transpose(image).convert("RGB")
@@ -582,10 +582,10 @@ async def photolab_apply(event):
         await asyncio.to_thread(work)
         await event.user.send_file(job["chatid"], output, caption="🔗 " + " → ".join(chain) + (f" · {strength}%" if strength < 100 else ""),
                                    force_document=job.get("asfile", False), reply_to=job.get("reply_to"))
-        await event.edit("**֍ ✅ Done. Press Apply Again To Try Another Variation, Or Cancel To Finish.**",
+        await event.edit("**֍ Done. Press Apply Again To Try Another Variation, Or Cancel To Finish.**",
                          buttons=lab_panel(_view(job), token)[1])
     except Exception as exc:
         client.LOGS.exception("Photo Lab panel failed")
-        await event.edit("**֍ ❌ Processing Failed:** " + str(exc)[:180])
+        await event.edit("**֍ Processing Failed:** " + str(exc)[:180])
     finally:
         _cleanup(output)

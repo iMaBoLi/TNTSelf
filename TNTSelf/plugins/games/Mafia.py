@@ -74,7 +74,7 @@ def target_rows(game, action, targets):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🎭 Mafia Game**", "", f"Players ({len(game['names'])}/{MAX_PLAYERS}):"]
+    lines = ["**֍ Mafia Game**", "", f"Players ({len(game['names'])}/{MAX_PLAYERS}):"]
     lines += [f"▪️ {name_of(game, uid)}" for uid in game["names"]]
     lines += ["", f"At Least {MIN_PLAYERS} Players. Every Player Must Have Started The Bot."]
     rows = [[button(game, f"Day Time: {game['day_time']} Seconds", "opt")],
@@ -85,7 +85,7 @@ def lobby_view(game):
 
 def play_view(game):
     title = {"night": "🌙 Night", "day": "☀️ Day", "vote": "🗳 Voting"}[game["phase"]]
-    lines = [f"**{title} {game['day']}**", ""]
+    lines = [f"**֍ {title} {game['day']}**", ""]
     if game["news"]:
         lines += [game["news"], ""]
     lines.append("**Alive:**")
@@ -173,7 +173,7 @@ def night_done(game):
 
 async def finish(game, team):
     GAMES.pop(game["id"], None)
-    lines = [f"**🏆 Winner: {team}**", "", game["news"], ""]
+    lines = [f"**֍ Winner: {team}**", "", game["news"], ""]
     lines += [f"{'▪️' if u in game['alive'] else '▫️'} {name_of(game, u)}: {ROLES[game['roles'][u]][0]}"
               for u in game["names"]]
     await show(game, ("\n".join(lines), []))
@@ -274,7 +274,7 @@ async def mafiacallback(event):
         if not host:
             return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**The Game Was Cancelled By The Host.**")
+        return await event.edit("**֍ The Game Was Cancelled By The Host.**")
 
     if phase == "lobby":
         if action == "join":

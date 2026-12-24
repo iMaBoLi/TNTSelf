@@ -22,13 +22,13 @@ async def info(event):
     me = getattr(event.client, "me", None)
     account = getattr(me, "first_name", "Unknown")
     await event.edit(
-        "🖥 **SELF INFORMATION**\n"
+        "**֍ SELF INFORMATION**\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-        f"👤 **Account:** `{account}`\n"
-        f"🆔 **ID:** `{event.client.me.id}`\n"
-        f"⏱ **Uptime:** `{uptime}`\n"
-        f"💻 **Platform:** `{platform.system()} {platform.release()}`\n"
-        f"🐍 **Python:** `{platform.python_version()}`\n"
-        "🟢 **Status:** `Online`\n"
+        f"**֍ Account:** `{account}`\n"
+        f"**֍ ID:** `{event.client.me.id}`\n"
+        f"**֍ Uptime:** `{uptime}`\n"
+        f"**֍ Platform:** `{platform.system()} {platform.release()}`\n"
+        f"**֍ Python:** `{platform.python_version()}`\n"
+        "**֍ Status:** `Online`\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰"
     )

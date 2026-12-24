@@ -22,24 +22,24 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "invalid": "❌ **Aparat Video Not Found Or Unavailable.**",
-    "empty": "🔎 **No Aparat Results Found For:** `{}`",
-    "searching": "🔎 **Searching Aparat...**",
-    "loading": "⏳ **Loading Video Information...**",
-    "downloading": "⬇️ **Downloading** `{}` · **Quality:** `{}`",
-    "done": "✅ **Aparat Download Completed.**",
-    "failed": "⚠️ **Could Not Download This Video. Try Another Quality.**",
+    "invalid": "**֍ Aparat Video Not Found Or Unavailable.**",
+    "empty": "**֍ No Aparat Results Found For:** `{}`",
+    "searching": "**֍ Searching Aparat...**",
+    "loading": "**֍ Loading Video Information...**",
+    "downloading": "**֍ Downloading** `{}` · **Quality:** `{}`",
+    "done": "**֍ Aparat Download Completed.**",
+    "failed": "**֍ Could Not Download This Video. Try Another Quality.**",
     "info": (
-        "🎬 **{}**\n"
-        "🆔 **Video ID:** `{}`\n"
-        "👤 **Uploader:** {}\n"
-        "👁 **Views:** {}  ·  ❤️ **Likes:** {}\n"
-        "⏱ **Duration:** {}\n"
+        "**֍ {}**\n"
+        "**֍ Video ID:** `{}`\n"
+        "**֍ Uploader:** {}\n"
+        "**֍ Views:** {}  ·  ❤️ **Likes:** {}\n"
+        "**֍ Duration:** {}\n"
         "🔗 [Watch On Aparat]({})"
     ),
-    "description": "\n\n📝 **Description:** {}",
+    "description": "\n\n**֍ Description:** {}",
     "result": (
-        "🎬 **{}**\n🆔 `{}` · 👤 {}\n"
+        "**֍ {}**\n🆔 `{}` · 👤 {}\n"
         "👁 {} Views · ⏱ {}\n"
         "[Watch]({})"
     ),
@@ -249,5 +249,5 @@ async def aparatsearch(event):
             _fmt_count(item.get("visit_cnt")),
             client.functions.convert_time(int(item.get("duration") or 0)), link,
         ))
-    message = f"🔎 **Aparat Search:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(output)
+    message = f"**֍ Aparat Search:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(output)
     await event.edit(message[:4000], link_preview=False)

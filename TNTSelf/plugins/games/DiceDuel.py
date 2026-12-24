@@ -18,14 +18,14 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Dice Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Dice Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
-    "startgame": "**🎲 Dice Duel Is Started!**\n\n{}\n\n**{STR} Each Player Must Roll:**",
+    "startgame": "**֍ Dice Duel Is Started!**\n\n{}\n\n**{STR} Each Player Must Roll:**",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "already": "🚫 You Already Rolled!",
-    "win": "**🎲 Dice Duel Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
-    "tie": "**🎲 Its A Tie!**\n\n{}\n\n**{STR} Roll Again:**",
+    "win": "**֍ Dice Duel Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
+    "tie": "**֍ Its A Tie!**\n\n{}\n\n**{STR} Roll Again:**",
 }
 
 KEY = "DICEDUEL_GAMES"
@@ -60,7 +60,7 @@ def table(game):
         shown = show_roll(game, roll) if roll else "⏳"
         rows.append(f"{mention(pid)} : {shown}   🏆 `{game['wins'][str(pid)]}`")
     need = int(game["settings"]["rounds"]) // 2 + 1
-    return f"**Round {game['round']}** · Best Of `{game['settings']['rounds']}` · First To `{need}`\n\n" + "\n".join(rows)
+    return f"**֍ Round {game['round']}** · Best Of `{game['settings']['rounds']}` · First To `{need}`\n\n" + "\n".join(rows)
 
 
 def roll_buttons(game_id):
@@ -129,7 +129,7 @@ async def rolldice(event):
         games.pop(game_id, None)
         save_games(event, games)
         return await event.edit(text=text)
-    text = f"**🎲 {mention(winner)} Won Round {game['round']}!**\n\n{table(game)}\n\n**{client.STR} Next Round, Roll:**"
+    text = f"**֍ {mention(winner)} Won Round {game['round']}!**\n\n{table(game)}\n\n**{client.STR} Next Round, Roll:**"
     game["round"] += 1
     game["rolls"] = {}
     save_games(event, games)

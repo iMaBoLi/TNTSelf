@@ -46,7 +46,7 @@ STRINGS = {
     "reset_done": "**֍ All Settings Were Reset To Their Defaults.**",
     "config_title": "Current Configuration",
     "back": "↩ Back",
-    "closed": "**֍ ✦ Control Panel Closed. Send Panel To Open It Again.**",
+    "closed": "**֍ Control Panel Closed. Send Panel To Open It Again.**",
     "enabled_all": "Enabled All Settings In",
     "disabled_all": "Disabled All Settings In",
     "self_allowed": "Self Is Enabled In This Chat",

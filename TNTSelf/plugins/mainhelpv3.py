@@ -806,7 +806,7 @@ def view_playbook(app, o, pb_id):
     if next_step:
         lines.append(f"**Next:** {next_step['title']}")
     else:
-        lines.append("✅ **All Steps Are Complete.**")
+        lines.append("**֍ All Steps Are Complete.**")
     lines.append("")
     for number, step in enumerate(steps, 1):
         mark = "✅" if step["slug"] in done_set else "⬜"

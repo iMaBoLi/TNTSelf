@@ -76,12 +76,12 @@ async def run_totext(event, raw):
         if as_file or want_srt or len(result) > MAX_INLINE:
             txt = folder + f"TT-{token}.txt"
             await asyncio.to_thread(lambda: open(txt, "w", encoding="utf-8").write(result))
-            await event.client.send_file(event.chat_id, txt, caption=f"**Speech To Text** ( `{lang}` )",
+            await event.client.send_file(event.chat_id, txt, caption=f"**֍ Speech To Text** ( `{lang}` )",
                                          reply_to=event.reply_message.id, force_document=True)
             if want_srt:
                 srt = folder + f"TT-{token}.srt"
                 await asyncio.to_thread(lambda: open(srt, "w", encoding="utf-8").write(st.to_srt(segments)))
-                await event.client.send_file(event.chat_id, srt, caption="**Subtitle** ( `.srt` )",
+                await event.client.send_file(event.chat_id, srt, caption="**֍ Subtitle** ( `.srt` )",
                                              reply_to=event.reply_message.id, force_document=True)
             await event.delete()
         else:
@@ -117,4 +117,4 @@ async def totextlang(event):
 @client.Command(command="ToTextLangs")
 async def totextlangs(event):
     lines = "  ".join(f"`{k}` {v}" for k, v in st.LANGS.items())
-    await event.edit(f"**Speech To Text Languages:**\n\n{lines}\n\nAny Code Like `en-GB` Also Works.\n**Example:** `ToText en` Or `ToTextLang fa`")
+    await event.edit(f"**֍ Speech To Text Languages:**\n\n{lines}\n\nAny Code Like `en-GB` Also Works.\n**Example:** `ToText en` Or `ToTextLang fa`")

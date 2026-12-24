@@ -21,6 +21,6 @@ async def getjoins(event):
             age=client.functions.convert_time((datetime.now(timezone.utc)-log.date.replace(tzinfo=timezone.utc)).total_seconds()) if log.date else "?"
             rows.append(f"{len(rows)+1}. {client.functions.mention(user)} · `{user.id}` · {age} Ago")
             if len(rows)>=30: break
-        title=f"👥 **RECENT JOINS · {getattr(chat,'title','Chat')}**"
+        title=f"**֍ RECENT JOINS · {getattr(chat,'title','Chat')}**"
         await event.edit("**֍ "+title+"**\n\n"+("\n".join(rows) if rows else "Nothing Recorded Recently."))
     except Exception as exc: await event.edit("**֍ Could Not Fetch The Log:** "+str(exc)[:180])

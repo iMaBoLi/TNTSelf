@@ -29,8 +29,8 @@ STRINGS = {
     "tokens": "**{STR} Last {} TRC20 Transfers Of** `{}`**:**\n\n{}",
     "ton": "**{STR} TON Wallet:** `{}`\n**{STR} Balance:** `{}` TON\n**{STR} State:** `{}`\n\n**{STR} Last {} Transactions:**\n{}",
     "notx": "**֍ No Transactions Found.**",
-    "badaddr": "**֍ ❌ Please Provide A Valid `{}`.**",
-    "error": "**֍ ❌ Request Failed: `{}`**",
+    "badaddr": "**֍ Please Provide A Valid `{}`.**",
+    "error": "**֍ Request Failed: `{}`**",
 }
 
 TRON_API = "https://api.trongrid.io/v1"

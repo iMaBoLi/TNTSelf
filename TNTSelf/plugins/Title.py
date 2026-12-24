@@ -47,7 +47,7 @@ STRINGS = {
     "owner": "**{STR} The Group Owner's Title Can Only Be Changed By The Owner!**",
     "error": "**{STR} Could Not Edit The Title Of** {}**!**\n**Error:** ( `{}` )",
     "none": "**{STR} This Group Has No Admins!**",
-    "list": "**👑 Admin Titles Of This Group:**\n\n{}",
+    "list": "**֍ Admin Titles Of This Group:**\n\n{}",
     "info": "**{STR} Title Info**\n\n**User:** {}\n**Role:** `{}`\n**Title:** `{}`\n**Powers:** {}",
     "allstart": "**{STR} Setting** ( `{}` ) **For Admins Without A Title...**",
     "alldone": "**{STR} Title** ( `{}` ) **Was Set For** `{}` **Admins!** (`{}` Failed)",

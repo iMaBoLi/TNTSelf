@@ -118,7 +118,7 @@ async def guard_mode(event):
 async def guard_status(event):
     current = settings(event.client, event.chat_id)
     raid = RAIDS.get((event.client.me.id, event.chat_id), 0) > time.time()
-    await event.edit(f"**Guard:** `{'On' if current.get('on') else 'Off'}`\n"
+    await event.edit(f"**֍ Guard:** `{'On' if current.get('on') else 'Off'}`\n"
                      f"**Link Lock:** `{'On' if current.get('link') else 'Off'}`\n"
                      f"**Raid Mode:** `{'On' if raid else 'Off'}`")
 
@@ -166,7 +166,7 @@ async def guard_join(event):
     JOINS[key] = [t for t in JOINS.get(key, []) if now - t < RAID_SECONDS] + [now] * len(joiners)
     if len(JOINS[key]) >= RAID_COUNT and RAIDS.get(key, 0) < now:
         RAIDS[key] = now + RAID_TIME
-        await app.send_message(chat_id, "**Raid Detected.** New Members Will Be Kicked For 10 Minutes.")
+        await app.send_message(chat_id, "**֍ Raid Detected.** New Members Will Be Kicked For 10 Minutes.")
     for user in joiners:
         if RAIDS.get(key, 0) > now:
             await kick(app, chat_id, user.id)

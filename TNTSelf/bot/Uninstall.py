@@ -6,8 +6,8 @@ from .common import save_sessions, user_data
 from .Menus import main_menu
 
 STRINGS = {
-    "uninstall": "✅ **Self Has Been Successfully Removed From The Server.**",
-    "uninstalluser": "**֍ ✅ Self For User `{user_id}` Has Been Removed.**",
+    "uninstall": "**֍ Self Has Been Successfully Removed From The Server.**",
+    "uninstalluser": "**֍ Self For User `{user_id}` Has Been Removed.**",
 }
 
 

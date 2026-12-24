@@ -119,7 +119,7 @@ async def coverinfo(event):
         return await event.edit(client.getstrings(STRINGS)["notsave"])
     try:
         w, h = await asyncio.to_thread(lambda: Image.open(path).size)
-        await event.client.send_file(event.chat_id, path, caption=f"**🖼 Saved Cover:** `{w}x{h}`")
+        await event.client.send_file(event.chat_id, path, caption=f"**֍ Saved Cover:** `{w}x{h}`")
         await event.delete()
     finally:
         os.remove(path)

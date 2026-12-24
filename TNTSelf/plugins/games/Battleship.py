@@ -17,17 +17,17 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Battleship Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Battleship Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
     "already": "🚫 You Already Fired At This Cell!",
-    "board": "**🚢 Battleship Duel** ({})\n\n{} ✖ {}\n\n🗺 **{}'s Enemy Waters** ({})\n{}\n\n🎯 **Hits:** {} `{}/{}`  |  {} `{}/{}`\n",
+    "board": "**֍ Battleship Duel** ({})\n\n{} ✖ {}\n\n**֍ {}'s Enemy Waters** ({})\n{}\n\n**֍ Hits:** {} `{}/{}`  |  {} `{}/{}`\n",
     "turn": "**{STR} Turn:** {}",
     "hit": "💥 Hit!",
     "miss": "🌊 Miss!",
-    "win": "**🚢 Battleship Duel Is Ended!**\n\n{} ✖ {}\n\n💥 **{}** Sank The Whole Enemy Fleet!\n\n{}\n\n**🎉 Winner:** {}",
+    "win": "**֍ Battleship Duel Is Ended!**\n\n{} ✖ {}\n\n**֍ {}** Sank The Whole Enemy Fleet!\n\n{}\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("BATTLE_GAMES")

@@ -18,7 +18,7 @@ async def searchapps(event):
         items = await asyncio.to_thread(play_search, query, n_hits=10)
         if not items:
             return await event.edit("**֍ No Apps Found.**")
-        lines = [f"📱 **Google Play · {_clean(query)}**", ""]
+        lines = [f"**֍ Google Play · {_clean(query)}**", ""]
         for index, item in enumerate(items, 1):
             lines.append(f"{index}. **{_clean(item.get('title', '—'))}**\n`{item.get('appId', '')}` · ⭐ {item.get('score') or '—'} · {item.get('installs', '—')} Installs")
         await event.edit("\n".join(lines)[:4000])
@@ -33,7 +33,7 @@ async def appinfo(event):
         data = await asyncio.to_thread(play_app, appid)
         free = "Free" if data.get("free") else f"{data.get('price', '—')} {data.get('currency', '')}"
         url = data.get("url") or "https://play.google.com/store/apps/details?id=" + appid
-        head = (f"📱 **{_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
+        head = (f"**֍ {_clean(data.get('title', '—'))}**\n`{appid}`\n\n"
                 f"⭐ {data.get('score') or '—'} · {data.get('ratings') or 0:,} Ratings · {data.get('reviews') or 0:,} Reviews\n"
                 f"⬇️ {data.get('installs', '—')} Installs · 💳 {free}\n"
                 f"🏷 {_clean(data.get('genre', '—'))} · 👨‍💻 {_clean(data.get('developer', '—'))}\n\n")

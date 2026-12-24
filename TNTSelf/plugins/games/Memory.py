@@ -18,14 +18,14 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Memory Match Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Memory Match Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🧠 Memory Match**\n\n{}\n\n**{STR} Turn:** {}",
-    "win": "**🧠 Memory Match Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
-    "draw": "**🧠 Memory Match Is Ended!**\n\n{}\n\n**🤝 It's A Draw!**",
+    "board": "**֍ Memory Match**\n\n{}\n\n**{STR} Turn:** {}",
+    "win": "**֍ Memory Match Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
+    "draw": "**֍ Memory Match Is Ended!**\n\n{}\n\n**֍ It's A Draw!**",
 }
 
 STORE = Store("MEMORY_GAMES")

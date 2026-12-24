@@ -793,7 +793,7 @@ def view_home(app, o, c):
     if active_ovr:
         lines += ["", "**Timers Running**"]
         for key, entry, until in active_ovr[:5]:
-            lines.append(f"⏳ **{_label(key)}** → {entry.get('v')} · {_span(until - now)} Left")
+            lines.append(f"**֍ {_label(key)}** → {entry.get('v')} · {_span(until - now)} Left")
     events = _upcoming_events(app, now, 3)
     if events:
         lines += ["", "**Next Up**"] + [_event_line(t, k, v, kind, now) for t, k, v, kind in events]

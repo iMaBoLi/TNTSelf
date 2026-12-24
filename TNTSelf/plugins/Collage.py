@@ -39,7 +39,7 @@ STRINGS = {
     "cancel": "**{STR} The Collage Request Was Cancelled!**",
     "toofew": "**{STR} At Least 2 Photos Are Needed!**",
     "layouts": (
-        "**🖼 Collage Studio**\n\n"
+        "**֍ Collage Studio**\n\n"
         "`grid` Neat Equal Squares\n`mosaic` Rows That Keep Every Aspect Ratio\n"
         "`masonry` Pinterest-style Columns\n`hero` First Photo Large, Others Around It\n"
         "`polaroid` Tilted Instant Photos\n`film` Film Strips\n`circle` Round Tiles\n"

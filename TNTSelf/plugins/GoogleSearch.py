@@ -22,7 +22,7 @@ async def google(event):
         results = await asyncio.to_thread(_search, query)
         if not results:
             return await event.edit("**֍ No Results Found.**")
-        lines = ["🔎 **GOOGLE SEARCH**", ""]
+        lines = ["**֍ GOOGLE SEARCH**", ""]
         for index, item in enumerate(results, 1):
             url = item["url"].replace(")", "%29")
             lines.append(f"{index}. [{_clean(item['title'])[:100]}]({url})")

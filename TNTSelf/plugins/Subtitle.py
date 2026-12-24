@@ -290,7 +290,7 @@ async def sub_preview(event):
     try:
         await asyncio.to_thread(lambda: open(ass, "w", encoding="utf-8").write(build_ass(cues, o, job["w"], job["h"])))
         await burn(job["file"], ass, out, job["w"], job["h"], preview_at=at)
-        await event.user.send_file(job["chatid"], out, caption=f"**Preview** ( `{o['theme']}` )", reply_to=job.get("reply_to"))
+        await event.user.send_file(job["chatid"], out, caption=f"**֍ Preview** ( `{o['theme']}` )", reply_to=job.get("reply_to"))
     except Exception as exc:
         client.LOGS.warning("Sub preview failed: %s", str(exc)[:300])
         await event.user.send_message(job["chatid"], S["failed"].format((str(exc) or type(exc).__name__)[-300:].replace("`", "'")),
@@ -361,7 +361,7 @@ async def sub_apply(event):
             srt = folder + f"Sub-{token}.srt"
             export = [dict(s, text=(translated[i] if translated else s["text"])) for i, s in enumerate(segs)]
             await asyncio.to_thread(lambda: open(srt, "w", encoding="utf-8").write(st.to_srt(export)))
-            await event.user.send_file(job["chatid"], srt, caption="**Subtitle** ( `.srt` )", force_document=True,
+            await event.user.send_file(job["chatid"], srt, caption="**֍ Subtitle** ( `.srt` )", force_document=True,
                                        reply_to=job.get("reply_to"))
         body, rows = panel(job, token)
         await event.edit(text=body, buttons=rows)

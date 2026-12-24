@@ -19,9 +19,9 @@ async def getlists(event):
     name=event.pattern_match.group(1)
     label,key=LISTS[name]
     data=event.client.DB.get_key(key)
-    if not data: return await event.edit(f"📭 **The {label} List Is Empty.**")
+    if not data: return await event.edit(f"**֍ The {label} List Is Empty.**")
     items=list(data.items()) if isinstance(data,dict) else list(enumerate(data,1)) if isinstance(data,(list,tuple,set)) else [("Value",data)]
-    lines=[f"📚 **{label}** · {len(items)} Items",""]
+    lines=[f"**֍ {label}** · {len(items)} Items",""]
     for i,(k,v) in enumerate(items[:100],1):
         value=str(v).replace("\n"," ")[:180]
         lines.append(f"{i}. `{str(k)[:80]}`"+(f" → {value}" if isinstance(data,dict) else ""))

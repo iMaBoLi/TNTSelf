@@ -153,27 +153,27 @@ async def _job(event, label, builder):
     """builder(source, output, duration) -> awaitable; handles download/upload/cleanup."""
     reply = getattr(event, "reply_message", None)
     if not _is_video(reply):
-        return await event.edit("**֍ ⚠️ Reply To A Video First.**")
+        return await event.edit("**֍ Reply To A Video First.**")
     size = getattr(getattr(reply, "file", None), "size", 0) or 0
     if size and size > client.MAX_SIZE:
         return await event.edit(client.STRINGS["LargeSize"].format(client.functions.convert_bytes(client.MAX_SIZE)))
     token = secrets.token_hex(6)
     source = output = None
     try:
-        await event.edit("**֍ ⬇️ Downloading Video...**")
+        await event.edit("**֍ Downloading Video...**")
         source = await reply.download_media(file=str(Path(event.client.PATH) / f"vf-{token}-input"))
         if not source:
             raise RuntimeError("Video Download Failed")
-        await event.edit(("**֍ 🎬 Processing:** ") + label + "...")
+        await event.edit(("**֍ Processing:** ") + label + "...")
         output = str(Path(event.client.PATH) / f"vf-{token}-output.mp4")
         await builder(source, output, await _duration(source))
         upload = await event.client.upload_file(output, progress_callback=event.progress(upload=True))
-        caption = (f"🎞 {label} Applied Successfully.")
+        caption = (f"**֍ {label} Applied Successfully.**")
         await event.client.send_file(event.chat_id, upload, caption=caption, supports_streaming=True, reply_to=reply.id)
         await event.delete()
     except Exception as exc:
         client.LOGS.exception("Video job %s failed", label)
-        await event.edit(("**֍ ❌ Video Processing Failed:** ") + str(exc)[:500])
+        await event.edit(("**֍ Video Processing Failed:** ") + str(exc)[:500])
     finally:
         for path in (source, output):
             if path and os.path.isfile(path):
@@ -186,7 +186,7 @@ async def _job(event, label, builder):
 async def _apply(event, requested):
     mode = _canon(requested)
     if not mode:
-        return await event.edit("**֍ ❌ Filter Not Found; Use SVFilters.**")
+        return await event.edit("**֍ Filter Not Found; Use SVFilters.**")
     await _job(event, mode, lambda s, o, d: _ffmpeg(s, o, _even(FILTERS[mode])))
 
 
@@ -200,7 +200,7 @@ async def chainvideo(event):
     names = [n for n in re.split(r"[+\s]+", event.pattern_match.group(1).strip()) if n]
     modes = [_canon(n) for n in names]
     if not modes or len(modes) > 4 or None in modes:
-        return await event.edit("**֍ ❌ Invalid Filter; Max 4 Filters.**")
+        return await event.edit("**֍ Invalid Filter; Max 4 Filters.**")
     vf = ",".join(FILTERS[m] for m in modes)
     await _job(event, "+".join(modes), lambda s, o, d: _ffmpeg(s, o, _even(vf)))
 
@@ -213,7 +213,7 @@ async def speedvideo(event):
     except ValueError:
         factor = 0
     if not 0.25 <= factor <= 4:
-        return await event.edit("**֍ ❌ Speed Must Be Between 0.25 And 4.**")
+        return await event.edit("**֍ Speed Must Be Between 0.25 And 4.**")
     await _job(event, f"Speed ×{factor:g}", lambda s, o, d: _ffmpeg(s, o, _even(f"setpts=PTS/{factor}"), _atempo(factor)))
 
 

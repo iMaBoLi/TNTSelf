@@ -589,7 +589,7 @@ async def _guard(event, coro):
         await coro
     except Exception as e:
         msg = re.sub(r"\x1b\[[0-9;]*m", "", str(e))[-500:]
-        await _safe_edit(event, "**❌ Youtube Error:**\n`" + msg + "`")
+        await _safe_edit(event, "**֍ Youtube Error:**\n`" + msg + "`")
 
 
 def _spawn(event, coro):
@@ -648,10 +648,10 @@ async def _do_channel(event, target):
     entries = [e for e in ((data or {}).get("entries") or []) if e and e.get("id")]
     if not entries:
         return await event.edit("**֍ The Channel Is Not Founded!**")
-    out = f"**📺 {data.get('uploader') or data.get('title')}**\n"
+    out = f"**֍ {data.get('uploader') or data.get('title')}**\n"
     if data.get("channel_follower_count"):
-        out += f"**👥 Subscribers:** `{data['channel_follower_count']:,}`\n"
-    out += f"**🔗** {data.get('channel_url') or data.get('webpage_url')}\n\n**🎬 Latest Videos:**\n\n"
+        out += f"**֍ Subscribers:** `{data['channel_follower_count']:,}`\n"
+    out += f"**🔗** {data.get('channel_url') or data.get('webpage_url')}\n\n**֍ Latest Videos:**\n\n"
     for n, e in enumerate(entries[:10], 1):
         link = _watch(e["id"])
         out += (f"**{n}.** [{e.get('title')}]({link}) · `{_tstr(e.get('duration'))}` · `{(e.get('view_count') or 0):,}` Views\n"
@@ -708,7 +708,7 @@ async def _do_clip(event, link, start, end, audio):
             attrs = [types.DocumentAttributeAudio(duration=e - s, voice=False, title=title, performer=info.get("uploader") or "")]
         else:
             attrs = [types.DocumentAttributeVideo(duration=e - s, w=0, h=0, supports_streaming=True)]
-        await event.client.send_file(event.chat_id, path, attributes=attrs, caption=f"**✂️ {title}**\n{_watch(info['id'])}&t={s}s")
+        await event.client.send_file(event.chat_id, path, attributes=attrs, caption=f"**֍ {title}**\n{_watch(info['id'])}&t={s}s")
         await event.delete()
     finally:
         _cleanup(path)
@@ -739,7 +739,7 @@ async def _do_sub(event, link, lang):
         langs = sorted(set(list((info.get("subtitles") or {}).keys()) + list((info.get("automatic_captions") or {}).keys())))
         return await event.edit(f"**֍ No Subtitle For** `{lang}`\n**֍ Available:** `{', '.join(langs[:40]) or 'None'}`")
     try:
-        await event.client.send_file(event.chat_id, files[0], caption=f"**📝 {info.get('title')}**\n**Lang:** `{lang}`", force_document=True)
+        await event.client.send_file(event.chat_id, files[0], caption=f"**֍ {info.get('title')}**\n**Lang:** `{lang}`", force_document=True)
         await event.delete()
     finally:
         _cleanup(*files)
@@ -767,7 +767,7 @@ async def ytchapters(event):
     chapters = info.get("chapters") or []
     if not chapters:
         return await event.edit("**֍ This Video Has No Chapters!**")
-    out = f"**📑 {info['title']}**\n\n"
+    out = f"**֍ {info['title']}**\n\n"
     for c in chapters:
         out += f"`{_tstr(c['start_time'])}` - [{c.get('title')}]({_watch(info['id'])}&t={int(c['start_time'])}s)\n"
     await event.edit(out[:4000], link_preview=False)
@@ -785,7 +785,7 @@ async def _do_comments(event, link):
     comments = (info or {}).get("comments") or []
     if not comments:
         return await event.edit("**֍ No Comments Found Or Comments Are Disabled!**")
-    out = f"**💬 {info.get('title')}**\n\n"
+    out = f"**֍ {info.get('title')}**\n\n"
     for c in comments[:8]:
         out += f"**{c.get('author')}** · ❤️ `{c.get('like_count') or 0}`\n{str(c.get('text'))[:300]}\n\n"
     await event.edit(out[:4000], link_preview=False)

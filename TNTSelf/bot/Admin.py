@@ -188,10 +188,10 @@ async def _ask(event, prompt, timeout=180):
             client.bot, event.chat_id, prompt + "\n\nSend /cancel To Abort.", timeout=timeout
         )
     except asyncio.TimeoutError:
-        await event.respond("**֍ ⌛ Timed Out. Nothing Was Changed.**")
+        await event.respond("**֍ Timed Out. Nothing Was Changed.**")
         return None
     except conversation.AlreadyWaiting:
-        await event.respond("**֍ ⚠️ Another Prompt Is Already Waiting For Your Answer. Send /cancel First.**")
+        await event.respond("**֍ Another Prompt Is Already Waiting For Your Answer. Send /cancel First.**")
         return None
     if (response.raw_text or "").strip().lower() == "/cancel":
         await event.respond("**֍ ↩️ Cancelled.**")
@@ -211,10 +211,10 @@ async def _ask_int(event, prompt, minimum=None):
     try:
         value = int(raw)
     except ValueError:
-        await event.respond("**֍ ❌ A Number Is Required.**")
+        await event.respond("**֍ A Number Is Required.**")
         return None
     if minimum is not None and value < minimum:
-        await event.respond(f"**֍ ❌ The Value Must Be At Least {minimum}.**")
+        await event.respond(f"**֍ The Value Must Be At Least {minimum}.**")
         return None
     return value
 
@@ -226,7 +226,7 @@ async def _ask_minutes(event, prompt):
     try:
         return parse_positive_minutes(raw)
     except ValueError as exc:
-        await event.respond(f"**֍ ❌ Error:** {exc}")
+        await event.respond(f"**֍ Error:** {exc}")
         return None
 
 
@@ -256,7 +256,7 @@ def _home_view():
     if not settings["registration"]:
         flags.append("🔒 Registration CLOSED")
     text = (
-        "🛡 **TNT SELF ・ ADMIN CONSOLE**\n\n"
+        "**֍ TNT SELF ・ ADMIN CONSOLE**\n\n"
         f"👥 Users: `{len(users)}`   🟢 Running: `{running}`\n"
         f"🚫 Banned: `{len(banned_users())}`   ⏱ Uptime: `{_fmt_dur(time.time() - client.START_TIME)}`\n"
         f"🔖 Version: `{client.__version__}`"
@@ -305,7 +305,7 @@ async def r_stats(event):
     expired = len([1 for _, d in users if d.get("PhoneVerified") and int(d.get("Expires", 0) or 0) <= 0])
     rows, owners = _db_counts()
     lines = [
-        "📊 **Statistics**",
+        "**֍ Statistics**",
         "",
         f"👥 Total Users: `{len(users)}`",
         f"✅ Verified: `{len(verified)}`   ❔ Unverified: `{len(users) - len(verified)}`",
@@ -360,7 +360,7 @@ async def r_ul(event, flt="all", page="0"):
     ])
     buttons.append([_btn("🔍 Find User", "find"), _btn("📤 Export List", f"ulx:{flt}")])
     buttons.append(_home_btn())
-    text = f"👥 **{AUDIENCES[flt]}** — `{len(ids)}` User(s)\n🟢 Running · 🟡 Subscribed · ⚪️ Expired · ❔ Unverified · 🚫 Banned"
+    text = f"**֍ {AUDIENCES[flt]}** — `{len(ids)}` User(s)\n🟢 Running · 🟡 Subscribed · ⚪️ Expired · ❔ Unverified · 🚫 Banned"
     await _show(event, text, buttons)
 
 
@@ -389,10 +389,10 @@ async def r_find(event):
     matches = [uid for uid, d in all_users()
                if needle and needle in "".join(ch for ch in str(d.get("Phone", "")) if ch.isdigit())]
     if not matches:
-        return await event.respond("**֍ ❌ No Matching User.**", buttons=[_home_btn()])
+        return await event.respond("**֍ No Matching User.**", buttons=[_home_btn()])
     buttons = [[_btn(f"👤 {uid}", f"ud:{uid}")] for uid in matches[:15]]
     buttons.append(_home_btn())
-    await event.respond(f"**֍ 🔍 `{len(matches)}` Match(Es):**", buttons=buttons)
+    await event.respond(f"**֍ `{len(matches)}` Match(Es):**", buttons=buttons)
 
 
 async def _user_card(event, uid, new_message=False):
@@ -408,7 +408,7 @@ async def _user_card(event, uid, new_message=False):
     running = _is_running(uid)
     has_session = f"User-{uid}" in (client.DB.get_key("SESSIONS") or {})
     text = (
-        f"👤 **User** {name}\n"
+        f"**֍ User** {name}\n"
         f"🆔 `{uid}` · {username}\n"
         f"📱 Phone: `{data.get('Phone') or '-'}` ({'verified' if data.get('PhoneVerified') else 'unverified'})\n"
         f"🗓 Verified At: `{_fmt_ts(data.get('PhoneVerifiedAt'))}`\n"
@@ -417,7 +417,7 @@ async def _user_card(event, uid, new_message=False):
         f"👮 Admin: `{'yes' if is_admin(uid) else 'no'}`"
     )
     if banned:
-        text += f"\n🚫 **Banned** — {banned.get('reason') or 'No Reason'} (`{_fmt_ts(banned.get('at'))}`)"
+        text += f"\n**֍ Banned** — {banned.get('reason') or 'No Reason'} (`{_fmt_ts(banned.get('at'))}`)"
     buttons = [
         [_btn("➕ Add Time", f"ua:{uid}:add"), _btn("➖ Remove Time", f"ua:{uid}:del")],
         [_btn("✏️ Set Time", f"ua:{uid}:set"), _btn("0️⃣ Zero Time", f"ua:{uid}:zero")],
@@ -483,7 +483,7 @@ async def _notify(uid, text):
 
 
 async def _confirm(event, yes_route, no_route, question, target=""):
-    await _show(event, f"⚠️ **Confirm**\n\n{question} `{target}`?\n\nThis Cannot Be Undone.",
+    await _show(event, f"**֍ Confirm**\n\n{question} `{target}`?\n\nThis Cannot Be Undone.",
                 [[_btn("✅ Yes, Do It", yes_route), _btn("❌ No", no_route)]])
 
 
@@ -503,7 +503,7 @@ async def r_ua(event, uid, action):
                 if minutes < 0:
                     raise ValueError
             except ValueError:
-                return await event.respond("**֍ ❌ Invalid Number.**")
+                return await event.respond("**֍ Invalid Number.**")
         else:
             label = "➕ Minutes To ADD" if action == "add" else "➖ Minutes To REMOVE"
             minutes = await _ask_minutes(event, f"{label} For `{uid}`:")
@@ -514,7 +514,7 @@ async def r_ua(event, uid, action):
         client.DB.set_key(uid, data)
         audit(admin, f"time_{action}", f"{uid}:{minutes}")
         await _notify(uid, f"🕒 Your Subscription Was Updated By An Administrator.\nRemaining: `{convert_expire(data['Expires'])}`")
-        await event.respond(f"**֍ ✅ `{uid}` Now Has `{convert_expire(data['Expires'])}`.**")
+        await event.respond(f"**֍ `{uid}` Now Has `{convert_expire(data['Expires'])}`.**")
         return await _user_card(event, uid)
 
     if action == "zero":
@@ -540,10 +540,10 @@ async def r_ua(event, uid, action):
             return
         try:
             await response.copy(uid)
-            await event.respond("**֍ ✅ Sent.**")
+            await event.respond("**֍ Sent.**")
             audit(admin, "message", uid)
         except Exception as exc:
-            await event.respond(f"**֍ ❌ Could Not Send: `{type(exc).__name__}`**")
+            await event.respond(f"**֍ Could Not Send: `{type(exc).__name__}`**")
         return
     elif action == "stop":
         await uninstall_self(uid, revoke_session=False)
@@ -633,7 +633,7 @@ async def r_k(event, uid, page="0", flt="a"):
     buttons.append([_btn("⬅️ Back", f"ud:{uid}" if uid else "db"), *_home_btn()])
     title = "Bot Database" if uid == 0 else f"Self `{uid}`"
     kind = {"m": "ON/OFF Modes", "l": "lists", "a": "All Keys"}.get(flt, "All Keys")
-    await _show(event, f"🔑 **{title}** — {kind} (`{total}`)\nTap A Key To View/Edit. In Modes View, Tap To Toggle.", buttons)
+    await _show(event, f"**֍ {title}** — {kind} (`{total}`)\nTap A Key To View/Edit. In Modes View, Tap To Toggle.", buttons)
 
 
 def _pager_k(uid, page, pages, flt):
@@ -677,7 +677,7 @@ async def r_kv(event, uid, index, flt="a"):
     if shown in ("ON", "OFF"):
         buttons.insert(0, [_btn("🔁 Toggle", f"kt:{uid}:{index}:0:{flt}")])
     buttons.append([_btn("⬅️ Back", f"k:{uid}:0:{flt}"), *_home_btn()])
-    await _show(event, f"🔑 **{key}**\n{_code(shown, 3200)}", buttons)
+    await _show(event, f"**֍ {key}**\n{_code(shown, 3200)}", buttons)
 
 
 def _parse_value(raw: str):
@@ -698,7 +698,7 @@ async def r_ke(event, uid, index):
     with _open_db(uid) as db:
         db.set_key(key, _parse_value(raw))
     audit(event.sender_id, "edit_key", f"{uid}:{key}")
-    await event.respond("**֍ ✅ Saved.**", buttons=[[_btn("🔑 Back To Key", f"kv:{uid}:{index}:a")]])
+    await event.respond("**֍ Saved.**", buttons=[[_btn("🔑 Back To Key", f"kv:{uid}:{index}:a")]])
 
 
 async def r_kn(event, uid):
@@ -711,7 +711,7 @@ async def r_kn(event, uid):
     with _open_db(uid) as db:
         db.set_key(key, _parse_value(raw))
     audit(event.sender_id, "new_key", f"{uid}:{key}")
-    await event.respond("**֍ ✅ Saved.**", buttons=[[_btn("🔑 Keys", f"k:{uid}:0:a")]])
+    await event.respond("**֍ Saved.**", buttons=[[_btn("🔑 Keys", f"k:{uid}:0:a")]])
 
 
 async def r_kd(event, uid, index):
@@ -737,7 +737,7 @@ async def r_bc(event, audience=None):
     if audience is None:
         buttons = [[_btn(f"{name} ({len(_audience(key))})", f"bc:{key}")] for key, name in AUDIENCES.items()]
         buttons.append(_home_btn())
-        return await _show(event, "📢 **Broadcast**\n\nChoose The Audience:", buttons)
+        return await _show(event, "**֍ Broadcast**\n\nChoose The Audience:", buttons)
     ids = _audience(audience)
     if not ids:
         return await event.answer("This Audience Is Empty.", show_alert=True)
@@ -746,7 +746,7 @@ async def r_bc(event, audience=None):
         return
     PENDING[event.sender_id] = {"type": "bc", "message": response, "ids": ids, "audience": audience}
     await event.respond(
-        f"**֍ 📢 Ready To Send To `{len(ids)}` User(s) ({AUDIENCES[audience]}).**\nThe Message You Just Sent Is Exactly What They Will Receive.",
+        f"**֍ Ready To Send To `{len(ids)}` User(s) ({AUDIENCES[audience]}).**\nThe Message You Just Sent Is Exactly What They Will Receive.",
         buttons=[[_btn("🚀 Send Now", "bcgo"), _btn("❌ Cancel", "bccancel")]],
     )
 
@@ -761,7 +761,7 @@ async def r_bcgo(event):
     if not job or job.get("type") != "bc":
         return await event.answer("Nothing Pending.", show_alert=True)
     await event.answer("Broadcast Started.")
-    status = await event.edit(f"**֍ 📢 Sending… 0/{len(job['ids'])}**")
+    status = await event.edit(f"**֍ Sending… 0/{len(job['ids'])}**")
     audit(event.sender_id, "broadcast", f"{job['audience']}:{len(job['ids'])}")
 
     async def run():
@@ -782,11 +782,11 @@ async def r_bcgo(event):
             await asyncio.sleep(0.06)
             if position % 25 == 0:
                 try:
-                    await status.edit(f"**֍ 📢 Sending… {position}/{len(job['ids'])}**")
+                    await status.edit(f"**֍ Sending… {position}/{len(job['ids'])}**")
                 except Exception:
                     pass
         try:
-            await status.edit(f"✅ **Broadcast Finished**\n\nSent: `{sent}`\nFailed: `{failed}`", buttons=[_home_btn()])
+            await status.edit(f"**֍ Broadcast Finished**\n\nSent: `{sent}`\nFailed: `{failed}`", buttons=[_home_btn()])
         except Exception:
             pass
 
@@ -795,7 +795,7 @@ async def r_bcgo(event):
 
 # ------------------------------------------------------------ bulk tools ---
 async def r_bulk(event):
-    await _show(event, "🧰 **Bulk Tools**\n\nActions That Affect Many Users At Once.", [
+    await _show(event, "**֍ Bulk Tools**\n\nActions That Affect Many Users At Once.", [
         [_btn("🎁 Gift Time To A Group", "bg")],
         [_btn("🔄 Restart All Running Selfs", "brst")],
         [_btn("⏹ Stop All Running Selfs", "bstop")],
@@ -808,7 +808,7 @@ async def r_bg(event, audience=None):
     if audience is None:
         buttons = [[_btn(f"{name} ({len(_audience(key))})", f"bg:{key}")] for key, name in AUDIENCES.items()]
         buttons.append([_btn("⬅️ Back", "bulk")])
-        return await _show(event, "🎁 **Gift Time**\n\nChoose Who Receives It:", buttons)
+        return await _show(event, "**֍ Gift Time**\n\nChoose Who Receives It:", buttons)
     ids = _audience(audience)
     if not ids:
         return await event.answer("This Audience Is Empty.", show_alert=True)
@@ -816,7 +816,7 @@ async def r_bg(event, audience=None):
     if minutes is None:
         return
     PENDING[event.sender_id] = {"type": "gift", "ids": ids, "minutes": minutes}
-    await event.respond(f"**֍ 🎁 Add `{convert_expire(minutes)}` To `{len(ids)}` User(s)?**",
+    await event.respond(f"**֍ Add `{convert_expire(minutes)}` To `{len(ids)}` User(s)?**",
                         buttons=[[_btn("✅ Confirm", "bggo"), _btn("❌ Cancel", "bccancel")]])
 
 
@@ -903,7 +903,7 @@ async def r_set(event, action=None):
             try:
                 settings["trial_minutes"] = 0 if raw == "0" else parse_positive_minutes(raw)
             except ValueError as exc:
-                return await event.respond(f"**֍ ❌ Error:** {exc}")
+                return await event.respond(f"**֍ Error:** {exc}")
         else:
             key = {"mtext": "maintenance_text", "support": "support", "prices": "prices_text", "welcome": "welcome_extra"}[action]
             settings[key] = "" if raw == "-" else raw
@@ -913,7 +913,7 @@ async def r_set(event, action=None):
     if action:
         save_bot_settings(settings)
     text = (
-        "⚙️ **Bot Settings**\n\n"
+        "**֍ Bot Settings**\n\n"
         f"🛠 Maintenance: {_on(settings['maintenance'])}\n"
         f"🔓 Registration Open: {_on(settings['registration'])}\n"
         f"🎁 Trial For New Users: `{convert_expire(settings['trial_minutes'])}`\n"
@@ -973,7 +973,7 @@ async def r_adm(event, action=None, target=None, perm=None):
                             _btn("🗑", f"adm:del:{uid}")])
     buttons.append([_btn("➕ Add Admin", "adm:add")])
     buttons.append(_home_btn())
-    await _show(event, "👮 **Admins & Access**\n\nEnvironment Admins Always Have Full Access And Are Protected. "
+    await _show(event, "**֍ Admins & Access**\n\nEnvironment Admins Always Have Full Access And Are Protected. "
                        "Tap An Extra Admin To Choose Which Sections They May Open.", buttons)
 
 
@@ -993,7 +993,7 @@ async def _admin_perm_card(event, uid, toggle=None):
                for key, label in ADMIN_PERMS.items()]
     buttons.append([_btn("✅ All", f"adm:perm:{uid}:all"), _btn("⬜️ None", f"adm:perm:{uid}:none")])
     buttons.append([_btn("⬅️ Admins", "adm"), *_home_btn()])
-    await _show(event, f"🔑 **Access Of Admin** `{uid}`\n\nOnly The Ticked Sections Can Be Opened By This Admin.", buttons)
+    await _show(event, f"**֍ Access Of Admin** `{uid}`\n\nOnly The Ticked Sections Can Be Opened By This Admin.", buttons)
 
 
 async def r_ch(event, action=None, target=None):
@@ -1016,7 +1016,7 @@ async def r_ch(event, action=None, target=None):
     buttons = [[_btn(f"🗑 @{c}", f"ch:del:{c}")] for c in config.CHANNELS]
     buttons.append([_btn("➕ Add Channel", "ch:add"), _btn("↩️ Reset To Default", "ch:reset")])
     buttons.append(_home_btn())
-    await _show(event, "📡 **Required Channels** (Users Must Join To Use The Bot)\n\nThe Bot Must Be Able To Read The Channel Membership.", buttons)
+    await _show(event, "**֍ Required Channels** (Users Must Join To Use The Bot)\n\nThe Bot Must Be Able To Read The Channel Membership.", buttons)
 
 
 # -------------------------------------------------------------- database ---
@@ -1045,7 +1045,7 @@ async def r_db(event, action=None, arg=None):
         buttons = [[_btn(f"📄 {name}", f"db:one:{names.index(name)}")] for name in chunk]
         buttons += _pager("db:ls", page, pages)
         buttons.append([_btn("⬅️ Back", "db"), *_home_btn()])
-        return await _show(event, f"📂 **Backups** (`{len(names)}`)", buttons)
+        return await _show(event, f"**֍ Backups** (`{len(names)}`)", buttons)
     if action in ("one", "get", "rst", "rstok", "del", "delok"):
         names = client.DB.list_backups()[::-1]
         index = int(arg)
@@ -1054,7 +1054,7 @@ async def r_db(event, action=None, arg=None):
         name = names[index]
         if action == "one":
             size = client.DB._safe_backup_path(name).stat().st_size
-            return await _show(event, f"📄 **{name}**\nSize: `{_fmt_size(size)}`", [
+            return await _show(event, f"**֍ {name}**\nSize: `{_fmt_size(size)}`", [
                 [_btn("📥 Download", f"db:get:{index}"), _btn("♻️ Restore", f"db:rst:{index}")],
                 [_btn("🗑 Delete", f"db:del:{index}")],
                 [_btn("⬅️ Back", "db:ls:0")],
@@ -1078,14 +1078,14 @@ async def r_db(event, action=None, arg=None):
         if response is None:
             return
         if not response.document or int(response.document.file_size or 0) > 50 * 1048576:
-            return await event.respond("**֍ ❌ Send A JSON Backup File (Max 50 MB).**")
+            return await event.respond("**֍ Send A JSON Backup File (Max 50 MB).**")
         target = client.DB._safe_backup_path(f"uploaded-{int(time.time())}.json")
         await response.download(file_name=str(target))
-        return await event.respond(f"✅ Stored As `{target.name}`. Open **Backups** To Restore It.",
+        return await event.respond(f"**֍ Stored As** `{target.name}`. Open **Backups** To Restore It.",
                                    buttons=[[_btn("📂 Backups", "db:ls:0")]])
     rows, owners = _db_counts()
     text = (
-        "🗂 **Database**\n\n"
+        "**֍ Database**\n\n"
         f"Engine: `{'PostgreSQL' if client.DB.is_postgres else 'SQLite'}`\n"
         f"Schema: `{client.DB.schema_version()}` · Rows `{rows}` · Owners `{owners}`\n"
         f"Backups: `{len(client.DB.list_backups())}` In `{client.DB.backup_dir()}`"
@@ -1133,21 +1133,21 @@ async def r_sys(event, action=None, arg=None):
         return await _show(event, f"♻️ Reloaded. Failed Modules: `{len(failures)}`\n" + "\n".join(f"• `{k}`" for k in failures), back)
     if action == "logs":
         text = _tail("TNT.log", 25) or "No Log Output."
-        return await _show(event, "📜 **Last Log Lines**\n" + _code(text[-3300:]),
+        return await _show(event, "**֍ Last Log Lines**\n" + _code(text[-3300:]),
                            [[_btn("📥 Download Log", "sys:logfile"), _btn("🔄 Refresh", "sys:logs")], *back])
     if action == "logfile":
         if not _need_private(event):
             return await event.answer("Use This In A Private Chat With The Bot.", show_alert=True)
         if not Path("TNT.log").is_file():
             return await event.answer("No Log File.", show_alert=True)
-        await event.client.send_file(event.chat_id, "TNT.log", caption="**֍ 📜 TNT.log**")
+        await event.client.send_file(event.chat_id, "TNT.log", caption="**֍ TNT.log**")
         return await event.answer()
     if action == "plugins":
         from TNTSelf.functions.registry import REGISTRY
         summary = REGISTRY.summary()
         failed = [r for r in REGISTRY.records.values() if r.status == "failed"]
         erroring = sorted((r for r in REGISTRY.records.values() if r.runtime_errors), key=lambda r: -r.runtime_errors)[:8]
-        lines = [f"🔌 **Plugins**\n\nTotal `{summary['total']}` · Loaded `{summary['loaded']}` · Failed `{summary['failed']}` · Duplicate Cmds `{summary['duplicates']}` · Runtime Errors `{summary['runtime_errors']}`"]
+        lines = [f"**֍ Plugins**\n\nTotal `{summary['total']}` · Loaded `{summary['loaded']}` · Failed `{summary['failed']}` · Duplicate Cmds `{summary['duplicates']}` · Runtime Errors `{summary['runtime_errors']}`"]
         for record in failed:
             lines.append(f"\n❌ `{record.name}`: {record.error[:150]}")
         for record in erroring:
@@ -1155,7 +1155,7 @@ async def r_sys(event, action=None, arg=None):
         return await _show(event, "\n".join(lines), back)
     if action == "jobs":
         jobs = client.scheduler.get_jobs()
-        lines = [f"⏰ **Scheduler** — `{len(jobs)}` Job(s)\n"]
+        lines = [f"**֍ Scheduler** — `{len(jobs)}` Job(s)\n"]
         for job in jobs[:40]:
             nxt = job.next_run_time.strftime("%H:%M:%S") if job.next_run_time else "paused"
             lines.append(f"• `{job.id}` → {nxt}")
@@ -1185,7 +1185,7 @@ async def r_sys(event, action=None, arg=None):
             disk = f"\nDisk: `{_fmt_size(usage.used)}` / `{_fmt_size(usage.total)}`"
         except OSError:
             disk = ""
-        return await _show(event, f"🧹 **Downloads Folder**\n\nFiles: `{files}` · size `{_fmt_size(total_size)}`{disk}",
+        return await _show(event, f"**֍ Downloads Folder**\n\nFiles: `{files}` · size `{_fmt_size(total_size)}`{disk}",
                            [[_btn("🧹 Delete Files Older Than 1 Day", "sys:cleanok")], *back])
     if action == "cleanok":
         cutoff = time.time() - 86400
@@ -1214,14 +1214,14 @@ async def r_sys(event, action=None, arg=None):
         finally:
             os.execv(sys.executable, [sys.executable, "-m", "TNTSelf"])
     if action == "sessions":
-        lines = [f"🔌 **Connected Sessions** — `{len(client.clients)}`\n"]
+        lines = [f"**֍ Connected Sessions** — `{len(client.clients)}`\n"]
         for uid, telegram_client in client.clients.items():
             me = getattr(telegram_client, "me", None)
             name = getattr(me, "first_name", "") or ""
             lines.append(f"• `{uid}` {name} — {'🟢' if telegram_client.is_connected else '🔴'}"
                          f"{' 🤖' if getattr(telegram_client, 'bot', None) else ''}")
         return await _show(event, "\n".join(lines), back)
-    await _show(event, "🖥 **System**", [
+    await _show(event, "**֍ System**", [
         [_btn("♻️ Reload Plugins", "sys:reload"), _btn("🔁 Restart Bot", "sys:restart")],
         [_btn("📜 Logs", "sys:logs"), _btn("🔌 Plugins", "sys:plugins")],
         [_btn("⏰ Scheduler", "sys:jobs"), _btn("🏓 Ping", "sys:ping")],
@@ -1239,7 +1239,7 @@ async def r_cmd(event, page="0", action=None):
     ranked = sorted(client.COMMANDS.values(), key=lambda i: int(i.get("count", 0) or 0), reverse=True)
     ranked = [i for i in ranked if i.get("count")]
     chunk, page, pages = _paginate(ranked, int(page), 15)
-    lines = [f"⭐ **Command Usage** (Since Last Restart) — `{sum(int(i['count']) for i in ranked)}` Calls\n"]
+    lines = [f"**֍ Command Usage** (Since Last Restart) — `{sum(int(i['count']) for i in ranked)}` Calls\n"]
     for position, item in enumerate(chunk, page * 15 + 1):
         lines.append(f"`{position:>2}.` `{item.get('command')}` — **{item['count']}**")
     if not chunk:
@@ -1254,7 +1254,7 @@ async def r_aud(event, page="0"):
     log = client.DB.get_key("ADMIN_AUDIT")
     log = list(reversed(log)) if isinstance(log, list) else []
     chunk, page, pages = _paginate(log, int(page), 12)
-    lines = [f"🧾 **Audit Log** — `{len(log)}` Entries\n"]
+    lines = [f"**֍ Audit Log** — `{len(log)}` Entries\n"]
     for item in chunk:
         lines.append(f"`{_fmt_ts(item.get('t'))}` `{item.get('admin')}` **{item.get('action')}** {item.get('target')}")
     if not chunk:

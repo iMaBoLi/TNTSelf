@@ -25,8 +25,8 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "notsearch": "**֍ 🔎 No IMDb Results Found For: `{}`**",
-    "searching": "🔎 **Searching IMDb...**",
+    "notsearch": "**֍ No IMDb Results Found For: `{}`**",
+    "searching": "**֍ Searching IMDb...**",
     "notfound": "**֍ No Title Details Were Found For This IMDb ID.**",
 }
 CACHE_TTL = 900
@@ -209,16 +209,16 @@ def _format(item, index=None):
     prefix = f"**{index}. **" if index is not None else ""
     return (
         f"{prefix}🎬 **{item.get('title', 'Unknown')}** ({item.get('year', '-')})\n"
-        f"🆔 **IMDb ID:** `{item['id']}`\n"
-        f"⭐ **Rating:** {item.get('rating', '-')} / 10  ·  **Votes:** {item.get('votes', '-')}\n"
-        f"🎭 **Type:** {item.get('kind', '-')}  ·  **Runtime:** {item.get('runtime', '-')}\n"
-        f"🏷 **Genres:** {genres}\n"
-        f"🎬 **Director:** {item.get('director') or '-'}\n"
-        f"✍️ **Writer:** {item.get('writer') or '-'}\n"
-        f"👥 **Cast:** {item.get('cast') or '-'}\n"
-        f"🔞 **Certificate:** {item.get('content_rating') or '-'}\n"
-        f"🌍 **Country:** {item.get('country') or '-'}  ·  **Language:** {item.get('language') or '-'}\n"
-        f"📝 **Overview:** {plot}\n"
+        f"**֍ IMDb ID:** `{item['id']}`\n"
+        f"**֍ Rating:** {item.get('rating', '-')} / 10  ·  **Votes:** {item.get('votes', '-')}\n"
+        f"**֍ Type:** {item.get('kind', '-')}  ·  **Runtime:** {item.get('runtime', '-')}\n"
+        f"**֍ Genres:** {genres}\n"
+        f"**֍ Director:** {item.get('director') or '-'}\n"
+        f"**֍ Writer:** {item.get('writer') or '-'}\n"
+        f"**֍ Cast:** {item.get('cast') or '-'}\n"
+        f"**֍ Certificate:** {item.get('content_rating') or '-'}\n"
+        f"**֍ Country:** {item.get('country') or '-'}  ·  **Language:** {item.get('language') or '-'}\n"
+        f"**֍ Overview:** {plot}\n"
         f"🖼 [Poster]({item.get('poster')}) · [IMDb Page](https://www.imdb.com/title/{item['id']}/)"
     )
 
@@ -241,7 +241,7 @@ async def imdbsearch(event):
 
             detailed = await asyncio.gather(*(fetch(item) for item in results))
         blocks = [_format(item, i) for i, item in enumerate(detailed, 1)]
-        message = f"🔎 **IMDb Results For:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(blocks)
+        message = f"**֍ IMDb Results For:** `{query}`\n\n" + "\n\n━━━━━━━━━━━━━━\n\n".join(blocks)
         if len(message) > 4000:
             message = message[:3980].rsplit("\n", 1)[0] + "\n\n…"
         await event.edit(message, link_preview=False)

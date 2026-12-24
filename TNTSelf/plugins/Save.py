@@ -148,7 +148,7 @@ async def saverename(event):
         return await event.edit(client.getstrings(STRINGS)["notall"].format(new))
     saves[new] = saves.pop(old)
     event.client.DB.set_key("SAVED_LIST", saves)
-    await event.edit(f"**✅ Renamed** `{old}` → `{new}`")
+    await event.edit(f"**֍ Renamed** `{old}` → `{new}`")
 
 
 @client.Command(command=r"SaveSearch (.+)")
@@ -156,7 +156,7 @@ async def savesearch(event):
     query = event.pattern_match.group(1).strip().lower()
     saves = event.client.DB.get_key("SAVED_LIST") or {}
     found = [n for n in saves if query in str(n).lower()]
-    await event.edit(("**🔎 Results:**\n\n" + "\n".join(f"• `{n}`" for n in found[:60])) if found else "**⚠️ Nothing Found.**")
+    await event.edit(("**֍ Results:**\n\n" + "\n".join(f"• `{n}`" for n in found[:60])) if found else "**֍ Nothing Found.**")
 
 
 @client.Command(command=r"SaveInfo (.+)")
@@ -167,7 +167,7 @@ async def saveinfo(event):
         return await event.edit(client.getstrings(STRINGS)["notin"].format(name))
     info = saves[name] if isinstance(saves[name], dict) else {}
     when = time.strftime("%Y-%m-%d %H:%M", time.localtime(info["date"])) if info.get("date") else "?"
-    await event.edit(f"**📌 {name}**\n\n**Type:** `{info.get('type', '?')}`\n**Saved:** `{when}`\n"
+    await event.edit(f"**֍ {name}**\n\n**Type:** `{info.get('type', '?')}`\n**Saved:** `{when}`\n"
                      f"**Chat:** `{info.get('chat_id', '?')}`  **Msg:** `{info.get('msg_id', '?')}`")
 
 
@@ -183,6 +183,6 @@ async def savesend(event):
             target = int(target)
         message = await _fetch(event, saves[name])
         await event.client.send_copy(target or event.chat_id, message)
-        await event.delete() if not target else await event.edit(f"**✅ Sent** `{name}` → `{target}`")
+        await event.delete() if not target else await event.edit(f"**֍ Sent** `{name}` → `{target}`")
     except Exception:
         await event.edit(client.getstrings(STRINGS)["notav"].format(name))

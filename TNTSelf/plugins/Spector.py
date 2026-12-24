@@ -24,7 +24,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "spector": "**❊ Welcome To Spector Menu:**\n\n    **{STR} Select Options Below To Manage Spector Modes:**\n    **{STR} User:** ( {} )",
+    "spector": "**֍ Welcome To Spector Menu:**\n\n    **{STR} Select Options Below To Manage Spector Modes:**\n    **{STR} User:** ( {} )",
     "specsendmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Sended Message** ( {} ) **Now!**\n    ( `{}` )",
     "speceditmessage": "**{STR} User** ( {} - `{}` )\n    **➛ Is Edited Message** ( {} ) **Now!**\n    ( `{}` )", 
     "specstatus": "**{STR} User** ( {} - `{}` )\n    **➛ Is {} Now!**\n    ( `{}` )",
@@ -265,8 +265,8 @@ async def spectorlist(event):
         for uid in event.client.DB.get_key("SPECTOR_" + spec) or []:
             users.setdefault(uid, []).append(spec.replace("_", " ").title())
     if not users:
-        return await event.edit("**📭 You Are Not Spectating Anyone.**")
-    lines = ["**🕵️ Spector List** " + ("(⏸ Paused)" if paused(event.client) else "") + "\n"]
+        return await event.edit("**֍ You Are Not Spectating Anyone.**")
+    lines = ["**֍ Spector List** " + ("(⏸ Paused)" if paused(event.client) else "") + "\n"]
     for uid, specs in users.items():
         try:
             who = await mention_of(event.client, uid)
@@ -288,7 +288,7 @@ async def _set_all(event, change):
             lists.remove(event.userid)
         event.client.DB.set_key(key, lists)
     who = await mention_of(event.client, event.userid)
-    await event.edit(f"**🕵️ Spector {'enabled' if change == 'add' else 'disabled'} (All Modes):** {who}")
+    await event.edit(f"**֍ Spector {'enabled' if change == 'add' else 'disabled'} (All Modes):** {who}")
 
 
 @client.Command(command="SpectorOn", userid=True)
@@ -305,11 +305,11 @@ async def spectoroff(event):
 async def spectorclear(event):
     for spec in SPECS:
         event.client.DB.del_key("SPECTOR_" + spec)
-    await event.edit("**🕵️ Spector Cleared For Everyone.**")
+    await event.edit("**֍ Spector Cleared For Everyone.**")
 
 
 @client.Command(command="SpectorPause (On|Off)")
 async def spectorpause(event):
     mode = event.pattern_match.group(1).upper()
     event.client.DB.set_key("SPECTOR_PAUSE", mode)
-    await event.edit("**🕵️ Spector Notifications:** " + ("`⏸ Paused`" if mode == "ON" else "`▶️ Active`"))
+    await event.edit("**֍ Spector Notifications:** " + ("`⏸ Paused`" if mode == "ON" else "`▶️ Active`"))

@@ -19,10 +19,10 @@ STRINGS = {
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🔲 Dots And Boxes**\n\n🔴 {} : `{}`\n🔵 {} : `{}`\n\n**{STR} Turn:** {} {}",
-    "end": "**🔲 Dots And Boxes Is Ended!**\n\n🔴 {} : `{}`\n🔵 {} : `{}`\n\n{}",
-    "winner": "**🎉 Winner:** {}",
-    "draw": "**🤝 It's A Draw!**",
+    "board": "**֍ Dots And Boxes**\n\n🔴 {} : `{}`\n🔵 {} : `{}`\n\n**{STR} Turn:** {} {}",
+    "end": "**֍ Dots And Boxes Is Ended!**\n\n🔴 {} : `{}`\n🔵 {} : `{}`\n\n{}",
+    "winner": "**֍ Winner:** {}",
+    "draw": "**֍ It's A Draw!**",
 }
 
 STORE = Store("DOTS_GAMES")

@@ -97,7 +97,7 @@ async def addrecord(event):
     kind = "out" if event.pattern_match.group(1).lower() == "expense" else "in"
     amount = amount_of(event.pattern_match.group(2))
     if not amount:
-        return await event.edit("**❌ The Amount Is Not Valid!** Example: `.Expense 250k food lunch`")
+        return await event.edit("**֍ The Amount Is Not Valid!** Example: `.Expense 250k food lunch`")
     category = clean(event.pattern_match.group(3) or "other", 25)
     note = clean(event.pattern_match.group(4))
     rows = records(event.client)
@@ -138,10 +138,10 @@ def select(rows, period):
 async def report(event):
     rows, title = select(records(event.client), event.pattern_match.group(1) or "month")
     if rows is None:
-        return await event.edit("**❌ Use:** `Today`, `Week`, `Month`, `Year` Or `1405/09`")
+        return await event.edit("**֍ Use:** `Today`, `Week`, `Month`, `Year` Or `1405/09`")
     income = sum(r["amount"] for r in rows if r["kind"] == "in")
     spent = sum(r["amount"] for r in rows if r["kind"] == "out")
-    lines = [f"📒 **Ledger · {title}**", "", f"💰 Income: `{money(income)}`", f"💸 Expense: `{money(spent)}`",
+    lines = [f"**֍ Ledger · {title}**", "", f"💰 Income: `{money(income)}`", f"💸 Expense: `{money(spent)}`",
              f"🧮 Balance: `{money(income - spent)}`", f"🔢 Records: `{len(rows)}`"]
     totals = {}
     for r in rows:
@@ -169,8 +169,8 @@ async def ledgerlist(event):
     count = min(int(event.pattern_match.group(1) or 15), 50)
     rows = records(event.client)[-count:] if count else []
     if not rows:
-        return await event.edit("**📭 The Ledger Is Empty!**")
-    lines = ["📒 **Last Records:**", ""]
+        return await event.edit("**֍ The Ledger Is Empty!**")
+    lines = ["**֍ Last Records:**", ""]
     for r in reversed(rows):
         icon = "💰" if r["kind"] == "in" else "💸"
         lines.append(f"`#{r['id']}` {icon} `{money(r['amount'])}` · {r['cat']} · {r['date']} {r['note'][:25]}")
@@ -183,16 +183,16 @@ async def ledgerdel(event):
     rows = records(event.client)
     left = [r for r in rows if r["id"] != number]
     if len(left) == len(rows):
-        return await event.edit("**❌ Record Not Found!**")
+        return await event.edit("**֍ Record Not Found!**")
     event.client.DB.set_key("LEDGER", left)
-    await event.edit(f"**🗑 Record** `#{number}` **Deleted.**")
+    await event.edit(f"**֍ Record** `#{number}` **Deleted.**")
 
 
 @client.Command(command=r"Budget\s+(\S+)(?:\s+(.+))?")
 async def budget(event):
     amount = amount_of(event.pattern_match.group(1))
     if amount is None:
-        return await event.edit("**❌ The Amount Is Not Valid!**")
+        return await event.edit("**֍ The Amount Is Not Valid!**")
     words = (event.pattern_match.group(2) or "").split()
     key = clean(words[0], 25) if words else "*"
     budgets = event.client.DB.get_key("LEDGER_BUDGET") or {}
@@ -202,14 +202,14 @@ async def budget(event):
         budgets.pop(key, None)
     event.client.DB.set_key("LEDGER_BUDGET", budgets)
     name = "Total" if key == "*" else key
-    await event.edit(f"**🎯 Monthly Budget Of** `{name}`: `{money(amount) if amount else 'Removed'}`")
+    await event.edit(f"**֍ Monthly Budget Of** `{name}`: `{money(amount) if amount else 'Removed'}`")
 
 
 @client.Command(command=r"LedgerExport")
 async def ledgerexport(event):
     rows = records(event.client)
     if not rows:
-        return await event.edit("**📭 The Ledger Is Empty!**")
+        return await event.edit("**֍ The Ledger Is Empty!**")
     path = event.client.PATH + f"ledger-{secrets.token_hex(3)}.csv"
     try:
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
@@ -219,8 +219,8 @@ async def ledgerexport(event):
                 # A leading formula sign would be executed by spreadsheet apps.
                 safe = [("'" + v) if v[:1] in "=+-@" else v for v in (r["cat"], r["note"])]
                 writer.writerow([r["id"], r["date"], "income" if r["kind"] == "in" else "expense", r["amount"], *safe])
-        await event.client.send_file("me", path, caption="**֍ 📒 Ledger Export**", force_document=True)
-        await event.edit("**✅ The CSV Was Sent To Your Saved Messages.**")
+        await event.client.send_file("me", path, caption="**֍ Ledger Export**", force_document=True)
+        await event.edit("**֍ The CSV Was Sent To Your Saved Messages.**")
     finally:
         if os.path.exists(path):
             os.remove(path)
@@ -229,7 +229,7 @@ async def ledgerexport(event):
 @client.Command(command=r"LedgerClean")
 async def ledgerclean(event):
     event.client.DB.del_key("LEDGER")
-    await event.edit("**🧹 All Income And Expense Records Were Deleted.**")
+    await event.edit("**֍ All Income And Expense Records Were Deleted.**")
 
 
 async def person_and_rest(event, raw):
@@ -248,7 +248,7 @@ async def adddebt(event):
     name, rest = await person_and_rest(event, event.pattern_match.group(2))
     amount = amount_of(rest[0]) if rest else None
     if not name or not amount:
-        return await event.edit("**❌ Use:** `.Lend Ali 500k note` Or Reply With `.Lend 500k`")
+        return await event.edit("**֍ Use:** `.Lend Ali 500k note` Or Reply With `.Lend 500k`")
     data = debts(event.client)
     item = data.get(name) or {"balance": 0, "history": []}
     item["balance"] += amount if lend else -amount
@@ -275,8 +275,8 @@ def debt_line(name, balance):
 async def showdebts(event):
     data = debts(event.client)
     if not data:
-        return await event.edit("**✅ There Are No Debts.**")
-    lines = ["🤝 **Debts:**", ""]
+        return await event.edit("**֍ There Are No Debts.**")
+    lines = ["**֍ Debts:**", ""]
     for name, item in sorted(data.items(), key=lambda x: -x[1]["balance"]):
         lines.append(debt_line(name, item["balance"]))
         lines += [f"   · {h}" for h in item["history"][-3:]]
@@ -298,11 +298,11 @@ async def settle(event):
         name, rest = (clean(words[0], 30), words[1:]) if words else (None, [])
     data = debts(event.client)
     if name not in data:
-        return await event.edit("**❌ No Debt Found For This Name!**")
+        return await event.edit("**֍ No Debt Found For This Name!**")
     balance = data[name]["balance"]
     paid = amount_of(rest[0]) if rest else abs(balance)
     if paid is None:
-        return await event.edit("**❌ The Amount Is Not Valid!**")
+        return await event.edit("**֍ The Amount Is Not Valid!**")
     paid = min(paid, abs(balance))
     balance -= paid if balance > 0 else -paid
     if balance:
@@ -336,7 +336,7 @@ def transfers(paid):
 @client.Command(command=r"Dong(?:\s+([\s\S]+))?")
 async def dong(event):
     raw = (event.pattern_match.group(1) or "").strip()
-    usage = "**❌ Use:** `.Dong 900k Ali Reza Sara` Or One `Name Paid` Per Line After `.Dong`"
+    usage = "**֍ Use:** `.Dong 900k Ali Reza Sara` Or One `Name Paid` Per Line After `.Dong`"
     if "\n" in event.text:
         paid = {}
         for line in raw.splitlines():
@@ -349,10 +349,10 @@ async def dong(event):
         if len(paid) < 2:
             return await event.edit(usage)
         total = sum(paid.values())
-        lines = ["🧾 **Dong**", "", f"💵 Total: `{money(total)}` · 👥 `{len(paid)}`",
+        lines = ["**֍ Dong**", "", f"💵 Total: `{money(total)}` · 👥 `{len(paid)}`",
                  f"➗ Share: `{money(total // len(paid))}`", ""]
         result = transfers(paid)
-        lines += [f"➡️ **{a}** Pays **{b}**: `{money(v)}`" for a, b, v in result] or ["✅ Everyone Is Even."]
+        lines += [f"**֍ {a}** Pays **{b}**: `{money(v)}`" for a, b, v in result] or ["✅ Everyone Is Even."]
     else:
         words = raw.split()
         total = amount_of(words[0]) if words else None
@@ -360,6 +360,6 @@ async def dong(event):
         if not total or len(names) < 2:
             return await event.edit(usage)
         share, extra = divmod(total, len(names))
-        lines = ["🧾 **Dong**", "", f"💵 Total: `{money(total)}`", ""]
+        lines = ["**֍ Dong**", "", f"💵 Total: `{money(total)}`", ""]
         lines += [f"• **{n}**: `{money(share + (1 if i < extra else 0))}`" for i, n in enumerate(names)]
     await event.edit("\n".join(lines)[:4000])

@@ -436,7 +436,7 @@ async def ttuser(event):
         if user.get("region"):
             lines.append(f"**Region:** `{user['region']}`")
         if user.get("privateAccount"):
-            lines.append("**Private Account**")
+            lines.append("**֍ Private Account**")
         if user.get("signature"):
             lines += ["", clip(user["signature"], 300)]
         lines += ["", f"https://www.tiktok.com/@{user.get('uniqueId')}"]
@@ -471,7 +471,7 @@ async def show_list(event, title, videos):
     strings = client.getstrings(STRINGS)
     if not videos:
         return await event.edit(strings["empty"])
-    text = f"**{title}**\n\n" + "\n\n".join(video_lines(videos)) + "\n\n`TtDown <Link>` To Download."
+    text = f"**֍ {title}**\n\n" + "\n\n".join(video_lines(videos)) + "\n\n`TtDown <Link>` To Download."
     await event.edit(clip(text, 4000))
 
 

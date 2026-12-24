@@ -7,9 +7,9 @@ from .Uninstall import uninstall_self
 from .common import user_data
 
 STRINGS = {
-    "ended": "⚠️ **Your Subscription Has Expired. Self Has Been Stopped And Removed From The Server. Your Telegram Session Remains Valid.**",
-    "ending": "⏳ **Your Subscription Is Running Low:** `{expire}`",
-    "revoked": "**֍ ⚠️ The Telegram Session Was Disconnected Or Revoked. Self Has Been Stopped; Reinstall It To Reconnect.**",
+    "ended": "**֍ Your Subscription Has Expired. Self Has Been Stopped And Removed From The Server. Your Telegram Session Remains Valid.**",
+    "ending": "**֍ Your Subscription Is Running Low:** `{expire}`",
+    "revoked": "**֍ The Telegram Session Was Disconnected Or Revoked. Self Has Been Stopped; Reinstall It To Reconnect.**",
 }
 
 

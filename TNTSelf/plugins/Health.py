@@ -24,19 +24,19 @@ client.HELP.update({__NAME__: __INFO__})
 
 
 STRINGS = {
-    "backup.created": "✅ **Database Backup Created:** `{name}`",
-    "backup.empty": "**֍ ℹ️ No Backups Exist Yet.**",
-    "backup.failed": "❌ **Backup Operation Failed:** {reason}",
-    "backup.list": "🗂 **Available Backups:**\n{items}",
-    "backup.restored": "✅ **Backup Restored:** `{name}`\nRows Applied: `{rows}`",
-    "backup.usage": "**֍ ⚠️ Usage: `{usage}`**",
+    "backup.created": "**֍ Database Backup Created:** `{name}`",
+    "backup.empty": "**֍ No Backups Exist Yet.**",
+    "backup.failed": "**֍ Backup Operation Failed:** {reason}",
+    "backup.list": "**֍ Available Backups:**\n{items}",
+    "backup.restored": "**֍ Backup Restored:** `{name}`\nRows Applied: `{rows}`",
+    "backup.usage": "**֍ Usage: `{usage}`**",
     "health.body": "🧩 Plugins: `{loaded}` Loaded / `{failed}` Failed\n⚠️ Duplicate Commands: `{duplicates}`\n🐞 Runtime Errors: `{runtime}`\n🗄 DB Schema: `v{schema}`\n⏱ Uptime: `{uptime}`",
-    "health.duplicates_header": "⚠️ **Duplicate Commands:**",
-    "health.failed_header": "❌ **Failed Plugins:**",
-    "health.noisy_header": "🐞 **Plugins With Runtime Errors:**",
-    "health.plugin": "🧩 **{name}**\nStatus: `{status}`\nLoad Time: `{ms} ms`\nCommands: `{commands}`\nRuntime Errors: `{errors}`\n{error}",
-    "health.plugin_missing": "**֍ ❌ Plugin `{name}` Was Not Found.**",
-    "health.title": "🩺 **Health Report**",
+    "health.duplicates_header": "**֍ Duplicate Commands:**",
+    "health.failed_header": "**֍ Failed Plugins:**",
+    "health.noisy_header": "**֍ Plugins With Runtime Errors:**",
+    "health.plugin": "**֍ {name}**\nStatus: `{status}`\nLoad Time: `{ms} ms`\nCommands: `{commands}`\nRuntime Errors: `{errors}`\n{error}",
+    "health.plugin_missing": "**֍ Plugin `{name}` Was Not Found.**",
+    "health.title": "**֍ Health Report**",
 }
 
 

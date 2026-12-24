@@ -18,16 +18,16 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New 4-In-A-Row Game Is Created!**\n\n**{STR} Click The Button Below To Join To Game:**",
+    "creategame": "**֍ The New 4-In-A-Row Game Is Created!**\n\n**{STR} Click The Button Below To Join To Game:**",
     "playself": "❌ You Cannot Play Against Yourself!",
-    "startgame": "**🎮 The New 4-In-A-Row Game Is Started!**\n\n**{STR} Players:**\n\n{} : ( `🔵` )\n{} : ( `🔴` )\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n\n{}",
+    "startgame": "**֍ The New 4-In-A-Row Game Is Started!**\n\n**{STR} Players:**\n\n{} : ( `🔵` )\n{} : ( `🔴` )\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n\n{}",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notturn": "❌ Its Not Your Turn!",
     "notplayer": "❌ You Are Not Playing In This Game!",
     "fullcol": "❌ This Column Is Full!",
-    "wingame": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**🎉 Player** ( {} - `{}` ) **Wins!**\n\n{}",
-    "resigned": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**🏳️ Player** ( {} ) **Resigned!**\n**🎉 Winner:** ( {} - `{}` )\n\n{}",
-    "drawgame": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**⚖️ Its A Draw!**\n\n{}",
+    "wingame": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**֍ Player** ( {} - `{}` ) **Wins!**\n\n{}",
+    "resigned": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**֍ Player** ( {} ) **Resigned!**\n**֍ Winner:** ( {} - `{}` )\n\n{}",
+    "drawgame": "**{STR} The 4-In-A-Row Game Is Ended!**\n\n**֍ Its A Draw!**\n\n{}",
     "turngame": "`{STR} Next Move . . .`\n\n**{STR} Its** ( {} - `{}` ) **Turn!**\n**{STR} Moves:** `{}`\n\n{}",
 }
 

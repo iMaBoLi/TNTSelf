@@ -178,7 +178,7 @@ async def privpreset(event):
     preset = event.data_match.group(1).decode()
     await event.answer("Applying ...")
     done = await _preset(event.user, preset)
-    text = f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** ({len(done)} Settings)\n\n" + client.getstrings(STRINGS)["menu"]
+    text = f"**֍ {'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** ({len(done)} Settings)\n\n" + client.getstrings(STRINGS)["menu"]
     await event.edit(text=text, buttons=await main_buttons(event))
 
 
@@ -202,7 +202,7 @@ async def privrestore(event):
                 count += 1
             except Exception:
                 pass
-    await event.edit(text=f"**♻️ Restored** `{count}` **Settings From Backup.**\n\n" + client.getstrings(STRINGS)["menu"], buttons=await main_buttons(event))
+    await event.edit(text=f"**֍ Restored** `{count}` **Settings From Backup.**\n\n" + client.getstrings(STRINGS)["menu"], buttons=await main_buttons(event))
 
 
 @client.Callback(data="ClosePrivacy")
@@ -215,7 +215,7 @@ async def closeprivacy(event):
 async def privacystatus(event):
     await event.edit(client.STRINGS["wait"])
     settings = await get_privacy_settings(event.client)
-    lines = ["**🛡 Privacy Status**\n"]
+    lines = ["**֍ Privacy Status**\n"]
     for name in PRKEYS:
         lines.append(f"{ICONS.get(name, '•')} **{PRIVACYS[name]}:** {MODE_ICON[settings[name]]} `{settings[name]}`")
     await event.edit("\n".join(lines))
@@ -227,11 +227,11 @@ async def privset(event):
     name = SETTING_ALIAS.get(event.pattern_match.group(1).lower())
     mode = MODE_ALIAS.get(event.pattern_match.group(2).lower())
     if not name or name not in PRKEYS or not mode:
-        return await event.edit("**⚠️ Usage:** `PrivSet <Setting> <Everybody|Contacts|Nobody>`\n**Settings:** " + ", ".join(f"`{n}`" for n in PRKEYS))
+        return await event.edit("**֍ Usage:** `PrivSet <Setting> <Everybody|Contacts|Nobody>`\n**Settings:** " + ", ".join(f"`{n}`" for n in PRKEYS))
     try:
         mode = await _apply(event.client, name, mode)
     except Exception as exc:
-        return await event.edit("**❌ Failed:** `" + str(exc)[:150] + "`")
+        return await event.edit("**֍ Failed:** `" + str(exc)[:150] + "`")
     await event.edit(f"{ICONS.get(name, '•')} **{PRIVACYS[name]}** → {MODE_ICON[mode]} `{mode}`")
 
 
@@ -240,4 +240,4 @@ async def privpresetcmd(event):
     await event.edit(client.STRINGS["wait"])
     preset = event.pattern_match.group(1).lower()
     done = await _preset(event.client, preset)
-    await event.edit(f"**{'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** (`{len(done)}` Settings).")
+    await event.edit(f"**֍ {'🔒 Max Privacy' if preset == 'max' else '🌐 Open'} Preset Applied** (`{len(done)}` Settings).")

@@ -44,7 +44,7 @@ async def file_info(event):
         sha256, md5 = await asyncio.to_thread(_hash_file, path)
         name = Path(path).name
         mime = mimetypes.guess_type(name)[0] or "application/octet-stream"
-        text = f"🧾 **FILE REPORT**\n\n📄 Name: {name}\n📦 Size: {_size(size)}\n🧩 MIME: {mime}\n\n🔐 **SHA-256**\n{sha256}\n\n🔏 **MD5**\n{md5}"
+        text = f"**֍ FILE REPORT**\n\n📄 Name: {name}\n📦 Size: {_size(size)}\n🧩 MIME: {mime}\n\n**֍ SHA-256**\n{sha256}\n\n**֍ MD5**\n{md5}"
         await event.edit(text)
     except Exception as exc:
         await event.edit(("**֍ File Inspection Failed:** ") + str(exc)[:200])

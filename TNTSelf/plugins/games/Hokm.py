@@ -64,7 +64,7 @@ def legal(hand, trick, card):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🃏 Hokm Game**", ""]
+    lines = ["**֍ Hokm Game**", ""]
     for seat in range(4):
         who = name_of(game, seat) if seat < len(game["players"]) else "..."
         lines.append(f"{'Team 1' if seat % 2 == 0 else 'Team 2'} - {who}")
@@ -77,7 +77,7 @@ def lobby_view(game):
 
 def table_view(game):
     trump = SUITS[game["trump"]] if game["trump"] is not None else "Being Chosen"
-    lines = [f"**🃏 Hokm · Hand {game['hand_no']}**", "",
+    lines = [f"**֍ Hokm · Hand {game['hand_no']}**", "",
              f"Hakem: {name_of(game, game['hakem'])}", f"Trump: {trump}",
              f"Tricks: Team 1 `{game['tricks'][0]}` - Team 2 `{game['tricks'][1]}`",
              f"Score (To {game['target']}): Team 1 `{game['score'][0]}` - Team 2 `{game['score'][1]}`", ""]
@@ -183,7 +183,7 @@ async def end_hand(game, team):
         GAMES.pop(game["id"], None)
         save_result(game, team)
         winners = " And ".join(name_of(game, seat) for seat in (team, team + 2))
-        return await show_table(game, (f"**🏆 Hokm Is Over**\n\nWinners: {winners}\n"
+        return await show_table(game, (f"**֍ Hokm Is Over**\n\nWinners: {winners}\n"
                                        f"Result: `{game['score'][0]}` - `{game['score'][1]}`", []))
     if team != hakem_team:
         game["hakem"] = (game["hakem"] + 1) % 4
@@ -238,7 +238,7 @@ async def hokmcallback(event):
         if not host:
             return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**The Game Was Cancelled By The Host.**")
+        return await event.edit("**֍ The Game Was Cancelled By The Host.**")
 
     if game["phase"] == "lobby":
         if action == "join":

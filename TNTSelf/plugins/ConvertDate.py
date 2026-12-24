@@ -66,11 +66,11 @@ def _fmt_all(g, skip=None):
     hy, hm, hd = gregorian_to_hijri(g)
     lines = []
     if skip != "g":
-        lines.append(f"📅 **Gregorian:** `{g:%Y/%m/%d}` ({DAYS_EN[g.weekday()]})")
+        lines.append(f"**֍ Gregorian:** `{g:%Y/%m/%d}` ({DAYS_EN[g.weekday()]})")
     if skip != "p":
-        lines.append(f"🌙 **Persian:** `{j.year}/{j.month:02d}/{j.day:02d}` ({DAYS_FA[g.weekday()]} {j.day} {MONTHS_FA[j.month - 1]} {j.year})")
+        lines.append(f"**֍ Persian:** `{j.year}/{j.month:02d}/{j.day:02d}` ({DAYS_FA[g.weekday()]} {j.day} {MONTHS_FA[j.month - 1]} {j.year})")
     if skip != "h":
-        lines.append(f"🕌 **Hijri:** `{hy}/{hm:02d}/{hd:02d}` ({hd} {MONTHS_HIJRI[hm - 1]} {hy})")
+        lines.append(f"**֍ Hijri:** `{hy}/{hm:02d}/{hd:02d}` ({hd} {MONTHS_HIJRI[hm - 1]} {hy})")
     return "\n".join(lines)
 
 
@@ -133,7 +133,7 @@ async def datediff(event):
         return await event.edit(themed(_bad()))
     days = abs((b - a).days)
     y, m, d = _span(a, b)
-    await event.edit(f"📆 **{a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` Years, `{m}` Months, `{d}` Days")
+    await event.edit(f"**֍ {a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` Years, `{m}` Months, `{d}` Days")
 
 
 @client.Command(command=r"DateAdd\s+(\S+)\s+([+-]?\d+)")
@@ -143,7 +143,7 @@ async def dateadd(event):
         res = base + timedelta(days=int(event.pattern_match.group(2)))
     except (ValueError, TypeError, OverflowError):
         return await event.edit(themed(_bad()))
-    await event.edit(f"**֍ ➕ `{base:%Y/%m/%d}` {event.pattern_match.group(2)} days:**\n\n" + _fmt_all(res))
+    await event.edit(f"**֍ `{base:%Y/%m/%d}` {event.pattern_match.group(2)} days:**\n\n" + _fmt_all(res))
 
 
 @client.Command(command=r"Age\s+(\S+)")
@@ -154,10 +154,10 @@ async def age(event):
         return await event.edit(themed(_bad()))
     today = date.today()
     if born > today:
-        return await event.edit("**֍ ❌ Birth Date Is In The Future.**")
+        return await event.edit("**֍ Birth Date Is In The Future.**")
     y, m, d = _span(born, today)
     nxt = born.replace(year=today.year) if not (born.month == 2 and born.day == 29) else date(today.year, 3, 1)
     if nxt < today:
         nxt = nxt.replace(year=today.year + 1) if not (born.month == 2 and born.day == 29) else date(today.year + 1, 3, 1)
-    await event.edit(f"🎂 **Age:** `{y}` Years, `{m}` Months, `{d}` Days\n**Days Lived:** `{(today - born).days}`\n"
+    await event.edit(f"**֍ Age:** `{y}` Years, `{m}` Months, `{d}` Days\n**Days Lived:** `{(today - born).days}`\n"
                      f"**Next Birthday:** In `{(nxt - today).days}` Days ({DAYS_EN[nxt.weekday()]})\n\n" + _fmt_all(born))

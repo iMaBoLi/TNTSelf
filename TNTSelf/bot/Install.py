@@ -21,23 +21,23 @@ from TNTSelf.functions.strings import hbold
 
 
 STRINGS = {
-    "choose": "📦 **Install Self**\n\nChoose How You Want To Connect Your Telegram Account.",
+    "choose": "**֍ Install Self**\n\nChoose How You Want To Connect Your Telegram Account.",
     "by_phone": "📱 Login With Phone Number",
     "by_session": "🔐 Import An Existing StringSession",
-    "session_prompt": "**֍ 📎 Send Your Existing StringSession As A Text File Or Paste It Here.**\n\nThe Session Must Belong To The Verified Phone Number On This Account. Send /cancel To Stop.",
+    "session_prompt": "**֍ Send Your Existing StringSession As A Text File Or Paste It Here.**\n\nThe Session Must Belong To The Verified Phone Number On This Account. Send /cancel To Stop.",
     "session_invalid": "❌ The Session Is Invalid, Unauthorized, Or Does Not Match Your Verified Phone Number.",
-    "session_type": "**֍ ❌ Send A Text Session File Or Paste A Valid StringSession.**",
-    "code": "🔐 **A Telegram Login Code Has Been Sent.**\n\nSend The Code With Or Without Spaces. Send /cancel To Stop.",
-    "password": "🔒 **Two-step Verification Is Enabled.**\nSend Your 2FA Password. Send /cancel To Stop.",
+    "session_type": "**֍ Send A Text Session File Or Paste A Valid StringSession.**",
+    "code": "**֍ A Telegram Login Code Has Been Sent.**\n\nSend The Code With Or Without Spaces. Send /cancel To Stop.",
+    "password": "**֍ Two-step Verification Is Enabled.**\nSend Your 2FA Password. Send /cancel To Stop.",
     "cancel": "Installation Cancelled.",
     "expired": "The Request Timed Out. Please Start The Installation Again.",
     "already": "This Account Is Already Active On The Server.",
     "no_expire": "You Need An Active Subscription Before Installing Self.",
     "need_phone": "First Send /start And Verify Your Phone Number Using Telegram's Contact Button.",
-    "success": "✅ **Self Has Been Installed Successfully.**\n\nYour Account Is Now Ready To Use.",
-    "failed": "❌ **Installation Failed.**\n\n{reason}",
-    "wait": "**֍ ⏳ Processing Your Request. Please Wait...**",
-    "session_sent": "**֍ 🔐 Your StringSession Is Attached As A Private File. Keep It Secret; Anyone With It Can Access Your Telegram Account.**",
+    "success": "**֍ Self Has Been Installed Successfully.**\n\nYour Account Is Now Ready To Use.",
+    "failed": "**֍ Installation Failed.**\n\n{reason}",
+    "wait": "**֍ Processing Your Request. Please Wait...**",
+    "session_sent": "**֍ Your StringSession Is Attached As A Private File. Keep It Secret; Anyone With It Can Access Your Telegram Account.**",
 }
 
 

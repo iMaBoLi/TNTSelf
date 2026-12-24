@@ -17,13 +17,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Bomb Pass Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Bomb Pass Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notholder": "⏳ You Are Not Holding The Bomb!",
-    "board": "**💣 Bomb Pass**\n\n{} ✖ {}\n\n💣 **{}** Is Holding The Bomb!\n\n**{STR} Passes:** `{}`\n**⚡ Pass It Before It Explodes!**",
-    "boom": "**💣💥 BOOM!**\n\n{} ✖ {}\n\n**{}** Was Holding The Bomb When It Exploded!\n\n**🎉 Winner:** {}",
+    "board": "**֍ Bomb Pass**\n\n{} ✖ {}\n\n**֍ {}** Is Holding The Bomb!\n\n**{STR} Passes:** `{}`\n**֍ Pass It Before It Explodes!**",
+    "boom": "**֍ BOOM!**\n\n{} ✖ {}\n\n**{}** Was Holding The Bomb When It Exploded!\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("BOMB_GAMES", 3600)

@@ -5,15 +5,15 @@ from TNTSelf import client
 from TNTSelf.functions.strings import themed
 
 STRINGS = {
-    "wait": "**֍ ⏳ Please Wait...**",
-    "usage": "**֍ ⚠️ Reply To A User Or Enter A User ID/Username.**",
+    "wait": "**֍ Please Wait...**",
+    "usage": "**֍ Reply To A User Or Enter A User ID/Username.**",
     "user_info": "👤 User Information",
     "spector": "🔎 Spector",
     "close": "✕ Close",
     "on": "ON",
     "off": "OFF",
     "error": "❌ Operation Failed: {reason}",
-    "info_title": "👤 **USER INFORMATION**",
+    "info_title": "**֍ USER INFORMATION**",
     "mention": "Mention",
     "id": "ID",
     "first_name": "First Name",
@@ -27,7 +27,7 @@ STRINGS = {
     "common": "Common Chats",
     "bio": "Bio",
     "unknown": "Not Set",
-    "closed": "**֍ ✦ Management Panel Closed.**",
+    "closed": "**֍ Management Panel Closed.**",
     "invalid": "Invalid Management Action.",
     "label_white": "White List",
     "label_black": "Black List",
@@ -57,14 +57,14 @@ STRINGS = {
     "stats": "📊 Quick Stats",
     "note": "📝 Note",
     "no_note": "No Note Saved. Use .MNote <text> On This User.",
-    "note_saved": "**֍ 📝 Note Saved.**",
-    "note_deleted": "**֍ 🗑 Note Deleted.**",
-    "note_title": "📝 **Note**",
-    "stats_title": "📊 **Quick Stats**",
+    "note_saved": "**֍ Note Saved.**",
+    "note_deleted": "**֍ Note Deleted.**",
+    "note_title": "**֍ Note**",
+    "stats_title": "**֍ Quick Stats**",
     "photos": "Profile Photos",
     "lists": "Lists",
     "none": "none",
-    "status_title": "🧭 **User Status**",
+    "status_title": "**֍ User Status**",
     "card_title": "TNT SELF · USER MANAGER",
     "tab_lists": "🗂 Lists",
     "tab_tools": "🧰 Tools",
@@ -221,7 +221,7 @@ async def _user_card(event, userid, blocked=False):
         lines.append(f"🆔 `{userid}`")
     else:
         mention = client.functions.mention(user)
-        lines.append(f"👤 **{_t('name')}:** {mention}")
+        lines.append(f"**֍ {_t('name')}:** {mention}")
         lines.append(f"🆔 `{userid}`" + (f"  ·  @{user.username}" if getattr(user, "username", None) else ""))
         lines.append(f"📡 {_status_text(event, user)}")
         badges = []
@@ -523,15 +523,15 @@ async def manage_list_cmd(event):
         lines.append("**" + _t("label_" + label) + "** (`" + str(len(ids)) + "`)")
         lines += ["  • [" + str(uid) + "](tg://user?id=" + str(uid) + ")" for uid in ids[:40]]
         lines.append("")
-    await event.edit("\n".join(lines)[:4000] if lines else "**📭 No Users In These Lists.**")
+    await event.edit("\n".join(lines)[:4000] if lines else "**֍ No Users In These Lists.**")
 
 
 @client.Command(command="MNotes")
 async def manage_notes_cmd(event):
     notes = _db(event).get_key("USER_NOTES") or {}
     if not isinstance(notes, dict) or not notes:
-        return await event.edit("**📭 No Notes Saved.**")
-    lines = ["**📝 User Notes**\n"]
+        return await event.edit("**֍ No Notes Saved.**")
+    lines = ["**֍ User Notes**\n"]
     for uid, text in list(notes.items())[:40]:
         lines.append("• [" + str(uid) + "](tg://user?id=" + str(uid) + "): " + str(text)[:100])
     await event.edit("\n".join(lines)[:4000])

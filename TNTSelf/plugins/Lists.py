@@ -19,9 +19,9 @@ client.HELP.update({__NAME__: __INFO__})
 STRINGS = {
     "main": "**֍ Dear** ( {} )\n\n    **✾ Please Select The List You Want:**",
     "emptylist": "✾ The List Of Your {} Was Empty!",
-    "getlist": "**✾ The List Of Your {}:**\n\n",
-    "cleanlist": "**✾ The List Of Your {} Has Been Cleaned!**",
-    "closelists": "**☻ The Lists Panel Successfully Closed!**",
+    "getlist": "**֍ The List Of Your {}:**\n\n",
+    "cleanlist": "**֍ The List Of Your {} Has Been Cleaned!**",
+    "closelists": "**֍ The Lists Panel Successfully Closed!**",
 }
 
 LISTS = {
@@ -105,7 +105,7 @@ async def main_view(event):
         buttons.append(Button.inline(f"• {name} ({count}) •", data=f"LPage:{i}:0"))
     buttons = list(client.functions.chunks(buttons, 2))
     buttons.append([Button.inline("🔄 Refresh", data="Lists"), _close()])
-    return text + f"\n\n**📦 Total Items:** `{total}`", buttons
+    return text + f"\n\n**֍ Total Items:** `{total}`", buttons
 
 
 async def list_view(event, i, page):
@@ -195,7 +195,7 @@ async def ldel(event):
 async def lclean(event):
     i = int(event.data_match.group(1))
     rows = [[Button.inline("✅ Yes, Clean", data=f"LCleanY:{i}"), Button.inline("❌ No", data=f"LPage:{i}:0")]]
-    await event.edit(text=f"**⚠️ Clean The Whole List** `{NAMES[i]}`**?**", buttons=rows)
+    await event.edit(text=f"**֍ Clean The Whole List** `{NAMES[i]}`**?**", buttons=rows)
 
 
 @client.Callback(data=r"LCleanY:(\d+)")
@@ -228,7 +228,7 @@ async def _send_export(client_, chat_id, db, name):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", prefix=name.replace(" ", "_") + "_", delete=False) as fh:
             fh.write(await _export(db, name))
             path = fh.name
-        await client_.send_file(chat_id, path, caption=f"📤 **{name}**")
+        await client_.send_file(chat_id, path, caption=f"**֍ {name}**")
     finally:
         if path and os.path.exists(path):
             os.remove(path)
@@ -256,12 +256,12 @@ async def closelists(event):
 @client.Command(command="ListCount")
 async def listcount(event):
     db = event.client.DB
-    lines = ["**📦 Lists:**\n"]
+    lines = ["**֍ Lists:**\n"]
     for name in NAMES:
         count = len(_items(db, LISTS[name]))
         if count:
             lines.append(f"• {name}: `{count}`")
-    await event.edit("\n".join(lines) if len(lines) > 1 else "**📭 All Lists Are Empty.**")
+    await event.edit("\n".join(lines) if len(lines) > 1 else "**֍ All Lists Are Empty.**")
 
 
 @client.Command(command=r"ListSearch (.+)")
@@ -273,7 +273,7 @@ async def listsearch(event):
         for key, value in _items(db, LISTS[name]):
             if query in str(key).lower() or query in str(value).lower():
                 out.append(f"• **{name}:** `{_show(key if isinstance(db.get_key(LISTS[name]), dict) else value, 50)}`")
-    await event.edit(("**🔎 Results:**\n\n" + "\n".join(out[:60])) if out else f"**⚠️ Nothing Found For** `{query}`")
+    await event.edit(("**֍ Results:**\n\n" + "\n".join(out[:60])) if out else f"**֍ Nothing Found For** `{query}`")
 
 
 @client.Command(command=r"ListExport (.+)")
@@ -281,7 +281,7 @@ async def listexport(event):
     wanted = event.pattern_match.group(1).strip().lower()
     name = next((n for n in NAMES if n.lower() == wanted or n.lower().replace(" ", "") == wanted.replace(" ", "")), None)
     if not name:
-        return await event.edit("**⚠️ Unknown List.** Names: " + ", ".join(f"`{n}`" for n in NAMES))
+        return await event.edit("**֍ Unknown List.** Names: " + ", ".join(f"`{n}`" for n in NAMES))
     if not _items(event.client.DB, LISTS[name]):
         return await event.edit("**" + client.getstrings(STRINGS)["emptylist"].format(name) + "**")
     await _send_export(event.client, event.chat_id, event.client.DB, name)

@@ -81,7 +81,7 @@ def BotCommand(pattern=None, onlyadmins=False, onlysubs=False, **kwargs):
                 # /start is the only entry point before contact verification.
                 if not is_start and not (info.get("PhoneVerified") and info.get("Phone")):
                     await event.reply(
-                        "🔐 **Access Is Locked.**\n\nSend /start And Share Your Phone Number With Telegram's Contact Button To Unlock The Bot."
+                        "**֍ Access Is Locked.**\n\nSend /start And Share Your Phone Number With Telegram's Contact Button To Unlock The Bot."
                     )
                     return
 
@@ -94,7 +94,7 @@ def BotCommand(pattern=None, onlyadmins=False, onlysubs=False, **kwargs):
                 event.pattern_match = event.matches[0] if getattr(event, "matches", None) else None
                 await guarded(func(event))
             except asyncio.TimeoutError:
-                await event.reply("**❌ Your Last Request Has Been Canceled, Try Again!**")
+                await event.reply("**֍ Your Last Request Has Been Canceled, Try Again!**")
             except conversation.AlreadyWaiting:
                 return
             except Exception:

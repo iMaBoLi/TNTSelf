@@ -15,15 +15,15 @@ STRINGS = {
     "plugin_missing": "Plugin Help Is Unavailable.",
     "no_commands": "No Commands Are Documented For This Plugin.",
     "breadcrumb": "⌂ Help Center",
-    "search_title": "🔎 **SEARCH RESULTS**",
+    "search_title": "**֍ SEARCH RESULTS**",
     "search_empty": "No Matching Plugins Or Commands Were Found.",
-    "wait": "**֍ ⏳ Please Wait...**",
+    "wait": "**֍ Please Wait...**",
     "unavailable": "**֍ Help Center Is Unavailable.**",
     "open_error": "**֍ Could Not Open Help Center:** ",
     "category_missing": "Category Not Found.",
     "plugin_help_missing": "Plugin Help Not Found.",
-    "closed": "👋 **Help Center Closed — See You Soon!**",
-    "categories_title": "🗂 **HELP CATEGORIES**",
+    "closed": "**֍ Help Center Closed — See You Soon!**",
+    "categories_title": "**֍ HELP CATEGORIES**",
     "search_no_result_en": "**֍ Nothing Found For “{query}”.**",
     "home_button": "🏠 Home",
     "back_button": "↩️ Back",
@@ -70,8 +70,8 @@ STRINGS = {
     "fav_add": "⭐ Add To Favorites",
     "fav_del": "💔 Remove Favorite",
     "fav_empty": "No Favorites Yet. Open A Plugin And Tap ⭐.",
-    "fav_title": "⭐ **Your Favorites**",
-    "stats_title": "📈 **Help Statistics**",
+    "fav_title": "**֍ Your Favorites**",
+    "stats_title": "**֍ Help Statistics**",
     "tip": "💡 Tip:",
     "fav_added": "Added To Favorites",
     "fav_removed": "Removed From Favorites",
@@ -331,9 +331,9 @@ def _home_text(event, categories):
     mention = client.functions.mention(me) if me else "—"
     deco, line = _theme(event)
     lines = [_card(event, _t("home_title")), "",
-             f"👤 **{_t('welcome')}:** {mention}",
-             f"🧩 **{_t('total_plugins')}:** {_plugin_count(categories)}   ⌨️ **{_t('total_commands')}:** {_command_count()}",
-             f"🗂 **{_t('total_categories')}:** {len(categories)}   🔑 **{_t('prefix')}:** `{client.CMD}`",
+             f"**֍ {_t('welcome')}:** {mention}",
+             f"**֍ {_t('total_plugins')}:** {_plugin_count(categories)}   ⌨️ **{_t('total_commands')}:** {_command_count()}",
+             f"**֍ {_t('total_categories')}:** {len(categories)}   🔑 **{_t('prefix')}:** `{client.CMD}`",
              "", line, _t("browse")]
     return "\n".join(lines)
 

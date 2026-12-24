@@ -68,7 +68,7 @@ def categories(game):
 
 # ------------------------------------------------------------------ views
 def lobby_view(game):
-    lines = ["**🎲 Esm Famil Game**", "", f"👑 Host: {name_of(game, game['host'])}",
+    lines = ["**֍ Esm Famil Game**", "", f"👑 Host: {name_of(game, game['host'])}",
              f"👥 Players ({len(game['players'])}/{MAX_PLAYERS}):"]
     lines += [f"▪️ {name_of(game, uid)}" for uid in game["players"]]
     lines += ["", "📚 " + ", ".join(categories(game)), "",
@@ -83,7 +83,7 @@ def lobby_view(game):
 
 def play_view(game):
     left = max(0, int(game["ends"] - time.time()))
-    lines = [f"**🎲 Round {game['round']} Of {game['settings']['rounds']}**", "",
+    lines = [f"**֍ Round {game['round']} Of {game['settings']['rounds']}**", "",
              f"🔤 Letter: **《 {game['letter']} 》**", f"⏱ Time Left At The Last Update: `{left}` Seconds",
              "📚 " + ", ".join(categories(game)), ""]
     for uid in game["players"]:
@@ -91,7 +91,7 @@ def play_view(game):
         lines.append(f"{'✅' if count else '⏳'} {name_of(game, uid)} - {count}/{len(categories(game))}")
     lines += ["", f"📩 In Private Of @{client.bot.me.username} Send: `/esm` And Then One Answer Per Line"]
     if game["stopped"]:
-        lines.append("\n🛑 **Stop! A Few Seconds Until The Round Ends**")
+        lines.append("\n**֍ Stop! A Few Seconds Until The Round Ends**")
     rows = [[button(game, "📖 My Guide", "help")]]
     if game["settings"]["stop"] == "On":
         rows[0].append(button(game, "🛑 Stop", "stop"))
@@ -128,7 +128,7 @@ def round_points(game):
 def review_view(game):
     points = round_points(game)
     last = game["round"] >= int(game["settings"]["rounds"])
-    lines = [f"**📋 Results Of Round {game['round']} · Letter {game['letter']}**"]
+    lines = [f"**֍ Results Of Round {game['round']} · Letter {game['letter']}**"]
     for category in categories(game):
         lines.append(f"\n**{category}:**")
         for uid in game["players"]:
@@ -154,7 +154,7 @@ def judge_view(game, index):
             votes = len(game["votes"].get((uid, category), ()))
             rows.append([button(game, f"🚫 {word} - {game['players'][uid]} ({votes})", "vote", index, number)])
     rows.append([button(game, "🔙 Back", "back")])
-    return f"**⚖️ Judging {category} · Letter {game['letter']}**\n\nTap The Wrong Answer. Tap Again To Remove Your Vote.", rows
+    return f"**֍ Judging {category} · Letter {game['letter']}**\n\nTap The Wrong Answer. Tap Again To Remove Your Vote.", rows
 
 
 # ------------------------------------------------------------------ flow
@@ -193,7 +193,7 @@ async def start_round(game):
     for uid in game["players"]:
         try:
             await client.bot.send_message(
-                uid, f"**֍ 🎲 Round {game['round']} · Letter 《 {game['letter']} 》\n"
+                uid, f"**֍ Round {game['round']} · Letter 《 {game['letter']} 》\n"
                      f"Copy This Text, Fill It And Send It:**\n\n`/esm\n{template}`")
         except Exception:
             client.LOGS.debug("Could not message an Esm Famil player", exc_info=True)
@@ -202,7 +202,7 @@ async def start_round(game):
 def final_text(game):
     ranking = sorted(game["players"], key=lambda u: -game["scores"][u])
     medals = ["🥇", "🥈", "🥉"]
-    lines = ["**🏁 Esm Famil Is Over**", ""]
+    lines = ["**֍ Esm Famil Is Over**", ""]
     lines += [f"{medals[i] if i < 3 else '▪️'} {name_of(game, uid)}: `{game['scores'][uid]}`"
               for i, uid in enumerate(ranking)]
     stats = client.DB.get_key(STATS_KEY) or {}
@@ -263,7 +263,7 @@ async def esmcallback(event):
     arg, arg2 = int(event.data_match.group(3)), int(event.data_match.group(4))
     game, uid = GAMES.get(gid), event.sender_id
     if not game:
-        return await event.edit("**This Game Is Over Or Was Not Found. Create A New One.**")
+        return await event.edit("**֍ This Game Is Over Or Was Not Found. Create A New One.**")
     if event.inline_message_id:
         game["message"] = event.inline_message_id
     phase, host = game["phase"], uid == game["host"]
@@ -274,7 +274,7 @@ async def esmcallback(event):
         if not host:
             return await event.answer("Only The Host Can Cancel.", alert=True)
         GAMES.pop(gid, None)
-        return await event.edit("**❌ The Game Was Cancelled By The Host.**")
+        return await event.edit("**֍ The Game Was Cancelled By The Host.**")
 
     if phase == "lobby":
         if action == "join":

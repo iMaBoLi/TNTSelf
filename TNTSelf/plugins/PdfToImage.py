@@ -31,7 +31,7 @@ STRINGS = {
     "extracted": "**{STR} The Text Of Page** ( `{}` ) **For PDF File:**\n\n`{}`",
     "notext": "**{STR} No Text Found On Page** ( `{}` )**.** The PDF May Be Scanned — Try `Ocr` On The Page Image.",
     "bad": "**{STR} Could Not Open The PDF:** `{}`",
-    "info": "**📄 PDF Info**\n\n**Pages:** `{}`\n**Size:** `{}`\n**Title:** `{}`\n**Author:** `{}`\n**Creator:** `{}`\n**Encrypted:** `{}`\n**Page Size:** `{}`",
+    "info": "**֍ PDF Info**\n\n**Pages:** `{}`\n**Size:** `{}`\n**Title:** `{}`\n**Author:** `{}`\n**Creator:** `{}`\n**Encrypted:** `{}`\n**Page Size:** `{}`",
     "pdfdone": "**{STR} The PDF Is Created!** ( `{}` Pages )",
     "queued": "**{STR} Photo Added To The PDF Queue.** Total: `{}`",
     "empty": "**{STR} The PDF Queue Is Empty.**",
@@ -107,7 +107,7 @@ async def pdftoimage_convert(event):
         try:
             pages = parse_pages(event.pattern_match.group(1), len(doc))
         except ValueError as exc:
-            return await event.edit(f"**⚠️** `{exc}` — The PDF Has `{len(doc)}` Pages.")
+            return await event.edit(f"**֍ ⚠️** `{exc}` — The PDF Has `{len(doc)}` Pages.")
         await event.edit(client.getstrings(STRINGS)["converting"].format(len(pages)))
         stem = re.sub(r"\W", "", os.path.splitext(os.path.basename(path))[0])[:8] or secrets.token_hex(2)
         for i in range(0, len(pages), 9):
@@ -147,7 +147,7 @@ async def pdftotext_convert(event):
             with open(out, "w", encoding="utf-8") as fh:
                 fh.write(text)
             try:
-                await event.client.send_file(event.chat_id, out, caption=f"**📄 Text Of** `{len(doc)}` **Pages**")
+                await event.client.send_file(event.chat_id, out, caption=f"**֍ Text Of** `{len(doc)}` **Pages**")
             finally:
                 os.remove(out)
             return await event.delete()
@@ -219,7 +219,7 @@ async def imagetopdf(event):
         if action == "add":
             if len(queue) >= 40:
                 os.remove(saved)
-                return await event.edit("**⚠️ Queue Is Full (40).**")
+                return await event.edit("**֍ Queue Is Full (40).**")
             queue.append(saved)
             event.client.DB.set_key("PDF_QUEUE", queue)
             return await event.edit(client.getstrings(STRINGS)["queued"].format(len(queue)))

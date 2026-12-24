@@ -17,12 +17,12 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Tug Of War Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Tug Of War Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
-    "board": "**🪢 Tug Of War**\n\n{} ✖ {}\n\n{}\n\n**{STR} Tap Pull Faster Than Your Rival!**",
-    "win": "**🪢 Tug Of War Is Ended!**\n\n{} ✖ {}\n\n{}\n\n**🎉 Winner:** {}",
+    "board": "**֍ Tug Of War**\n\n{} ✖ {}\n\n{}\n\n**{STR} Tap Pull Faster Than Your Rival!**",
+    "win": "**֍ Tug Of War Is Ended!**\n\n{} ✖ {}\n\n{}\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("TUG_GAMES", max_age=3600)

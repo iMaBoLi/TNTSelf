@@ -98,15 +98,15 @@ TITLES = {"cpu": "🧠 CPU", "board": "🔌 Motherboard", "gpu": "🎮 Graphics"
           "ssd": "📀 Storage", "psu": "⚡ Power Supply", "cooler": "❄️ Cooler", "case": "🗄 Case"}
 
 LEARN = {
-    "cpu": "**CPU** Runs Every Program. Check Socket (Must Match The Board), Core Count For Rendering, Single Core Speed And Cache (X3D) For Games. K / X Models Can Be Overclocked. F Models Have No Integrated Graphics.",
-    "board": "**Motherboard** Connects Everything. Socket Must Match The CPU, Memory Type (DDR4/DDR5) Must Match The RAM, And Its Size (MATX/ATX) Must Fit The Case. Older Boards May Need A BIOS Update For Newer CPUs.",
-    "ram": "**RAM** Holds Running Programs. Buy Two Matched Sticks For Dual Channel. 16GB Is Enough For Games, 32GB For Editing. Enable XMP/EXPO In BIOS To Get The Rated Speed.",
-    "gpu": "**Graphics Card** Matters Most For Gaming. Check VRAM, Power Draw, Card Length Against The Case And The Power Cables The PSU Provides.",
-    "ssd": "**SSD** Makes The System Fast. NVMe Plugs Into The M.2 Slot And Is Faster Than SATA. Install The OS On It.",
-    "psu": "**Power Supply** Feeds Every Part. Choose About 30-40% Above The Estimated Draw And Prefer A Known Brand With 80+ Rating.",
-    "cooler": "**Cooler** Keeps The CPU From Throttling. Match The Socket And The CPU Power. Check Tower Height Against The Case.",
-    "case": "**Case** Must Support The Board Size, GPU Length, Cooler Height And Have Good Airflow (Mesh Front).",
-    "assemble": "**Assembly Steps**\n1. Unplug Everything And Touch Bare Metal To Discharge Static.\n2. On The Board: Install CPU (Match The Triangle, No Force), RAM (Slots 2 And 4) And M.2 SSD.\n3. Apply Thermal Paste And Mount The Cooler; Connect CPU_FAN.\n4. Fit The I/O Shield And Standoffs In The Case, Then Screw The Board In.\n5. Install The PSU And Connect 24-pin And CPU 8-pin.\n6. Seat The GPU In The Top X16 Slot And Connect Its Power.\n7. Connect Front Panel, USB, Audio And Fans.\n8. First Boot: Connect The Monitor To The GPU, Update BIOS, Enable XMP/EXPO, Install The OS And Drivers.",
+    "cpu": "**֍ CPU** Runs Every Program. Check Socket (Must Match The Board), Core Count For Rendering, Single Core Speed And Cache (X3D) For Games. K / X Models Can Be Overclocked. F Models Have No Integrated Graphics.",
+    "board": "**֍ Motherboard** Connects Everything. Socket Must Match The CPU, Memory Type (DDR4/DDR5) Must Match The RAM, And Its Size (MATX/ATX) Must Fit The Case. Older Boards May Need A BIOS Update For Newer CPUs.",
+    "ram": "**֍ RAM** Holds Running Programs. Buy Two Matched Sticks For Dual Channel. 16GB Is Enough For Games, 32GB For Editing. Enable XMP/EXPO In BIOS To Get The Rated Speed.",
+    "gpu": "**֍ Graphics Card** Matters Most For Gaming. Check VRAM, Power Draw, Card Length Against The Case And The Power Cables The PSU Provides.",
+    "ssd": "**֍ SSD** Makes The System Fast. NVMe Plugs Into The M.2 Slot And Is Faster Than SATA. Install The OS On It.",
+    "psu": "**֍ Power Supply** Feeds Every Part. Choose About 30-40% Above The Estimated Draw And Prefer A Known Brand With 80+ Rating.",
+    "cooler": "**֍ Cooler** Keeps The CPU From Throttling. Match The Socket And The CPU Power. Check Tower Height Against The Case.",
+    "case": "**֍ Case** Must Support The Board Size, GPU Length, Cooler Height And Have Good Airflow (Mesh Front).",
+    "assemble": "**֍ Assembly Steps**\n1. Unplug Everything And Touch Bare Metal To Discharge Static.\n2. On The Board: Install CPU (Match The Triangle, No Force), RAM (Slots 2 And 4) And M.2 SSD.\n3. Apply Thermal Paste And Mount The Cooler; Connect CPU_FAN.\n4. Fit The I/O Shield And Standoffs In The Case, Then Screw The Board In.\n5. Install The PSU And Connect 24-pin And CPU 8-pin.\n6. Seat The GPU In The Top X16 Slot And Connect Its Power.\n7. Connect Front Panel, USB, Audio And Fans.\n8. First Boot: Connect The Monitor To The GPU, Update BIOS, Enable XMP/EXPO, Install The OS And Drivers.",
 }
 
 AUTO = {
@@ -250,7 +250,7 @@ async def pcauto(event):
     level = (event.pattern_match.group(2) or "mid").lower()
     build = dict(zip(("cpu", "board", "gpu", "ram", "ssd", "psu", "cooler", "case"),
                      AUTO[use][("low", "mid", "high").index(level)]))
-    await event.edit(f"**🖥 {use.title()} Build ( {level} )**\n\n{summary(build)}")
+    await event.edit(f"**֍ {use.title()} Build ( {level} )**\n\n{summary(build)}")
 
 
 @client.Command(command="PCParts (cpu|board|ram|gpu|ssd|psu|cooler|case)")
@@ -276,7 +276,7 @@ async def pcmatch(event):
     category, name = found
     related = {"cpu": ("board", "ram", "cooler"), "board": ("cpu", "ram", "case"), "ram": ("board", "cpu"),
                "gpu": ("psu", "cpu"), "ssd": ("board",), "psu": ("gpu",), "cooler": ("cpu",), "case": ("board",)}
-    lines = [f"**🔗 Compatible With {name}**"]
+    lines = [f"**֍ Compatible With {name}**"]
     for other in related[category]:
         lines += ["", f"**{TITLES[other]}**"] + [f"• `{n}`" for n in options({category: name}, other)]
     await event.edit("\n".join(lines)[:4000])
@@ -291,7 +291,7 @@ async def pccheck(event):
             build[found[0]] = found[1]
         else:
             unknown.append(text.strip())
-    reply = f"**🔍 Compatibility Check**\n\n{summary(build)}"
+    reply = f"**֍ Compatibility Check**\n\n{summary(build)}"
     if unknown:
         reply += "\n\n❔ Unknown: " + ", ".join(f"`{u}`" for u in unknown)
     await event.edit(reply)
@@ -310,7 +310,7 @@ async def pcprice(event):
         return await event.edit(client.getstrings(STRINGS)["failed"].format(str(exc).replace("`", "'")[:150]))
     if not items:
         return await event.edit(client.getstrings(STRINGS)["notfound"].format(f"{client.CMD}PCPrice <Name>"))
-    lines = [f"**🛒 Torob:** `{query}`", ""]
+    lines = [f"**֍ Torob:** `{query}`", ""]
     for item in items[:12]:
         name = str(item.get("name1", "")).replace("[", "(").replace("]", ")").replace("*", "")
         url = "https://torob.com" + item.get("web_client_absolute_url", "")
@@ -327,7 +327,7 @@ async def pclearn(event):
 def step_view(bid):
     build = SESSIONS[bid]
     missing = [c for c in ORDER if c not in build]
-    text = "**🖥 PC Builder**\n\n" + summary(build)
+    text = "**֍ PC Builder**\n\n" + summary(build)
     rows = []
     if missing:
         category = missing[0]
@@ -369,7 +369,7 @@ async def pcbuildcallback(event):
     bid, action, cat, index = (g.decode() if isinstance(g, bytes) else g for g in event.data_match.groups())
     if action == "close":
         SESSIONS.pop(bid, None)
-        return await event.edit("**The PC Builder Is Closed.**")
+        return await event.edit("**֍ The PC Builder Is Closed.**")
     if bid not in SESSIONS:
         return await event.answer("This Builder Expired. Send The Command Again.", alert=True)
     build = SESSIONS[bid]

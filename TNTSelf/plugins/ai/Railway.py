@@ -382,7 +382,7 @@ async def _background(app, status, cid, work):
         except Exception as exc:
             client.LOGS.warning("Railway request failed: %s", _why(exc))
             _log(app.DB, cid, "system", "Error: " + _why(exc))
-            await _show(status, "**Railway:** " + _why(exc))
+            await _show(status, "**֍ Railway:** " + _why(exc))
 
 
 async def _find_agent(token, env_id):
@@ -452,7 +452,7 @@ async def _follow(app, status, token, cid, task_id, answered=()):
                 break
         elapsed = int(time.monotonic() - started)
         if elapsed > WAIT_LIMIT:
-            return await _show(status, f"**Still Working After {WAIT_LIMIT // 60} Minutes.** "
+            return await _show(status, f"**֍ Still Working After {WAIT_LIMIT // 60} Minutes.** "
                                        f"Send {client.CMD}RwLast Later To Get The Answer.")
         ticks += 1
         if task and ticks % 3 == 0:
@@ -470,7 +470,7 @@ async def _follow(app, status, token, cid, task_id, answered=()):
         approvals = [item for item in pending if {"ALLOW", "APPROVE"} & set(item.get("actions") or [])]
         questions = [item.get("message") or item.get("tool") or "(No Description)" for item in pending]
         if approvals:
-            answer = ("**The Agent Wants Your Approval:**\n" + "\n".join(f"- {q}" for q in questions)
+            answer = ("**֍ The Agent Wants Your Approval:**\n" + "\n".join(f"- {q}" for q in questions)
                       + f"\n\n{client.CMD}RwAllow Or {client.CMD}RwDeny")
         else:
             answer = "\n".join(questions)
@@ -485,9 +485,9 @@ async def _follow(app, status, token, cid, task_id, answered=()):
     if task["status"] == "COMPLETED":
         role, answer = "agent", task.get("text") or "(No Response)"
     elif task.get("error") == "The task was cancelled":
-        role, answer = "system", "**Stopped.**"
+        role, answer = "system", "**֍ Stopped.**"
     else:
-        role, answer = "system", "**The Agent Failed:** " + (task.get("error") or "No Reason Given")
+        role, answer = "system", "**֍ The Agent Failed:** " + (task.get("error") or "No Reason Given")
     if _chat(db, cid).get("logged_task") != task_id:
         _log(db, cid, role, answer)
     failed = task["status"] == "FAILED"  # the next request starts a new agent with the history
@@ -528,7 +528,7 @@ async def _ask(event, prompt, context=None):
             _bind(db, cid, name, fresh)
             handle = await _dispatch(fresh["token"], db, cid, prompt, context)
         if handle.get("dashboardRunUrl"):
-            answer = ("**This Needs A Code Change, So Railway Runs It On The Agent Dashboard:**\n"
+            answer = ("**֍ This Needs A Code Change, So Railway Runs It On The Agent Dashboard:**\n"
                       + handle["dashboardRunUrl"])
             _log(db, cid, "agent", answer)
             return await _show(status, answer)
@@ -631,10 +631,10 @@ async def login(event):
         await event.delete()  # the message holds the token
     except Exception:
         pass
-    status = await app.send_message(chat_id, f"**{MARK} Checking The Token…**")
+    status = await app.send_message(chat_id, f"**֍ {MARK} Checking The Token…**")
     name_rule = r"[A-Za-z][A-Za-z0-9_-]{0,31}"
     if wanted and not re.fullmatch(name_rule, str(wanted)):
-        return await status.edit(f"**{MARK} The Name Must Start With A Letter And Use Only Letters, Digits, - And _.**")
+        return await status.edit(f"**֍ {MARK} The Name Must Start With A Letter And Use Only Letters, Digits, - And _.**")
     try:
         me = (await _gql(token, ME))["me"]
         accounts = _accounts(db)
@@ -672,7 +672,7 @@ async def accounts_list(event):
     if not accounts:
         return await _note(event, f"No Accounts. Add One: {client.CMD}RwLogin <token>")
     active, _ = _active(event.client.DB)
-    lines = ["**Railway Accounts**"]
+    lines = ["**֍ Railway Accounts**"]
     for name, account in accounts.items():
         project = f"{account['project']} · {account['env']}" if account.get("env_id") else "No Project"
         lines.append(f"{'🟢' if name == active else '⚪'} {name} ({account['email']}): {project}")
@@ -714,7 +714,7 @@ async def projects_list(event):
     if not projects:
         return await _note(event, "This Account Has No Projects Yet. One Is Created With Your Next Message.")
     _set_account(db, name, listing=projects)
-    lines = ["**Projects**"]
+    lines = ["**֍ Projects**"]
     for number, project in enumerate(projects, 1):
         envs = ", ".join(env["name"] for env in project["envs"])
         current = " 🟢" if project["id"] == account.get("project_id") else ""
@@ -798,7 +798,7 @@ async def chats_list(event):
     chats = _chats(db)
     if not chats:
         return await _note(event, "No Saved Conversations.")
-    lines = ["**Conversations**"]
+    lines = ["**֍ Conversations**"]
     for chat in chats:
         current = " 🟢" if chat["id"] == db.get_key("RAILWAY_CHAT") else ""
         where = f" · {chat['account']}: {chat['project']}/{chat['env']}" if chat["account"] else ""
@@ -983,7 +983,7 @@ async def export(event):
     try:
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(_page(name, conversations))
-        await app.send_file(event.chat_id, path, caption=f"**{MARK} Railway Chat History ({name})**")
+        await app.send_file(event.chat_id, path, caption=f"**֍ {MARK} Railway Chat History ({name})**")
         await event.delete()
     except Exception as exc:
         await _note(event, "Export Failed: " + _why(exc))

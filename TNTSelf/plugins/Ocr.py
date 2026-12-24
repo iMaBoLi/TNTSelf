@@ -290,12 +290,12 @@ async def ocrcommand(event):
                 out = folder + f"OcrBox-{token}-{number}.jpg"
                 temp.append(out)
                 await asyncio.to_thread(draw_boxes, path, words, out)
-                await event.client.send_file(chat, out, caption=f"**📦 OCR Boxes** · `{quality(words)}`")
+                await event.client.send_file(chat, out, caption=f"**֍ OCR Boxes** · `{quality(words)}`")
         if "pdf" in flags:
             base = folder + f"OcrPdf-{token}"
             pdf = await asyncio.to_thread(make_pdf, cleaned[0], langs, opts["psm"], base)
             temp.append(pdf)
-            await event.client.send_file(chat, pdf, force_document=True, caption="**📄 Searchable PDF** (First Page)")
+            await event.client.send_file(chat, pdf, force_document=True, caption="**֍ Searchable PDF** (First Page)")
         if "conf" in flags and all_words:
             weak = sorted(all_words, key=lambda w: w[1])[:10]
             result += "\n\n" + "Low Confidence: " + ", ".join(f"{w[0]} ({w[1]:.0f}%)" for w in weak)
@@ -305,7 +305,7 @@ async def ocrcommand(event):
             with open(out, "w", encoding="utf-8") as handle:
                 handle.write(result)
             await event.client.send_file(chat, out, force_document=True,
-                                         caption=f"**📄 OCR** · `{langs}` · `{quality(all_words)}` · `{len(all_words)}` Words")
+                                         caption=f"**֍ OCR** · `{langs}` · `{quality(all_words)}` · `{len(all_words)}` Words")
             return await event.delete()
         await event.edit(strings["result"].format(langs, quality(all_words), len(all_words),
                                                   "`" + result.replace("`", "'") + "`"))

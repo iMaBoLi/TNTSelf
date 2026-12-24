@@ -114,7 +114,7 @@ def _ans(db):
 
 async def _show(event, value):
     event.user.DB.set_key("CALCULATOR", value or "Empty")
-    title = "🧮 **TNT Calculator**" if not value or value == "Empty" else "🧮 **Calculator**\n\nExpression: `" + value + "`"
+    title = "**֍ TNT Calculator**" if not value or value == "Empty" else "**֍ Calculator**\n\nExpression: `" + value + "`"
     await event.edit(title, buttons=_buttons(event))
 
 
@@ -126,9 +126,9 @@ async def calculator(event):
         try:
             result = render(_evaluate(normalize(expr), _ans(db)))
         except ZeroDivisionError:
-            return await event.edit("**❌ Division By Zero.**")
+            return await event.edit("**֍ Division By Zero.**")
         except Exception:
-            return await event.edit("**❌ Invalid Or Unsafe Expression.**")
+            return await event.edit("**֍ Invalid Or Unsafe Expression.**")
         _push(db, expr, result)
         return await event.edit(f"🧮 `{expr}`\n\n**= {result}**")
     await event.edit(client.STRINGS["wait"])
@@ -140,20 +140,20 @@ async def calculator(event):
 @client.Command(command="CalcHist")
 async def calchist(event):
     h = _history(event.client.DB)
-    await event.edit("**📜 History:**\n\n" + "\n".join(f"{i}. `{x}`" for i, x in enumerate(h, 1)) if h else "**📭 No History.**")
+    await event.edit("**֍ History:**\n\n" + "\n".join(f"{i}. `{x}`" for i, x in enumerate(h, 1)) if h else "**֍ No History.**")
 
 
 @client.Command(command="CalcClear")
 async def calcclear(event):
     for key in ("CALC_HISTORY", "CALC_MEMORY", "CALCULATOR_RESULT"):
         event.client.DB.del_key(key)
-    await event.edit("**🧹 Calculator History & Memory Cleared.**")
+    await event.edit("**֍ Calculator History & Memory Cleared.**")
 
 
 @client.Inline(pattern="Calc")
 async def inline_calculator(event):
     data = event.user.DB.get_key("CALCULATOR") or "Empty"
-    text = "🧮 **TNT SELF CALCULATOR**\n\nBuild An Expression Using The Buttons." if data == "Empty" else "Expression: " + str(data)
+    text = "**֍ TNT SELF CALCULATOR**\n\nBuild An Expression Using The Buttons." if data == "Empty" else "Expression: " + str(data)
     await event.answer([event.builder.article("TNT Self · Calculator", text=text, buttons=_buttons(event))])
 
 
@@ -209,7 +209,7 @@ async def calculate(event):
         return await event.answer("Invalid Or Unsafe Expression.", alert=True)
     _push(db, str(current), result)
     db.set_key("CALCULATOR", "Empty")
-    await event.edit("🧮 **CALCULATION RESULT**\n\nExpression: `" + str(current) + "`\nResult: `" + result + "`", buttons=_buttons(event))
+    await event.edit("**֍ CALCULATION RESULT**\n\nExpression: `" + str(current) + "`\nResult: `" + result + "`", buttons=_buttons(event))
 
 
 @client.Callback(data=r"CalcMem:(add|get|clear)")

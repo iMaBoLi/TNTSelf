@@ -32,11 +32,11 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "searching": "🛍 <b>Searching Digikala...</b>",
-    "loading": "📄 <b>Loading Product...</b>",
-    "empty": "🔎 <b>No Products Found For:</b> <code>{}</code>",
-    "failed": "⚠️ <b>Digikala Is Temporarily Unavailable. Try Again Later.</b>",
-    "notfound": "❌ <b>Product Not Found.</b>",
+    "searching": "<b>֍ Searching Digikala...</b>",
+    "loading": "<b>֍ Loading Product...</b>",
+    "empty": "<b>֍ No Products Found For:</b> <code>{}</code>",
+    "failed": "<b>֍ Digikala Is Temporarily Unavailable. Try Again Later.</b>",
+    "notfound": "<b>֍ Product Not Found.</b>",
 }
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
@@ -204,7 +204,7 @@ def _card(product, index, detail=True):
     if not _available(product) or not selling:
         lines.append("🔴 Out Of Stock")
     else:
-        price_line = f"💰 <b>{_money(selling)}</b>"
+        price_line = f"<b>֍ {_money(selling)}</b>"
         if original > selling:
             price_line += f"  <s>{_money(original)}</s>  🔻 {discount}%"
         lines.append(price_line)
@@ -265,7 +265,7 @@ async def digikalasearch(event):
         products, total = await _search(query, opts)
         if not products:
             return await event.edit(strings["empty"].format(escape(query)), parse_mode="html")
-        header = f"🛍 <b>Digikala Results For:</b> <code>{escape(query)}</code>"
+        header = f"<b>֍ Digikala Results For:</b> <code>{escape(query)}</code>"
         tags = {"cheap": "Cheapest First", "exp": "Most Expensive First", "best": "Best Rated", "off": "Biggest Discount"}
         extras = []
         if opts["sort"]:
@@ -313,7 +313,7 @@ def _detail_text(product, trim=0):
     english = _clean(product.get("title_en"), 120)
     selling, original, discount = _price(product)
     rate, count = _rating(product)
-    lines = [f"🛍 <b>{escape(title)}</b>"]
+    lines = [f"<b>֍ {escape(title)}</b>"]
     if english and english.casefold() != title.casefold():
         lines.append(f"🔤 {escape(english)}")
     lines.append(f"🆔 <code>Dkp-{product.get('id')}</code>")
@@ -327,7 +327,7 @@ def _detail_text(product, trim=0):
     if not selling or not _available(product):
         lines.append("🔴 Out Of Stock")
     else:
-        line = f"💰 <b>{_money(selling)}</b>"
+        line = f"<b>֍ {_money(selling)}</b>"
         if original > selling:
             line += f"  <s>{_money(original)}</s>  🔻 {discount}%"
         lines.append(line)
@@ -352,7 +352,7 @@ def _detail_text(product, trim=0):
     offers.sort(key=lambda x: x[0])
     if offers:
         lines.append("")
-        lines.append("🏪 <b>Sellers</b>")
+        lines.append("<b>֍ Sellers</b>")
         seen = set()
         for p, v in offers:
             seller = _clean((v.get("seller") or {}).get("title") or "Unknown", 40)
@@ -370,7 +370,7 @@ def _detail_text(product, trim=0):
     spec_lines = _specs_lines(product, 4 - min(trim, 3), 6 - min(trim, 4))
     if spec_lines:
         lines.append("")
-        lines.append("📋 <b>Specifications</b>")
+        lines.append("<b>֍ Specifications</b>")
         lines.extend(spec_lines)
     review = _clean((product.get("review") or {}).get("description"), 500 if not trim else 150)
     if review:

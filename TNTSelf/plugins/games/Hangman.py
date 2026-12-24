@@ -20,13 +20,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Hangman Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Hangman Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🔤 Hangman Duel**\n\n{}\n\n`{}`\n\n**Wrong:** `{}/{}` {}\n**{STR} Turn:** {}",
-    "end": "**🔤 Hangman Duel Is Ended!**\n\n{}\n\nThe Word Was: `{}`\n\n{}",
+    "board": "**֍ Hangman Duel**\n\n{}\n\n`{}`\n\n**Wrong:** `{}/{}` {}\n**{STR} Turn:** {}",
+    "end": "**֍ Hangman Duel Is Ended!**\n\n{}\n\nThe Word Was: `{}`\n\n{}",
 }
 
 STORE = Store("HANGMAN_GAMES")
@@ -126,7 +126,7 @@ async def guesshang(event):
         games.pop(game_id, None)
         STORE.save(games)
         s1, s2 = game["score"][str(game["player1"])], game["score"][str(game["player2"])]
-        result = "**🤝 It's A Draw!**" if s1 == s2 else f"**🎉 Winner:** {mention(game['player1'] if s1 > s2 else game['player2'])}"
+        result = "**֍ It's A Draw!**" if s1 == s2 else f"**֍ Winner:** {mention(game['player1'] if s1 > s2 else game['player2'])}"
         return await event.edit(text=strings["end"].format(score(game), game["word"], result))
     STORE.save(games)
     await event.edit(text=render(game), buttons=keyboard(game_id, game))

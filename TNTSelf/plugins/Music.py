@@ -113,7 +113,7 @@ def _cover(track, size="cover_xl"):
 
 def _track_card(track):
     album = track.get("album") or {}
-    lines = [f"**🎵 {track['title']}**", f"**👤 {_artists(track)}**", ""]
+    lines = [f"**֍ {track['title']}**", f"**֍ {_artists(track)}**", ""]
     if album.get("title"):
         lines.append(f"💿 Album: `{album['title']}`")
     lines.append(f"⏱ Length: `{_clock(track.get('duration'))}`")
@@ -220,7 +220,7 @@ async def _download(app, chat, track, reply_to=None):
             types.DocumentAttributeFilename(file_name=f"{safe}.mp3"),
         ]
         await app.send_file(chat, path, thumb=cover, attributes=attributes, reply_to=reply_to,
-                            caption=f"**🎵 {title}**\n**👤 {artists}**")
+                            caption=f"**֍ {title}**\n**֍ {artists}**")
         _push(app, "MUSIC_HISTORY", {"id": track["id"], "name": f"{main} - {title}"})
     finally:
         shutil.rmtree(folder, ignore_errors=True)
@@ -271,7 +271,7 @@ def view_list(o, token, page=0):
     items, kind = state["items"], state["kind"]
     pages = max(1, (len(items) + PAGE - 1) // PAGE)
     page = max(0, min(page, pages - 1))
-    lines = [f"**{state['title']}**", ""]
+    lines = [f"**֍ {state['title']}**", ""]
     numbers = []
     for n, item in enumerate(items[page * PAGE:(page + 1) * PAGE], page * PAGE):
         if kind == "track":
@@ -308,8 +308,8 @@ def view_track(o, token, track):
 
 async def view_artist(o, token, artist_id):
     artist, top = await asyncio.gather(_deezer(f"/artist/{artist_id}"), _list(f"/artist/{artist_id}/top", limit=5))
-    lines = [f"**👤 {artist['name']}**", "",
-             f"❤️ Fans: `{artist.get('nb_fan', 0):,}`", f"💿 Albums: `{artist.get('nb_album', 0)}`", "", "**Top Songs**"]
+    lines = [f"**֍ {artist['name']}**", "",
+             f"❤️ Fans: `{artist.get('nb_fan', 0):,}`", f"💿 Albums: `{artist.get('nb_album', 0)}`", "", "**֍ Top Songs**"]
     lines += [f"{n}. {t['title']}" for n, t in enumerate(top, 1)]
     if artist.get("link"):
         lines.append(f"\n[Open On Deezer]({artist['link']})")
@@ -326,7 +326,7 @@ async def view_album(o, token, album_id):
     album = await _deezer(f"/album/{album_id}")
     tracks = (album.get("tracks") or {}).get("data") or []
     genres = ", ".join(g["name"] for g in (album.get("genres") or {}).get("data") or [])
-    lines = [f"**💿 {album['title']}**", f"**👤 {album['artist']['name']}**", "",
+    lines = [f"**֍ {album['title']}**", f"**֍ {album['artist']['name']}**", "",
              f"📅 `{album.get('release_date', '-')}`  🎵 `{album.get('nb_tracks', len(tracks))}` Songs  ⏱ `{_clock(album.get('duration'))}`"]
     if genres:
         lines.append(f"🎼 {genres}")
@@ -385,7 +385,7 @@ async def music_callback(event):
             track = await _track(value)
             found = await _lyrics(track["artist"]["name"], track["title"], track.get("duration"))
             body = found["plainLyrics"] if found else "No Lyrics Found."
-            text = f"**📝 {track['title']}** — {track['artist']['name']}\n\n{body}"[:3900]
+            text = f"**֍ {track['title']}** — {track['artist']['name']}\n\n{body}"[:3900]
             rows = [[_btn(owner, "‹ Song", "song", token, value)], _close(owner)]
         elif action == "song":
             text, rows = view_track(owner, token, await _track(value))
@@ -411,10 +411,10 @@ async def music_callback(event):
             text, rows = view_list(owner, _new_state(chat, kind, title, items))
         await event.edit(text, buttons=rows)
     except MusicError as error:
-        await app.send_message(chat, f"**֍ ⚠️ Error:** {error}")
+        await app.send_message(chat, f"**֍ Error:** {error}")
     except Exception as error:
         client.LOGS.exception("Music action failed")
-        await app.send_message(chat, f"**֍ ⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}**")
+        await app.send_message(chat, f"**֍ Music Error: {type(error).__name__}: {str(error)[:200]}**")
 
 
 @client.Inline(pattern=r"^MU:(list|art):([0-9a-f]+)$")
@@ -441,7 +441,7 @@ async def _open(event, kind, title, items, mode="list"):
         await event.delete()
     except Exception:
         client.LOGS.warning("Music inline panel failed", exc_info=True)
-        lines = [f"**{title}**", ""]
+        lines = [f"**֍ {title}**", ""]
         lines += [f"• [{i.get('title') or i.get('name')}]({i.get('link', '')})" for i in items[:10]]
         lines.append(f"\nDownload With `{client.CMD}MDown <name or link>`")
         await event.edit("\n".join(lines), link_preview=False)
@@ -453,10 +453,10 @@ async def _run(event, work):
     try:
         await work()
     except MusicError as error:
-        await event.edit(f"**֍ ⚠️ Error:** {error}")
+        await event.edit(f"**֍ Error:** {error}")
     except Exception as error:
         client.LOGS.exception("Music command failed")
-        await event.edit(f"**֍ ⚠️ Music Error: {type(error).__name__}: {str(error)[:200]}**")
+        await event.edit(f"**֍ Music Error: {type(error).__name__}: {str(error)[:200]}**")
 
 
 async def _query_from(event):
@@ -521,7 +521,7 @@ async def music_lyrics(event):
         found = await _lyrics(track["artist"]["name"], track["title"], track.get("duration"))
         if not found:
             raise MusicError("No Lyrics Found For This Song.")
-        text = f"**📝 {track['title']}** — {track['artist']['name']}\n\n{found['plainLyrics']}"
+        text = f"**֍ {track['title']}** — {track['artist']['name']}\n\n{found['plainLyrics']}"
         await event.edit(text[:4000])
         for start in range(4000, len(text), 4000):
             await event.client.send_message(event.chat_id, text[start:start + 4000])
@@ -532,7 +532,7 @@ async def music_lyrics(event):
 async def music_down(event):
     async def work():
         track = await _first_track(await _query_from(event))
-        await event.edit(f"⬇️ Downloading **{track['title']}** — {_artists(track)} …")
+        await event.edit(f"**֍ Downloading {track['title']}** — {_artists(track)} …")
         await _download(event.client, event.chat_id, track, event.reply_to_message_id)
         await event.delete()
     await _run(event, work)
@@ -551,7 +551,7 @@ async def _show_saved(event, key, title):
     items = _saved(event.client, key)
     if not items:
         return await event.edit(f"**֍ {title}: Nothing Yet.**")
-    lines = [f"**{title}**", ""]
+    lines = [f"**֍ {title}**", ""]
     lines += [f"{n}. {e['name']}\n   `{client.CMD}MDown https://www.deezer.com/track/{e['id']}`" for n, e in enumerate(items[:20], 1)]
     await event.edit("\n".join(lines)[:4000], link_preview=False)
 
@@ -569,4 +569,4 @@ async def music_history(event):
 @client.Command(command=r"MQuality\s+(128|192|320)")
 async def music_quality(event):
     event.client.DB.set_key("MUSIC_QUALITY", int(event.pattern_match.group(1)))
-    await event.edit(f"Download Quality Is Now **{event.pattern_match.group(1)} kbps**.")
+    await event.edit(f"**֍ Download Quality Is Now {event.pattern_match.group(1)} kbps.**")

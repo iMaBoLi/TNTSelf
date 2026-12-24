@@ -22,7 +22,7 @@ async def fake_contact(event):
                 phone = "+" + str(int(prefix) + index)
                 name = "TNT Contact " + str(index + 1)
                 output.write("BEGIN:VCARD\nVERSION:3.0\nFN:" + _escape(name) + "\nTEL;TYPE=CELL:" + phone + "\nEND:VCARD\n")
-        await event.client.send_file(event.chat_id, path, caption=(f"**֍ ✅ Created {count} Contacts.**"), force_document=True)
+        await event.client.send_file(event.chat_id, path, caption=(f"**֍ Created {count} Contacts.**"), force_document=True)
         await event.delete()
     finally:
         if os.path.isfile(path): os.remove(path)

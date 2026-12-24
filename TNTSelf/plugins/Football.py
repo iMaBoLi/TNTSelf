@@ -269,7 +269,7 @@ def _name(code):
 
 
 def render_table(code, groups):
-    out = [f"📊 **{_name(code)}**", ""]
+    out = [f"**֍ {_name(code)}**", ""]
     if not groups or not any(rows for _, rows in groups):
         return "\n".join(out + ["No Table Is Available For This Competition."])
     for gname, rows in groups[:6]:
@@ -297,7 +297,7 @@ def render_leaders(code, rows, kind):
 def render_summary(info):
     h, a = info["teams"].get("home") or {}, info["teams"].get("away") or {}
     hn, an = (h.get("team") or {}).get("displayName", "?"), (a.get("team") or {}).get("displayName", "?")
-    out = [f"⚽ **{hn}** {h.get('score', '')} - {a.get('score', '')} **{an}**",
+    out = [f"**֍ {hn}** {h.get('score', '')} - {a.get('score', '')} **{an}**",
            f"📌 {info['status'].get('detail', '')}"]
     if info["venue"]:
         out.append(f"🏟 {info['venue']}")
@@ -334,7 +334,7 @@ def _close(owner, back=None):
 
 
 def _home_text():
-    return ("⚽ **TNT SELF · FOOTBALL CENTER**\n\n🔴 Live · 📊 Tables · 📅 Fixtures · 🥅 Scorers · 📰 News\n✨ Pick A Competition.")
+    return ("**֍ TNT SELF · FOOTBALL CENTER**\n\n🔴 Live · 📊 Tables · 📅 Fixtures · 🥅 Scorers · 📰 News\n✨ Pick A Competition.")
 
 
 def _home_buttons(owner):
@@ -408,15 +408,15 @@ async def getfootballleague(event):
 
 @client.Command(command="SLive")
 async def football_live_cmd(event):
-    await event.edit("**֍ ⏳ Loading Live Matches...**")
+    await event.edit("**֍ Loading Live Matches...**")
     try:
         matches = [m for m in await asyncio.to_thread(fetch_live_global) if m["state"] == "in"]
         if not matches:
-            return await event.edit("**֍ 🔴 No Live Matches Right Now.**")
-        text = ("🔴 **Live Matches**") + f" ({len(matches)})\n\n" + "\n\n".join(_line(m) for m in matches[:25])
+            return await event.edit("**֍ No Live Matches Right Now.**")
+        text = ("**֍ Live Matches**") + f" ({len(matches)})\n\n" + "\n\n".join(_line(m) for m in matches[:25])
         await event.edit(text[:3900])
     except Exception as exc:
-        await event.edit(("**֍ ❌ Error:** ") + str(exc)[:200])
+        await event.edit(("**֍ Error:** ") + str(exc)[:200])
 
 
 @client.Inline(pattern=r"Football(?:\s+([A-Z0-9]+))?")
@@ -424,7 +424,7 @@ async def football_inline(event):
     owner = int(getattr(event, "sender_id", 0) or getattr(getattr(event, "query", None), "user_id", 0) or 0)
     code = event.pattern_match.group(1)
     if code in LEAGUES:
-        text = f"🏆 **{_name(code)}**\n\n" + ("Choose A Section.")
+        text = f"**֍ {_name(code)}**\n\n" + ("Choose A Section.")
         buttons = _league_buttons(owner, code)
     else:
         text, buttons = _home_text(), _home_buttons(owner)
@@ -438,7 +438,7 @@ async def football_league(event):
         return
     if code not in LEAGUES:
         return await event.answer("League Not Found.", alert=True)
-    await event.edit(f"🏆 **{_name(code)}**\n\n" + ("Choose A Section."),
+    await event.edit(f"**֍ {_name(code)}**\n\n" + ("Choose A Section."),
                      buttons=_league_buttons(owner, code))
 
 
@@ -453,11 +453,11 @@ async def _show(event, owner, code, section, page):
     elif section == "teams":
         teams = await asyncio.to_thread(fetch_teams, code)
         chunk, page, total = _page(teams, page, 20)
-        text = f"🛡 **{_name(code)}**\n\n" + "\n".join(f"• {t}" for t in chunk) if chunk else ("No Teams Found.")
+        text = f"**֍ {_name(code)}**\n\n" + "\n".join(f"• {t}" for t in chunk) if chunk else ("No Teams Found.")
         buttons.append(_nav(owner, action, page, total))
     elif section == "news":
         news = await asyncio.to_thread(fetch_news, code)
-        text = f"📰 **{_name(code)}**\n\n" + "\n\n".join(f"• [{n['title']}]({n['url']})" if n["url"] else f"• {n['title']}" for n in news[:10]) if news else ("No News Found.")
+        text = f"**֍ {_name(code)}**\n\n" + "\n\n".join(f"• [{n['title']}]({n['url']})" if n["url"] else f"• {n['title']}" for n in news[:10]) if news else ("No News Found.")
     else:
         now = datetime.now(timezone.utc)
         rng = {"today": (now, None), "next": (now, now + timedelta(days=7)), "last": (now - timedelta(days=7), now), "live": (now, None)}[section]
@@ -491,7 +491,7 @@ async def football_section(event):
         await _show(event, owner, code, section, page)
     except Exception as exc:
         client.LOGS.warning("Football section failed: %s", exc)
-        await event.edit(("**֍ ❌ Could Not Load Data; Try Again Shortly.**\n") + str(exc)[:200],
+        await event.edit(("**֍ Could Not Load Data; Try Again Shortly.**\n") + str(exc)[:200],
                          buttons=[_close(owner, f"L:{code}")])
 
 
@@ -506,8 +506,8 @@ async def football_global(event):
         if mode == "LIVE":
             matches = [m for m in matches if m["state"] == "in"]
         chunk, page, total = _page(matches, page, 6)
-        head = ("🔴 **Live Matches**" if mode == "LIVE" else
-                "📅 **All Matches Today**") + f" · {page}/{total}\n\n"
+        head = ("**֍ Live Matches**" if mode == "LIVE" else
+                "**֍ All Matches Today**") + f" · {page}/{total}\n\n"
         body = "\n\n".join(f"{i}. " + _line(m) for i, m in enumerate(chunk, 1))
         empty = "No Live Matches Right Now."
         buttons = _match_buttons(owner, chunk, mode, "", page)
@@ -515,7 +515,7 @@ async def football_global(event):
         buttons.append(_close(owner, "BACK"))
         await event.edit((head + (body or empty))[:3900], buttons=buttons)
     except Exception as exc:
-        await event.edit(("**֍ ❌ Error:** ") + str(exc)[:200], buttons=[_close(owner, "BACK")])
+        await event.edit(("**֍ Error:** ") + str(exc)[:200], buttons=[_close(owner, "BACK")])
 
 
 @client.Callback(data=r"^FT:(\d+):M:([A-Z0-9]+):(\d+):([A-Za-z0-9~]+):(\d+)$")
@@ -529,7 +529,7 @@ async def football_match(event):
         info = await asyncio.to_thread(fetch_summary, _slug(code), eid)
         await event.edit(render_summary(info), buttons=[[_b(owner, "🔄", event.data.decode().split(":", 2)[2])], _close(owner, back)])
     except Exception as exc:
-        await event.edit(("**֍ ❌ Match Details Unavailable:** ") + str(exc)[:200], buttons=[_close(owner, back)])
+        await event.edit(("**֍ Match Details Unavailable:** ") + str(exc)[:200], buttons=[_close(owner, back)])
 
 
 @client.Callback(data=r"^FT:(\d+):BACK$")
@@ -547,4 +547,4 @@ async def football_noop(event):
 @client.Callback(data=r"^FT:(\d+):CLOSE$")
 async def football_close(event):
     if await _guard(event, int(event.data_match.group(1))):
-        await event.edit("**֍ ✦ Football Center Closed.**")
+        await event.edit("**֍ Football Center Closed.**")

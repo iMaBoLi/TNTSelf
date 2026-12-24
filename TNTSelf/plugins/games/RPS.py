@@ -18,15 +18,15 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Rock Paper Scissors Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Rock Paper Scissors Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
-    "startgame": "**🎮 Rock Paper Scissors Is Started!**\n\n**{STR} Players:** {} ✖ {}\n\n**{STR} Both Players Choose Now:**\n{}",
+    "startgame": "**֍ Rock Paper Scissors Is Started!**\n\n**{STR} Players:** {} ✖ {}\n\n**{STR} Both Players Choose Now:**\n{}",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "picked": "✅ You Picked {}",
     "already": "🚫 You Already Picked!",
-    "win": "**{STR} Rock Paper Scissors Is Ended!**\n\n{} : {}\n{} : {}\n\n**🎉 Winner:** {}",
-    "draw": "**{STR} Rock Paper Scissors Is Ended!**\n\n{} : {}\n{} : {}\n\n**⚖️ Its A Draw!**",
+    "win": "**{STR} Rock Paper Scissors Is Ended!**\n\n{} : {}\n{} : {}\n\n**֍ Winner:** {}",
+    "draw": "**{STR} Rock Paper Scissors Is Ended!**\n\n{} : {}\n{} : {}\n\n**֍ Its A Draw!**",
 }
 
 KEY = "RPS_GAMES"
@@ -68,7 +68,7 @@ def need(game):
 
 
 def status(game):
-    rows = [f"**Round {game['round']}** · Best Of `{game['settings']['rounds']}`"]
+    rows = [f"**֍ Round {game['round']}** · Best Of `{game['settings']['rounds']}`"]
     for pid in (game["player1"], game["player2"]):
         rows.append(f"{mention(pid)} : " + ("✅" if str(pid) in game["picks"] else "⏳") + f"   🏆 `{game['wins'][str(pid)]}`")
     return "\n".join(rows)
@@ -138,7 +138,7 @@ async def pickrps(event):
         save_games(event, games)
         text = client.getstrings(STRINGS)["win"].format(*args, mention(leader))
         return await event.edit(text=themed(text))
-    last = "**⚖️ Draw!**" if c1 == c2 else f"**Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
+    last = "**֍ Draw!**" if c1 == c2 else f"**Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
     text = f"{mention(p1)} : {NAMES[c1]}\n{mention(p2)} : {NAMES[c2]}\n\n{last}\n\n"
     game["round"] += 1
     game["picks"] = {}

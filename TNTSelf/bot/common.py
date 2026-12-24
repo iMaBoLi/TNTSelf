@@ -140,7 +140,7 @@ def access_block_reason(user_id: int) -> str | None:
         return None
     if is_banned(user_id):
         reason = banned_users().get(str(user_id), {}).get("reason") or ""
-        return "🚫 **You Have Been Banned From This Bot.**" + (f"\n\nReason: {reason}" if reason else "")
+        return "**֍ You Have Been Banned From This Bot.**" + (f"\n\nReason: {reason}" if reason else "")
     settings = bot_settings()
     if settings["maintenance"]:
         return settings["maintenance_text"]

@@ -17,14 +17,14 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Higher Or Lower Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Higher Or Lower Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🃏 Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Card:** {}\n**{STR} Turn:** {}",
-    "result": "**🃏 Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Last Card:** {}\n**{STR} Guess:** {} {}  |  **New Card:** {}\n**{STR} Turn:** {}",
-    "win": "**🃏 Higher Or Lower Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
+    "board": "**֍ Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Card:** {}\n**{STR} Turn:** {}",
+    "result": "**֍ Higher Or Lower** (Target: {})\n\n{}\n\n**{STR} Last Card:** {}\n**{STR} Guess:** {} {}  |  **New Card:** {}\n**{STR} Turn:** {}",
+    "win": "**֍ Higher Or Lower Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("HIGHER_GAMES", 3600)

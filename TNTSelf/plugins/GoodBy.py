@@ -5,17 +5,17 @@ __INFO__={"Help":"Configure Per-chat Goodbye Templates With Dynamic Placeholders
 client.HELP.update({__NAME__:__INFO__})
 @client.Command(command=r"Goodby\s+(On|Off)")
 async def mode(e):
- v=e.pattern_match.group(1).upper();e.client.DB.set_key("GOODBY_MODE",v);await e.edit("👋 Auto Goodbye: **"+("Enabled" if v=="ON" else "Disabled")+"**")
+ v=e.pattern_match.group(1).upper();e.client.DB.set_key("GOODBY_MODE",v);await e.edit("**֍ Auto Goodbye: "+("Enabled" if v=="ON" else "Disabled")+"**")
 @client.Command(command="SetGoodby")
 async def setmsg(e):
  if not e.is_group:return await e.edit(client.STRINGS["only"]["Group"])
  if not e.reply_message:return await e.edit("**֍ Reply To The Message Or Media You Want To Use.**")
- saved=await e.reply_message.save();d=e.client.DB.get_key("GOODBY_CHATS") or {};d[str(e.chat_id)]=saved;e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("**֍ ✅ Goodbye Template Saved.**")
+ saved=await e.reply_message.save();d=e.client.DB.get_key("GOODBY_CHATS") or {};d[str(e.chat_id)]=saved;e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("**֍ Goodbye Template Saved.**")
 @client.Command(command="DelGoodby")
 async def delete(e):
  d=e.client.DB.get_key("GOODBY_CHATS") or {};old=d.pop(str(e.chat_id),d.pop(e.chat_id,None))
  if old is None:return await e.edit("**֍ No Template Is Saved.**")
- e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("**֍ 🗑 Template Deleted.**")
+ e.client.DB.set_key("GOODBY_CHATS",d);await e.edit("**֍ Template Deleted.**")
 @client.Command(command="GetGoodby")
 async def preview(e):
  d=e.client.DB.get_key("GOODBY_CHATS") or {};x=d.get(str(e.chat_id),d.get(e.chat_id))
@@ -28,10 +28,10 @@ async def preview(e):
 @client.Command(command="GoodByList")
 async def listing(e):
  d=e.client.DB.get_key("GOODBY_CHATS") or {}
- await e.edit("👋 **CHATS WITH A TEMPLATE**\n\n"+("\n".join(f"{i}. `{k}`" for i,k in enumerate(d,1)) if d else "The List Is Empty."))
+ await e.edit("**֍ CHATS WITH A TEMPLATE**\n\n"+("\n".join(f"{i}. `{k}`" for i,k in enumerate(d,1)) if d else "The List Is Empty."))
 @client.Command(command="CleanGoodbyList")
 async def clean(e):
- e.client.DB.del_key("GOODBY_CHATS");await e.edit("**֍ 🧹 All Templates Deleted.**")
+ e.client.DB.del_key("GOODBY_CHATS");await e.edit("**֍ All Templates Deleted.**")
 @client.ChatAction()
 async def auto(e):
  try:

@@ -61,10 +61,10 @@ class Lobby:
 
     def text(self, game):
         guest = mention(game["player2"]) if game["player2"] else "⏳ Waiting..."
-        lines = [f"**🎮 New {self.title} Game {self.emoji}**", "",
-                 f"👑 **Host:** {mention(game['player1'])}", f"👤 **Guest:** {guest}", ""]
+        lines = [f"**֍ New {self.title} Game {self.emoji}**", "",
+                 f"**֍ Host:** {mention(game['player1'])}", f"**֍ Guest:** {guest}", ""]
         if self.spec:
-            lines.append("⚙️ **Settings** (Only The Host Can Change Them):")
+            lines.append("**֍ Settings** (Only The Host Can Change Them):")
             for key, label, _ in self.spec:
                 lines.append(f"▪️ {label}: `{game['settings'][key]}`")
             lines.append("")
@@ -106,7 +106,7 @@ class Lobby:
     async def _join(self, event):
         games, game_id, game = self._get(event)
         if not game:
-            return await event.edit("**The Game Is Already Ended Or Not Found!**")
+            return await event.edit("**֍ The Game Is Already Ended Or Not Found!**")
         if game["player2"] is not None or game.get("started"):
             return await event.answer("🚫 The Game Is Full!", alert=True)
         if event.sender_id == game["player1"]:
@@ -118,7 +118,7 @@ class Lobby:
     async def _option(self, event):
         games, game_id, game = self._get(event)
         if not game:
-            return await event.edit("**The Game Is Already Ended Or Not Found!**")
+            return await event.edit("**֍ The Game Is Already Ended Or Not Found!**")
         if event.sender_id != game["player1"]:
             return await event.answer("🚫 Only The Host Can Change Settings!", alert=True)
         if game.get("started"):
@@ -132,7 +132,7 @@ class Lobby:
     async def _go(self, event):
         games, game_id, game = self._get(event)
         if not game:
-            return await event.edit("**The Game Is Already Ended Or Not Found!**")
+            return await event.edit("**֍ The Game Is Already Ended Or Not Found!**")
         if event.sender_id != game["player1"]:
             return await event.answer("🚫 Only The Host Can Start The Game!", alert=True)
         if not game["player2"] or game.get("started"):
@@ -143,9 +143,9 @@ class Lobby:
     async def _cancel(self, event):
         games, game_id, game = self._get(event)
         if not game:
-            return await event.edit("**The Game Is Already Ended Or Not Found!**")
+            return await event.edit("**֍ The Game Is Already Ended Or Not Found!**")
         if event.sender_id != game["player1"]:
             return await event.answer("🚫 Only The Host Can Cancel The Game!", alert=True)
         games.pop(game_id, None)
         self.save(games)
-        await event.edit("**❌ The Game Was Cancelled By The Host.**")
+        await event.edit("**֍ The Game Was Cancelled By The Host.**")

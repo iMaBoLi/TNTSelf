@@ -58,27 +58,27 @@ def _parse(arg):
 async def _run(event, arg, back=False, send=False):
     parsed = _parse(arg or "en")
     if not parsed:
-        return await event.edit("⚠️ **Unsupported Language.** Use A Code Or Name (See `TRLangs`).")
+        return await event.edit("**֍ Unsupported Language.** Use A Code Or Name (See `TRLangs`).")
     source, targets, rest = parsed
     text = await _source_text(event, rest)
     if not text:
-        return await event.edit("⚠️ **Reply To A Text Message Or Type The Text After The Language.**")
+        return await event.edit("**֍ Reply To A Text Message Or Type The Text After The Language.**")
     if len(text) > MAX_LEN:
-        return await event.edit("⚠️ **Text Is Too Long.**")
+        return await event.edit("**֍ Text Is Too Long.**")
     await event.edit(client.STRINGS["wait"])
     lines, detected = [], None
     try:
         for code in targets:
             out, det = await client.functions.tr_translate(text, code, source)
             detected = detected or det
-            row = f"🌐 **{_name(code)}** (`{code}`)\n{out}"
+            row = f"**֍ {_name(code)}** (`{code}`)\n{out}"
             if back and det and det != "auto":
                 again, _ = await client.functions.tr_translate(out, det, code)
-                row += f"\n\n🔁 **Back → {_name(det)}**\n{again}"
+                row += f"\n\n**֍ Back → {_name(det)}**\n{again}"
             lines.append(row)
     except Exception as exc:
-        return await event.edit("❌ **Translation Failed:** `" + str(exc)[:180] + "`")
-    head = f"🔎 **{_name(detected)}**" + (" → " + ", ".join(f"`{c}`" for c in targets)) + "\n\n" if len(targets) > 1 or back else ""
+        return await event.edit("**֍ Translation Failed:** `" + str(exc)[:180] + "`")
+    head = f"**֍ {_name(detected)}**" + (" → " + ", ".join(f"`{c}`" for c in targets)) + "\n\n" if len(targets) > 1 or back else ""
     result = (head + "\n\n".join(lines))[:4000]
     if send and event.reply_message:
         await event.client.send_message(event.chat_id, result, reply_to=event.reply_message.id)
@@ -105,13 +105,13 @@ async def translate_send(event):
 async def translate_detect(event):
     text = await _source_text(event, event.pattern_match.group(1))
     if not text:
-        return await event.edit("⚠️ **Reply To A Text Message Or Type A Text.**")
+        return await event.edit("**֍ Reply To A Text Message Or Type A Text.**")
     await event.edit(client.STRINGS["wait"])
     try:
         code = await client.functions.tr_detect(text)
     except Exception as exc:
-        return await event.edit("❌ **Detection Failed:** `" + str(exc)[:180] + "`")
-    await event.edit(f"🔎 **Detected Language:** {_name(code)} (`{code}`)")
+        return await event.edit("**֍ Detection Failed:** `" + str(exc)[:180] + "`")
+    await event.edit(f"**֍ Detected Language:** {_name(code)} (`{code}`)")
 
 
 @client.Command(command=r"TRLangs(?:\s+(.+))?")
@@ -120,15 +120,15 @@ async def translate_languages(event):
     query = (event.pattern_match.group(1) or "").strip().lower()
     items = sorted((k, v) for k, v in langs.items() if not query or query in k.lower() or query in str(v).lower())
     if not items:
-        return await event.edit("⚠️ **No Language Matched.**")
+        return await event.edit("**֍ No Language Matched.**")
     if query:
-        return await event.edit("📚 **Languages:**\n\n" + "\n".join(f"`{k}` — {v.title()}" for k, v in items[:60]))
+        return await event.edit("**֍ Languages:**\n\n" + "\n".join(f"`{k}` — {v.title()}" for k, v in items[:60]))
     path = None
     try:
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as stream:
             stream.write("\n".join(f"{v.title()} -> {k}" for k, v in items))
             path = stream.name
-        await event.client.send_file(event.chat_id, path, caption="**֍ 📚 Supported Languages**")
+        await event.client.send_file(event.chat_id, path, caption="**֍ Supported Languages**")
         await event.delete()
     finally:
         if path and os.path.isfile(path):

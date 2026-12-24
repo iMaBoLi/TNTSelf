@@ -4,9 +4,9 @@ from .Menus import setting_menu
 
 
 STRINGS = {
-    "settings_title": "⚙️ **TNT Self Settings**\n\nHello, {name}",
-    "setregion": "🌐 **Default Time Zone**\n\nCurrent Time Zone: `{region}`",
-    "setdregion": "✅ **Time Zone Updated**\n\n🌐 **Region:** `{region}`\n🕒 **Time Zone:** `{timezone}`",
+    "settings_title": "**֍ TNT Self Settings**\n\nHello, {name}",
+    "setregion": "**֍ Default Time Zone**\n\nCurrent Time Zone: `{region}`",
+    "setdregion": "**֍ Time Zone Updated**\n\n**֍ Region:** `{region}`\n**֍ Time Zone:** `{timezone}`",
     "denied": "These Settings Belong To Another User.",
 }
 

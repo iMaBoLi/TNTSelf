@@ -19,14 +19,14 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Reaction Race Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Reaction Race Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
-    "wait": "**⚡ Reaction Race Is Started!**\n\n{} ✖ {}\n\n**{STR} Wait For The Green Button . . .**",
-    "go": "**⚡ GO!**\n\n{} ✖ {}\n\n**{STR} Press The Green Button Now!**",
+    "wait": "**֍ Reaction Race Is Started!**\n\n{} ✖ {}\n\n**{STR} Wait For The Green Button . . .**",
+    "go": "**֍ GO!**\n\n{} ✖ {}\n\n**{STR} Press The Green Button Now!**",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
-    "toosoon": "**⚡ Reaction Race Is Ended!**\n\n{} Pressed Too Soon!\n\n**🎉 Winner:** {}",
-    "win": "**⚡ Reaction Race Is Ended!**\n\n**🎉 Winner:** {}\n**{STR} Time:** `{}` ms",
+    "toosoon": "**֍ Reaction Race Is Ended!**\n\n{} Pressed Too Soon!\n\n**֍ Winner:** {}",
+    "win": "**֍ Reaction Race Is Ended!**\n\n**֍ Winner:** {}\n**{STR} Time:** `{}` ms",
 }
 
 KEY = "REACT_GAMES"
@@ -61,7 +61,7 @@ def names_of(game):
 
 def scoreline(game):
     p1, p2 = str(game["player1"]), str(game["player2"])
-    return (f"**Round {game['round']}** · Best Of `{game['settings']['rounds']}`\n"
+    return (f"**֍ Round {game['round']}** · Best Of `{game['settings']['rounds']}`\n"
             f"{mention(p1)} : `{game['wins'][p1]}`   |   {mention(p2)} : `{game['wins'][p2]}`")
 
 
@@ -136,16 +136,16 @@ async def pressreact(event):
         return await event.answer("🚫", alert=False)
     winner = other if state == "wait" else pid
     if state == "wait":
-        note = f"**⚡ {mention(pid)} Pressed Too Soon!**"
+        note = f"**֍ {mention(pid)} Pressed Too Soon!**"
     else:
         ms = int((time.time() - game["gotime"]) * 1000)
-        note = f"**⚡ {mention(pid)} Was First!** `{ms}` ms"
+        note = f"**֍ {mention(pid)} Was First!** `{ms}` ms"
     game["wins"][winner] += 1
     need = int(game["settings"]["rounds"]) // 2 + 1
     if game["wins"][winner] >= need:
         games.pop(game_id, None)
         save_games(event, games)
-        text = f"{note}\n\n**⚡ Reaction Race Is Ended!**\n\n{scoreline(game)}\n\n**🎉 Winner:** {mention(winner)}"
+        text = f"{note}\n\n**֍ Reaction Race Is Ended!**\n\n{scoreline(game)}\n\n**֍ Winner:** {mention(winner)}"
         return await event.edit(text=text)
     game["round"] += 1
     game["state"] = "between"

@@ -120,7 +120,7 @@ def find(app, number):
 async def addbirthday(event):
     parsed = parse_date(event.pattern_match.group(1))
     if not parsed:
-        return await event.edit("**❌ The Date Is Not Valid!** Example: `.AddBirthday 1380/05/12 Ali`")
+        return await event.edit("**֍ The Date Is Not Valid!** Example: `.AddBirthday 1380/05/12 Ali`")
     name, userid = clean(event.pattern_match.group(2)), 0
     if event.is_reply:
         sender = event.reply_message.sender
@@ -130,57 +130,57 @@ async def addbirthday(event):
         userid = event.chat_id
         name = clean(getattr(event.chat, "first_name", None))
     if not name:
-        return await event.edit("**❌ Write A Name Or Reply To A User!**")
+        return await event.edit("**֍ Write A Name Or Reply To A User!**")
     rows = items(event.client)
     item = {"id": max((r["id"] for r in rows), default=0) + 1, "name": name, "user": userid,
             "y": parsed[0], "m": parsed[1], "d": parsed[2], "auto": False, "chat": 0}
     rows.append(item)
     event.client.DB.set_key(KEY, rows)
-    await event.edit("**✅ Saved:**\n" + line(item))
+    await event.edit("**֍ Saved:**\n" + line(item))
 
 
 @client.Command(command=r"DelBirthday\s+(\d+)")
 async def delbirthday(event):
     rows, item = find(event.client, event.pattern_match.group(1))
     if not item:
-        return await event.edit("**❌ Not Found!**")
+        return await event.edit("**֍ Not Found!**")
     rows.remove(item)
     event.client.DB.set_key(KEY, rows)
-    await event.edit(f"**🗑 Deleted:** {item['name']}")
+    await event.edit(f"**֍ Deleted:** {item['name']}")
 
 
 @client.Command(command=r"Birthdays(?:\s+(\d+))?")
 async def birthdays(event):
     rows = sorted(items(event.client), key=lambda r: upcoming(r)[0])
     if not rows:
-        return await event.edit("**📭 No Birthday Is Saved!**")
+        return await event.edit("**֍ No Birthday Is Saved!**")
     count = min(int(event.pattern_match.group(1) or 20), 50)
-    await event.edit("\n".join(["🎂 **Upcoming Birthdays:**", ""] + [line(r) for r in rows[:count]])[:4000])
+    await event.edit("\n".join(["**֍ Upcoming Birthdays:**", ""] + [line(r) for r in rows[:count]])[:4000])
 
 
 @client.Command(command=r"BirthdayToday")
 async def birthdaytoday(event):
     rows = [line(r) for r in items(event.client) if upcoming(r)[0] == 0]
-    await event.edit("\n".join(["🎉 **Today:**", ""] + rows) if rows else "**📭 No Birthday Today.**")
+    await event.edit("\n".join(["**֍ Today:**", ""] + rows) if rows else "**֍ No Birthday Today.**")
 
 
 @client.Command(command=r"BirthdayMonth\s+(\d+)")
 async def birthdaymonth(event):
     month = int(event.pattern_match.group(1))
     if not 1 <= month <= 12:
-        return await event.edit("**❌ Month Must Be 1 To 12!**")
+        return await event.edit("**֍ Month Must Be 1 To 12!**")
     rows = sorted((r for r in items(event.client) if r["m"] == month), key=lambda r: r["d"])
-    text = "\n".join([f"🗓 **{MONTHS[month - 1]}:**", ""] + [line(r) for r in rows])
-    await event.edit(text[:4000] if rows else f"**📭 No Birthday In {MONTHS[month - 1]}.**")
+    text = "\n".join([f"**֍ {MONTHS[month - 1]}:**", ""] + [line(r) for r in rows])
+    await event.edit(text[:4000] if rows else f"**֍ No Birthday In {MONTHS[month - 1]}.**")
 
 
 @client.Command(command=r"BirthdayInfo\s+(\d+)")
 async def birthdayinfo(event):
     _, item = find(event.client, event.pattern_match.group(1))
     if not item:
-        return await event.edit("**❌ Not Found!**")
+        return await event.edit("**֍ Not Found!**")
     days, year = upcoming(item)
-    lines = [f"🎂 **{item['name']}**", "", f"📅 {item['d']} {MONTHS[item['m'] - 1]} {item['y'] or ''}",
+    lines = [f"**֍ {item['name']}**", "", f"📅 {item['d']} {MONTHS[item['m'] - 1]} {item['y'] or ''}",
              f"♈ Sign: {SIGNS[item['m'] - 1]}", f"⏳ Next Birthday In: {days} Days",
              f"📆 Next Birthday: {WEEKDAYS[occurrence(item, year).weekday()]}"]
     if item["y"]:
@@ -196,16 +196,16 @@ async def birthdaytoggle(event):
     kind, number, state = event.pattern_match.group(1).lower(), event.pattern_match.group(2), event.pattern_match.group(3)
     rows, item = find(event.client, number)
     if not item:
-        return await event.edit("**❌ Not Found!**")
+        return await event.edit("**֍ Not Found!**")
     enabled = state.lower() == "on"
     if kind == "auto":
         if enabled and not item["user"]:
-            return await event.edit("**❌ This Item Has No User! Add It By Reply.**")
+            return await event.edit("**֍ This Item Has No User! Add It By Reply.**")
         item["auto"] = enabled
     else:
         item["chat"] = event.chat_id if enabled else 0
     event.client.DB.set_key(KEY, rows)
-    await event.edit("**✅ Updated:**\n" + line(item))
+    await event.edit("**֍ Updated:**\n" + line(item))
 
 
 @client.Command(command=r"BirthdayMsg\s+([\s\S]+)")
@@ -213,32 +213,32 @@ async def birthdaymsg(event):
     text = event.pattern_match.group(1).strip()
     if text.lower() == "off":
         event.client.DB.del_key("BIRTHDAY_MSG")
-        return await event.edit("**✅ Default Greetings Are Used Again.**")
+        return await event.edit("**֍ Default Greetings Are Used Again.**")
     event.client.DB.set_key("BIRTHDAY_MSG", text[:1000])
-    await event.edit("**✅ Greeting Saved.**")
+    await event.edit("**֍ Greeting Saved.**")
 
 
 @client.Command(command=r"BirthdayTime\s+(\d{1,2}):(\d{2})")
 async def birthdaytime(event):
     hour, minute = int(event.pattern_match.group(1)), int(event.pattern_match.group(2))
     if hour > 23 or minute > 59:
-        return await event.edit("**❌ The Time Is Not Valid!**")
+        return await event.edit("**֍ The Time Is Not Valid!**")
     event.client.DB.set_key("BIRTHDAY_TIME", f"{hour:02d}:{minute:02d}")
-    await event.edit(f"**⏰ Birthday Time:** `{hour:02d}:{minute:02d}` (Tehran)")
+    await event.edit(f"**֍ Birthday Time:** `{hour:02d}:{minute:02d}` (Tehran)")
 
 
 @client.Command(command=r"BirthdayRemind\s+(\d+)")
 async def birthdayremind(event):
     days = min(int(event.pattern_match.group(1)), 60)
     event.client.DB.set_key("BIRTHDAY_BEFORE", days)
-    await event.edit(f"**🔔 You Will Be Reminded** `{days}` **Days Before And On The Day.**")
+    await event.edit(f"**֍ You Will Be Reminded** `{days}` **Days Before And On The Day.**")
 
 
 @client.Command(command=r"BirthdayTest\s+(\d+)")
 async def birthdaytest(event):
     _, item = find(event.client, event.pattern_match.group(1))
     if not item:
-        return await event.edit("**❌ Not Found!**")
+        return await event.edit("**֍ Not Found!**")
     await event.edit(greeting(event.client, item))
 
 
@@ -263,7 +263,7 @@ async def birthday_tick():
                 try:
                     days = upcoming(item)[0]
                     note = "Today" if days == 0 else f"In {days} Days"
-                    await app.send_message("me", f"**֍ 🔔 Birthday Reminder ({note}):\n{line(item)}**")
+                    await app.send_message("me", f"**֍ Birthday Reminder ({note}):\n{line(item)}**")
                     if days == 0 and item.get("auto") and item["user"]:
                         await app.send_message(item["user"], greeting(app, item))
                     if days == 0 and item.get("chat") and not (item.get("auto") and item["chat"] == item["user"]):

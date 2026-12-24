@@ -14,7 +14,7 @@ async def getprofiles(event):
         user=await event.client.get_entity(event.userid)
         photos=[p async for p in event.client.get_chat_photos(user.id,limit=60)]
         if not photos: return await event.edit(f"**֍ No Profile Media Found For {client.functions.mention(user)}.**")
-        caption=f"🖼 **PROFILE MEDIA · {client.functions.mention(user)}**"
+        caption=f"**֍ PROFILE MEDIA · {client.functions.mention(user)}**"
         for photo in photos:
             path=await event.client.download_media(photo.file_id,file=event.client.PATH)
             if path: paths.append(path)

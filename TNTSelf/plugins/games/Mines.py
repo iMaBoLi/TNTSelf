@@ -18,14 +18,14 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Mines Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Mines Duel Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**💣 Mines Duel**\n\n{} ✖ {}\n\n**Safe Cells Left:** `{}`\n**{STR} Turn:** {}",
-    "lose": "**💣 Mines Duel Is Ended!**\n\n{} Opened A Mine!\n\n**🎉 Winner:** {}",
-    "clear": "**💣 Mines Duel Is Ended!**\n\nAll Safe Cells Are Open!\n\n**🤝 It's A Draw!**",
+    "board": "**֍ Mines Duel**\n\n{} ✖ {}\n\n**Safe Cells Left:** `{}`\n**{STR} Turn:** {}",
+    "lose": "**֍ Mines Duel Is Ended!**\n\n{} Opened A Mine!\n\n**֍ Winner:** {}",
+    "clear": "**֍ Mines Duel Is Ended!**\n\nAll Safe Cells Are Open!\n\n**֍ It's A Draw!**",
 }
 
 STORE = Store("MINES_GAMES")

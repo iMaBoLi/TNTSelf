@@ -485,7 +485,7 @@ def view_home(db, owner):
     score = _health(findings)
     recent = _recent(db)
     lines = [
-        "**👥 PEOPLE CONSOLE**",
+        "**֍ PEOPLE CONSOLE**",
         "Lists, Notes, Tags And History For The People You Manage.",
         "",
         f"White **{counts['white']}** · Black **{counts['black']}** · Love **{counts['love']}**",
@@ -507,14 +507,14 @@ def view_home(db, owner):
         [Button.switch_inline("🔎 Search People", query="M2F ", same_peer=True)],
     ]
     if recent:
-        lines += ["", "**Recent People**"]
+        lines += ["", "**֍ Recent People**"]
         rows += _grid([_btn(owner, f"👤 {uid}", "u", uid) for uid in recent[:4]], 2)
     rows.append([_btn(owner, "✕ Close", "close", style="danger")])
     return "\n".join(lines)[:3900], rows
 
 
 def view_lists(db, owner):
-    lines = ["**🗂 LISTS**", "Open A List To Inspect People, Select Users Or Move Them In Bulk.", ""]
+    lines = ["**֍ LISTS**", "Open A List To Inspect People, Select Users Or Move Them In Bulk.", ""]
     buttons = []
     for label, (key, title) in KINDS.items():
         ids = _list_ids(db, key)
@@ -536,7 +536,7 @@ def view_list(db, owner, label, page=0):
     page = max(0, min(_int(page), pages - 1))
     chunk = ids[page * PAGE:(page + 1) * PAGE]
     selected = _sel_get(owner, label)
-    lines = [f"**🗂 {title}**", f"{len(ids)} Member(s) · {len(selected)} Selected · Page {page + 1}/{pages}", ""]
+    lines = [f"**֍ {title}**", f"{len(ids)} Member(s) · {len(selected)} Selected · Page {page + 1}/{pages}", ""]
     if not ids:
         lines.append("This List Is Empty.")
     for number, uid in enumerate(chunk, page * PAGE + 1):
@@ -580,7 +580,7 @@ def view_bulk(db, owner, label, page=0):
     key, title = KINDS[label]
     selected = _sel_get(owner, label)
     ids = sorted(selected)
-    lines = ["**🧰 BULK ACTIONS**", f"Source: **{title}**", f"Selected: **{len(ids)}**", ""]
+    lines = ["**֍ BULK ACTIONS**", f"Source: **{title}**", f"Selected: **{len(ids)}**", ""]
     if ids:
         shown = ", ".join(f"`{uid}`" for uid in ids[:20])
         lines.append("Users: " + shown + (" ..." if len(ids) > 20 else ""))
@@ -608,7 +608,7 @@ def view_person(db, owner, uid):
     note = _note(db, uid)
     logs = _logs(db, uid)
     lines = [
-        "**👤 PERSON DOSSIER**",
+        "**֍ PERSON DOSSIER**",
         "",
         f"{_who(uid)} · `{uid}`",
         "🏷 Tags: " + (", ".join("#" + tag for tag in tags) if tags else "none"),
@@ -659,7 +659,7 @@ def view_tags(db, owner, page=0):
     pages = max(1, (len(cloud) + TAG_PAGE - 1) // TAG_PAGE)
     page = max(0, min(_int(page), pages - 1))
     chunk = cloud[page * TAG_PAGE:(page + 1) * TAG_PAGE]
-    lines = ["**🏷 TAGS**", f"{len(cloud)} Tag(s) Across {len(tags_map)} People · Page {page + 1}/{pages}", ""]
+    lines = ["**֍ TAGS**", f"{len(cloud)} Tag(s) Across {len(tags_map)} People · Page {page + 1}/{pages}", ""]
     if not cloud:
         lines.append("No Tags Yet. Add Some With `" + client.CMD + "M2Tag @user Vip,Warn`.")
     for tag, number in chunk:
@@ -721,7 +721,7 @@ def view_audit(db, owner, page=0):
     pages = max(1, (len(findings) + PAGE - 1) // PAGE)
     page = max(0, min(_int(page), pages - 1))
     chunk = findings[page * PAGE:(page + 1) * PAGE]
-    lines = ["**🔍 PEOPLE AUDIT**", f"Health **{score}/100** · {len(findings)} Finding(s) · Page {page + 1}/{pages}", ""]
+    lines = ["**֍ PEOPLE AUDIT**", f"Health **{score}/100** · {len(findings)} Finding(s) · Page {page + 1}/{pages}", ""]
     if not findings:
         lines.append("Everything Looks Consistent: No Conflicts, Orphan Notes Or Orphan Tags.")
     for number, finding in enumerate(chunk, page * PAGE + 1):
@@ -923,7 +923,7 @@ async def manage2_find_inline(event):
             f"User {uid}", text=text, buttons=rows, description=desc[:90]))
     if not results:
         if query:
-            text = (f"**No People Match**\n\n`{query[:100]}`\n\n"
+            text = (f"**֍ No People Match**\n\n`{query[:100]}`\n\n"
                     f"Try An ID, A Tag Or Words From A Note.")
             rows = _foot(owner, [_btn(owner, "🏠 Home", "home")])
         else:
@@ -995,10 +995,10 @@ async def manage2_cmd(event):
         if not uid:
             return await event.edit("**֍ No User Target. Reply To A User Or Use `@username` / Numeric ID.**")
         if not tags_text:
-            return await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+            return await event.edit(f"**֍ Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
                                     f"Add Tags: `{client.CMD}M2Tag {uid} +Vip -warn`**")
         out = _apply_tags(db, uid, tags_text)
-        return await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+        return await event.edit(f"**֍ Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
                                 f"Saved {len(out or [])} Tag(s).**")
     if word == "find":
         if not rest:
@@ -1022,9 +1022,9 @@ async def manage2_cmd(event):
 async def _find_reply(event, db, query):
     found = _search_people(db, query, limit=15)
     if not found:
-        return await event.edit(f"**🔎 No People Match** `{query[:100]}`\n\n"
+        return await event.edit(f"**֍ No People Match** `{query[:100]}`\n\n"
                                 f"Search Checks IDs, Tags And Note Text.")
-    lines = [f"**🔎 Search: {query[:60]}**", f"{len(found)} Match(Es)", ""]
+    lines = [f"**֍ Search: {query[:60]}**", f"{len(found)} Match(Es)", ""]
     for uid, _score in found:
         tags = _tags(db, uid)
         note = _note(db, uid)
@@ -1052,7 +1052,7 @@ async def m2_audit_cmd(event):
     db = _db(event)
     findings = _audit(db)
     score = _health(findings)
-    lines = ["**🔍 PEOPLE AUDIT**", f"Health Score: **{score}/100** · {len(findings)} Finding(s)", ""]
+    lines = ["**֍ PEOPLE AUDIT**", f"Health Score: **{score}/100** · {len(findings)} Finding(s)", ""]
     if not findings:
         lines.append("No Conflicts Or Orphans Found. Every List Looks Consistent.")
     for finding in findings[:25]:
@@ -1073,9 +1073,9 @@ async def m2_tag_cmd(event):
         return await event.edit("**֍ No User Target. Reply To A User Or Use `@username` / Numeric ID.**")
     if not tags_text:
         return await event.edit(
-            f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
+            f"**֍ Tags For {_who(uid)}: {_tags_line(db, uid)}\n\n"
             f"Set: `{client.CMD}M2Tag {uid} Vip, Warn`**\n"
             f"Add/Remove: `{client.CMD}M2Tag {uid} +Vip -warn`\n"
             f"Clear: `{client.CMD}M2Tag {uid} -`")
     out = _apply_tags(db, uid, tags_text)
-    await event.edit(f"**֍ 🏷 Tags For {_who(uid)}: {_tags_line(db, uid)}\n\nSaved {len(out or [])} Tag(s).**")
+    await event.edit(f"**֍ Tags For {_who(uid)}: {_tags_line(db, uid)}\n\nSaved {len(out or [])} Tag(s).**")

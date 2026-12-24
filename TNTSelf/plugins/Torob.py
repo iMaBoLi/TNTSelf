@@ -211,12 +211,12 @@ async def torobsearch(event):
     if not query:
         return await event.edit("**֍ Enter A Product Name After The Command.**")
 
-    await event.edit("**֍ ⏳ Searching Torob...**")
+    await event.edit("**֍ Searching Torob...**")
     try:
         payload = await asyncio.to_thread(search_torob, query)
         products = _results(payload)[:8]
         if not products:
-            return await event.edit(f"**֍ 🔎 No Products Found For “{escape(query)}”.**")
+            return await event.edit(f"**֍ No Products Found For “{escape(query)}”.**")
 
         details_list = await asyncio.gather(
             *(asyncio.to_thread(_product_details, item) for item in products)
@@ -250,10 +250,10 @@ async def torobsearch(event):
         await event.edit(text, buttons=buttons or None, parse_mode="html", **extra)
 
     except requests.Timeout:
-        await event.edit("**֍ ⏱️ Torob Timed Out. Please Try Again Shortly.**")
+        await event.edit("**֍ Torob Timed Out. Please Try Again Shortly.**")
     except requests.RequestException as exc:
         client.LOGS.warning("Torob request failed: %s", exc)
-        await event.edit("**֍ ❌ Could Not Connect To Torob. Please Try Again Later.**")
+        await event.edit("**֍ Could Not Connect To Torob. Please Try Again Later.**")
     except (ValueError, TypeError, KeyError) as exc:
         client.LOGS.warning("Torob response could not be parsed: %s", exc)
-        await event.edit("**֍ ❌ Torob Returned An Invalid Response.**")
+        await event.edit("**֍ Torob Returned An Invalid Response.**")

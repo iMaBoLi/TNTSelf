@@ -108,7 +108,7 @@ async def editmodechanger(event):
 @client.Command(command="EModes")
 async def listmodes(event):
     active = event.client.DB.get_key("EDIT_MODE") or "None"
-    text = f"**🎨 Edit Modes** — Active: `{active}`\n\n"
+    text = f"**֍ Edit Modes** — Active: `{active}`\n\n"
     sample = "Hello 123"
     for mode in client.functions.EDITS:
         preview = style_text(mode, sample, None) if mode not in ("Mention", "Random") else ""
@@ -122,9 +122,9 @@ async def previewmodes(event):
     if not text and event.reply_message:
         text = (event.reply_message.raw_text or "").strip()
     if not text:
-        return await event.edit("**⚠️ Type A Text Or Reply To One.**")
+        return await event.edit("**֍ Type A Text Or Reply To One.**")
     text = text[:200]
-    lines = [f"**🎨 Preview:** `{text}`\n"]
+    lines = [f"**֍ Preview:** `{text}`\n"]
     for mode in client.functions.EDITS:
         if mode in ("Random", "Mention", "Mix", "Quote"):
             continue
@@ -148,7 +148,7 @@ async def editonce(event):
     mode = next((k for k in client.functions.EDITS if k.lower() == mode.lower()), mode)
     styled = style_text(mode, event.pattern_match.group(2), event)
     if styled is None:
-        return await event.edit("**⚠️ Unknown Mode.**")
+        return await event.edit("**֍ Unknown Mode.**")
     await event.edit(styled)
 
 

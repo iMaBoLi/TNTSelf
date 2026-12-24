@@ -105,7 +105,7 @@ async def _show_output(event, title: str, output: str, limit: int = 3500):
             f"<b>{html.escape(title)}</b>\n\n<pre>{html.escape(output)}</pre>",
             parse_mode="html",
         )
-    await _send_text_file(event, f"{title}.txt", output, f"📄 **{title}**")
+    await _send_text_file(event, f"{title}.txt", output, f"**֍ {title}**")
     try:
         await event.delete()
     except Exception:
@@ -136,14 +136,14 @@ def _server_usage() -> str:
     except (AttributeError, OSError):
         pass
     return (
-        "🖥 **SERVER OVERVIEW**\n"
+        "**֍ SERVER OVERVIEW**\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-        f"⏱ **Uptime:**  `{_uptime()}`\n"
-        f"💻 **Platform:**  `{platform.system()} {platform.release()}`\n"
-        f"🐍 **Python:**  `{platform.python_version()}`\n"
-        f"🧠 **Memory:**  `{memory_used} / {memory_total}`\n"
-        f"💾 **Disk Used:**  `{_size(disk.used)} / {_size(disk.total)}`\n"
-        f"📊 **Load Average:**  `{load}`\n"
+        f"**֍ Uptime:**  `{_uptime()}`\n"
+        f"**֍ Platform:**  `{platform.system()} {platform.release()}`\n"
+        f"**֍ Python:**  `{platform.python_version()}`\n"
+        f"**֍ Memory:**  `{memory_used} / {memory_total}`\n"
+        f"**֍ Disk Used:**  `{_size(disk.used)} / {_size(disk.total)}`\n"
+        f"**֍ Load Average:**  `{load}`\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰"
     )
 
@@ -158,12 +158,12 @@ async def logs(event):
     await _edit(event, client.STRINGS["wait"])
     log_path = Path("TNT.log")
     if not log_path.is_file():
-        return await _edit(event, "⚠️ **The Application Log File Is Not Available.**")
+        return await _edit(event, "**֍ The Application Log File Is Not Available.**")
     try:
         content = log_path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        return await _edit(event, f"❌ **Could Not Read The Log File:** `{exc}`")
-    await _send_text_file(event, "TNT.log.txt", content, "📄 **Application Logs**")
+        return await _edit(event, f"**֍ Could Not Read The Log File:** `{exc}`")
+    await _send_text_file(event, "TNT.log.txt", content, "**֍ Application Logs**")
     try:
         await event.delete()
     except Exception:
@@ -176,7 +176,7 @@ async def send_file(event):
     name = event.pattern_match.group(1).strip()
     path = Path(name).expanduser()
     if not path.is_file():
-        return await _edit(event, f"⚠️ **File Not Found:** `{name}`")
+        return await _edit(event, f"**֍ File Not Found:** `{name}`")
     try:
         upload_options = {}
         try:
@@ -186,12 +186,12 @@ async def send_file(event):
         await event.client.send_file(
             event.chat_id,
             str(path),
-            caption=f"📎 **File:** `{html.escape(str(path))}`",
+            caption=f"**֍ File:** `{html.escape(str(path))}`",
             **upload_options,
         )
         await event.delete()
     except Exception as exc:
-        await _edit(event, f"❌ **File Upload Failed:** `{html.escape(str(exc))}`", parse_mode="html")
+        await _edit(event, f"**֍ File Upload Failed:** `{html.escape(str(exc))}`", parse_mode="html")
 
 
 async def _run_python(code: str, event):
@@ -206,8 +206,8 @@ async def _run_python(code: str, event):
 async def run_code(event):
     code = (event.pattern_match.group(1) or "").strip()
     if not code:
-        return await _edit(event, "✏️ **Provide Python Code To Run.**")
-    message = await _edit(event, "⏳ **Executing Python Code...**")
+        return await _edit(event, "**֍ Provide Python Code To Run.**")
+    message = await _edit(event, "**֍ Executing Python Code...**")
     stdout, stderr = io.StringIO(), io.StringIO()
     error = ""
     try:
@@ -230,10 +230,10 @@ async def list_path(event):
     argument = (event.pattern_match.group(1) or "").strip()
     path = Path(argument or os.getcwd()).expanduser()
     if not path.exists():
-        return await _edit(event, f"⚠️ **Path Not Found:** `{argument}`")
+        return await _edit(event, f"**֍ Path Not Found:** `{argument}`")
     try:
         if path.is_dir():
-            rows = [f"📂 **Directory:** `{path}`", ""]
+            rows = [f"**֍ Directory:** `{path}`", ""]
             for item in sorted(path.iterdir(), key=lambda entry: (not entry.is_dir(), entry.name.lower())):
                 try:
                     if item.name == "__pycache__":
@@ -244,18 +244,18 @@ async def list_path(event):
                         rows.append(f"📄 `{item.name}`  ·  `{_size(item.stat().st_size)}`")
                 except OSError:
                     rows.append(f"▫️ `{item.name}`")
-            output = "\n".join(rows) if len(rows) > 2 else f"📂 **Directory Is Empty:** `{path}`"
+            output = "\n".join(rows) if len(rows) > 2 else f"**֍ Directory Is Empty:** `{path}`"
         else:
             stat = path.stat()
             output = (
-                "📄 **FILE DETAILS**\n"
+                "**֍ FILE DETAILS**\n"
                 "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-                f"📍 **Path:**  `{path}`\n"
-                f"💾 **Size:**  `{_size(stat.st_size)}`\n"
-                f"🕒 **Modified:**  `{_duration(time.time() - stat.st_mtime)} ago`"
+                f"**֍ Path:**  `{path}`\n"
+                f"**֍ Size:**  `{_size(stat.st_size)}`\n"
+                f"**֍ Modified:**  `{_duration(time.time() - stat.st_mtime)} ago`"
             )
     except PermissionError:
-        return await _edit(event, "⛔ **Permission Denied While Accessing This Path.**")
+        return await _edit(event, "**֍ Permission Denied While Accessing This Path.**")
     await _show_output(event, "Directory Listing", output, limit=3800)
 
 
@@ -296,18 +296,18 @@ def _speed_test() -> tuple[float, float, float]:
 
 @client.Command(command="STest", onlyadmins=True)
 async def speed_test(event):
-    await _edit(event, "🌐 **Measuring Server Network Performance...**")
+    await _edit(event, "**֍ Measuring Server Network Performance...**")
     try:
         ping, download, upload = await asyncio.to_thread(_speed_test)
     except Exception as exc:
-        return await _edit(event, f"❌ **Speed Test Failed:** `{html.escape(str(exc))}`", parse_mode="html")
+        return await _edit(event, f"**֍ Speed Test Failed:** `{html.escape(str(exc))}`", parse_mode="html")
     await _edit(
         event,
-        "🚀 **NETWORK PERFORMANCE**\n"
+        "**֍ NETWORK PERFORMANCE**\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰\n"
-        f"📡 **Latency:**  `{ping:.2f} ms`\n"
-        f"⬇️ **Download:**  `{download:.2f} Mbps`\n"
-        f"⬆️ **Upload:**  `{upload:.2f} Mbps`\n"
+        f"**֍ Latency:**  `{ping:.2f} ms`\n"
+        f"**֍ Download:**  `{download:.2f} Mbps`\n"
+        f"**֍ Upload:**  `{upload:.2f} Mbps`\n"
         "⊱┈──────╌ ❈ ╌──────┈⊰"
     )
 
@@ -317,11 +317,11 @@ async def read_file(event):
     name = event.pattern_match.group(1).strip()
     path = Path(name).expanduser()
     if not path.is_file():
-        return await _edit(event, f"⚠️ **File Not Found:** `{name}`")
+        return await _edit(event, f"**֍ File Not Found:** `{name}`")
     try:
         content = path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
-        return await _edit(event, f"❌ **Could Not Read File:** `{html.escape(str(exc))}`", parse_mode="html")
+        return await _edit(event, f"**֍ Could Not Read File:** `{html.escape(str(exc))}`", parse_mode="html")
     await _show_output(event, str(path), content)
 
 
@@ -329,8 +329,8 @@ async def read_file(event):
 async def shell_command(event):
     command = (event.pattern_match.group(1) or "").strip()
     if not command:
-        return await _edit(event, "✏️ **Provide A Shell Command To Execute.**")
-    message = await _edit(event, "⏳ **Running Shell Command...**")
+        return await _edit(event, "**֍ Provide A Shell Command To Execute.**")
+    message = await _edit(event, "**֍ Running Shell Command...**")
     process = None
     try:
         process = await asyncio.create_subprocess_shell(
@@ -347,6 +347,6 @@ async def shell_command(event):
         if process and process.returncode is None:
             process.kill()
             await process.wait()
-        await _edit(message, "⏱ **Command Timed Out After 120 Seconds.**")
+        await _edit(message, "**֍ Command Timed Out After 120 Seconds.**")
     except Exception as exc:
-        await _edit(message, f"❌ **Command Failed:** `{html.escape(str(exc))}`", parse_mode="html")
+        await _edit(message, f"**֍ Command Failed:** `{html.escape(str(exc))}`", parse_mode="html")

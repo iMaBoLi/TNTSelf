@@ -19,13 +19,13 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 STRINGS = {
-    "creategame": "**🎮 The New Pig Dice Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
+    "creategame": "**֍ The New Pig Dice Game Is Created!**\n\n**{STR} Click The Button Below To Join The Game:**",
     "playself": "🚫 You Cannot Play Against With Yourself!",
     "notgame": "**{STR} The Game Is Already Ended Or Not Found!**",
     "notplayer": "🚫 You Are Not Playing In This Game!",
     "notturn": "⏳ Wait For Your Turn!",
-    "board": "**🐷 Pig Dice** (Goal: {})\n\n{}\n\n**Turn Total:** `{}`\n**Last Roll:** {}\n**{STR} Turn:** {}",
-    "win": "**🐷 Pig Dice Is Ended!**\n\n{}\n\n**🎉 Winner:** {}",
+    "board": "**֍ Pig Dice** (Goal: {})\n\n{}\n\n**Turn Total:** `{}`\n**Last Roll:** {}\n**{STR} Turn:** {}",
+    "win": "**֍ Pig Dice Is Ended!**\n\n{}\n\n**֍ Winner:** {}",
 }
 
 STORE = Store("PIG_GAMES")
