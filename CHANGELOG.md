@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- 2026-12-24: New README design with its own animation for every section
+- 2026-12-24: Workflows back on Python 3.11, matching the Docker image
+
 ## 2.0.1
 
 - 2026-12-24: New README design

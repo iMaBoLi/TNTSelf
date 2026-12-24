@@ -1,102 +1,35 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=venom&color=0:00f5a0,100:00d9f5&height=240&section=header&text=TNT%20SELF&fontSize=80&fontColor=00d9f5&stroke=00f5a0&strokeWidth=1&animation=twinkling&desc=one%20dot%20command%20away&descSize=20&descAlignY=72" alt="TNT Self" width="100%">
+<img src="assets/hero.svg" alt="TNT Self" width="100%">
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2200&pause=700&color=00D9F5&center=true&vCenter=true&width=640&lines=%3E+.Secretary+On;%3E+.Summary+100;%3E+.Play+your+song;%3E+.Alert+Dollar+120000;%3E+.GMMafia" alt="Command examples">
+![version](https://img.shields.io/badge/version-2.0.2-22d3ee?style=flat-square&labelColor=0b0f1a) ![python](https://img.shields.io/badge/python-3.11-34d399?style=flat-square&labelColor=0b0f1a) ![docker](https://img.shields.io/badge/docker-ready-f472b6?style=flat-square&labelColor=0b0f1a)
 
-![version](https://img.shields.io/badge/version-2.0.1-00d9f5?style=flat-square&labelColor=0d1117)
-![python](https://img.shields.io/badge/python-3.11-00f5a0?style=flat-square&labelColor=0d1117&logo=python&logoColor=white)
-![kurigram](https://img.shields.io/badge/kurigram-MTProto-00d9f5?style=flat-square&labelColor=0d1117&logo=telegram&logoColor=white)
-![uvloop](https://img.shields.io/badge/uvloop-on-00f5a0?style=flat-square&labelColor=0d1117)
-![docker](https://img.shields.io/badge/docker-ready-00d9f5?style=flat-square&labelColor=0d1117&logo=docker&logoColor=white)
-
-**[ Start ](#boot-sequence)** &nbsp;/&nbsp; **[ Powers ](#powers)** &nbsp;/&nbsp; **[ Commands ](#command-deck)** &nbsp;/&nbsp; **[ Config ](#control-room)** &nbsp;/&nbsp; **[ فارسی ](#persian)** &nbsp;/&nbsp; **[ Changelog ](CHANGELOG.md)**
+**[Powers](#powers)** · **[Commands](#command-deck)** · **[Start](#boot-sequence)** · **[Config](#control-room)** · **[فارسی](#persian)** · **[Changelog](CHANGELOG.md)**
 
 </div>
 
-```console
-tnt@self:~$ whoami
-A Telegram userbot with a manager bot that installs and runs your sessions.
+A Telegram userbot with a manager bot that installs and runs your sessions. Every feature is one dot command away.
 
-tnt@self:~$ stats
-plugins ........... 250+
-command handlers .. 860+
-group games ....... 23
-AI models ......... 20+
-panel themes ...... 17
-```
-
+<p align="center"><img src="assets/stats.svg" alt="250+ plugins, 860+ command handlers, 23 group games, 20+ AI models" width="100%"></p>
 ## Powers
 
-<table>
-<tr>
-<td width="50%" valign="top">
+<p align="center"><img src="assets/powers.svg" alt="AI, Autopilot, Media, Games, Groups, Daily Life" width="100%"></p>
 
-### `AI`
-Chat, image, vision and speech through Gemini, Groq, OpenRouter, Mistral, Cohere, NVIDIA, Cloudflare and more.
+<details>
+<summary><b>Everything inside</b></summary>
 
-`.Summary` `.Suggest` `.Rewrite` `.Do`
+- **AI:** Gemini, Groq, OpenRouter, Mistral, Cohere, NVIDIA, Cloudflare and more. `.Summary` `.Suggest` `.Rewrite` `.Do`
+- **Autopilot:** `.Secretary` `.AntiDelete` `.MirrorAdd` `.Alert`
+- **Media:** YouTube, Instagram, TikTok, Spotify and more, voice chat player, subtitles, dubbing, OCR, quote stickers. `.YtDown` `.Play` `.Sub` `.Q`
+- **Games:** Hokm, Mafia, Chess, Battleship, Trivia, Esm Famil, coins and leaderboards. `.GMHokm` `.GMMafia` `.Daily` `.CoinTop`
+- **Groups:** captcha guard, link lock, warnings, ban and mute, welcome, anti spam. `.Guard` `.GuardLink` `.Warn`
+- **Daily life:** notes, reminders, ledger, budgets, birthdays, prayer times. `.Remind` `.Expense` `.Budget` `.Dong`
 
-</td>
-<td width="50%" valign="top">
-
-### `Autopilot`
-A secretary that answers in your style, deleted message recovery, channel mirroring and price alerts.
-
-`.Secretary` `.AntiDelete` `.MirrorAdd` `.Alert`
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### `Media`
-YouTube, Instagram, TikTok, Spotify and more. Voice chat player, subtitles, dubbing, OCR, quote stickers.
-
-`.YtDown` `.Play` `.Sub` `.Q`
-
-</td>
-<td width="50%" valign="top">
-
-### `Games`
-Hokm, Mafia, Chess, Battleship, Trivia, Esm Famil. Coins, bets, shop, badges and leaderboards.
-
-`.GMHokm` `.GMMafia` `.Daily` `.CoinTop`
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### `Groups`
-Captcha guard, link lock, warnings, ban and mute, welcome messages, private chat lock and anti spam.
-
-`.Guard` `.GuardLink` `.Warn`
-
-</td>
-<td width="50%" valign="top">
-
-### `Daily Life`
-Notes, reminders, ledger with budgets and debts, birthdays, prayer times, converters and network tools.
-
-`.Remind` `.Expense` `.Budget` `.Dong`
-
-</td>
-</tr>
-</table>
+</details>
 
 ## Command Deck
 
-```text
-You   .Alert Dollar 120000
-Self  ֍ Alert #1 Added: US Dollar > 120,000 T
-
-You   .SecretaryInfo I Am Back At 6 PM
-Self  ֍ Secretary Info Is Set.
-
-You   .MirrorAdd @somechannel
-Self  ֍ Route #1 Added: Some Channel → My Channel
-```
+<p align="center"><img src="assets/deck.svg" alt="Example commands and replies" width="100%"></p>
 
 | Type this | To get |
 |---|---|
@@ -110,7 +43,9 @@ Self  ֍ Route #1 Added: Some Channel → My Channel
 
 ## Boot Sequence
 
-> **`01`** &nbsp; Clone and configure
+<p align="center"><img src="assets/boot.svg" alt="Clone, build, install, enjoy" width="100%"></p>
+
+**01. Clone and configure**
 
 ```bash
 git clone https://github.com/iMaBoLi/TNTSelf.git
@@ -118,18 +53,18 @@ cd TNTSelf
 cp .env.example .env
 ```
 
-> **`02`** &nbsp; Launch with Docker
+**02. Launch with Docker**
 
 ```bash
 docker build -t tntself .
 docker run -d --name tntself --env-file .env -v tntself-data:/data tntself
 ```
 
-> **`03`** &nbsp; Install your self
+**03. Install your self**
 
 Send `/start` to your manager bot, share your own number with the contact button, choose **Install Self**, then log in (code and two step password) or import a StringSession. Installing needs an active subscription, or an ID listed in `ADMINS`.
 
-> **`04`** &nbsp; Say hello
+**04. Say hello**
 
 Send `.Help` from your account.
 
@@ -160,44 +95,17 @@ FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Doc
 
 ## Under The Hood
 
-### The big picture
+<p align="center"><img src="assets/flow.svg" alt="You, manager bot, session, database, userbot, plugins, Telegram and APIs" width="100%"></p>
 
-```mermaid
-%%{init: {"theme": "dark"}}%%
-flowchart LR
-    You([You]) -->|"/start"| Bot[Manager Bot]
-    Bot -->|phone, code, 2FA| Session[(Session)]
-    Session --> DB[(PostgreSQL or SQLite)]
-    DB --> Self[Userbot On Your Account]
-    You -->|".Command"| Self
-    Self --> Plugins[[Plugins]]
-    Plugins --> Telegram((Telegram))
-    Plugins --> Services((AI, Media And Market APIs))
-```
+## One Secretary Reply
 
-A plugin that fails to load is skipped and reported to the log group, and the rest keep running.
+<p align="center"><img src="assets/secretary.svg" alt="Someone writes, Self waits 30 seconds, the secretary replies" width="100%"></p>
 
-### One secretary reply
-
-```mermaid
-%%{init: {"theme": "dark"}}%%
-sequenceDiagram
-    participant P as Someone
-    participant S as Your Self
-    participant A as AI Service
-    P->>S: Private message
-    S->>S: Wait (30 seconds by default)
-    alt You answered first, or you are online
-        S-->>S: Stay silent
-    else You are away
-        S->>A: Message, your style and notes
-        A-->>S: Reply
-        S->>P: Reply marked with a robot sign
-        S->>S: Copy to Saved Messages
-    end
-```
+The reply is marked with a robot sign and copied to Saved Messages.
 
 ## Build Your Own Plugin
+
+<p align="center"><img src="assets/plugin.svg" alt="Plugin code being typed" width="100%"></p>
 
 Create `TNTSelf/plugins/Hello.py`:
 
@@ -209,7 +117,6 @@ client.HELP.update({__NAME__: {
     "Help": "Say Hello.",
     "Commands": {"{CMD}Hello <Name>": {"Help": "To Greet Someone."}},
 }})
-
 
 @client.Command(command=r"Hello\s+(.+)")
 async def hello(event):
@@ -230,6 +137,8 @@ TNTSelf/
 ```
 
 ## Control Room
+
+<p align="center"><img src="assets/config.svg" alt="Main settings" width="100%"></p>
 
 | Variable | Required | Description |
 |---|:---:|---|
@@ -256,6 +165,8 @@ Some plugins need their own API keys and ask for them through their commands.
 Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/reload`, `/id`.
 
 ## Troubleshooting
+
+<p align="center"><img src="assets/radar.svg" alt="Quick fixes" width="100%"></p>
 
 <details>
 <summary><b>A command does nothing</b></summary>
@@ -287,6 +198,8 @@ In PostgreSQL when `DATABASE_URL` is set, otherwise in SQLite. Downloads go to `
 
 ## Safety First
 
+<p align="center"><img src="assets/safety.svg" alt="Keep your session private" width="100%"></p>
+
 > [!WARNING]
 > A session string gives full access to a Telegram account. Never share it, your login code or your 2FA password. Keep the manager bot private and check the admin IDs.
 
@@ -299,6 +212,8 @@ Userbots are subject to Telegram's terms. Automating an account too aggressively
 
 ## فارسی
 
+<p align="center"><img src="assets/persian.svg" alt="راهنمای فارسی" width="100%"></p>
+
 <div dir="rtl">
 
 **TNT Self** سلف‌بات تلگرام با بیش از ۲۵۰ پلاگین است. ربات مدیر اکانت را نصب می‌کند و بعد همهٔ قابلیت‌ها با یک دستور نقطه‌دار روی اکانت خودتان اجرا می‌شوند.
@@ -310,16 +225,14 @@ Userbots are subject to Telegram's terms. Automating an account too aggressively
 - هشدار قیمت دلار و طلا و ارز دیجیتال: `.Alert`
 - بازی گروهی با سکه و جدول برترین‌ها: `.GMHokm` و `.CoinTop`
 
-برای نصب، `.env` را پر کنید و با Docker اجرا کنید. بخش [Quick Start](#quick-start) همهٔ مراحل را دارد.
+برای نصب، `.env` را پر کنید و با Docker اجرا کنید. بخش [Boot Sequence](#boot-sequence) همهٔ مراحل را دارد.
 
 </div>
 
----
+<p align="center"><img src="assets/footer.svg" alt="TNT Self" width="100%"></p>
 
 <div align="center">
 
-Version in [`VERSION`](VERSION) &nbsp;/&nbsp; Notes in [`CHANGELOG.md`](CHANGELOG.md) &nbsp;/&nbsp; Working rules in [`RULES.md`](RULES.md)
-
-<img src="https://capsule-render.vercel.app/api?type=rect&color=0:00f5a0,100:00d9f5&height=4" alt="" width="100%">
+Version in [`VERSION`](VERSION) · Notes in [`CHANGELOG.md`](CHANGELOG.md) · Working rules in [`RULES.md`](RULES.md)
 
 </div>
