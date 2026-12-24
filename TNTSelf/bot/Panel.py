@@ -16,7 +16,7 @@ async def _command_center(event, edit=False):
         "│  ⌘ /commands  — Open This Command Panel",
     ]
     if admin:
-        lines += ["│  🛡 /panel  — Admin Console", "│  ♻️ /reload  — Reload Bot Modules", "│  👤 /user  — User Management"]
+        lines += ["│  🛡 /panel  — Admin Console", "│  💾 /backup  — Full Backup", "│  📥 /restore  — Restore A Replied Backup", "│  ♻️ /reload  — Reload Bot Modules", "│  👤 /user  — User Management"]
     lines += ["│", "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯", "", "🔐 Administrative Commands Are Visible To Admins Only."]
     buttons = []
     if admin:

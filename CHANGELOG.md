@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.7.0
+
+- 2026-12-24: A full backup is sent to the admins by the bot every 6 hours, and /backup sends one at any time
+- 2026-12-24: Reply /restore to a backup file to restore it, after a safety backup of the current data
+
 ## 3.6.0
 
 - 2026-12-24: Chess was rewritten with a clock, board side, takebacks, draw claims, move list, rematch and blank empty squares

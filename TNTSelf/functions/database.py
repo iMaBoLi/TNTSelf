@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import time
+import zipfile
 from pathlib import Path
 import logging
 import queue
@@ -212,21 +213,37 @@ class DATABASE:
         os.replace(tmp, target)
         return target
 
-    def restore(self, name, overwrite=True):
-        """Restore a snapshot in ONE transaction. Existing keys are kept
-        unless ``overwrite`` is true; nothing is ever deleted. Returns rows applied."""
+    def read_backup(self, name):
+        """Load and validate a snapshot: plain JSON, or a ZIP holding ``database.json``."""
         target = self._safe_backup_path(name)
-        payload = json.loads(target.read_text(encoding="utf-8"))
-        rows = payload.get("rows")
-        if payload.get("format") != 1 or not isinstance(rows, list):
+        if zipfile.is_zipfile(target):
+            with zipfile.ZipFile(target) as archive:
+                if archive.getinfo("database.json").file_size > 1024 ** 3:
+                    raise ValueError("Backup File Is Too Large")
+                text = archive.read("database.json").decode("utf-8")
+        else:
+            text = target.read_text(encoding="utf-8")
+        payload = json.loads(text)
+        rows = payload.get("rows") if isinstance(payload, dict) else None
+        if not isinstance(rows, list) or payload.get("format") != 1:
             raise ValueError("Unsupported Backup File")
         for row in rows:
             if not (isinstance(row, list) and len(row) == 3 and all(isinstance(x, str) for x in row)):
                 raise ValueError("Corrupted Backup File")
+        return payload
+
+    def restore(self, name, overwrite=True, exact=False):
+        """Restore a snapshot in ONE transaction. Existing keys are kept unless ``overwrite`` is true.
+        Nothing is deleted unless ``exact`` is true, which empties the table first. Returns rows applied."""
+        rows = self.read_backup(name)["rows"]
+        if exact and not rows:
+            raise ValueError("The Backup Is Empty")
         conflict = "DO UPDATE SET value = excluded.value" if overwrite else "DO NOTHING"
         self.flush()
         with self._lock:
             try:
+                if exact:
+                    self._execute("DELETE FROM TNTDB").close()
                 for userid, key, value in rows:
                     self._execute(
                         f"INSERT INTO TNTDB (userid, key, value) VALUES (?, ?, ?) "
