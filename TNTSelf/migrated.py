@@ -17,6 +17,8 @@ MIGRATED_PLUGINS = [
     "PriceAlert",
     "TagAll",
     "Poll",
+    "LoginAlert",
+    "PostQueue",
     "CleanDeleted",
     "Feed",
     "Info",

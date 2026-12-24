@@ -26,7 +26,7 @@ FakeLocation GifText Guard Ledger MarketPrices Mobile Music NetTools Notes Ocr P
 PrayerTimes QuoteSticker RandomProfile Remind Speech Subtitle Summary TikTok Title ToText Todo
 TranslateVoice Unit UnixTime UrlTools UserMsgs UserStatus VoiceChat WalletCheck Wallpaper WebShot
 XPost Coins Wrapped Watch Suggest Capsule Secretary AntiDelete AutoVoice Mirror PriceAlert
-TagAll CleanDeleted Feed
+TagAll CleanDeleted Feed Poll LoginAlert PostQueue
 """.split())
 
 

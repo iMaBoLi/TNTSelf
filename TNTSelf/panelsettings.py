@@ -122,7 +122,7 @@ DEST = [("Bot", "Bot"), ("Realm", "Realm"), ("@here", "This Chat")]
 PAGE_INFO = {
     11: ("Replies", "Automatic Answers For Private Messages And The AI Secretary"),
     12: ("Protection", "Deleted Messages, Group Guard, Spam And Spector"),
-    13: ("Alerts", "Word Watcher, Price Alerts And Feeds"),
+    13: ("Alerts", "Watcher, Alerts, Feeds And The Post Queue"),
     14: ("Voice & Language", "Voice To Text, Text To Voice, Translation And OCR"),
     15: ("AI", "Reply Suggestions And The Assistant Service"),
     16: ("Media", "Music, Voice Chat, Stickers, QR And Logo"),
@@ -207,6 +207,12 @@ def pages(routes=()):
                 B("Feed", "FEEDS", "on", True),
                 C("Check Every", "FEEDS", [(5, "5m"), (15, "15m"), (30, "30m"), (60, "1h"), (180, "3h"), (360, "6h")],
                   15, "sleep"),
+            ]),
+            ("Login Alert", [B("Login Alert", "LOGIN_ALERT", "on")]),
+            ("Post Queue", [
+                B("Post Queue", "POST_QUEUE", "on", True),
+                C("Post Every", "POST_QUEUE", [(15, "15m"), (30, "30m"), (60, "1h"), (180, "3h"), (360, "6h"), (720, "12h"),
+                                               (1440, "24h")], 60, "sleep"),
             ]),
             ("Price Alert", [
                 C("Send To", "PRICE_ALERTS", DEST, "Bot", "dest"),
@@ -379,6 +385,7 @@ def pages(routes=()):
                 N("Watch Words", "WATCH", "Watch <Word>", "words"),
                 N("Price Alerts", "PRICE_ALERTS", "Alert <Asset> <Price>", "items"),
                 N("Feeds", "FEEDS", "AddFeed <Url>", "items"),
+                N("Queued Posts", "POST_QUEUE", "QueueAdd (Reply)", "items"),
                 N("Phone Alerts", "PHONE_ALERTS", "PhoneAlert <Model>/<Price>"),
                 N("Budgets", "LEDGER_BUDGET", "Budget <Category> <Amount>"),
             ]),

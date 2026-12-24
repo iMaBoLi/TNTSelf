@@ -106,7 +106,7 @@ __INFO__ = {
 client.HELP.update({__NAME__: __INFO__})
 
 CATEGORY_SEEDS = {
-    "Setting": ["Help", "Panel", "Manage", "Self", "Bot", "Info", "Ping", "Usage", "Privacy", "Realm", "BackUp",
+    "Setting": ["Help", "Panel", "Manage", "Self", "Bot", "Info", "Ping", "Usage", "Privacy", "Login Alert", "Realm", "BackUp",
                 "Lists", "Saved Lists", "Save", "Similar"],
     "Manage": ["Quick", "Spector", "White", "Black", "Enemy", "MarkRead", "Online", "Auto", "Love", "Echo", "Foshs",
                "Timer", "Until"],
@@ -134,7 +134,7 @@ CATEGORY_SEEDS = {
                 "Global Search"],
     "Groups": ["Title", "Chat Info", "Stats", "Chat Stories", "Search", "Ban", "Kick", "Mute", "Get Joins", "Get Lefts",
                "Get Users", "Invite VC", "Slow Mode", "Auto Join", "Auto Leave", "Welcome", "GoodBy", "Comment",
-               "Channel Sign", "Guard", "Mirror", "Tag All", "Clean Deleted", "Poll"],
+               "Channel Sign", "Guard", "Mirror", "Tag All", "Clean Deleted", "Poll", "Post Queue"],
     "Private": ["MutePv", "Pv Mute", "LockPv", "Anti Spam", "Filter Pv", "Filter Media Pv", "Media Save", "Timer Save", "Clean Medias",
                 "Monshi Pv", "Offline Monshi", "Secretary", "Anti Delete"],
     "Users": ["User Info", "Get Profiles", "Get Stories", "Common Chats", "User Status", "User Msgs"],
