@@ -28,7 +28,6 @@ jdatetime
 httpx[http2]
 numpy
 pilgram
-scikit-image
 qrcode
 pymupdf
 Wand

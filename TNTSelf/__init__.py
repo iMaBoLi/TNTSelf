@@ -11,6 +11,10 @@ except ImportError:  # not available on Windows
     uvloop = None
 else:
     asyncio.set_event_loop_policy(uvloop.EventLoopPolicy())
+# The main loop exists before the libraries are imported: Python 3.14+ no longer
+# creates one on demand in asyncio.get_event_loop().
+loop = asyncio.new_event_loop()
+asyncio.set_event_loop(loop)
 from pathlib import Path
 from logging.handlers import RotatingFileHandler
 
@@ -41,8 +45,6 @@ if not LOGS.handlers:
     LOGS.addHandler(file_handler)
     LOGS.addHandler(stream_handler)
 
-loop = asyncio.new_event_loop()
-asyncio.set_event_loop(loop)
 LOGS.info("Event loop: %s", "uvloop" if uvloop else "asyncio")
 
 config.validate()

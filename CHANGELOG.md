@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- 2026-12-24: Python 3.15, and removal of the unused scikit-image package
 - 2026-12-24: uvloop event loop across the whole project
 - 2026-12-24: AI Secretary, Anti Delete, Channel Mirror and Price Alert
 - 2026-12-24: Time Capsule, Reply Suggestions, Word Watch and Wrapped cards

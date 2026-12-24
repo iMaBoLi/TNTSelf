@@ -8,18 +8,33 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-2.0.0-dd2476?style=for-the-badge" alt="Version 2.0.0">
-  <img src="https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/python-3.15-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.15">
   <img src="https://img.shields.io/badge/Kurigram-MTProto-26a5e4?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram">
   <img src="https://img.shields.io/badge/uvloop-enabled-8a2be2?style=for-the-badge" alt="uvloop">
   <img src="https://img.shields.io/badge/Docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/github/last-commit/iMaBoLi/TNTSelf?style=flat-square&color=dd2476" alt="Last commit">
+  <img src="https://img.shields.io/github/commit-activity/m/iMaBoLi/TNTSelf?style=flat-square&color=ff512f" alt="Commit activity">
+  <img src="https://img.shields.io/github/repo-size/iMaBoLi/TNTSelf?style=flat-square&color=8a2be2" alt="Repository size">
+  <img src="https://img.shields.io/github/stars/iMaBoLi/TNTSelf?style=flat-square&color=f5c542" alt="Stars">
+</p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=py,docker,postgres,sqlite,github" alt="Python, Docker, PostgreSQL, SQLite, GitHub">
+</p>
+
+<p align="center">
+  <a href="#persian">فارسی</a> ·
+  <a href="#in-action">In Action</a> ·
   <a href="#whats-new-in-200">What's New</a> ·
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="#configuration">Configuration</a> ·
   <a href="#how-it-works">How It Works</a> ·
+  <a href="#write-a-plugin">Write A Plugin</a> ·
+  <a href="#faq">FAQ</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
@@ -29,12 +44,46 @@
 
 **TNT Self** turns your Telegram account into a toolbox. A **manager bot** installs and manages sessions, and the **userbot** runs on your own account, where every feature is one dot command away.
 
+| 250+ | 860+ | 23 | 20+ |
+|:---:|:---:|:---:|:---:|
+| plugins | command handlers | group games | AI providers and models |
+
 ```text
 .Help              browse every plugin by category
 .Help search <word>   find a command
 .Panel             control panel with 17 themes
 .Ping              check the response time
 ```
+
+## In Action
+
+Type a command in any chat and the message turns into the answer.
+
+```text
+You   .Alert Dollar 120000
+Self  ֍ Alert #1 Added: US Dollar > 120,000 T
+
+You   .SecretaryInfo I Am Back At 6 PM
+Self  ֍ Secretary Info Is Set.
+
+You   .MirrorAdd @somechannel
+Self  ֍ Route #1 Added: Some Channel → My Channel
+```
+
+<details>
+<summary><b>Command cheat sheet</b></summary>
+
+| Area | Commands |
+|---|---|
+| Help and settings | `.Help` `.Panel` `.Ping` `.Info` |
+| AI | `.AiHelp` `.Summary` `.Suggest` `.Pick` `.Rewrite` `.Do` |
+| Automation | `.Secretary` `.AntiDelete` `.Watch` `.MirrorAdd` `.Alert` `.Capsule` `.Remind` |
+| Media | `.Play` `.Music` `.YtDown` `.Q` `.Ocr` `.ToText` `.Sub` `.Dub` |
+| Groups | `.Guard` `.GuardLink` `.Warn` |
+| Games | `.GMHokm` `.GMMafia` `.GMChess` `.Coins` `.Daily` `.CoinTop` |
+| Money | `.Expense` `.Income` `.Budget` `.Debts` `.Dong` |
+
+</details>
 
 ## What's New In 2.0.0
 
@@ -53,7 +102,7 @@
 | **Quote Sticker** | Turns messages into stickers in any script | `.Q` |
 | **Do Assistant** | Plain language to command, run after you confirm | `.Do <request>` |
 
-Under the hood: the whole project now runs on **uvloop**, blocking work stays off the event loop, FloodWait is waited out automatically, and every message follows one text theme. The full list is in the [changelog](CHANGELOG.md).
+Under the hood: **Python 3.15**, the whole project now runs on **uvloop**, blocking work stays off the event loop, FloodWait is waited out automatically, and every message follows one text theme. The full list is in the [changelog](CHANGELOG.md).
 
 ## Features
 
@@ -104,6 +153,8 @@ Under the hood: the whole project now runs on **uvloop**, blocking work stays of
 
 ## How It Works
 
+### The big picture
+
 ```mermaid
 flowchart LR
     You([You]) -->|"/start"| Bot[Manager Bot]
@@ -117,6 +168,25 @@ flowchart LR
 ```
 
 A plugin that fails to load is skipped and reported to the log group, and the rest keep running.
+
+### One secretary reply
+
+```mermaid
+sequenceDiagram
+    participant P as Someone
+    participant S as Your Self
+    participant A as AI Service
+    P->>S: Private message
+    S->>S: Wait (30 seconds by default)
+    alt You answered first, or you are online
+        S-->>S: Stay silent
+    else You are away
+        S->>A: Message, your style and notes
+        A-->>S: Reply
+        S->>P: Reply marked with a robot sign
+        S->>S: Copy to Saved Messages
+    end
+```
 
 ## Quick Start
 
@@ -133,7 +203,7 @@ docker run -d --name tntself --env-file .env -v tntself-data:/data tntself
 ### Local
 
 ```bash
-python -m venv .venv
+python3.15 -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 cp .env.example .env           # load it into your shell before starting
@@ -148,6 +218,38 @@ FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Doc
 2. Deploy this repository with its Dockerfile.
 3. Mount a persistent volume at `/data`.
 4. Set the Telegram variables. It is a background worker, so no web domain is needed.
+
+## Write A Plugin
+
+Create `TNTSelf/plugins/Hello.py`:
+
+```python
+from TNTSelf import client
+
+__NAME__ = "Hello"
+client.HELP.update({__NAME__: {
+    "Help": "Say Hello.",
+    "Commands": {"{CMD}Hello <Name>": {"Help": "To Greet Someone."}},
+}})
+
+
+@client.Command(command=r"Hello\s+(.+)")
+async def hello(event):
+    await event.edit(f"**֍ Hello** `{event.pattern_match.group(1)}`")
+```
+
+Then add `"Hello"` to `TNTSelf/migrated.py` so it loads, and to `CATEGORY_SEEDS` in `TNTSelf/plugins/MainHelp.py` so it shows in `.Help`.
+
+```text
+TNTSelf/
+├── bot/          manager bot (install, panel, admin)
+├── events/       command decorator
+├── functions/    shared helpers (AI, database, economy, markets)
+├── plugins/      userbot features
+│   ├── ai/       AI providers
+│   └── games/    group games
+└── migrated.py   list of plugins to load
+```
 
 ## Configuration
 
@@ -184,6 +286,36 @@ Installing needs an active subscription, or an ID listed in `ADMINS`.
 
 Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/reload`, `/id`.
 
+## FAQ
+
+<details>
+<summary><b>A command does nothing</b></summary>
+
+Check that it starts with a dot and that you are the sender. `.Ping` tells you if the userbot is running, and load failures are reported to the log group.
+
+</details>
+
+<details>
+<summary><b>How do I update?</b></summary>
+
+Pull the latest code and rebuild the image, because a restart alone does not install new packages or a new Python version.
+
+```bash
+git pull
+docker build -t tntself .
+docker rm -f tntself
+docker run -d --name tntself --env-file .env -v tntself-data:/data tntself
+```
+
+</details>
+
+<details>
+<summary><b>Where is my data?</b></summary>
+
+In PostgreSQL when `DATABASE_URL` is set, otherwise in SQLite. Downloads go to `MAINPATH`. Keep the database and the `/data` volume between deployments.
+
+</details>
+
 ## Security And Privacy
 
 > [!WARNING]
@@ -193,6 +325,25 @@ Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/relo
 > AI features such as the Secretary, Summary and Suggest send message text to external AI services. Anti Delete keeps only messages received while it is on, and its cache is cleared on restart.
 
 Userbots are subject to Telegram's terms. Automating an account too aggressively can get it limited; use it responsibly.
+
+<a id="persian"></a>
+
+## فارسی
+
+<div dir="rtl">
+
+**TNT Self** سلف‌بات تلگرام با بیش از ۲۵۰ پلاگین است. ربات مدیر اکانت را نصب می‌کند و بعد همهٔ قابلیت‌ها با یک دستور نقطه‌دار روی اکانت خودتان اجرا می‌شوند.
+
+- راهنمای همهٔ دستورها: `.Help`
+- منشی هوشمند در پیوی: `.Secretary On`
+- نگه داشتن پیام‌های پاک‌شده: `.AntiDelete On`
+- آینه کردن کانال: `.MirrorAdd`
+- هشدار قیمت دلار و طلا و ارز دیجیتال: `.Alert`
+- بازی گروهی با سکه و جدول برترین‌ها: `.GMHokm` و `.CoinTop`
+
+برای نصب، `.env` را پر کنید و با Docker اجرا کنید. بخش [Quick Start](#quick-start) همهٔ مراحل را دارد.
+
+</div>
 
 ## Versioning
 
