@@ -9,6 +9,7 @@ from TNTSelf.functions.registry import REGISTRY
 from TNTSelf.guard import guarded
 from TNTSelf import client, config
 from .BotCommand import checksub
+from TNTSelf.functions.strings import hbold
 
 
 async def checkSender(event):
@@ -69,8 +70,8 @@ def Callback(data=None, onlysudo=True, onlysubs=True, onlyadmins=False, **kwargs
                 try:
                     await client.bot.send_message(
                         config.LOG_GROUP_ID or client.REALM,
-                        f"TNTSelf Callback Error | User={getattr(event, 'sender_id', 'unknown')}\n{error[-3000:]}",
-                        parse_mode=None,
+                        hbold(f"TNTSelf Callback Error | User={getattr(event, 'sender_id', 'unknown')}\n{error[-3000:]}"),
+                        parse_mode="html",
                     )
                 except Exception:
                     client.LOGS.exception("Could not forward callback error")

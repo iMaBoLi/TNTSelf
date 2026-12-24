@@ -1,6 +1,7 @@
 from TNTSelf.compat import Button
 
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 
 async def _command_center(event, edit=False):
@@ -23,9 +24,9 @@ async def _command_center(event, edit=False):
     buttons.append([Button.inline("↩️ Back", data="BackBotMenu")])
     text = "\n".join(lines)
     if edit:
-        await event.edit(text, buttons=buttons)
+        await event.edit(themed(text), buttons=buttons)
     else:
-        await event.reply(text, buttons=buttons)
+        await event.reply(themed(text), buttons=buttons)
 
 
 @client.BotCommand(pattern=r"/commands")

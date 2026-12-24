@@ -53,7 +53,7 @@ async def todoadd(event):
             tasks.append({"text": line[:300], "done": False, "time": int(time.time())})
             added += 1
     event.client.DB.set_key(KEY, tasks)
-    await event.edit(render(tasks), parse_mode="")
+    await event.edit(hbold(render(tasks)), parse_mode="html")
 
 
 @client.Command(command=r"Todo")
@@ -61,7 +61,7 @@ async def todo(event):
     tasks = event.client.DB.get_key(KEY) or []
     if not tasks:
         return await event.edit(hbold("📭 The List Is Empty. Add A Task With TodoAdd."), parse_mode="html")
-    await event.edit(render(tasks), parse_mode="")
+    await event.edit(hbold(render(tasks)), parse_mode="html")
 
 
 @client.Command(command=r"TodoDone (\d+)")
@@ -72,7 +72,7 @@ async def tododone(event):
         return await event.edit(hbold(f"❌ Task Not Found. You Have {len(tasks)} Tasks."), parse_mode="html")
     tasks[number - 1]["done"] = not tasks[number - 1]["done"]
     event.client.DB.set_key(KEY, tasks)
-    await event.edit(render(tasks), parse_mode="")
+    await event.edit(hbold(render(tasks)), parse_mode="html")
 
 
 @client.Command(command=r"TodoDel (\d+)")

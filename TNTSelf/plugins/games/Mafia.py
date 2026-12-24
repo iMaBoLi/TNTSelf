@@ -7,6 +7,7 @@ from collections import Counter
 
 from TNTSelf import client
 from TNTSelf.compat import Button, markup
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Mafia"
 client.HELP.update({__NAME__: {
@@ -113,7 +114,7 @@ def play_view(game):
 # ------------------------------------------------------------------ messaging
 async def dm(uid, text, rows=None):
     try:
-        await client.bot.send_message(uid, text, reply_markup=markup(rows))
+        await client.bot.send_message(uid, themed(text), reply_markup=markup(rows))
     except Exception:
         client.LOGS.debug("Could not message a Mafia player", exc_info=True)
 
@@ -307,7 +308,7 @@ async def mafiacallback(event):
         else:
             return await event.answer()
         text, rows = lobby_view(game)
-        return await event.edit(text=text, buttons=rows)
+        return await event.edit(text=themed(text), buttons=rows)
 
     if uid not in game["names"]:
         return await event.answer("You Are Not In This Game.", alert=True)

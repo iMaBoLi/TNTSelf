@@ -15,6 +15,7 @@ from TNTSelf.functions import httpclient
 from TNTSelf.compat import Button
 
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Football"
 HOSTS = ("https://site.web.api.espn.com/apis", "https://site.api.espn.com/apis")
@@ -474,7 +475,7 @@ async def _show(event, owner, code, section, page):
         buttons.extend(_match_buttons(owner, chunk, action.replace(":", "~"), code, page))
         buttons.append(_nav(owner, action, page, total))
     buttons.append(_close(owner, back))
-    await event.edit(text[:3900], buttons=buttons, link_preview=False)
+    await event.edit(themed(text[:3900]), buttons=buttons, link_preview=False)
 
 
 @client.Callback(data=r"^FT:(\d+):S:([A-Z0-9]+):([a-z]+):(\d+)$")

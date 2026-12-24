@@ -16,6 +16,8 @@ from TNTSelf.compat import Button, markup, send_file
 from TNTSelf.sessions import is_valid, to_pyrogram
 from .Menus import main_menu
 from .common import save_sessions, user_data
+from TNTSelf.functions.strings import themed
+from TNTSelf.functions.strings import hbold
 
 
 STRINGS = {
@@ -182,7 +184,7 @@ async def install_by_phone(event):
         code = (code_msg.raw_text or "").replace(" ", "").strip()
         await _quiet_delete(code_msg)
         if code.lower() == "/cancel":
-            return await status.edit(_text("cancel"), buttons=main_menu(user_id))
+            return await status.edit(themed(_text("cancel")), buttons=main_menu(user_id))
         try:
             await temp.sign_in(phone, sent_code.phone_code_hash, code)
         except SessionPasswordNeeded:
@@ -190,7 +192,7 @@ async def install_by_phone(event):
             password = (password_msg.raw_text or "").strip()
             await _quiet_delete(password_msg)
             if password.lower() == "/cancel":
-                return await status.edit(_text("cancel"), buttons=main_menu(user_id))
+                return await status.edit(themed(_text("cancel")), buttons=main_menu(user_id))
             await temp.check_password(password)
 
         me = await temp.get_me()
@@ -205,7 +207,7 @@ async def install_by_phone(event):
         await _send_session_file(user_id, session_string)
     except asyncio.TimeoutError:
         if status:
-            await status.edit(_text("expired"), buttons=main_menu(user_id))
+            await status.edit(themed(_text("expired")), buttons=main_menu(user_id))
         else:
             await event.answer(_text("expired"), show_alert=True)
     except conversation.AlreadyWaiting:
@@ -230,8 +232,8 @@ async def install_by_phone(event):
         try:
             await client.bot.send_message(
                 config.LOG_GROUP_ID or config.REALM,
-                f"Self Installation Failed | User={user_id}\n{format_exc()[-3000:]}",
-                parse_mode=enums.ParseMode.DISABLED,
+                hbold(f"Self Installation Failed | User={user_id}\n{format_exc()[-3000:]}"),
+                parse_mode="html",
             )
         except Exception:
             client.LOGS.exception("Could not forward install error")
@@ -259,7 +261,7 @@ async def install_by_session(event):
         raw = (incoming.raw_text or "").strip()
         if raw.lower() == "/cancel":
             await _quiet_delete(incoming)
-            return await status.edit(_text("cancel"), buttons=main_menu(user_id))
+            return await status.edit(themed(_text("cancel")), buttons=main_menu(user_id))
 
         if incoming.document:
             if int(incoming.document.file_size or 0) > 16384:
@@ -278,12 +280,12 @@ async def install_by_session(event):
             await _activate_session(user_id, raw, phone)
         except Exception as exc:
             client.LOGS.warning("Existing session rejected for %s: %s", user_id, type(exc).__name__)
-            return await status.edit(_text("session_invalid"), buttons=main_menu(user_id))
+            return await status.edit(themed(_text("session_invalid")), buttons=main_menu(user_id))
 
         await status.edit(_text("success"), buttons=main_menu(user_id))
     except asyncio.TimeoutError:
         if status:
-            await status.edit(_text("expired"), buttons=main_menu(user_id))
+            await status.edit(themed(_text("expired")), buttons=main_menu(user_id))
         else:
             await event.answer(_text("expired"), show_alert=True)
     except conversation.AlreadyWaiting:

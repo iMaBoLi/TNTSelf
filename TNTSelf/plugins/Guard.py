@@ -8,6 +8,7 @@ from pyrogram import enums
 from pyrogram.types import ChatPermissions
 
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Guard"
 client.HELP.update({__NAME__: {
@@ -78,7 +79,7 @@ async def kick(app, chat_id, user_id):
 
 
 async def notice(app, chat_id, text, seconds=20):
-    message = await app.send_message(chat_id, text)
+    message = await app.send_message(chat_id, themed(text))
 
     async def remove():
         await asyncio.sleep(seconds)
@@ -172,8 +173,8 @@ async def guard_join(event):
             continue
         a, b = random.randint(2, 9), random.randint(2, 9)
         message = await app.send_message(
-            chat_id, f"{mention(user)} Welcome. To Verify, Send The Answer Within {CAPTCHA_TIME} Seconds: "
-                     f"**{a} + {b}**")
+            chat_id, themed(f"{mention(user)} Welcome. To Verify, Send The Answer Within {CAPTCHA_TIME} Seconds: "
+                     f"**{a} + {b}**"))
         pending_key = (app.me.id, chat_id, user.id)
         old = PENDING.pop(pending_key, None)
         if old:

@@ -17,6 +17,7 @@ import aiohttp
 from pyrogram import enums
 
 from TNTSelf import client
+from TNTSelf.functions.strings import hbold
 
 SERVICES = {}
 CONTEXT_MESSAGES = 20
@@ -75,7 +76,7 @@ def _detail(body):
 
 async def show(event, text):
     text = text or "-"
-    await event.edit(text[:4000], parse_mode="", link_preview=False)
+    await event.edit(hbold(text[:4000]), parse_mode="html", link_preview=False)
     for start in range(4000, len(text), 4000):
         await event.client.send_message(event.chat_id, text[start:start + 4000],
                                         parse_mode=enums.ParseMode.DISABLED)

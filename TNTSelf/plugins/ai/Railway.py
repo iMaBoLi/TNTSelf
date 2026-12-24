@@ -8,6 +8,7 @@ Conversations are shared by all accounts: whenever a new Railway session is need
 (another account or project, a lost or failed agent, /RwNew), the saved history is
 handed to the new agent so it continues where the work stopped.
 """
+from html import escape
 import asyncio
 import html
 import os
@@ -357,7 +358,8 @@ async def _show(message, text):
 
 async def _note(event, text, reply=False):
     send = event.reply if reply else event.edit
-    return await send(f"{MARK} {text}", parse_mode="")
+    head, sep, tail = str(text).partition("\n")
+    return await send(f"<b>{MARK} {escape(head, quote=False)}</b>{sep}{escape(tail, quote=False)}", parse_mode="html")
 
 
 # ---------------------------------------------------------------- agent turns
@@ -380,7 +382,7 @@ async def _background(app, status, cid, work):
         except Exception as exc:
             client.LOGS.warning("Railway request failed: %s", _why(exc))
             _log(app.DB, cid, "system", "Error: " + _why(exc))
-            await _show(status, "Railway: " + _why(exc))
+            await _show(status, "**Railway:** " + _why(exc))
 
 
 async def _find_agent(token, env_id):
@@ -450,7 +452,7 @@ async def _follow(app, status, token, cid, task_id, answered=()):
                 break
         elapsed = int(time.monotonic() - started)
         if elapsed > WAIT_LIMIT:
-            return await _show(status, f"Still Working After {WAIT_LIMIT // 60} minutes. "
+            return await _show(status, f"**Still Working After {WAIT_LIMIT // 60} Minutes.** "
                                        f"Send {client.CMD}RwLast Later To Get The Answer.")
         ticks += 1
         if task and ticks % 3 == 0:
@@ -468,7 +470,7 @@ async def _follow(app, status, token, cid, task_id, answered=()):
         approvals = [item for item in pending if {"ALLOW", "APPROVE"} & set(item.get("actions") or [])]
         questions = [item.get("message") or item.get("tool") or "(No Description)" for item in pending]
         if approvals:
-            answer = ("The Agent Wants Your Approval:\n" + "\n".join(f"- {q}" for q in questions)
+            answer = ("**The Agent Wants Your Approval:**\n" + "\n".join(f"- {q}" for q in questions)
                       + f"\n\n{client.CMD}RwAllow Or {client.CMD}RwDeny")
         else:
             answer = "\n".join(questions)
@@ -483,9 +485,9 @@ async def _follow(app, status, token, cid, task_id, answered=()):
     if task["status"] == "COMPLETED":
         role, answer = "agent", task.get("text") or "(No Response)"
     elif task.get("error") == "The task was cancelled":
-        role, answer = "system", "Stopped."
+        role, answer = "system", "**Stopped.**"
     else:
-        role, answer = "system", "The Agent Failed: " + (task.get("error") or "No Reason Given")
+        role, answer = "system", "**The Agent Failed:** " + (task.get("error") or "No Reason Given")
     if _chat(db, cid).get("logged_task") != task_id:
         _log(db, cid, role, answer)
     failed = task["status"] == "FAILED"  # the next request starts a new agent with the history
@@ -526,7 +528,7 @@ async def _ask(event, prompt, context=None):
             _bind(db, cid, name, fresh)
             handle = await _dispatch(fresh["token"], db, cid, prompt, context)
         if handle.get("dashboardRunUrl"):
-            answer = ("This Needs A Code Change, So Railway Runs It On The Agent Dashboard:\n"
+            answer = ("**This Needs A Code Change, So Railway Runs It On The Agent Dashboard:**\n"
                       + handle["dashboardRunUrl"])
             _log(db, cid, "agent", answer)
             return await _show(status, answer)

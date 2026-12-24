@@ -22,6 +22,7 @@ from difflib import get_close_matches
 
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Help3"
 __INFO__ = {
@@ -1084,7 +1085,7 @@ async def help3(event):
         word, _, rest = query.partition(" ")
         word, rest = word.lower(), rest.strip()
         if word == "make" and rest:
-            return await event.edit(_make_reply(app, rest, ctx))
+            return await event.edit(themed(_make_reply(app, rest, ctx)))
         if word == "play" and rest:
             pb_id = _match_playbook(rest)
             if not pb_id:

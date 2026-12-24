@@ -10,6 +10,7 @@ import time
 
 from TNTSelf import client
 from TNTSelf.compat import Button, markup
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Esm Famil"
 __INFO__ = {
@@ -237,7 +238,7 @@ async def esmgame(event):
 
 @client.Command(command="EsmTop")
 async def esmtop(event):
-    await event.edit(top_text())
+    await event.edit(themed(top_text()))
 
 
 @client.Inline(pattern="^EsmGAME$")

@@ -5,6 +5,7 @@ from datetime import date, datetime, timedelta
 import jdatetime
 
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Convert Date"
 __INFO__ = {
@@ -84,7 +85,7 @@ async def to_persian(event):
         g = _parse(raw) if raw else date.today()
         await event.edit(_fmt_all(g))
     except (ValueError, TypeError, OverflowError):
-        await event.edit(_bad())
+        await event.edit(themed(_bad()))
 
 
 @client.Command(command=rf"ConvertEnDate\s+({DATE_RE})")
@@ -93,7 +94,7 @@ async def to_gregorian(event):
         g = _parse(event.pattern_match.group(1), persian=True)
         await event.edit(_fmt_all(g, "p").replace("📅", "📅"))
     except (ValueError, TypeError, OverflowError):
-        await event.edit(_bad())
+        await event.edit(themed(_bad()))
 
 
 @client.Command(command=rf"ConvertHijri\s+({DATE_RE})")
@@ -105,7 +106,7 @@ async def from_hijri(event):
         g = hijri_to_gregorian(y, m, d)
         await event.edit(_fmt_all(g, "h"))
     except (ValueError, TypeError, OverflowError):
-        await event.edit(_bad())
+        await event.edit(themed(_bad()))
 
 
 def _span(a, b):
@@ -129,7 +130,7 @@ async def datediff(event):
     try:
         a, b = _parse(event.pattern_match.group(1)), _parse(event.pattern_match.group(2))
     except (ValueError, TypeError, OverflowError):
-        return await event.edit(_bad())
+        return await event.edit(themed(_bad()))
     days = abs((b - a).days)
     y, m, d = _span(a, b)
     await event.edit(f"📆 **{a:%Y/%m/%d}** ↔ **{b:%Y/%m/%d}**\n\n**Days:** `{days}`  (**Weeks:** `{days // 7}`)\n**Span:** `{y}` Years, `{m}` Months, `{d}` Days")
@@ -141,7 +142,7 @@ async def dateadd(event):
         base = _parse(event.pattern_match.group(1))
         res = base + timedelta(days=int(event.pattern_match.group(2)))
     except (ValueError, TypeError, OverflowError):
-        return await event.edit(_bad())
+        return await event.edit(themed(_bad()))
     await event.edit(f"**֍ ➕ `{base:%Y/%m/%d}` {event.pattern_match.group(2)} days:**\n\n" + _fmt_all(res))
 
 
@@ -150,7 +151,7 @@ async def age(event):
     try:
         born = _parse(event.pattern_match.group(1))
     except (ValueError, TypeError, OverflowError):
-        return await event.edit(_bad())
+        return await event.edit(themed(_bad()))
     today = date.today()
     if born > today:
         return await event.edit("**֍ ❌ Birth Date Is In The Future.**")

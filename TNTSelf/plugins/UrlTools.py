@@ -88,7 +88,7 @@ async def short(event):
     await event.edit(client.STRINGS["wait"])
     try:
         result = await asyncio.to_thread(shorten, link, event.pattern_match.group(2))
-        await event.edit(f"🔗 SHORT LINK\n\n{result}\n\nOriginal: {link}"[:4000], parse_mode="", link_preview=False)
+        await event.edit(hbold(f"🔗 SHORT LINK\n\n{result}\n\nOriginal: {link}"[:4000]), parse_mode="html", link_preview=False)
     except Exception as exc:
         await event.edit(hbold("❌ Could Not Shorten The Link: " + str(exc)[:150]), parse_mode="html")
 
@@ -105,7 +105,7 @@ async def unshort(event):
         for index, (status, url) in enumerate(hops, 1):
             lines.append(f"{index}. [{status}] {url}")
         lines += ["", f"🏁 Final: {hops[-1][1]}", f"↪️ Redirects: {len(hops) - 1}"]
-        await event.edit("\n".join(lines)[:4000], parse_mode="", link_preview=False)
+        await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html", link_preview=False)
     except Exception as exc:
         await event.edit(hbold("❌ Could Not Open The Link: " + str(exc)[:150]), parse_mode="html")
 

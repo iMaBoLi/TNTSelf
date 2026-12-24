@@ -4,6 +4,7 @@ from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first
 import random
 import secrets
 import time
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Blackjack Duel"
 __INFO__ = {
@@ -150,7 +151,7 @@ async def hitbj(event):
     game = games.get(game_id)
     error, ended = validate(event, game)
     if error:
-        return await (event.edit(error) if ended else event.answer(error, alert=True))
+        return await (event.edit(themed(error)) if ended else event.answer(error, alert=True))
     game["hands"][str(event.sender_id)].append(draw())
     await advance(event, games, game_id, game)
 
@@ -162,6 +163,6 @@ async def standbj(event):
     game = games.get(game_id)
     error, ended = validate(event, game)
     if error:
-        return await (event.edit(error) if ended else event.answer(error, alert=True))
+        return await (event.edit(themed(error)) if ended else event.answer(error, alert=True))
     game["stood"].append(str(event.sender_id))
     await advance(event, games, game_id, game)

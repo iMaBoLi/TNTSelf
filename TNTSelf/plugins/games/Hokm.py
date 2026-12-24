@@ -5,6 +5,7 @@ import time
 
 from TNTSelf import client
 from TNTSelf.compat import Button, markup
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Hokm"
 client.HELP.update({__NAME__: {
@@ -126,7 +127,7 @@ async def send_hand(game, seat):
     try:
         if old:
             await client.bot.delete_messages(uid, old)
-        sent = await client.bot.send_message(uid, text, reply_markup=markup(rows))
+        sent = await client.bot.send_message(uid, themed(text), reply_markup=markup(rows))
         game["dm"][uid] = sent.id
     except Exception:
         client.LOGS.debug("Could not message a Hokm player", exc_info=True)
@@ -204,7 +205,7 @@ async def hokmgame(event):
 
 @client.Command(command="HokmTop")
 async def hokmtop(event):
-    await event.edit(top_text())
+    await event.edit(themed(top_text()))
 
 
 @client.Inline(pattern="^HokmGAME$")
@@ -269,7 +270,7 @@ async def hokmcallback(event):
         else:
             return await event.answer()
         text, rows = lobby_view(game)
-        return await event.edit(text=text, buttons=rows)
+        return await event.edit(text=themed(text), buttons=rows)
 
     if uid not in game["players"]:
         return await event.answer("You Are Not In This Game.", alert=True)
@@ -322,7 +323,7 @@ async def hokmcallback(event):
             game["turn"] = -1
     await event.answer(card_name(arg))
     text, rows = hand_view(game, seat)
-    await event.edit(text=text, buttons=rows)
+    await event.edit(text=themed(text), buttons=rows)
     if finished_team is not None:
         return await end_hand(game, finished_team)
     await show_table(game)

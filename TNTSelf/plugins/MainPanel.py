@@ -638,7 +638,7 @@ def _render(event, page):
 
 @client.Command(command="Panel")
 async def panel(event):
-    await event.edit(_tx("wait"))
+    await event.edit(themed(_tx("wait")))
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
@@ -650,7 +650,7 @@ async def panel(event):
 
 @client.Command(command="PanelPv")
 async def panelpv(event):
-    await event.edit(_tx("wait"))
+    await event.edit(themed(_tx("wait")))
     try:
         result = await event.client.inline_query(client.bot.me.username, f"Panel:{event.chat_id}:0")
         if not result:
@@ -777,7 +777,7 @@ async def export_config(event):
         value = db.get_key(key)
         if value is not None:
             lines.append(f"{key} = {value}")
-    await event.edit(text="CONFIG EXPORT\n\n" + "\n".join(lines)[:3700],
+    await event.edit(text=themed("CONFIG EXPORT\n\n" + "\n".join(lines)[:3700]),
                      buttons=_inline_only([[_button(event, _tx("back"), f"Page:{chatid}:{page}")]], event))
 
 @client.Callback(data=r"^TP:(\d+):ResetAsk:(-?\d+):(\d+)$")
@@ -814,7 +814,7 @@ async def apply_preset(event):
     for key, value in PRESETS[name].items():
         db.set_key(key, value)
     notice = _tx("preset_applied", name=_tx("preset_" + name))
-    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+    await event.edit(text=themed(_fx(event, notice) + "\n\n" + _render(event, page)), buttons=_buttons(event, chatid, page))
 
 @client.Callback(data=r"^TP:(\d+):Snap:(save|restore|undo):(-?\d+):(\d+)$")
 async def snapshots(event):
@@ -834,7 +834,7 @@ async def snapshots(event):
             db.set_key("PANEL_UNDO", _snapshot(event))
         _restore(event, {k: v for k, v in source.items() if not k.startswith("_")})
         notice = _tx("snap_restored" if action == "restore" else "snap_undone")
-    await event.edit(text=_fx(event, notice) + "\n\n" + _render(event, page), buttons=_buttons(event, chatid, page))
+    await event.edit(text=themed(_fx(event, notice) + "\n\n" + _render(event, page)), buttons=_buttons(event, chatid, page))
 
 
 @client.Command(command="PanelStatus")
@@ -855,12 +855,13 @@ async def panel_status(event):
 async def panel_preset_cmd(event):
     name = event.pattern_match.group(1).lower()
     if name not in PRESETS:
-        return await event.edit(_tx("invalid") + ": " + " / ".join(PRESETS))
+        return await event.edit(themed(_tx("invalid") + ": " + " / ".join(PRESETS)))
     db = _db(event)
     db.set_key("PANEL_UNDO", _snapshot(event))
     for key, value in PRESETS[name].items():
         db.set_key(key, value)
-    await event.edit(_tx("preset_applied", name=_tx("preset_" + name)))
+    await event.edit(themed(_tx("preset_applied", name=_tx("preset_" + name))))
 
 
 from TNTSelf import panelthemes  # noqa: E402,F401  registers the theme and font callbacks
+from TNTSelf.functions.strings import themed

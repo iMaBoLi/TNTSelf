@@ -3,6 +3,7 @@ from TNTSelf.compat import Button
 from TNTSelf.functions.gametools import Lobby
 import secrets
 import time
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "RPS"
 __INFO__ = {
@@ -136,10 +137,10 @@ async def pickrps(event):
         games.pop(game_id, None)
         save_games(event, games)
         text = client.getstrings(STRINGS)["win"].format(*args, mention(leader))
-        return await event.edit(text=text)
+        return await event.edit(text=themed(text))
     last = "**⚖️ Draw!**" if c1 == c2 else f"**Round Winner:** {mention(p1 if beats(c1, c2) else p2)}"
     text = f"{mention(p1)} : {NAMES[c1]}\n{mention(p2)} : {NAMES[c2]}\n\n{last}\n\n"
     game["round"] += 1
     game["picks"] = {}
     save_games(event, games)
-    await event.edit(text=text + board_text(game), buttons=pick_buttons(game_id, game))
+    await event.edit(text=themed(text + board_text(game)), buttons=pick_buttons(game_id, game))

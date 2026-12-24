@@ -89,7 +89,7 @@ async def notes_list(event):
         lines.append(f"{index}. {'📌 ' if note.get('pin') else ''}{first}")
     if not found:
         return await event.edit(hbold("🔎 No Note Contains That Word."), parse_mode="html")
-    await event.edit("\n".join(lines)[:4000], parse_mode="")
+    await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")
 
 
 @client.Command(command=r"Note (\d+)")

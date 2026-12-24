@@ -17,6 +17,7 @@ from TNTSelf.functions.registry import REGISTRY
 from TNTSelf.migrated import MIGRATED_PLUGINS
 from .Menus import convert_expire
 from .common import all_users, audit, banned_users
+from TNTSelf.functions.strings import themed
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIRS = (ROOT / "TNTSelf" / "plugins", ROOT / "TNTSelf" / "plugins" / "games")
@@ -32,6 +33,7 @@ def _home():
 
 
 async def _show(event, text, buttons=None):
+    text = themed(text)
     try:
         await event.edit(text if len(text) <= 4000 else text[:3980] + "\n…", buttons=buttons)
     except errors.MessageNotModified:

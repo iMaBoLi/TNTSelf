@@ -8,6 +8,7 @@ from TNTSelf.compat import Button
 from pyrogram.types import InlineQueryResultArticle, InputTextMessageContent, InlineKeyboardMarkup
 from TNTSelf import client
 from .Variebels import VARIEBELS
+from TNTSelf.functions.strings import themed
 
 STRINGS = {
     "close": "✖️ Close",
@@ -512,7 +513,7 @@ async def help(event):
             categories = _category_data()
             if len(owners) == 1:
                 return await event.edit(_plugin_text(owners[0], categories))
-            return await event.edit(_t("cmd_lookup") + ": " + ", ".join(f"`{n}`" for n in owners))
+            return await event.edit(themed(_t("cmd_lookup") + ": " + ", ".join(f"`{n}`" for n in owners)))
         matches = _search(query)
         if not matches:
             return await event.edit(_t("search_no_result_en", query=query))
@@ -581,7 +582,7 @@ async def getplugin(event):
     if plugin not in client.HELP:
         return await event.answer(_t("plugin_help_missing"), show_alert=True)
     text, page, total = _plugin_page(plugin, categories, 1, event)
-    await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
+    await event.edit(text=themed(text), buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
 
 @client.Callback(data=r"^GetHelpPage:([^:]+):([^:]+):(\d+):(\d+)$")
 async def getplugin_page(event):
@@ -592,7 +593,7 @@ async def getplugin_page(event):
     if plugin not in client.HELP:
         return await event.answer(_t("plugin_help_missing"), show_alert=True)
     text, page, total = _plugin_page(plugin, _category_data(), number, event)
-    await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
+    await event.edit(text=themed(text), buttons=_plugin_buttons(event, plugin, category, return_page, page, total))
 
 _TR_CACHE = {}
 
@@ -636,7 +637,7 @@ async def getplugin_translated(event):
     _plugin_page(plugin, categories, number, event, collector)
     tmap = await _translate_texts(list(collector))
     text, page, total = _plugin_page(plugin, categories, number, event, tmap)
-    await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, return_page, page, total, translated=True))
+    await event.edit(text=themed(text), buttons=_plugin_buttons(event, plugin, category, return_page, page, total, translated=True))
 
 @client.Callback(data=r"^GetCommands:(\d+)$")
 async def get_all_commands(event):
@@ -665,7 +666,7 @@ async def get_all_commands(event):
     rows.append(nav)
     rows.append([Button.inline(_t("home_button"), data="Help"),
                  Button.inline(_t("close"), data="CloseHelp")])
-    await event.edit(text="\n".join(lines)[:3900], buttons=rows)
+    await event.edit(text=themed("\n".join(lines)[:3900]), buttons=rows)
 
 @client.Callback(data=r"^HelpEmpty$")
 async def help_empty(event):
@@ -717,4 +718,4 @@ async def help_toggle_favorite(event):
     category = event.data_match.group(2)
     page = event.data_match.group(3)
     text, number, total = _plugin_page(plugin, _category_data(), 1, event)
-    await event.edit(text=text, buttons=_plugin_buttons(event, plugin, category, int(page), number, total))
+    await event.edit(text=themed(text), buttons=_plugin_buttons(event, plugin, category, int(page), number, total))

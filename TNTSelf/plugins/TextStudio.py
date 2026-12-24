@@ -45,7 +45,7 @@ async def text_clean(event):
     value = "".join(ch for ch in value if unicodedata.category(ch) not in {"Cf", "Cc"} or ch in "\n\t")
     value = re.sub(r"[ \t]+", " ", value)
     value = re.sub(r"\n{3,}", "\n\n", value).strip()
-    await event.edit(value[:3900] or "Text Is Empty After Cleaning.", parse_mode="")
+    await (event.edit(value[:3900], parse_mode="") if value else event.edit("**֍ Text Is Empty After Cleaning.**"))
 
 @client.Command(command="TextReverse")
 async def text_reverse(event):
@@ -58,4 +58,5 @@ async def text_sort(event):
     value = _text(event)
     if not value: return await event.edit("**֍ Reply To A Multi-line Text.**")
     lines = [line for line in value.splitlines() if line.strip()]
-    await event.edit("\n".join(sorted(lines, key=str.casefold))[:3900] or "No Lines To Sort.", parse_mode="")
+    result = "\n".join(sorted(lines, key=str.casefold))[:3900]
+    await (event.edit(result, parse_mode="") if result else event.edit("**֍ No Lines To Sort.**"))

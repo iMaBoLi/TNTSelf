@@ -35,6 +35,7 @@ from .common import (
     save_bot_settings, set_banned, set_perms, user_data,
 )
 from .Uninstall import uninstall_self
+from TNTSelf.functions.strings import themed
 
 PAGE = 8
 KEY_PAGE = 10
@@ -171,7 +172,7 @@ def _open_db(uid):
 
 async def _show(event, text, buttons=None):
     try:
-        await event.edit(_clip(text), buttons=buttons)
+        await event.edit(_clip(themed(text)), buttons=buttons)
     except errors.MessageNotModified:
         pass
 
@@ -475,7 +476,7 @@ async def _start_runtime(uid):
 
 async def _notify(uid, text):
     try:
-        await client.bot.send_message(int(uid), text)
+        await client.bot.send_message(int(uid), themed(text))
         return True
     except Exception:
         return False

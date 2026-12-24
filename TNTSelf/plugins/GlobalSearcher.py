@@ -1,5 +1,6 @@
 from pyrogram import enums
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 __NAME__="Global Search"
 __INFO__={"Help":"Search Telegram Messages Across Accessible Chats With Media Filters.","Commands":{"{CMD}SG<Type> [Text]":{"Help":"Types: All, Photo, Video, Gif, Voice, Music, File, Url.","Input":{"<Text>":"Optional Search Phrase"}}}}
@@ -23,6 +24,6 @@ async def globalsearch(event):
             label=f"[{title}]({link})" if link else title
             preview=(msg.text or msg.caption or "").replace("\n"," ")[:100]
             rows.append(f"{len(rows)+1}. {label} · `{msg.id}`"+(f"\n   {preview}" if preview else ""))
-        if not rows:return await event.edit(f"No Results Found.\nFilter: **{kind}**")
+        if not rows:return await event.edit(themed(f"No Results Found.\nFilter: **{kind}**"))
         await event.edit(f"🔎 **TELEGRAM GLOBAL SEARCH**\nFilter: **{kind}** · Query: `{query or '—'}`\n\n"+"\n".join(rows))
     except Exception as exc: await event.edit("**֍ Global Search Failed:** "+str(exc)[:180])

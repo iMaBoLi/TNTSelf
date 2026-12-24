@@ -21,6 +21,7 @@ from TNTSelf.compat import Button
 from TNTSelf.plugins.MainPanel import (
     BASE_BOOL_DEFAULTS, CATEGORY_KEYS, MODE_INFO, PRESETS, STRINGS as V1,
 )
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Panel2"
 __INFO__ = {
@@ -630,10 +631,10 @@ async def panel2(event):
     if query:
         reply = _command_text(app, query)
         if reply:
-            return await event.edit(reply)
+            return await event.edit(themed(reply))
         found = _find(query)
         if len(found) != 1:
-            return await event.edit(_ambiguous(query, found))
+            return await event.edit(themed(_ambiguous(query, found)))
         index = _keys().index(found[0])
     await event.edit(client.STRINGS["wait"])
     try:

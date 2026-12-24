@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Word Guess"
 __INFO__ = {
@@ -237,7 +238,7 @@ async def wordgame(event):
 
 @client.Command(command="WordTop")
 async def wordtop(event):
-    await event.edit(top_text())
+    await event.edit(themed(top_text()))
 
 
 @client.Inline(pattern="^WordGAME$")

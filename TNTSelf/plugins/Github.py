@@ -3,6 +3,7 @@ from urllib.parse import quote
 import aiohttp
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions.strings import themed
 
 __NAME__="Github"
 __INFO__={"Help":"Search GitHub Repositories, Inspect Repositories/Users And Download Source Archives.","Commands":{"{CMD}GitSearch <Query>":{"Help":"Search Repositories."},"{CMD}GitRepo <Owner/Repo>":{"Help":"Show Repository Details."},"{CMD}GitUser <Username>":{"Help":"Show GitHub User Profile."},"{CMD}GitDown <Owner/Repo or Link>":{"Help":"Choose A Branch From Buttons And Get Its ZIP With Full Repository Info."},"{CMD}GitDown <Owner/Repo> <Branch>":{"Help":"Download The ZIP Of One Branch Directly."}}}
@@ -217,7 +218,7 @@ async def gitdown(event):
         if branch or len(names) == 1:
             count = f"{len(names)}+" if more else len(names)
             error = await _send_zip(event.client, event, event.chat_id, info, branch or names[0], count, reply_to)
-            return await (event.edit(error) if error else event.delete())
+            return await (event.edit(themed(error)) if error else event.delete())
         default = info["default_branch"]
         names.sort(key=lambda n: n != default)
         token = secrets.token_hex(4)
@@ -229,7 +230,7 @@ async def gitdown(event):
         await result[0].click(event.chat_id, reply_to=reply_to)
         await event.delete()
     except Exception as e:
-        await event.edit(_error(e))
+        await event.edit(themed(_error(e)))
 
 
 @client.Inline(pattern=r"^gitdown:([0-9a-f]+)$")

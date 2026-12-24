@@ -35,6 +35,6 @@ async def weather(event):
                  f"💧 Humidity: {data['humidity']}% · Wind: {data['wind']} km/h",
                  "", "📅 3-DAY FORECAST"]
         for date, high, low, desc in data["days"]: lines.append(f"• {date}: ↑{high}° ↓{low}° · {desc}")
-        await event.edit("\n".join(lines), parse_mode="")
+        await event.edit(hbold("\n".join(lines)), parse_mode="html")
     except Exception as exc:
         await event.edit(hbold("❌ City Not Found Or Weather Service Unavailable: " + str(exc)[:150]), parse_mode="html")

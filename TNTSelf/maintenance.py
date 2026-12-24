@@ -9,6 +9,7 @@ import os
 import time
 
 from TNTSelf import client, config
+from TNTSelf.functions.strings import hbold
 
 KEEP_SUFFIXES = (".db", ".sqlite", ".sqlite3", ".session", ".env")
 
@@ -72,7 +73,7 @@ async def send_error_digest():
     text = "\n".join(lines)[:3900]
     try:
         from pyrogram import enums
-        await client.bot.send_message(config.LOG_GROUP_ID or config.REALM, text, parse_mode=enums.ParseMode.DISABLED)
+        await client.bot.send_message(config.LOG_GROUP_ID or config.REALM, hbold(text), parse_mode=enums.ParseMode.HTML)
     except Exception:
         client.LOGS.exception("Could not send the daily error report")
 

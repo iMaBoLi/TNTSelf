@@ -14,6 +14,7 @@ from pyrogram import enums
 from pyrogram.types import LinkPreviewOptions
 
 from TNTSelf.functions.registry import REGISTRY
+from TNTSelf.functions.strings import hbold
 
 
 def load_plugins(files: List[str]) -> dict:
@@ -57,7 +58,7 @@ async def report_plugin_failures(bot, failures: dict, log_chat_id: int) -> bool:
     try:
         for index, chunk in enumerate(chunks_to_send, 1):
             prefix = f"Part {index}/{len(chunks_to_send)}\n" if len(chunks_to_send) > 1 else ""
-            await bot.send_message(log_chat_id, prefix + chunk, parse_mode=enums.ParseMode.DISABLED,
+            await bot.send_message(log_chat_id, hbold(prefix + chunk), parse_mode=enums.ParseMode.HTML,
                                    link_preview_options=LinkPreviewOptions(is_disabled=True))
         return True
     except Exception:

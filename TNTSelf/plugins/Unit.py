@@ -126,4 +126,4 @@ async def units(event):
     for group, table in GROUPS.items():
         lines.append(f"{group}: " + ", ".join(label(u) for u in table))
     lines += ["", "Example: Unit 10 km Mi"]
-    await event.edit("\n".join(lines)[:4000], parse_mode="")
+    await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")

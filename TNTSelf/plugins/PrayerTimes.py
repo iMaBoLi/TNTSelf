@@ -7,6 +7,7 @@ import aiohttp
 import jdatetime
 
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Prayer Times"
 __INFO__ = {
@@ -264,7 +265,7 @@ async def azan_tick():
                         message = f"⏰ {offset} Minutes Until {NAMES[name]} In {city['name']}"
                     else:
                         message = f"🕌 **{NAMES[name]}** In {city['name']}\n🕰 `{target:%H:%M}`"
-                    await app.send_message(chat, message)
+                    await app.send_message(chat, themed(message))
         except Exception:
             client.LOGS.warning("Prayer reminder failed", exc_info=True)
 

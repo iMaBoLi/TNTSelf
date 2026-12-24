@@ -4,6 +4,7 @@ from TNTSelf.functions.gametools import Store, mention, Lobby, FIRST_MOVE, first
 import random
 import secrets
 import time
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Pig Dice"
 __INFO__ = {
@@ -98,7 +99,7 @@ async def rollpig(event):
     game = games.get(game_id)
     error, ended = check(event, game)
     if error:
-        return await (event.edit(error) if ended else event.answer(error, alert=True))
+        return await (event.edit(themed(error)) if ended else event.answer(error, alert=True))
     roll = random.randint(1, int(game["settings"]["sides"]))
     game["last"] = roll
     if roll == 1:
@@ -118,7 +119,7 @@ async def holdpig(event):
     game = games.get(game_id)
     error, ended = check(event, game)
     if error:
-        return await (event.edit(error) if ended else event.answer(error, alert=True))
+        return await (event.edit(themed(error)) if ended else event.answer(error, alert=True))
     if game["turn_total"] == 0:
         return await event.answer("🚫 Roll First!", alert=True)
     key = str(event.sender_id)

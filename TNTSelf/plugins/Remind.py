@@ -2,7 +2,6 @@ import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from pyrogram import enums
 
 from TNTSelf import client
 from TNTSelf.functions.strings import hbold
@@ -65,8 +64,8 @@ async def remind(event):
     if not text:
         return await event.edit(hbold("❌ Write The Reminder Text Or Reply To A Message."), parse_mode="html")
     try:
-        await event.client.send_message("me", f"⏰ REMINDER\n\n{text}"[:4000], schedule_date=target,
-                                        parse_mode=enums.ParseMode.DISABLED)
+        await event.client.send_message("me", hbold(f"⏰ REMINDER\n\n{text}"[:4000]), schedule_date=target,
+                                        parse_mode="html")
     except Exception as exc:
         return await event.edit(hbold("❌ Could Not Schedule The Reminder: " + str(exc)[:150]), parse_mode="html")
     left = target - now
@@ -90,4 +89,4 @@ async def reminders(event):
         body = message.text.split("\n\n", 1)[-1].replace("\n", " ")
         lines.append(f"{index}. {when:%Y/%m/%d %H:%M} · {body[:60]}")
     lines += ["", "To Cancel One, Delete It From Scheduled Messages In Saved Messages."]
-    await event.edit("\n".join(lines)[:4000], parse_mode="")
+    await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")

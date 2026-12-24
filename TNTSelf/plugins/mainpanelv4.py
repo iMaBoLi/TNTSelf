@@ -18,6 +18,7 @@ from datetime import datetime
 from TNTSelf import client
 from TNTSelf.compat import Button
 from TNTSelf.plugins.mainpanelv3 import TZ, _about, _areas, _defaults, _find, _label
+from TNTSelf.functions.strings import themed
 
 __NAME__ = "Panel4"
 __INFO__ = {
@@ -349,7 +350,7 @@ async def panel4(event):
     query = (event.pattern_match.group(1) or "").strip()
     if query:
         word, _, rest = query.partition(" ")
-        return await event.edit(_command_text(event.client, word.lower(), rest.strip()))
+        return await event.edit(themed(_command_text(event.client, word.lower(), rest.strip())))
     await event.edit(client.STRINGS["wait"])
     result = await event.client.inline_query(client.bot.me.username, "P4")
     await result[0].click(event.chat_id)

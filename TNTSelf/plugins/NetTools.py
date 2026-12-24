@@ -96,7 +96,7 @@ async def ipinfo(event):
                  f"🔢 ASN: {conn.get('asn', '?')}",
                  f"🕒 Time Zone: {zone.get('id', '?')} ( UTC{zone.get('utc', '')} )",
                  f"📮 Type: {data.get('type', '?')}"]
-        await event.edit("\n".join(lines), parse_mode="")
+        await event.edit(hbold("\n".join(lines)), parse_mode="html")
     except Exception as exc:
         await event.edit(hbold("❌ Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
@@ -118,7 +118,7 @@ async def dns(event):
         lines = [f"🧭 DNS · {name} · {kind}", ""]
         for item in answers[:20]:
             lines.append(f"• {item.get('data')}  ( TTL {item.get('TTL')} )")
-        await event.edit("\n".join(lines)[:4000], parse_mode="")
+        await event.edit(hbold("\n".join(lines)[:4000]), parse_mode="html")
     except Exception as exc:
         await event.edit(hbold("❌ DNS Lookup Failed: " + str(exc)[:150]), parse_mode="html")
 
@@ -143,7 +143,7 @@ async def sslinfo(event):
                  f"🏛 Issuer: {issuer.get('organizationName', '?')} ( {issuer.get('commonName', '?')} )",
                  f"📅 Valid From: {begin:%Y-%m-%d}", f"⏳ Expires: {end:%Y-%m-%d} ( {left} Days Left )",
                  f"🔐 Protocol: {version}", f"🌍 Names: {', '.join(names)}"]
-        await event.edit("\n".join(lines), parse_mode="")
+        await event.edit(hbold("\n".join(lines)), parse_mode="html")
     except Exception as exc:
         await event.edit(hbold("❌ Could Not Read The Certificate: " + str(exc)[:150]), parse_mode="html")
 

@@ -1,4 +1,5 @@
 from html import escape
+import re
 
 STRINGS = {
     "wait": "**֍ Please Wait . . .**",
@@ -54,5 +55,20 @@ STRINGS = {
 
 def hbold(text):
     """Themed bold first line for messages whose content must not be parsed as Markdown (send with parse_mode="html")."""
-    head, sep, tail = str(text).partition("\n")
+    text = str(text)
+    if text.startswith("**"):
+        text = text.replace("**", "", 2)
+    head, sep, tail = text.removeprefix("֍ ").partition("\n")
     return f"<b>֍ {escape(head, quote=False)}</b>{sep}{escape(tail, quote=False)}"
+
+
+def themed(text):
+    """Bold the first line of a bot message and add the theme symbol, unless it is already styled."""
+    if not isinstance(text, str):
+        return text
+    head, sep, tail = text.partition("\n")
+    if ("**" in head or re.search(r"<(b|i|a|code|pre|blockquote)[ >]", head)
+            or head.count("`") % 2 or not any(char.isalpha() for char in head)):
+        return text
+    mark = "" if head.startswith("֍") else "֍ "
+    return f"**{mark}{head}**{sep}{tail}"

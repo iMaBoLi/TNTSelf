@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from TNTSelf.compat import Button
 from TNTSelf import client
+from TNTSelf.functions.strings import themed
 
 STRINGS = {
     "wait": "**֍ ⏳ Please Wait...**",
@@ -308,14 +309,14 @@ async def manage(event):
         result = await event.client.inline_query(client.bot.me.username, f"Manage:{int(event.chat_id)}:{int(event.userid)}")
         if not result:
             reason = _t("no_inline_result")
-            return await event.edit(_t("error", reason=reason))
+            return await event.edit(themed(_t("error", reason=reason)))
         if event.is_reply:
             await result[0].click(event.chat_id, reply_to=event.reply_message.id)
         else:
             await result[0].click(event.chat_id)
         await event.delete()
     except Exception as exc:
-        await event.edit(_t("error", reason=str(exc)[:180]))
+        await event.edit(themed(_t("error", reason=str(exc)[:180])))
 
 
 @client.Inline(pattern=r"Manage:(-?\d+):(\d+)")
