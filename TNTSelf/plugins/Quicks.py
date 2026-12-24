@@ -10,6 +10,7 @@ import secrets
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from TNTSelf.theme import Raw
 
 __NAME__ = "Quick"
 __INFO__ = {
@@ -340,7 +341,7 @@ async def run_quick(event, info):
     sent = []
 
     async def say(text, target=None):
-        text = await render(event, info, text)
+        text = Raw(await render(event, info, text))
         if sudo:
             message = await event.respond(text)
         else:
@@ -359,7 +360,7 @@ async def run_quick(event, info):
             await event.delete()
         await say(answers)
     elif kind == "Random":
-        choice = await render(event, info, random.choice(split_answers(answers)))
+        choice = Raw(await render(event, info, random.choice(split_answers(answers))))
         if sudo:
             await event.edit(choice)
             sent.append(event)
@@ -375,13 +376,13 @@ async def run_quick(event, info):
         parts = split_answers(answers)
         target = event
         if not sudo:
-            target = await event.reply(await render(event, info, parts[0]))
+            target = await event.reply(Raw(await render(event, info, parts[0])))
             parts = parts[1:]
             if parts:
                 await asyncio.sleep(sleep)
         sent.append(target)
         for answer in parts:
-            await target.edit(await render(event, info, answer))
+            await target.edit(Raw(await render(event, info, answer)))
             await asyncio.sleep(sleep)
     elif kind == "Media":
         getmsg = await event.client.get_messages(int(answers["chat_id"]), ids=int(answers["msg_id"]))
