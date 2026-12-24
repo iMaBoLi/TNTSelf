@@ -4,7 +4,7 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-3.7.1-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-3.8.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -382,7 +382,6 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 | **Title** | Manage Custom Admin Titles (Ranks) Of Users In Groups: Set, Remove, Inspect And List Them | `.Title <Title>` `.Title <User> <Title>` `.DelTitle [User]` `.TitleInfo [User]` `.Titles` `.TitleAll <Title>` |
 | **Chat Info** | Get Information Of Chats | `.CHInfo` `.CHID` `.CHProfile` |
 | **Stats** | Get Today Chat Messages Stats | `.CStats` |
-| **Chat Stories** | Get Stories Of Chats | `.ChStories` `.ChPinStories` |
 | **Search** | Search On Messages In The Chat | `.SR<Type> <Text>` |
 | **Ban** | Ban/UnBan Users In Chats | `.Ban` `.UnBan` `.TBan <Time>` |
 | **Kick** | Kick Users In Chats | `.Kick` |
@@ -397,7 +396,8 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 | **Welcome** | Manage Auto Welcome In The Chats | `.Welcome <On-Off>` `.SetWelcome` `.DelWelcome` `.GetWelcome` `.WelcomeList` `.CleanWelcomeList` |
 | **GoodBy** | Configure Per-chat Goodbye Templates With Dynamic Placeholders | `.Goodby <On-Off>` `.SetGoodby` `.DelGoodby` `.GetGoodby` `.GoodByList` `.CleanGoodbyList` |
 | **Comment** | Manage Auto Comment In The Channel Messages | `.Comment <On-Off>` `.SetComment` `.DelComment` `.GetComment` `.CommentList` `.CleanCommentList` |
-| **Channel Sign** | Manage Sign Text For Your Channel Posts | `.ChSign <On-Off>` `.SetChSign` `.DelChSign` `.ChSignList` `.CleanChSignList` |
+| **Channel Sign** | Sign Your Channel Posts: Per Channel, All Channels, Random Signs, Variables And Old Posts | `.ChSign <On-Off>` `.SetChSign <Text>` `.AddChSign <Text>` `.GetChSign` `.DelChSign` `.CopyChSign <ChatID-UserName>` `.SetChSignAll <Text>` `.DelChSignAll` `.ChSignHere <On-Off>` `.ChSignPos <Top-Bottom>` `.ChSignGap <0-5>` `.ChSignFilter <All-Text-Media>` `.ChSignSkip <Word-Off>` `.ChSignNum <Number>` `.ChSignOld <Count>` `.ChSignTest` `.ChSignList` `.CleanChSignList` |
+| **Post Comments** | Export The Comments Of A Channel Post As HTML, JSON And Excel, With Stats And Winners | `.Comments <Link>` `.Comments <Link> <Format>` `.Comments <Link> <Count>` `.Comments <Link> word <Text>` `.Comments <Link> here` `.CommentUsers <Link>` `.CommentStats <Link>` `.CommentWinner <Link> <Count>` |
 | **Guard** | Group Protection. The Account Must Be An Admin With Delete And Ban Rights | `.Guard <On-Off>` `.GuardLink <On-Off>` `.GuardStatus` `.Warn` `.UnWarn` |
 | **Mirror** | Setting Mirror Channels Posts | `.MirrorAdd <Source> [Target]` `.MirrorList` `.MirrorDel <Number-All>` `.MirrorOn <Number>` `.MirrorOff <Number>` `.MirrorInclude <Number> <A\|B-Clear>` `.MirrorExclude <Number> <A\|B-Clear>` `.MirrorTranslate <Number> <Lang-Off>` `.MirrorMode <Number> <Copy-Forward>` `.MirrorMedia <Number> <All-Text-Media>` `.MirrorReplace <Number> <Old => New-Clear>` `.MirrorNoLinks <Number> <On-Off>` `.MirrorFooter <Number> <Text-Off>` `.MirrorLast <Number> <Count>` |
 | **Tag All** | Tag The Members Of Groups | `.TagAll <Text>` `.TagAdmins <Text>` `.TagStop` `.SetTagCount <Count>` `.SetTagSleep <Time>` |
@@ -427,10 +427,10 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 | **Repeat** | Setting Repeater And Send Messages Again | `.Repeat <On-Off>` `.RepeatAll <On-Off>` `.NewRepeat <Text>` `.DelRepeat <Text>` `.RepeatList` `.CleanRepeatList` |
 | **Replace** | Replace Words In Text | `.SReplace <FWord>,<TWord>` |
 | **Emoji** | Add Emoji On Your Text Messages | `.Emoji <On-Off>` `.SetEmoji <Emoji1>-<Emoji2>` |
-| **Sign** | Sign A Text On Your Messages | `.Sign <On-Off>` `.SetSign <Text>` |
+| **Sign** | Sign Your Messages: Saved Signs, Per Chat Signs, Position, Scope And Variables | `.Sign <On-Off>` `.SetSign <Text>` `.DelSign` `.AddSign <Name> <Text>` `.UseSign <Name>` `.RemSign <Name>` `.SignList` `.ChatSign <Name-Off-Default>` `.SignPos <Top-Bottom>` `.SignGap <0-5>` `.SignScope <All-Private-Group>` `.SignRandom <On-Off>` `.SignMedia <On-Off>` `.SignSkip <Prefix-Off>` `.SignNow` `.SignTest` `.SignInfo` |
 | **Poker** | Setting Send Poker Sticker To Pokers | `.Poker <On-Off>` `.PokerAll <On-Off>` |
 | **Delete Msg** | Delete Message In Chats | `.Del <Count>` `.Del <Num>` `.Del` |
-| **Clean Between** | Clean Messages On Between Messages | `.CleanB <Msg-Link-1> <Msg-Link-2>` |
+| **Clean Between** | Clean Messages Between Two Links, By Type, User Or Text | `.CleanB <Msg-Link-1> <Msg-Link-2>` `.CleanB <Link1> <Link2> me` `.CleanB <Link1> <Link2> <Type>` `.CleanB <Link1> <Link2> user <ID-UserName>` `.CleanB <Link1> <Link2> word <Text>` `.CleanB <Link1> <Link2> keeppin` `.CleanB <Link1> <Link2> count` `.StopCleanB` |
 
 </details>
 
@@ -496,7 +496,7 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 |---|---|---|
 | **User Info** | Get Information Of Users | `.UInfo` `.UID` `.UProfile` |
 | **Get Profiles** | Retrieve Profile Photos And Profile Videos In Manageable Albums | `.GProfiles` |
-| **Get Stories** | Fetch Accessible Active Or Pinned Stories For A User | `.GetStories` `.GetPinStories` |
+| **Stories** | Download Stories Of The Stories Bar, Users, Channels And Links | `.AllStories` `.HiddenStories` `.StoryList` `.Stories <User-Chat>` `.PinStories <User-Chat>` `.ArchiveStories <Chat>` `.Story <Link>` `.StoryType <All-Photo-Video>` `.StoryZip <On-Off>` `.StoryTo <Here-Saved>` `.StopStories` |
 | **Common Chats** | List The Groups And Channels You Share With A User | `.UCommon` |
 | **User Status** | See Last Seen And Account Flags Of A User | `.UStatus` |
 | **User Msgs** | Count How Many Messages A User Sent In A Chat | `.UMsgs` |
@@ -524,7 +524,7 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 | **Shazam** | Recognize Music From Audio / Video / Voice / Links With NO Login Or Key, Then Get Lyrics, Similar Tracks, Download And Charts | `.SShazam` `.ShazamLink <Link>` `.ShazamLyrics [Artist - Title]` `.ShazamSimilar` `.ShazamDown [Artist - Title]` `.ShazamSearch <Text>` `.ShazamTop [CountryCode] [Count]` `.ShazamGenre <Genre> [Count]` `.ShazamHistory` |
 | **Speech** | Free Text To Speech (300+ Neural Voices, 70+ Languages). No API Key Needed. Speech To Text Moved To The ToText Plugin | `.TTS <Text> [Options]` `.TTSVoices [Lang/Name]` `.TTSSet <Key> <Value>` `.TTSInfo` `.TTSReset` |
 | **Ocr** | Offline OCR (Tesseract): Read Text From Photos, Image Files And PDFs In 100+ Languages, With Automatic Cleanup, Deskew, Confidence Score, Word Boxes And Searchable PDF Output | `.Ocr [Lang] [Options]` `.OcrLang <Lang>` `.OcrLangs` `.OcrInfo` |
-| **QrCode** | Create (Text, Wi-Fi, Contact, Link, Colors, Logo) And Read QR Codes | `.SQrCode [Text]` `.RQrCode` `.QrColor <FG> <BG>` `.QrWifi <SSID>\|<Password>\|<WPA-WEP-nopass>` `.QrContact <Name>\|<Phone>\|[Email]` `.QrLogo` |
+| **QrCode** | Create Styled QR Codes (Logo, Photo, Gradient, Wi-Fi, Contact And More) And Read Them | `.SQrCode <Text>` `.RQrCode` `.QrLogo <Text>` `.QrBg <Text>` `.QrFile <Text>` `.QrSticker <Text>` `.QrBatch` `.QrWifi <SSID>\|<Password>\|<WPA-WEP-nopass>` `.QrContact <Name>\|<Phone>\|<Email>\|<Company>` `.QrPhone <Phone>` `.QrSms <Phone>\|<Text>` `.QrMail <Email>\|<Subject>\|<Body>` `.QrGeo <Lat>\|<Long>` `.QrEvent <Title>\|<Start>\|<End>\|<Place>` `.QrTg <UserName>` `.QrColor <FG> <BG>` `.QrGradient <Color1> <Color2>` `.QrStyle <Square-Dots-Rounded-Gapped-VBars-HBars>` `.QrSize <4-30>` `.QrBorder <0-10>` `.QrLevel <L-M-Q-H>` `.QrSettings` `.QrReset` |
 | **PDF To Image** | Convert PDF To Images / Text, Get PDF Info, And Build A PDF From Photos | `.PDFToImage [Pages] [DPI]` `.PDFToText [Page]` `.PDFInfo` `.ImageToPDF` `.ImageToPDF <Add-Done-Clear>` |
 | **RemoveBg** | Remove Or Replace Photo Backgrounds Offline: Transparent PNG, Solid Color, Blurred Or Custom Background, Sticker Outline, Drop Shadow, Auto Crop And Mask Export | `.RmBg [Options]` `.RmBgColor <Color> [Options]` `.RmBgBlur [Radius] [Options]` `.RmBgImage [Options]` `.SetRmBgBack` `.RmBgOutline [Color] [Width]` `.RmBgMask` |
 | **Logo** | Save A Logo / Watermark And Stamp It On Photos And Videos (Size, Position, Opacity) | `.SetLogo` `.GetLogo` `.DelLogo` `.AddLogo` `.QLogo <Size 1-5> <Position 1-9>` `.LogoOpacity <10-100>` `.LogoMargin <0-200>` `.LogoInfo` |

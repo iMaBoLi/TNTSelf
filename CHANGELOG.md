@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.8.0
+
+- 2026-12-24: Sign and Channel Sign got saved and random signs, per chat and per channel settings, position, variables, a sign for all channels and signing of old posts
+- 2026-12-24: Stories replaces Get Stories and Chat Stories: downloads the whole stories bar, hidden, pinned, archived and linked stories, as albums or zip
+- 2026-12-24: Clean Between was rewritten with filters by type, user and text, a count mode and a stop command
+- 2026-12-24: QrCode was rewritten with shapes, gradients, logo and photo codes, more code types and reading from stickers, gifs and videos
+- 2026-12-24: New Post Comments plugin: comments of a channel post as HTML, JSON, Excel, CSV or TXT, with stats and random winners
+- 2026-12-24: Fixed Channel Sign not signing posts after a chat was saved
+
 ## 3.7.1
 
 - 2026-12-24: Fixed the Restart Bot button leaving the bot switched off

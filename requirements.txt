@@ -29,6 +29,7 @@ httpx[http2]
 numpy
 pilgram
 qrcode
+openpyxl
 pymupdf
 Wand
 chess
