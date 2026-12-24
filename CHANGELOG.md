@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+- 2026-12-24: The ReadMe was rewritten in English as a complete guide with a new style and a full command reference
+
 ## 3.1.0
 
 - 2026-12-24: Image Slicer, iMDb, Filter Video, Market Prices, Mega, Video Shot, Number To Word and the server tools are loaded again
