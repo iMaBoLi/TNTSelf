@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- 2026-12-24: New README design
+- 2026-12-24: CLAUDE.md renamed to RULES.md with commit identity, versioning and token saving rules
+- 2026-12-24: Docker image back on Python 3.11, because Pillow failed to build on 3.15
+
 ## 2.0.0
 
 - 2026-12-24: Python 3.15, and removal of the unused scikit-image package

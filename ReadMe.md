@@ -1,63 +1,91 @@
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:ff512f,100:dd2476&height=220&section=header&text=TNT%20Self&fontSize=72&fontColor=ffffff&fontAlignY=38&desc=Telegram%20Userbot%20And%20Account%20Manager&descSize=20&descAlignY=60" alt="TNT Self" width="100%">
-</p>
+<div align="center">
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&duration=2800&pause=900&color=DD2476&center=true&vCenter=true&width=600&lines=250%2B+plugins+in+one+self+bot;AI+secretary%2C+summaries+and+reply+ideas;Voice+chat+player+with+video;Group+games+with+coins+and+leaderboards" alt="Highlights">
-</p>
+<img src="https://capsule-render.vercel.app/api?type=venom&color=0:00f5a0,100:00d9f5&height=240&section=header&text=TNT%20SELF&fontSize=80&fontColor=00d9f5&stroke=00f5a0&strokeWidth=1&animation=twinkling&desc=one%20dot%20command%20away&descSize=20&descAlignY=72" alt="TNT Self" width="100%">
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-2.0.0-dd2476?style=for-the-badge" alt="Version 2.0.0">
-  <img src="https://img.shields.io/badge/python-3.15-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.15">
-  <img src="https://img.shields.io/badge/Kurigram-MTProto-26a5e4?style=for-the-badge&logo=telegram&logoColor=white" alt="Kurigram">
-  <img src="https://img.shields.io/badge/uvloop-enabled-8a2be2?style=for-the-badge" alt="uvloop">
-  <img src="https://img.shields.io/badge/Docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
-</p>
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=22&duration=2200&pause=700&color=00D9F5&center=true&vCenter=true&width=640&lines=%3E+.Secretary+On;%3E+.Summary+100;%3E+.Play+your+song;%3E+.Alert+Dollar+120000;%3E+.GMMafia" alt="Command examples">
 
-<p align="center">
-  <img src="https://img.shields.io/github/last-commit/iMaBoLi/TNTSelf?style=flat-square&color=dd2476" alt="Last commit">
-  <img src="https://img.shields.io/github/commit-activity/m/iMaBoLi/TNTSelf?style=flat-square&color=ff512f" alt="Commit activity">
-  <img src="https://img.shields.io/github/repo-size/iMaBoLi/TNTSelf?style=flat-square&color=8a2be2" alt="Repository size">
-  <img src="https://img.shields.io/github/stars/iMaBoLi/TNTSelf?style=flat-square&color=f5c542" alt="Stars">
-</p>
+![version](https://img.shields.io/badge/version-2.0.1-00d9f5?style=flat-square&labelColor=0d1117)
+![python](https://img.shields.io/badge/python-3.11-00f5a0?style=flat-square&labelColor=0d1117&logo=python&logoColor=white)
+![kurigram](https://img.shields.io/badge/kurigram-MTProto-00d9f5?style=flat-square&labelColor=0d1117&logo=telegram&logoColor=white)
+![uvloop](https://img.shields.io/badge/uvloop-on-00f5a0?style=flat-square&labelColor=0d1117)
+![docker](https://img.shields.io/badge/docker-ready-00d9f5?style=flat-square&labelColor=0d1117&logo=docker&logoColor=white)
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=py,docker,postgres,sqlite,github" alt="Python, Docker, PostgreSQL, SQLite, GitHub">
-</p>
+**[ Start ](#boot-sequence)** &nbsp;/&nbsp; **[ Powers ](#powers)** &nbsp;/&nbsp; **[ Commands ](#command-deck)** &nbsp;/&nbsp; **[ Config ](#control-room)** &nbsp;/&nbsp; **[ فارسی ](#persian)** &nbsp;/&nbsp; **[ Changelog ](CHANGELOG.md)**
 
-<p align="center">
-  <a href="#persian">فارسی</a> ·
-  <a href="#in-action">In Action</a> ·
-  <a href="#whats-new-in-200">What's New</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#configuration">Configuration</a> ·
-  <a href="#how-it-works">How It Works</a> ·
-  <a href="#write-a-plugin">Write A Plugin</a> ·
-  <a href="#faq">FAQ</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
-</p>
+</div>
 
----
+```console
+tnt@self:~$ whoami
+A Telegram userbot with a manager bot that installs and runs your sessions.
 
-## Overview
-
-**TNT Self** turns your Telegram account into a toolbox. A **manager bot** installs and manages sessions, and the **userbot** runs on your own account, where every feature is one dot command away.
-
-| 250+ | 860+ | 23 | 20+ |
-|:---:|:---:|:---:|:---:|
-| plugins | command handlers | group games | AI providers and models |
-
-```text
-.Help              browse every plugin by category
-.Help search <word>   find a command
-.Panel             control panel with 17 themes
-.Ping              check the response time
+tnt@self:~$ stats
+plugins ........... 250+
+command handlers .. 860+
+group games ....... 23
+AI models ......... 20+
+panel themes ...... 17
 ```
 
-## In Action
+## Powers
 
-Type a command in any chat and the message turns into the answer.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### `AI`
+Chat, image, vision and speech through Gemini, Groq, OpenRouter, Mistral, Cohere, NVIDIA, Cloudflare and more.
+
+`.Summary` `.Suggest` `.Rewrite` `.Do`
+
+</td>
+<td width="50%" valign="top">
+
+### `Autopilot`
+A secretary that answers in your style, deleted message recovery, channel mirroring and price alerts.
+
+`.Secretary` `.AntiDelete` `.MirrorAdd` `.Alert`
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### `Media`
+YouTube, Instagram, TikTok, Spotify and more. Voice chat player, subtitles, dubbing, OCR, quote stickers.
+
+`.YtDown` `.Play` `.Sub` `.Q`
+
+</td>
+<td width="50%" valign="top">
+
+### `Games`
+Hokm, Mafia, Chess, Battleship, Trivia, Esm Famil. Coins, bets, shop, badges and leaderboards.
+
+`.GMHokm` `.GMMafia` `.Daily` `.CoinTop`
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### `Groups`
+Captcha guard, link lock, warnings, ban and mute, welcome messages, private chat lock and anti spam.
+
+`.Guard` `.GuardLink` `.Warn`
+
+</td>
+<td width="50%" valign="top">
+
+### `Daily Life`
+Notes, reminders, ledger with budgets and debts, birthdays, prayer times, converters and network tools.
+
+`.Remind` `.Expense` `.Budget` `.Dong`
+
+</td>
+</tr>
+</table>
+
+## Command Deck
 
 ```text
 You   .Alert Dollar 120000
@@ -70,92 +98,72 @@ You   .MirrorAdd @somechannel
 Self  ֍ Route #1 Added: Some Channel → My Channel
 ```
 
-<details>
-<summary><b>Command cheat sheet</b></summary>
-
-| Area | Commands |
+| Type this | To get |
 |---|---|
-| Help and settings | `.Help` `.Panel` `.Ping` `.Info` |
-| AI | `.AiHelp` `.Summary` `.Suggest` `.Pick` `.Rewrite` `.Do` |
-| Automation | `.Secretary` `.AntiDelete` `.Watch` `.MirrorAdd` `.Alert` `.Capsule` `.Remind` |
-| Media | `.Play` `.Music` `.YtDown` `.Q` `.Ocr` `.ToText` `.Sub` `.Dub` |
-| Groups | `.Guard` `.GuardLink` `.Warn` |
-| Games | `.GMHokm` `.GMMafia` `.GMChess` `.Coins` `.Daily` `.CoinTop` |
-| Money | `.Expense` `.Income` `.Budget` `.Debts` `.Dong` |
+| `.Help` | Every plugin, by category |
+| `.Help search <word>` | A command you half remember |
+| `.Panel` | The control panel |
+| `.Ping` | Response time |
+| `.Watch <Word>` | An alert when a keyword appears |
+| `.Capsule <Time> <Text>` | A message delivered later |
+| `.Wrapped` | An image card of your week, month or year |
 
-</details>
+## Boot Sequence
 
-## What's New In 2.0.0
+> **`01`** &nbsp; Clone and configure
 
-| Feature | What it does | Start with |
-|---|---|---|
-| **AI Secretary** | Answers private messages in your style while you are away | `.Secretary On` |
-| **Anti Delete** | Copies deleted private messages to Saved Messages | `.AntiDelete On` |
-| **Channel Mirror** | Reposts channels into yours with filters and translation | `.MirrorAdd @channel` |
-| **Price Alert** | Tells you when dollar, gold or crypto reaches your price | `.Alert Dollar 120000` |
-| **Time Capsule** | Delivers a message at a later date | `.Capsule <Time> <Text>` |
-| **Reply Suggestions** | Three ready replies to pick from | `.Suggest` |
-| **Word Watch** | Alerts you when a keyword appears in your chats | `.Watch <Word>` |
-| **Wrapped** | An image card of your week, month or year | `.Wrapped` |
-| **Coins** | Daily reward, bets, badges and leaderboards in games | `.Daily` |
-| **Voice Chat** | Plays music and video in group calls | `.Play <query>` |
-| **Quote Sticker** | Turns messages into stickers in any script | `.Q` |
-| **Do Assistant** | Plain language to command, run after you confirm | `.Do <request>` |
+```bash
+git clone https://github.com/iMaBoLi/TNTSelf.git
+cd TNTSelf
+cp .env.example .env
+```
 
-Under the hood: **Python 3.15**, the whole project now runs on **uvloop**, blocking work stays off the event loop, FloodWait is waited out automatically, and every message follows one text theme. The full list is in the [changelog](CHANGELOG.md).
+> **`02`** &nbsp; Launch with Docker
 
-## Features
+```bash
+docker build -t tntself .
+docker run -d --name tntself --env-file .env -v tntself-data:/data tntself
+```
 
-<details open>
-<summary><b>AI</b></summary>
+> **`03`** &nbsp; Install your self
 
-- 20+ providers and models for chat, image, vision and speech, including Gemini, Groq, OpenRouter, Mistral, Cohere, NVIDIA, Cloudflare, OVHcloud and Pollinations.
-- Shared chat history with `.AiChats`, `.AiOpen` and `.AiExport`.
-- Chat summaries (`.Summary 100`), reply suggestions and tone rewriting.
+Send `/start` to your manager bot, share your own number with the contact button, choose **Install Self**, then log in (code and two step password) or import a StringSession. Installing needs an active subscription, or an ID listed in `ADMINS`.
+
+> **`04`** &nbsp; Say hello
+
+Send `.Help` from your account.
+
+<details>
+<summary><b>Run without Docker</b></summary>
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+cp .env.example .env           # load it into your shell before starting
+python -m TNTSelf
+```
+
+FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Dockerfile](Dockerfile) lists them all. uvloop is skipped on Windows.
 
 </details>
 
 <details>
-<summary><b>Games</b></summary>
+<summary><b>Deploy to Railway or any Docker host</b></summary>
 
-- 23 games, including Hokm, Mafia (5 to 12 players), Chess, Battleship, Trivia, Esm Famil and Word Guess.
-- Coins, bets, daily reward, shop, badges and `.CoinTop`.
-
-</details>
-
-<details>
-<summary><b>Media And Downloads</b></summary>
-
-- YouTube, Instagram, TikTok, X, SoundCloud, Aparat, Spotify, Pinterest and GitHub.
-- Music search with tagged MP3 downloads, voice chat player, wallpapers.
-- Speech to text, voice translation, auto subtitles and dubbing.
-- Photo and video conversion, collage, OCR, QR code, PDF to image.
+1. Add a PostgreSQL database and set `DATABASE_URL`.
+2. Deploy this repository with its Dockerfile.
+3. Mount a persistent volume at `/data`.
+4. Set the Telegram variables. It is a background worker, so no web domain is needed.
 
 </details>
 
-<details>
-<summary><b>Groups And Private Chats</b></summary>
-
-- Group Guard with captcha, link lock and warnings.
-- Ban, kick, mute, welcome, statistics, auto join and leave.
-- Private message lock, anti spam, filters, secretary and anti delete.
-
-</details>
-
-<details>
-<summary><b>Tools And Everyday</b></summary>
-
-- Notes, todo, reminders, ledger with budgets and debts, birthdays, prayer times.
-- Calculator, unit converter, encoders, network and URL tools.
-- Profile tools, clock in name and bio, quick replies, auto actions.
-
-</details>
-
-## How It Works
+## Under The Hood
 
 ### The big picture
 
 ```mermaid
+%%{init: {"theme": "dark"}}%%
 flowchart LR
     You([You]) -->|"/start"| Bot[Manager Bot]
     Bot -->|phone, code, 2FA| Session[(Session)]
@@ -172,6 +180,7 @@ A plugin that fails to load is skipped and reported to the log group, and the re
 ### One secretary reply
 
 ```mermaid
+%%{init: {"theme": "dark"}}%%
 sequenceDiagram
     participant P as Someone
     participant S as Your Self
@@ -188,38 +197,7 @@ sequenceDiagram
     end
 ```
 
-## Quick Start
-
-### Docker
-
-```bash
-git clone https://github.com/iMaBoLi/TNTSelf.git
-cd TNTSelf
-cp .env.example .env      # fill in the values below
-docker build -t tntself .
-docker run -d --name tntself --env-file .env -v tntself-data:/data tntself
-```
-
-### Local
-
-```bash
-python3.15 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-cp .env.example .env           # load it into your shell before starting
-python -m TNTSelf
-```
-
-FFmpeg, Chromium, Tesseract and fonts are needed for the media plugins; the [Dockerfile](Dockerfile) lists them all. uvloop is skipped on Windows.
-
-### Cloud (Railway Or Any Docker Host)
-
-1. Add a PostgreSQL database and set `DATABASE_URL`.
-2. Deploy this repository with its Dockerfile.
-3. Mount a persistent volume at `/data`.
-4. Set the Telegram variables. It is a background worker, so no web domain is needed.
-
-## Write A Plugin
+## Build Your Own Plugin
 
 Create `TNTSelf/plugins/Hello.py`:
 
@@ -251,7 +229,7 @@ TNTSelf/
 └── migrated.py   list of plugins to load
 ```
 
-## Configuration
+## Control Room
 
 | Variable | Required | Description |
 |---|:---:|---|
@@ -275,18 +253,9 @@ TNTSelf/
 
 Some plugins need their own API keys and ask for them through their commands.
 
-## First Run
-
-1. Open your manager bot and send `/start`.
-2. Share your own phone number with the contact button.
-3. Choose **Install Self**, then log in with your phone number (code and two step password) or import a StringSession.
-4. Send `.Help` from your account.
-
-Installing needs an active subscription, or an ID listed in `ADMINS`.
-
 Manager bot commands: `/panel` (admin console), `/user [id]`, `/setting`, `/reload`, `/id`.
 
-## FAQ
+## Troubleshooting
 
 <details>
 <summary><b>A command does nothing</b></summary>
@@ -316,7 +285,7 @@ In PostgreSQL when `DATABASE_URL` is set, otherwise in SQLite. Downloads go to `
 
 </details>
 
-## Security And Privacy
+## Safety First
 
 > [!WARNING]
 > A session string gives full access to a Telegram account. Never share it, your login code or your 2FA password. Keep the manager bot private and check the admin IDs.
@@ -345,10 +314,12 @@ Userbots are subject to Telegram's terms. Automating an account too aggressively
 
 </div>
 
-## Versioning
+---
 
-The release number lives in [`VERSION`](VERSION). Release notes are in [`CHANGELOG.md`](CHANGELOG.md).
+<div align="center">
 
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:dd2476,100:ff512f&height=110&section=footer" alt="" width="100%">
-</p>
+Version in [`VERSION`](VERSION) &nbsp;/&nbsp; Notes in [`CHANGELOG.md`](CHANGELOG.md) &nbsp;/&nbsp; Working rules in [`RULES.md`](RULES.md)
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:00f5a0,100:00d9f5&height=4" alt="" width="100%">
+
+</div>
