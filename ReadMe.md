@@ -4,7 +4,7 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-5.0.0-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-5.1.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -768,6 +768,7 @@ Use these inside your saved messages (welcome, secretary, auto message, names an
 **Shop and support buttons**
 
 - **Store:** set your card and plans in **Store & Sales**. Users buy or renew with a card transfer receipt (you approve it) or their wallet, for themselves or as a gift code. Saved discount codes apply to the price.
+- **Free trial:** set its length in **Store & Sales**. Each account can take it once.
 - **Sales reports:** money received, plans sold and top buyers per day, week, month or year, a CSV export and a daily report.
 - **Redeem Code:** gift codes add subscription time, discount codes are saved for the next purchase. Admins create them in **Codes**.
 - **Invite Friends:** when an invited friend gets paid time, the inviter gets free days (3 by default). Set it in **Referrals**.

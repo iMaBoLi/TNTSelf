@@ -18,7 +18,8 @@ from TNTSelf import client, conversation
 from TNTSelf.compat import Button, markup
 from .Menus import back_menu, convert_expire
 from .Shop import ALPHABET, CODES_KEY, codes, on_purchase
-from .common import all_users, audit, has_perm, user_data
+from .common import (all_users, audit, bot_settings, give_trial, has_perm, save_bot_settings,
+                     trial_for, user_data)
 
 PLANS_KEY = "SHOP_PLANS"
 ORDERS_KEY = "SHOP_ORDERS"
@@ -140,6 +141,9 @@ async def deliver(number, order):
 def shop_menu(user_id):
     buttons = [[Button.inline(f"{p['title']} - {money(price_for(user_id, p)[0])}", data=f"BUY:plan:{i}", color="green")]
                for i, p in active_plans()]
+    trial = trial_for(user_id)
+    if trial:
+        buttons.insert(0, [Button.inline(f"🧪 Free Trial ( {convert_expire(trial)} )", data="BUY:trial", color="green")])
     buttons.append([Button.inline("👛 Top Up Wallet", data="BUY:topup"),
                     Button.inline("🧾 My Orders", data="BUY:orders")])
     buttons.append([Button.inline("🎟 Redeem Code", data="SH:redeem")])
@@ -241,6 +245,15 @@ async def buy(event):
     await event.edit(text, buttons=back_menu(user_id))
 
 
+@client.Callback(data=r"^BUY:trial$", onlysubs=False)
+async def free_trial(event):
+    minutes = give_trial(int(event.sender_id))
+    if not minutes:
+        return await event.answer("The Free Trial Is Not Available For Your Account.", show_alert=True)
+    await event.edit(f"**֍ Your Free Trial Is Active!**\n\n**֍ Time:** `{convert_expire(minutes)}`",
+                     buttons=back_menu(event.sender_id))
+
+
 @client.Callback(data=r"^BUY:topup$", onlysubs=False)
 async def topup(event):
     if not store()["card"]:
@@ -310,12 +323,14 @@ def report(period):
     sold = [o for o in paid if o["kind"] == "plan"]
     received = sum(o["price"] for o in paid if o["method"] == "card")
     users = sum(1 for _, data in all_users() if data.get("PhoneVerified") and data.get("PhoneVerifiedAt", 0) >= since)
+    trials = sum(1 for _, data in all_users() if data.get("TrialAt", 0) >= since and data.get("TrialAt"))
     lines = [f"**֍ Sales Report - {title}**", "",
              f"**֍ Money Received:** `{money(received)}`",
              f"**֍ Plans Sold:** `{len(sold)}` ( `{money(sum(o['price'] for o in sold))}` )",
              f"**֍ Gifts:** `{sum(1 for o in sold if o['gift'])}`",
              f"**֍ Buyers:** `{len({o['user'] for o in sold})}`",
-             f"**֍ New Users:** `{users}`"]
+             f"**֍ New Users:** `{users}`",
+             f"**֍ Free Trials:** `{trials}`"]
     by_plan, by_user = {}, {}
     for order in sold:
         count, total = by_plan.get(order["plan"], (0, 0))
@@ -372,12 +387,13 @@ async def _home(event):
     text = ("**֍ Store**\n\n"
             f"**֍ Plans:** `{len(plans())}`\n**֍ Waiting Payments:** `{pending}`\n"
             f"**֍ Card:** `{settings['card'] or 'Not Set'}` {settings['holder']}\n"
-            f"**֍ Currency:** `{settings['currency']}`")
+            f"**֍ Currency:** `{settings['currency']}`\n"
+            f"**֍ Free Trial:** `{convert_expire(bot_settings()['trial_minutes']) if bot_settings()['trial_minutes'] else 'Off'}`")
     buttons = [
         [_btn(f"⏳ Payments ({pending})", "pending:0"), _btn("📦 Plans", "plans")],
         [_btn("📈 Sales Report", "report:day"), _btn("📄 Export Orders", "csv")],
         [_btn("💳 Card", "card"), _btn("💱 Currency", "currency")],
-        [_btn("👛 Change Wallet", "wallet")],
+        [_btn("👛 Change Wallet", "wallet"), _btn("🧪 Free Trial", "trial")],
         [_btn(f"🔔 Daily Report: {'ON' if settings['report'] else 'OFF'}", "daily")],
         HOME,
     ]
@@ -464,6 +480,20 @@ async def _setting(event, action):
     await _home(event)
 
 
+async def _trial(event):
+    response = await _ask(event, "**֍ Send The Free Trial Length In Days** ( `0` To Turn It Off ):")
+    if response is None:
+        return
+    days = _number(response.raw_text)
+    if days is None or days > 365:
+        return await event.respond("**֍ Invalid Number.**")
+    settings = bot_settings()
+    settings["trial_minutes"] = days * 1440
+    save_bot_settings(settings)
+    audit(event.sender_id, "store_trial", days)
+    await _home(event)
+
+
 async def _wallet(event):
     response = await _ask(event, "**֍ Send** `UserID Amount` ( Negative Amount Takes Money ):")
     if response is None:
@@ -536,7 +566,7 @@ async def _export(event):
 
 
 # Permission of every admin action: money settings need "settings", the rest "users".
-SETTING_ACTIONS = {"plans", "new", "toggle", "price", "del", "card", "currency", "daily", "wallet"}
+SETTING_ACTIONS = {"plans", "new", "toggle", "price", "del", "card", "currency", "daily", "wallet", "trial"}
 
 
 @client.Callback(data=r"^SHM:([a-z]+):?([a-z0-9]*)$", onlysubs=False, onlyadmins=True)
@@ -556,6 +586,8 @@ async def store_admin(event):
         await _setting(event, action)
     elif action == "wallet":
         await _wallet(event)
+    elif action == "trial":
+        await _trial(event)
     elif action in ("ok", "no"):
         await _review(event, action == "ok", arg)
     elif action == "pending":

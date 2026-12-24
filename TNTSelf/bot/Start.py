@@ -5,8 +5,8 @@ from pyrogram.handlers import MessageHandler
 
 from TNTSelf import client, conversation
 from TNTSelf.compat import Button, markup
-from .Menus import main_menu
-from .common import user_data, bot_settings, is_admin, audit
+from .Menus import convert_expire, main_menu
+from .common import user_data, bot_settings, give_trial, is_admin, audit
 from .Shop import set_referrer
 
 
@@ -19,6 +19,7 @@ STRINGS = {
     "phone_only": "**֍ Please Use The Share My Phone Number Button.** Typed Phone Numbers Are Not Accepted.",
     "phone_wrong": "**֍ Please Share Your Own Contact Using The Button Below.**",
     "phone_saved": "**֍ Phone Number Verified And Saved.**\n\nAll Manager Features Are Now Available.",
+    "trial": "\n\n**֍ Your Free Trial Is Active:** `{}`",
 }
 
 
@@ -94,11 +95,8 @@ async def _verify_shared_contact(app, event):
 
     data["PhoneVerified"] = True
     data["PhoneVerifiedAt"] = int(time.time())
-    trial = int(bot_settings().get("trial_minutes") or 0)
-    if trial > 0 and not data.get("TrialGiven"):
-        data["Expires"] = max(0, int(data.get("Expires", 0))) + trial
-        data["TrialGiven"] = True
     client.DB.set_key(user_id, data)
+    trial = give_trial(user_id)
 
     try:
         await event.delete()
@@ -108,7 +106,7 @@ async def _verify_shared_contact(app, event):
     user = await event.get_sender()
     await client.bot.send_message(
         user_id,
-        STRINGS["phone_saved"],
+        STRINGS["phone_saved"] + (STRINGS["trial"].format(convert_expire(trial)) if trial else ""),
         reply_markup=Button.clear(),
     )
     await client.bot.send_message(

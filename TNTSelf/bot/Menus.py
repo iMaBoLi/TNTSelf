@@ -1,6 +1,6 @@
 from TNTSelf.compat import Button
 from TNTSelf import client
-from .common import user_data
+from .common import trial_for, user_data
 
 SEPARATOR = "⊱┈──────╌ ❈ ╌──────┈⊰"
 
@@ -38,6 +38,9 @@ def main_menu(user_id):
         [Button.inline("🎫 Support Ticket", data="SH:support", color="blue")],
         [Button.inline(f"🕒 Remaining: {convert_expire(expires)}", data="BotEmpty:expire", color="blue")],
     ]
+    trial = trial_for(user_id)
+    if trial:
+        menu.insert(3, [Button.inline(f"🧪 Free Trial ( {convert_expire(trial)} )", data="BUY:trial", color="green")])
     if int(user_id) in client.ADMINS:
         menu.append([Button.inline("🛡 Admin Console", data="OpenAdminPanel", color="red")])
     if running:

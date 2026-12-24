@@ -111,6 +111,24 @@ def bot_settings() -> dict:
     return result
 
 
+def trial_for(user_id) -> int:
+    """Free trial minutes this user can still take (0: none). One trial per account, only while unsubscribed."""
+    minutes = int(bot_settings().get("trial_minutes") or 0)
+    data = user_data(user_id)
+    used = data.get("TrialGiven") or int(data.get("Expires", 0)) > 0
+    return 0 if used or not data.get("PhoneVerified") else minutes
+
+
+def give_trial(user_id) -> int:
+    """Add the free trial if the user can take it and return the added minutes."""
+    minutes = trial_for(user_id)
+    if minutes > 0:
+        data = user_data(user_id)
+        data.update(Expires=minutes, TrialGiven=True, TrialAt=int(_time.time()))
+        client.DB.set_key(int(user_id), data)
+    return minutes
+
+
 def save_bot_settings(settings: dict) -> None:
     client.DB.set_key("BOT_SETTINGS", {k: settings.get(k, v) for k, v in DEFAULT_SETTINGS.items()})
 

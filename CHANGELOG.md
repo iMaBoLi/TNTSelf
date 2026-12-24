@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0
+
+- 2026-12-24: New users can take a free trial from the main menu or the store, and admins set its length in Store & Sales
+- 2026-12-24: The main panel only shows settings that its buttons can change; command-only entries and list counters were removed
+- 2026-12-24: Fixed panel setting and theme buttons not responding after /reload
+
 ## 5.0.0
 
 - 2026-12-24: The manager bot has a subscription store with plans, card transfer and wallet payments, gift purchases and automatic discounts
