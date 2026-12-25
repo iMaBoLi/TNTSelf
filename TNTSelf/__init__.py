@@ -31,7 +31,7 @@ _VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
 try:
     __version__ = _VERSION_FILE.read_text(encoding="utf-8").strip()
 except OSError:
-    __version__ = (os.getenv("TNTSELF_VERSION") or "3.8.1").strip()
+    __version__ = (os.getenv("TNTSELF_VERSION") or "3.9.0").strip()
 
 LOGS = logging.getLogger("TNTSelf")
 LOGS.setLevel(logging.INFO)
@@ -75,7 +75,7 @@ client.BACKFILES = config.BACKFILES
 client.REALM = config.REALM
 client.LOGS = LOGS
 def _plugin_path(name):
-    for sub in ("", "games/", "ai/"):
+    for sub in ("", "games/", "ai/", "llm/"):
         if os.path.exists(f"TNTSelf/plugins/{sub}{name}.py"):
             return f"TNTSelf/plugins/{sub}{name}.py"
     return f"TNTSelf/plugins/{name}.py"

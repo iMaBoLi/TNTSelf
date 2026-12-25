@@ -267,4 +267,11 @@ MIGRATED_PLUGINS = [
     "NumberToWord",
     "SmartEdit",
     "Usage",
+    "Gpt",
+    "Claude",
+    "GeminiPro",
+    "Grok",
+    "DeepSeek",
+    "Perplexity",
+    "AiSkills",
 ]

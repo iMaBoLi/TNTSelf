@@ -2,9 +2,9 @@
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:2563eb,100:22d3ee&height=230&section=header&text=TNT%20Self&fontSize=72&fontColor=ffffff&fontAlignY=38&desc=Your%20Telegram%20account%2C%20supercharged&descSize=20&descAlignY=60&animation=fadeIn" width="100%" alt="TNT Self">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+264+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+275+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-3.8.1-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-3.9.0-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)
@@ -60,7 +60,7 @@
 
 <div align="center">
 
-| 268 | 1094 | 22 | 17 |
+| 275 | 1171 | 28 | 17 |
 |:---:|:---:|:---:|:---:|
 | plugins | commands | AI services | panel themes |
 
@@ -324,7 +324,7 @@ Every chat service shares one history: start with one, continue with another. Se
 
 ## Command reference
 
-All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
+All **1171 commands** from **275 plugins**. Open a section to browse it. `<Value>` is required, `[Value]` is optional, and `<On-Off>` means type `On` or `Off`. For details on any plugin send `.Help <Name>`.
 
 <details>
 <summary><b>Settings and system</b> &nbsp;<sub>16 plugins / 55 commands</sub><br>Help, panel, realm, backups and saved content</summary>
@@ -626,7 +626,7 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 </details>
 
 <details>
-<summary><b>AI assistants</b> &nbsp;<sub>4 plugins / 20 commands</sub><br>Shared history, summaries, reply suggestions, plain-language orders</summary>
+<summary><b>AI assistants</b> &nbsp;<sub>11 plugins / 97 commands</sub><br>Famous AIs with your API key, skills, shared history, summaries, reply suggestions, plain-language orders</summary>
 <br>
 
 | Plugin | What it does | Commands |
@@ -635,6 +635,13 @@ All **1094 commands** from **268 plugins**. Open a section to browse it. `<Value
 | **Summary** | Summarise The Latest Messages Of A Chat With AI | `.Summary [Count]` `.SummaryAi <Service>` |
 | **Suggest** | AI Reply Suggestions For Any Message | `.Suggest [Tone] [Hint]` `.Pick <1-3>` `.SuggestMore` `.Rewrite <Tone> [Text]` `.SuggestShow <Realm-Here>` `.SuggestContext <0-30>` `.SuggestLang <Auto/Fa/En>` `.SuggestEmoji <On/Off>` `.SuggestStyle <Text/Off>` `.SuggestStatus` |
 | **Do Assistant** | Give Orders In Plain Language; AI Picks The Right Command | `.Do <Request>` `.DoOk` |
+| **AI ChatGPT** | OpenAI Chat, Web Search, Photos, PDF, Images And Speech To Text | `.GPT <Text>` `.GPTRole <Text-Off>` `.GPTSkill <Name> <Text>` `.GPTStatus` `.GPTWeb <Text>` `.GPTImg <Prompt>` `.GPTImgModel <Name-Auto>` `.GPTText` `.GPTHelp` `.GPTKey <Key>` `.GPTDelKey` `.GPTModels` `.GPTModel <Number/Name>` |
+| **AI Claude** | Anthropic Claude With Web Search, Photos And PDF | `.Claude <Text>` `.ClaudeRole <Text-Off>` `.ClaudeSkill <Name> <Text>` `.ClaudeStatus` `.ClaudeWeb <Text>` `.ClaudeHelp` `.ClaudeKey <Key>` `.ClaudeDelKey` `.ClaudeModels` `.ClaudeModel <Number/Name>` |
+| **AI Gemini Pro** | Google Search, Files, Voice, Video, Images And Text To Voice | `.Gem <Text>` `.GemRole <Text-Off>` `.GemSkill <Name> <Text>` `.GemStatus` `.GemWeb <Text>` `.GemImg <Prompt>` `.GemImgModel <Name-Auto>` `.GemSay <Text>` `.GemVoice <Name>` `.GemHelp` `.GemKey <Key>` `.GemDelKey` `.GemModels` `.GemModel <Number/Name>` |
+| **AI Grok** | xAI Grok With Web And X Search, Images And Voice | `.Grok <Text>` `.GrokRole <Text-Off>` `.GrokSkill <Name> <Text>` `.GrokStatus` `.GrokWeb <Text>` `.GrokX <Text>` `.GrokImg <Prompt>` `.GrokImgModel <Name-Auto>` `.GrokSay <Text>` `.GrokVoice <Name>` `.GrokHelp` `.GrokKey <Key>` `.GrokDelKey` `.GrokModels` `.GrokModel <Number/Name>` |
+| **AI DeepSeek** | DeepSeek Chat With Deep Thinking And Balance | `.DeepSeek <Text>` `.DeepSeekRole <Text-Off>` `.DeepSeekSkill <Name> <Text>` `.DeepSeekStatus` `.DeepSeekThink <On-Off>` `.DeepSeekBalance` `.DeepSeekHelp` `.DeepSeekKey <Key>` `.DeepSeekDelKey` `.DeepSeekModels` `.DeepSeekModel <Number/Name>` |
+| **AI Perplexity** | Web Answers With Sources And Deep Research | `.Pplx <Text>` `.PplxRole <Text-Off>` `.PplxSkill <Name> <Text>` `.PplxStatus` `.PplxDeep <Text>` `.PplxHelp` `.PplxKey <Key>` `.PplxDelKey` `.PplxModels` `.PplxModel <Number/Name>` |
+| **AI Skills** | Build Your Own AI Features With Saved Instructions | `.Skill <Name> <Text>` `.SkillAdd <Name> <Instruction>` `.SkillDel <Name>` `.SkillList` |
 
 </details>
 

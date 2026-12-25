@@ -20,7 +20,8 @@ from .common import all_users, audit, banned_users
 from TNTSelf.functions.strings import themed
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGIN_DIRS = (ROOT / "TNTSelf" / "plugins", ROOT / "TNTSelf" / "plugins" / "games")
+PLUGIN_DIRS = (ROOT / "TNTSelf" / "plugins", ROOT / "TNTSelf" / "plugins" / "games",
+               ROOT / "TNTSelf" / "plugins" / "llm")
 PAGE = 10
 
 

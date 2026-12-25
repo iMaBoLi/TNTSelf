@@ -27,6 +27,7 @@ PrayerTimes QuoteSticker RandomProfile Remind Speech Subtitle Summary TikTok Tit
 TranslateVoice Unit UnixTime UrlTools UserMsgs UserStatus VoiceChat WalletCheck Wallpaper WebShot
 XPost Coins Wrapped Watch Suggest Capsule Secretary AntiDelete AutoVoice Mirror PriceAlert
 TagAll CleanDeleted Feed Poll LoginAlert PostQueue ExportChat
+AiSkills Claude DeepSeek GeminiPro Gpt Grok Perplexity
 """.split())
 
 

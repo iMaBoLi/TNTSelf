@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.9.0
+
+- 2026-12-25: Added API key plugins for ChatGPT, Claude, Gemini Pro, Grok, DeepSeek and Perplexity, with web search, file input, images and voice where the service supports them
+- 2026-12-25: Added AI Skills to build new features from saved instructions; the new AIs also work in Summary, Suggest, Secretary and Do
+
 ## 3.8.1
 
 - 2026-12-24: Backups now include the full source code of the deployed version in a `source` folder
