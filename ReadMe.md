@@ -4,7 +4,7 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=22D3EE&center=true&vCenter=true&width=640&lines=A+userbot+with+275+plugins;A+manager+bot+that+installs+your+self;One+dot+command+away+from+everything" alt="TNT Self features">
 
-![version](https://img.shields.io/badge/version-3.10.0-22d3ee?style=for-the-badge&labelColor=0f172a)
+![version](https://img.shields.io/badge/version-3.10.1-22d3ee?style=for-the-badge&labelColor=0f172a)
 ![python](https://img.shields.io/badge/python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white&labelColor=0f172a)
 ![docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white&labelColor=0f172a)
 ![telegram](https://img.shields.io/badge/telegram-userbot-26a5e4?style=for-the-badge&logo=telegram&logoColor=white&labelColor=0f172a)

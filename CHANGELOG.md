@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.1
+
+- 2026-12-25: Fixed TVQuality failing with an error on a busy server; the current quality is kept and a message is shown
+
 ## 3.10.0
 
 - 2026-12-25: New TNT TV plugin: free live Iranian and world TV channels in voice chats, with a panel, search, source switching, own channels and a daily schedule

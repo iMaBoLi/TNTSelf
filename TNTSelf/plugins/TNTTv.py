@@ -1,5 +1,6 @@
 """Live TV channels in voice chats, played by the Voice Chat player."""
 
+import asyncio
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -39,6 +40,7 @@ STRINGS = {
     "notplaying": "**{STR} No TV Channel Is Playing!**",
     "onesource": "**{STR} This Channel Has No Other Source!**",
     "quality": "**{STR} The TV Quality Was Set To** ( `{}p` )",
+    "busy": "**{STR} The Server Is Too Busy For** ( `{}p` ) **, Try A Lower Quality!**",
     "added": "**{STR} The Channel** ( `{}` ) **Has Been Added!**",
     "badlink": "**{STR} The Link Is Not Valid!**",
     "deleted": "**{STR} The Channel** ( `{}` ) **Has Been Deleted!**",
@@ -249,11 +251,16 @@ async def tv_source(event):
 async def tv_set_quality(event):
     value = event.pattern_match.group(1)
     if value:
-        event.client.DB.set_key(QUALITY_KEY, value)
         session = playing(event.client, event.chat_id)
-        if session:
-            session.current["quality"] = value
-            await vc.restart(session, 0)
+        if session and session.current.get("quality") != value:
+            item, old = session.current, session.current.get("quality")
+            item["quality"] = value
+            try:
+                await vc.restart(session, 0)
+            except asyncio.TimeoutError:
+                item["quality"] = old
+                return await event.edit(tr("busy", value))
+        event.client.DB.set_key(QUALITY_KEY, value)
     await event.edit(tr("quality", tv_quality(event.client)))
 
 
