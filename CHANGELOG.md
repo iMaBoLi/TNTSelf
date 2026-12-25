@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.0
+
+- 2026-12-25: New TNT TV plugin: free live Iranian and world TV channels in voice chats, with a panel, search, source switching, own channels and a daily schedule
+
 ## 3.9.0
 
 - 2026-12-25: Added API key plugins for ChatGPT, Claude, Gemini Pro, Grok, DeepSeek and Perplexity, with web search, file input, images and voice where the service supports them

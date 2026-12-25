@@ -17,6 +17,7 @@ from pytgcalls.types.raw import VideoParameters
 
 from TNTSelf import client
 from TNTSelf.compat import Button
+from TNTSelf.functions import iptv
 from TNTSelf.functions.youtube import yt_search
 
 __NAME__ = "Voice Chat"
@@ -137,7 +138,7 @@ PLAYLIST_KEY = "VC_PLAYLISTS"
 FAV_KEY = "VC_FAVS"
 QUALITY_KEY = "VC_QUALITY"
 AUTOPLAY_KEY = "VC_AUTOPLAY"
-QUALITIES = {"360": (640, 360, 24), "480": (854, 480, 24), "720": (1280, 720, 30)}
+QUALITIES = {"360": (640, 360, 24), "480": (854, 480, 24), "720": (1280, 720, 30), "1080": (1920, 1080, 30)}
 MAX_HISTORY = 20
 MAX_FAVS = 50
 PUBLIC_KEY = "VC_PUBLIC"
@@ -452,6 +453,9 @@ async def resolve(session, item, status=None):
         path = await message.download_media(target, **extra)
         if not path:
             raise ValueError("Download Failed.")
+    elif item["kind"] == "tv":
+        path, headers, picture = await iptv.working_source(item["sources"])
+        item["_live"], item["video"] = True, picture
     else:
         path = item["ref"]
     extension = os.path.splitext(urlparse(str(path)).path)[1].lower()
@@ -484,7 +488,7 @@ async def start_stream(session, offset=0):
     stream = MediaStream(
         item["_path"],
         AudioQuality.HIGH,
-        VideoParameters(*QUALITIES[quality(session.app)]),
+        VideoParameters(*QUALITIES[item.get("quality") or quality(session.app)]),
         video_flags=MediaStream.Flags.REQUIRED if item["video"] else MediaStream.Flags.IGNORE,
         headers=item.get("_headers"),
         ffmpeg_parameters=" ".join(parameters) or None,
@@ -528,7 +532,7 @@ def now_text(session):
         bar = f"{clock(position)} {'━' * filled}●{'─' * (14 - filled)} {clock(total)}"
     else:
         bar = clock(position)
-    kind = f"Video {quality(session.app)}p" if item["video"] else "Audio"
+    kind = f"Video {item.get('quality') or quality(session.app)}p" if item["video"] else "Audio"
     return tr(
         "now", "Paused" if session.paused else "Playing", kind, item["title"], bar,
         item.get("by") or "Owner", len(session.queue), session.loop, session.volume,
@@ -567,6 +571,10 @@ async def advance(session, ended=None, force=False, status=None):
             elif isinstance(session.loop, int):
                 again = True
                 session.loop = session.loop - 1 if session.loop > 1 else "off"
+            elif previous["kind"] == "tv" and not session.queue and time.time() - session.started > 60:
+                # A live channel that dropped after running for a while is reconnected.
+                previous.pop("_path", None)
+                again = True
         if not again and previous:
             if session.loop == "all":
                 session.queue.append(dict(previous))
@@ -1216,6 +1224,7 @@ async def video_quality(event):
         event.client.DB.set_key(QUALITY_KEY, value)
         session = session_of(event.client, event.chat_id)
         if session and session.current and session.current["video"]:
+            session.current.pop("quality", None)
             await restart(session, session.position())
     await event.edit(tr("quality", quality(event.client)))
 

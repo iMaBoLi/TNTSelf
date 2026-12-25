@@ -274,4 +274,5 @@ MIGRATED_PLUGINS = [
     "DeepSeek",
     "Perplexity",
     "AiSkills",
+    "TNTTv",
 ]
